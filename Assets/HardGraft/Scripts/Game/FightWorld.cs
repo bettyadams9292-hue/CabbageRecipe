@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HardGraft.Anim;
 using HardGraft.Sim;
 using UnityEngine;
 
@@ -14,7 +15,11 @@ namespace HardGraft.Game
         {
             public Fighter fighter;
             public FighterAI brain;
+            /// <summary>The web game's own character, posed by the ported animator.</summary>
+            public HumanRigView human;
+            /// <summary>Stand-in body, only when no character has been assigned.</summary>
             public FighterView view;
+            public Transform ViewTransform => human != null ? human.transform : view.transform;
             public Archetype archetype;
             public string say;
             public float sayUntil;
@@ -23,6 +28,7 @@ namespace HardGraft.Game
         public LayerMask solid = 1;   // Default layer: walls, bins, cars
         public LayerMask ground = 0;  // Road and pavement surfaces (none: flat at y = 0)
         public CameraRig cameraRig;
+        public CharacterLibrary characters;
         public uint seed = 12345;
 
         public Simulation Sim { get; private set; }
@@ -40,10 +46,37 @@ namespace HardGraft.Game
         void Awake()
         {
             _ = GameData.Combat;
+            LoadMocap();
             Arena = new PhysicsArena(solid);
             Sim = new Simulation(Arena, seed);
             Tokens = new AttackTokens();
             Sim.bus.Any += e => OnEvent?.Invoke(e);
+        }
+
+        static bool mocapLoaded;
+
+        /// <summary>The web game's four capture files (public/anim), copied unchanged into Resources/Anim.</summary>
+        static void LoadMocap()
+        {
+            if (mocapLoaded) return;
+            foreach (var n in new[] { "ara_mocap", "rokoko_mocap", "mixamo_mocap", "ual_mocap" })
+            {
+                var t = Resources.Load<TextAsset>("Anim/" + n);
+                if (t != null) Mocap.Register(t.text);
+                else Debug.LogWarning("[anim] missing " + n + ": keyed poses only");
+            }
+            Mocap.RokokoReady = Mocap.Clip("rk_guard_a") != null;
+            Mocap.UalReady = Mocap.Clip("ual_idle") != null;
+            mocapLoaded = true;
+        }
+
+        /// <summary>Draw a fighter with an exported character if there is one, the stand-in body if not.</summary>
+        Actor MakeActor(Fighter f, CharacterLibrary.Entry look, Color top, Color bottom)
+        {
+            var a = new Actor { fighter = f };
+            if (look != null && look.Valid) a.human = HumanRigView.Create(f, look.prefab, look.info.text);
+            else a.view = FighterView.Create(f, top, bottom);
+            return a;
         }
 
         public Fighter SpawnPlayer(Vector3 at, float yawDeg, string style = "street")
@@ -60,11 +93,11 @@ namespace HardGraft.Game
             });
             Sim.Add(f);
             Player = f;
-            var view = FighterView.Create(f, new Color(0.12f, 0.2f, 0.42f), new Color(0.15f, 0.15f, 0.17f));
-            Actors.Add(new Actor { fighter = f, view = view });
+            var actor = MakeActor(f, characters != null ? characters.player : null, new Color(0.12f, 0.2f, 0.42f), new Color(0.15f, 0.15f, 0.17f));
+            Actors.Add(actor);
             if (cameraRig != null)
             {
-                cameraRig.follow = view.transform;
+                cameraRig.follow = actor.ViewTransform;
                 cameraRig.yaw = yawDeg;
             }
             return f;
@@ -87,8 +120,9 @@ namespace HardGraft.Game
             var brain = new FighterAI(f, a, Sim.rng, Tokens, Arena);
             var rnd = new System.Random(f.id * 7919);
             var top = Color.HSVToRGB((float)rnd.NextDouble(), 0.55f, 0.35f + 0.3f * (float)rnd.NextDouble());
-            var view = FighterView.Create(f, top, new Color(0.2f, 0.22f, 0.3f));
-            var actor = new Actor { fighter = f, brain = brain, view = view, archetype = a };
+            var actor = MakeActor(f, characters != null ? characters.ForOther(f.id) : null, top, new Color(0.2f, 0.22f, 0.3f));
+            actor.brain = brain;
+            actor.archetype = a;
             brain.onSay = (text, kind) => { actor.say = text; actor.sayUntil = Time.time + 2.2f; };
             Actors.Add(actor);
             return f;
@@ -115,7 +149,12 @@ namespace HardGraft.Game
             }
 
             float alpha = acc / K.DT;
-            foreach (var a in Actors) a.view.Render(alpha, GroundAt(a.view.transform.position), Time.deltaTime);
+            FighterAnimator.InterpAlpha = alpha;
+            foreach (var a in Actors)
+            {
+                if (a.human != null) a.human.Render(Time.deltaTime, Time.time, GroundAt(a.human.transform.position));
+                else a.view.Render(alpha, GroundAt(a.view.transform.position), Time.deltaTime);
+            }
         }
 
         /// <summary>The ground under a point (the sim's heights are above it). Only the ground layers count, so a bin or a car never lifts anyone.</summary>

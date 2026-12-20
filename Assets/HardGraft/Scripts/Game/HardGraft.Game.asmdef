@@ -3,14 +3,17 @@
     "rootNamespace": "HardGraft.Game",
     "references": [
         "HardGraft.Sim",
+        "HardGraft.Anim",
         "Unity.InputSystem",
         "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],

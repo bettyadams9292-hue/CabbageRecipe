@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using HardGraft.Anim;
+using HardGraft.Sim;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace HardGraft.Game
+{
+    /// <summary>
+    /// Draws a fighter with the web game's own character (exported by Tools/Bridge from CharacterRig: the MakeHuman
+    /// body, clothes and hair, the animator's 13 joints and the 67-bone skeleton under them), posed by the ported
+    /// animator. Port of FighterView.update and HumanRig.sync: the joints take the animator's angles and the skeleton
+    /// follows them, the spine bend spread over three vertebrae, the neck taking half the head's turn, and each limb
+    /// corrected from MakeHuman's A-pose to the game's arms-down rest.
+    ///
+    /// The animator works in the web game's right-handed frame; glTFast mirrored the model in x on import, so each joint
+    /// rotation is mirrored the same way ((x, y, z, w) → (x, −y, −z, w)) and every other step is unchanged.
+    /// </summary>
+    public sealed class HumanRigView : MonoBehaviour
+    {
+        public Fighter fighter;
+        public FighterAnimator animator;
+        /// <summary>This body's measurements, as the web game took them (the animator's Metrics).</summary>
+        public Metrics Metrics { get; private set; }
+        Transform pitch, container;
+        readonly Transform[] joints = new Transform[Jn.Count];
+        Vector3 hipsRest;   // Unity frame
+        double metricsHipsY;
+
+        sealed class Follow { public int joint; public float share; public Quaternion correction = Quaternion.identity; }
+        Transform[] bones;
+        int[] parentIdx;
+        Follow[] follows;
+        Quaternion[] world;
+        Transform rootBone;
+        readonly Quaternion[] jointWorld = new Quaternion[Jn.Count];
+        readonly Quaternion[] jointParentWorld = new Quaternion[Jn.Count];
+        readonly Quaternion[] jointLocal = new Quaternion[Jn.Count];
+        static readonly int[] JointParent = { -1, Jn.Hips, Jn.Spine, Jn.Spine, Jn.LShoulder, Jn.Spine, Jn.RShoulder, Jn.Hips, Jn.LHip, Jn.Hips, Jn.RHip, Jn.LKnee, Jn.RKnee };
+
+        /// <summary>Build a view from an imported character (the .glb prefab and its .json from the bridge).</summary>
+        public static HumanRigView Create(Fighter f, GameObject prefab, string json)
+        {
+            var go = Instantiate(prefab);
+            go.name = f.name;
+            var v = go.AddComponent<HumanRigView>();
+            v.fighter = f;
+            v.Init(JObject.Parse(json));
+            return v;
+        }
+
+        static D3 V3Of(JToken t) => new D3((double)t[0], (double)t[1], (double)t[2]);
+
+        void Init(JObject info)
+        {
+            // The animator's numbers, as the web game measured them on this body.
+            var mt = (JObject)info["metrics"];
+            var m = new Metrics
+            {
+                hipsY = (double)mt["hipsY"], spine = V3Of(mt["spine"]), head = V3Of(mt["head"]), shoulder = V3Of(mt["shoulder"]),
+                upperArm = (double)mt["upperArm"], foreArm = (double)mt["foreArm"], hip = V3Of(mt["hip"]),
+                thigh = (double)mt["thigh"], shin = (double)mt["shin"], ankleH = (double)mt["ankleH"], footFwd = (double)mt["footFwd"], footBack = (double)mt["footBack"],
+            };
+            metricsHipsY = m.hipsY;
+            Metrics = m;
+            var hr = info["hipsRest"];
+            hipsRest = new Vector3(-(float)hr[0], (float)hr[1], (float)hr[2]);
+            var a = info["appearance"] as JObject;
+            float height = a?["height"] != null ? (float)a["height"] : 1f;
+            fighter.bodyHeight = height;
+            var traits = new Traits
+            {
+                skill = Mathf.Clamp01((fighter.stats.Attr("technique") - 2) / 7f),
+                bulk = Mathf.Clamp01((a?["weight"] != null ? (float)a["weight"] : 0) * 0.7f + (a?["muscle"] != null ? (float)a["muscle"] : 0) * 0.5f),
+                seed = (uint)(fighter.id * 2654435761u) / 4294967296.0,
+            };
+
+            // The skeleton: the skinned part with the most bones holds all of them.
+            SkinnedMeshRenderer body = null;
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (body == null || smr.bones.Length > body.bones.Length) body = smr;
+            bones = body.bones;
+            var boneSet = new HashSet<Transform>(bones);
+
+            // The joints, by name among what isn't a bone (MakeHuman has a bone called "head" too); the group they hang
+            // from is the rig's container, and its parent the pitch group.
+            var all = GetComponentsInChildren<Transform>(true);
+            for (int j = 0; j < Jn.Count; j++)
+                foreach (var t in all)
+                    if (t.name == Jn.Names[j] && !boneSet.Contains(t)) { joints[j] = t; break; }
+            container = joints[Jn.Hips].parent;
+            pitch = container.parent;
+            var index = new Dictionary<Transform, int>();
+            for (int i = 0; i < bones.Length; i++) index[bones[i]] = i;
+            parentIdx = new int[bones.Length];
+            for (int i = 0; i < bones.Length; i++) parentIdx[i] = bones[i].parent != null && index.TryGetValue(bones[i].parent, out var p) ? p : -1;
+            world = new Quaternion[bones.Length];
+
+            // Bind-pose positions (MakeHuman's A-pose) in the container's frame, for the limb corrections.
+            var bind = body.sharedMesh.bindposes;
+            var meshToContainer = container.worldToLocalMatrix * body.transform.localToWorldMatrix;
+            Vector3 RestPos(string n)
+            {
+                for (int i = 0; i < bones.Length; i++)
+                    if (bones[i].name == n) return (meshToContainer * bind[i].inverse).GetColumn(3);
+                return Vector3.zero;
+            }
+            Transform Bone(string n) { foreach (var b in bones) if (b.name == n) return b; return null; }
+            rootBone = Bone("root");
+
+            // The game's left (lead) side is its +x: which of MakeHuman's .L/.R that is was checked by the web game; in
+            // Unity, mirrored, the lead side is −x.
+            bool leftIsL = RestPos("upperarm01.L").x < 0;
+            string Sd(bool lead) => lead == leftIsL ? "L" : "R";
+
+            var list = new Dictionary<string, Follow>
+            {
+                ["root"] = new Follow { joint = Jn.Hips, share = 1 },
+                ["spine03"] = new Follow { joint = Jn.Spine, share = 0.35f },
+                ["spine02"] = new Follow { joint = Jn.Spine, share = 0.7f },
+                ["spine01"] = new Follow { joint = Jn.Spine, share = 1 },
+                ["neck01"] = new Follow { joint = Jn.Head, share = 0.5f },
+                ["head"] = new Follow { joint = Jn.Head, share = 1 },
+            };
+            var limbOf = new Dictionary<string, string>();
+            foreach (var lead in new[] { true, false })
+            {
+                string S = Sd(lead);
+                int sh = lead ? Jn.LShoulder : Jn.RShoulder, el = lead ? Jn.LElbow : Jn.RElbow;
+                int hp = lead ? Jn.LHip : Jn.RHip, kn = lead ? Jn.LKnee : Jn.RKnee, ft = lead ? Jn.LFoot : Jn.RFoot;
+                list[$"upperarm01.{S}"] = new Follow { joint = sh, share = 1 }; limbOf[$"upperarm01.{S}"] = $"lowerarm01.{S}";
+                list[$"lowerarm01.{S}"] = new Follow { joint = el, share = 1 }; limbOf[$"lowerarm01.{S}"] = $"wrist.{S}";
+                list[$"upperleg01.{S}"] = new Follow { joint = hp, share = 1 }; limbOf[$"upperleg01.{S}"] = $"lowerleg01.{S}";
+                list[$"lowerleg01.{S}"] = new Follow { joint = kn, share = 1 }; limbOf[$"lowerleg01.{S}"] = $"foot.{S}";
+                list[$"foot.{S}"] = new Follow { joint = ft, share = 1 };
+            }
+            foreach (var kv in limbOf)
+            {
+                var dir = (RestPos(kv.Value) - RestPos(kv.Key)).normalized;
+                list[kv.Key].correction = Quaternion.FromToRotation(dir, Vector3.down);
+            }
+            follows = new Follow[bones.Length];
+            for (int i = 0; i < bones.Length; i++) follows[i] = list.TryGetValue(bones[i].name, out var fo) ? fo : null;
+
+            animator = new FighterAnimator(fighter, m, traits, height);
+        }
+
+        /// <summary>The web game's XYZ Euler (R = Rx·Ry·Rz) as a quaternion, mirrored into Unity's frame.</summary>
+        static Quaternion FromRh(D3 e)
+        {
+            double cx = System.Math.Cos(e.x / 2), sx = System.Math.Sin(e.x / 2);
+            double cy = System.Math.Cos(e.y / 2), sy = System.Math.Sin(e.y / 2);
+            double cz = System.Math.Cos(e.z / 2), sz = System.Math.Sin(e.z / 2);
+            // q = qx · qy · qz
+            double x = sx * cy * cz + cx * sy * sz;
+            double y = cx * sy * cz - sx * cy * sz;
+            double z = cx * cy * sz + sx * sy * cz;
+            double w = cx * cy * cz - sx * sy * sz;
+            return new Quaternion((float)x, (float)-y, (float)-z, (float)w);
+        }
+
+        public void Render(float dt, float time, float groundY) => Show(animator.Update(dt, time), groundY);
+
+        /// <summary>Put an animator output on the rig (Render does this every frame; tools can pose it directly).</summary>
+        public void Show(AnimOutput o, float groundY)
+        {
+            var dp = fighter.drawPos;
+            transform.position = new Vector3(dp.x, dp.y + groundY, dp.z);
+            // A right-handed yaw, mirrored: the same turn the other way round.
+            transform.rotation = Quaternion.Euler(0, -(float)(o.yaw * Mathf.Rad2Deg), 0);
+
+            for (int j = 0; j < Jn.Count; j++)
+            {
+                jointLocal[j] = FromRh(o.joints[j]);
+                if (joints[j] != null) joints[j].localRotation = jointLocal[j];
+            }
+            var hp = new Vector3(hipsRest.x - (float)o.hips.x, hipsRest.y + (float)(o.hips.y - metricsHipsY), hipsRest.z + (float)o.hips.z);
+            joints[Jn.Hips].localPosition = hp;
+            // Pitch about the feet (mirrored: x rotations keep their sign), raised so the body rests on the floor.
+            pitch.localRotation = FromRh(new D3(o.pitch, 0, 0));
+            pitch.localPosition = new Vector3(0, (float)o.lift, 0);
+            Sync(hp);
+        }
+
+        /// <summary>Port of HumanRig.sync: the joints onto the 67-bone skeleton.</summary>
+        void Sync(Vector3 hipsPos)
+        {
+            for (int n = 0; n < Jn.Count; n++)
+            {
+                var p = JointParent[n] >= 0 ? jointWorld[JointParent[n]] : Quaternion.identity;
+                jointParentWorld[n] = p;
+                jointWorld[n] = p * jointLocal[n];
+            }
+            for (int i = 0; i < bones.Length; i++)
+            {
+                var b = bones[i];
+                var pw = parentIdx[i] >= 0 ? world[parentIdx[i]] : Quaternion.identity;
+                var f = follows[i];
+                if (f == null)
+                {
+                    // Fingers (fists), fitted jewellery and the rest keep what the web game left them at rest.
+                    world[i] = pw * b.localRotation;
+                    continue;
+                }
+                var tmp = f.share >= 1 ? jointWorld[f.joint] : jointParentWorld[f.joint] * Quaternion.Slerp(Quaternion.identity, jointLocal[f.joint], f.share);
+                tmp *= f.correction;
+                world[i] = tmp;
+                b.localRotation = Quaternion.Inverse(pw) * tmp;
+            }
+            if (rootBone != null) rootBone.localPosition = hipsPos;
+        }
+    }
+}

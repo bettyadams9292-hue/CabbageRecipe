@@ -29662,6 +29662,7 @@ GameObject:
   - component: {fileID: 1420888438}
   - component: {fileID: 1420888437}
   - component: {fileID: 1420888436}
+  - component: {fileID: 1420888440}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -29720,6 +29721,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   cameraRig: {fileID: 1709310167}
+  characters: {fileID: 1420888440}
   seed: 12345
 --- !u!4 &1420888439
 Transform:
@@ -29736,6 +29738,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1420888440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1420888435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cec9a31dcea4454c867c1c46218c773, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HardGraft.Game::HardGraft.Game.CharacterLibrary
+  player:
+    prefab: {fileID: -5703299460676124223, guid: 7385f6844c661384fbe824fdcaa2886a, type: 3}
+    info: {fileID: 4900000, guid: f1c2bff109f99654e8d6a95e13a1ad33, type: 3}
+  others:
+  - prefab: {fileID: 3201224840315567827, guid: a513be6eddf105b418e7c533a1a3850d, type: 3}
+    info: {fileID: 4900000, guid: 3a30b89c63e8b084399a05a2c5c13555, type: 3}
+  - prefab: {fileID: 3201224840315567827, guid: 1da1504c1c0bb5f4a83be8a404d51296, type: 3}
+    info: {fileID: 4900000, guid: 236514f47b9de494aa95996c07b4e1e8, type: 3}
+  - prefab: {fileID: 3201224840315567827, guid: 45cd7e8a6ce45874db87be7560e19620, type: 3}
+    info: {fileID: 4900000, guid: 39388813c2f298d4ba0516b4272cbf12, type: 3}
+  - prefab: {fileID: 3201224840315567827, guid: 96074192dab5e934fa3c2eac0a279ac7, type: 3}
+    info: {fileID: 4900000, guid: 65db7ccc418b25a4ca455a01cd86cd33, type: 3}
 --- !u!1 &1422058380
 GameObject:
   m_ObjectHideFlags: 0

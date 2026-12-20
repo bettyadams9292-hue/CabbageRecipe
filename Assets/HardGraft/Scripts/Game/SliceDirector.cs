@@ -95,7 +95,7 @@ namespace HardGraft.Game
             {
                 world.Sim.Remove(a.fighter);
                 world.Tokens.Release(a.fighter);
-                Destroy(a.view.gameObject);
+                Destroy(a.ViewTransform.gameObject);
                 world.Actors.Remove(a);
             }
             world.Player.Respawn();

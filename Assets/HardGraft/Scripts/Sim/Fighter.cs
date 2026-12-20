@@ -94,6 +94,10 @@ namespace HardGraft.Sim
 
         public V3 pos;
         public V3 prevPos;
+        /// <summary>Where they're drawn this frame: between prevPos and pos (render/interp.ts). Set by the view.</summary>
+        public V3 drawPos;
+        /// <summary>The appearance's height scale (1 = average): the animator aims high shots at the head.</summary>
+        public float bodyHeight = 1;
         public V3 vel;
         /// <summary>Knockback velocity on the ground; decays over time. (2.5D: a speed along x.)</summary>
         public V2 knock;
@@ -173,6 +177,7 @@ namespace HardGraft.Sim
             spawnYaw = cfg.yaw;
             pos = spawn;
             prevPos = pos;
+            drawPos = pos;
             fwd = V2.FromYaw(cfg.yaw);
         }
 

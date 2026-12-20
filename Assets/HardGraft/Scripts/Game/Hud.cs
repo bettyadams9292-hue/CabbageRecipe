@@ -124,7 +124,7 @@ namespace HardGraft.Game
             foreach (var a in world.Actors)
             {
                 if (a.say == null || Time.time > a.sayUntil || a.fighter.IsKO) continue;
-                var sp = cam.WorldToScreenPoint(a.view.transform.position + Vector3.up * 2.15f);
+                var sp = cam.WorldToScreenPoint(a.ViewTransform.position + Vector3.up * 2.15f);
                 if (sp.z <= 0) continue;
                 var size = bubble.CalcSize(new GUIContent(a.say)) + new Vector2(16, 8);
                 GUI.Box(new Rect(sp.x - size.x / 2, Screen.height - sp.y - size.y, size.x, size.y), a.say, bubble);
