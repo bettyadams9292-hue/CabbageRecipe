@@ -1,0 +1,692 @@
+{
+ "thug": {
+  "id": "thug",
+  "name": "Street Thug",
+  "description": "Swings wild, gives up when it goes wrong.",
+  "style": "street",
+  "attributes": {
+   "strength": 6,
+   "speed": 5,
+   "endurance": 5,
+   "agility": 4,
+   "defence": 4,
+   "technique": 3
+  },
+  "level": 1,
+  "aggression": 0.35,
+  "blockChance": 0.15,
+  "dodgeChance": 0.05,
+  "parryChance": 0,
+  "range": 0.95,
+  "comboLength": 2,
+  "grabChance": 0.06,
+  "specialChance": 0.05,
+  "retreatsWhenTired": false,
+  "reactionFrames": 22,
+  "cashDrop": 6,
+  "xp": 25,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Have that!",
+    "Sleep!",
+    "Night night!"
+   ]
+  }
+ },
+ "hothead": {
+  "id": "hothead",
+  "name": "Hothead",
+  "description": "Fast and aggressive. Never stops coming.",
+  "style": "street",
+  "secondaryStyle": "kickboxing",
+  "attributes": {
+   "strength": 5,
+   "speed": 9,
+   "endurance": 6,
+   "agility": 8,
+   "defence": 3,
+   "technique": 4
+  },
+  "level": 2,
+  "aggression": 0.7,
+  "blockChance": 0.1,
+  "dodgeChance": 0.2,
+  "parryChance": 0.02,
+  "range": 0.9,
+  "comboLength": 3,
+  "grabChance": 0.03,
+  "specialChance": 0.12,
+  "retreatsWhenTired": false,
+  "reactionFrames": 14,
+  "cashDrop": 8,
+  "xp": 35,
+  "tell": {
+   "on": "special",
+   "lines": [
+    "Come here!",
+    "Get in!",
+    "Raaah!"
+   ]
+  }
+ },
+ "bruiser": {
+  "id": "bruiser",
+  "name": "Heavy Bruiser",
+  "description": "Slow, huge, hits like a bus. Hard to put down.",
+  "style": "street",
+  "attributes": {
+   "strength": 12,
+   "speed": 3,
+   "endurance": 10,
+   "agility": 2,
+   "defence": 9,
+   "technique": 4
+  },
+  "level": 3,
+  "aggression": 0.45,
+  "blockChance": 0.25,
+  "dodgeChance": 0,
+  "parryChance": 0,
+  "range": 0.85,
+  "comboLength": 2,
+  "grabChance": 0.18,
+  "specialChance": 0.2,
+  "retreatsWhenTired": false,
+  "reactionFrames": 26,
+  "cashDrop": 12,
+  "xp": 50,
+  "tell": {
+   "on": "grab",
+   "lines": [
+    "C'mere, you!",
+    "Got ya!",
+    "Big hug!"
+   ]
+  }
+ },
+ "defender": {
+  "id": "defender",
+  "name": "Doorman",
+  "description": "Keeps his guard up and punishes mistakes. Be patient.",
+  "style": "kickboxing",
+  "attributes": {
+   "strength": 7,
+   "speed": 5,
+   "endurance": 9,
+   "agility": 5,
+   "defence": 11,
+   "technique": 7
+  },
+  "level": 3,
+  "aggression": 0.3,
+  "blockChance": 0.6,
+  "dodgeChance": 0.05,
+  "parryChance": 0.22,
+  "range": 1,
+  "comboLength": 2,
+  "grabChance": 0.05,
+  "specialChance": 0.1,
+  "retreatsWhenTired": true,
+  "reactionFrames": 10,
+  "cashDrop": 12,
+  "xp": 45,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Wrong move.",
+    "Out you go."
+   ]
+  }
+ },
+ "tooled": {
+  "id": "tooled",
+  "name": "Tooled-up Lad",
+  "description": "Carries a weapon and isn’t afraid to use it. Disarm him with a knockdown.",
+  "style": "street",
+  "attributes": {
+   "strength": 7,
+   "speed": 6,
+   "endurance": 6,
+   "agility": 5,
+   "defence": 5,
+   "technique": 4
+  },
+  "level": 2,
+  "aggression": 0.45,
+  "blockChance": 0.15,
+  "dodgeChance": 0.1,
+  "parryChance": 0,
+  "range": 1.05,
+  "comboLength": 1,
+  "grabChance": 0.02,
+  "specialChance": 0,
+  "retreatsWhenTired": false,
+  "reactionFrames": 16,
+  "weapon": "bat",
+  "cashDrop": 10,
+  "xp": 35,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Look what I've got!",
+    "Taste this!"
+   ]
+  }
+ },
+ "boxer": {
+  "id": "boxer",
+  "name": "Skilled Boxer",
+  "description": "Tight guard, slips punches, punishes mistakes.",
+  "style": "boxing",
+  "attributes": {
+   "strength": 7,
+   "speed": 9,
+   "endurance": 8,
+   "agility": 7,
+   "defence": 8,
+   "technique": 8
+  },
+  "level": 4,
+  "aggression": 0.6,
+  "blockChance": 0.45,
+  "dodgeChance": 0.3,
+  "parryChance": 0.15,
+  "range": 0.85,
+  "comboLength": 4,
+  "grabChance": 0,
+  "specialChance": 0.15,
+  "retreatsWhenTired": true,
+  "reactionFrames": 10,
+  "cashDrop": 14,
+  "xp": 60,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Hands up!",
+    "Right hand coming!"
+   ]
+  }
+ },
+ "kickboxer": {
+  "id": "kickboxer",
+  "name": "Kickboxer",
+  "description": "Keeps you at the end of their legs.",
+  "style": "kickboxing",
+  "attributes": {
+   "strength": 7,
+   "speed": 8,
+   "endurance": 8,
+   "agility": 8,
+   "defence": 6,
+   "technique": 7
+  },
+  "level": 4,
+  "aggression": 0.6,
+  "blockChance": 0.35,
+  "dodgeChance": 0.2,
+  "parryChance": 0.08,
+  "range": 1.15,
+  "comboLength": 3,
+  "grabChance": 0.02,
+  "specialChance": 0.15,
+  "retreatsWhenTired": true,
+  "reactionFrames": 12,
+  "cashDrop": 14,
+  "xp": 60,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Head kick!",
+    "Watch the legs!"
+   ]
+  }
+ },
+ "grappler": {
+  "id": "grappler",
+  "name": "Grappler",
+  "description": "Shoots for your legs and keeps you on the floor.",
+  "style": "wrestling",
+  "secondaryStyle": "bjj",
+  "attributes": {
+   "strength": 9,
+   "speed": 6,
+   "endurance": 9,
+   "agility": 6,
+   "defence": 7,
+   "technique": 7
+  },
+  "level": 4,
+  "aggression": 0.55,
+  "blockChance": 0.35,
+  "dodgeChance": 0.05,
+  "parryChance": 0.03,
+  "range": 0.95,
+  "comboLength": 2,
+  "grabChance": 0.4,
+  "specialChance": 0.1,
+  "retreatsWhenTired": true,
+  "reactionFrames": 14,
+  "cashDrop": 14,
+  "xp": 60,
+  "tell": {
+   "on": "grab",
+   "lines": [
+    "Legs!",
+    "Taking you down!",
+    "Floor!"
+   ]
+  }
+ },
+ "elite": {
+  "id": "elite",
+  "name": "Enforcer",
+  "description": "Dunc’s best. Fast, hard and clever.",
+  "style": "kickboxing",
+  "secondaryStyle": "muay_thai",
+  "attributes": {
+   "strength": 10,
+   "speed": 9,
+   "endurance": 10,
+   "agility": 8,
+   "defence": 9,
+   "technique": 9
+  },
+  "level": 6,
+  "aggression": 0.6,
+  "blockChance": 0.45,
+  "dodgeChance": 0.25,
+  "parryChance": 0.18,
+  "range": 1,
+  "comboLength": 3,
+  "grabChance": 0.12,
+  "specialChance": 0.2,
+  "retreatsWhenTired": true,
+  "reactionFrames": 9,
+  "cashDrop": 25,
+  "xp": 90
+ },
+ "rival": {
+  "id": "rival",
+  "name": "Rival",
+  "description": "Muay Thai and boxing. Switches stance, reads you, counters.",
+  "style": "muay_thai",
+  "secondaryStyle": "boxing",
+  "attributes": {
+   "strength": 10,
+   "speed": 9,
+   "endurance": 10,
+   "agility": 8,
+   "defence": 9,
+   "technique": 10
+  },
+  "level": 6,
+  "aggression": 0.65,
+  "blockChance": 0.45,
+  "dodgeChance": 0.25,
+  "parryChance": 0.25,
+  "range": 0.95,
+  "comboLength": 4,
+  "grabChance": 0.15,
+  "specialChance": 0.2,
+  "retreatsWhenTired": true,
+  "reactionFrames": 8,
+  "cashDrop": 30,
+  "xp": 120
+ },
+ "hooded": {
+  "id": "hooded",
+  "name": "Hooded Fighter",
+  "description": "Quick hands, hood up. Hits and slips back out.",
+  "style": "street",
+  "secondaryStyle": "boxing",
+  "attributes": {
+   "strength": 6,
+   "speed": 9,
+   "endurance": 6,
+   "agility": 9,
+   "defence": 5,
+   "technique": 6
+  },
+  "level": 3,
+  "aggression": 0.55,
+  "blockChance": 0.2,
+  "dodgeChance": 0.35,
+  "parryChance": 0.05,
+  "range": 0.95,
+  "comboLength": 3,
+  "grabChance": 0.02,
+  "specialChance": 0.1,
+  "retreatsWhenTired": true,
+  "reactionFrames": 12,
+  "cashDrop": 9,
+  "xp": 40,
+  "tell": {
+   "on": "special",
+   "lines": [
+    "Too slow.",
+    "Behind you."
+   ]
+  }
+ },
+ "runner": {
+  "id": "runner",
+  "name": "Runner",
+  "description": "Fast and agile. Darts in, dodges everything, never stands still.",
+  "style": "kickboxing",
+  "attributes": {
+   "strength": 5,
+   "speed": 11,
+   "endurance": 6,
+   "agility": 11,
+   "defence": 4,
+   "technique": 6
+  },
+  "level": 3,
+  "aggression": 0.6,
+  "blockChance": 0.05,
+  "dodgeChance": 0.35,
+  "parryChance": 0.02,
+  "range": 1.1,
+  "comboLength": 2,
+  "grabChance": 0,
+  "specialChance": 0.15,
+  "retreatsWhenTired": true,
+  "reactionFrames": 10,
+  "cashDrop": 8,
+  "xp": 40,
+  "tell": {
+   "on": "special",
+   "lines": [
+    "Catch me!",
+    "Zoom!"
+   ]
+  }
+ },
+ "knifeman": {
+  "id": "knifeman",
+  "name": "Blade Merchant",
+  "description": "Carries a knife. Fast and nasty: knock it out of his hand.",
+  "style": "street",
+  "attributes": {
+   "strength": 6,
+   "speed": 9,
+   "endurance": 6,
+   "agility": 8,
+   "defence": 4,
+   "technique": 6
+  },
+  "level": 3,
+  "aggression": 0.5,
+  "blockChance": 0.1,
+  "dodgeChance": 0.25,
+  "parryChance": 0,
+  "range": 0.8,
+  "comboLength": 1,
+  "grabChance": 0,
+  "specialChance": 0,
+  "retreatsWhenTired": true,
+  "reactionFrames": 12,
+  "weapon": "knife",
+  "cashDrop": 10,
+  "xp": 45,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "I'll cut ya!",
+    "Stand still!"
+   ]
+  }
+ },
+ "brawler": {
+  "id": "brawler",
+  "name": "Pub Brawler",
+  "description": "Big wild haymakers. Runs at you swinging.",
+  "style": "street",
+  "attributes": {
+   "strength": 10,
+   "speed": 5,
+   "endurance": 8,
+   "agility": 4,
+   "defence": 5,
+   "technique": 3
+  },
+  "level": 3,
+  "aggression": 0.8,
+  "blockChance": 0.05,
+  "dodgeChance": 0,
+  "parryChance": 0,
+  "range": 0.85,
+  "comboLength": 3,
+  "grabChance": 0.15,
+  "specialChance": 0.25,
+  "retreatsWhenTired": false,
+  "reactionFrames": 18,
+  "cashDrop": 10,
+  "xp": 45,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Haymaker!",
+    "Here it comes!"
+   ]
+  }
+ },
+ "casual": {
+  "id": "casual",
+  "name": "Football Casual",
+  "description": "Comes in a firm. Smartly dressed, works the angles with his mates.",
+  "style": "street",
+  "secondaryStyle": "boxing",
+  "attributes": {
+   "strength": 8,
+   "speed": 7,
+   "endurance": 8,
+   "agility": 6,
+   "defence": 6,
+   "technique": 6
+  },
+  "level": 4,
+  "aggression": 0.55,
+  "blockChance": 0.3,
+  "dodgeChance": 0.15,
+  "parryChance": 0.08,
+  "range": 0.9,
+  "comboLength": 3,
+  "grabChance": 0.08,
+  "specialChance": 0.12,
+  "retreatsWhenTired": true,
+  "reactionFrames": 12,
+  "cashDrop": 14,
+  "xp": 55
+ },
+ "gang_enforcer": {
+  "id": "gang_enforcer",
+  "name": "Gang Enforcer",
+  "description": "The firm’s muscle. Heavy hitter who can grapple too.",
+  "style": "muay_thai",
+  "secondaryStyle": "wrestling",
+  "attributes": {
+   "strength": 11,
+   "speed": 8,
+   "endurance": 10,
+   "agility": 7,
+   "defence": 9,
+   "technique": 8
+  },
+  "level": 6,
+  "aggression": 0.6,
+  "blockChance": 0.4,
+  "dodgeChance": 0.15,
+  "parryChance": 0.15,
+  "range": 0.95,
+  "comboLength": 3,
+  "grabChance": 0.18,
+  "specialChance": 0.2,
+  "retreatsWhenTired": false,
+  "reactionFrames": 10,
+  "cashDrop": 28,
+  "xp": 100,
+  "tell": {
+   "on": "heavy",
+   "lines": [
+    "Message from the boss!",
+    "Lights out!"
+   ]
+  }
+ },
+ "docker": {
+  "id": "docker",
+  "name": "Dock Worker",
+  "description": "Huge forearms from lifting all day. Grabs and throws.",
+  "style": "wrestling",
+  "attributes": {
+   "strength": 12,
+   "speed": 4,
+   "endurance": 11,
+   "agility": 3,
+   "defence": 8,
+   "technique": 5
+  },
+  "level": 4,
+  "aggression": 0.45,
+  "blockChance": 0.25,
+  "dodgeChance": 0,
+  "parryChance": 0,
+  "range": 0.85,
+  "comboLength": 2,
+  "grabChance": 0.35,
+  "specialChance": 0.1,
+  "retreatsWhenTired": false,
+  "reactionFrames": 20,
+  "cashDrop": 12,
+  "xp": 55,
+  "tell": {
+   "on": "grab",
+   "lines": [
+    "Over the side!",
+    "Lift!"
+   ]
+  }
+ },
+ "bouncer": {
+  "id": "bouncer",
+  "name": "Bouncer",
+  "description": "Massive doorman. Blocks everything, then throws you out.",
+  "style": "boxing",
+  "secondaryStyle": "wrestling",
+  "attributes": {
+   "strength": 11,
+   "speed": 5,
+   "endurance": 11,
+   "agility": 4,
+   "defence": 12,
+   "technique": 7
+  },
+  "level": 5,
+  "aggression": 0.35,
+  "blockChance": 0.6,
+  "dodgeChance": 0,
+  "parryChance": 0.2,
+  "range": 0.9,
+  "comboLength": 2,
+  "grabChance": 0.25,
+  "specialChance": 0.1,
+  "retreatsWhenTired": false,
+  "reactionFrames": 12,
+  "cashDrop": 18,
+  "xp": 70,
+  "tell": {
+   "on": "grab",
+   "lines": [
+    "You're barred!",
+    "Out!"
+   ]
+  }
+ },
+ "security": {
+  "id": "security",
+  "name": "Security Guard",
+  "description": "Shop security. Holds you until the police arrive.",
+  "style": "street",
+  "secondaryStyle": "wrestling",
+  "attributes": {
+   "strength": 8,
+   "speed": 5,
+   "endurance": 8,
+   "agility": 5,
+   "defence": 8,
+   "technique": 5
+  },
+  "level": 3,
+  "aggression": 0.4,
+  "blockChance": 0.4,
+  "dodgeChance": 0,
+  "parryChance": 0.05,
+  "range": 0.9,
+  "comboLength": 2,
+  "grabChance": 0.3,
+  "specialChance": 0,
+  "retreatsWhenTired": false,
+  "reactionFrames": 14,
+  "cashDrop": 0,
+  "xp": 30
+ },
+ "police": {
+  "id": "police",
+  "name": "Police Officer",
+  "description": "Wants to arrest you. Grabs, holds and doesn’t give up.",
+  "style": "wrestling",
+  "secondaryStyle": "boxing",
+  "attributes": {
+   "strength": 9,
+   "speed": 7,
+   "endurance": 10,
+   "agility": 6,
+   "defence": 9,
+   "technique": 7
+  },
+  "level": 5,
+  "aggression": 0.55,
+  "blockChance": 0.45,
+  "dodgeChance": 0.05,
+  "parryChance": 0.1,
+  "range": 0.9,
+  "comboLength": 2,
+  "grabChance": 0.4,
+  "specialChance": 0,
+  "retreatsWhenTired": false,
+  "reactionFrames": 12,
+  "cashDrop": 0,
+  "xp": 20
+ },
+ "boss": {
+  "id": "boss",
+  "name": "Big Dunc",
+  "description": "Runs the fight club. Goes berserk when hurt.",
+  "style": "muay_thai",
+  "secondaryStyle": "wrestling",
+  "attributes": {
+   "strength": 14,
+   "speed": 7,
+   "endurance": 14,
+   "agility": 6,
+   "defence": 12,
+   "technique": 10
+  },
+  "level": 8,
+  "aggression": 0.6,
+  "blockChance": 0.4,
+  "dodgeChance": 0.1,
+  "parryChance": 0.2,
+  "range": 0.9,
+  "comboLength": 3,
+  "grabChance": 0.25,
+  "specialChance": 0.25,
+  "retreatsWhenTired": false,
+  "reactionFrames": 9,
+  "cashDrop": 60,
+  "xp": 250,
+  "boss": true
+ }
+}
