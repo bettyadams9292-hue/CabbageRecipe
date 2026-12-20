@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hardgraft-bridge",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/Derek/Desktop/HardGraft/street-fight-uk/node_modules/vite/bin/vite.js",
+        "--config",
+        "C:/Users/Derek/HardGraft/Tools/Bridge/vite.bridge.config.mjs"
+      ],
+      "port": 5199
+    }
+  ]
+}
