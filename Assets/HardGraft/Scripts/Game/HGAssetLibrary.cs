@@ -16,8 +16,8 @@ namespace HardGraft.Game
     /// box's door) looks down +Z;</item>
     /// <item><b>standing on y = 0, centred on x and z</b>.</item>
     /// </list>
-    /// Each entry has a <see cref="Entry.role"/> (what it is in the game's terms: "house.semi", "lamp.street",
-    /// "bin.wheelie"…), which is how the world asks for things.
+    /// Each entry has a <see cref="Entry.role"/> (what it is in the game's terms: "facade.semi", "street.lamp",
+    /// "prop.bin"…; Tools/Assets/roles.txt), which is how the world asks for things.
     /// </summary>
     [CreateAssetMenu(menuName = "Hard Graft/Asset Library")]
     public sealed class HGAssetLibrary : ScriptableObject
@@ -31,7 +31,7 @@ namespace HardGraft.Game
             public string name;
             /// <summary>Catalogue group and category ("03_ENVIRONMENTS", "Buildings").</summary>
             public string group, category;
-            /// <summary>What it is to the game ("house.semi"); empty if it has no role yet (it can still be found by name).</summary>
+            /// <summary>What it is to the game ("facade.semi"); empty if it has no role yet (it can still be found by name).</summary>
             public string role;
             /// <summary>The imported model (the FBX's root).</summary>
             public GameObject prefab;

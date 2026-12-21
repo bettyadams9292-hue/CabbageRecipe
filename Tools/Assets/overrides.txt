@@ -1,0 +1,119 @@
+# Per-model fixes found on the contact sheets.
+# sloyd_id | yaw (deg, blank = keep) | role (blank = keep) | dim | metres | usable (yes/no/blank) | note
+# --- Buildings (sheets yaw_Buildings_*.png)
+nx7ht53k|90|building.shop_unit|height|4.0||single-storey shop unit, door on its long side
+gf2nb56e||||7.5||two storeys: shop and one floor over
+8v7wh8oq||||7.5||two storeys: shop and one floor over
+w4htrja7||part.shopfront|height|3.8||a ground-floor shopfront panel, no storeys above
+1qjlcx68|90|||||
+cts45qc4||||8||
+krai674m||||45||
+uy0rfqr3|90|||8.5||
+4byg2qcs||||8.5||
+ghdoa2as||||7.5||parade of five shop units, flats over
+zfz07mol||||7.5||parade of five shop units, flats over
+rl5wrk3s||||8.5||two-storey office
+9s4qsjg5|180|||||a few stray fragments float near it
+ny9fcu0w||||5||single-storey supermarket
+2xcqk4jv||||7.5||
+ykis2hnx|90|||13||four-storey tenement
+k1vhlga4|90||||no|retexture is broken (grey patches over the brick); use 38edw8ne BrickHouse (holes fixed)
+38edw8ne|90|||||
+xxjwcyov||facade.office|height|14||Victorian four-storey commercial block
+cspmewtp||||24||six storeys over a podium
+qfn6cfjv||||9.5||
+1g4et8iu||||12.5||
+g2e4tqqu||||45||
+o7qvar85||||9.5||
+ye9tf391||||12.5||
+ij8izwn0||facade.house_front|height|8.5|yes|house with its own walled yard (catalogued as a diorama but a real building)
+hggoevb7||facade.tower_base|height|5.5|yes|just the tower's podium/entrance block
+ycoym45b||backdrop.skyline|height|60|yes|a grey city skyline card: distant backdrop only
+# --- Vehicles
+vjs5sw5j|90|||||
+n0mzg0i6||||||a toy robot, not a car
+w8hkqrix|||height|3.2||a stubby model (wide for its length): scaled by height, so 9.6 m long and 3.7 m wide
+# --- Street furniture (lamps: the arm reaches over the road, +Z)
+0t9uq23s|90|||||arm reaches +Z
+t2iby0ad|90|||||arm reaches +Z
+7kt11g9k||||||arm reaches +Z
+1b0thu7v|90|||||
+8h1nmzme|90|||||
+v61xpxen|90|||||
+btssctec||||||lumpy, melted-looking lid
+egrs8xcu|90|||||open side faces +Z
+539tpafp|90|||||open side faces +Z
+9zw3blh8|90|||||cross-arms across the front; wires stick out 3-4 m
+yb9ma7om|||||no|broken mesh (a tangle); use 3a8aav1l DrainGrate_AAA
+ve4nadjn||||||the road edge (double yellow lines) is at +Z
+5w93yokq||||1.5||a long low board sign on two legs
+# --- Building parts
+p3y2t7jm|90|||||
+7zt68phl|270|||||the bottom step faces +Z
+noiqq6ut|270|||||the bottom step faces +Z
+af9p8xxg|||||no|loose flat bits lie round the pipe; use mlevpiuj or s29uxicz
+qlx61yfk|22|wall.garden|height|0.9||a low garden wall with piers, modelled at an angle (turned straight)
+7x7sh83c|||||no|half-melted shutter with holes in it; use the other roller shutters
+9zlw8r1g||||||slats have white gaps (looks broken: fine for a derelict shop)
+ttwl1dxk|180|||||an enclosed stair tower, open side faces +Z
+qlu5ej34|90|part.brick_bay|height|2.6||a small brick bay with a window
+ossdzlfh|90|||||
+tcipggg8|90|||||
+08worzys||part.window_broken|||| the glass is smashed
+b5kf9ej0||||||sci-fi: not for Brack's streets
+t3ybforq||||||sci-fi: not for Brack's streets
+# --- Fences and gates
+p05sg417||fence.chainlink_torn|||| torn netting hanging off two posts
+vn6v63mu||fence.wood_corner|||| an L-shaped corner run
+kbti54zr|||||no|two picket panels crossed through each other
+igbysdq8|||||no|blobby, melted pickets
+c46gx5uy|45|||||railing modelled on the diagonal (turned straight)
+# --- Parks and gardens
+wr8u7t6u||garden.washing|height|0.8||washing on a line with no posts
+pwr3fxs2||||20||a court in a walled pit
+47jglnq8|||height|4||a caged court
+w6ouipxg|||||no|only fragments of the fence; no floor
+# --- Trees
+zafblut8||tree.park|height|10||a broad spreading tree
+feci3pu0|||height|6.5||lollipop street tree in its own tree pit
+3renrfqr||||||loose leaf clumps round its base
+# --- Litter and debris
+n8hlum5j||litter.bike_frame|long|1.05||a bare bicycle frame
+3hci7bq8||litter.cigarette|long|0.085||one cigarette
+i4wdd0zp||litter.packet|long|0.09||a white packet
+0zroryap|||height|0.1||
+ogcyf5y3||litter.tyre|height|0.65||one tyre standing on its tread
+nkfrsp2p|||height|0.5||a low spread of rubbish
+# --- Security and utilities
+d64d5ocr|180|||||
+c7dq94f8|180|||||
+3hs4uit0||security.cctv_post|height|4||a CCTV post with two cameras
+1mlzaal1|270|||||
+r8uwnk8x||street.utility_pit|long|1.2||a concrete cable pit with its lid
+jyahbdzi|90|||||
+cj9173zp||||||modelled lying flat (face up)
+# --- scale fixes from the scale sheets
+hhhvejlz||||3.4||
+67kvbgbn||||1.8||its three bins come out at about 1.07 m
+iu291j0c||||11||a row of four three-storey Victorian terraces (about 5 m a house)
+2vr6lhk6||||2.7||
+7tk6v3fu||||8||
+# --- Interiors and props
+29f8laoe|90|||||mirror door faces +Z
+jl440sn7|90|||||
+s6tzpz9y||decor.bowl|max|0.35||catalogued as a FloatingShelf but it is a stone bowl
+mnc7d6zq||prop.shelves|height|1.8||a tall narrow bookcase (catalogued as a WallShelf)
+6zzt00pd||prop.mattress_old|||| a stained mattress propped up on its edge
+i196aqgl|180|||||
+vwm7nfpy|90|||||
+xt3swq7u|180|||||
+hlp3eppz|90|||||
+xy7c0yjf|180|||||
+86wp9pno|180|||||the logo side faces the customer (+Z)
+bkuqjcmc|180|||||
+l5688n6x|||height|1.0||
+5noqcwjg|90|||||
+qsiuogdf|90|||||
+75pfbu4x|90|||||
+44pkw08c|90|||||
+qw2cxb8v|||height|1.6||four flash sheets framed in a column

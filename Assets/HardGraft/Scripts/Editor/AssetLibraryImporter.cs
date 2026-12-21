@@ -1,0 +1,563 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using System.Text.RegularExpressions;
+using HardGraft.Game;
+using UnityEditor;
+using UnityEditor.AssetImporters;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace HardGraft.EditorTools
+{
+    /// <summary>
+    /// Brings the user's asset library (Desktop/HardGraft/HARD_GRAFT_ASSETS: 888 Sloyd FBX in 107 zips) into
+    /// Assets/HardGraft/Library and describes every model in Resources/HGAssetLibrary:
+    /// <list type="bullet">
+    /// <item><b>Import</b>: each zip's FBX goes to Library/&lt;group&gt;/&lt;category&gt;/&lt;zip&gt;/&lt;id&gt;_&lt;name&gt;/, its
+    /// embedded textures written beside it in Textures/ (read straight out of the FBX) so they import as real textures
+    /// (normal maps as normal maps, metal/roughness linear, capped in size).</item>
+    /// <item><b>Materials</b>: built by <see cref="LibraryPostprocessor"/> as URP Lit from the FBX's material
+    /// description: base colour and normal map, metallic 0, modest smoothness, no emission.</item>
+    /// <item><b>Rebuild Library</b>: role from Tools/Assets/roles.txt (name patterns per category), per-model fixes
+    /// from Tools/Assets/overrides.txt (yaw, role, scale), bounds measured from the meshes, scale/yaw/offset/size
+    /// written so <see cref="HGAssetLibrary.Spawn"/> stands each model at real size, front to +Z, base on y = 0.</item>
+    /// </list>
+    /// </summary>
+    public static class AssetLibraryImporter
+    {
+        public const string SourceRoot = "C:/Users/Derek/Desktop/HardGraft/HARD_GRAFT_ASSETS";
+        public const string LibraryRoot = "Assets/HardGraft/Library";
+        public const string AssetPath = "Assets/HardGraft/Resources/HGAssetLibrary.asset";
+        const string RolesPath = "Tools/Assets/roles.txt";
+        const string OverridesPath = "Tools/Assets/overrides.txt";
+
+        /// <summary>Category order: the world's first.</summary>
+        public static readonly string[] Order =
+        {
+            "03_ENVIRONMENTS/Buildings", "03_ENVIRONMENTS/Building_Parts", "03_ENVIRONMENTS/Street_Furniture",
+            "03_ENVIRONMENTS/Fences_Gates", "03_ENVIRONMENTS/Parks_Gardens_Playgrounds", "08_NATURE/Trees_Plants",
+            "02_VEHICLES/Cars_Vans_Buses", "02_VEHICLES/Bikes_Scooters", "06_PROPS/Litter_Debris", "06_PROPS/Security_Utilities",
+        };
+
+        // ------------------------------------------------------------------ catalogue
+
+        public sealed class CatRow { public string id, name, group, category, zips; }
+
+        public static List<CatRow> ReadCatalogue()
+        {
+            var rows = new List<CatRow>();
+            var lines = File.ReadAllLines(Path.Combine(SourceRoot, "MASTER_CATALOGUE.csv"), Encoding.UTF8);
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var f = SplitCsv(lines[i]);
+                if (f.Count < 5) continue;
+                rows.Add(new CatRow { id = f[0], name = f[1], group = f[2], category = f[3], zips = f[4] });
+            }
+            return rows;
+        }
+
+        static List<string> SplitCsv(string line)
+        {
+            var list = new List<string>();
+            var sb = new StringBuilder();
+            bool q = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (q)
+                {
+                    if (c == '"') { if (i + 1 < line.Length && line[i + 1] == '"') { sb.Append('"'); i++; } else q = false; }
+                    else sb.Append(c);
+                }
+                else if (c == '"') q = true;
+                else if (c == ',') { list.Add(sb.ToString()); sb.Length = 0; }
+                else sb.Append(c);
+            }
+            list.Add(sb.ToString());
+            return list;
+        }
+
+        /// <summary>How Sloyd's exporter names a model's FBX (anything odd to '_', 60 characters at most).</summary>
+        static string ExportName(string name)
+        {
+            var s = Regex.Replace(name, @"[^A-Za-z0-9 .\-]", "_");
+            return s.Length > 60 ? s.Substring(0, 60) : s;
+        }
+
+        static string FolderName(CatRow r)
+        {
+            var s = Regex.Replace(r.name, @"[^A-Za-z0-9]+", "_").Trim('_');
+            if (s.Length > 40) s = s.Substring(0, 40).Trim('_');
+            return s;
+        }
+
+        // ------------------------------------------------------------------ import
+
+        // Synchronous on purpose: a queue spread over editor ticks is lost when another script's change reloads the domain.
+        // Models already imported are skipped, so a rerun only brings in what's missing.
+
+        [MenuItem("Hard Graft/Assets/Import World Categories")]
+        public static void ImportWorld() { Import(Order); Rebuild(); }
+
+        [MenuItem("Hard Graft/Assets/Import Everything")]
+        public static void ImportAll()
+        {
+            var cats = new List<string>(Order);
+            foreach (var g in Directory.GetDirectories(SourceRoot))
+            {
+                var gn = Path.GetFileName(g);
+                if (gn.StartsWith("_") || !char.IsDigit(gn[0])) continue;
+                foreach (var c in Directory.GetDirectories(g))
+                {
+                    var key = gn + "/" + Path.GetFileName(c);
+                    if (!cats.Contains(key)) cats.Add(key);
+                }
+            }
+            Import(cats);
+            Rebuild();
+        }
+
+        /// <summary>Import categories ("03_ENVIRONMENTS/Buildings") one after another.</summary>
+        public static void Import(IEnumerable<string> cats)
+        {
+            foreach (var cat in cats)
+            {
+                try { ImportCategory(cat); }
+                catch (Exception ex) { Debug.LogError("[library] " + cat + ": " + ex); }
+            }
+        }
+
+        public static void ImportCategory(string cat)
+        {
+            var t0 = DateTime.Now;
+            var rows = ReadCatalogue();
+            var dir = Path.Combine(SourceRoot, cat);
+            if (!Directory.Exists(dir)) { Debug.LogWarning("[library] no " + dir); return; }
+            var fbxWrites = new List<KeyValuePair<string, byte[]>>();
+            int models = 0, textures = 0;
+            var seen = new List<string>();
+            foreach (var zipPath in Directory.GetFiles(dir, "*.zip"))
+            {
+                var zipName = Path.GetFileNameWithoutExtension(zipPath);
+                var inZip = rows.FindAll(r => r.zips.Contains(zipName + ".zip"));
+                using (var zip = new ZipArchive(File.OpenRead(zipPath), ZipArchiveMode.Read))
+                {
+                    foreach (var en in zip.Entries)
+                    {
+                        if (!en.Name.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase)) continue;
+                        var stem = Path.GetFileNameWithoutExtension(en.Name);
+                        var row = inZip.Find(r => ExportName(r.name) == stem)
+                                  ?? inZip.Find(r => ExportName(r.name).TrimEnd() == stem.TrimEnd())
+                                  ?? inZip.Find(r => ExportName(r.name).StartsWith(stem.TrimEnd(), StringComparison.Ordinal));
+                        if (row == null) { Debug.LogWarning("[library] no catalogue row for " + zipName + "/" + en.Name); continue; }
+                        if (seen.Contains(row.id) || ModelPath(row) != null) continue; // a variant already imported (HumanHead is in two zips)
+                        seen.Add(row.id);
+                        var folder = $"{LibraryRoot}/{cat}/{zipName}/{row.id}_{FolderName(row)}";
+                        byte[] bytes;
+                        using (var s = en.Open()) using (var ms = new MemoryStream()) { s.CopyTo(ms); bytes = ms.ToArray(); }
+                        Directory.CreateDirectory(folder + "/Textures");
+                        foreach (var tex in FbxMedia.Extract(bytes))
+                        {
+                            var tp = folder + "/Textures/" + tex.Key;
+                            if (!File.Exists(tp)) { File.WriteAllBytes(tp, tex.Value); textures++; }
+                        }
+                        fbxWrites.Add(new KeyValuePair<string, byte[]>(folder + "/" + FolderName(row) + ".fbx", bytes));
+                        models++;
+                    }
+                }
+            }
+            // Textures first, so the models find them (and their import settings) when they import.
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            foreach (var w in fbxWrites) File.WriteAllBytes(w.Key, w.Value);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            Debug.Log($"[library] {cat}: {models} models, {textures} textures in {(DateTime.Now - t0).TotalSeconds:0}s");
+        }
+
+        static Dictionary<string, string> modelPaths;
+
+        /// <summary>The imported FBX of a catalogue row, or null.</summary>
+        static string ModelPath(CatRow r)
+        {
+            if (modelPaths == null) IndexModels();
+            return modelPaths.TryGetValue(r.id, out var p) ? p : null;
+        }
+
+        static void IndexModels()
+        {
+            modelPaths = new Dictionary<string, string>();
+            if (!Directory.Exists(LibraryRoot)) return;
+            foreach (var f in Directory.GetFiles(LibraryRoot, "*.fbx", SearchOption.AllDirectories))
+            {
+                var p = f.Replace('\\', '/');
+                var folder = Path.GetFileName(Path.GetDirectoryName(p));
+                int us = folder.IndexOf('_');
+                if (us > 0) modelPaths[folder.Substring(0, us)] = p;
+            }
+        }
+
+        // ------------------------------------------------------------------ roles
+
+        sealed class Rule { public string cat, role, dim, also, note; public Regex re; public float m; public bool off; }
+        sealed class Fix { public string id, role, dim, note, usable; public float? yaw; public float m; }
+
+        static List<Rule> ReadRules()
+        {
+            var list = new List<Rule>();
+            foreach (var raw in File.ReadAllLines(RolesPath))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                var f = line.Split('|');
+                if (f.Length < 5) continue;
+                var r = new Rule
+                {
+                    cat = f[0], re = new Regex(f[1], RegexOptions.IgnoreCase), role = f[2], dim = f[3],
+                    m = float.Parse(f[4], CultureInfo.InvariantCulture), also = f.Length > 5 ? f[5] : "",
+                };
+                if (f.Length > 6 && f[6].StartsWith("off")) { r.off = true; r.note = f[6].Substring(f[6].IndexOf(':') + 1); }
+                list.Add(r);
+            }
+            return list;
+        }
+
+        static Dictionary<string, Fix> ReadFixes()
+        {
+            var d = new Dictionary<string, Fix>();
+            if (!File.Exists(OverridesPath)) return d;
+            foreach (var raw in File.ReadAllLines(OverridesPath))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                var f = line.Split('|');
+                for (int i = 0; i < f.Length; i++) f[i] = f[i].Trim();
+                var x = new Fix { id = f[0] };
+                if (f.Length > 1 && f[1] != "") x.yaw = float.Parse(f[1], CultureInfo.InvariantCulture);
+                if (f.Length > 2 && f[2] != "") x.role = f[2];
+                if (f.Length > 3 && f[3] != "") x.dim = f[3];
+                if (f.Length > 4 && f[4] != "") x.m = float.Parse(f[4], CultureInfo.InvariantCulture);
+                if (f.Length > 5 && f[5] != "") x.usable = f[5];
+                if (f.Length > 6 && f[6] != "") x.note = f[6];
+                d[x.id] = x;
+            }
+            return d;
+        }
+
+        // ------------------------------------------------------------------ rebuild
+
+        [MenuItem("Hard Graft/Assets/Rebuild Library")]
+        public static void Rebuild()
+        {
+            var t0 = DateTime.Now;
+            modelPaths = null;
+            var rows = ReadCatalogue();
+            var rules = ReadRules();
+            var fixes = ReadFixes();
+            var lib = AssetDatabase.LoadAssetAtPath<HGAssetLibrary>(AssetPath);
+            if (lib == null)
+            {
+                lib = ScriptableObject.CreateInstance<HGAssetLibrary>();
+                AssetDatabase.CreateAsset(lib, AssetPath);
+            }
+            var entries = new List<HGAssetLibrary.Entry>();
+            var unplaced = new List<string>();
+            var done = new List<string>();
+            foreach (var r in rows)
+            {
+                if (done.Contains(r.id)) continue;
+                done.Add(r.id);
+                var path = ModelPath(r);
+                var e = new HGAssetLibrary.Entry { id = r.id, name = r.name, group = r.group, category = r.category };
+                Rule rule = rules.Find(x => x.cat == r.category && x.re.IsMatch(r.name));
+                string dim = "max"; float m = 0.5f; string also = "";
+                if (rule != null)
+                {
+                    e.role = rule.role; dim = rule.dim; m = rule.m; also = rule.also;
+                    if (rule.off) { e.usable = false; e.note = rule.note; }
+                }
+                else
+                {
+                    e.role = r.category.ToLowerInvariant() + "." + Regex.Replace(r.name.Split(' ')[0], "[^A-Za-z0-9]", "").ToLowerInvariant();
+                    e.note = "no role rule; scale is a guess (largest side 0.5 m)";
+                    unplaced.Add(r.category + "/" + r.name);
+                }
+                float yaw = 0;
+                if (fixes.TryGetValue(r.id, out var fx))
+                {
+                    if (fx.yaw.HasValue) yaw = fx.yaw.Value;
+                    if (fx.role != null) e.role = fx.role;
+                    if (fx.dim != null) dim = fx.dim;
+                    if (fx.m > 0) m = fx.m;
+                    if (fx.usable == "no") e.usable = false;
+                    if (fx.usable == "yes") e.usable = true;
+                    if (fx.note != null) e.note = fx.note;
+                }
+                e.yaw = yaw;
+                if (path == null)
+                {
+                    e.usable = false;
+                    e.note = "not imported yet";
+                    entries.Add(e);
+                    continue;
+                }
+                e.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (e.prefab == null || !Measure(e.prefab, yaw, out var min, out var max))
+                {
+                    e.usable = false;
+                    e.note = "no mesh";
+                    entries.Add(e);
+                    continue;
+                }
+                var raw = max - min;
+                float rd;
+                switch (dim)
+                {
+                    case "height": rd = raw.y; break;
+                    case "width": rd = raw.x; break;
+                    case "depth": rd = raw.z; break;
+                    case "long": rd = Mathf.Max(raw.x, raw.z); break;
+                    default: rd = Mathf.Max(raw.x, Mathf.Max(raw.y, raw.z)); break;
+                }
+                e.scale = rd > 1e-6f ? m / rd : 1f;
+                var c = (min + max) * 0.5f * e.scale;
+                e.offset = new Vector3(-c.x, -min.y * e.scale, -c.z);
+                e.size = raw * e.scale;
+                entries.Add(e);
+                if (!string.IsNullOrEmpty(also))
+                    foreach (var a in also.Split(','))
+                    {
+                        var a2 = a.Trim();
+                        if (a2.Length == 0) continue;
+                        entries.Add(new HGAssetLibrary.Entry
+                        {
+                            id = e.id, name = e.name, group = e.group, category = e.category, role = a2, prefab = e.prefab,
+                            scale = e.scale, yaw = e.yaw, offset = e.offset, size = e.size, usable = e.usable,
+                            note = "also " + e.role + (string.IsNullOrEmpty(e.note) ? "" : "; " + e.note),
+                        });
+                    }
+            }
+            lib.entries = entries;
+            EditorUtility.SetDirty(lib);
+            AssetDatabase.SaveAssetIfDirty(lib);
+            int usable = entries.FindAll(x => x.usable).Count;
+            Debug.Log($"[library] rebuilt: {entries.Count} entries ({usable} usable) from {done.Count} models in {(DateTime.Now - t0).TotalSeconds:0}s; no rule for {unplaced.Count}: {string.Join(", ", unplaced)}");
+        }
+
+        /// <summary>Bounds of a model's meshes, turned by yaw, as <see cref="HGAssetLibrary.Spawn"/> would hold it (before scale).</summary>
+        public static bool Measure(GameObject prefab, float yaw, out Vector3 min, out Vector3 max)
+        {
+            min = Vector3.positiveInfinity; max = Vector3.negativeInfinity;
+            var go = Object.Instantiate(prefab);
+            go.hideFlags = HideFlags.HideAndDontSave;
+            var rot = Quaternion.Euler(0, yaw, 0);
+            bool any = false;
+            try
+            {
+                var verts = new List<Vector3>();
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                    any |= Accumulate(mf.sharedMesh, mf.transform.localToWorldMatrix, rot, verts, ref min, ref max);
+                foreach (var sk in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    any |= Accumulate(sk.sharedMesh, sk.transform.localToWorldMatrix, rot, verts, ref min, ref max);
+            }
+            finally { Object.DestroyImmediate(go); }
+            return any;
+        }
+
+        static bool Accumulate(Mesh mesh, Matrix4x4 m, Quaternion rot, List<Vector3> verts, ref Vector3 min, ref Vector3 max)
+        {
+            if (mesh == null) return false;
+            if (!mesh.isReadable)
+            {
+                var b = mesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = rot * m.MultiplyPoint3x4(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z));
+                    min = Vector3.Min(min, p); max = Vector3.Max(max, p);
+                }
+                return true;
+            }
+            mesh.GetVertices(verts);
+            if (verts.Count == 0) return false;
+            foreach (var v in verts)
+            {
+                var p = rot * m.MultiplyPoint3x4(v);
+                min = Vector3.Min(min, p); max = Vector3.Max(max, p);
+            }
+            return true;
+        }
+    }
+
+    /// <summary>Reads embedded media (Video nodes' Content) out of a binary FBX.</summary>
+    static class FbxMedia
+    {
+        public static List<KeyValuePair<string, byte[]>> Extract(byte[] b)
+        {
+            var list = new List<KeyValuePair<string, byte[]>>();
+            if (b.Length < 27 || Encoding.ASCII.GetString(b, 0, 18) != "Kaydara FBX Binary") return list;
+            int version = BitConverter.ToInt32(b, 23);
+            bool wide = version >= 7500;
+            long pos = 27;
+            try
+            {
+                while (pos < b.Length)
+                {
+                    var n = ReadNode(b, ref pos, wide, list, null);
+                    if (!n) break;
+                }
+            }
+            catch (Exception ex) { Debug.LogWarning("[library] FBX media read stopped: " + ex.Message); }
+            return list;
+        }
+
+        sealed class Video { public string file; public byte[] content; }
+
+        // Returns false at a null record (end of a child list).
+        static bool ReadNode(byte[] b, ref long pos, bool wide, List<KeyValuePair<string, byte[]>> outList, Video parentVideo)
+        {
+            long end, num, plen;
+            if (wide) { end = (long)BitConverter.ToUInt64(b, (int)pos); num = (long)BitConverter.ToUInt64(b, (int)pos + 8); plen = (long)BitConverter.ToUInt64(b, (int)pos + 16); pos += 24; }
+            else { end = BitConverter.ToUInt32(b, (int)pos); num = BitConverter.ToUInt32(b, (int)pos + 4); plen = BitConverter.ToUInt32(b, (int)pos + 8); pos += 12; }
+            int nameLen = b[pos]; pos += 1;
+            if (end == 0) return false;
+            string name = Encoding.ASCII.GetString(b, (int)pos, nameLen); pos += nameLen;
+            long propStart = pos;
+            string firstString = null; byte[] firstRaw = null;
+            for (long i = 0; i < num; i++)
+            {
+                char t = (char)b[pos]; pos += 1;
+                switch (t)
+                {
+                    case 'Y': pos += 2; break;
+                    case 'C': pos += 1; break;
+                    case 'I': case 'F': pos += 4; break;
+                    case 'D': case 'L': pos += 8; break;
+                    case 'f': case 'd': case 'l': case 'i': case 'b':
+                        {
+                            uint comp = BitConverter.ToUInt32(b, (int)pos + 8);
+                            pos += 12 + comp; break;
+                        }
+                    case 'S': case 'R':
+                        {
+                            int len = BitConverter.ToInt32(b, (int)pos); pos += 4;
+                            if (t == 'S' && firstString == null) firstString = Encoding.UTF8.GetString(b, (int)pos, len);
+                            if (t == 'R' && firstRaw == null) { firstRaw = new byte[len]; Buffer.BlockCopy(b, (int)pos, firstRaw, 0, len); }
+                            pos += len; break;
+                        }
+                    default: throw new Exception("bad property type " + (int)t);
+                }
+            }
+            pos = propStart + plen;
+            Video video = name == "Video" ? new Video() : null;
+            if (parentVideo != null)
+            {
+                if ((name == "RelativeFilename" || name == "Filename") && !string.IsNullOrEmpty(firstString))
+                {
+                    var fn = firstString.Replace('\\', '/');
+                    fn = fn.Substring(fn.LastIndexOf('/') + 1);
+                    if (fn.Length > 0 && (parentVideo.file == null || name == "RelativeFilename")) parentVideo.file = fn;
+                }
+                if (name == "Content" && firstRaw != null && firstRaw.Length > 0) parentVideo.content = firstRaw;
+            }
+            while (pos < end)
+            {
+                if (!ReadNode(b, ref pos, wide, outList, video ?? null)) break;
+            }
+            pos = end;
+            if (video != null && video.file != null && video.content != null && !outList.Exists(x => x.Key == video.file))
+                outList.Add(new KeyValuePair<string, byte[]>(video.file, video.content));
+            return true;
+        }
+    }
+
+    /// <summary>Import settings for everything under Assets/HardGraft/Library.</summary>
+    sealed class LibraryPostprocessor : AssetPostprocessor
+    {
+        static bool Ours(string p) => p.StartsWith(AssetLibraryImporter.LibraryRoot + "/", StringComparison.Ordinal);
+
+        public override int GetPostprocessOrder() => 100; // after URP's own material description preprocessor
+
+        void OnPreprocessModel()
+        {
+            if (!Ours(assetPath)) return;
+            var mi = (ModelImporter)assetImporter;
+            mi.isReadable = true;
+            mi.addCollider = false;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.importVisibility = false;
+            mi.importBlendShapes = false;
+            mi.importAnimation = assetPath.Contains("/01_CHARACTERS/");
+            mi.meshCompression = ModelImporterMeshCompression.Off;
+            mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
+        }
+
+        void OnPreprocessTexture()
+        {
+            if (!Ours(assetPath)) return;
+            var ti = (TextureImporter)assetImporter;
+            var n = Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
+            if (n.Contains("normal")) { ti.textureType = TextureImporterType.NormalMap; ti.sRGBTexture = false; }
+            else if (n.Contains("metallic") || n.Contains("roughness") || n.StartsWith("orm")) { ti.textureType = TextureImporterType.Default; ti.sRGBTexture = false; }
+            else { ti.textureType = TextureImporterType.Default; ti.sRGBTexture = true; }
+            ti.maxTextureSize = assetPath.Contains("/03_ENVIRONMENTS/Buildings/") ? 2048 : 1024;
+            ti.textureCompression = TextureImporterCompression.Compressed;
+            ti.mipmapEnabled = true;
+        }
+
+        static float Smoothness(string p)
+        {
+            if (p.Contains("/02_VEHICLES/")) return 0.45f;
+            if (p.Contains("/03_ENVIRONMENTS/Buildings/") || p.Contains("/Building_Parts/") || p.Contains("/Fences_Gates/") || p.Contains("/Parks_Gardens") || p.Contains("/08_NATURE/")) return 0.15f;
+            if (p.Contains("/Street_Furniture/")) return 0.25f;
+            return 0.3f;
+        }
+
+        void OnPreprocessMaterialDescription(MaterialDescription d, Material m, AnimationClip[] clips)
+        {
+            if (!Ours(assetPath)) return;
+            var dir = Path.GetDirectoryName(assetPath).Replace('\\', '/') + "/Textures/";
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) return;
+            m.shader = lit;
+            Color col = Color.white;
+            Texture baseTex = null, normalTex = null;
+            if (d.TryGetProperty("DiffuseColor", out TexturePropertyDescription td)) baseTex = Resolve(td, dir);
+            if (baseTex == null && d.TryGetProperty("DiffuseColor", out Vector4 dc)) col = new Color(dc.x, dc.y, dc.z, 1);
+            if (d.TryGetProperty("NormalMap", out TexturePropertyDescription tn)) normalTex = Resolve(tn, dir);
+            if (normalTex == null && d.TryGetProperty("Bump", out TexturePropertyDescription tb)) normalTex = Resolve(tb, dir);
+            m.SetFloat("_WorkflowMode", 1);
+            m.SetFloat("_Surface", 0);
+            m.SetColor("_BaseColor", col);
+            m.SetTexture("_BaseMap", baseTex);
+            m.SetTexture("_MainTex", baseTex);
+            if (normalTex != null) { m.SetTexture("_BumpMap", normalTex); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+            else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
+            m.SetFloat("_Metallic", 0f);
+            m.SetTexture("_MetallicGlossMap", null);
+            m.DisableKeyword("_METALLICSPECGLOSSMAP");
+            m.SetFloat("_Smoothness", Smoothness(assetPath));
+            m.SetColor("_EmissionColor", Color.black);
+            m.SetTexture("_EmissionMap", null);
+            m.DisableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        }
+
+        Texture Resolve(TexturePropertyDescription t, string dir)
+        {
+            if (!string.IsNullOrEmpty(t.path))
+            {
+                var fn = t.path.Replace('\\', '/');
+                fn = fn.Substring(fn.LastIndexOf('/') + 1);
+                var p = dir + fn;
+                context.DependsOnSourceAsset(p);
+                var tex = AssetDatabase.LoadAssetAtPath<Texture>(p);
+                if (tex != null) return tex;
+            }
+            return t.texture;
+        }
+    }
+}
