@@ -371,6 +371,10 @@ namespace HardGraft.Sim
             bool squared = SquaredUp;
             V2 axis = FightAxis;
             V2 moveIn = cmd.Move;
+            // The command keeps the web game's per-axis range (a keyboard diagonal is length 1.41). Roaming free (and
+            // in the air) that's capped to one, so walking is 2.6 m/s whichever way you go; squared up it's read per
+            // axis below, toward/away and round, exactly as the 2.5D game read moveX and moveZ.
+            V2 moveFree = moveIn.Length > 1 ? moveIn * (1 / moveIn.Length) : moveIn;
 
             switch (state)
             {
@@ -440,7 +444,7 @@ namespace HardGraft.Sim
                     break;
 
                 case "jump":
-                    want = moveIn * (walk * 0.6f);
+                    want = moveFree * (walk * 0.6f);
                     airV = want;
                     if (buffered != null && !airAttackUsed && pos.y > 0.15f)
                     {
@@ -471,7 +475,7 @@ namespace HardGraft.Sim
                         airAttackUsed = false;
                         SetState("jump");
                         bus.Emit(new SimEvent("fighter:jump") { Fighter = this });
-                        want = moveIn * walk;
+                        want = moveFree * walk;
                         break;
                     }
                     if (cmd.Block)
@@ -488,11 +492,11 @@ namespace HardGraft.Sim
                     {
                         // Squared up: toward and away at walking pace, round them at the old depth pace.
                         var right = axis.Right;
-                        float along = V2.Dot(moveIn, axis);
-                        float lat = V2.Dot(moveIn, right);
+                        float along = JS.Clamp(V2.Dot(moveIn, axis), -1, 1);
+                        float lat = JS.Clamp(V2.Dot(moveIn, right), -1, 1);
                         want = axis * (along * walk) + right * (lat * DEPTH_SPEED * stats.DepthSpeedMultiplier * style.walkMult);
                     }
-                    else want = moveIn * walk;
+                    else want = moveFree * walk;
                     bool moving = moveIn.Length > 0.1f;
                     string nextState = moving ? "walk" : "idle";
                     if (state != nextState) SetState(nextState);
