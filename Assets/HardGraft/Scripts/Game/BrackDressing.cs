@@ -308,6 +308,107 @@ namespace HardGraft.Game
             FrontBoundary(root, -rowWidth / 2, rowWidth / 2, units, front + setback, model);
         }
 
+        /// <summary>A flat patch (car park, yard) in a plot's frame, just above the ground, in the given material.</summary>
+        void Patch(Transform parent, float x0, float x1, float z0, float z1, Material mat, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var m = new Mesh { name = name };
+            m.SetVertices(new List<Vector3> { new Vector3(x0, 0.015f, z0), new Vector3(x0, 0.015f, z1), new Vector3(x1, 0.015f, z1), new Vector3(x1, 0.015f, z0) });
+            m.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            m.RecalculateNormals();
+            if (m.normals[0].y < 0) { m.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0); m.RecalculateNormals(); }
+            m.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        static readonly string[] YardJunk = { "cars/oil-drum", "cars/tire", "cars/oil-drum", "cars/traffic-cone", "hood/roll-out-wheelie-bin" };
+        static readonly string[] WorkVans = { "cars/pickup-truck-70s", "cars/camper-van", "hood/family-minivan", "cars/station-wagon-70s" };
+
+        /// <summary>
+        /// What stands round a plot that isn't a home, in its frame (+Z to the road, front line at d/2): a shop's
+        /// walled yard behind, a big store's car park in front, a shed's fenced yard, a ruin's chain-link.
+        /// </summary>
+        void LotSurroundings(Transform root, int i, Lot lot, float rowWidth, float depth)
+        {
+            float f = lot.d / 2, w = rowWidth / 2;
+            uint h = Hash(i, 61);
+            switch (lot.kind)
+            {
+                case "shop":
+                {
+                    // The service yard behind the parade: brick wall round it, bins and drums by the back doors.
+                    float zb = f - depth - 6f;
+                    FenceRun(root, new Vector3(-w, 0, zb), new Vector3(w, 0, zb), "hood/landscape-block-retaining-wall", 2.4f);
+                    FenceRun(root, new Vector3(-w, 0, zb), new Vector3(-w, 0, f - depth), "hood/landscape-block-retaining-wall", 2.4f);
+                    FenceRun(root, new Vector3(w, 0, zb), new Vector3(w, 0, f - depth), "hood/landscape-block-retaining-wall", 2.4f);
+                    for (float x = -w + 2; x < w - 1.5f; x += 4.5f)
+                    {
+                        uint k = Hash((int)(h + x * 13), 62);
+                        Kit(k % 2 == 0 ? "hood/roll-out-wheelie-bin" : "cars/oil-drum", root, new Vector3(x, 0, f - depth - 0.9f), Quaternion.identity, Vector3.one, true);
+                    }
+                    break;
+                }
+                case "box":
+                {
+                    // The store's car park out to the road: tarmac, rows of bays, cars in about half of them.
+                    float z0 = f + 1.5f, z1 = f + 20f;
+                    Patch(root, -w, w, z0, z1, roadMat, "car park");
+                    int k = 0;
+                    foreach (float z in new[] { z0 + 3.2f, z0 + 12.5f })
+                        for (float x = -w + 2; x < w - 1.5f; x += 2.8f)
+                        {
+                            uint c = Hash((int)(h + k++ * 31), 63);
+                            if (c % 100 < 45)
+                                Kit(ParkedCars[(c >> 8) % (uint)ParkedCars.Length], root, new Vector3(x, 0, z), Quaternion.Euler(0, (c & 1) == 0 ? 0 : 180, 0), Vector3.one, true);
+                        }
+                    break;
+                }
+                case "shed":
+                {
+                    // The works yard: hard standing behind the building to the back of the plot, chain-link round it, and a
+                    // forecourt out front with the gate, drums, tyres and a van or two.
+                    float zf = f + 9f, zb = -f;
+                    Patch(root, -w, w, zb, zf, groundMat, "yard");
+                    FenceRun(root, new Vector3(-w, 0, zf), new Vector3(-3, 0, zf), "hood/chain-link-fence-run");
+                    FenceRun(root, new Vector3(3, 0, zf), new Vector3(w, 0, zf), "hood/chain-link-fence-run");
+                    FenceRun(root, new Vector3(-w, 0, zf), new Vector3(-w, 0, zb), "hood/chain-link-fence-run");
+                    FenceRun(root, new Vector3(w, 0, zf), new Vector3(w, 0, zb), "hood/chain-link-fence-run");
+                    FenceRun(root, new Vector3(-w, 0, zb), new Vector3(w, 0, zb), "hood/chain-link-fence-run");
+                    for (int k = 0; k < 4; k++)
+                    {
+                        uint c = Hash((int)(h + k * 29), 66);
+                        float x = -w + 2 + (c % 1000) / 1000f * (rowWidth - 4);
+                        float z = zb + 2 + ((c >> 12) % 1000) / 1000f * Mathf.Max(1, f - depth - zb - 4);
+                        Kit(k == 0 ? WorkVans[(c >> 4) % (uint)WorkVans.Length] : YardJunk[(c >> 4) % (uint)YardJunk.Length], root, new Vector3(x, 0, z), Quaternion.Euler(0, (c >> 8) % 360, 0), Vector3.one, true);
+                    }
+                    for (int k = 0; k < 5; k++)
+                    {
+                        uint c = Hash((int)(h + k * 17), 64);
+                        float x = -w + 2 + (c % 1000) / 1000f * (rowWidth - 4);
+                        Kit(YardJunk[(c >> 10) % (uint)YardJunk.Length], root, new Vector3(x, 0, f + 1.2f + (c >> 20) % 3), Quaternion.Euler(0, (c >> 4) % 360, 0), Vector3.one, true);
+                    }
+                    if (h % 3 != 0) Kit(WorkVans[(h >> 6) % (uint)WorkVans.Length], root, new Vector3(w * 0.45f, 0, f + 5f), Quaternion.Euler(0, 90, 0), Vector3.one, true);
+                    break;
+                }
+                case "ruin":
+                {
+                    // Fenced off: chain-link along the front, rubbish behind it.
+                    FenceRun(root, new Vector3(-w, 0, f + 4f), new Vector3(w, 0, f + 4f), "hood/chain-link-fence-run");
+                    for (int k = 0; k < 4; k++)
+                    {
+                        uint c = Hash((int)(h + k * 23), 65);
+                        float x = -w + 1.5f + (c % 1000) / 1000f * (rowWidth - 3);
+                        Kit(k % 2 == 0 ? "cars/tire" : "cars/oil-drum", root, new Vector3(x, 0, f + 1.5f + (c >> 12) % 2), Quaternion.Euler((c & 1) == 0 ? 90 : 0, (c >> 4) % 360, 0), Vector3.one, true);
+                    }
+                    break;
+                }
+            }
+        }
+
         // ---------------------------------------------------------------------------------------- along the roads, in the parks
         struct Prop { public string model; public Vector3 at; public Quaternion rot; public float scale; public bool solid; public bool big; }
         readonly List<Prop> props = new List<Prop>();
@@ -316,6 +417,15 @@ namespace HardGraft.Game
         public float smallPropRadius = 240f;
 
         static readonly string[] ParkedCars = { "cars/boxy-sedan-70s", "cars/hatchback-80s", "cars/station-wagon-70s", "cars/wedge-coupe-80s", "nyc/veh-compact-car", "nyc/veh-town-car", "hood/family-minivan", "cars/pickup-truck-70s", "cars/hatchback-80s", "nyc/veh-compact-car" };
+        static readonly string[] StreetFurniture = { "nyc/prop-bench", "hood/roll-out-wheelie-bin", "cars/phone-booth", "cafe/planter-trough-divider", "nyc/prop-bench", "nyc/prop-street-sign", "office/planter-divider" };
+
+        string CharacterAt(Vector2 q)
+        {
+            if (data.districts == null) return null;
+            foreach (var d in data.districts) if (InPoly(q, d.poly)) return d.character;
+            return null;
+        }
+
         static readonly string[] ParkTrees = { "hood/broad-canopy-shade-tree", "nyc/prop-street-tree", "hood/ornamental-front-yard-tree", "hood/broad-canopy-shade-tree" };
 
         void AddProp(Prop p)
@@ -377,6 +487,35 @@ namespace HardGraft.Game
                                 AddProp(new Prop { model = "nyc/prop-street-tree", at = ToWorld(q.x, q.y), rot = Quaternion.Euler(0, (h >> 12) % 360, 0), scale = 0.8f + ((h >> 20) % 40) / 100f, solid = true, big = true });
                         }
                         next += 13f;
+                    }
+                    walked += l;
+                }
+            }
+            // The town centre's pavements: benches, bins, a phone box, planters, at the back of the footway.
+            foreach (var r in data.roads)
+            {
+                if (r.ring || r.cls == "path" || r.cls == "lane") continue;
+                float w = WidthOf(r.cls);
+                float walked = 0, next = 11f;
+                int n = 0;
+                for (int i = 0; i < r.pts.Length - 1; i++)
+                {
+                    var a = new Vector2(r.pts[i][0], r.pts[i][1]); var b = new Vector2(r.pts[i + 1][0], r.pts[i + 1][1]);
+                    float l = (b - a).magnitude;
+                    if (l < 1e-3f) continue;
+                    var d = (b - a) / l;
+                    var nrm = new Vector2(-d.y, d.x);
+                    while (next <= walked + l)
+                    {
+                        uint h = Hash(r.id * 104729 + n++, 71);
+                        int side = (h & 1) == 0 ? 1 : -1;
+                        var q = a + d * (next - walked) + nrm * side * (w / 2 + 2.25f);
+                        next += 17f + (h >> 3) % 9;
+                        if (CharacterAt(q) != "centre" || OnStreetLand(q)) continue;
+                        string model = StreetFurniture[(h >> 8) % (uint)StreetFurniture.Length];
+                        // Facing the road.
+                        var face = Dir(new[] { -nrm.x * side, -nrm.y * side });
+                        AddProp(new Prop { model = model, at = ToWorld(q.x, q.y), rot = Quaternion.LookRotation(face), scale = 1, solid = true });
                     }
                     walked += l;
                 }

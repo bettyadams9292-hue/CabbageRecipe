@@ -512,7 +512,8 @@ namespace HardGraft.Game
             ["terrace"] = new[] { "hood/townhouse-row-unit", "hood/townhouse-row-unit", "nyc/bldg-walkup-infill" },
             ["flats"] = new[] { "nyc/bldg-tenement", "nyc/bldg-brownstone", "nyc/bldg-corner-tenement" },
             ["shop"] = new[] { "nyc/bldg-shop-row", "nyc/bldg-corner-shop", "nyc/bldg-walkup-infill" },
-            ["shed"] = new[] { "nyc/bldg-loft-warehouse", "nyc/bldg-auto-garage", "nyc/bldg-firehouse" },
+            // Works and depots: low garages and workshops, the odd warehouse.
+            ["shed"] = new[] { "nyc/bldg-auto-garage", "nyc/bldg-auto-garage", "nyc/bldg-firehouse", "hood/open-carport" },
             ["box"] = new[] { "nyc/bldg-department-store", "nyc/bldg-shop-row" },
             ["tower"] = new[] { "nyc/bldg-postwar-apartment", "nyc/bldg-prewar-apartment" },
             ["civic"] = new[] { "nyc/bldg-brick-church", "nyc/bldg-public-school", "nyc/bldg-firehouse", "nyc/bldg-bank" },
@@ -721,6 +722,7 @@ namespace HardGraft.Game
             box.center = new Vector3(0, size.y * s / 2, lot.d / 2 - size.z * s / 2);
             box.size = new Vector3(row, size.y * s, size.z * s);
             if (lot.kind == "house" || lot.kind == "terrace" || lot.kind == "flats") LotGardens(root.transform, i, lot, n, row, size.z * s);
+            else LotSurroundings(root.transform, i, lot, row, size.z * s);
             return root;
         }
 
@@ -744,16 +746,19 @@ namespace HardGraft.Game
             root.transform.SetPositionAndRotation(c, Quaternion.LookRotation(front));
             // The footprint in its own frame: width across the front, depth back from it.
             float modelW = Mathf.Max(0.5f, mb.size.x), modelD = Mathf.Max(0.5f, mb.size.z);
+            // Units across the front, each near the model's own depth: a deep plot (a works, a depot) is the building
+            // at the front and its yard behind, not one model stretched over 50 m (which reads as a giant block).
             int n = Mathf.Max(1, Mathf.RoundToInt(lot.w / modelW));
             float unitW = lot.w / n;
-            float sx = unitW / modelW, sz = lot.d / modelD;
-            float sy = Mathf.Clamp((sx + sz) / 2, 0.75f, 1.5f);
+            float sx = unitW / modelW, sz = Mathf.Clamp(lot.d / modelD, 0.8f, 1.3f);
+            float sy = Mathf.Clamp((sx + sz) / 2, 0.8f, 1.3f);
+            float builtD = modelD * sz;
             for (int k = 0; k < n; k++)
             {
                 var piece = Instantiate(model, root.transform);
                 piece.name = id;
-                // A row of units, alternating the kit's pick where the game's list has more than one.
-                piece.transform.localPosition = new Vector3((k + 0.5f) * unitW - lot.w / 2 - (mb.center.x * sx), -mb.min.y * sy, -mb.center.z * sz);
+                float z = lot.d / 2 - builtD / 2;
+                piece.transform.localPosition = new Vector3((k + 0.5f) * unitW - lot.w / 2 - (mb.center.x * sx), -mb.min.y * sy, z - mb.center.z * sz);
                 piece.transform.localRotation = Quaternion.identity;
                 piece.transform.localScale = new Vector3(sx, sy, sz);
                 foreach (var mr in piece.GetComponentsInChildren<MeshRenderer>())
@@ -764,9 +769,10 @@ namespace HardGraft.Game
                 }
             }
             var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, mb.size.y * sy / 2, 0);
-            box.size = new Vector3(lot.w, mb.size.y * sy, lot.d);
+            box.center = new Vector3(0, mb.size.y * sy / 2, lot.d / 2 - builtD / 2);
+            box.size = new Vector3(lot.w, mb.size.y * sy, builtD);
             _ = dir;
+            LotSurroundings(root.transform, i, lot, lot.w, builtD);
             return root;
         }
 

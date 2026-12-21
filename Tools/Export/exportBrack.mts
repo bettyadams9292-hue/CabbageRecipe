@@ -140,6 +140,13 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
     council: { w: 22, d: 9, set: 5, gap: 4, kind: 'flats', garden: 9 },
     semi: { w: 13, d: 9, set: 6, gap: 3, kind: 'house', garden: 11 },
     villa: { w: 16, d: 11, set: 10, gap: 8, kind: 'house', garden: 13 },
+    // The rest of the town, the same way: shops at the back of the pavement in the centre, big stores behind their
+    // car parks, sheds and warehouses in their yards, the derelict land's empty shells.
+    centre: { w: 18, d: 9, set: 0.4, gap: 0.5, kind: 'shop', garden: 6 },
+    retail: { w: 46, d: 36, set: 24, gap: 14, kind: 'box', garden: 3 },
+    industrial: { w: 40, d: 26, set: 14, gap: 10, kind: 'shed', garden: 4 },
+    docks: { w: 40, d: 22, set: 10, gap: 10, kind: 'shed', garden: 4 },
+    derelict: { w: 28, d: 18, set: 10, gap: 14, kind: 'ruin', garden: 4 },
   };
   const inside = (q: P, poly: P[]) => {
     let c = false;
@@ -195,8 +202,9 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
   const onStreet = (q: P) => placements.some((pl) => inside(q, pl.footprint as P[]));
   let added = 0;
   for (const r of allRoads) {
-    if (r.cls === 'primary' || r.cls === 'path' || r.cls === 'lane' || r.cls === 'pedestrian' || r.ring) continue;
+    if (r.cls === 'path' || r.cls === 'lane' || r.ring) continue;
     const half = (W[r.cls] ?? 9) / 2;
+    const mainRoad = r.cls === 'primary' || r.cls === 'pedestrian';
     // Walk the road at 2 m; at each step try both sides.
     let walked = 0;
     const next: Record<number, number> = { 1: 0, [-1]: 0 };
@@ -214,6 +222,8 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
           const ch = charAt(m);
           const spec = ROWS[ch];
           if (!spec) continue;
+          // Main roads run between frontages, not through them, except in the centre and on the retail parks.
+          if (mainRoad && ch !== 'centre' && ch !== 'retail') continue;
           const c: P = [m[0] + nrm[0] * (half + 2.6 + spec.set + spec.d / 2), m[1] + nrm[1] * (half + 2.6 + spec.set + spec.d / 2)];
           const front: P = [-nrm[0], -nrm[1]];
           const lot = rectOf(c, dir, front, spec.w, spec.d, spec.garden);
@@ -230,7 +240,7 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
       walked += L;
     }
   }
-  console.log(`filled in ${added} more rows of houses in the residential districts`);
+  console.log(`filled in ${added} more rows of buildings along free frontage`);
 }
 Object.assign(out, {
   lots,
