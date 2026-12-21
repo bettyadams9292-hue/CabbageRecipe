@@ -148,6 +148,33 @@ async function exportPeople() {
 }
 
 /**
+ * The low-poly kit the streets are built from (public/models/polyfork), every model at its own size, standing on
+ * y = 0, centred, front to +z, as the game's kitPiece() makes it. One glb, a node per model named by its id
+ * ('nyc/bldg-shop-row'); Unity places them where the town needs buildings the strips don't bring.
+ */
+async function exportKit() {
+  const kit = await import('/src/render/kit/PolyKit.ts');
+  if (!(await kit.loadPolyKit())) throw new Error('kit did not load');
+  const index = (await (await fetch('/models/polyfork/kit.json')).json()).models;
+  const root = new THREE.Group();
+  root.name = 'polykit';
+  const sizes = {};
+  for (const [id, info] of Object.entries(index)) {
+    const w = info.max[0] - info.min[0], h = info.max[1] - info.min[1], d = info.max[2] - info.min[2];
+    const piece = kit.kitPiece(id, w, h, d);
+    if (!piece) continue;
+    piece.name = id;
+    root.add(piece);
+    sizes[id] = [w, h, d];
+  }
+  root.updateMatrixWorld(true);
+  const bytes = await glb(root);
+  await save('Kit/polykit.glb', bytes);
+  await save('Kit/polykit.json', JSON.stringify({ sizes }, null, 1));
+  return { models: Object.keys(sizes).length, bytes: bytes.byteLength };
+}
+
+/**
  * Export many areas one after another, each in its own frame (a fresh game, as a shot page would load it), then thrown
  * away. Runs in the background: progress is on window.__bridgeProgress. `people` also exports who's standing there.
  */
@@ -180,5 +207,5 @@ function exportAll(ids, { people = false } = {}) {
   return progress;
 }
 
-window.__bridge = { exportArea, exportPeople, exportAll, save, ready };
+window.__bridge = { exportArea, exportPeople, exportAll, exportKit, save, ready };
 console.log('[bridge] exporter ready');

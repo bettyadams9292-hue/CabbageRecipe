@@ -13,6 +13,9 @@ namespace HardGraft.Game
         readonly Collider[] hits = new Collider[16];
         static CapsuleCollider probe;
 
+        /// <summary>Half the capsule's straight part: it runs from 1.0 − Half to 1.0 + Half above the feet.</summary>
+        const float Half = 0.35f;
+
         public Vector3 lockCentre;
         public float lockRadius;
 
@@ -31,11 +34,12 @@ namespace HardGraft.Game
 
         public void Clamp(ref V3 pos, float radius, bool ignoreLock)
         {
-            // Push out of anything solid, a body's height of capsule at the feet.
-            var centre = new Vector3(pos.x, pos.y + 0.9f, pos.z);
+            // Push out of anything solid, a body's height of capsule starting just above the ground, so kerbs, steps
+            // and road markings (all part of the streets' meshes) don't stop you: the sim's world is flat.
+            var centre = new Vector3(pos.x, pos.y + 1.0f, pos.z);
             probe.radius = radius;
-            probe.height = 1.6f;
-            int n = Physics.OverlapCapsuleNonAlloc(centre + Vector3.down * 0.5f, centre + Vector3.up * 0.5f, radius, hits, mask, QueryTriggerInteraction.Ignore);
+            probe.height = 2 * Half + 2 * radius;
+            int n = Physics.OverlapCapsuleNonAlloc(centre + Vector3.down * Half, centre + Vector3.up * Half, radius, hits, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var c = hits[i];
@@ -62,8 +66,8 @@ namespace HardGraft.Game
 
         public bool Blocked(float x, float z, float radius)
         {
-            var c = new Vector3(x, 0.9f, z);
-            return Physics.CheckCapsule(c + Vector3.down * 0.5f, c + Vector3.up * 0.5f, radius, mask, QueryTriggerInteraction.Ignore);
+            var c = new Vector3(x, 1.0f, z);
+            return Physics.CheckCapsule(c + Vector3.down * Half, c + Vector3.up * Half, radius, mask, QueryTriggerInteraction.Ignore);
         }
 
         public bool NearWall(float x, float z, float distance) => Blocked(x, z, distance);
