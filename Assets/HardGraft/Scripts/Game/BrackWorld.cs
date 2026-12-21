@@ -651,7 +651,7 @@ namespace HardGraft.Game
         // ---- the British houses (houses1.fbx), by the kind of plot they go on
         static readonly Dictionary<string, string[]> HousePicks = new Dictionary<string, string[]>
         {
-            ["house"] = new[] { "SemiDetachedHouse", "BrickHouse", "VictorianBrickHouse", "SemiDetachedHouse" },
+            ["house"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse", "SemiDetachedHouse", "BrickTerracedHouse" },
             ["terrace"] = new[] { "TerracedHouse", "BrickTerracedHouse", "TownhouseFacade" },
             ["shop"] = new[] { "ShopParade", "ShopfrontBuilding", "ShopHouse", "TerracedShopBuilding", "BrickStorefrontBuilding", "CornerShopBuilding", "BrickShopBuilding" },
             // Council flats: rows of terraced houses, the way a British estate is built (its tower blocks stay the kit's).

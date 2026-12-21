@@ -51,9 +51,13 @@ namespace HardGraft.Game
 
         // ---------------------------------------------------------------------------------------- street.json
         public sealed class Slot { public string kind; public float x0, x1; }
+        public sealed class Mouth { public float x, half; }
         public sealed class StreetInfo
         {
             public Slot[] houses, farHouses;
+            public Mouth[] mouths, farMouths;
+            public float x0, x1;
+            public bool lane;
             public float back, minX, maxX;
             public float? cutBuildingsBefore;
         }
@@ -170,9 +174,9 @@ namespace HardGraft.Game
         // ---------------------------------------------------------------------------------------- houses on streets
         static readonly Dictionary<string, string[]> StreetHousePicks = new Dictionary<string, string[]>
         {
-            ["semi"] = new[] { "SemiDetachedHouse", "BrickHouse", "VictorianBrickHouse" },
+            ["semi"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse", "SemiDetachedHouse" },
             ["terrace"] = new[] { "TerracedHouse", "BrickTerracedHouse", "TownhouseFacade" },
-            ["house_front"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse", "BrickHouse" },
+            ["house_front"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse" },
         };
         /// <summary>How deep a street's land runs behind its building line (layStreets.mts DEPTH).</summary>
         const float StreetDepth = 15f;
@@ -242,6 +246,53 @@ namespace HardGraft.Game
             uint seed = Hash(p.id.GetHashCode(), 9);
             StreetHouses(near, p.id, info.houses, cut, above, seed);
             StreetHouses(far, p.id, info.farHouses, farCut, !above, seed + 1000);
+            if (!info.lane)
+            {
+                BackYards(near, info, info.houses, info.mouths, cut, above, seed + 2000);
+                BackYards(far, info, info.farHouses, info.farMouths, farCut, !above, seed + 3000);
+            }
+        }
+
+        /// <summary>
+        /// Behind the shops, pubs and flats of a game street (every stretch of frontage that isn't one of your houses or
+        /// a junction): the walled service yard at the back of the street's land, with its bins and drums.
+        /// </summary>
+        void BackYards(Transform holder, StreetInfo info, Slot[] houses, Mouth[] mouths, float? keepFrom, bool keepAbove, uint seed)
+        {
+            // The frontage, less the house slots and the junction gaps, in the side's own x.
+            var spans = new List<(float a, float b)> { (info.x0, info.x1) };
+            void Cut(float a, float b)
+            {
+                var next = new List<(float, float)>();
+                foreach (var (s0, s1) in spans)
+                {
+                    if (b <= s0 || a >= s1) { next.Add((s0, s1)); continue; }
+                    if (a > s0) next.Add((s0, a));
+                    if (b < s1) next.Add((b, s1));
+                }
+                spans = next;
+            }
+            if (houses != null) foreach (var h in houses) Cut(h.x0, h.x1);
+            if (mouths != null) foreach (var m in mouths) Cut(m.x - m.half, m.x + m.half);
+            if (keepFrom.HasValue) { if (keepAbove) Cut(float.MinValue / 2, keepFrom.Value); else Cut(keepFrom.Value, float.MaxValue / 2); }
+            const float Z = -(StreetDepth - 0.5f);   // the back of the street's land
+            int k = 0;
+            foreach (var (a, b) in spans)
+            {
+                if (b - a < 4f) continue;
+                var yard = new GameObject($"yard {a:0}-{b:0}").transform;
+                yard.SetParent(holder, false);
+                // Brick yard wall along the back, returning to the buildings at each end.
+                FenceRun(yard, new Vector3(-a, 0, Z), new Vector3(-b, 0, Z), "hood/landscape-block-retaining-wall", 2.6f);
+                FenceRun(yard, new Vector3(-a, 0, Z), new Vector3(-a, 0, Z + 4.5f), "hood/landscape-block-retaining-wall", 2.6f);
+                FenceRun(yard, new Vector3(-b, 0, Z), new Vector3(-b, 0, Z + 4.5f), "hood/landscape-block-retaining-wall", 2.6f);
+                for (float x = a + 2.5f; x < b - 2f; x += 6f)
+                {
+                    uint h = Hash((int)(seed + k++ * 37), 51);
+                    if (h % 3 == 0) Kit("hood/roll-out-wheelie-bin", yard, new Vector3(-x, 0, Z + 0.8f), Quaternion.Euler(0, (h >> 4) % 40 - 20, 0), Vector3.one, true);
+                    else if (h % 3 == 1) Kit("cars/oil-drum", yard, new Vector3(-x, 0, Z + 0.9f), Quaternion.identity, Vector3.one, true);
+                }
+            }
         }
 
         // ---------------------------------------------------------------------------------------- Brack plots
