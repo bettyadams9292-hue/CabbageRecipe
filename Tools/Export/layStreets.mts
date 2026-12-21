@@ -158,7 +158,12 @@ export function layStreets(net: Net, streets: Street[], fixedRoads: Road[] = [],
   const landOk = (fp: V[], except: Road | null, ignore: string | null = null) =>
     !fp.some(inWater) && !all().some((p) => p.id !== ignore && polysOverlap(fp, p.footprint)) && !crossesMain(fp, except) && !net.parks.some((pk) => polysOverlap(fp, pk.poly));
 
-  const layOnRoad = (s: Street, preferNear: V | null) => {
+  /**
+   * One street on a straight run of road. A side street (or the first of the long street) goes near its district's
+   * middle; each later street of the long street goes where it carries on from the one before: along the same road if
+   * it runs on, otherwise from the nearest junction, so walking off one district's end brings you into the next.
+   */
+  const layOnRoad = (s: Street, preferNear: V | null, chainFrom: Placement | null = null) => {
     const d = net.districts.find((x) => x.name === s.district);
     const L = s.maxX - s.minX;
     let best: { score: number; pl: Placement } | null = null;
@@ -176,7 +181,8 @@ export function layStreets(net: Net, streets: Street[], fixedRoads: Road[] = [],
         for (let k = i + 1; k < i + n; k++) bend = Math.max(bend, segDist(fine[k], a, b));
         if (bend > 1.0) continue;
         const mid = mul(add(a, b), 0.5);
-        if (d && !fixedRoads.includes(r) && !inPoly(mid, d.poly)) continue;
+        if (!chainFrom && d && !fixedRoads.includes(r) && !inPoly(mid, d.poly)) continue;
+        if (chainFrom && dist(chainFrom.east, a) > 260 && dist(chainFrom.east, b) > 260) continue;
         for (const dir of [1, -1]) {
           const u = norm(dir > 0 ? chord : mul(chord, -1));
           const start = dir > 0 ? a : b;
@@ -186,11 +192,16 @@ export function layStreets(net: Net, streets: Street[], fixedRoads: Road[] = [],
           const west = add(origin, mul(u, s.minX)), east = add(origin, mul(u, s.maxX));
           let score = d ? dist(mid, d.at) : 0;
           if (preferNear) score = dist(mid, preferNear);
+          if (chainFrom)
+          {
+            // Joined to the last street's east end: that gap is what you walk; its own district only a little.
+            score = 4 * dist(chainFrom.east, west) + 0.05 * (d ? dist(mid, d.at) : 0);
+            if (r.id === chainFrom.road && dot(u, chainFrom.u) > 0.9) score -= 60;   // the same road, running on
+          }
           if (r.cls === 'primary') score += s.kerb === null ? 400 : 60;
           if (r.cls === 'service' && !s.lane) score += 30;
           if (s.lane && r.cls !== 'service' && r.cls !== 'residential') score += 200;
-          const prev = placements.filter((p) => !p.attachedTo).slice(-1)[0];
-          if (!s.side && prev) score += 0.15 * dist(prev.east, west);
+
           if (!best || score < best.score) best = { score, pl: { id: s.id, origin, u, road: r.id, cls: r.cls, roadWidth: w, c, minX: s.minX, maxX: s.maxX, footprint: fp, west, east, mouths: [], farMouths: [] } };
         }
       }
@@ -230,7 +241,9 @@ export function layStreets(net: Net, streets: Street[], fixedRoads: Road[] = [],
 
   const byId = new Map<string, Street>(streets.map((s) => [s.id, s]));
   for (const s of streets.filter((x) => !x.side)) {
-    const pl = layOnRoad(s, null);
+    const prev = placements.filter((p) => !p.attachedTo).slice(-1)[0] ?? null;
+    // The long street in its order, each district carrying on from the last; failing that, in its own district.
+    const pl = (prev ? layOnRoad(s, null, prev) : null) ?? layOnRoad(s, null);
     if (pl) placements.push(pl); else misses.push(s.id);
   }
   for (const s of streets.filter((x) => x.side)) {

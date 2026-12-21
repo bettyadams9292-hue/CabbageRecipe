@@ -57,7 +57,7 @@ namespace HardGraft.Game
         sealed class Roundabout { public float[] at; public float r; public bool mini; }
         sealed class Bridge { public int road; public float[] a, b; public string cls; }
         sealed class Park { public string name; public float[][] poly; }
-        sealed class Lot { public string kind; public float[] c, dir, front; public float w, d; public string character; }
+        sealed class Lot { public string kind; public float[] c, dir, front; public float w, d; public string character; public int road = -1; public bool corner; public float garden; }
         public sealed class Placement { public string id; public float[] origin, u, west, east; public int road; public string cls; public float roadWidth, c, minX, maxX; public bool lane; public float[][] footprint; public string attachedTo; }
         sealed class Data
         {
@@ -73,6 +73,7 @@ namespace HardGraft.Game
             public Lot[] lots;
             public Placement[] placements;
             public DistrictArea[] districts;
+            public Dictionary<int, int> roadStyles;
         }
         sealed class DistrictArea { public string name; public string character; public float[][] poly; }
 
@@ -690,39 +691,100 @@ namespace HardGraft.Game
             }
         }
 
-        /// <summary>A plot built from the British houses: as many as fit across its front at their own size, fronts to the road.</summary>
+        /// <summary>
+        /// The house a road's rows are built from: each road has a style (brack.json roadStyles, never the same as a
+        /// road it meets), and a terrace is the same house all along it, as real terraces are.
+        /// </summary>
+        static readonly Dictionary<string, string[]> StylePicks = new Dictionary<string, string[]>
+        {
+            ["terrace"] = new[] { "TerracedHouse", "BrickTerracedHouse", "TownhouseFacade" },
+            ["flats"] = new[] { "BrickTerracedHouse", "TownhouseFacade", "TerracedHouse" },
+            ["house"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse", "BrickTerracedHouse" },
+        };
+        /// <summary>The shops a parade is made of, packed side by side at their own widths.</summary>
+        static readonly string[] ShopUnits = { "ShopfrontBuilding", "ShopHouse", "TerracedShopBuilding", "BrickStorefrontBuilding", "BrickShopBuilding", "ShopHouse", "ShopfrontBuilding" };
+        /// <summary>Slight differences in each house's brick and paint, so a row isn't one house printed out.</summary>
+        static readonly Color[] HouseTones = { Color.white, new Color(0.96f, 0.93f, 0.9f), new Color(0.92f, 0.9f, 0.88f), new Color(1f, 0.97f, 0.94f), new Color(0.9f, 0.88f, 0.86f) };
+
+        GameObject PlaceHouse(string model, Transform parent, Vector3 localPos, float s, Color tone)
+        {
+            if (!houseModels.TryGetValue(model, out var h)) return null;
+            var piece = Instantiate(h.template, parent);
+            piece.SetActive(true);
+            piece.name = model;
+            piece.transform.localPosition = localPos;
+            piece.transform.localRotation = Quaternion.identity;
+            piece.transform.localScale = Vector3.one * s;
+            if (tone != Color.white)
+                foreach (var mr in piece.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var mats = mr.sharedMaterials;
+                    for (int m = 0; m < mats.Length; m++) mats[m] = Tinted(mats[m], tone);
+                    mr.sharedMaterials = mats;
+                }
+            return piece;
+        }
+
+        /// <summary>A plot built from the British houses, fronts on its front line, rows centred across it.</summary>
         GameObject BuildHouseLot(int i, Lot lot)
         {
             if (!HousePicks.TryGetValue(lot.kind, out var picks)) return null;
-            var id = picks[Hash(i, 3) % (uint)picks.Length];
+            int style = lot.road >= 0 && data.roadStyles != null && data.roadStyles.TryGetValue(lot.road, out var st) ? st : (int)(Hash(i, 3) % 3);
+            bool homes = lot.kind == "house" || lot.kind == "terrace" || lot.kind == "flats";
+            string id;
+            if (homes && lot.corner && Hash(i, 7) % 5 < 2) id = "CornerShopBuilding";              // the shop on the corner
+            else if (homes && StylePicks.TryGetValue(lot.kind, out var byStyle)) id = byStyle[style % byStyle.Length];
+            else id = picks[Hash(i, 3) % (uint)picks.Length];
             if (!houseModels.TryGetValue(id, out var h)) return null;
-            var size = h.bounds.size;
-            // A shade bigger or smaller to suit the plot's depth, never stretched.
-            float s = Mathf.Clamp(lot.d / Mathf.Max(1f, size.z), 0.85f, 1.2f);
-            if (size.x * s > lot.w * 1.25f) s = Mathf.Max(0.6f, lot.w * 1.25f / size.x);
-            int n = Mathf.Max(1, Mathf.FloorToInt(lot.w / (size.x * s) + 0.25f));
             var root = new GameObject($"lot {i} {lot.kind}");
             root.transform.SetParent(lotRoot, false);
             root.transform.SetPositionAndRotation(ToWorld(lot.c), Quaternion.LookRotation(Dir(lot.front)));
-            float row = n * size.x * s;
-            for (int k = 0; k < n; k++)
+            float front = lot.d / 2;
+            float row, depth, height;
+            int units;
+            if (lot.kind == "shop")
             {
-                // A row of the same house (a terrace, a parade of shops); the next plot along picks again.
-                var pick = id;
-                var hk = h;
-                var piece = Instantiate(hk.template, root.transform);
-                piece.SetActive(true);
-                piece.name = pick;
-                // Fronts on the plot's front line, the row centred across it.
-                piece.transform.localPosition = new Vector3(-row / 2 + (k + 0.5f) * size.x * s, 0, lot.d / 2 - hk.bounds.size.z * s / 2);
-                piece.transform.localRotation = Quaternion.identity;
-                piece.transform.localScale = Vector3.one * s;
+                // A parade: different shops side by side at their own widths, packed from one end.
+                var list = new List<(string m, float w, float d, float hgt)>();
+                float used = 0;
+                for (int k = 0; k < 12; k++)
+                {
+                    var m = k == 0 && lot.corner ? "CornerShopBuilding" : ShopUnits[(Hash(i, 3) + (uint)k * 3) % (uint)ShopUnits.Length];
+                    if (!houseModels.TryGetValue(m, out var hm)) continue;
+                    float sm = Mathf.Clamp(lot.d / hm.bounds.size.z, 0.9f, 1.15f);
+                    float wm = hm.bounds.size.x * sm;
+                    if (used + wm > lot.w + 1f) break;
+                    list.Add((m, wm, hm.bounds.size.z * sm, hm.bounds.size.y * sm));
+                    used += wm;
+                }
+                if (list.Count == 0) { Kill(root); return null; }
+                float x = -used / 2;
+                depth = 0; height = 0;
+                foreach (var (m, wm, dm, hgt) in list)
+                {
+                    float sm = wm / houseModels[m].bounds.size.x;
+                    PlaceHouse(m, root.transform, new Vector3(x + wm / 2, 0, front - dm / 2), sm, HouseTones[Hash(i * 31 + (int)(x * 10), 8) % (uint)HouseTones.Length]);
+                    x += wm;
+                    depth = Mathf.Max(depth, dm); height = Mathf.Max(height, hgt);
+                }
+                row = used; units = list.Count;
+            }
+            else
+            {
+                var size = h.bounds.size;
+                float s = Mathf.Clamp(lot.d / Mathf.Max(1f, size.z), 0.85f, 1.2f);
+                if (size.x * s > lot.w * 1.25f) s = Mathf.Max(0.6f, lot.w * 1.25f / size.x);
+                units = Mathf.Max(1, Mathf.FloorToInt(lot.w / (size.x * s) + 0.25f));
+                row = units * size.x * s; depth = size.z * s; height = size.y * s;
+                for (int k = 0; k < units; k++)
+                    PlaceHouse(id, root.transform, new Vector3(-row / 2 + (k + 0.5f) * size.x * s, 0, front - depth / 2), s,
+                        HouseTones[Hash(i * 31 + k, 8) % (uint)HouseTones.Length]);
             }
             var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, size.y * s / 2, lot.d / 2 - size.z * s / 2);
-            box.size = new Vector3(row, size.y * s, size.z * s);
-            if (lot.kind == "house" || lot.kind == "terrace" || lot.kind == "flats") LotGardens(root.transform, i, lot, n, row, size.z * s);
-            else LotSurroundings(root.transform, i, lot, row, size.z * s);
+            box.center = new Vector3(0, height / 2, front - depth / 2);
+            box.size = new Vector3(row, height, depth);
+            if (homes) LotGardens(root.transform, i, lot, units, row, depth);
+            else LotSurroundings(root.transform, i, lot, row, depth);
             return root;
         }
 

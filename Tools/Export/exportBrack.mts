@@ -11,6 +11,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { cleanRoads } from './cleanBrack.mts';
 import { clearedBuildings, framePoint, layStreets, meetStreets, type Net, type Placement, type Road, type Street } from './layStreets.mts';
 
 const [srcRoot, outDir] = process.argv.slice(2);
@@ -66,6 +67,13 @@ const out = {
   districts: net.districts.map((d: { name: string; at: [number, number]; character: string; poly: [number, number][] }) => ({ name: d.name, at: d.at, character: d.character, poly: pts(d.poly) })),
   streets,
 };
+// ---- Brack's stubs, spurs and short closes taken out (cleanBrack.mts), before anything is laid on it
+{
+  const before = out.roads.length;
+  const c = cleanRoads(out.roads as Road[]);
+  out.roads = c.roads as typeof out.roads;
+  console.log(`cleaned the road plan: ${before - out.roads.length} stubs and spurs taken out, ${out.roads.length} roads left`);
+}
 // ---- the streets laid on the town (layStreets.mts)
 const isTown = (id: string) => /^t\d+d\d+$/.test(id);
 const brackStreets = streets.filter((s) => !isTown(s.id)) as Street[];
@@ -241,6 +249,98 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
     }
   }
   console.log(`filled in ${added} more rows of buildings along free frontage`);
+}
+// ---- what each house plot knows about its street: which road it's on (each road gets a style of house, never the
+// same as a road it meets), whether it's on a corner, and how far back its garden can run.
+{
+  type P = [number, number];
+  const roadsAll = allRoads as Road[];
+  const cell = 40;
+  const segs = new Map<string, { r: Road; i: number; a: P; b: P; at: number }[]>();
+  for (const r of roadsAll) {
+    let at = 0;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const a = r.pts[i] as P, b = r.pts[i + 1] as P;
+      for (let x = Math.floor(Math.min(a[0], b[0]) / cell); x <= Math.floor(Math.max(a[0], b[0]) / cell); x++)
+        for (let y = Math.floor(Math.min(a[1], b[1]) / cell); y <= Math.floor(Math.max(a[1], b[1]) / cell); y++) {
+          const k = x + ',' + y; (segs.get(k) ?? segs.set(k, []).get(k)!).push({ r, i, a, b, at });
+        }
+      at += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+  }
+  const lengthOf = new Map<number, number>(roadsAll.map((r) => [r.id, r.pts.reduce((n, q, i) => (i ? n + Math.hypot(q[0] - r.pts[i - 1][0], q[1] - r.pts[i - 1][1]) : 0), 0)]));
+  const nearest = (q: P, reach = 2) => {
+    let best: { r: Road; d: number; s: number } | null = null;
+    const kx = Math.floor(q[0] / cell), ky = Math.floor(q[1] / cell);
+    for (let x = kx - reach; x <= kx + reach; x++) for (let y = ky - reach; y <= ky + reach; y++)
+      for (const g of segs.get(x + ',' + y) ?? []) {
+        const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1];
+        const L = Math.hypot(dx, dy) || 1;
+        const t = Math.max(0, Math.min(1, ((q[0] - g.a[0]) * dx + (q[1] - g.a[1]) * dy) / (L * L)));
+        const d = Math.hypot(q[0] - g.a[0] - t * dx, q[1] - g.a[1] - t * dy);
+        if (!best || d < best.d) best = { r: g.r, d, s: g.at + t * L };
+      }
+    return best;
+  };
+  // Road styles: a greedy colouring of roads that meet (touch within 3 m), three styles.
+  const style = new Map<number, number>();
+  for (const r of roadsAll) {
+    const used = new Set<number>();
+    for (const end of [r.pts[0], r.pts[r.pts.length - 1]] as P[]) {
+      const kx = Math.floor(end[0] / cell), ky = Math.floor(end[1] / cell);
+      for (let x = kx - 1; x <= kx + 1; x++) for (let y = ky - 1; y <= ky + 1; y++)
+        for (const g of segs.get(x + ',' + y) ?? []) {
+          if (g.r === r) continue;
+          const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1];
+          const t = Math.max(0, Math.min(1, ((end[0] - g.a[0]) * dx + (end[1] - g.a[1]) * dy) / (dx * dx + dy * dy || 1)));
+          if (Math.hypot(end[0] - g.a[0] - t * dx, end[1] - g.a[1] - t * dy) < 3 && style.has(g.r.id)) used.add(style.get(g.r.id)!);
+        }
+    }
+    let k = (r.id * 7) % 3;
+    for (let n = 0; n < 3 && used.has(k); n++) k = (k + 1) % 3;
+    style.set(r.id, k);
+  }
+  (out as { roadStyles?: Record<number, number> }).roadStyles = Object.fromEntries(style);
+  const blocks = lots.map((l) => {
+    const c = l.c as P, dir = l.dir as P, f = l.front as P;
+    const pt = (a: number, z: number): P => [c[0] + dir[0] * a + f[0] * z, c[1] + dir[1] * a + f[1] * z];
+    return [pt(-l.w / 2, l.d / 2), pt(l.w / 2, l.d / 2), pt(l.w / 2, -l.d / 2), pt(-l.w / 2, -l.d / 2)] as P[];
+  });
+  const bgrid = new Map<string, number[]>();
+  blocks.forEach((b, i) => {
+    const xs = b.map((q) => q[0]), ys = b.map((q) => q[1]);
+    for (let x = Math.floor(Math.min(...xs) / cell); x <= Math.floor(Math.max(...xs) / cell); x++)
+      for (let y = Math.floor(Math.min(...ys) / cell); y <= Math.floor(Math.max(...ys) / cell); y++) { const k = x + ',' + y; (bgrid.get(k) ?? bgrid.set(k, []).get(k)!).push(i); }
+  });
+  const inside = (q: P, poly: P[]) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > q[1]) !== (yj > q[1]) && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) c = !c; }
+    return c;
+  };
+  const W = out.roadWidth as Record<string, number>;
+  lots.forEach((l, i) => {
+    const c = l.c as P, f = l.front as P;
+    const frontPt: P = [c[0] + f[0] * (l.d / 2 + 4), c[1] + f[1] * (l.d / 2 + 4)];
+    const nr = nearest(frontPt);
+    if (nr) {
+      (l as { road?: number }).road = nr.r.id;
+      const L = lengthOf.get(nr.r.id) ?? 0;
+      (l as { corner?: boolean }).corner = nr.s < 16 || nr.s > L - 16;
+    }
+    if (!(l.kind === 'house' || l.kind === 'terrace' || l.kind === 'flats' || l.kind === 'shop' || l.kind === 'shed')) return;
+    // March back from the plot's back wall: stop at a road (garden ends short of its pavement), another building
+    // (the gardens meet halfway), a street's land, water or a park.
+    let free = 40, halve = true;
+    for (let z = 1; z <= 40; z += 1) {
+      const q: P = [c[0] - f[0] * (l.d / 2 + z), c[1] - f[1] * (l.d / 2 + z)];
+      const rd = nearest(q, 1);
+      if (rd && rd.d < (W[rd.r.cls] ?? 9) / 2 + 3) { free = z - 1; halve = false; break; }
+      if (inside(q, out.riverPoly as P[]) || placements.some((pl) => inside(q, pl.footprint as P[]))) { free = z - 1; halve = false; break; }
+      const kx = Math.floor(q[0] / cell), ky = Math.floor(q[1] / cell);
+      if ((bgrid.get(kx + ',' + ky) ?? []).some((j) => j !== i && inside(q, blocks[j]))) { free = z; break; }
+    }
+    (l as { garden?: number }).garden = Math.round(Math.max(3, Math.min(32, halve ? free / 2 : free)) * 10) / 10;
+  });
 }
 Object.assign(out, {
   lots,

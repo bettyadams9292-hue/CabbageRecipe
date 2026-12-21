@@ -208,15 +208,7 @@ namespace HardGraft.Game
                 var row = new GameObject($"houses {slot.kind} {x0:0}-{x1:0}").transform;
                 row.SetParent(holder, false);
                 for (int k = 0; k < n; k++)
-                {
-                    var piece = Instantiate(h.template, row);
-                    piece.SetActive(true);
-                    piece.name = pick;
-                    float x = -(x0 + (k + 0.5f) * unitW);
-                    piece.transform.localPosition = new Vector3(x, 0, -size.z * s / 2);
-                    piece.transform.localRotation = Quaternion.identity;
-                    piece.transform.localScale = Vector3.one * s;
-                }
+                    PlaceHouse(pick, row, new Vector3(-(x0 + (k + 0.5f) * unitW), 0, -size.z * s / 2), s, HouseTones[Hash((int)(seed + si * 131 + k), 8) % (uint)HouseTones.Length]);
                 var box = row.gameObject.AddComponent<BoxCollider>();
                 box.center = new Vector3(-(x0 + x1) / 2, size.y * s / 2, -size.z * s / 2);
                 box.size = new Vector3(width, size.y * s, size.z * s);
@@ -301,7 +293,9 @@ namespace HardGraft.Game
         {
             bool terrace = lot.kind == "terrace";
             float front = lot.d / 2;
-            BackGardens(root, -rowWidth / 2, rowWidth / 2, units, front - houseDepth, terrace ? 7f : 10f, Hash(i, 21), terrace);
+            // Back to the depth the export found: halfway to the row behind, or short of the road behind.
+            float depth = lot.garden > 0 ? lot.garden : (terrace ? 7f : 10f);
+            BackGardens(root, -rowWidth / 2, rowWidth / 2, units, front - houseDepth, depth, Hash(i, 21), terrace);
             // The front garden's wall or hedge, short of the pavement: Brack sets houses back from the road.
             float setback = terrace ? 1.6f : 4.5f;
             string model = terrace ? "hood/landscape-block-retaining-wall" : (Hash(i, 22) % 2 == 0 ? "hood/clipped-boundary-hedge-run" : "hood/picket-fence-run");
@@ -340,8 +334,8 @@ namespace HardGraft.Game
             {
                 case "shop":
                 {
-                    // The service yard behind the parade: brick wall round it, bins and drums by the back doors.
-                    float zb = f - depth - 6f;
+                    // The service yard behind the parade, back as far as the block allows: wall round it, bins and drums.
+                    float zb = f - depth - Mathf.Clamp(lot.garden > 0 ? lot.garden : 6f, 3f, 12f);
                     FenceRun(root, new Vector3(-w, 0, zb), new Vector3(w, 0, zb), "hood/landscape-block-retaining-wall", 2.4f);
                     FenceRun(root, new Vector3(-w, 0, zb), new Vector3(-w, 0, f - depth), "hood/landscape-block-retaining-wall", 2.4f);
                     FenceRun(root, new Vector3(w, 0, zb), new Vector3(w, 0, f - depth), "hood/landscape-block-retaining-wall", 2.4f);
