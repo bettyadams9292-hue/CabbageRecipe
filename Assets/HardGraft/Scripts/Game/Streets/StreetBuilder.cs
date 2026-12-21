@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HardGraft.Game
@@ -9,7 +10,11 @@ namespace HardGraft.Game
         public bool far;
         /// <summary>Gaps to open in this side's frontage (junctions), in this side's own x: centre and half-width.</summary>
         public Vector2[] mouths = System.Array.Empty<Vector2>();
-        /// <summary>A side street: no ground before this x (its main street's pavement), no buildings before this x (behind its main street's).</summary>
+        /// <summary>
+        /// A side street: no ground before this x (its main street's pavement), no buildings before this x (behind its
+        /// main street's). In this side's own x, like <see cref="mouths"/> (for the far side already mirrored:
+        /// x' = minX + maxX − x). Whichever end of the street the cut lies towards is the end that is cut off.
+        /// </summary>
         public float? cutGroundBefore, cutBuildingsBefore;
         /// <summary>Width of the carriageway this side faces (metres).</summary>
         public float roadWidth = 9f;
@@ -20,13 +25,1111 @@ namespace HardGraft.Game
     /// (HGAssetLibrary), in the street's own frame: the holder's local +X runs along the street (the game's +x), its
     /// local +Z points from the road into the buildings (the game's −z), y up. So a game point (x, z) is local
     /// (x, 0, −z); the kerb is at local z = −kerbZ, the building line at local z = −back.
+    ///
+    /// What goes where follows the web game's planner (city/street.ts planStreet): pavement from the building line to
+    /// the kerb, kerb stones and double yellows, the frontage built kind by kind (shops with their fascias, terraces,
+    /// semis, towers, garages, warehouses, fences and hoardings, the backs of terraces on back lanes), the end
+    /// buildings carried on past open ends, gaps where side streets and subway steps are, lamps at the kerb where the
+    /// game's lights are, trees in pits along the building line, and each prop with a box as solid as the game's.
+    /// For the far side the level is first turned into the game's far side (exporter.js farSideOf) and mirrored so
+    /// it is built in its own frame like a near side.
     /// </summary>
     public static class StreetBuilder
     {
         /// <summary>Build a side of a street under <paramref name="holder"/>; returns the root it made (null if nothing).</summary>
         public static GameObject Build(LevelData.Level level, StreetBuildSpec spec, Transform holder, HGAssetLibrary lib)
         {
-            return null; // Implemented by the street builder (Streets/).
+            if (level == null || level.bounds == null || holder == null) return null;
+            spec ??= new StreetBuildSpec();
+            LevelData.Load();
+            var side = StreetSide.From(level, spec.far);
+            var b = new SideBuilder(side, spec, holder, lib);
+            return b.Run();
+        }
+    }
+
+    // ============================================================================================ the side's data
+
+    /// <summary>One side of a street as the builder sees it: the level, or its far side mirrored into its own frame.</summary>
+    sealed class StreetSide
+    {
+        public string id;
+        public LevelData.Level level;
+        public bool far;
+        public float minX, maxX, minZ, maxZ;
+        public LevelData.StreetProfile profile;
+        public bool openLeft, openRight;
+        public List<LevelData.Facade> facades = new List<LevelData.Facade>();
+        public List<LevelData.Prop> props = new List<LevelData.Prop>();
+        public List<LevelData.Exit> exits = new List<LevelData.Exit>();
+        public List<float> lights = new List<float>();
+        /// <summary>Spots a lamp mustn't stand on: pickups, entries, doors, stations (x, z).</summary>
+        public List<Vector2> spots = new List<Vector2>();
+        public List<Vector2> lockups = new List<Vector2>();
+
+        static readonly HashSet<string> ShopLike = new HashSet<string> { "shop", "showroom", "casino", "gym_front", "club", "precinct", "mall", "office" };
+
+        public static StreetSide From(LevelData.Level lv, bool far)
+        {
+            var s = new StreetSide { id = lv.id, level = lv, far = far, minX = lv.bounds.minX, maxX = lv.bounds.maxX, minZ = lv.bounds.minZ, maxZ = lv.bounds.maxZ };
+            LevelData.Profiles.TryGetValue(lv.id, out s.profile);
+            s.profile ??= new LevelData.StreetProfile { ground = "street", tints = new[] { "#ffffff", "#f0dcc8", "#e6c8b0", "#d9d2c4" }, trees = false };
+            // world/strip.ts stripNeighbours: the scenery runs on past an end with no neighbour.
+            int i = LevelData.Strip != null ? LevelData.Strip.IndexOf(lv.id) : -1;
+            bool hasLeft = i > 0, hasRight = i >= 0 && i < LevelData.Strip.Count - 1;
+            float S = s.minX + s.maxX;
+            float X(float x) => far ? S - x : x;
+            s.openLeft = far ? !hasRight : !hasLeft;
+            s.openRight = far ? !hasLeft : !hasRight;
+
+            // exporter.js farSideOf: same frontages; named shops traded for the high-street chains, a pub for
+            // Weatherspoons, other labels dropped; props without items; no doors, pickups or anyone.
+            uint seed = 7;
+            foreach (char c in lv.id) seed = seed * 31 + c;
+            int k = 0;
+            var chains = ShopSigns.Chains;
+            foreach (var f in lv.facades ?? System.Array.Empty<LevelData.Facade>())
+            {
+                var g = new LevelData.Facade { kind = f.kind, x0 = f.x0, x1 = f.x1, label = f.label, colour = f.colour, colour2 = f.colour2, pattern = f.pattern };
+                if (far)
+                {
+                    g.x0 = S - f.x1; g.x1 = S - f.x0;
+                    if (!string.IsNullOrEmpty(f.label))
+                    {
+                        if (f.kind == "pub") g.label = "WEATHERSPOONS";
+                        else if (ShopLike.Contains(f.kind)) { g.kind = "shop"; g.label = chains[(int)((seed + (uint)(k++ * 7)) % (uint)chains.Length)]; g.colour = null; }
+                        else g.label = null;
+                    }
+                }
+                s.facades.Add(g);
+            }
+            foreach (var p in lv.props ?? System.Array.Empty<LevelData.Prop>())
+            {
+                if (!string.IsNullOrEmpty(p.item)) continue; // drawn by the game's pickups, not the street
+                s.props.Add(new LevelData.Prop { kind = p.kind, x = X(p.x), z = p.z, turned = !far && p.turned, rot = far ? (-((p.turned ? 1 : 0) + p.rot)) & 3 : p.rot, colour = p.colour, label = p.label, size = p.size, solid = p.solid });
+            }
+            foreach (var e in lv.exits ?? System.Array.Empty<LevelData.Exit>())
+            {
+                if (far && e.kind != "edge") continue;
+                s.exits.Add(new LevelData.Exit { id = e.id, kind = e.kind, side = e.side, to = e.to, label = e.label, x = X(e.x), z = e.z, junction = e.junction });
+            }
+            foreach (var l in lv.lights ?? System.Array.Empty<LevelData.Light>()) s.lights.Add(X(l.x));
+            if (!far)
+            {
+                foreach (var p in lv.pickups ?? System.Array.Empty<LevelData.Pickup>()) s.spots.Add(new Vector2(p.x, p.z));
+                foreach (var p in lv.entries ?? System.Array.Empty<LevelData.Entry>()) s.spots.Add(new Vector2(p.x, p.z));
+                foreach (var p in lv.stations ?? System.Array.Empty<LevelData.Station>()) s.spots.Add(new Vector2(p.x, p.z));
+                foreach (var e in s.exits) if (e.kind == "door") s.spots.Add(new Vector2(e.x, e.z));
+                foreach (var c in lv.containers ?? System.Array.Empty<LevelData.Container>())
+                    if (c.id == "lockup") s.lockups.Add(new Vector2(c.x, 2.0f));
+            }
+            return s;
+        }
+
+        public bool SubwayStairs(LevelData.Exit e)
+        {
+            if (e.kind != "door" || id.StartsWith("metro_")) return false;
+            string to = e.to ?? "";
+            return to == "subway" || to == "underground" || to.StartsWith("metro_");
+        }
+    }
+
+    // ============================================================================================ the builder
+
+    sealed class SideBuilder
+    {
+        const float KerbDepth = 0.3f, JunctionGap = 1.9f, SubwayGap = 1.9f, Extent = 14f;
+        const float RoadY = -0.08f, PaveTop = 0f, PaveBottom = -0.14f, KerbTop = 0.045f;
+
+        static readonly HashSet<string> ShopKinds = new HashSet<string> { "shop", "pub", "showroom", "casino", "gym_front", "club", "precinct", "mall", "office" };
+        static readonly HashSet<string> AwningInteriors = new HashSet<string> { "takeaway", "cafe", "general", "offlicence", "salon", "plants", "furniture", "gadgets", "pawn", "bookies" };
+        static readonly HashSet<string> PavementProps = new HashSet<string> {
+            "bin", "bench", "planter", "mall_planter", "bollard", "bollard_row", "bollard_dock", "phonebox", "vending", "kiosk", "market_stall", "fountain", "pillar", "turnstile",
+            "bike_rack", "lamp_post", "traffic_light", "sign_post", "postbox", "busstop", "atm", "trolley", "crates", "cardboard", "pallets", "rubbish_bags", "drum", "escalator" };
+        static readonly HashSet<string> Vehicles = new HashSet<string> { "car", "homecar", "van", "abandoned_car", "bus", "forklift", "vehicle" };
+        static readonly System.Text.RegularExpressions.Regex BackOfHouse = new System.Text.RegularExpressions.Regex("^(STAFF ONLY|FIRE EXIT|GOODS IN|NO PARKING|DELIVERIES)$");
+        static readonly string[] Grit = { "#b8b0a8", "#a8a49c", "#c4b8a8", "#9c9890", "#d0c8bc" };
+
+        readonly StreetSide s;
+        readonly StreetBuildSpec spec;
+        readonly Transform holder;
+        readonly HGAssetLibrary lib;
+        readonly FlatMesh flat = new FlatMesh();
+        readonly StreetRng rng;
+        GameObject root;
+        Transform buildings, furniture, propsRoot, signs;
+
+        readonly string ground;
+        readonly bool hasRoad, backLane;
+        readonly float back, front, x0, x1;
+        /// <summary>The kerb line (game z), or NaN on a back lane (setts from wall to wall).</summary>
+        readonly float kerb;
+        readonly List<(float a, float b)> shopSpans = new List<(float, float)>();
+        /// <summary>The building the last row was made of (so the next run is something else).</summary>
+        HGAssetLibrary.Entry lastRow;
+        readonly List<Rect> solidsOnPavement = new List<Rect>();
+
+        Material paveMat, kerbMat, settsMat, yardMat, plazaMat, gardenMat, yellowMat, alleyMat;
+        float paveTile = 0.9f, kerbTile = 1f, settsTile = 1f, yardTile = 2f, plazaTile = 1.2f;
+
+        public SideBuilder(StreetSide side, StreetBuildSpec spec, Transform holder, HGAssetLibrary lib)
+        {
+            s = side; this.spec = spec; this.holder = holder;
+            this.lib = lib != null && lib.entries != null && lib.entries.Count > 0 ? lib : null;
+            rng = new StreetRng(StreetRng.Hash("street:" + s.id + (s.far ? ":far" : "")));
+            ground = s.profile.ground ?? "street";
+            backLane = s.profile.backLane;
+            hasRoad = ground == "street" || ground == "suburb";
+            back = s.minZ - 0.55f;
+            front = s.maxZ + 0.4f;
+            kerb = hasRoad ? LevelData.StreetConsts?.kerbZ ?? 0.45f : backLane ? float.NaN : front;
+            x0 = s.openLeft ? s.minX - Extent : s.minX;
+            x1 = s.openRight ? s.maxX + Extent : s.maxX;
+        }
+
+        // ---------------------------------------------------------------------------------------- frame
+
+        static Vector3 L(float x, float z, float y = 0) => new Vector3(x, y, -z);
+        /// <summary>Facing the road (local −Z).</summary>
+        static readonly Quaternion ToRoad = Quaternion.Euler(0, 180, 0);
+
+        bool KeepGround(float x)
+        {
+            if (spec.cutGroundBefore is float c) return c < (s.minX + s.maxX) / 2 ? x >= c : x <= c;
+            return true;
+        }
+
+        bool KeepBuilding(float x)
+        {
+            if (spec.cutBuildingsBefore is float c) return c < (s.minX + s.maxX) / 2 ? x >= c : x <= c;
+            return true;
+        }
+
+        /// <summary>Clip [a, b] to where ground may go.</summary>
+        bool GroundSpan(ref float a, ref float b)
+        {
+            if (spec.cutGroundBefore is float c)
+            {
+                if (c < (s.minX + s.maxX) / 2) a = Mathf.Max(a, c); else b = Mathf.Min(b, c);
+            }
+            return b - a > 0.02f;
+        }
+
+        // ---------------------------------------------------------------------------------------- run
+
+        public GameObject Run()
+        {
+            root = new GameObject(s.far ? "far side" : "near side");
+            root.transform.SetParent(holder, false);
+            buildings = Child("buildings");
+            furniture = Child("furniture");
+            propsRoot = Child("props");
+            signs = Child("signs");
+            Materials();
+            Ground();
+            Props();
+            Frontage();
+            Lamps();
+            Trees();
+            RoadDetails();
+            var g = flat.Emit(root.transform, "ground");
+            if (g != null) g.transform.SetAsFirstSibling();
+            StreetKit.MakeStatic(root);
+            if (Application.isPlaying) StaticBatchingUtility.Combine(root);
+            return root;
+        }
+
+        Transform Child(string name)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(root.transform, false);
+            return t;
+        }
+
+        void Materials()
+        {
+            uint h = StreetRng.Hash(s.id);
+            HGAssetLibrary.Entry e;
+            // Paving slabs on pavements, the cobbled slab for setts, the big road slab for yards.
+            e = StreetKit.Prefer(lib, h, "street.paving", "PavingSlab", "Cobble") ?? StreetKit.Prefer(lib, h, "street.paving", null, "Cobble");
+            paveMat = GroundMat(e, Color.white, new Color(0.62f, 0.61f, 0.58f), ref paveTile);
+            e = StreetKit.First(lib, h, "street.kerb");
+            kerbMat = GroundMat(e, Color.white, new Color(0.7f, 0.69f, 0.66f), ref kerbTile);
+            e = StreetKit.Prefer(lib, h, "street.paving", "Cobble", null);
+            settsMat = GroundMat(e, e != null && e.name.Contains("Cobble") ? Color.white : Hex("#a29d95"), new Color(0.5f, 0.48f, 0.45f), ref settsTile);
+            e = StreetKit.First(lib, h, "street.road_slab", "street.paving");
+            yardMat = GroundMat(e, Hex("#b9b6ae"), new Color(0.55f, 0.54f, 0.52f), ref yardTile);
+            e = StreetKit.Prefer(lib, h + 1, "street.paving", "PavingSlab", "Cobble");
+            plazaMat = GroundMat(e, Hex("#efe9df"), new Color(0.7f, 0.68f, 0.64f), ref plazaTile);
+            gardenMat = StreetKit.Colour(Hex("#5d7046"), 0.05f);
+            alleyMat = StreetKit.Colour(Hex("#6f6b66"), 0.1f);
+            yellowMat = StreetKit.Colour(Hex("#d9b521"), 0.3f);
+            if (paveMat == null) paveMat = StreetKit.Colour(new Color(0.62f, 0.61f, 0.58f));
+        }
+
+        static Color Hex(string h) => StreetKit.Hex(h, Color.white);
+
+        /// <summary>A library slab's material for generated ground (washed with a tint), or a plain colour; its tile size.</summary>
+        static Material GroundMat(HGAssetLibrary.Entry e, Color tint, Color fallback, ref float tile)
+        {
+            var m = StreetKit.MaterialOf(e);
+            if (m == null) return StreetKit.Colour(fallback, 0.1f);
+            tile = Mathf.Clamp(Mathf.Max(e.size.x, e.size.z), 0.4f, 4f);
+            return StreetKit.Tint(m, tint) ?? m;
+        }
+
+        // ---------------------------------------------------------------------------------------- ground
+
+        /// <summary>A slab of ground between game z0 and z1 (z0 nearer the buildings), its top at PaveTop.</summary>
+        void Slab(Material m, float tile, float a, float b, float z0, float z1, float top = PaveTop)
+        {
+            if (!GroundSpan(ref a, ref b)) return;
+            flat.Box(m, tile, a, b, PaveBottom, top, -Mathf.Max(z0, z1), -Mathf.Min(z0, z1));
+        }
+
+        void KerbRun(float a, float b, float z, bool dropped = false)
+        {
+            if (!GroundSpan(ref a, ref b)) return;
+            flat.Box(kerbMat, kerbTile, a, b, PaveBottom, dropped ? PaveTop + 0.005f : KerbTop, -(z + KerbDepth), -z);
+        }
+
+        void Yellows(float a, float b, float z)
+        {
+            if (!GroundSpan(ref a, ref b)) return;
+            foreach (float off in new[] { 0.14f, 0.29f })
+                flat.Flat(yellowMat, a, b, -(z + KerbDepth + off + 0.035f), -(z + KerbDepth + off - 0.035f), RoadY + 0.009f);
+        }
+
+        void Ground()
+        {
+            if (hasRoad)
+            {
+                Slab(paveMat, paveTile, x0, x1, back, kerb);
+                // Kerb stones, dropped across the mouths of side streets so the lane's setts run over the pavement.
+                var cuts = new List<(float, float)>();
+                foreach (var m in Mouths()) cuts.Add((m.x - m.y, m.x + m.y));
+                cuts.Sort((p, q) => p.Item1.CompareTo(q.Item1));
+                float at = x0;
+                foreach (var (a, b) in cuts)
+                {
+                    if (a > at) KerbRun(at, Mathf.Min(a, x1), kerb);
+                    KerbRun(Mathf.Max(a, x0), Mathf.Min(b, x1), kerb, true);
+                    at = Mathf.Max(at, b);
+                }
+                if (at < x1) KerbRun(at, x1, kerb);
+                Yellows(x0, x1, kerb);
+                return;
+            }
+            if (backLane)
+            {
+                // A back lane: setts from wall to the lane's middle (the far side lays the rest), no kerb, no road.
+                Slab(settsMat, settsTile, x0, x1, back, 0f);
+                return;
+            }
+            if (ground == "plaza") Slab(plazaMat, plazaTile, x0, x1, back, front);
+            else if (ground == "lane") Slab(settsMat, settsTile, x0, x1, back, front);
+            else if (ground == "quay")
+            {
+                Slab(yardMat, yardTile, x0, x1, back, front - 0.4f);
+                Slab(StreetKit.Colour(Hex("#6b5a44"), 0.1f), 0.25f, x0, x1, front - 0.4f, front);
+            }
+            else Slab(yardMat, yardTile, x0, x1, back, front);
+            KerbRun(x0, x1, front);
+            Yellows(x0, x1, front);
+        }
+
+        /// <summary>Gaps in the frontage: BrackWorld's junction mouths, the game's own junctions, subway steps, the lock-up.</summary>
+        List<Vector2> Mouths()
+        {
+            var list = new List<Vector2>();
+            if (spec.mouths != null) list.AddRange(spec.mouths);
+            foreach (var e in s.exits)
+            {
+                if (e.kind == "door" && e.junction)
+                {
+                    bool covered = false;
+                    foreach (var m in list) if (Mathf.Abs(m.x - e.x) < m.y) covered = true;
+                    if (!covered) list.Add(new Vector2(e.x, JunctionGap));
+                }
+            }
+            return list;
+        }
+
+        // ---------------------------------------------------------------------------------------- props
+
+        static string[] PropRoles(string kind)
+        {
+            switch (kind)
+            {
+                case "homecar": return new[] { "prop.car" };
+                case "bollard_row": case "bollard_dock": return new[] { "prop." + kind, "prop.bollard" };
+                case "lamp_post": return new[] { "prop.lamp_post", "street.lamp" };
+                case "bin": return new[] { "prop.bin", "street.wheelie_bin", "street.litter_bin" };
+                case "abandoned_car": return new[] { "prop.abandoned_car", "prop.car" };
+                case "skip": return new[] { "prop.skip", "prop.dumpster" };
+                case "dumpster": return new[] { "prop.dumpster", "prop.skip" };
+                case "scrap": return new[] { "prop.scrap", "prop.junk", "prop.rubbish_bags" };
+                case "junk": return new[] { "prop.junk", "prop.scrap" };
+                case "cardboard": return new[] { "prop.cardboard", "prop.crates" };
+                case "kiosk": return new[] { "prop.kiosk", "prop.market_stall" };
+                case "mall_planter": return new[] { "prop.mall_planter", "prop.planter" };
+                case "tyre_stack": return new[] { "prop.tyre_stack", "prop.tyres" };
+                case "container": return new[] { "prop.container", "prop.shipping_container" };
+                case "vehicle": return new[] { "prop.car" };
+                default: return new[] { "prop." + kind };
+            }
+        }
+
+        void Props()
+        {
+            for (int i = 0; i < s.props.Count; i++)
+            {
+                var p = s.props[i];
+                if (!KeepGround(p.x)) continue;
+                var half = LevelData.PropHalf(p);
+                float hx = half.x, hz = half.y;
+                // Street furniture standing out past the kerb: the pavement builds out round it (planStreet).
+                if (hasRoad && PavementProps.Contains(p.kind) && p.z + hz > kerb && p.solid != false)
+                {
+                    float bx0 = Mathf.Max(x0, p.x - hx - 0.7f), bx1 = Mathf.Min(x1, p.x + hx + 0.7f);
+                    float bz1 = Mathf.Min(front, p.z + hz + 0.45f);
+                    Slab(paveMat, paveTile, bx0, bx1, kerb - 0.02f, bz1, PaveTop + 0.004f);
+                    KerbRun(bx0 - KerbDepth, bx1 + KerbDepth, bz1);
+                }
+                if (p.kind == "bank_front") continue; // the bank's ground floor is its building
+                int copies = p.kind == "bollard_row" ? 4 : 1;
+                var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":prop:" + i + ":" + p.kind), PropRoles(p.kind));
+                int quarter = (p.turned ? 1 : 0) + p.rot;
+                bool vehicle = Vehicles.Contains(p.kind);
+                // Game turn θ (three.js, about +y) → local yaw 180 − θ; library vehicles face +Z (nose first), so a car
+                // that runs along the street is turned a quarter more, as the game turns its kit cars.
+                float theta = quarter * 90f + (vehicle ? 90f : 0f);
+                var rot = Quaternion.Euler(0, 180f - theta, 0);
+                for (int c = 0; c < copies; c++)
+                {
+                    float cx = copies == 1 ? p.x : p.x - hx + (c + 0.5f) * hx * 2 / copies;
+                    float chx = hx / copies;
+                    float h = 1.2f;
+                    if (e != null)
+                    {
+                        // Real size, shrunk only where the prop's slot is too small (vehicles hardly at all).
+                        bool swap = (Mathf.RoundToInt(theta / 90f) & 1) == 1;
+                        float mw = swap ? e.size.z : e.size.x, md = swap ? e.size.x : e.size.z;
+                        float fit = 1f;
+                        if (chx > 0.01f && hz > 0.01f)
+                        {
+                            fit = Mathf.Min(1f, Mathf.Min(chx * 2 * 1.15f / Mathf.Max(0.01f, mw), hz * 2 * 1.15f / Mathf.Max(0.01f, md)));
+                            fit = Mathf.Max(vehicle ? 0.85f : 0.5f, fit);
+                        }
+                        var go = StreetKit.Spawn(e, propsRoot, L(cx, p.z), rot, fit);
+                        if (go != null)
+                        {
+                            go.name = p.kind;
+                            if (!string.IsNullOrEmpty(p.colour) && p.kind != "car" && p.kind != "van") StreetKit.ApplyTint(go, StreetKit.Hex(p.colour, Color.white));
+                        }
+                        h = e.size.y * fit;
+                    }
+                    else
+                    {
+                        // Nothing in the library yet: a plain block the size of the game's box, so the street still reads.
+                        var go = Block(propsRoot, p.kind, new Vector3(cx, 0, -p.z), new Vector3(Mathf.Max(0.1f, chx * 2), vehicle ? 1.4f : 1f, Mathf.Max(0.1f, hz * 2)),
+                            StreetKit.Colour(vehicle ? Hex("#5c6068") : Hex("#4a4f52")));
+                        h = go.transform.localScale.y;
+                    }
+                    // Solid as the game's box (World.ts): unless the prop says it isn't.
+                    if (p.solid != false && chx > 0.01f && hz > 0.01f)
+                        Box(propsRoot, p.kind + " solid", new Vector3(cx, 0, -p.z), new Vector3(chx * 2, Mathf.Clamp(h, 0.5f, 4f), hz * 2));
+                    if (p.z - hz < kerb) solidsOnPavement.Add(new Rect(cx - chx, p.z - hz, chx * 2, hz * 2));
+                }
+            }
+        }
+
+        static GameObject Block(Transform parent, string name, Vector3 baseCentre, Vector3 size, Material m)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = baseCentre + Vector3.up * size.y / 2;
+            go.transform.localScale = size;
+            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            return go;
+        }
+
+        /// <summary>An invisible solid box standing on the ground.</summary>
+        static void Box(Transform parent, string name, Vector3 baseCentre, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = baseCentre;
+            var bc = go.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0, size.y / 2, 0);
+            bc.size = size;
+        }
+
+        // ---------------------------------------------------------------------------------------- frontage
+
+
+        void Frontage()
+        {
+            var facades = new List<LevelData.Facade>();
+            foreach (var f in s.facades) if (f.x1 - f.x0 > 0.05f) facades.Add(f);
+            facades.Sort((p, q) => p.x0.CompareTo(q.x0));
+            if (facades.Count == 0) return;
+            var run = new List<LevelData.Facade>();
+            var first = facades[0];
+            var last = facades[facades.Count - 1];
+            // Carry the end buildings on past an open end, so the street never stops in a gap.
+            if (first.x0 > x0 + 0.05f) run.Add(new LevelData.Facade { kind = first.kind, x0 = x0, x1 = first.x0, colour = first.colour, label = first.label == "back" ? "back" : null });
+            run.AddRange(facades);
+            if (last.x1 < x1 - 0.05f) run.Add(new LevelData.Facade { kind = last.kind, x0 = last.x1, x1 = x1, colour = last.colour, label = last.label == "back" ? "back" : null });
+
+            var gaps = new List<Vector2>();
+            foreach (var m in Mouths()) gaps.Add(new Vector2(m.x - m.y, m.x + m.y));
+            foreach (var e in s.exits) if (s.SubwayStairs(e)) gaps.Add(new Vector2(e.x - SubwayGap, e.x + SubwayGap));
+            foreach (var l in s.lockups) gaps.Add(new Vector2(l.x - l.y, l.x + l.y));
+            foreach (var g in gaps)
+            {
+                var cut = new List<LevelData.Facade>();
+                foreach (var f in run)
+                {
+                    if (g.y <= f.x0 || g.x >= f.x1) { cut.Add(f); continue; }
+                    if (g.x - f.x0 > 1.2f) cut.Add(Copy(f, f.x0, g.x, f.label));
+                    if (f.x1 - g.y > 1.2f) cut.Add(Copy(f, g.y, f.x1, f.label == "back" ? "back" : (g.x <= f.x0 ? f.label : null)));
+                }
+                run = cut;
+            }
+            // Side streets: no buildings in front of their main street's.
+            if (spec.cutBuildingsBefore is float cb)
+            {
+                var kept = new List<LevelData.Facade>();
+                bool low = cb < (s.minX + s.maxX) / 2;
+                foreach (var f in run)
+                {
+                    float a = low ? Mathf.Max(f.x0, cb) : f.x0, b = low ? f.x1 : Mathf.Min(f.x1, cb);
+                    if (b - a > 1.2f) kept.Add(Copy(f, a, b, f.label));
+                }
+                run = kept;
+            }
+            // Mouths and steps: the ground of the gap behind the building line (a ginnel, the stairwell's railings).
+            foreach (var g in gaps) GapDressing(g.x, g.y);
+
+            foreach (var f in run)
+            {
+                string label = !string.IsNullOrEmpty(f.label) && f.label != "back" ? f.label : "";
+                var doors = new List<float>();
+                foreach (var e in s.exits) if (e.kind == "door" && !e.junction && !s.SubwayStairs(e) && e.x > f.x0 && e.x < f.x1) doors.Add(e.x);
+                var frng = new StreetRng(StreetRng.Hash(s.id + (s.far ? ":far:" : ":") + f.kind + ":" + Mathf.RoundToInt(f.x0 * 10)));
+                if (f.kind == "terrace" && f.label == "back") { Yards(f, frng); continue; }
+                if (backLane && label.Length > 0 && BackOfHouse.IsMatch(label)) { Solid(f, label, frng, "rear", doors); continue; }
+                if (f.kind == "fence" || f.kind == "hoarding") Fence(f, frng, doors);
+                else if (f.kind == "house_front") House(f, doors, frng);
+                else if (label.Length > 0 && ShopKinds.Contains(f.kind) && !BackOfHouse.IsMatch(label)) Shops(f, label, doors, frng);
+                else Solid(f, label, frng, null, doors);
+            }
+        }
+
+        static LevelData.Facade Copy(LevelData.Facade f, float a, float b, string label) =>
+            new LevelData.Facade { kind = f.kind, x0 = a, x1 = b, label = label, colour = f.colour, colour2 = f.colour2, pattern = f.pattern };
+
+        /// <summary>The ground in a gap in the frontage: the lane's setts running back between the buildings.</summary>
+        void GapDressing(float a, float b)
+        {
+            if (!KeepBuilding((a + b) / 2)) return;
+            Slab(hasRoad ? alleyMat : settsMat, 1f, a, b, back - 10f, back, PaveTop - 0.01f);
+        }
+
+        // ---- filling a run with real buildings -------------------------------------------------
+
+        struct Unit { public HGAssetLibrary.Entry e; public float cx, w; public bool mirror; }
+
+        /// <summary>
+        /// Fill [a, b] with buildings of a stock at their real size (stretched along the street by at most ±12%).
+        /// <paramref name="same"/>: a row of one house (a terrace, a parade), mirrored in turn like real terraces;
+        /// otherwise mixed, never two the same side by side. What can't be filled is left as gaps between buildings
+        /// (side passages and ginnels), which <paramref name="gapsOut"/> returns.
+        /// </summary>
+        List<Unit> Fill(IReadOnlyList<HGAssetLibrary.Entry> stock, float a, float b, bool same, float spacing, StreetRng r, List<Vector2> gapsOut)
+        {
+            var units = new List<Unit>();
+            float span = b - a;
+            if (stock.Count == 0 || span < 1.5f) return units;
+            var chosen = new List<HGAssetLibrary.Entry>();
+            if (same)
+            {
+                // The stock's house whose width fills the span best, starting from the street's own pick.
+                int start = (int)(r.U() % (uint)stock.Count);
+                HGAssetLibrary.Entry best = null;
+                float bestErr = float.MaxValue;
+                for (int i = 0; i < stock.Count; i++)
+                {
+                    var e = stock[(start + i) % stock.Count];
+                    float w = Mathf.Max(1f, e.size.x);
+                    int n = Mathf.Max(1, Mathf.RoundToInt((span + spacing) / (w + spacing)));
+                    float k = (span - spacing * (n - 1)) / (n * w);
+                    float err = Mathf.Abs(Mathf.Log(Mathf.Max(0.01f, k)));
+                    if (k > 1.12f) err += 0.05f;
+                    if (i == 0) err -= 0.04f; // prefer the street's own pick when it fits about as well
+                    if (e == lastRow && stock.Count > 1) err += 0.3f; // never the same building as the run next door
+                    if (err < bestErr) { bestErr = err; best = e; }
+                }
+                float bw = Mathf.Max(1f, best.size.x);
+                int count = Mathf.Max(1, Mathf.RoundToInt((span + spacing) / (bw + spacing)));
+                if ((span - spacing * (count - 1)) / (count * bw) < 0.88f && count > 1) count--;
+                for (int i = 0; i < count; i++) chosen.Add(best);
+                lastRow = best;
+            }
+            else
+            {
+                HGAssetLibrary.Entry prev = null;
+                float left = span;
+                int guard = 0;
+                while (left > 2.5f && guard++ < 40)
+                {
+                    var options = new List<HGAssetLibrary.Entry>();
+                    foreach (var e in stock) if (e.size.x <= left * 1.12f && e != prev) options.Add(e);
+                    if (options.Count == 0) foreach (var e in stock) if (e.size.x <= left * 1.12f) options.Add(e);
+                    if (options.Count == 0) break;
+                    var m = r.Pick(options);
+                    chosen.Add(m);
+                    prev = m;
+                    left -= m.size.x + spacing;
+                }
+                if (chosen.Count == 0)
+                {
+                    HGAssetLibrary.Entry small = stock[0];
+                    foreach (var e in stock) if (e.size.x < small.size.x) small = e;
+                    chosen.Add(small);
+                }
+            }
+            float total = 0;
+            foreach (var e in chosen) total += Mathf.Max(1f, e.size.x);
+            float free = span - spacing * (chosen.Count - 1);
+            float kx = Mathf.Clamp(free / total, 0.88f, 1.12f);
+            float used = total * kx + spacing * (chosen.Count - 1);
+            // Whatever is left over goes between the buildings (or at the ends of one building).
+            float slack = Mathf.Max(0, span - used);
+            int slots = chosen.Count + 1;
+            float pad = slack / slots;
+            float x = a + pad;
+            for (int i = 0; i < chosen.Count; i++)
+            {
+                float w = Mathf.Max(1f, chosen[i].size.x) * kx;
+                // A narrow strip squeezed in (a building wider than the run) is centred on the run.
+                if (w > span) x = a + (span - w) / 2;
+                units.Add(new Unit { e = chosen[i], cx = x + w / 2, w = w, mirror = same ? (i & 1) == 1 : r.Chance(0.5f) });
+                float gapStart = x + w;
+                x += w + (i < chosen.Count - 1 ? spacing + pad : 0);
+                if (gapsOut != null && i < chosen.Count - 1 && x - gapStart > 0.6f) gapsOut.Add(new Vector2(gapStart, x));
+            }
+            if (gapsOut != null && pad > 0.6f)
+            {
+                gapsOut.Add(new Vector2(a, a + pad));
+                gapsOut.Add(new Vector2(b - pad, b));
+            }
+            return units;
+        }
+
+        /// <summary>A building of the library on the building line, its front to the road, with its box solid.</summary>
+        GameObject PlaceUnit(Unit u, Color tint, float setBack = 0f, bool backToRoad = false)
+        {
+            var e = u.e;
+            float kx = u.w / Mathf.Max(0.01f, Mathf.Max(1f, e.size.x));
+            float line = -back + setBack; // local z of the building line
+            var go = StreetKit.Spawn(e, buildings, new Vector3(u.cx, 0, line + e.size.z / 2), backToRoad ? Quaternion.identity : ToRoad, 1f);
+            if (go == null) return null;
+            go.transform.localScale = new Vector3(kx, 1, 1);
+            if (u.mirror && go.transform.childCount > 0)
+            {
+                var n = go.transform.GetChild(0);
+                n.localScale = new Vector3(-n.localScale.x, n.localScale.y, n.localScale.z);
+                n.localPosition = new Vector3(-n.localPosition.x, n.localPosition.y, n.localPosition.z);
+            }
+            StreetKit.ApplyTint(go, tint);
+            var bc = go.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0, e.size.y / 2, 0);
+            bc.size = new Vector3(Mathf.Max(1f, e.size.x), e.size.y, Mathf.Max(0.5f, e.size.z));
+            return go;
+        }
+
+        /// <summary>
+        /// Industrial units where the library has no warehouse: steel-clad sheds of about 12 m bays, 7–8 m to the eaves,
+        /// each with a roller shutter (at the game's door where there is one) and a personnel door beside it.
+        /// </summary>
+        void Sheds(float a, float b, StreetRng r, List<float> doors)
+        {
+            float span = b - a;
+            int n = Mathf.Max(1, Mathf.RoundToInt(span / 12f));
+            float w = span / n;
+            var shutter = StreetKit.First(lib, StreetRng.Hash(s.id + ":shutter"), "part.roller_shutter");
+            var clad = new[] { "#7d848a", "#8a8f86", "#6f767c", "#9a9488" };
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = a + w * i, a1 = a0 + w;
+                float h = 7f + r.Next() * 1.5f;
+                var c = Hex(r.Pick(clad));
+                // The bay, a touch narrower so the joints between units read.
+                PlainBlock(a0 + 0.15f, a1 - 0.15f, h, c, 14f);
+                // A darker band of brick at the foot.
+                Block(buildings, "plinth", new Vector3((a0 + a1) / 2, 0, -back - 0.03f), new Vector3(w - 0.3f, 1.2f, 0.08f), StreetKit.Colour(Hex("#6a4a3c"), 0.1f));
+                float sx = (a0 + a1) / 2;
+                // The game's door is the personnel door; the shutter stands beside it.
+                foreach (float d in doors) if (d > a0 && d < a1) sx = Mathf.Clamp(d + (d < (a0 + a1) / 2 ? 3f : -3f), a0 + 2.4f, a1 - 2.4f);
+                if (shutter != null)
+                {
+                    float k = Mathf.Min(1.4f, (w - 3f) / Mathf.Max(1f, shutter.size.x));
+                    StreetKit.Spawn(shutter, buildings, new Vector3(sx, 0, -back - shutter.size.z / 2 * k - 0.02f), ToRoad, Mathf.Max(0.6f, k));
+                }
+                else Block(buildings, "shutter", new Vector3(sx, 0, -back - 0.05f), new Vector3(Mathf.Min(4.5f, w - 3f), 4.2f, 0.1f), StreetKit.Colour(Hex("#9aa0a4"), 0.4f));
+            }
+        }
+
+        /// <summary>No model at all: a plain block of building, so the street is never open.</summary>
+        void PlainBlock(float a, float b, float height, Color c, float depth = 8f)
+        {
+            if (b - a < 0.3f) return;
+            var go = Block(buildings, "building", new Vector3((a + b) / 2, 0, -back + depth / 2), new Vector3(b - a, height, depth), StreetKit.Colour(c, 0.1f));
+            go.AddComponent<BoxCollider>();
+        }
+
+        Color TintFor(StreetRng r, string kind)
+        {
+            var tints = kind == "ruin" ? new[] { "#8a8480", "#7c7874", "#948e86" } : (s.profile.tints != null && s.profile.tints.Length > 0 ? s.profile.tints : Grit);
+            // The game's washes are strong over kit colours; the library's models are already coloured, so washed lightly.
+            return Color.Lerp(Color.white, Hex(r.Pick(tints)), 0.55f);
+        }
+
+        static string[] SolidRoles(string kind)
+        {
+            switch (kind)
+            {
+                case "terrace": return new[] { "facade.terrace", "building.terrace", "facade.house_front", "facade.semi" };
+                case "semi": return new[] { "facade.semi", "building.semi", "facade.house_front", "facade.terrace" };
+                case "house_front": return new[] { "facade.house_front", "facade.semi", "facade.terrace" };
+                case "tower": return new[] { "building.flats_low", "facade.tower", "facade.office" };
+                case "garages": return new[] { "facade.garages", "building.garages", "building.garage" };
+                case "warehouse": case "dock": case "containers": return new[] { "facade." + kind, "facade.warehouse", "building.warehouse" };
+                case "ruin": return new[] { "facade.ruin", "building.ruin", "facade.warehouse" };
+                case "office": case "fortress": return new[] { "facade." + kind, "facade.office", "building.office", "facade.tower" };
+                case "club": case "casino": return new[] { "facade." + kind, "facade.club", "facade.pub", "facade.shop", "building.shop_parade" };
+                case "pub": return new[] { "facade.pub", "building.pub", "facade.shop", "building.corner_shop" };
+                case "shop": case "showroom": case "precinct": case "mall": case "market": case "gym_front":
+                    return new[] { "facade." + kind, "facade.shop", "building.shop_parade", "building.corner_shop" };
+                case "rear": return new[] { "facade.rear", "facade.warehouse", "facade.terrace" };
+                case "leisure": case "stand": case "car_park": return new[] { "facade." + kind, "facade.office", "facade.warehouse" };
+                default: return new[] { "facade." + kind, "facade.terrace", "facade.shop", "facade.warehouse" };
+            }
+        }
+
+        /// <summary>A run of buildings with solid fronts (planStreet solid), plus its name on a sign.</summary>
+        void Solid(LevelData.Facade f, string label, StreetRng r, string asKind, List<float> doors)
+        {
+            string kind = asKind ?? f.kind;
+            var stock = StreetKit.Buildings(lib, SolidRoles(kind));
+            bool same = kind == "terrace" || kind == "semi" || kind == "garages";
+            float spacing = kind == "semi" ? 1.6f : kind == "tower" || kind == "warehouse" || kind == "office" ? 1.2f : 0f;
+            var gaps = new List<Vector2>();
+            var units = Fill(stock, f.x0, f.x1, same, spacing, r, gaps);
+            var tint = TintFor(r, kind);
+            if (units.Count == 0)
+            {
+                float h = kind == "tower" ? 18f : kind == "garages" ? 2.6f : kind == "warehouse" ? 7f : 8.5f;
+                if (kind == "warehouse" || kind == "dock" || kind == "containers") Sheds(f.x0, f.x1, r, doors);
+                else PlainBlock(f.x0, f.x1, h, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.75f);
+            }
+            float top = 0;
+            foreach (var u in units)
+            {
+                // A terrace keeps one wash along the row; mixed rows vary house by house.
+                var go = PlaceUnit(u, same ? tint : TintFor(r, kind));
+                if (go != null) top = Mathf.Max(top, u.e.size.y);
+            }
+            foreach (var g in gaps) Passage(g.x, g.y, r);
+            Doors(doors, units);
+            if (label.Length > 0)
+            {
+                var brand = ShopSigns.For(f.kind, label, f.colour);
+                float w = Mathf.Min(f.x1 - f.x0 - 0.8f, Mathf.Max(3.2f, label.Length * 0.36f));
+                float y = Mathf.Min(3.5f, top > 0 ? top * 0.42f : 3.5f);
+                Color bg = brand.own ? brand.bg : !string.IsNullOrEmpty(f.colour) ? StreetKit.Hex(f.colour, brand.bg) : Hex("#20242c");
+                Color fg = brand.own ? brand.fg : !string.IsNullOrEmpty(f.colour) ? brand.fg : Hex("#e8e2d4");
+                float cx = doors.Count > 0 && kind == "tower" ? doors[0] : (f.x0 + f.x1) / 2;
+                if (KeepBuilding(cx)) ShopSigns.Board(signs, brand.own ? brand.text : label, bg, fg, new Vector3(cx, y, -back - 0.12f), w, 0.6f);
+            }
+        }
+
+        /// <summary>A gap between buildings: a ginnel behind a gate or a side passage, paved back from the pavement.</summary>
+        void Passage(float a, float b, StreetRng r)
+        {
+            if (!KeepBuilding((a + b) / 2)) return;
+            Slab(alleyMat, 1f, a, b, back - 8f, back, PaveTop - 0.01f);
+            float w = b - a;
+            if (w < 0.9f) return;
+            // Set a little back from the building line: a gate across the passage, wall either side if it's wide.
+            var gate = StreetKit.Thin(lib, r.U(), "gate.wood", "gate.iron", "gate.metal");
+            float gz = -back + 1.2f;
+            if (gate != null && gate.size.x <= w * 1.15f)
+            {
+                StreetKit.Spawn(gate, furniture, new Vector3((a + b) / 2, 0, gz), ToRoad, 1f);
+                float rest = (w - gate.size.x) / 2;
+                if (rest > 0.4f)
+                {
+                    WallRun(a, a + rest, gz, r);
+                    WallRun(b - rest, b, gz, r);
+                }
+                Box(furniture, "gate solid", new Vector3((a + b) / 2, 0, gz), new Vector3(w, 1.8f, 0.2f));
+            }
+            else if (w > 3.5f) WallRun(a, b, gz, r);
+        }
+
+        void WallRun(float a, float b, float z, StreetRng r)
+        {
+            var wall = StreetKit.Prefer(lib, StreetRng.Hash(s.id + ":wall"), "wall.brick", "BrickWall", "Graffiti");
+            if (wall != null && wall.size.z > 0.7f) wall = null;
+            wall ??= StreetKit.Thin(lib, StreetRng.Hash(s.id + ":wall"), "wall.brick", "wall.block", "fence.wood");
+            float len = b - a;
+            if (len < 0.3f) return;
+            if (wall == null)
+            {
+                Block(furniture, "wall", new Vector3((a + b) / 2, 0, z), new Vector3(len, 1.8f, 0.25f), StreetKit.Colour(Hex("#8a5a44"), 0.1f));
+            }
+            else
+            {
+                float ww = Mathf.Max(0.5f, wall.size.x);
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / ww));
+                float cw = len / n;
+                for (int i = 0; i < n; i++)
+                {
+                    var go = StreetKit.Spawn(wall, furniture, new Vector3(a + cw * (i + 0.5f), 0, z), ToRoad, 1f);
+                    if (go != null) go.transform.localScale = new Vector3(cw / ww, 1, 1);
+                }
+            }
+            Box(furniture, "wall solid", new Vector3((a + b) / 2, 0, z), new Vector3(len, 1.8f, 0.25f));
+        }
+
+        /// <summary>The game's doors (exits) at their x on the building line, at real size; the house moved to take it.</summary>
+        void Doors(List<float> doors, List<Unit> units)
+        {
+            foreach (float x in doors)
+            {
+                if (!KeepBuilding(x)) continue;
+                var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":door:" + x), "part.front_door", "part.door");
+                float wallZ = -back;
+                // Stand the door on the face of the building it is in (a model's front may be a little proud of the line).
+                if (e != null)
+                {
+                    var go = StreetKit.Spawn(e, furniture, new Vector3(x, 0, wallZ - e.size.z / 2 - 0.02f), ToRoad, 1f);
+                    if (go != null) go.name = "door";
+                }
+                else
+                {
+                    Block(furniture, "door", new Vector3(x, 0, wallZ - 0.06f), new Vector3(1.0f, 2.1f, 0.1f), StreetKit.Colour(Hex("#2a3a5a"), 0.4f));
+                }
+            }
+        }
+
+        // ---- shops -----------------------------------------------------------------------------
+
+        static string InteriorFor(string kind, string label)
+        {
+            string t = label.ToUpperInvariant();
+            bool Has(params string[] w) { foreach (var x in w) if (t.Contains(x)) return true; return false; }
+            if (kind == "casino") return "casino";
+            if (kind == "gym_front" || Has("BOXING", "TEMPLE", "WRESTLING", "GYM", "KARATE", "PUREGRAFT", "ROUGH & TUMBLE", "PUNCH & CRUNCH", "HARD KNOCKS", "FISTS FIRST")) return "gym";
+            if (kind == "club") return "club";
+            if (kind == "pub" || Has("LION", "ARMS", "CASTLE", "CROWN", "TAVERN", "SPOONS")) return "pub";
+            if (Has("CHIPPY", "CODFATHER", "KEBAB", "DONER", "CHICKEN", "CLUCK", "FOOD COURT", "MUNCH", "BAKERY")) return "takeaway";
+            if (Has("CAFE", "COFFEE")) return "cafe";
+            if (Has("BOOKIES", "BOOKMAKERS", "LADSBROKE", "DEBT365")) return "bookies";
+            if (Has("VAPE", "PHONE", "TECH", "PUFF", "CONNECT")) return "gadgets";
+            if (Has("NAILS", "NAILED", "BEAUTY", "HAIR", "BARBER", "CUTZ")) return "salon";
+            if (Has("BOOZE", "OFF LICENCE")) return "offlicence";
+            if (Has("PAWN", "DEGENERATOR", "CONVERTERS")) return "pawn";
+            if (kind == "office") return "office";
+            return "general";
+        }
+
+        /// <summary>A named frontage you could walk into: shop units across the span, the name over them in the brand's colours.</summary>
+        void Shops(LevelData.Facade f, string label, List<float> doors, StreetRng r)
+        {
+            var brand = ShopSigns.For(f.kind, label, f.colour);
+            string interior = brand.interior ?? InteriorFor(f.kind, label);
+            var stock = StreetKit.Buildings(lib, SolidRoles(f.kind));
+            var units = Fill(stock, f.x0, f.x1, true, 0f, r, null);
+            var tint = TintFor(r, f.kind);
+            float top = 0;
+            if (units.Count == 0) PlainBlock(f.x0, f.x1, 8f, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.8f);
+            foreach (var u in units)
+            {
+                if (!KeepBuilding(u.cx)) continue;
+                PlaceUnit(u, tint);
+                top = Mathf.Max(top, u.e.size.y);
+
+            }
+            var awningRng = new StreetRng(StreetRng.Hash(s.id + ":awning:" + Mathf.RoundToInt(f.x0 * 10)));
+            float fasciaY = Mathf.Clamp(top > 0 ? top * 0.4f : 3.56f, 3.1f, 3.7f);
+            // A striped awning over the glass of shops that would have one, in the shop's colour, clear of heads.
+            if (AwningInteriors.Contains(interior))
+            {
+                HGAssetLibrary.Entry aw = null;
+                foreach (var a in StreetKit.Stock(lib, "part.awning")) if (aw == null || a.size.y < aw.size.y) aw = a;
+                foreach (var u in units)
+                {
+                    if (!awningRng.Chance(0.75f) || aw == null || !KeepBuilding(u.cx)) continue;
+                    float span = u.w * 0.82f;
+                    var go = StreetKit.Spawn(aw, furniture, new Vector3(u.cx, Mathf.Max(2.3f, fasciaY - 0.35f - aw.size.y), -back - aw.size.z / 2 - 0.05f), ToRoad, 1f);
+                    if (go != null)
+                    {
+                        go.transform.localScale = new Vector3(span / Mathf.Max(0.5f, aw.size.x), 1, 1);
+                        StreetKit.ApplyTint(go, Color.Lerp(Color.white, brand.bg, 0.6f));
+                    }
+                }
+            }
+            Doors(doors, units);
+            float cx = (f.x0 + f.x1) / 2;
+            if (!KeepBuilding(cx)) return;
+            float w = Mathf.Min(f.x1 - f.x0 - 0.6f, Mathf.Max(3.4f, brand.text.Length * 0.42f));
+            bool neon = interior == "club" || interior == "casino";
+            ShopSigns.Board(signs, brand.lower ? brand.text.ToLowerInvariant() : brand.text, brand.bg, brand.fg, new Vector3(cx, fasciaY, -back - 0.14f), w, 0.66f, 0.1f, neon, brand.stripe, brand.accent);
+            shopSpans.Add((f.x0, f.x1));
+        }
+
+        // ---- your house ------------------------------------------------------------------------
+
+        /// <summary>A family house with its front door where the game's door is; garage or hedge either side.</summary>
+        void House(LevelData.Facade f, List<float> doors, StreetRng r)
+        {
+            var homes = StreetKit.Buildings(lib, SolidRoles("house_front"));
+            var e = homes.Count > 0 ? homes[(int)(StreetRng.Hash(s.id + ":home") % (uint)homes.Count)] : null;
+            float doorX = doors.Count > 0 ? doors[0] : (f.x0 + f.x1) / 2;
+            float w = e != null ? Mathf.Max(1f, e.size.x) : 8f;
+            float hx = Mathf.Max(f.x0 + w / 2, Mathf.Min(f.x1 - w / 2, doorX));
+            if (e != null) PlaceUnit(new Unit { e = e, cx = hx, w = Mathf.Min(w, f.x1 - f.x0) }, Hex("#f2e2d0"));
+            else PlainBlock(hx - w / 2, hx + w / 2, 8.5f, Hex("#c8b8a0"));
+            Doors(doors, null);
+            foreach (var (a, b) in new[] { (f.x0, hx - w / 2), (hx + w / 2, f.x1) })
+            {
+                if (b - a < 0.4f) continue;
+                var g = StreetKit.First(lib, r.U(), "facade.garages", "building.garage");
+                if (g != null && b - a >= g.size.x * 0.45f)
+                    PlaceUnit(new Unit { e = g, cx = (a + b) / 2, w = Mathf.Min(g.size.x, b - a) }, Hex("#f2e2d0"), 0.6f);
+                else Hedge(a, b, -back + 0.4f);
+            }
+            if (!string.IsNullOrEmpty(f.label))
+                ShopSigns.Board(signs, f.label, Hex("#1d2b22"), Hex("#e8e2c8"), new Vector3(doorX + 0.9f, 1.6f, -back - 0.06f), 0.36f, 0.3f, 0.03f);
+        }
+
+        void Hedge(float a, float b, float z)
+        {
+            var h = StreetKit.First(lib, StreetRng.Hash(s.id + ":hedge"), "hedge", "shrub");
+            float len = b - a;
+            if (h == null) { Block(furniture, "hedge", new Vector3((a + b) / 2, 0, z), new Vector3(len, 1.2f, 0.7f), StreetKit.Colour(Hex("#3f5a2e"), 0.05f)); }
+            else
+            {
+                float hw = Mathf.Max(0.5f, h.size.x);
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / hw));
+                float cw = len / n;
+                for (int i = 0; i < n; i++)
+                {
+                    var go = StreetKit.Spawn(h, furniture, new Vector3(a + cw * (i + 0.5f), 0, z), ToRoad, 1f);
+                    if (go != null) go.transform.localScale = new Vector3(cw / hw, 1, 1);
+                }
+            }
+            Box(furniture, "hedge solid", new Vector3((a + b) / 2, 0, z), new Vector3(len, 1.2f, 0.7f));
+        }
+
+        // ---- fences, hoardings, and the backs on back lanes -------------------------------------------
+
+        /// <summary>Fences and hoardings along the building line, a yard or garden behind, something beyond (planStreet fence).</summary>
+        void Fence(LevelData.Facade f, StreetRng r, List<float> doors)
+        {
+            if (!KeepBuilding((f.x0 + f.x1) / 2)) return;
+            bool yard = ground == "yard" || ground == "quay";
+            string make = f.kind == "hoarding" ? "hoarding" : yard || (ground == "suburb" && doors.Count > 0) ? "palisade" : ground == "suburb" ? "timber" : "chain";
+            var panel = StreetKit.Thin(lib, StreetRng.Hash(s.id + make), f.kind == "hoarding" ? new[] { "wall.hoarding", "fence.hoarding", "fence.palisade" } : new[] { make == "chain" ? "fence.chainlink" : make == "timber" ? "fence.wood" : "fence.palisade", "fence.palisade", "fence.chainlink", "fence.wood" });
+            var gate = f.kind == "hoarding" ? null : StreetKit.Thin(lib, StreetRng.Hash(s.id + make + "gate"), make == "timber" ? "gate.wood" : "gate.metal", "gate.metal", "gate.iron");
+            var gates = new List<float>(doors);
+            if (gates.Count == 0 && gate != null && f.x1 - f.x0 > 6) gates.Add((f.x0 + f.x1) / 2);
+            float gw = gate != null ? Mathf.Max(1f, gate.size.x) : 0;
+            float z = -back + 0.12f;
+            var cuts = new List<float> { f.x0 };
+            foreach (float x in gates) { cuts.Add(x - gw / 2); cuts.Add(x + gw / 2); if (gate != null) StreetKit.Spawn(gate, furniture, new Vector3(x, 0, z), ToRoad, 1f); }
+            cuts.Add(f.x1);
+            for (int i = 0; i + 1 < cuts.Count; i += 2)
+            {
+                float a = cuts[i], b = cuts[i + 1];
+                if (b - a < 0.4f) continue;
+                if (panel == null)
+                {
+                    Block(furniture, f.kind, new Vector3((a + b) / 2, 0, z), new Vector3(b - a, f.kind == "hoarding" ? 2.4f : 2f, 0.1f), StreetKit.Colour(f.kind == "hoarding" ? Hex("#2f4a3a") : Hex("#5a6068"), 0.3f));
+                }
+                else
+                {
+                    float pw = Mathf.Max(0.5f, panel.size.x);
+                    int n = Mathf.Max(1, Mathf.RoundToInt((b - a) / pw));
+                    float cw = (b - a) / n;
+                    for (int k = 0; k < n; k++)
+                    {
+                        var go = StreetKit.Spawn(panel, furniture, new Vector3(a + cw * (k + 0.5f), 0, z), ToRoad, 1f);
+                        if (go != null) go.transform.localScale = new Vector3(cw / pw, 1, 1);
+                    }
+                }
+                Box(furniture, "fence solid", new Vector3((a + b) / 2, 0, z), new Vector3(b - a, 2f, 0.15f));
+            }
+            // A yard or garden behind.
+            Slab(f.kind == "hoarding" ? StreetKit.Colour(Hex("#8a8478"), 0.05f) : yard ? yardMat : gardenMat, yardTile, f.x0, f.x1, back - 9f, back, PaveTop - 0.02f);
+            if (f.kind == "hoarding")
+            {
+                // A building site: something going up behind the hoarding.
+                var sc = StreetKit.First(lib, r.U(), "part.scaffold", "prop.scaffold");
+                if (sc != null && f.x1 - f.x0 > 7) StreetKit.Spawn(sc, furniture, new Vector3((f.x0 + f.x1) / 2, 0, -back + 2.4f + sc.size.z / 2), ToRoad, 1f);
+            }
+            else if (!yard)
+            {
+                for (float x = f.x0 + 2 + r.Next() * 2; x < f.x1 - 1.5f; x += 5 + r.Next() * 4)
+                {
+                    var t = StreetKit.First(lib, r.U(), "tree.street", "tree.conifer");
+                    if (t == null) break;
+                    StreetKit.Spawn(t, furniture, new Vector3(x, 0, -back + 3 + r.Next() * 3), Quaternion.Euler(0, r.Next() * 360, 0), 0.85f + r.Next() * 0.25f);
+                }
+            }
+            // Something to see beyond: a building at the back of the yard.
+            var beyond = StreetKit.Buildings(lib, yard ? SolidRoles("warehouse") : SolidRoles("terrace"));
+            if (beyond.Count > 0 && f.x1 - f.x0 > 5)
+            {
+                var e = beyond[(int)(r.U() % (uint)beyond.Count)];
+                float w = Mathf.Min(e.size.x, (f.x1 - f.x0) * 1.1f);
+                PlaceUnit(new Unit { e = e, cx = (f.x0 + f.x1) / 2, w = w }, TintFor(r, "terrace"), 9f);
+            }
+        }
+
+        /// <summary>
+        /// The backs of a terrace along a back lane: yard walls with a gate to each house, the yards, and the
+        /// houses behind with their backs to the lane (planStreet backs: 'yards').
+        /// </summary>
+        void Yards(LevelData.Facade f, StreetRng r)
+        {
+            if (!KeepBuilding((f.x0 + f.x1) / 2)) return;
+            var stock = StreetKit.Buildings(lib, SolidRoles("terrace"));
+            const float yardDepth = 5.5f;
+            var units = Fill(stock, f.x0, f.x1, true, 0f, r, null);
+            var tint = TintFor(r, "terrace");
+            var gate = StreetKit.Thin(lib, StreetRng.Hash(s.id + ":yardgate"), "gate.wood", "gate.iron", "gate.metal");
+            float wallZ = -back + 0.12f;
+            if (units.Count == 0)
+            {
+                WallRun(f.x0, f.x1, wallZ, r);
+                PlainBlock(f.x0, f.x1, 8.5f, Hex("#9a7a66"), 7f);
+                return;
+            }
+            foreach (var u in units)
+            {
+                // The house turned round: its back to the lane, beyond its yard.
+                PlaceUnit(new Unit { e = u.e, cx = u.cx, w = u.w, mirror = u.mirror }, tint, yardDepth, true);
+                float a = u.cx - u.w / 2, b = u.cx + u.w / 2;
+                float gx = u.cx + (u.mirror ? -1 : 1) * u.w * 0.28f;
+                float gw = gate != null ? Mathf.Max(0.8f, gate.size.x) : 1f;
+                WallRun(a, gx - gw / 2, wallZ, r);
+                WallRun(gx + gw / 2, b, wallZ, r);
+                if (gate != null) StreetKit.Spawn(gate, furniture, new Vector3(gx, 0, wallZ), ToRoad, 1f);
+                Box(furniture, "gate solid", new Vector3(gx, 0, wallZ), new Vector3(gw, 1.8f, 0.2f));
+                // A wheelie bin by most gates.
+                if (r.Chance(0.6f))
+                {
+                    var bin = StreetKit.First(lib, r.U(), "prop.bin", "street.wheelie_bin");
+                    if (bin != null) StreetKit.Spawn(bin, propsRoot, new Vector3(gx + gw / 2 + 0.5f, 0, wallZ - 0.5f), ToRoad, 1f);
+                }
+            }
+            Slab(yardMat, yardTile, f.x0, f.x1, back - yardDepth, back, PaveTop - 0.02f);
+        }
+
+        // ---------------------------------------------------------------------------------------- lamps & trees
+
+        void Lamps()
+        {
+            var lamp = StreetKit.Prefer(lib, 0, "street.lamp", "StreetLamp", null) ?? StreetKit.First(lib, StreetRng.Hash(s.profile.lamp ?? s.id), "street.lamp", "prop.lamp_post");
+            float lampZ = LevelData.StreetConsts?.lampZ ?? 0.29f;
+            bool kerbLamp = hasRoad;
+            foreach (float lx0 in s.lights)
+            {
+                float z = kerbLamp ? lampZ : back + 0.18f;
+                float lx = LampSpot(lx0, z);
+                if (float.IsNaN(lx) || !KeepGround(lx)) continue;
+                // Its arm out over the road (the library's lamps look down +Z with their heads).
+                if (lamp != null)
+                {
+                    var go = StreetKit.Spawn(lamp, furniture, L(lx, z), ToRoad, 1f);
+                    if (go != null) go.name = "street lamp";
+                }
+                else
+                {
+                    Block(furniture, "street lamp", L(lx, z), new Vector3(0.16f, 6.3f, 0.16f), StreetKit.Colour(Hex("#3a3e42"), 0.4f));
+                }
+                Box(furniture, "lamp solid", L(lx, z), new Vector3(0.2f, 3f, 0.2f));
+            }
+        }
+
+        /// <summary>planStreet lampSpot: shuffled along the kerb (up to 3 m) clear of props, doors, pickups and entries.</summary>
+        float LampSpot(float lx, float z)
+        {
+            bool Ok(float x)
+            {
+                if (x < x0 + 0.5f || x > x1 - 0.5f) return false;
+                foreach (var p in s.props)
+                {
+                    var h = LevelData.PropHalf(p);
+                    if (p.solid == false) continue;
+                    if (x > p.x - h.x - 0.9f && x < p.x + h.x + 0.9f && p.z + h.y > z - 0.85f && p.z - h.y < z + 0.85f) return false;
+                }
+                foreach (var q in s.spots) if (Mathf.Abs(q.x - x) < 0.9f && Mathf.Abs(q.y - z) < 0.9f) return false;
+                return true;
+            }
+            for (float d = 0; d <= 3f; d += 0.25f)
+            {
+                if (Ok(lx + d)) return lx + d;
+                if (Ok(lx - d)) return lx - d;
+            }
+            return float.NaN;
+        }
+
+        void Trees()
+        {
+            if (!s.profile.trees) return;
+            var stock = StreetKit.Stock(lib, "tree.street", "tree");
+            for (float x = x0 + 6 + rng.Next() * 5; x < x1 - 4; x += 17 + rng.Next() * 9)
+            {
+                bool clear = KeepGround(x) && KeepBuilding(x);
+                foreach (var e in s.exits) if (e.kind != "edge" && Mathf.Abs(e.x - x) < 2.2f) clear = false;
+                foreach (var p in s.props) { var h = LevelData.PropHalf(p); if (Mathf.Abs(p.x - x) <= h.x + 1 && p.z - h.y <= back + 1.1f) clear = false; }
+                foreach (float l in s.lights) if (Mathf.Abs(l - x) < 1.5f) clear = false;
+                foreach (var sp in shopSpans) if (x > sp.a - 0.5f && x < sp.b + 0.5f) clear = false;
+                foreach (var m in Mouths()) if (Mathf.Abs(m.x - x) < m.y + 1.5f) clear = false;
+                if (!clear) continue;
+                float z = back + 0.6f;
+                // The pit round its foot.
+                flat.Box(StreetKit.Colour(Hex("#4a3a2c"), 0.05f), 1f, x - 0.55f, x + 0.55f, PaveBottom, PaveTop + 0.005f, -z - 0.55f, -z + 0.55f);
+                if (stock.Count > 0)
+                {
+                    var t = stock[(int)(rng.U() % (uint)stock.Count)];
+                    StreetKit.Spawn(t, furniture, L(x, z), Quaternion.Euler(0, rng.Next() * 360, 0), 0.9f + rng.Next() * 0.2f);
+                }
+                Box(furniture, "tree solid", L(x, z), new Vector3(0.35f, 3f, 0.35f));
+            }
+        }
+
+        /// <summary>Gullies at the kerb and covers out in the road, as a British street has them.</summary>
+        void RoadDetails()
+        {
+            if (float.IsNaN(kerb)) return;
+            var drain = StreetKit.First(lib, StreetRng.Hash(s.id + "drain"), "street.drain");
+            var cover = StreetKit.First(lib, StreetRng.Hash(s.id + "cover"), "street.manhole");
+            var r = new StreetRng(StreetRng.Hash(s.id + ":road" + (s.far ? "far" : "")));
+            if (drain != null)
+                for (float x = x0 + 4 + r.Next() * 6; x < x1 - 2; x += 14 + r.Next() * 6)
+                    if (KeepGround(x)) StreetKit.Spawn(drain, furniture, new Vector3(x, RoadY - Mathf.Max(0, drain.size.y - 0.02f), -(kerb + KerbDepth + 0.25f)), Quaternion.identity, 1f);
+            if (cover != null && hasRoad)
+                for (float x = x0 + 9 + r.Next() * 6; x < x1 - 4; x += 22 + r.Next() * 8)
+                    if (KeepGround(x)) StreetKit.Spawn(cover, furniture, new Vector3(x, RoadY - Mathf.Max(0, cover.size.y - 0.015f), -(kerb + KerbDepth + 1.9f + r.Next())), Quaternion.identity, 1f);
         }
     }
 }

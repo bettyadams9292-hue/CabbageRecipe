@@ -106,16 +106,17 @@ namespace HardGraft.Game
         }
 
         /// <summary>
-        /// Place a model: a holder at <paramref name="position"/>/<paramref name="rotation"/> (its +Z the model's front),
-        /// with the model inside it normalised. <paramref name="fit"/> scales the normalised model further (1 = its real
-        /// size). Returns the holder.
+        /// Place a model: a holder at <paramref name="position"/>/<paramref name="rotation"/> in <paramref name="parent"/>'s
+        /// local space (world space if there's no parent; its +Z the model's front), with the model inside it
+        /// normalised. <paramref name="fit"/> scales the normalised model further (1 = its real size). Returns the holder.
         /// </summary>
         public static GameObject Spawn(Entry e, Transform parent, Vector3 position, Quaternion rotation, float fit = 1f)
         {
             if (e == null || e.prefab == null) return null;
             var holder = new GameObject(e.name);
             holder.transform.SetParent(parent, false);
-            holder.transform.SetPositionAndRotation(position, rotation);
+            holder.transform.localPosition = position;
+            holder.transform.localRotation = rotation;
             var norm = new GameObject("normalised").transform;
             norm.SetParent(holder.transform, false);
             norm.localPosition = e.offset * fit;

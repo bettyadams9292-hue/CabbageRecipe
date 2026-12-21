@@ -1,0 +1,3798 @@
+{
+ "byLabel": {
+  "room|Bathroom": {
+   "label": "Bathroom",
+   "text": "BATHROOM",
+   "interior": "general",
+   "own": false,
+   "bg": "#e8e2cc",
+   "fg": "#111111",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "room|Bedroom": {
+   "label": "Bedroom",
+   "text": "BEDROOM",
+   "interior": "general",
+   "own": false,
+   "bg": "#6d7a8c",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "room|Living room": {
+   "label": "Living room",
+   "text": "LIVING ROOM",
+   "interior": "general",
+   "own": false,
+   "bg": "#8c7a5e",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "room|Kitchen": {
+   "label": "Kitchen",
+   "text": "KITCHEN",
+   "interior": "general",
+   "own": false,
+   "bg": "#c9c2a8",
+   "fg": "#111111",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "room|Gym": {
+   "label": "Gym",
+   "text": "GYM",
+   "interior": "gym",
+   "own": false,
+   "bg": "#5d6660",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "stencil",
+   "tagline": "NO CONTRACTS · OPEN 6AM",
+   "posters": [
+    "PERSONAL TRAINING",
+    "JOIN FOR £0",
+    "CLASSES DAILY"
+   ]
+  },
+  "room|Garage": {
+   "label": "Garage",
+   "text": "GARAGE",
+   "interior": "general",
+   "own": false,
+   "bg": "#6a6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "house_front|14": {
+   "label": "14",
+   "text": "14",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "gym_front|PUNCH & CRUNCH": {
+   "label": "PUNCH & CRUNCH",
+   "text": "PUNCH & CRUNCH",
+   "interior": "gym",
+   "own": true,
+   "bg": "#7a1414",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "stencil",
+   "tagline": "BOXING SINCE 1979",
+   "posters": [
+    "CLASSES DAILY",
+    "FIRST SESSION FREE",
+    "KIDS BOXING"
+   ]
+  },
+  "shop|LADSBROKE": {
+   "label": "LADSBROKE",
+   "text": "LADSBROKE",
+   "interior": "bookies",
+   "own": true,
+   "bg": "#c8102e",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "heavy",
+   "tagline": "BET IN-PLAY ON EVERY MATCH",
+   "posters": [
+    "BET £10 GET £30",
+    "ACCA BOOST 50%",
+    "RACING LIVE TODAY",
+    "FREE BET FRIDAY"
+   ],
+   "stripe": true
+  },
+  "shop|THE CODFATHER": {
+   "label": "THE CODFATHER",
+   "text": "THE CODFATHER",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "TRADITIONAL FISH & CHIPS",
+   "posters": [
+    "COD & CHIPS £9.50",
+    "MUSHY PEAS",
+    "FRIDAY SPECIAL"
+   ]
+  },
+  "pub|WEATHERSPOONS": {
+   "label": "WEATHERSPOONS",
+   "text": "WEATHERSPOONS",
+   "interior": "pub",
+   "own": true,
+   "bg": "#1d2f4a",
+   "fg": "#e8c36a",
+   "accent": "#c8102e",
+   "face": "serif",
+   "tagline": "FOOD SERVED ALL DAY",
+   "posters": [
+    "CURRY CLUB THURSDAY",
+    "PINTS FROM £2.49",
+    "BREAKFAST FROM 8AM",
+    "REAL ALE FESTIVAL"
+   ],
+   "gilt": true
+  },
+  "shop|PUFF & CONNECT": {
+   "label": "PUFF & CONNECT",
+   "text": "PUFF & CONNECT",
+   "interior": "gadgets",
+   "own": true,
+   "bg": "#13a3a8",
+   "fg": "#ffffff",
+   "accent": "#ff3d6e",
+   "face": "rounded",
+   "tagline": "VAPES · PHONES · REPAIRS",
+   "posters": [
+    "VAPES 3 FOR £15",
+    "SCREEN REPAIRS",
+    "UNLOCKING",
+    "CASES £5"
+   ],
+   "lower": true
+  },
+  "shop|JD STREETS": {
+   "label": "JD STREETS",
+   "text": "JD STREETS",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#101012",
+   "fg": "#ffffff",
+   "accent": "#f5c400",
+   "face": "italic",
+   "tagline": "KING OF THE STREETS",
+   "posters": [
+    "NEW IN: AIR RUNNERS",
+    "UP TO 50% OFF",
+    "2 TEES FOR £25",
+    "STUDENTS 10% OFF"
+   ],
+   "lower": true,
+   "banner": "SALE NOW ON"
+  },
+  "showroom|SOFA SO GOOD": {
+   "label": "SOFA SO GOOD",
+   "text": "SOFA SO GOOD",
+   "interior": "furniture",
+   "own": true,
+   "bg": "#2a4a3a",
+   "fg": "#f4efe0",
+   "accent": "#f2b134",
+   "face": "rounded",
+   "tagline": "SOFAS · BEDS · DINING",
+   "posters": [
+    "SOFAS FROM £299",
+    "FREE DELIVERY",
+    "BUY NOW PAY LATER",
+    "CLEARANCE"
+   ],
+   "lower": true,
+   "banner": "MASSIVE SOFA SALE"
+  },
+  "shop|ABRA KEBABRA": {
+   "label": "ABRA KEBABRA",
+   "text": "ABRA KEBABRA",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#9a2a1a",
+   "fg": "#ffe08a",
+   "accent": "#ffe08a",
+   "face": "script",
+   "tagline": "KEBABS · PIZZA · BURGERS",
+   "posters": [
+    "MIXED KEBAB £8",
+    "CHIPS & CHEESE",
+    "OPEN TIL 3AM",
+    "WE DELIVER"
+   ]
+  },
+  "shop|PEAKY BARBERS": {
+   "label": "PEAKY BARBERS",
+   "text": "PEAKY BARBERS",
+   "interior": "salon",
+   "own": true,
+   "bg": "#1f2a44",
+   "fg": "#d9b65a",
+   "accent": "#d9b65a",
+   "face": "serif",
+   "tagline": "WALK-INS WELCOME",
+   "posters": [
+    "SKIN FADE £15",
+    "BEARD TRIM £8",
+    "KIDS £10",
+    "HOT TOWEL SHAVE"
+   ],
+   "gilt": true
+  },
+  "office|CALIFAX": {
+   "label": "CALIFAX",
+   "text": "CALIFAX",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "pub|THE DODGY ARMS": {
+   "label": "THE DODGY ARMS",
+   "text": "THE DODGY ARMS",
+   "interior": "pub",
+   "own": false,
+   "bg": "#2a1a12",
+   "fg": "#ffffff",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY"
+   ],
+   "gilt": true
+  },
+  "warehouse|BODGIT & SONS": {
+   "label": "BODGIT & SONS",
+   "text": "BODGIT & SONS",
+   "interior": "general",
+   "own": true,
+   "bg": "#f28c00",
+   "fg": "#1a1a1a",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "BUILDERS MERCHANTS",
+   "posters": [
+    "TRADE PRICES",
+    "SAND & CEMENT",
+    "OPEN 7AM"
+   ]
+  },
+  "warehouse|UNIT 7": {
+   "label": "UNIT 7",
+   "text": "UNIT 7",
+   "interior": "general",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "warehouse|HARD KNOCKS": {
+   "label": "HARD KNOCKS",
+   "text": "HARD KNOCKS",
+   "interior": "gym",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "stencil",
+   "tagline": "NO CONTRACTS · OPEN 6AM",
+   "posters": [
+    "JOIN FOR £0",
+    "CLASSES DAILY",
+    "PERSONAL TRAINING"
+   ]
+  },
+  "office|MERIDIAN FINANCIAL": {
+   "label": "MERIDIAN FINANCIAL",
+   "text": "MERIDIAN FINANCIAL",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "shop|WRONGMOVE": {
+   "label": "WRONGMOVE",
+   "text": "WRONGMOVE",
+   "interior": "general",
+   "own": true,
+   "bg": "#24272c",
+   "fg": "#f2c230",
+   "accent": "#f2c230",
+   "face": "rounded",
+   "tagline": "SALES · LETTINGS · MANAGEMENT",
+   "posters": [
+    "FREE VALUATION",
+    "PROPERTIES WANTED",
+    "TO LET",
+    "SOLD IN 7 DAYS"
+   ],
+   "lower": true
+  },
+  "office|LLOYD’S THC": {
+   "label": "LLOYD’S THC",
+   "text": "LLOYD’S THC",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "office|KIRKGATE CONSTABULARY": {
+   "label": "KIRKGATE CONSTABULARY",
+   "text": "KIRKGATE CONSTABULARY",
+   "interior": "office",
+   "own": false,
+   "bg": "#16243f",
+   "fg": "#ffffff",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "club|AFTER HOURS": {
+   "label": "AFTER HOURS",
+   "text": "AFTER HOURS",
+   "interior": "club",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY",
+    "STUDENT NIGHT"
+   ]
+  },
+  "casino|THE GRAND GAMBLE": {
+   "label": "THE GRAND GAMBLE",
+   "text": "THE GRAND GAMBLE",
+   "interior": "casino",
+   "own": true,
+   "bg": "#3a0e14",
+   "fg": "#ffd75a",
+   "accent": "#ffd75a",
+   "face": "serif",
+   "tagline": "OPEN 24 HOURS · OVER 18s ONLY",
+   "posters": [
+    "ROULETTE",
+    "BLACKJACK",
+    "SLOTS",
+    "FREE MEMBERSHIP"
+   ],
+   "gilt": true
+  },
+  "shop|CASH DEGENERATOR": {
+   "label": "CASH DEGENERATOR",
+   "text": "CASH DEGENERATOR",
+   "interior": "pawn",
+   "own": true,
+   "bg": "#ffd200",
+   "fg": "#1a1a1a",
+   "accent": "#d8141e",
+   "face": "heavy",
+   "tagline": "WE BUY · WE SELL · WE LOAN",
+   "posters": [
+    "WE BUY GOLD",
+    "CASH IN MINUTES",
+    "PHONES WANTED",
+    "CONSOLES FROM £99"
+   ],
+   "banner": "WE BUY ANYTHING"
+  },
+  "club|THE RAT & CROWN": {
+   "label": "THE RAT & CROWN",
+   "text": "THE RAT & CROWN",
+   "interior": "club",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY",
+    "STUDENT NIGHT"
+   ]
+  },
+  "warehouse|CONDEMNED": {
+   "label": "CONDEMNED",
+   "text": "CONDEMNED",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "warehouse|THE PIT": {
+   "label": "THE PIT",
+   "text": "THE PIT",
+   "interior": "general",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "tower|HOLLINS HOUSE 1-64": {
+   "label": "HOLLINS HOUSE 1-64",
+   "text": "HOLLINS HOUSE 1-64",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "shop|STASH CONVERTERS": {
+   "label": "STASH CONVERTERS",
+   "text": "STASH CONVERTERS",
+   "interior": "pawn",
+   "own": true,
+   "bg": "#6b2d82",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "WE BUY & SELL",
+   "posters": [
+    "CONSOLES",
+    "PHONES",
+    "GOLD",
+    "TOOLS"
+   ]
+  },
+  "shop|INK & IRON TATTOO": {
+   "label": "INK & IRON TATTOO",
+   "text": "INK & IRON TATTOO",
+   "interior": "general",
+   "own": true,
+   "bg": "#141418",
+   "fg": "#e8e4d8",
+   "accent": "#c8102e",
+   "face": "stencil",
+   "tagline": "WALK-INS · NO UNDER 18s",
+   "posters": [
+    "FLASH £50",
+    "PIERCING",
+    "COVER-UPS",
+    "BOOK NOW"
+   ]
+  },
+  "tower|FAIRCLOUGH COURT": {
+   "label": "FAIRCLOUGH COURT",
+   "text": "FAIRCLOUGH COURT",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "leisure|KIRKGATE ACTIVE": {
+   "label": "KIRKGATE ACTIVE",
+   "text": "KIRKGATE ACTIVE",
+   "interior": "general",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "shop|PUREGRAFT": {
+   "label": "PUREGRAFT",
+   "text": "PUREGRAFT",
+   "interior": "gym",
+   "own": true,
+   "bg": "#9a1c1c",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "condensed",
+   "tagline": "HOME GYM EQUIPMENT",
+   "posters": [
+    "DUMBBELLS IN STOCK",
+    "RACKS & BENCHES",
+    "FREE FITTING",
+    "BUILD YOUR GYM"
+   ],
+   "stripe": true
+  },
+  "stand|KIRKGATE ROVERS F.C.": {
+   "label": "KIRKGATE ROVERS F.C.",
+   "text": "KIRKGATE ROVERS F.C.",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "shop|FIRM DIRECT": {
+   "label": "FIRM DIRECT",
+   "text": "FIRM DIRECT",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#b3121b",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "condensed",
+   "tagline": "FIGHT KIT · SPORTSWEAR",
+   "posters": [
+    "BOXING GLOVES",
+    "KIT FROM £15",
+    "TRAINERS"
+   ]
+  },
+  "stand|EAST STAND": {
+   "label": "EAST STAND",
+   "text": "EAST STAND",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "market|OLD MARKET HALL 1887": {
+   "label": "OLD MARKET HALL 1887",
+   "text": "OLD MARKET HALL 1887",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "dock|BONDED WAREHOUSE No.3": {
+   "label": "BONDED WAREHOUSE No.3",
+   "text": "BONDED WAREHOUSE NO.3",
+   "interior": "general",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "dock|SHIP HAPPENS": {
+   "label": "SHIP HAPPENS",
+   "text": "SHIP HAPPENS",
+   "interior": "general",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "italic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "showroom|HALFRAUDS": {
+   "label": "HALFRAUDS",
+   "text": "HALFRAUDS",
+   "interior": "bikes",
+   "own": true,
+   "bg": "#e86a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "BIKES · SCOOTERS · MOTOS",
+   "posters": [
+    "E-BIKES IN STOCK",
+    "FREE BIKE CHECK",
+    "CYCLE TO WORK",
+    "HELMETS FROM £15"
+   ]
+  },
+  "warehouse|CARPETWRONG": {
+   "label": "CARPETWRONG",
+   "text": "CARPETWRONG",
+   "interior": "furniture",
+   "own": true,
+   "bg": "#e2001a",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "heavy",
+   "tagline": "CARPETS · FLOORING · BEDS",
+   "posters": [
+    "FREE FITTING",
+    "ROLL ENDS",
+    "HALF PRICE"
+   ]
+  },
+  "showroom|B&THC": {
+   "label": "B&THC",
+   "text": "B&THC",
+   "interior": "plants",
+   "own": true,
+   "bg": "#2a8a3a",
+   "fg": "#ffffff",
+   "accent": "#c8f06a",
+   "face": "rounded",
+   "tagline": "HYDROPONICS · LIGHTING · VENTILATION",
+   "posters": [
+    "LED GROW LIGHTS",
+    "NUTRIENTS 3 FOR 2",
+    "TENTS & FANS",
+    "EXPERT ADVICE"
+   ]
+  },
+  "warehouse|BODGIT & SCARPER": {
+   "label": "BODGIT & SCARPER",
+   "text": "BODGIT & SCARPER",
+   "interior": "general",
+   "own": true,
+   "bg": "#f28c00",
+   "fg": "#1a1a1a",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "TRADE COUNTER",
+   "posters": [
+    "PAINT 2 FOR £20",
+    "TIMBER CUT TO SIZE",
+    "TRADE PRICES"
+   ]
+  },
+  "showroom|ARNOLD SHARK": {
+   "label": "ARNOLD SHARK",
+   "text": "ARNOLD SHARK",
+   "interior": "cars",
+   "own": true,
+   "bg": "#1f4fa8",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "NEW & USED · FINANCE ARRANGED",
+   "posters": [
+    "0% APR",
+    "PART-EX WELCOME",
+    "12 MONTH WARRANTY",
+    "NO CREDIT? NO PROBLEM"
+   ],
+   "stripe": true
+  },
+  "ruin|HARROW & LOWE LTD": {
+   "label": "HARROW & LOWE LTD",
+   "text": "HARROW & LOWE LTD",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "ruin|NO ENTRY": {
+   "label": "NO ENTRY",
+   "text": "NO ENTRY",
+   "interior": "general",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "precinct|BOOZE & BARGAINS": {
+   "label": "BOOZE & BARGAINS",
+   "text": "BOOZE & BARGAINS",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "serifItalic",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "3 FOR £10",
+    "ICE COLD",
+    "4 CANS £5"
+   ]
+  },
+  "precinct|POUNDTOWN": {
+   "label": "POUNDTOWN",
+   "text": "POUNDTOWN",
+   "interior": "general",
+   "own": true,
+   "bg": "#d81e1e",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "heavy",
+   "tagline": "EVERYTHING £1",
+   "posters": [
+    "CLEANING",
+    "SWEETS",
+    "PARTY",
+    "PET"
+   ],
+   "banner": "EVERYTHING £1"
+  },
+  "precinct|DEBT365": {
+   "label": "DEBT365",
+   "text": "DEBT365",
+   "interior": "bookies",
+   "own": true,
+   "bg": "#1f6a3a",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "heavy",
+   "tagline": "BET LIVE · CASH OUT",
+   "posters": [
+    "BET BUILDER",
+    "IN-PLAY ODDS",
+    "FOOTBALL LIVE",
+    "NEW CUSTOMER OFFER"
+   ]
+  },
+  "precinct|NAILED IT": {
+   "label": "NAILED IT",
+   "text": "NAILED IT",
+   "interior": "salon",
+   "own": true,
+   "bg": "#c060a0",
+   "fg": "#ffffff",
+   "accent": "#ffe6f2",
+   "face": "script",
+   "tagline": "NAILS · LASHES · BROWS",
+   "posters": [
+    "GEL NAILS £20",
+    "ACRYLICS",
+    "WALK-INS WELCOME",
+    "LASH LIFT"
+   ]
+  },
+  "precinct|CLUCKIN’ HELL": {
+   "label": "CLUCKIN’ HELL",
+   "text": "CLUCKIN’ HELL",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#d84a1a",
+   "fg": "#ffe600",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "FINGER LICKIN’ FIERY",
+   "posters": [
+    "2 PC MEAL £3.99",
+    "WINGS 10 FOR £5",
+    "HOT HOT HOT"
+   ]
+  },
+  "precinct|ROUGH & TUMBLE": {
+   "label": "ROUGH & TUMBLE",
+   "text": "ROUGH & TUMBLE",
+   "interior": "gym",
+   "own": true,
+   "bg": "#1f2a44",
+   "fg": "#ffffff",
+   "accent": "#e8c36a",
+   "face": "stencil",
+   "tagline": "WRESTLING & GRAPPLING",
+   "posters": [
+    "OPEN MAT FRIDAY",
+    "NO-GI CLASSES",
+    "ALL LEVELS"
+   ]
+  },
+  "mall|SHORTS DIRECT": {
+   "label": "SHORTS DIRECT",
+   "text": "SHORTS DIRECT",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#1d1d6b",
+   "fg": "#ffffff",
+   "accent": "#d8141e",
+   "face": "heavy",
+   "tagline": "HUGE REDUCTIONS",
+   "posters": [
+    "MUGS £1",
+    "TRAINERS",
+    "MASSIVE SAVINGS"
+   ],
+   "stripe": true
+  },
+  "mall|CURRUPTYS": {
+   "label": "CURRUPTYS",
+   "text": "CURRUPTYS",
+   "interior": "gadgets",
+   "own": true,
+   "bg": "#5a1a8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "TECH FOR LESS",
+   "posters": [
+    "4K TVs FROM £199",
+    "LAPTOPS",
+    "PRICE PROMISE",
+    "TRADE IN YOUR OLD TECH"
+   ],
+   "lower": true
+  },
+  "mall|H. STERLING": {
+   "label": "H. STERLING",
+   "text": "H. STERLING",
+   "interior": "jeweller",
+   "own": true,
+   "bg": "#14161c",
+   "fg": "#d9b65a",
+   "accent": "#d9b65a",
+   "face": "serifItalic",
+   "tagline": "FINE JEWELLERS SINCE 1962",
+   "posters": [
+    "DIAMONDS",
+    "WATCH REPAIRS",
+    "ENGAGEMENT RINGS",
+    "0% FINANCE"
+   ],
+   "gilt": true
+  },
+  "mall|THE MUNCH BOX": {
+   "label": "THE MUNCH BOX",
+   "text": "THE MUNCH BOX",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#d84a1a",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "rounded",
+   "tagline": "BURGERS · PIZZA · SHAKES",
+   "posters": [
+    "MUNCH BOX £10",
+    "MEAL DEAL",
+    "STUDENT DEAL"
+   ]
+  },
+  "mall|PRIMEARK": {
+   "label": "PRIMEARK",
+   "text": "PRIMEARK",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#0a7ac2",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "heavy",
+   "tagline": "AMAZING FASHION, AMAZING PRICES",
+   "posters": [
+    "JEANS £8",
+    "HOODIES £10",
+    "NEW SEASON",
+    "KIDS 2 FOR £5"
+   ]
+  },
+  "mall|DEBTENHAMS": {
+   "label": "DEBTENHAMS",
+   "text": "DEBTENHAMS",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#1b1b1b",
+   "fg": "#ffffff",
+   "accent": "#d8141e",
+   "face": "serif",
+   "tagline": "EVERYTHING MUST GO",
+   "posters": [
+    "CLOSING DOWN",
+    "UP TO 70% OFF",
+    "LAST FEW DAYS",
+    "ALL STOCK REDUCED"
+   ],
+   "banner": "CLOSING DOWN SALE"
+  },
+  "car_park|LEVEL 3": {
+   "label": "LEVEL 3",
+   "text": "LEVEL 3",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "club|LAST ORDERS": {
+   "label": "LAST ORDERS",
+   "text": "LAST ORDERS",
+   "interior": "club",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ]
+  },
+  "shop|DONER DYNASTY": {
+   "label": "DONER DYNASTY",
+   "text": "DONER DYNASTY",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#d84a1a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "GRILL HOUSE",
+   "posters": [
+    "LARGE DONER £7",
+    "FAMILY DEAL",
+    "OPEN LATE"
+   ]
+  },
+  "club|BLACKOUT": {
+   "label": "BLACKOUT",
+   "text": "BLACKOUT",
+   "interior": "club",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "DJs EVERY SATURDAY",
+    "STUDENT NIGHT",
+    "£2 SHOTS"
+   ]
+  },
+  "shop|BOOZE BROTHERS": {
+   "label": "BOOZE BROTHERS",
+   "text": "BOOZE BROTHERS",
+   "interior": "offlicence",
+   "own": true,
+   "bg": "#1f6a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "3 FOR £10",
+    "CRATES ON OFFER",
+    "ICE COLD",
+    "LOTTERY HERE"
+   ]
+  },
+  "platform|KIRKGATE ROAD": {
+   "label": "KIRKGATE ROAD",
+   "text": "KIRKGATE ROAD",
+   "interior": "general",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "fortress|HALE HOLDINGS": {
+   "label": "HALE HOLDINGS",
+   "text": "HALE HOLDINGS",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "fortress|PRIVATE": {
+   "label": "PRIVATE",
+   "text": "PRIVATE",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "italic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "interior|PUREGRAFT — HOME GYM EQUIPMENT": {
+   "label": "PUREGRAFT — HOME GYM EQUIPMENT",
+   "text": "PUREGRAFT",
+   "interior": "gym",
+   "own": true,
+   "bg": "#9a1c1c",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "condensed",
+   "tagline": "HOME GYM EQUIPMENT",
+   "posters": [
+    "DUMBBELLS IN STOCK",
+    "RACKS & BENCHES",
+    "FREE FITTING",
+    "BUILD YOUR GYM"
+   ],
+   "stripe": true
+  },
+  "interior|PUNCH & CRUNCH — BOXING SINCE 1979": {
+   "label": "PUNCH & CRUNCH — BOXING SINCE 1979",
+   "text": "PUNCH & CRUNCH",
+   "interior": "gym",
+   "own": true,
+   "bg": "#7a1414",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "stencil",
+   "tagline": "BOXING SINCE 1979",
+   "posters": [
+    "CLASSES DAILY",
+    "FIRST SESSION FREE",
+    "KIDS BOXING"
+   ]
+  },
+  "interior|FISTS FIRST — KARATE & MUAY THAI": {
+   "label": "FISTS FIRST — KARATE & MUAY THAI",
+   "text": "FISTS FIRST",
+   "interior": "gym",
+   "own": true,
+   "bg": "#e8e0d0",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "condensed",
+   "tagline": "KARATE & MUAY THAI",
+   "posters": [
+    "KIDS CLASSES",
+    "GRADINGS",
+    "TRIAL £5"
+   ]
+  },
+  "interior|ROUGH & TUMBLE — WRESTLING & GRAPPLING": {
+   "label": "ROUGH & TUMBLE — WRESTLING & GRAPPLING",
+   "text": "ROUGH & TUMBLE",
+   "interior": "gym",
+   "own": true,
+   "bg": "#1f2a44",
+   "fg": "#ffffff",
+   "accent": "#e8c36a",
+   "face": "stencil",
+   "tagline": "WRESTLING & GRAPPLING",
+   "posters": [
+    "OPEN MAT FRIDAY",
+    "NO-GI CLASSES",
+    "ALL LEVELS"
+   ]
+  },
+  "interior|B&THC — HYDROPONICS · LIGHTING · VENTILATION": {
+   "label": "B&THC — HYDROPONICS · LIGHTING · VENTILATION",
+   "text": "B&THC",
+   "interior": "plants",
+   "own": true,
+   "bg": "#2a8a3a",
+   "fg": "#ffffff",
+   "accent": "#c8f06a",
+   "face": "rounded",
+   "tagline": "HYDROPONICS · LIGHTING · VENTILATION",
+   "posters": [
+    "LED GROW LIGHTS",
+    "NUTRIENTS 3 FOR 2",
+    "TENTS & FANS",
+    "EXPERT ADVICE"
+   ]
+  },
+  "interior|JD STREETS": {
+   "label": "JD STREETS",
+   "text": "JD STREETS",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#101012",
+   "fg": "#ffffff",
+   "accent": "#f5c400",
+   "face": "italic",
+   "tagline": "KING OF THE STREETS",
+   "posters": [
+    "NEW IN: AIR RUNNERS",
+    "UP TO 50% OFF",
+    "2 TEES FOR £25",
+    "STUDENTS 10% OFF"
+   ],
+   "lower": true,
+   "banner": "SALE NOW ON"
+  },
+  "interior|PEAKY BARBERS — WALK-INS WELCOME": {
+   "label": "PEAKY BARBERS — WALK-INS WELCOME",
+   "text": "PEAKY BARBERS",
+   "interior": "salon",
+   "own": true,
+   "bg": "#1f2a44",
+   "fg": "#d9b65a",
+   "accent": "#d9b65a",
+   "face": "serif",
+   "tagline": "WALK-INS WELCOME",
+   "posters": [
+    "SKIN FADE £15",
+    "BEARD TRIM £8",
+    "KIDS £10",
+    "HOT TOWEL SHAVE"
+   ],
+   "gilt": true
+  },
+  "interior|INK & IRON — WALK-INS, NO UNDER 18s": {
+   "label": "INK & IRON — WALK-INS, NO UNDER 18s",
+   "text": "INK & IRON",
+   "interior": "general",
+   "own": true,
+   "bg": "#141418",
+   "fg": "#e8e4d8",
+   "accent": "#c8102e",
+   "face": "stencil",
+   "tagline": "WALK-INS · NO UNDER 18s",
+   "posters": [
+    "FLASH £50",
+    "PIERCING",
+    "COVER-UPS"
+   ]
+  },
+  "interior|CASH DEGENERATOR — WE BUY GOLD": {
+   "label": "CASH DEGENERATOR — WE BUY GOLD",
+   "text": "CASH DEGENERATOR",
+   "interior": "pawn",
+   "own": true,
+   "bg": "#ffd200",
+   "fg": "#1a1a1a",
+   "accent": "#d8141e",
+   "face": "heavy",
+   "tagline": "WE BUY · WE SELL · WE LOAN",
+   "posters": [
+    "WE BUY GOLD",
+    "CASH IN MINUTES",
+    "PHONES WANTED",
+    "CONSOLES FROM £99"
+   ],
+   "banner": "WE BUY ANYTHING"
+  },
+  "interior|WEATHERSPOONS": {
+   "label": "WEATHERSPOONS",
+   "text": "WEATHERSPOONS",
+   "interior": "pub",
+   "own": true,
+   "bg": "#1d2f4a",
+   "fg": "#e8c36a",
+   "accent": "#c8102e",
+   "face": "serif",
+   "tagline": "FOOD SERVED ALL DAY",
+   "posters": [
+    "CURRY CLUB THURSDAY",
+    "PINTS FROM £2.49",
+    "BREAKFAST FROM 8AM",
+    "REAL ALE FESTIVAL"
+   ],
+   "gilt": true
+  },
+  "interior|THE FIRM — FIGHTERS FOR HIRE": {
+   "label": "THE FIRM — FIGHTERS FOR HIRE",
+   "text": "THE FIRM",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a1410",
+   "fg": "#ffffff",
+   "accent": "#c8102e",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "interior|KIRKGATE CONSTABULARY": {
+   "label": "KIRKGATE CONSTABULARY",
+   "text": "KIRKGATE CONSTABULARY",
+   "interior": "general",
+   "own": false,
+   "bg": "#16243f",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "basement|THE SCRAP YARD": {
+   "label": "THE SCRAP YARD",
+   "text": "THE SCRAP YARD",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "interior|HOME & HEARTH — FURNITURE · LIGHTING · DECOR": {
+   "label": "HOME & HEARTH — FURNITURE · LIGHTING · DECOR",
+   "text": "HOME & HEARTH",
+   "interior": "furniture",
+   "own": false,
+   "bg": "#e8e0d0",
+   "fg": "#111111",
+   "accent": "#ffe94a",
+   "face": "heavy",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "SALE NOW ON",
+    "BEDS FROM £149",
+    "FREE DELIVERY"
+   ]
+  },
+  "interior|ARNOLD SHARK — NEW & USED": {
+   "label": "ARNOLD SHARK — NEW & USED",
+   "text": "ARNOLD SHARK",
+   "interior": "cars",
+   "own": true,
+   "bg": "#1f4fa8",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "NEW & USED · FINANCE ARRANGED",
+   "posters": [
+    "0% APR",
+    "PART-EX WELCOME",
+    "12 MONTH WARRANTY",
+    "NO CREDIT? NO PROBLEM"
+   ],
+   "stripe": true
+  },
+  "interior|HALFRAUDS — BIKES · SCOOTERS · MOTOS": {
+   "label": "HALFRAUDS — BIKES · SCOOTERS · MOTOS",
+   "text": "HALFRAUDS",
+   "interior": "bikes",
+   "own": true,
+   "bg": "#e86a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "BIKES · SCOOTERS · MOTOS",
+   "posters": [
+    "E-BIKES IN STOCK",
+    "FREE BIKE CHECK",
+    "CYCLE TO WORK",
+    "HELMETS FROM £15"
+   ]
+  },
+  "interior|THE GRAND GAMBLE": {
+   "label": "THE GRAND GAMBLE",
+   "text": "THE GRAND GAMBLE",
+   "interior": "general",
+   "own": true,
+   "bg": "#3a0e14",
+   "fg": "#ffd75a",
+   "accent": "#ffd75a",
+   "face": "serif",
+   "tagline": "OPEN 24 HOURS · OVER 18s ONLY",
+   "posters": [
+    "ROULETTE",
+    "BLACKJACK",
+    "SLOTS",
+    "FREE MEMBERSHIP"
+   ],
+   "gilt": true
+  },
+  "basement|BASIC BASEMENT": {
+   "label": "BASIC BASEMENT",
+   "text": "BASIC BASEMENT",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "interior|H. STERLING — FINE JEWELLERS SINCE 1962": {
+   "label": "H. STERLING — FINE JEWELLERS SINCE 1962",
+   "text": "H. STERLING",
+   "interior": "jeweller",
+   "own": true,
+   "bg": "#14161c",
+   "fg": "#d9b65a",
+   "accent": "#d9b65a",
+   "face": "serifItalic",
+   "tagline": "FINE JEWELLERS SINCE 1962",
+   "posters": [
+    "DIAMONDS",
+    "WATCH REPAIRS",
+    "ENGAGEMENT RINGS",
+    "0% FINANCE"
+   ],
+   "gilt": true
+  },
+  "interior|WRONGMOVE — SALES · LETTINGS · MANAGEMENT": {
+   "label": "WRONGMOVE — SALES · LETTINGS · MANAGEMENT",
+   "text": "WRONGMOVE",
+   "interior": "general",
+   "own": true,
+   "bg": "#24272c",
+   "fg": "#f2c230",
+   "accent": "#f2c230",
+   "face": "rounded",
+   "tagline": "SALES · LETTINGS · MANAGEMENT",
+   "posters": [
+    "FREE VALUATION",
+    "PROPERTIES WANTED",
+    "TO LET",
+    "SOLD IN 7 DAYS"
+   ],
+   "lower": true
+  },
+  "office|ASHCOMBE TOWER": {
+   "label": "ASHCOMBE TOWER",
+   "text": "ASHCOMBE TOWER",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "tower|BELGRAVE MANSIONS": {
+   "label": "BELGRAVE MANSIONS",
+   "text": "BELGRAVE MANSIONS",
+   "interior": "general",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "mansion|WYVERN HALL": {
+   "label": "WYVERN HALL",
+   "text": "WYVERN HALL",
+   "interior": "general",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "office|THE PINNACLE": {
+   "label": "THE PINNACLE",
+   "text": "THE PINNACLE",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "mansion|ASHCOMBE MANOR": {
+   "label": "ASHCOMBE MANOR",
+   "text": "ASHCOMBE MANOR",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "mansion|THE GLASSHOUSE": {
+   "label": "THE GLASSHOUSE",
+   "text": "THE GLASSHOUSE",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "rounded",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "mansion|HEATHFIELD HOUSE": {
+   "label": "HEATHFIELD HOUSE",
+   "text": "HEATHFIELD HOUSE",
+   "interior": "general",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "mansion|KENSINGTON LODGE": {
+   "label": "KENSINGTON LODGE",
+   "text": "KENSINGTON LODGE",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "room|Hallway": {
+   "label": "Hallway",
+   "text": "HALLWAY",
+   "interior": "general",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "rounded",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "metro|TANNER ROAD": {
+   "label": "TANNER ROAD",
+   "text": "TANNER ROAD",
+   "interior": "general",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "metro|HIGH STREET": {
+   "label": "HIGH STREET",
+   "text": "HIGH STREET",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "metro|MARKET SQUARE": {
+   "label": "MARKET SQUARE",
+   "text": "MARKET SQUARE",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "metro|CANAL DOCKS": {
+   "label": "CANAL DOCKS",
+   "text": "CANAL DOCKS",
+   "interior": "general",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "metro|RIVERSIDE": {
+   "label": "RIVERSIDE",
+   "text": "RIVERSIDE",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "metro|NEON MILE": {
+   "label": "NEON MILE",
+   "text": "NEON MILE",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "metro|DEEP LINE": {
+   "label": "DEEP LINE",
+   "text": "DEEP LINE",
+   "interior": "general",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "rounded",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "basement|CELLAR": {
+   "label": "CELLAR",
+   "text": "CELLAR",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "interior|THE ROOM UPSTAIRS": {
+   "label": "THE ROOM UPSTAIRS",
+   "text": "THE ROOM UPSTAIRS",
+   "interior": "general",
+   "own": false,
+   "bg": "#4a3a2e",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "heavy",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "roof|NO CHANCE PARKING": {
+   "label": "NO CHANCE PARKING",
+   "text": "NO CHANCE PARKING",
+   "interior": "general",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "shop|TREVOR GARDEN CENTRE": {
+   "label": "TREVOR GARDEN CENTRE",
+   "text": "TREVOR GARDEN CENTRE",
+   "interior": "plants",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "italic",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "BEDDING 3 FOR £10",
+    "COMPOST",
+    "SHEDS"
+   ]
+  },
+  "shop|NORTHERN BOOZE": {
+   "label": "NORTHERN BOOZE",
+   "text": "NORTHERN BOOZE",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "4 CANS £5",
+    "3 FOR £10",
+    "ICE COLD"
+   ]
+  },
+  "showroom|MARLOWE MOTO": {
+   "label": "MARLOWE MOTO",
+   "text": "MARLOWE MOTO",
+   "interior": "bikes",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "condensed",
+   "tagline": "SCOOTERS · MOTORBIKES · PARTS",
+   "posters": [
+    "HELMETS",
+    "SERVICING",
+    "CBT TRAINING"
+   ]
+  },
+  "pub|LOMAX’S BAR": {
+   "label": "LOMAX’S BAR",
+   "text": "LOMAX’S BAR",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY"
+   ],
+   "gilt": true
+  },
+  "shop|ROSSI HARDWARE": {
+   "label": "ROSSI HARDWARE",
+   "text": "ROSSI HARDWARE",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a3a5a",
+   "fg": "#ffffff",
+   "accent": "#f28c00",
+   "face": "condensed",
+   "tagline": "KEYS CUT · PAINT · TOOLS",
+   "posters": [
+    "PAINT MIXED",
+    "GAS BOTTLES",
+    "KEYS CUT WHILE U WAIT"
+   ]
+  },
+  "showroom|OKAFOR MOTORS": {
+   "label": "OKAFOR MOTORS",
+   "text": "OKAFOR MOTORS",
+   "interior": "cars",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "rounded",
+   "tagline": "QUALITY USED CARS",
+   "posters": [
+    "MOT INCLUDED",
+    "PART-EX",
+    "FINANCE"
+   ]
+  },
+  "shop|SINGH FRIED CHICKEN": {
+   "label": "SINGH FRIED CHICKEN",
+   "text": "SINGH FRIED CHICKEN",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#d8141e",
+   "fg": "#ffe600",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "HALAL · OPEN TIL LATE",
+   "posters": [
+    "2 PC MEAL £3.49",
+    "WINGS 6 FOR £3",
+    "STUDENT DEAL"
+   ]
+  },
+  "pub|THE BARLOW ARMS": {
+   "label": "THE BARLOW ARMS",
+   "text": "THE BARLOW ARMS",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12"
+   ],
+   "gilt": true
+  },
+  "shop|SILVER GREEN FINGERS": {
+   "label": "SILVER GREEN FINGERS",
+   "text": "SILVER GREEN FINGERS",
+   "interior": "plants",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "BEDDING 3 FOR £10",
+    "COMPOST",
+    "SHEDS"
+   ]
+  },
+  "pub|THE STAR LION": {
+   "label": "THE STAR LION",
+   "text": "THE STAR LION",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY"
+   ],
+   "gilt": true
+  },
+  "club|CLUB EMBER": {
+   "label": "CLUB EMBER",
+   "text": "CLUB EMBER",
+   "interior": "club",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ]
+  },
+  "shop|OKAFOR FRIED CHICKEN": {
+   "label": "OKAFOR FRIED CHICKEN",
+   "text": "OKAFOR FRIED CHICKEN",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#d8141e",
+   "fg": "#ffe600",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "HALAL · OPEN TIL LATE",
+   "posters": [
+    "WINGS 6 FOR £3",
+    "STUDENT DEAL",
+    "2 PC MEAL £3.49"
+   ]
+  },
+  "club|CLUB RUBY": {
+   "label": "CLUB RUBY",
+   "text": "CLUB RUBY",
+   "interior": "club",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "condensed",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ]
+  },
+  "pub|BELL’S BAR": {
+   "label": "BELL’S BAR",
+   "text": "BELL’S BAR",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE"
+   ],
+   "gilt": true
+  },
+  "shop|BELL’S FOOD COURT": {
+   "label": "BELL’S FOOD COURT",
+   "text": "BELL’S FOOD COURT",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#d84a1a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "EAT IN OR TAKEAWAY",
+   "posters": [
+    "NOODLES",
+    "BURGERS",
+    "MEAL DEAL £5"
+   ]
+  },
+  "shop|ROYAL BOOZE": {
+   "label": "ROYAL BOOZE",
+   "text": "ROYAL BOOZE",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serif",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "ICE COLD",
+    "4 CANS £5",
+    "3 FOR £10"
+   ]
+  },
+  "shop|FENWICK HARDWARE": {
+   "label": "FENWICK HARDWARE",
+   "text": "FENWICK HARDWARE",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a3a5a",
+   "fg": "#ffffff",
+   "accent": "#f28c00",
+   "face": "rounded",
+   "tagline": "KEYS CUT · PAINT · TOOLS",
+   "posters": [
+    "PAINT MIXED",
+    "GAS BOTTLES",
+    "KEYS CUT WHILE U WAIT"
+   ]
+  },
+  "shop|NOWAK OFF LICENCE": {
+   "label": "NOWAK OFF LICENCE",
+   "text": "NOWAK OFF LICENCE",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "italic",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "ICE COLD",
+    "4 CANS £5",
+    "3 FOR £10"
+   ]
+  },
+  "gym_front|YATES’S BOXING GYM": {
+   "label": "YATES’S BOXING GYM",
+   "text": "YATES’S BOXING GYM",
+   "interior": "gym",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "stencil",
+   "tagline": "NO CONTRACTS · OPEN 6AM",
+   "posters": [
+    "CLASSES DAILY",
+    "PERSONAL TRAINING",
+    "JOIN FOR £0"
+   ]
+  },
+  "showroom|DUNNE MOTORS": {
+   "label": "DUNNE MOTORS",
+   "text": "DUNNE MOTORS",
+   "interior": "cars",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "QUALITY USED CARS",
+   "posters": [
+    "MOT INCLUDED",
+    "PART-EX",
+    "FINANCE"
+   ]
+  },
+  "shop|STAR GREEN FINGERS": {
+   "label": "STAR GREEN FINGERS",
+   "text": "STAR GREEN FINGERS",
+   "interior": "plants",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "COMPOST",
+    "SHEDS",
+    "BEDDING 3 FOR £10"
+   ]
+  },
+  "pub|THE CORNER CASTLE": {
+   "label": "THE CORNER CASTLE",
+   "text": "THE CORNER CASTLE",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY"
+   ],
+   "gilt": true
+  },
+  "shop|MARLOWE PAWN & GOLD": {
+   "label": "MARLOWE PAWN & GOLD",
+   "text": "MARLOWE PAWN & GOLD",
+   "interior": "pawn",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serif",
+   "tagline": "WE BUY GOLD · INSTANT CASH",
+   "posters": [
+    "CASH FOR GOLD",
+    "LOANS ON JEWELLERY",
+    "PHONES WANTED"
+   ]
+  },
+  "shop|ASHCROFT FURNITURE": {
+   "label": "ASHCROFT FURNITURE",
+   "text": "ASHCROFT FURNITURE",
+   "interior": "furniture",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "SALE NOW ON",
+    "BEDS FROM £149",
+    "FREE DELIVERY"
+   ]
+  },
+  "office|LOMAX & PATEL SOLICITORS": {
+   "label": "LOMAX & PATEL SOLICITORS",
+   "text": "LOMAX & PATEL SOLICITORS",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "showroom|DUNNE MOTO": {
+   "label": "DUNNE MOTO",
+   "text": "DUNNE MOTO",
+   "interior": "bikes",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "SCOOTERS · MOTORBIKES · PARTS",
+   "posters": [
+    "HELMETS",
+    "SERVICING",
+    "CBT TRAINING"
+   ]
+  },
+  "shop|DOYLE GARDEN CENTRE": {
+   "label": "DOYLE GARDEN CENTRE",
+   "text": "DOYLE GARDEN CENTRE",
+   "interior": "plants",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "COMPOST",
+    "SHEDS",
+    "BEDDING 3 FOR £10"
+   ]
+  },
+  "shop|STAR TECH ZONE": {
+   "label": "STAR TECH ZONE",
+   "text": "STAR TECH ZONE",
+   "interior": "gadgets",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "PHONES · REPAIRS · ACCESSORIES",
+   "posters": [
+    "SCREENS FIXED",
+    "WE BUY PHONES",
+    "CASES £5"
+   ]
+  },
+  "shop|DUNNE’S STORES": {
+   "label": "DUNNE’S STORES",
+   "text": "DUNNE’S STORES",
+   "interior": "general",
+   "own": false,
+   "bg": "#c0262a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "GROCERIES · NEWS · OFF LICENCE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "MILK 2 FOR £2.50"
+   ]
+  },
+  "shop|WHITE HEARTH & HOME": {
+   "label": "WHITE HEARTH & HOME",
+   "text": "WHITE HEARTH & HOME",
+   "interior": "furniture",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "serif",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "SALE NOW ON",
+    "BEDS FROM £149",
+    "FREE DELIVERY"
+   ]
+  },
+  "shop|SINGH BOOKMAKERS": {
+   "label": "SINGH BOOKMAKERS",
+   "text": "SINGH BOOKMAKERS",
+   "interior": "bookies",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "RACING · FOOTBALL · LIVE ODDS",
+   "posters": [
+    "ALL THE RACING LIVE",
+    "CASH OUT",
+    "BET £5 GET £20",
+    "BEST ODDS GUARANTEED"
+   ]
+  },
+  "precinct|SILVER POUND SHOP": {
+   "label": "SILVER POUND SHOP",
+   "text": "SILVER POUND SHOP",
+   "interior": "general",
+   "own": false,
+   "bg": "#1d4ea8",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "condensed",
+   "tagline": "EVERYTHING £1",
+   "posters": [
+    "PARTY",
+    "CLEANING £1",
+    "SWEETS £1"
+   ],
+   "banner": "EVERYTHING £1"
+  },
+  "precinct|NEW NAILS": {
+   "label": "NEW NAILS",
+   "text": "NEW NAILS",
+   "interior": "salon",
+   "own": false,
+   "bg": "#e8a0c0",
+   "fg": "#3a1a2a",
+   "accent": "#3a1a2a",
+   "face": "heavy",
+   "tagline": "NAILS · LASHES · WAXING",
+   "posters": [
+    "WALK-INS",
+    "GEL £18",
+    "ACRYLICS £25"
+   ]
+  },
+  "precinct|FENWICK FASHION": {
+   "label": "FENWICK FASHION",
+   "text": "FENWICK FASHION",
+   "interior": "clothes",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "NEW SEASON IN STORE",
+   "posters": [
+    "NEW IN",
+    "DENIM £20",
+    "UP TO 50% OFF"
+   ]
+  },
+  "precinct|STAR BOOKIES": {
+   "label": "STAR BOOKIES",
+   "text": "STAR BOOKIES",
+   "interior": "bookies",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "RACING · FOOTBALL · LIVE ODDS",
+   "posters": [
+    "BEST ODDS GUARANTEED",
+    "ALL THE RACING LIVE",
+    "CASH OUT",
+    "BET £5 GET £20"
+   ]
+  },
+  "precinct|HARGREAVES’S FOOD COURT": {
+   "label": "HARGREAVES’S FOOD COURT",
+   "text": "HARGREAVES’S FOOD COURT",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#d84a1a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "EAT IN OR TAKEAWAY",
+   "posters": [
+    "BURGERS",
+    "MEAL DEAL £5",
+    "NOODLES"
+   ]
+  },
+  "shop|BRIDGE TECH ZONE": {
+   "label": "BRIDGE TECH ZONE",
+   "text": "BRIDGE TECH ZONE",
+   "interior": "gadgets",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "PHONES · REPAIRS · ACCESSORIES",
+   "posters": [
+    "WE BUY PHONES",
+    "CASES £5",
+    "SCREENS FIXED"
+   ]
+  },
+  "shop|ASHCROFT CARPET & FURNITURE": {
+   "label": "ASHCROFT CARPET & FURNITURE",
+   "text": "ASHCROFT CARPET & FURNITURE",
+   "interior": "furniture",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "BEDS FROM £149",
+    "FREE DELIVERY",
+    "SALE NOW ON"
+   ]
+  },
+  "shop|RED COFFEE": {
+   "label": "RED COFFEE",
+   "text": "RED COFFEE",
+   "interior": "cafe",
+   "own": false,
+   "bg": "#2a1a12",
+   "fg": "#f2e2c4",
+   "accent": "#c8a06a",
+   "face": "rounded",
+   "tagline": "FRESHLY ROASTED",
+   "posters": [
+    "PASTRIES",
+    "FLAT WHITE £2.80",
+    "LOYALTY CARD"
+   ],
+   "lower": true
+  },
+  "shop|HARGREAVES PAWN & GOLD": {
+   "label": "HARGREAVES PAWN & GOLD",
+   "text": "HARGREAVES PAWN & GOLD",
+   "interior": "pawn",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "heavy",
+   "tagline": "WE BUY GOLD · INSTANT CASH",
+   "posters": [
+    "CASH FOR GOLD",
+    "LOANS ON JEWELLERY",
+    "PHONES WANTED"
+   ]
+  },
+  "shop|BELL PHONE REPAIRS": {
+   "label": "BELL PHONE REPAIRS",
+   "text": "BELL PHONE REPAIRS",
+   "interior": "gadgets",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "italic",
+   "tagline": "PHONES · REPAIRS · ACCESSORIES",
+   "posters": [
+    "WE BUY PHONES",
+    "CASES £5",
+    "SCREENS FIXED"
+   ]
+  },
+  "shop|ROYAL NAILS": {
+   "label": "ROYAL NAILS",
+   "text": "ROYAL NAILS",
+   "interior": "salon",
+   "own": false,
+   "bg": "#e8a0c0",
+   "fg": "#3a1a2a",
+   "accent": "#3a1a2a",
+   "face": "serif",
+   "tagline": "NAILS · LASHES · WAXING",
+   "posters": [
+    "GEL £18",
+    "ACRYLICS £25",
+    "WALK-INS"
+   ]
+  },
+  "shop|ODELL OFF LICENCE": {
+   "label": "ODELL OFF LICENCE",
+   "text": "ODELL OFF LICENCE",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "3 FOR £10",
+    "ICE COLD",
+    "4 CANS £5"
+   ]
+  },
+  "office|HOLROYD HOUSE": {
+   "label": "HOLROYD HOUSE",
+   "text": "HOLROYD HOUSE",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "showroom|BELL MOTORS": {
+   "label": "BELL MOTORS",
+   "text": "BELL MOTORS",
+   "interior": "cars",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "rounded",
+   "tagline": "QUALITY USED CARS",
+   "posters": [
+    "FINANCE",
+    "MOT INCLUDED",
+    "PART-EX"
+   ]
+  },
+  "shop|MARLOWE HAIR & BEAUTY": {
+   "label": "MARLOWE HAIR & BEAUTY",
+   "text": "MARLOWE HAIR & BEAUTY",
+   "interior": "salon",
+   "own": false,
+   "bg": "#1a1a1a",
+   "fg": "#f2d8e0",
+   "accent": "#f2d8e0",
+   "face": "script",
+   "tagline": "HAIR & BEAUTY",
+   "posters": [
+    "BRIDAL",
+    "CUT & FINISH £30",
+    "COLOUR FROM £45"
+   ]
+  },
+  "office|MARLOWE HOUSE": {
+   "label": "MARLOWE HOUSE",
+   "text": "MARLOWE HOUSE",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "shop|NORTHERN GREEN FINGERS": {
+   "label": "NORTHERN GREEN FINGERS",
+   "text": "NORTHERN GREEN FINGERS",
+   "interior": "plants",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "COMPOST",
+    "SHEDS",
+    "BEDDING 3 FOR £10"
+   ]
+  },
+  "office|BARLOW HOUSE": {
+   "label": "BARLOW HOUSE",
+   "text": "BARLOW HOUSE",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "shop|GOLDEN HEARTH & HOME": {
+   "label": "GOLDEN HEARTH & HOME",
+   "text": "GOLDEN HEARTH & HOME",
+   "interior": "furniture",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "SALE NOW ON",
+    "BEDS FROM £149",
+    "FREE DELIVERY"
+   ]
+  },
+  "showroom|GREAVES MOTO": {
+   "label": "GREAVES MOTO",
+   "text": "GREAVES MOTO",
+   "interior": "bikes",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "condensed",
+   "tagline": "SCOOTERS · MOTORBIKES · PARTS",
+   "posters": [
+    "CBT TRAINING",
+    "HELMETS",
+    "SERVICING"
+   ]
+  },
+  "office|NOWAK & HARGREAVES SOLICITORS": {
+   "label": "NOWAK & HARGREAVES SOLICITORS",
+   "text": "NOWAK & HARGREAVES SOLICITORS",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "shop|BRIDGE BOOKIES": {
+   "label": "BRIDGE BOOKIES",
+   "text": "BRIDGE BOOKIES",
+   "interior": "bookies",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "RACING · FOOTBALL · LIVE ODDS",
+   "posters": [
+    "BET £5 GET £20",
+    "BEST ODDS GUARANTEED",
+    "ALL THE RACING LIVE",
+    "CASH OUT"
+   ]
+  },
+  "shop|RED GREEN FINGERS": {
+   "label": "RED GREEN FINGERS",
+   "text": "RED GREEN FINGERS",
+   "interior": "plants",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "italic",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "BEDDING 3 FOR £10",
+    "COMPOST",
+    "SHEDS"
+   ]
+  },
+  "showroom|LOMAX MOTO": {
+   "label": "LOMAX MOTO",
+   "text": "LOMAX MOTO",
+   "interior": "bikes",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "serif",
+   "tagline": "SCOOTERS · MOTORBIKES · PARTS",
+   "posters": [
+    "SERVICING",
+    "CBT TRAINING",
+    "HELMETS"
+   ]
+  },
+  "precinct|BELL FASHION": {
+   "label": "BELL FASHION",
+   "text": "BELL FASHION",
+   "interior": "clothes",
+   "own": false,
+   "bg": "#5a2a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "NEW SEASON IN STORE",
+   "posters": [
+    "DENIM £20",
+    "UP TO 50% OFF",
+    "NEW IN"
+   ]
+  },
+  "office|FENWICK & DUNNE SOLICITORS": {
+   "label": "FENWICK & DUNNE SOLICITORS",
+   "text": "FENWICK & DUNNE SOLICITORS",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "precinct|KHAN’S CAFE": {
+   "label": "KHAN’S CAFE",
+   "text": "KHAN’S CAFE",
+   "interior": "cafe",
+   "own": false,
+   "bg": "#2a5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "BREAKFAST ALL DAY",
+   "posters": [
+    "TEA 90p",
+    "SANDWICHES",
+    "FULL ENGLISH £6"
+   ]
+  },
+  "precinct|LUCKY TECH ZONE": {
+   "label": "LUCKY TECH ZONE",
+   "text": "LUCKY TECH ZONE",
+   "interior": "gadgets",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "italic",
+   "tagline": "PHONES · REPAIRS · ACCESSORIES",
+   "posters": [
+    "CASES £5",
+    "SCREENS FIXED",
+    "WE BUY PHONES"
+   ]
+  },
+  "precinct|SILVER KEBAB HOUSE": {
+   "label": "SILVER KEBAB HOUSE",
+   "text": "SILVER KEBAB HOUSE",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#1a3a7a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "KEBABS · PIZZA · BURGERS",
+   "posters": [
+    "DONER £6",
+    "PIZZA 2 FOR £15",
+    "OPEN TIL 3AM"
+   ]
+  },
+  "precinct|GREAVES’S STORES": {
+   "label": "GREAVES’S STORES",
+   "text": "GREAVES’S STORES",
+   "interior": "general",
+   "own": false,
+   "bg": "#c0262a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "heavy",
+   "tagline": "GROCERIES · NEWS · OFF LICENCE",
+   "posters": [
+    "MILK 2 FOR £2.50",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "office|NOWAK HOUSE": {
+   "label": "NOWAK HOUSE",
+   "text": "NOWAK HOUSE",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "gym_front|GOLDEN GYM": {
+   "label": "GOLDEN GYM",
+   "text": "GOLDEN GYM",
+   "interior": "gym",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "stencil",
+   "tagline": "NO CONTRACTS · OPEN 6AM",
+   "posters": [
+    "PERSONAL TRAINING",
+    "JOIN FOR £0",
+    "CLASSES DAILY"
+   ]
+  },
+  "shop|HARBOUR POUND SHOP": {
+   "label": "HARBOUR POUND SHOP",
+   "text": "HARBOUR POUND SHOP",
+   "interior": "general",
+   "own": false,
+   "bg": "#1d4ea8",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "condensed",
+   "tagline": "EVERYTHING £1",
+   "posters": [
+    "CLEANING £1",
+    "SWEETS £1",
+    "PARTY"
+   ],
+   "banner": "EVERYTHING £1"
+  },
+  "shop|BRIDGE BOOZE": {
+   "label": "BRIDGE BOOZE",
+   "text": "BRIDGE BOOZE",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "condensed",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "3 FOR £10",
+    "ICE COLD",
+    "4 CANS £5"
+   ]
+  },
+  "shop|PRITCHARD FRIED CHICKEN": {
+   "label": "PRITCHARD FRIED CHICKEN",
+   "text": "PRITCHARD FRIED CHICKEN",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#d8141e",
+   "fg": "#ffe600",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "HALAL · OPEN TIL LATE",
+   "posters": [
+    "2 PC MEAL £3.49",
+    "WINGS 6 FOR £3",
+    "STUDENT DEAL"
+   ]
+  },
+  "shop|ROSSI’S STORES": {
+   "label": "ROSSI’S STORES",
+   "text": "ROSSI’S STORES",
+   "interior": "general",
+   "own": false,
+   "bg": "#c0262a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "GROCERIES · NEWS · OFF LICENCE",
+   "posters": [
+    "LOTTERY",
+    "MILK 2 FOR £2.50",
+    "PAYPOINT"
+   ]
+  },
+  "pub|OKAFOR’S BAR": {
+   "label": "OKAFOR’S BAR",
+   "text": "OKAFOR’S BAR",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12"
+   ],
+   "gilt": true
+  },
+  "gym_front|WHITE GYM": {
+   "label": "WHITE GYM",
+   "text": "WHITE GYM",
+   "interior": "gym",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "stencil",
+   "tagline": "NO CONTRACTS · OPEN 6AM",
+   "posters": [
+    "JOIN FOR £0",
+    "CLASSES DAILY",
+    "PERSONAL TRAINING"
+   ]
+  },
+  "shop|ROYAL HEARTH & HOME": {
+   "label": "ROYAL HEARTH & HOME",
+   "text": "ROYAL HEARTH & HOME",
+   "interior": "furniture",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "condensed",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "BEDS FROM £149",
+    "FREE DELIVERY",
+    "SALE NOW ON"
+   ]
+  },
+  "showroom|YATES MOTO": {
+   "label": "YATES MOTO",
+   "text": "YATES MOTO",
+   "interior": "bikes",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "italic",
+   "tagline": "SCOOTERS · MOTORBIKES · PARTS",
+   "posters": [
+    "CBT TRAINING",
+    "HELMETS",
+    "SERVICING"
+   ]
+  },
+  "showroom|YATES MOTORS": {
+   "label": "YATES MOTORS",
+   "text": "YATES MOTORS",
+   "interior": "cars",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "heavy",
+   "tagline": "QUALITY USED CARS",
+   "posters": [
+    "FINANCE",
+    "MOT INCLUDED",
+    "PART-EX"
+   ]
+  },
+  "pub|THE ODELL ARMS": {
+   "label": "THE ODELL ARMS",
+   "text": "THE ODELL ARMS",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE"
+   ],
+   "gilt": true
+  },
+  "shop|ROYAL THREADS": {
+   "label": "ROYAL THREADS",
+   "text": "ROYAL THREADS",
+   "interior": "clothes",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "NEW SEASON IN STORE",
+   "posters": [
+    "UP TO 50% OFF",
+    "NEW IN",
+    "DENIM £20"
+   ]
+  },
+  "shop|STATION JEWELLERS": {
+   "label": "STATION JEWELLERS",
+   "text": "STATION JEWELLERS",
+   "interior": "jeweller",
+   "own": false,
+   "bg": "#0f1a2a",
+   "fg": "#f2e2b0",
+   "accent": "#f2e2b0",
+   "face": "serifItalic",
+   "tagline": "WATCHES · RINGS · REPAIRS",
+   "posters": [
+    "GOLD BOUGHT",
+    "WATCH BATTERIES £5",
+    "EARS PIERCED"
+   ],
+   "gilt": true
+  },
+  "shop|OKAFOR GARDEN CENTRE": {
+   "label": "OKAFOR GARDEN CENTRE",
+   "text": "OKAFOR GARDEN CENTRE",
+   "interior": "plants",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "condensed",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "BEDDING 3 FOR £10",
+    "COMPOST",
+    "SHEDS"
+   ]
+  },
+  "showroom|PRITCHARD MOTO": {
+   "label": "PRITCHARD MOTO",
+   "text": "PRITCHARD MOTO",
+   "interior": "bikes",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "SCOOTERS · MOTORBIKES · PARTS",
+   "posters": [
+    "CBT TRAINING",
+    "HELMETS",
+    "SERVICING"
+   ]
+  },
+  "shop|STATION BOOZE": {
+   "label": "STATION BOOZE",
+   "text": "STATION BOOZE",
+   "interior": "offlicence",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "ICE COLD",
+    "4 CANS £5",
+    "3 FOR £10"
+   ]
+  },
+  "shop|CITY BOOKIES": {
+   "label": "CITY BOOKIES",
+   "text": "CITY BOOKIES",
+   "interior": "bookies",
+   "own": false,
+   "bg": "#0f6a6a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serif",
+   "tagline": "RACING · FOOTBALL · LIVE ODDS",
+   "posters": [
+    "ALL THE RACING LIVE",
+    "CASH OUT",
+    "BET £5 GET £20",
+    "BEST ODDS GUARANTEED"
+   ]
+  },
+  "pub|THE RED CASTLE": {
+   "label": "THE RED CASTLE",
+   "text": "THE RED CASTLE",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE"
+   ],
+   "gilt": true
+  },
+  "club|NOVA": {
+   "label": "NOVA",
+   "text": "NOVA",
+   "interior": "club",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ]
+  },
+  "pub|YATES’S BAR": {
+   "label": "YATES’S BAR",
+   "text": "YATES’S BAR",
+   "interior": "pub",
+   "own": false,
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "SKY SPORTS HERE",
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12"
+   ],
+   "gilt": true
+  },
+  "shop|LUCKY BOOKIES": {
+   "label": "LUCKY BOOKIES",
+   "text": "LUCKY BOOKIES",
+   "interior": "bookies",
+   "own": false,
+   "bg": "#a04a10",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "RACING · FOOTBALL · LIVE ODDS",
+   "posters": [
+    "CASH OUT",
+    "BET £5 GET £20",
+    "BEST ODDS GUARANTEED",
+    "ALL THE RACING LIVE"
+   ]
+  },
+  "club|RUBY": {
+   "label": "RUBY",
+   "text": "RUBY",
+   "interior": "club",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ]
+  },
+  "precinct|HARBOUR COFFEE": {
+   "label": "HARBOUR COFFEE",
+   "text": "HARBOUR COFFEE",
+   "interior": "cafe",
+   "own": false,
+   "bg": "#2a1a12",
+   "fg": "#f2e2c4",
+   "accent": "#c8a06a",
+   "face": "rounded",
+   "tagline": "FRESHLY ROASTED",
+   "posters": [
+    "PASTRIES",
+    "FLAT WHITE £2.80",
+    "LOYALTY CARD"
+   ],
+   "lower": true
+  },
+  "precinct|CROWN POUND SHOP": {
+   "label": "CROWN POUND SHOP",
+   "text": "CROWN POUND SHOP",
+   "interior": "pub",
+   "own": false,
+   "bg": "#1d4ea8",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "serif",
+   "tagline": "EVERYTHING £1",
+   "posters": [
+    "CLEANING £1",
+    "SWEETS £1",
+    "PARTY"
+   ],
+   "gilt": true,
+   "banner": "EVERYTHING £1"
+  },
+  "precinct|NORTHERN NAILS": {
+   "label": "NORTHERN NAILS",
+   "text": "NORTHERN NAILS",
+   "interior": "salon",
+   "own": false,
+   "bg": "#e8a0c0",
+   "fg": "#3a1a2a",
+   "accent": "#3a1a2a",
+   "face": "heavy",
+   "tagline": "NAILS · LASHES · WAXING",
+   "posters": [
+    "GEL £18",
+    "ACRYLICS £25",
+    "WALK-INS"
+   ]
+  },
+  "precinct|YATES’S FOOD COURT": {
+   "label": "YATES’S FOOD COURT",
+   "text": "YATES’S FOOD COURT",
+   "interior": "takeaway",
+   "own": false,
+   "bg": "#d84a1a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "EAT IN OR TAKEAWAY",
+   "posters": [
+    "BURGERS",
+    "MEAL DEAL £5",
+    "NOODLES"
+   ]
+  },
+  "office|ROSSI HOUSE": {
+   "label": "ROSSI HOUSE",
+   "text": "ROSSI HOUSE",
+   "interior": "office",
+   "own": false,
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": []
+  },
+  "warehouse|NORTHERN GAS": {
+   "label": "NORTHERN GAS",
+   "text": "NORTHERN GAS",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f5a3a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY"
+   ]
+  },
+  "warehouse|ARCH 14 MOTORS": {
+   "label": "ARCH 14 MOTORS",
+   "text": "ARCH 14 MOTORS",
+   "interior": "cars",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "QUALITY USED CARS",
+   "posters": [
+    "PART-EX",
+    "FINANCE",
+    "MOT INCLUDED"
+   ]
+  },
+  "warehouse|ARCH 17": {
+   "label": "ARCH 17",
+   "text": "ARCH 17",
+   "interior": "general",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "italic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "shop|J. ROPER CHANDLERS": {
+   "label": "J. ROPER CHANDLERS",
+   "text": "J. ROPER CHANDLERS",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f3a4a",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "NEWSPAPERS",
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS"
+   ]
+  },
+  "warehouse|GOODS IN": {
+   "label": "GOODS IN",
+   "text": "GOODS IN",
+   "interior": "general",
+   "own": false,
+   "bg": "#1f4f8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "condensed",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "PAYPOINT",
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS"
+   ]
+  },
+  "warehouse|KINGSWAY SERVICE": {
+   "label": "KINGSWAY SERVICE",
+   "text": "KINGSWAY SERVICE",
+   "interior": "general",
+   "own": false,
+   "bg": "#8a1a1a",
+   "fg": "#ffffff",
+   "accent": "#ffe94a",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ]
+  },
+  "club|STAFF ONLY": {
+   "label": "STAFF ONLY",
+   "text": "STAFF ONLY",
+   "interior": "club",
+   "own": false,
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY",
+    "STUDENT NIGHT"
+   ]
+  },
+  "club|FIRE EXIT": {
+   "label": "FIRE EXIT",
+   "text": "FIRE EXIT",
+   "interior": "club",
+   "own": false,
+   "bg": "#2a2a2e",
+   "fg": "#ffd200",
+   "accent": "#ffd200",
+   "face": "rounded",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ]
+  },
+  "shop|POUNDTOWN": {
+   "label": "POUNDTOWN",
+   "text": "POUNDTOWN",
+   "interior": "general",
+   "own": true,
+   "bg": "#d81e1e",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "heavy",
+   "tagline": "EVERYTHING £1",
+   "posters": [
+    "CLEANING",
+    "SWEETS",
+    "PARTY",
+    "PET"
+   ],
+   "banner": "EVERYTHING £1"
+  },
+  "shop|CLUCKIN’ HELL": {
+   "label": "CLUCKIN’ HELL",
+   "text": "CLUCKIN’ HELL",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#d84a1a",
+   "fg": "#ffe600",
+   "accent": "#1a1a1a",
+   "face": "heavy",
+   "tagline": "FINGER LICKIN’ FIERY",
+   "posters": [
+    "2 PC MEAL £3.99",
+    "WINGS 10 FOR £5",
+    "HOT HOT HOT"
+   ]
+  },
+  "shop|THE MUNCH BOX": {
+   "label": "THE MUNCH BOX",
+   "text": "THE MUNCH BOX",
+   "interior": "takeaway",
+   "own": true,
+   "bg": "#d84a1a",
+   "fg": "#ffffff",
+   "accent": "#1a1a1a",
+   "face": "rounded",
+   "tagline": "BURGERS · PIZZA · SHAKES",
+   "posters": [
+    "MUNCH BOX £10",
+    "MEAL DEAL",
+    "STUDENT DEAL"
+   ]
+  },
+  "shop|NAILED IT": {
+   "label": "NAILED IT",
+   "text": "NAILED IT",
+   "interior": "salon",
+   "own": true,
+   "bg": "#c060a0",
+   "fg": "#ffffff",
+   "accent": "#ffe6f2",
+   "face": "script",
+   "tagline": "NAILS · LASHES · BROWS",
+   "posters": [
+    "GEL NAILS £20",
+    "ACRYLICS",
+    "WALK-INS WELCOME",
+    "LASH LIFT"
+   ]
+  },
+  "shop|DEBT365": {
+   "label": "DEBT365",
+   "text": "DEBT365",
+   "interior": "bookies",
+   "own": true,
+   "bg": "#1f6a3a",
+   "fg": "#ffe600",
+   "accent": "#ffe600",
+   "face": "heavy",
+   "tagline": "BET LIVE · CASH OUT",
+   "posters": [
+    "BET BUILDER",
+    "IN-PLAY ODDS",
+    "FOOTBALL LIVE",
+    "NEW CUSTOMER OFFER"
+   ]
+  },
+  "shop|PRIMEARK": {
+   "label": "PRIMEARK",
+   "text": "PRIMEARK",
+   "interior": "clothes",
+   "own": true,
+   "bg": "#0a7ac2",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "heavy",
+   "tagline": "AMAZING FASHION, AMAZING PRICES",
+   "posters": [
+    "JEANS £8",
+    "HOODIES £10",
+    "NEW SEASON",
+    "KIDS 2 FOR £5"
+   ]
+  },
+  "shop|CARPETWRONG": {
+   "label": "CARPETWRONG",
+   "text": "CARPETWRONG",
+   "interior": "furniture",
+   "own": true,
+   "bg": "#e2001a",
+   "fg": "#ffffff",
+   "accent": "#ffffff",
+   "face": "heavy",
+   "tagline": "CARPETS · FLOORING · BEDS",
+   "posters": [
+    "FREE FITTING",
+    "ROLL ENDS",
+    "HALF PRICE"
+   ]
+  },
+  "shop|CURRUPTYS": {
+   "label": "CURRUPTYS",
+   "text": "CURRUPTYS",
+   "interior": "gadgets",
+   "own": true,
+   "bg": "#5a1a8a",
+   "fg": "#ffffff",
+   "accent": "#ffd200",
+   "face": "heavy",
+   "tagline": "TECH FOR LESS",
+   "posters": [
+    "4K TVs FROM £199",
+    "LAPTOPS",
+    "PRICE PROMISE",
+    "TRADE IN YOUR OLD TECH"
+   ],
+   "lower": true
+  }
+ },
+ "kinds": {
+  "pub": {
+   "bg": "#3a1512",
+   "fg": "#e8c36a",
+   "accent": "#e8c36a",
+   "face": "serif",
+   "tagline": "FREE HOUSE · REAL ALES",
+   "posters": [
+    "QUIZ NIGHT TUESDAY",
+    "KARAOKE FRIDAY",
+    "SUNDAY ROAST £12",
+    "SKY SPORTS HERE"
+   ],
+   "gilt": true,
+   "interior": "pub"
+  },
+  "club": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "OVER 21s · DRESS CODE APPLIES",
+   "posters": [
+    "STUDENT NIGHT",
+    "£2 SHOTS",
+    "DJs EVERY SATURDAY"
+   ],
+   "interior": "club"
+  },
+  "takeaway": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "OPEN LATE · FREE DELIVERY",
+   "posters": [
+    "FAMILY BUCKET",
+    "OPEN TIL 2AM",
+    "HALAL",
+    "MEAL DEAL £5.99"
+   ],
+   "interior": "takeaway"
+  },
+  "cafe": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "BREAKFAST SERVED ALL DAY",
+   "posters": [
+    "BACON BAP £3",
+    "TEA & TOAST",
+    "TAKEAWAY",
+    "FULL ENGLISH £6.50"
+   ],
+   "interior": "cafe"
+  },
+  "bookies": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "RACING · FOOTBALL · LIVE ODDS",
+   "posters": [
+    "BEST ODDS GUARANTEED",
+    "ALL THE RACING LIVE",
+    "CASH OUT",
+    "BET £5 GET £20"
+   ],
+   "interior": "bookies"
+  },
+  "gadgets": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "PHONES · REPAIRS · UNLOCKING",
+   "posters": [
+    "WE BUY PHONES",
+    "SIM ONLY £5",
+    "CASES & CHARGERS",
+    "SCREENS FIXED IN 1 HOUR"
+   ],
+   "interior": "gadgets"
+  },
+  "clothes": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "NEW SEASON IN STORE",
+   "posters": [
+    "NEW IN",
+    "3 FOR 2",
+    "SALE",
+    "UP TO 50% OFF"
+   ],
+   "interior": "clothes"
+  },
+  "furniture": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "FURNITURE · LIGHTING · DECOR",
+   "posters": [
+    "SALE NOW ON",
+    "BEDS FROM £149",
+    "FREE DELIVERY"
+   ],
+   "interior": "furniture"
+  },
+  "pawn": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "WE BUY GOLD · INSTANT CASH",
+   "posters": [
+    "LOANS ON JEWELLERY",
+    "PHONES WANTED",
+    "CASH FOR GOLD"
+   ],
+   "interior": "pawn"
+  },
+  "jeweller": {
+   "bg": "#0f1a2a",
+   "fg": "#f2e2b0",
+   "accent": "#f2e2b0",
+   "face": "serifItalic",
+   "tagline": "WATCHES · RINGS · REPAIRS",
+   "posters": [
+    "EARS PIERCED",
+    "GOLD BOUGHT",
+    "WATCH BATTERIES £5"
+   ],
+   "gilt": true,
+   "interior": "jeweller"
+  },
+  "casino": {
+   "bg": "#3a0d12",
+   "fg": "#ffd75a",
+   "accent": "#ffd75a",
+   "face": "serif",
+   "tagline": "OPEN 24 HOURS",
+   "posters": [
+    "ROULETTE",
+    "SLOTS"
+   ],
+   "interior": "casino"
+  },
+  "office": {
+   "bg": "#2a3340",
+   "fg": "#dfe6ee",
+   "accent": "#dfe6ee",
+   "face": "serif",
+   "tagline": "",
+   "posters": [],
+   "interior": "office"
+  },
+  "gym": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "stencil",
+   "tagline": "NO CONTRACTS · OPEN 6AM",
+   "posters": [
+    "CLASSES DAILY",
+    "PERSONAL TRAINING",
+    "JOIN FOR £0"
+   ],
+   "interior": "gym"
+  },
+  "offlicence": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "BEERS · WINES · SPIRITS",
+   "posters": [
+    "3 FOR £10",
+    "LOTTERY",
+    "ICE COLD",
+    "4 CANS £5"
+   ],
+   "interior": "offlicence"
+  },
+  "bikes": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "SALES · SERVICE · PARTS",
+   "posters": [
+    "FINANCE AVAILABLE",
+    "HELMETS",
+    "MOTS DONE"
+   ],
+   "interior": "bikes"
+  },
+  "cars": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "QUALITY USED CARS",
+   "posters": [
+    "FINANCE ARRANGED",
+    "WARRANTY ON ALL CARS",
+    "PART-EX WELCOME"
+   ],
+   "interior": "cars"
+  },
+  "plants": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "PLANTS · COMPOST · TOOLS",
+   "posters": [
+    "COMPOST 2 FOR £8",
+    "CHRISTMAS TREES",
+    "3 FOR £10 BEDDING"
+   ],
+   "interior": "plants"
+  },
+  "salon": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "WALK-INS WELCOME",
+   "posters": [
+    "NAILS FROM £15",
+    "LASHES",
+    "BROWS",
+    "CUT & BLOW DRY £25"
+   ],
+   "interior": "salon"
+  },
+  "general": {
+   "bg": "#e8e4d8",
+   "fg": "#1a1a1a",
+   "accent": "#c8102e",
+   "face": "serifItalic",
+   "tagline": "OPEN 7 DAYS · 7AM TIL LATE",
+   "posters": [
+    "LOTTERY",
+    "HOT DRINKS",
+    "NEWSPAPERS",
+    "PAYPOINT"
+   ],
+   "interior": "general"
+  }
+ },
+ "chains": [
+  "LADSBROKE",
+  "POUNDTOWN",
+  "BOOZE BROTHERS",
+  "PUFF & CONNECT",
+  "ABRA KEBABRA",
+  "DONER DYNASTY",
+  "THE CODFATHER",
+  "CLUCKIN’ HELL",
+  "THE MUNCH BOX",
+  "NAILED IT",
+  "PEAKY BARBERS",
+  "CASH DEGENERATOR",
+  "DEBT365",
+  "PRIMEARK",
+  "CARPETWRONG",
+  "CURRUPTYS",
+  "WRONGMOVE",
+  "JD STREETS"
+ ]
+}
