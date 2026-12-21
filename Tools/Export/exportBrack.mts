@@ -131,6 +131,107 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
   const front: [number, number] = ahead <= behind ? n : [-n[0], -n[1]];
   return [{ kind: b.kind, c: [r1(c[0]), r1(c[1])], dir: [r1(dir[0] * 1000) / 1000, r1(dir[1] * 1000) / 1000], w: r1(w), d: r1(d), front: [r1(front[0] * 1000) / 1000, r1(front[1] * 1000) / 1000], character: charAt(c) }];
 });
+// ---- filling in the residential districts: every free stretch of frontage gets a row of houses with room for
+// their gardens behind, the way the estates and terraces are built right up (Brack's own plan leaves them sparse).
+{
+  type P = [number, number];
+  const ROWS: Record<string, { w: number; d: number; set: number; gap: number; kind: string; garden: number } | undefined> = {
+    terrace: { w: 22, d: 9, set: 2.5, gap: 1, kind: 'terrace', garden: 8 },
+    council: { w: 22, d: 9, set: 5, gap: 4, kind: 'flats', garden: 9 },
+    semi: { w: 13, d: 9, set: 6, gap: 3, kind: 'house', garden: 11 },
+    villa: { w: 16, d: 11, set: 10, gap: 8, kind: 'house', garden: 13 },
+  };
+  const inside = (q: P, poly: P[]) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > q[1]) !== (yj > q[1]) && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) c = !c; }
+    return c;
+  };
+  // What's taken: each lot with its garden behind, as a rectangle; kept in a grid.
+  const taken = new Map<string, P[][]>();
+  const G = 40;
+  const addRect = (r: P[]) => {
+    const xs = r.map((q) => q[0]), ys = r.map((q) => q[1]);
+    for (let x = Math.floor(Math.min(...xs) / G); x <= Math.floor(Math.max(...xs) / G); x++)
+      for (let y = Math.floor(Math.min(...ys) / G); y <= Math.floor(Math.max(...ys) / G); y++) { const k = x + ',' + y; (taken.get(k) ?? taken.set(k, []).get(k)!).push(r); }
+  };
+  const rectOf = (c: P, dir: P, front: P, w: number, d: number, behind: number): P[] => {
+    // From the front line (c + front·d/2) back to the end of the garden.
+    const f = (a: number, z: number): P => [c[0] + dir[0] * a + front[0] * z, c[1] + dir[1] * a + front[1] * z];
+    return [f(-w / 2, d / 2), f(w / 2, d / 2), f(w / 2, -d / 2 - behind), f(-w / 2, -d / 2 - behind)];
+  };
+  for (const l of lots) addRect(rectOf(l.c as P, l.dir as P, l.front as P, l.w, l.d, l.kind === 'house' || l.kind === 'terrace' || l.kind === 'flats' ? 10 : 2));
+  const segX = (a: P, b: P, c: P, d: P) => {
+    const r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]];
+    const den = r[0] * q[1] - r[1] * q[0];
+    if (Math.abs(den) < 1e-9) return false;
+    const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  };
+  const clashes = (r: P[]) => {
+    const xs = r.map((q) => q[0]), ys = r.map((q) => q[1]);
+    for (let x = Math.floor(Math.min(...xs) / G); x <= Math.floor(Math.max(...xs) / G); x++)
+      for (let y = Math.floor(Math.min(...ys) / G); y <= Math.floor(Math.max(...ys) / G); y++)
+        for (const o of taken.get(x + ',' + y) ?? []) {
+          if (r.some((q) => inside(q, o)) || o.some((q) => inside(q, r))) return true;
+          for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (segX(r[i], r[(i + 1) % 4], o[j], o[(j + 1) % 4])) return true;
+        }
+    return false;
+  };
+  const nearRoad = (r: P[], pad: number) => {
+    // Any road within pad of the rectangle (its corners, edge midpoints and middle), or crossing it.
+    const probes: P[] = [...r, ...r.map((q, i) => [(q[0] + r[(i + 1) % 4][0]) / 2, (q[1] + r[(i + 1) % 4][1]) / 2] as P), [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2]];
+    if (probes.some((q) => roadDist(q) < pad)) return true;
+    for (const rr of allRoads) for (let k = 0; k < rr.pts.length - 1; k++) {
+      const a = rr.pts[k], b = rr.pts[k + 1];
+      if (Math.max(a[0], b[0]) < Math.min(...r.map((q) => q[0])) - 1 || Math.min(a[0], b[0]) > Math.max(...r.map((q) => q[0])) + 1) continue;
+      if (Math.max(a[1], b[1]) < Math.min(...r.map((q) => q[1])) - 1 || Math.min(a[1], b[1]) > Math.max(...r.map((q) => q[1])) + 1) continue;
+      for (let i = 0; i < 4; i++) if (segX(a as P, b as P, r[i], r[(i + 1) % 4])) return true;
+    }
+    return false;
+  };
+  const W = out.roadWidth as Record<string, number>;
+  const parks = (out.parks as { poly: P[] }[]).map((pk) => pk.poly);
+  const water = (q: P) => inside(q, out.riverPoly as P[]) || (out.basins as P[][]).some((b) => inside(q, b));
+  const onStreet = (q: P) => placements.some((pl) => inside(q, pl.footprint as P[]));
+  let added = 0;
+  for (const r of allRoads) {
+    if (r.cls === 'primary' || r.cls === 'path' || r.cls === 'lane' || r.cls === 'pedestrian' || r.ring) continue;
+    const half = (W[r.cls] ?? 9) / 2;
+    // Walk the road at 2 m; at each step try both sides.
+    let walked = 0;
+    const next: Record<number, number> = { 1: 0, [-1]: 0 };
+    for (let k = 0; k < r.pts.length - 1; k++) {
+      const a = r.pts[k] as P, b = r.pts[k + 1] as P;
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 1e-3) continue;
+      const dir: P = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      for (let t = 0; t < L; t += 2) {
+        const at = walked + t;
+        const m: P = [a[0] + dir[0] * t, a[1] + dir[1] * t];
+        for (const side of [1, -1]) {
+          if (at < next[side]) continue;
+          const nrm: P = [-dir[1] * side, dir[0] * side];
+          const ch = charAt(m);
+          const spec = ROWS[ch];
+          if (!spec) continue;
+          const c: P = [m[0] + nrm[0] * (half + 2.6 + spec.set + spec.d / 2), m[1] + nrm[1] * (half + 2.6 + spec.set + spec.d / 2)];
+          const front: P = [-nrm[0], -nrm[1]];
+          const lot = rectOf(c, dir, front, spec.w, spec.d, spec.garden);
+          if (lot.some((q) => water(q) || onStreet(q) || parks.some((pk) => inside(q, pk))) || clashes(lot)) continue;
+          // Clear of every road but this one's own carriageway and pavement (gardens included).
+          const body = rectOf(c, dir, front, spec.w + 1, spec.d + spec.set * 0.9, spec.garden + 1);
+          if (nearRoad(body, 0.5)) continue;
+          addRect(lot);
+          lots.push({ kind: spec.kind, c: [r1(c[0]), r1(c[1])], dir: [r1(dir[0] * 1000) / 1000, r1(dir[1] * 1000) / 1000], w: spec.w, d: spec.d, front: [r1(front[0] * 1000) / 1000, r1(front[1] * 1000) / 1000], character: ch });
+          next[side] = at + spec.w + spec.gap;
+          added++;
+        }
+      }
+      walked += L;
+    }
+  }
+  console.log(`filled in ${added} more rows of houses in the residential districts`);
+}
 Object.assign(out, {
   lots,
   roads: [...keptRoads, ...townRoads, ...laid.extraRoads],

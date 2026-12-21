@@ -91,6 +91,23 @@ function unfade(group) {
   });
 }
 
+/**
+ * Plain house frontages (semis, terraces, house fronts) are left as slots for the open world to fill with the
+ * town's own houses (houses1.fbx); a frontage with a door you can go through (home, a property) stays the game's.
+ */
+const HOUSE_KINDS = new Set(['semi', 'terrace', 'house_front']);
+function takeHouses(facades, doors) {
+  // The frontage stays in the plan (so its neighbours aren't stretched over the gap, and its front garden, gate and
+  // bins stay the game's); only its house models are left out when the street is baked (see build()).
+  const slots = [];
+  for (const f of facades) {
+    if (!HOUSE_KINDS.has(f.kind) || f.x1 - f.x0 < 3) continue;
+    if (doors.some((x) => x >= f.x0 - 0.5 && x <= f.x1 + 0.5)) continue;
+    slots.push({ kind: f.kind, x0: f.x0, x1: f.x1 });
+  }
+  return { facades, slots };
+}
+
 /** Road the side-on camera looked across: the open world draws the whole carriageway itself, kerb to kerb. */
 const ROAD_MODELS = new Set(['cars/road-tile', 'cars/lane-marking-decal']);
 
@@ -169,12 +186,15 @@ async function exportStreet({ mouths = [], farMouths = [], cutGroundBefore: cutG
     }
     return out;
   };
-  const near = { ...level, facades: cutWith(level.facades, mouths), exits: level.exits.filter((e) => !(e.kind === 'door' && e.junction)) };
+  const doors = level.exits.filter((e) => e.kind === 'door' && !e.junction).map((e) => e.x);
+  const nearHouses = takeHouses(cutWith(level.facades, mouths), doors);
+  const near = { ...level, facades: nearHouses.facades, exits: level.exits.filter((e) => !(e.kind === 'door' && e.junction)) };
   const far0 = farSideOf(level);
-  const far = { ...far0, facades: cutWith(far0.facades, farMouths) };
+  const farHouses = takeHouses(cutWith(far0.facades, farMouths), []);
+  const far = { ...far0, facades: farHouses.facades };
 
   const kitIndex = (await (await fetch('/models/polyfork/kit.json')).json()).models;
-  const build = (lv, { keepGround, mirrored }) => {
+  const build = (lv, { keepGround, mirrored, slots }) => {
     // The far side runs the other way (x' = minX + maxX − x): its cuts are the near side's, mirrored.
     const flip = (x) => (x === null ? null : mirrored ? level.bounds.minX + level.bounds.maxX - x : x);
     const cutGroundBefore = flip(cutGroundBefore0), cutBuildingsBefore = flip(cutBuildingsBefore0);
@@ -186,6 +206,8 @@ async function exportStreet({ mouths = [], farMouths = [], cutGroundBefore: cutG
         && (keepGround || !/tile|curb-strip/.test(p.model))
         // Nothing past the kerb but what stands on the road (parked cars); setts past a lane's middle are the far side's.
         && (lane ? p.z <= plan.front + 0.5 || !/tile/.test(p.model) : true)
+        // The house in a house slot is the town's own (houses1.fbx), placed in Unity.
+        && !(kitIndex[p.model]?.building && slots.some((sl) => p.x >= sl.x0 - 0.2 && p.x <= sl.x1 + 0.2))
         // A side street: no ground across its main street's pavement, no buildings in front of its main street's.
         && (cutGroundBefore === null || (cutGroundBefore < level.bounds.minX ? p.x >= cutGroundBefore : p.x <= cutGroundBefore))
         && (cutBuildingsBefore === null || !kitIndex[p.model]?.building || (cutBuildingsBefore < level.bounds.minX + 1 ? p.x >= cutBuildingsBefore : p.x <= cutBuildingsBefore)));
@@ -213,8 +235,8 @@ async function exportStreet({ mouths = [], farMouths = [], cutGroundBefore: cutG
     v.group.updateMatrixWorld(true);
     return v;
   };
-  const nv = build(near, { keepGround: true, mirrored: false });
-  const fv = build(far, { keepGround: !lane, mirrored: true });
+  const nv = build(near, { keepGround: true, mirrored: false, slots: nearHouses.slots });
+  const fv = build(far, { keepGround: !lane, mirrored: true, slots: farHouses.slots });
   district.skyline = skyline;
 
   const nb = await glb(nv.group);
@@ -224,7 +246,7 @@ async function exportStreet({ mouths = [], farMouths = [], cutGroundBefore: cutG
   const box = new THREE.Box3().setFromObject(nv.group);
   const fbox = new THREE.Box3().setFromObject(fv.group);
   await save(`Areas/${id}/street.json`, JSON.stringify({
-    id, lane, kerb, farMouths, cutGroundBefore: cutGroundBefore0, cutBuildingsBefore: cutBuildingsBefore0, back: plan0.back, front: plan0.front, x0: plan0.x0, x1: plan0.x1, ground: plan0.ground,
+    id, lane, kerb, farMouths, houses: nearHouses.slots, farHouses: farHouses.slots, cutGroundBefore: cutGroundBefore0, cutBuildingsBefore: cutBuildingsBefore0, back: plan0.back, front: plan0.front, x0: plan0.x0, x1: plan0.x1, ground: plan0.ground,
     minX: level.bounds.minX, maxX: level.bounds.maxX, mouths,
     near: { min: box.min.toArray(), max: box.max.toArray() }, far: { min: fbox.min.toArray(), max: fbox.max.toArray() },
   }, null, 1));

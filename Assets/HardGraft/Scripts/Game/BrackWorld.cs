@@ -18,7 +18,7 @@ namespace HardGraft.Game
     /// Roads, river and parks are built once; streets and kit buildings stream in and out round <see cref="focus"/>.
     /// Brack's sheet is x east, y south, in metres; the world is X east, Z north, centred on the sheet.
     /// </summary>
-    public sealed class BrackWorld : MonoBehaviour
+    public sealed partial class BrackWorld : MonoBehaviour
     {
         [System.Serializable]
         public sealed class StreetAsset
@@ -28,6 +28,8 @@ namespace HardGraft.Game
             public GameObject prefab;
             /// <summary>The other side of the road, built from the same district's makings (exporter.js farSideOf).</summary>
             public GameObject far;
+            /// <summary>street.json: the house slots on each side, and a side street's cuts.</summary>
+            public TextAsset info;
         }
 
         public TextAsset brackJson;
@@ -70,7 +72,9 @@ namespace HardGraft.Game
             public float[][][] carParks;
             public Lot[] lots;
             public Placement[] placements;
+            public DistrictArea[] districts;
         }
+        sealed class DistrictArea { public string name; public string character; public float[][] poly; }
 
         Data data;
         readonly Dictionary<string, Placement> placementOf = new Dictionary<string, Placement>();
@@ -110,6 +114,7 @@ namespace HardGraft.Game
             }
             IndexKit();
             IndexHouses();
+            IndexStreetInfo();
             BuildGround();
             IndexLots();
             if (playerStart != null && StreetPoint(spawnStreet, spawnX, spawnZ, out var at, out var east))
@@ -189,7 +194,7 @@ namespace HardGraft.Game
         // ---------------------------------------------------------------------------------------- roads, river, parks
         const float GroundY = -0.12f, RiverY = -0.11f, ParkY = -0.105f, PavementY = -0.10f, CarParkY = -0.09f, RoadY = -0.08f;
         const float Tile = 256f;
-        Material roadMat, pavementMat, groundMat, waterMat, parkMat, markingMat;
+        Material roadMat, pavementMat, groundMat, waterMat, parkMat, markingMat, vergeMat;
 
         sealed class MeshBits
         {
@@ -244,6 +249,8 @@ namespace HardGraft.Game
             groundMat = Flat(new Color(pave.r * 0.78f, pave.g * 0.78f, pave.b * 0.76f), "Brack ground");
             // The game's garden tint on its slab tile (city/street.ts, gardens), and the map's canal colour (map/worldMap.ts).
             parkMat = Flat(slab * new Color32(0x7f, 0x90, 0x68, 0xff), "Brack lawn");
+            // Rougher grass between the houses: the same garden green, a shade darker and duller.
+            vergeMat = Flat(slab * new Color32(0x6c, 0x7a, 0x5a, 0xff), "Brack verge");
             waterMat = Flat(new Color32(0x3e, 0x5a, 0x66, 0xff), "Brack water");
             waterMat.SetFloat("_Smoothness", 0.85f);
             // Road-marking white (the kit's lane-marking tile is mostly tarmac, so its average reads grey).
@@ -279,6 +286,11 @@ namespace HardGraft.Game
                 Disc(c, Mathf.Max(2f, rb.r - w / 2), RoadY + 0.004f, "park");
             }
             foreach (var cp in data.carParks) Polygon(cp, CarParkY, "road");
+            // The land between the roads: grass in the districts where people live, yards and hard standing elsewhere.
+            if (data.districts != null)
+                foreach (var d in data.districts)
+                    if (d.character == "semi" || d.character == "villa" || d.character == "terrace" || d.character == "council")
+                        Polygon(d.poly, GroundY + 0.004f, "verge");
             foreach (var pk in data.parks) Polygon(pk.poly, ParkY, "park");
             Polygon(data.riverPoly, RiverY, "water");
             foreach (var b in data.basins) Polygon(b, RiverY, "water");
@@ -295,7 +307,7 @@ namespace HardGraft.Game
                 go.transform.SetParent(root, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = name == "road" ? roadMat : name == "pavement" ? pavementMat : name == "water" ? waterMat : name == "park" ? parkMat : name == "marking" ? markingMat : groundMat;
+                mr.sharedMaterial = name == "road" ? roadMat : name == "pavement" ? pavementMat : name == "water" ? waterMat : name == "park" ? parkMat : name == "marking" ? markingMat : name == "verge" ? vergeMat : groundMat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 go.isStatic = true;
             }
@@ -626,6 +638,7 @@ namespace HardGraft.Game
                 l.Add(i);
             }
             IndexLamps();
+            IndexProps();
         }
 
         static uint Hash(int i, uint salt)
@@ -641,6 +654,8 @@ namespace HardGraft.Game
             ["house"] = new[] { "SemiDetachedHouse", "BrickHouse", "VictorianBrickHouse", "SemiDetachedHouse" },
             ["terrace"] = new[] { "TerracedHouse", "BrickTerracedHouse", "TownhouseFacade" },
             ["shop"] = new[] { "ShopParade", "ShopfrontBuilding", "ShopHouse", "TerracedShopBuilding", "BrickStorefrontBuilding", "CornerShopBuilding", "BrickShopBuilding" },
+            // Council flats: rows of terraced houses, the way a British estate is built (its tower blocks stay the kit's).
+            ["flats"] = new[] { "BrickTerracedHouse", "TerracedHouse", "TownhouseFacade" },
             ["ruin"] = new[] { "AbandonedHouse", "BrickShopBuilding" },
             ["civic"] = new[] { "OfficeBuilding" },
             ["box"] = new[] { "OfficeBuilding" },
@@ -705,6 +720,7 @@ namespace HardGraft.Game
             var box = root.AddComponent<BoxCollider>();
             box.center = new Vector3(0, size.y * s / 2, lot.d / 2 - size.z * s / 2);
             box.size = new Vector3(row, size.y * s, size.z * s);
+            if (lot.kind == "house" || lot.kind == "terrace" || lot.kind == "flats") LotGardens(root.transform, i, lot, n, row, size.z * s);
             return root;
         }
 
@@ -805,6 +821,7 @@ namespace HardGraft.Game
             foreach (var kv in liveLamps) if (!wantLamps.Contains(kv.Key)) dropLamps.Add(kv.Key);
             foreach (var i in dropLamps) { Kill(liveLamps[i]); liveLamps.Remove(i); }
             foreach (var i in wantLamps) if (!liveLamps.ContainsKey(i)) { var go = BuildLamp(i); if (go != null) liveLamps[i] = go; }
+            StreamProps(at, cell);
 
             foreach (var p in data.placements)
             {
@@ -833,6 +850,7 @@ namespace HardGraft.Game
             // The far side: the same frame turned round about the road's centre, its x running back the other way.
             if (streetFar.TryGetValue(p.id, out var far) && far != null)
                 Side(far, root.transform, "far", o + u * (p.minX + p.maxX) - b * p.c, Quaternion.LookRotation(b, Vector3.up));
+            LayStreetHouses(p, root.transform);
             return root;
         }
 

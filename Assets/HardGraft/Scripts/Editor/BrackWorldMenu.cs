@@ -25,7 +25,8 @@ namespace HardGraft.EditorTools
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HardGraft/Imported/Areas/{id}/{id}.glb");
                 if (prefab == null) missing.Add(id);
                 var far = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HardGraft/Imported/Areas/{id}/far.glb");
-                bw.streets.Add(new BrackWorld.StreetAsset { id = id, prefab = prefab, far = far });
+                var info = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/HardGraft/Imported/Areas/{id}/street.json");
+                bw.streets.Add(new BrackWorld.StreetAsset { id = id, prefab = prefab, far = far, info = info });
             }
             EditorUtility.SetDirty(bw);
             EditorSceneManager.MarkSceneDirty(bw.gameObject.scene);

@@ -344,8 +344,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1141950465}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.00037993112, y: 0.99940383, z: 0.032485746, w: -0.011688345}
-  m_LocalPosition: {x: -216.2687, y: 1.8, z: 772.6841}
+  m_LocalRotation: {x: -0.014981767, y: 0.89957964, z: 0.030953763, w: 0.4354008}
+  m_LocalPosition: {x: -473.49777, y: 1.7, z: 971.50574}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -417,6 +417,7 @@ GameObject:
   - component: {fileID: 1420888436}
   - component: {fileID: 1420888440}
   - component: {fileID: 1420888441}
+  - component: {fileID: 1420888442}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -528,172 +529,227 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b4edbc48b1f78c4ab70d9abb85fbd6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HardGraft.Game::HardGraft.Game.BrackWorld
+  smallPropRadius: 240
   brackJson: {fileID: 4900000, guid: d2ac38aea18c9da4486a11b1922b1b76, type: 3}
   polykit: {fileID: -4501952833364937178, guid: c69421d25df9eee4d808fc109309745e, type: 3}
   houses: {fileID: 919132149155446097, guid: 98a9d7a7fefbaf94683a55f88d0e4b78, type: 3}
   streets:
   - id: stadium
     prefab: {fileID: -3159520912271624734, guid: fab9de69a9a176949b256bf8a3708626, type: 3}
-    far: {fileID: -6149174759462446891, guid: 2f118cd0dfe491d489262a4bf9dbd5a8, type: 3}
+    far: {fileID: 3826555847670634430, guid: 2f118cd0dfe491d489262a4bf9dbd5a8, type: 3}
+    info: {fileID: 4900000, guid: 0b272684863332940804b690afc013be, type: 3}
   - id: leisure
     prefab: {fileID: -3522688632290081812, guid: 5e39a44b9cc38e745a8115702874ed07, type: 3}
     far: {fileID: -2471568444339897028, guid: 0ba570bb0d080994396452e16486cba9, type: 3}
+    info: {fileID: 4900000, guid: 11591a15f5aab824ea6b6d92ddc14d6b, type: 3}
   - id: residential
-    prefab: {fileID: -6827366426941548672, guid: 3769d720fbbf3b94986018cce6385fef, type: 3}
-    far: {fileID: 375833750290070413, guid: 62892b3db90730c40bb1355e78e8c724, type: 3}
+    prefab: {fileID: -2831560029519435851, guid: 3769d720fbbf3b94986018cce6385fef, type: 3}
+    far: {fileID: -2790180032630765311, guid: 62892b3db90730c40bb1355e78e8c724, type: 3}
+    info: {fileID: 4900000, guid: 0524234253c01064e8305bdb166c2a50, type: 3}
   - id: estate
     prefab: {fileID: -7601288005764073760, guid: 7faa65938488c714eb3e89686f784f4d, type: 3}
-    far: {fileID: 2961865909882017738, guid: a5257e8b4ad87e44db9d261cf85c1a6f, type: 3}
+    far: {fileID: -4707291592842036795, guid: a5257e8b4ad87e44db9d261cf85c1a6f, type: 3}
+    info: {fileID: 4900000, guid: f25ad0963d7d0584ca35c17b6dbc6893, type: 3}
   - id: high_street
     prefab: {fileID: -1843711895669004623, guid: e33cdfcc183d5d4419074de8c97112c9, type: 3}
     far: {fileID: -2695896989173952735, guid: dc3cd1d1bb2a3614e96a0738b3436ae6, type: 3}
+    info: {fileID: 4900000, guid: 4d5698a2ca700ce43865d4e8c2a63e0b, type: 3}
   - id: alleys
     prefab: {fileID: 631469532670486543, guid: 6fcc6d944d207734995d771564c16830, type: 3}
     far: {fileID: -356002739419471797, guid: b5712602e157e3e4aa9a262725171433, type: 3}
+    info: {fileID: 4900000, guid: a0fdf9c4d7da10143beec9f0ce2a0105, type: 3}
   - id: industrial
     prefab: {fileID: 5926766354551589234, guid: 14b4fab1e6d75d646b950c404ee52ab2, type: 3}
     far: {fileID: 4584760390004983219, guid: 6701293493788c24b9870de47e012c4a, type: 3}
+    info: {fileID: 4900000, guid: afecdc53e25db1240b49468bccafce46, type: 3}
   - id: ind_estate
     prefab: {fileID: 375833750290070413, guid: 565396dd523188a489837bf0cfa9128d, type: 3}
     far: {fileID: 375833750290070413, guid: 8be58a2768a8d9d438dc582315356f8d, type: 3}
+    info: {fileID: 4900000, guid: 6a1ab8b4a6ecde942b75c56d9d93a4ef, type: 3}
   - id: market
     prefab: {fileID: 2401537070959610044, guid: 9c1f04d4ea2d79c46bf9f67d66c4e4df, type: 3}
     far: {fileID: 3196044481562089724, guid: 488dbb7363fd7694f8129eeac0403f05, type: 3}
+    info: {fileID: 4900000, guid: 3cc52102f79675445865048285e655d3, type: 3}
   - id: subway
     prefab: {fileID: 210207760028666406, guid: 03e1ef566c84af84389a6f5b4977fef3, type: 3}
     far: {fileID: -8921406166904801882, guid: ed897867176886646baf74d05fc3adce, type: 3}
+    info: {fileID: 4900000, guid: 5fe6c300826cac6418e43903b4f57dff, type: 3}
   - id: city
     prefab: {fileID: 4940358239256956528, guid: bb440ee1dfca65948865923b6e3ac4b8, type: 3}
     far: {fileID: -4531208026321579625, guid: 0d6b3b8121bffe646beb40b1156910b8, type: 3}
+    info: {fileID: 4900000, guid: 0dd5416509504b14689974eddd3bdfc0, type: 3}
   - id: docks
     prefab: {fileID: 8450185961791987337, guid: 74f054c62b2fbf54aa2fc926389dbcfd, type: 3}
     far: {fileID: 3134174857250508846, guid: 80e09cd429caba243a95a030592880ff, type: 3}
+    info: {fileID: 4900000, guid: 0d58f039ef38dec45b37709112a321c9, type: 3}
   - id: precinct
     prefab: {fileID: 4754560384354555100, guid: 11f4292fc90813e4498bb414d2f4cc1e, type: 3}
     far: {fileID: 671123849628159714, guid: 1c581e2b659e6df4e93efacd2204aee0, type: 3}
+    info: {fileID: 4900000, guid: f34797036e881534fbfacdf2bbbf51dd, type: 3}
   - id: mall
     prefab: {fileID: 4940358239256956528, guid: 812a50dc194f3b74c9b9d953f6f4efbf, type: 3}
     far: {fileID: 6286349573766811345, guid: aa6ee16fa3cf29a49b0b2389664fc3b1, type: 3}
+    info: {fileID: 4900000, guid: cadf23a129d44a84c95c9565173ee58d, type: 3}
   - id: car_park
     prefab: {fileID: -2471568444339897028, guid: ba34b19e8c9930545822edbea4b0d87e, type: 3}
     far: {fileID: 5162809843057421058, guid: 3477dcea1027f7749b60dcbd01b38066, type: 3}
+    info: {fileID: 4900000, guid: 69a5c29d421aadc459e4cefbc9390f46, type: 3}
   - id: nightlife
     prefab: {fileID: -3915909276760346402, guid: 564e5cb79d1325441af7350bfbfbe2fe, type: 3}
     far: {fileID: -1593248793650540568, guid: 84251a00f65dc394f90b5c01458b89c5, type: 3}
+    info: {fileID: 4900000, guid: 60070a116e8ce7543bb6b37110a6b3a1, type: 3}
   - id: factory
     prefab: {fileID: -1489553688984497714, guid: dfdc33f2adb9db94a8405eb484169178, type: 3}
     far: {fileID: -3066368444680630985, guid: 060b40ea094081d4597dc847b50e4505, type: 3}
+    info: {fileID: 4900000, guid: 6d74b7940d6adaf4e805495f9afb112f, type: 3}
   - id: underground
     prefab: {fileID: -5142465200491025938, guid: 4bb3c94e414da634ca6ef762f438baf4, type: 3}
     far: {fileID: 7165396727585711799, guid: fdd2a0f279fd58740b10f6a0f970ccf6, type: 3}
+    info: {fileID: 4900000, guid: 196864f61e4096a4ea50757b8049a9df, type: 3}
   - id: territory
     prefab: {fileID: 5584817790165772749, guid: 776a0e54f0b4a0c489647de94835f46e, type: 3}
     far: {fileID: 5584817790165772749, guid: 5c0160ab6dd9bda4cb6df3984d524168, type: 3}
+    info: {fileID: 4900000, guid: 9a17a1d04470e614fae2f694bc5c1c89, type: 3}
   - id: hq
     prefab: {fileID: -1401655667370095860, guid: f6a59830a03650c4da34b352d1c7ba7a, type: 3}
     far: {fileID: -1401655667370095860, guid: 6c5ae4bf20737104a9cb6cfc44cdaafa, type: 3}
+    info: {fileID: 4900000, guid: 5e20729cad85e7343a331337c1f25201, type: 3}
   - id: mill_lane
     prefab: {fileID: -5142465200491025938, guid: 27b0fbac0e4ecd34fbf301328cd883fa, type: 3}
     far: {fileID: 4182596414160597985, guid: 70026fddb3ff5aa49a3d533542bfd41f, type: 3}
+    info: {fileID: 4900000, guid: 0ecb19c7bc2624c46b1d21f759c2467b, type: 3}
   - id: canal_towpath
     prefab: {fileID: -3066368444680630985, guid: 8a2b7c0109949ad47ac7b7bf4f7ac4dc, type: 3}
     far: {fileID: -3066368444680630985, guid: ed23875003cc41943b347899e87bdc93, type: 3}
+    info: {fileID: 4900000, guid: 28cfcb1ff7814c442b982ad22331cf1a, type: 3}
   - id: tanner_footpath
     prefab: {fileID: -6007638990207984886, guid: 1b15034c7ea5a8e48879d294e734eda3, type: 3}
     far: {fileID: -4780819977560631650, guid: 2ee2a159c94f00d49ac2a7b4f035fb73, type: 3}
+    info: {fileID: 4900000, guid: c4163a73cc20a124fa4dc259c0b3eaf1, type: 3}
   - id: terrace_walk
     prefab: {fileID: -6804417077021072202, guid: 81a459e49c6cadc479a36689319e54fc, type: 3}
     far: {fileID: 2401537070959610044, guid: a34eb0fd96b2d684f9f4c7ee89c4f200, type: 3}
+    info: {fileID: 4900000, guid: c93b4a429057d82458110a42eb5cbdf1, type: 3}
   - id: gasworks_road
     prefab: {fileID: -3904971886346542475, guid: e152c24740467a246826bbf9f223b7b2, type: 3}
     far: {fileID: -3904971886346542475, guid: 2ef66fe2dab3a0244a20735ba7b0aa1e, type: 3}
+    info: {fileID: 4900000, guid: 3fc59dbaabba2a74591d87da267a61bb, type: 3}
   - id: railway_arches
     prefab: {fileID: -1401655667370095860, guid: 9b76da825deabd542b645346a32a5889, type: 3}
     far: {fileID: -1401655667370095860, guid: d8f5296f787244a4abc53177f0c032f0, type: 3}
+    info: {fileID: 4900000, guid: b32af2dafdd740940befff7f23536cbb, type: 3}
   - id: chandlers_lane
     prefab: {fileID: -7234950943362864926, guid: 2f93992df6ee8014d8ccb6d1728e0257, type: 3}
     far: {fileID: 2512639325283446614, guid: 78c421a0723c18745ba351bf656510a6, type: 3}
+    info: {fileID: 4900000, guid: 397a92b4aad92c04cbbd366920294485, type: 3}
   - id: coopers_yard
     prefab: {fileID: -2022303532242388439, guid: 515443ce8ddde864e8423f0c6390314b, type: 3}
     far: {fileID: -2022303532242388439, guid: db4001a5a34c36f44bbe4974a2b09a16, type: 3}
+    info: {fileID: 4900000, guid: 4836b74b51579b0479acdb9fdb552c9b, type: 3}
   - id: neon_alley
     prefab: {fileID: -5534634074696223449, guid: b152557f269f49e40899c0c4bc8fdae7, type: 3}
     far: {fileID: 7993379972332277381, guid: eb144364ea74d28429968299709b2139, type: 3}
+    info: {fileID: 4900000, guid: e512fa4b97ecf174eacb5be58d351c01, type: 3}
   - id: harrow_cut
     prefab: {fileID: 3196044481562089724, guid: ebf722d6c4265054790b08d86fd3eb9b, type: 3}
     far: {fileID: 3196044481562089724, guid: f88bb83b07c340c46a782b57d1f1e85f, type: 3}
+    info: {fileID: 4900000, guid: 08e489907078f6d4e9f69ceee20de7df, type: 3}
   - id: t1d1
     prefab: {fileID: 3683186571672500903, guid: 806520de97a69b04389ba69f54ff8da8, type: 3}
     far: {fileID: -6007638990207984886, guid: 1b370cd4855de2648b78024fb4cf782c, type: 3}
+    info: {fileID: 4900000, guid: 950888edce408c240ac6e700a17c9a30, type: 3}
   - id: t1d2
     prefab: {fileID: -2849172571544205724, guid: 2a63a7319516376469fa568efad5c93f, type: 3}
     far: {fileID: -4082487000542078844, guid: dd6d8860a209ab54884b2155e8aaa07d, type: 3}
+    info: {fileID: 4900000, guid: 4f4bab09825cbff42ae86b4b2db5662c, type: 3}
   - id: t1d3
     prefab: {fileID: -4780819977560631650, guid: 5c2301daf9d6c0b43aa182f4bedf8857, type: 3}
     far: {fileID: -4780819977560631650, guid: 3ea30a3ef4639ec4ab91ce6c43312698, type: 3}
+    info: {fileID: 4900000, guid: cf8874093262f4a42bd9418afed965b6, type: 3}
   - id: t1d4
     prefab: {fileID: 270658515839788758, guid: e64d6c3bd1c93c643ab2809d993192a7, type: 3}
     far: {fileID: 7899799997412159896, guid: b89b8382a437ac14c9031dcee0c713a6, type: 3}
+    info: {fileID: 4900000, guid: c4db726c2428ffc4a96d55322d1e0087, type: 3}
   - id: t2d1
     prefab: {fileID: -7840209685358960738, guid: 59fc1ec03501ce0419ede22469f95992, type: 3}
     far: {fileID: 5129105732405698760, guid: 2ef5439d5d483e64388ab86de837421f, type: 3}
+    info: {fileID: 4900000, guid: 06fdecfd6f81ff143a636336822af42a, type: 3}
   - id: t2d2
     prefab: {fileID: -356002739419471797, guid: 65479fd35cd64fb4b93cd266f8a80836, type: 3}
     far: {fileID: -6007638990207984886, guid: b8e0768343298fc4f80cc2ad58a2c82f, type: 3}
+    info: {fileID: 4900000, guid: 8bc3be9bf45758849acc2a94255bc786, type: 3}
   - id: t2d3
     prefab: {fileID: -4369370437861524262, guid: ac5bd7d039ce3fd41ac2c58c565f807f, type: 3}
     far: {fileID: 5206696466998651717, guid: 75a0802e73e5d724c97611729d64075e, type: 3}
+    info: {fileID: 4900000, guid: c39f44defc2e9bf4bba37a3c9fa46188, type: 3}
   - id: t2d4
     prefab: {fileID: -5142465200491025938, guid: eaea95de004d3144d8492705ae8a269c, type: 3}
     far: {fileID: -5142465200491025938, guid: 9d4c0c9066d0f5c49a9f49e6230d86b9, type: 3}
+    info: {fileID: 4900000, guid: 0840b922d11a59a4eab3f64bc77881b8, type: 3}
   - id: t3d1
     prefab: {fileID: -663398748855572915, guid: 965465b8322cfa44fb3691cfae57b708, type: 3}
     far: {fileID: -4449016175619476136, guid: 82dab7b1a7fd9fc40a6f07efba9f0414, type: 3}
+    info: {fileID: 4900000, guid: 07d338540c4aa7547b6985da627ed923, type: 3}
   - id: t3d2
     prefab: {fileID: 6695246794700938577, guid: 91b6ecaa47ed61540a0bfd6d4997c4f5, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t3d3
     prefab: {fileID: 1644541521186936399, guid: 131eb2c650d153f4eae9927d445231e5, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t3d4
     prefab: {fileID: -6213061561338359049, guid: 5944163516f1304489389a24c7bcbddb, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t4d1
     prefab: {fileID: 5403511731058411515, guid: 9d6a13bddec82d3408b3e1970127d346, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t4d2
     prefab: {fileID: 9113451523630609501, guid: cc89fa4fd766ab84b8e8f66070ae03f6, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t4d3
     prefab: {fileID: 1960905235159849585, guid: e996ad7472c95e3428c13837c6b74b7c, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t4d4
     prefab: {fileID: -9177677641157732857, guid: b1072e0c97f1cd24aa37af30e799273d, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t5d1
     prefab: {fileID: -7658310974646939140, guid: ee4b7e7a3e9b5024186778adc057fec7, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t5d2
     prefab: {fileID: -6743392828118690135, guid: c290be9526fac9e46b6cd7779be575eb, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t5d3
     prefab: {fileID: 5431910933816913477, guid: d85f2ec6a376fb44fb5e47de2516b67f, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t5d4
     prefab: {fileID: 8989276022602084522, guid: 5e1dcda78436cc5448f13176983ef580, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t6d1
     prefab: {fileID: 7154752997868241525, guid: a0a6f08b28a6f5c4aae68b434d568b89, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t6d2
     prefab: {fileID: 7622325195388371160, guid: c8c7b4023ec230745b3dc01f923104a0, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t6d3
     prefab: {fileID: -7404551335988609965, guid: 69c7498f2995ac741ad96a89c6c96ee9, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   - id: t6d4
     prefab: {fileID: 536202226650933969, guid: 2a8c2deee1106a342b3d401af0307a42, type: 3}
     far: {fileID: 0}
+    info: {fileID: 0}
   focus: {fileID: 0}
   lotRadius: 420
   streetRadius: 520
@@ -704,6 +760,30 @@ MonoBehaviour:
   encounterSpot: {fileID: 268295921}
   encounterX: 30
   world: {fileID: 1420888438}
+--- !u!114 &1420888442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1420888435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecd62e5625ad1044810988b1d261388, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HardGraft.Game::HardGraft.Game.TownFolk
+  fight: {fileID: 1420888438}
+  world: {fileID: 1420888441}
+  characters: {fileID: 1420888440}
+  count: 24
+  dropRadius: 150
+  spawnNear: 25
+  spawnFar: 100
+  spawnNever: 15
+  obstacles:
+    serializedVersion: 2
+    m_Bits: 0
+  junctionCut: 8
 --- !u!1 &1484938130
 GameObject:
   m_ObjectHideFlags: 0
