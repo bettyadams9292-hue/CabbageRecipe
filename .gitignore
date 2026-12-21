@@ -33,3 +33,7 @@ crashlytics-build.properties
 /Assets/HardGraft/External/
 /Assets/HardGraft/External.meta
 /Tools/Bridge/jobs.json
+
+# The asset library (Desktop/HardGraft/HARD_GRAFT_ASSETS, 4 GB): imported, not versioned
+/Assets/HardGraft/Library/
+/Assets/HardGraft/Library.meta
