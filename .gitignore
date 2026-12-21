@@ -28,3 +28,8 @@ crashlytics-build.properties
 /Assets/HardGraft/Imported/
 /Assets/HardGraft/Imported.meta
 /Tools/Export/brack_plan.svg
+
+# Large source art kept out of git (copy from its source when cloning)
+/Assets/HardGraft/External/
+/Assets/HardGraft/External.meta
+/Tools/Bridge/jobs.json

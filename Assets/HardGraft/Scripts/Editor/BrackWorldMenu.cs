@@ -17,13 +17,15 @@ namespace HardGraft.EditorTools
             Undo.RecordObject(bw, "Assign exported streets");
             if (bw.brackJson == null) bw.brackJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HardGraft/Resources/World/brack.json");
             if (bw.polykit == null) bw.polykit = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/HardGraft/Imported/Kit/polykit.glb");
+            if (bw.houses == null) bw.houses = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/HardGraft/External/Houses/houses1.fbx");
             bw.streets = new List<BrackWorld.StreetAsset>();
             var missing = new List<string>();
             foreach (var id in BrackWorld.PlacementIds(bw.brackJson))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HardGraft/Imported/Areas/{id}/{id}.glb");
                 if (prefab == null) missing.Add(id);
-                bw.streets.Add(new BrackWorld.StreetAsset { id = id, prefab = prefab });
+                var far = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HardGraft/Imported/Areas/{id}/far.glb");
+                bw.streets.Add(new BrackWorld.StreetAsset { id = id, prefab = prefab, far = far });
             }
             EditorUtility.SetDirty(bw);
             EditorSceneManager.MarkSceneDirty(bw.gameObject.scene);

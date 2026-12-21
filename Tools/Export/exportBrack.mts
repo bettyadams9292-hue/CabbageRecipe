@@ -11,7 +11,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { clearedBuildings, clipLocalRoads, framePoint, layStreets, type Net, type Road, type Street } from './layStreets.mts';
+import { clearedBuildings, framePoint, layStreets, meetStreets, type Net, type Placement, type Road, type Street } from './layStreets.mts';
 
 const [srcRoot, outDir] = process.argv.slice(2);
 if (!srcRoot || !outDir) {
@@ -24,32 +24,36 @@ const { buildBrack, ROAD_WIDTH } = await mod('map/network/brack.ts');
 const { LEVELS } = await mod('world/levels.ts');
 const { STRIP } = await mod('world/strip.ts');
 const { SIDE_STREETS } = await mod('world/sideStreets.ts');
+const { DISTRICTS, KERB_Z } = await mod('city/street.ts');
+const { stripNeighbours } = await mod('world/strip.ts');
 
 const net = buildBrack();
 const r1 = (v: number) => Math.round(v * 100) / 100;
 const pts = (p: [number, number][]) => p.map(([x, y]) => [r1(x), r1(y)]);
 
+/** What the layout needs to know of a street, read the way city/street.ts planStreet reads it. */
+function streetOf(id: string, lv: { name: string; district?: string; theme?: string; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }, side: boolean, extra: object = {}) {
+  const d = DISTRICTS[id] ?? { ground: 'street' };
+  const back = lv.bounds.minZ - 0.55, front = lv.bounds.maxZ + 0.4;
+  const lane = !!d.backLane;
+  const kerb = d.ground === 'street' || d.ground === 'suburb' ? KERB_Z : lane ? null : front;
+  const near = stripNeighbours(id) ?? { left: null, right: null };
+  return {
+    id, name: lv.name, district: lv.district ?? null, theme: lv.theme ?? null, side, minX: lv.bounds.minX, maxX: lv.bounds.maxX,
+    back, front, kerb, lane, ground: d.ground, openLeft: !near.left, openRight: !near.right, ...extra,
+  };
+}
 const streets = [];
 for (const id of STRIP) {
   const lv = LEVELS[id];
-  if (!lv) continue;
-  streets.push({
-    id, name: lv.name, district: lv.district ?? null, theme: lv.theme ?? null, side: false,
-    minX: lv.bounds.minX, maxX: lv.bounds.maxX, minZ: lv.bounds.minZ, maxZ: lv.bounds.maxZ,
-    edges: lv.exits.filter((e: { kind: string }) => e.kind === 'edge').map((e: { side: string; to: string; x: number }) => ({ side: e.side, to: e.to, x: e.x })),
-  });
+  if (lv) streets.push(streetOf(id, lv, false));
 }
 for (const [id, s] of Object.entries(SIDE_STREETS) as [string, { level: { name: string; district?: string; theme?: string; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }; left: { street: string; x: number }; right: { street: string; x: number }; kind: string }][]) {
-  const lv = s.level;
-  streets.push({
-    id, name: lv.name, district: lv.district ?? null, theme: lv.theme ?? null, side: true, kind: s.kind,
-    minX: lv.bounds.minX, maxX: lv.bounds.maxX, minZ: lv.bounds.minZ, maxZ: lv.bounds.maxZ,
-    left: s.left, right: s.right,
-  });
+  streets.push(streetOf(id, s.level, true, { kind: s.kind, left: s.left, right: s.right }));
 }
 
 const out = {
-  w: net.w, h: net.h, roadWidth: ROAD_WIDTH,
+  w: net.w, h: net.h, roadWidth: { ...ROAD_WIDTH, path: 3, lane: 3 },
   river: pts(net.river), riverPoly: pts(net.riverPoly), basins: net.basins.map(pts),
   parks: net.parks.map((p: { name: string; poly: [number, number][] }) => ({ name: p.name, poly: pts(p.poly) })),
   rail: pts(net.rail),
@@ -63,8 +67,9 @@ const out = {
   streets,
 };
 // ---- the streets laid on the town (layStreets.mts)
-const brackStreets = streets.filter((s) => !/^t\d+d\d+$/.test(s.id)) as Street[];
-const townStreets = streets.filter((s) => /^t\d+d\d+$/.test(s.id)) as Street[];
+const isTown = (id: string) => /^t\d+d\d+$/.test(id);
+const brackStreets = streets.filter((s) => !isTown(s.id)) as Street[];
+const townStreets = streets.filter((s) => isTown(s.id)) as Street[];
 const netLike = out as unknown as Net;
 const laid = layStreets(netLike, brackStreets);
 // The other towns, east along the A-road out of Brack (Brack Road leaves the sheet at 3240, 985): each a cross of
@@ -73,7 +78,7 @@ const TOWN_Y = 985, TOWN_X0 = 3700, TOWN_STEP = 620;
 const towns = [...new Set(townStreets.map((s) => s.id.replace(/d\d+$/, '')))];
 let nextRoad = 100000;
 const townRoads: Road[] = [{ id: nextRoad++, name: 'The A-road', cls: 'primary', district: null, ring: false, culDeSac: false, pts: [[3240, TOWN_Y], [TOWN_X0 + TOWN_STEP * towns.length, TOWN_Y]] }];
-const townPlacements = [];
+const townPlacements: Placement[] = [];
 const townMisses: string[] = [];
 towns.forEach((t, k) => {
   const cx = TOWN_X0 + TOWN_STEP * k;
@@ -81,16 +86,18 @@ towns.forEach((t, k) => {
   townRoads.push(cross);
   const local: Net = { ...netLike, roads: [], districts: [{ name: '__town', at: [cx, TOWN_Y], character: 'centre', poly: [[cx - 300, TOWN_Y - 300], [cx + 300, TOWN_Y - 300], [cx + 300, TOWN_Y + 300], [cx - 300, TOWN_Y + 300]] }] };
   const mine = townStreets.filter((s) => s.id.startsWith(t + 'd')).map((s) => ({ ...s, district: '__town' }));
-  const r = layStreets(local, mine, [townRoads[0], cross]);
+  const r = layStreets(local, mine, [townRoads[0], cross], townPlacements, 300000 + k * 100);
   townPlacements.push(...r.placements);
   townMisses.push(...r.misses);
 });
 const placements = [...laid.placements, ...townPlacements];
-const cleared = clearedBuildings(netLike, placements);
-const keptRoads = clipLocalRoads(out.roads as Road[], placements);
+const streetById = new Map<string, Street>(streets.map((s) => [s.id, s as Street]));
+// Brack's local roads meet the streets at junctions (gaps opened in the frontages), or stop at the blocks behind.
+const keptRoads = meetStreets(out.roads as Road[], laid.placements, streetById, ROAD_WIDTH);
+const cleared = clearedBuildings(out.buildings as { pts: [number, number][] }[], placements, laid.extraRoads);
 // Each kept building as the builder needs it: middle, width axis, size, which way its front faces (to the nearest
 // road), and its district's character (for the game's tints).
-const allRoads = [...keptRoads, ...townRoads];
+const allRoads = [...keptRoads, ...townRoads, ...laid.extraRoads];
 const cell = 40, grid = new Map<string, [number, number][][]>();
 for (const r of allRoads) for (let i = 0; i < r.pts.length - 1; i++) {
   const a = r.pts[i], b = r.pts[i + 1];
@@ -126,11 +133,16 @@ const lots = (out.buildings as { kind: string; pts: [number, number][] }[]).flat
 });
 Object.assign(out, {
   lots,
-  roads: [...keptRoads, ...townRoads],
-  placements: placements.map((p) => ({ id: p.id, origin: p.origin, u: p.u, road: p.road, cls: p.cls, roadWidth: p.roadWidth, west: p.west, east: p.east, footprint: p.footprint })),
+  roads: [...keptRoads, ...townRoads, ...laid.extraRoads],
+  placements: placements.map((p) => ({ ...p, lane: !!streetById.get(p.id)?.lane })),
   clearedBuildings: cleared,
 });
-console.log(`laid ${placements.length} streets, missed: ${[...laid.misses, ...townMisses].join(' ') || 'none'}; cleared ${cleared.length} Brack buildings`);
+console.log(`laid ${placements.length} streets (${placements.filter((p) => p.attachedTo).length} side streets at their junctions), missed: ${[...laid.misses, ...townMisses].join(' ') || 'none'}; ${placements.reduce((n, p) => n + p.mouths.length + p.farMouths.length, 0)} junctions opened; cleared ${cleared.length} Brack buildings`);
+// What the bridge exports for each street: the gaps to open in each side, and where a side street's ground and
+// buildings start (Tools/Bridge/exporter.js exportStreets reads this).
+writeFileSync(join(outDir, '..', '..', '..', '..', 'Tools', 'Bridge', 'jobs.json'), JSON.stringify(placements.map((p) => ({
+  id: p.id, mouths: p.mouths, farMouths: p.farMouths, cutGroundBefore: p.cutGroundBefore ?? null, cutBuildingsBefore: p.cutBuildingsBefore ?? null,
+})), null, 1));
 
 // A plan of it, to look at.
 {
@@ -143,8 +155,6 @@ console.log(`laid ${placements.length} streets, missed: ${[...laid.misses, ...to
   for (const r of out.roads as Road[]) svg.push(`<path d="${path(r.pts)}" fill="none" stroke="${r.cls === 'primary' ? '#f4c060' : '#fff'}" stroke-width="${((out.roadWidth as Record<string, number>)[r.cls] ?? 9) * S}" stroke-linecap="round"/>`);
   for (const p of placements) {
     svg.push(`<path d="${path(p.footprint, true)}" fill="#c0392b" fill-opacity="0.55" stroke="#7a1d14"/>`);
-    const c = framePoint(p, (p.west[0] + p.east[0]) / 2 === 0 ? 0 : 0, 0);
-    void c;
     const m = [(p.west[0] + p.east[0]) / 2 * S, (p.west[1] + p.east[1]) / 2 * S];
     svg.push(`<text x="${m[0]}" y="${m[1]}" font-size="9" font-family="sans-serif" fill="#000">${p.id}</text>`);
   }
@@ -153,5 +163,5 @@ console.log(`laid ${placements.length} streets, missed: ${[...laid.misses, ...to
 }
 
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'brack.json'), JSON.stringify(out));
+writeFileSync(join(outDir, "brack.json"), JSON.stringify({ ...out, buildings: undefined }));
 console.log(`brack.json: ${out.roads.length} roads, ${out.buildings.length} buildings, ${out.districts.length} districts, ${streets.length} streets (${streets.filter((s) => !s.side).length} on the long street)`);

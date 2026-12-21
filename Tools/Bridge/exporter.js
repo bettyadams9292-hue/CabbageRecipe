@@ -51,13 +51,187 @@ async function ready() {
   return game;
 }
 
+/** Textures still waiting for their picture (drawn on first use) can't be written: leave them off. */
+function dropEmptyTextures(object) {
+  object.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m) continue;
+      for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'bumpMap']) {
+        const t = m[k];
+        const img = t?.image ?? t?.source?.data;
+        if (t && (!img || (img.width ?? img.videoWidth ?? 0) === 0)) m[k] = null;
+      }
+    }
+  });
+}
+
 async function glb(object) {
+  dropEmptyTextures(object);
   const exporter = new GLTFExporter();
   return exporter.parseAsync(object, { binary: true, onlyVisible: true, maxTextureSize: 2048, includeCustomExtensions: false });
 }
 
 function areaId() {
   return new URLSearchParams(location.search).get('id') ?? 'home';
+}
+
+/** Put faded vehicles back solid (the side-on camera fades parked cars between it and the player). */
+function unfade(group) {
+  group.traverse((o) => {
+    const fade = o.userData?.fade;
+    if (!fade?.materials) return;
+    fade.value = 1;
+    for (const m of fade.materials) {
+      m.opacity = 1;
+      m.transparent = false;
+      m.depthWrite = true;
+      m.needsUpdate = true;
+    }
+  });
+}
+
+/** Road the side-on camera looked across: the open world draws the whole carriageway itself, kerb to kerb. */
+const ROAD_MODELS = new Set(['cars/road-tile', 'cars/lane-marking-decal']);
+
+/**
+ * High street chains from the game's own brands (city/brands.ts) for the shops across the road: the kind of names
+ * any British high street repeats. The story's own businesses (gyms, the tattooist, the pawn hatch) stay where the
+ * game put them.
+ */
+const CHAINS = ['LADSBROKE', 'POUNDTOWN', 'BOOZE BROTHERS', 'PUFF & CONNECT', 'ABRA KEBABRA', 'DONER DYNASTY', 'THE CODFATHER', 'CLUCKIN’ HELL', 'THE MUNCH BOX', 'NAILED IT', 'PEAKY BARBERS', 'CASH DEGENERATOR', 'DEBT365', 'PRIMEARK', 'CARPETWRONG', 'CURRUPTYS', 'WRONGMOVE', 'JD STREETS'];
+const SHOPLIKE = new Set(['shop', 'showroom', 'casino', 'gym_front', 'club', 'precinct', 'mall', 'office']);
+
+/**
+ * The other side of a street, from the street's own makings: the same district (so the same paving, lamps, tints and
+ * kit), the same kinds of building in the same widths, the same street furniture and parked cars, but none of its
+ * doors, fights, pickups or people, and its named shops traded for high street chains. Built in the street's own
+ * frame; the open world turns it round to face the street across the road.
+ */
+function farSideOf(level) {
+  let k = 0;
+  const seed = [...level.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const facades = level.facades.map((f) => {
+    if (!f.label) return { ...f };
+    if (f.kind === 'pub') return { ...f, label: 'WEATHERSPOONS' };
+    if (SHOPLIKE.has(f.kind)) return { ...f, kind: 'shop', label: CHAINS[(seed + k++ * 7) % CHAINS.length], colour: undefined };
+    return { ...f, label: undefined };
+  });
+  return {
+    ...level,
+    facades,
+    props: level.props.filter((p) => !p.item),
+    exits: level.exits.filter((e) => e.kind === 'edge'),
+    entries: [],
+    pickups: [],
+    containers: [],
+    breakables: [],
+    encounters: [],
+    stations: [],
+    npcs: [],
+  };
+}
+
+/**
+ * One of the long street's districts (or a side street), as a whole street for the open world: this side as the
+ * game draws it, and the far side (farSideOf), each without the half-road and the backdrop of buildings the side-on
+ * camera needed (the open world has the town's own blocks behind). Junction gaps are opened as wide as the side
+ * street that turns off there. Saves Areas/<id>/<id>.glb (this side), far.glb, street.json and level.json.
+ *
+ * `mouths`: [{ x, half }] gaps to open in this side's frontage, where side streets turn off.
+ */
+async function exportStreet({ mouths = [], farMouths = [], cutGroundBefore: cutGroundBefore0 = null, cutBuildingsBefore: cutBuildingsBefore0 = null } = {}) {
+  const game = await ready();
+  const id = areaId();
+  const { LEVELS } = await import('/src/world/levels.ts');
+  const street = await import('/src/city/street.ts');
+  const { LevelView } = await import('/src/render/LevelView.ts');
+  const level = LEVELS[id];
+  const district = street.DISTRICTS[id];
+  if (!level || !district || !street.kitStreet(level)) return exportArea();
+  const progress = game.world?.progress ?? game.progress;
+  // No backdrop: the town's own blocks stand behind (restored after, in case this page goes on to play).
+  const skyline = district.skyline;
+  district.skyline = 'none';
+  const plan0 = street.planStreet(level);
+  const lane = !!district.backLane;
+  const kerb = plan0.kerbZ ?? (lane ? null : plan0.front);
+
+  // This side: its junction exits become real gaps as wide as the street that turns off there.
+  const cutWith = (facades, list) => {
+    let out = facades;
+    for (const m of list) {
+      const a = m.x - m.half, b = m.x + m.half;
+      out = out.flatMap((f) => (f.x1 <= a || f.x0 >= b ? [f] : [
+        ...(f.x0 < a ? [{ ...f, x1: a }] : []),
+        ...(f.x1 > b ? [{ ...f, x0: b, label: f.x0 < a ? undefined : f.label }] : []),
+      ]));
+    }
+    return out;
+  };
+  const near = { ...level, facades: cutWith(level.facades, mouths), exits: level.exits.filter((e) => !(e.kind === 'door' && e.junction)) };
+  const far0 = farSideOf(level);
+  const far = { ...far0, facades: cutWith(far0.facades, farMouths) };
+
+  const kitIndex = (await (await fetch('/models/polyfork/kit.json')).json()).models;
+  const build = (lv, { keepGround, mirrored }) => {
+    // The far side runs the other way (x' = minX + maxX − x): its cuts are the near side's, mirrored.
+    const flip = (x) => (x === null ? null : mirrored ? level.bounds.minX + level.bounds.maxX - x : x);
+    const cutGroundBefore = flip(cutGroundBefore0), cutBuildingsBefore = flip(cutBuildingsBefore0);
+    const v = new LevelView(lv, progress, true);
+    const plan = v.street;
+    if (plan) {
+      plan.placements = plan.placements.filter((p) => !ROAD_MODELS.has(p.model)
+        // A lane's far half walks on the near half's setts: one ground, not two laid on each other.
+        && (keepGround || !/tile|curb-strip/.test(p.model))
+        // Nothing past the kerb but what stands on the road (parked cars); setts past a lane's middle are the far side's.
+        && (lane ? p.z <= plan.front + 0.5 || !/tile/.test(p.model) : true)
+        // A side street: no ground across its main street's pavement, no buildings in front of its main street's.
+        && (cutGroundBefore === null || (cutGroundBefore < level.bounds.minX ? p.x >= cutGroundBefore : p.x <= cutGroundBefore))
+        && (cutBuildingsBefore === null || !kitIndex[p.model]?.building || (cutBuildingsBefore < level.bounds.minX + 1 ? p.x >= cutBuildingsBefore : p.x <= cutBuildingsBefore)));
+      // Their signs and shopfront dressing go with them.
+      if (cutBuildingsBefore !== null) {
+        const keep = (x) => (cutBuildingsBefore < level.bounds.minX + 1 ? x >= cutBuildingsBefore : x <= cutBuildingsBefore);
+        plan.signs = plan.signs.filter((g) => keep(g.x));
+        plan.decals = plan.decals.filter((g) => keep(g.x));
+        plan.approved = plan.approved.filter((g) => keep(g.x));
+        plan.goods = plan.goods.filter((g) => keep(g.prop.x));
+      }
+      // Double yellows and the parking lane's edge line stay; nothing else lies on the carriageway.
+      plan.surfaces = plan.surfaces.filter((s) => s.kind !== 'road');
+    }
+    v.finishBuild();
+    // The renderer's own backdrop for the side-on camera (plain blocks and yards 18 m and more behind the frontage):
+    // in the open world the town's blocks stand there.
+    const behind = (plan?.back ?? lv.bounds.minZ - 0.55) - 15.5;
+    const box = new THREE.Box3();
+    for (const child of [...v.group.children]) {
+      box.setFromObject(child);
+      if (!box.isEmpty() && box.min.z < behind) child.removeFromParent();
+    }
+    unfade(v.group);
+    v.group.updateMatrixWorld(true);
+    return v;
+  };
+  const nv = build(near, { keepGround: true, mirrored: false });
+  const fv = build(far, { keepGround: !lane, mirrored: true });
+  district.skyline = skyline;
+
+  const nb = await glb(nv.group);
+  await save(`Areas/${id}/${id}.glb`, nb);
+  const fb = await glb(fv.group);
+  await save(`Areas/${id}/far.glb`, fb);
+  const box = new THREE.Box3().setFromObject(nv.group);
+  const fbox = new THREE.Box3().setFromObject(fv.group);
+  await save(`Areas/${id}/street.json`, JSON.stringify({
+    id, lane, kerb, farMouths, cutGroundBefore: cutGroundBefore0, cutBuildingsBefore: cutBuildingsBefore0, back: plan0.back, front: plan0.front, x0: plan0.x0, x1: plan0.x1, ground: plan0.ground,
+    minX: level.bounds.minX, maxX: level.bounds.maxX, mouths,
+    near: { min: box.min.toArray(), max: box.max.toArray() }, far: { min: fbox.min.toArray(), max: fbox.max.toArray() },
+  }, null, 1));
+  await save(`Areas/${id}/level.json`, plain({ id, def: level, bounds: { min: box.min, max: box.max } }));
+  nv.dispose?.();
+  fv.dispose?.();
+  return { id, near: nb.byteLength, far: fb.byteLength, lane, kerb };
 }
 
 /** The area as the game drew it, plus its definition (exits, encounters, NPC stations, props). */
@@ -207,5 +381,36 @@ function exportAll(ids, { people = false } = {}) {
   return progress;
 }
 
-window.__bridge = { exportArea, exportPeople, exportAll, exportKit, save, ready };
+/**
+ * Every street in jobs.json (written by Tools/Export/exportBrack.mts: each street's junction gaps and side-street
+ * cuts), each in a fresh frame as a shot page loads it. Progress on window.__bridgeProgress.
+ */
+function exportStreets(jobs) {
+  const progress = { total: jobs.length, done: [], failed: [], current: null, finished: false };
+  window.__bridgeProgress = progress;
+  (async () => {
+    for (const job of jobs) {
+      progress.current = job.id;
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:720px;opacity:0.01;pointer-events:none;z-index:-1';
+      frame.src = `/?shot=area&id=${encodeURIComponent(job.id)}`;
+      document.body.appendChild(frame);
+      try {
+        for (let i = 0; i < 300 && !frame.contentWindow?.__bridge; i++) await sleep(100);
+        const b = frame.contentWindow.__bridge;
+        if (!b) throw new Error('bridge never loaded');
+        progress.done.push(await b.exportStreet(job));
+      } catch (e) {
+        progress.failed.push({ id: job.id, error: String(e?.message ?? e) });
+      }
+      frame.remove();
+      await sleep(300);
+    }
+    progress.current = null;
+    progress.finished = true;
+  })();
+  return progress;
+}
+
+window.__bridge = { exportArea, exportStreet, exportStreets, exportPeople, exportAll, exportKit, save, ready };
 console.log('[bridge] exporter ready');
