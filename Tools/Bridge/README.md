@@ -32,7 +32,9 @@ Every area, in the background (progress on `__bridgeProgress`):
 
 - **Areas**: everything `LevelView` draws for the area (buildings, shopfronts with their brand art, props, lights'
   fittings), textures embedded as PNG, plus the area's `LevelDef` (exits, encounters, stations, pickups) as JSON.
-  Parked cars faded by the side-on camera are put back solid first.
+  Parked cars faded by the side-on camera are put back solid first. Every area material is saved double-sided
+  (`doubleSided.mjs`): the side-on game never shows the back of a facade, the open world does. For areas exported
+  before that, run `node Tools/Bridge/doubleSided.mjs` once and let Unity reimport.
 - **People**: each person's `CharacterRig` at rest: the animator's 13 joints (hips, spine, head, shoulders, elbows,
   hips, knees, feet) and the 67-bone MakeHuman skeleton under them, with every skinned part (body, clothes, hair,
   eyes) and the numbers the animator needs (`metrics`, `hipsRest`).

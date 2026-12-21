@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { doubleSideGlb } from './doubleSided.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const unityRoot = resolve(here, '..', '..');
@@ -49,8 +50,11 @@ function bridge() {
         req.on('data', (c) => chunks.push(c));
         req.on('end', () => {
           mkdirSync(dirname(target), { recursive: true });
-          writeFileSync(target, Buffer.concat(chunks));
-          res.end(JSON.stringify({ saved: rel, bytes: Buffer.concat(chunks).length }));
+          let body = Buffer.concat(chunks);
+          // Streets are seen from every side in the open world: no one-sided faces (see doubleSided.mjs).
+          if (rel.startsWith('Areas/') && rel.endsWith('.glb')) body = doubleSideGlb(body) ?? body;
+          writeFileSync(target, body);
+          res.end(JSON.stringify({ saved: rel, bytes: body.length }));
           console.log(`[bridge] saved ${rel}`);
         });
       });
