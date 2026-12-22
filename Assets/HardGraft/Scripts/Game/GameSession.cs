@@ -46,6 +46,8 @@ namespace HardGraft.Game
         public Counts stats = new Counts();
         public List<string> visited = new List<string>();
         public string savedAt;
+        /// <summary>Each system's own state (GameSystem.SaveKey).</summary>
+        public Newtonsoft.Json.Linq.JObject systems;
     }
 
     /// <summary>
@@ -302,6 +304,7 @@ namespace HardGraft.Game
                 savedAt = DateTime.UtcNow.ToString("o"),
             };
             foreach (var f in Flags) s.flags[f] = true;
+            s.systems = GameSystems.SaveAll();
             return s;
         }
 
@@ -321,6 +324,7 @@ namespace HardGraft.Game
             MealBuff = s.mealBuff;
             if (s.stats != null) { Stats.kos = s.stats.kos; Stats.secrets = s.stats.secrets; Stats.bosses = s.stats.bosses; Stats.deaths = s.stats.deaths; Stats.robberies = s.stats.robberies; Stats.arrests = s.stats.arrests; }
             if (s.visited != null) Visited.AddRange(s.visited);
+            GameSystems.LoadAll(s.systems);
             Notify();
         }
 

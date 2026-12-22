@@ -40,6 +40,26 @@ namespace HardGraft.Game
         float savedTimeScale = 1;
         public bool ScreenOpen => stack.Count > 0;
 
+        /// <summary>
+        /// Open a system's screen over the game (paused while it's up), or on top of the screen that's open. Keyboard,
+        /// pad and mouse work its items the way they work the pause menu.
+        /// </summary>
+        public void Open(GameScreen g)
+        {
+            var s = new Screen { el = g.root, back = g.Back ?? Pop, scroll = g.Scroll };
+            g.root.AddToClassList("screen");
+            g.changed = () =>
+            {
+                s.items.Clear(); s.acts.Clear();
+                s.scroll = g.Scroll;
+                foreach (var (el, go) in g.Items) Item(s, el, go);
+                if (stack.Contains(s)) Focus(s, Mathf.Min(s.focus, Mathf.Max(0, s.items.Count - 1)));
+            };
+            g.close = () => { if (stack.Count > 0 && stack[stack.Count - 1] == s) Pop(); else { s.el.RemoveFromHierarchy(); stack.Remove(s); } };
+            g.changed();
+            Push(s);
+        }
+
         void Push(Screen s)
         {
             if (!built) Build();

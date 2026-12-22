@@ -161,6 +161,8 @@ namespace HardGraft.Game.Areas
             public GroundItem item;
             public LevelData.Container container;
             public bool empty;
+            /// <summary>Something a system lets you use (GameSystem.Interactions).</summary>
+            public WorldInteraction world;
         }
 
         static bool IsJunction(LevelData.Exit e) => e.junction || (e.id != null && e.id.StartsWith("turn_"));
@@ -205,6 +207,8 @@ namespace HardGraft.Game.Areas
                         Consider(new Interactable { kind = "container", area = a, at = a.frame.World(c.x, c.z), label = c.label, container = c, empty = empty }, INTERACT_RANGE, empty ? 0.4f : 0);
                     }
             }
+            foreach (var w in GameSystems.Interactions(pos))
+                Consider(new Interactable { kind = "world", at = w.at, label = w.what, locked = w.locked, world = w }, w.range, 0);
             return best;
         }
 
@@ -231,7 +235,10 @@ namespace HardGraft.Game.Areas
                     GoThrough(it.area, it.exit);
                     return true;
                 case "station":
-                    if (!GameSession.UseStation(it.station.id, it.station.label)) GameSession.Toast(PromptOf(it), "info");
+                    if (!GameSystems.Station(it.station.id, it.station.label) && !GameSession.UseStation(it.station.id, it.station.label)) GameSession.Toast(PromptOf(it), "info");
+                    return true;
+                case "world":
+                    it.world.use?.Invoke();
                     return true;
                 case "item":
                     PickUp(it.area, it.item);

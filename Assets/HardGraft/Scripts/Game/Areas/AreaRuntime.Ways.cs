@@ -190,6 +190,7 @@ namespace HardGraft.Game.Areas
             Place(area, entry, out var at, out var yaw, true);
             Teleport(at, yaw);
             GameSession.Entry = entry;
+            arrivingBy = entry;
             // Each area change is a trip: the game's clock for refills and restocks.
             if (trip) GameSession.Trips++;
             if (isStreet)

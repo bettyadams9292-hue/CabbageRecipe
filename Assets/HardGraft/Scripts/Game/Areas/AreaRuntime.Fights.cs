@@ -374,6 +374,7 @@ namespace HardGraft.Game.Areas
         // ---------------------------------------------------------------- beaten lads, getting battered
         void OnSimEvent(SimEvent e)
         {
+            GameSystems.Sim(e);
             if (e.Type != "fighter:ko" || e.Fighter == null) return;
             if (e.Fighter == Player) { if (playerDownAt < 0) playerDownAt = Frame; return; }
             if (archetypeOf.ContainsKey(e.Fighter) && !koAt.ContainsKey(e.Fighter))

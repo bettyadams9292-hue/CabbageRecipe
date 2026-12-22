@@ -167,7 +167,9 @@ namespace HardGraft.Game.Areas
             world.OnEvent += OnSimEvent;
             if (hud == null) hud = GetComponent<Hud>();
 
-            if (!(loadSave && GameSession.Load())) GameSession.NewGame();
+            bool carriedOn = loadSave && GameSession.Load();
+            if (!carriedOn) GameSession.NewGame();
+            GameSystems.Boot(new GameContext { world = world, town = town, areas = this, hud = hud }, !carriedOn);
             var area = GameSession.Area;
             var entry = GameSession.Entry;
             if (LevelData.Get(area) == null) { area = "home"; entry = "start"; }
@@ -186,6 +188,7 @@ namespace HardGraft.Game.Areas
 
         void OnDestroy()
         {
+            GameSystems.Shutdown();
             GameSession.Toasted -= ForwardToast;
             GameSession.Notified -= ForwardCallout;
             HudModel.Action -= OnHudAction;
@@ -224,7 +227,8 @@ namespace HardGraft.Game.Areas
                 case "player:defeated": Defeated(); break;
                 case "wake-home": WakeHome(); break;
                 case "save": GameSession.Save(); GameSession.Toast("Saved", "info"); break;
-                case "quit": GameSession.Save(); break;
+                case "quit": GameSession.Save(); GameSystems.Action(a); break;
+                default: GameSystems.Action(a); break;
             }
         }
 
@@ -236,7 +240,7 @@ namespace HardGraft.Game.Areas
             HudModel.SlotsUsed = GameSession.Inventory.Count;
             HudModel.SlotsCap = GameSession.InventoryCap;
             var prompt = it != null ? PromptOf(it) : "";
-            HudModel.Prompt = string.IsNullOrEmpty(prompt) ? "" : prompt + "\u0001\u27e6E\u27e7 " + (it.kind == "container" ? "Search" : it.kind == "item" ? "Pick up" : it.kind == "exit" ? "Go in" : "Use");
+            HudModel.Prompt = string.IsNullOrEmpty(prompt) ? "" : prompt + "\u0001\u27e6E\u27e7 " + (it.kind == "container" ? "Search" : it.kind == "item" ? "Pick up" : it.kind == "exit" ? "Go in" : it.world != null ? it.world.verb : "Use");
             HudModel.PromptInteract = it != null;
             var act = ActiveEncounter(out _);
             HudModel.Boss = act != null && act.boss != null && act.bossDef != null ? new HudModel.BossInfo { fighter = act.boss, name = act.bossDef.name, title = act.bossDef.title } : null;
@@ -267,13 +271,29 @@ namespace HardGraft.Game.Areas
             pendingUse = true;
         }
 
+        /// <summary>
+        /// The menu keys (Game.ts onMenuAction): each goes to the system whose screen it opens ("map", "phone",
+        /// "inventory", "character", "crew", "bail", "zoom"). In a fight the keys that are also fight keys stay fight keys.
+        /// </summary>
+        void OnMenuKey(MenuAction a, InputSource src, bool fightKey)
+        {
+            if (hud != null && hud.ScreenOpen) return;
+            if (a == MenuAction.Up || a == MenuAction.Down || a == MenuAction.Left || a == MenuAction.Right || a == MenuAction.Confirm || a == MenuAction.Back || a == MenuAction.Pause) return;
+            if (fightKey && GameSession.Locked) return;
+            if (GameSystems.Action(a.ToString().ToLowerInvariant()) && fightKey)
+            {
+                PlayerInput.Current?.CancelPress("swap");
+                PlayerInput.Current?.CancelPress("hp");
+            }
+        }
+
         void HookInput()
         {
             var input = PlayerInput.Current;
             if (input == hookedInput) return;
-            if (hookedInput != null) hookedInput.OnUse -= OnUsePressed;
+            if (hookedInput != null) { hookedInput.OnUse -= OnUsePressed; hookedInput.OnMenu -= OnMenuKey; }
             hookedInput = input;
-            if (input != null) input.OnUse += OnUsePressed;
+            if (input != null) { input.OnUse += OnUsePressed; input.OnMenu += OnMenuKey; }
         }
 
         void Update()
@@ -309,6 +329,7 @@ namespace HardGraft.Game.Areas
             UpdateSearch();
             UpdateLocks();
             UpdateDefeat();
+            GameSystems.Tick(Time.deltaTime);
             var it = FindInteractable();
             string prompt = it != null ? PromptOf(it) : "";
             if (prompt != GameSession.Prompt) { GameSession.Prompt = prompt; GameSession.Notify(); }
@@ -335,6 +356,9 @@ namespace HardGraft.Game.Areas
             SetHere(Activate(best));
         }
 
+        /// <summary>The last area the systems were told you're in, and the entry you're coming in by (null: on foot).</summary>
+        string toldArea, arrivingBy;
+
         void SetHere(Live a)
         {
             if (here == a) return;
@@ -349,6 +373,13 @@ namespace HardGraft.Game.Areas
             if (!GameSession.Visited.Contains(lv.id)) GameSession.Visited.Add(lv.id);
             a.lastX = a.frame.Local(PlayerPos).x;
             GameSession.Notify();
+            if (lv.id != toldArea)
+            {
+                if (toldArea != null) GameSystems.Leaving(toldArea);
+                toldArea = lv.id;
+                GameSystems.Entered(lv.id, arrivingBy ?? "", a.frame.interior);
+            }
+            arrivingBy = null;
         }
 
         /// <summary>Bring streets near you to life and let far ones go (never one with a fight on).</summary>
