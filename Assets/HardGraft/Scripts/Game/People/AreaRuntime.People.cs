@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace HardGraft.Game.Areas
 {
@@ -6,6 +7,16 @@ namespace HardGraft.Game.Areas
     public sealed partial class AreaRuntime
     {
         public IEnumerable<AreaFrame> StreetFrames => streets.Values;
+
+        /// <summary>Cash on the floor (World.cash.push).</summary>
+        public void LeaveCash(int amount, Vector3 at)
+        {
+            if (here == null || amount <= 0) return;
+            here.cash.Add(new CashDrop { amount = amount, at = at, view = PickupViews.Cash(here.root != null ? here.root.transform : transform, at) });
+        }
+
+        /// <summary>World.pay: cash and XP, with the level-up call-out.</summary>
+        public void PayPlayer(int cash, int xp) => Pay(cash, xp);
 
         bool peeking;
         /// <summary>

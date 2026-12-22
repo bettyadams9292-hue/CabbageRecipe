@@ -1,0 +1,164 @@
+[
+ {
+  "id": "W1",
+  "type": "older centre",
+  "place": "Wallsend",
+  "file": "wallsend.json",
+  "lat": 54.9916,
+  "lon": -1.5329
+ },
+ {
+  "id": "W2",
+  "type": "terraces (terrace part only)",
+  "place": "Wallsend",
+  "file": "wallsend.json",
+  "lat": 54.99459,
+  "lon": -1.53807,
+  "half": 130
+ },
+ {
+  "id": "W3",
+  "type": "terraces",
+  "place": "Wallsend",
+  "file": "wallsend.json",
+  "lat": 54.9935,
+  "lon": -1.5259
+ },
+ {
+  "id": "W4",
+  "type": "interwar crescents",
+  "place": "Howdon N",
+  "file": "wallsend.json",
+  "lat": 55.003,
+  "lon": -1.4977
+ },
+ {
+  "id": "W5",
+  "type": "estate greens",
+  "place": "Howdon NW",
+  "file": "wallsend.json",
+  "lat": 55.0011,
+  "lon": -1.511
+ },
+ {
+  "id": "W6",
+  "type": "riverside works",
+  "place": "Willington Quay",
+  "file": "wallsend.json",
+  "lat": 54.9885,
+  "lon": -1.482
+ },
+ {
+  "id": "W7",
+  "type": "trading estate",
+  "place": "Howdon E",
+  "file": "wallsend.json",
+  "lat": 55.0066,
+  "lon": -1.4789
+ },
+ {
+  "id": "W8",
+  "type": "tight terraces",
+  "place": "Wallsend S",
+  "file": "wallsend.json",
+  "lat": 54.9903,
+  "lon": -1.5274
+ },
+ {
+  "id": "B1",
+  "type": "interwar",
+  "place": "Forest Hall",
+  "file": "benton.json",
+  "lat": 55.0157,
+  "lon": -1.5817
+ },
+ {
+  "id": "B2",
+  "type": "post-war",
+  "place": "Longbenton",
+  "file": "benton.json",
+  "lat": 55.0121,
+  "lon": -1.5511
+ },
+ {
+  "id": "B3",
+  "type": "modern",
+  "place": "Benton E",
+  "file": "benton.json",
+  "lat": 55.0162,
+  "lon": -1.5167
+ },
+ {
+  "id": "B4",
+  "type": "modern",
+  "place": "Benton SE",
+  "file": "benton.json",
+  "lat": 55.0071,
+  "lon": -1.5245
+ },
+ {
+  "id": "N1",
+  "type": "older centre",
+  "place": "North Shields",
+  "file": "shields.json",
+  "lat": 55.0098,
+  "lon": -1.4498
+ },
+ {
+  "id": "N2",
+  "type": "terraces (terrace part only)",
+  "place": "North Shields",
+  "file": "shields.json",
+  "lat": 55.0153,
+  "lon": -1.44709,
+  "half": 120
+ },
+ {
+  "id": "P2",
+  "type": "post-war (by layout)",
+  "place": "Howdon S",
+  "file": "wallsend.json",
+  "lat": 54.9936,
+  "lon": -1.5003
+ },
+ {
+  "id": "P3",
+  "type": "post-war (by layout)",
+  "place": "Benton E",
+  "file": "benton.json",
+  "lat": 55.0121,
+  "lon": -1.5106
+ },
+ {
+  "id": "I2",
+  "type": "industrial",
+  "place": "Benton rail",
+  "file": "benton.json",
+  "lat": 55.0167,
+  "lon": -1.5489
+ },
+ {
+  "id": "I3",
+  "type": "industrial",
+  "place": "Howdon E",
+  "file": "wallsend.json",
+  "lat": 54.9944,
+  "lon": -1.477
+ },
+ {
+  "id": "R2",
+  "type": "riverside",
+  "place": "North Shields",
+  "file": "shields.json",
+  "lat": 55.0049,
+  "lon": -1.4413
+ },
+ {
+  "id": "R3",
+  "type": "riverside",
+  "place": "Wallsend W",
+  "file": "wallsend.json",
+  "lat": 54.9876,
+  "lon": -1.5197
+ }
+]

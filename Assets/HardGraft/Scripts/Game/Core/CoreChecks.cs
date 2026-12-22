@@ -160,6 +160,15 @@ namespace HardGraft.Game.Core
                     var t1 = Inventory.takeStack(list, list[0].uid, 2, Nu);
                     Put("stacks", (r1 != null ? r1.uid + ":" + r1.qty : "-") + "|" + (r2 != null ? r2.uid + ":" + r2.qty : "-") + "|" + t1.uid + ":" + t1.qty + "|" + Stacks(list) + "|" + Inventory.spaceFor(list, 3, new ItemStack { id = "plasters" }));
                 }
+                // waiting
+                foreach (var c in new double[] { 480, 725, 1100, 1350, 2000 }) Put("waits " + Js(c), string.Join(",", Waiting.waitChoices(c).Select(w => w.id + ":" + w.label + ":" + w.minutes)));
+                GameSession.NewGame();
+                foreach (var m in new[] { 60, 600, 960, 30, 2000 })
+                {
+                    var r = Waiting.waitFor(m, m % 120 == 0);
+                    Put("wait " + m, B(r.ok) + "|" + r.minutes + "|" + N(r.text ?? r.reason) + "|" + N(r.stopped) + "|" + F6(GameSession.Clock) + "|" + string.Join("|", Needs.NEED_KEYS.Select(k => F6(GameSession.Data.needs.Get(k)))));
+                }
+                Put("ff", string.Join("|", new[] { 10, 60, 300, 960 }.Select(m => F6(Waiting.ffSeconds(m)))));
             }
             catch (Exception e) { o.Add("EXCEPTION " + e); }
             finally

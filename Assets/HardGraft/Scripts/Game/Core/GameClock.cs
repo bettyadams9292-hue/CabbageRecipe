@@ -222,7 +222,7 @@ namespace HardGraft.Game.Core
     {
         public override int Order => -100;
 
-        public override void Boot() => Show();
+        public override void Boot() { Settings.Get(); Show(); }
 
         public override void Tick(float dt)
         {

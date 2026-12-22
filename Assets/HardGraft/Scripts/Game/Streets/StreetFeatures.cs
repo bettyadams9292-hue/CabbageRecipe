@@ -69,6 +69,12 @@ namespace HardGraft.Game
                 var at = L(c.x, Mathf.Min(c.z, kerb > 0 ? kerb - 0.4f : c.z));
                 var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":container:" + c.id), ContainerRoles(c.kind));
                 GameObject go;
+                if (e != null && c.kind == "car" && kerb > 0)
+                {
+                    // A parked car stands in the carriageway beside the kerb (about 0.25 m off the kerb face), on the
+                    // road's surface: not half up on the pavement.
+                    at = L(c.x, kerb + KerbDepth + 0.25f + e.size.x * 0.5f, RoadY);
+                }
                 if (e != null)
                 {
                     go = StreetKit.Spawn(e, features, at, c.kind == "car" ? Quaternion.Euler(0, 90, 0) : ToRoad, 1f);

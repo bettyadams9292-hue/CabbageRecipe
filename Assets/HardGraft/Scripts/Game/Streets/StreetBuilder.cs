@@ -798,6 +798,36 @@ namespace HardGraft.Game
             }
         }
 
+        /// <summary>
+        /// A row of brick lock-up garages where the library's garage blocks are too wide for the run: piers, a flat
+        /// felt roof with a fascia, and an up-and-over door in each 2.7 m bay.
+        /// </summary>
+        void LockUps(float a, float b, StreetRng r)
+        {
+            float span = b - a;
+            if (span < 2.4f) return;
+            int n = Mathf.Max(1, Mathf.RoundToInt(span / 2.7f));
+            float w = span / n;
+            var brick = StreetKit.Colour(Hex("#94604c"), 0.1f);
+            var felt = StreetKit.Colour(Hex("#26272a"), 0.1f);
+            var doors = new[] { "#9fb0a4", "#7a8a9a", "#a89070", "#6a7a5a", "#c8c4b8" };
+            float z0 = -back;
+            Block(buildings, "lock-ups", new Vector3((a + b) / 2, 0, z0 + 2.7f), new Vector3(span, 2.5f, 5.4f), brick);
+            Block(buildings, "roof", new Vector3((a + b) / 2, 2.5f, z0 + 2.7f), new Vector3(span + 0.1f, 0.12f, 5.6f), felt);
+            Block(buildings, "fascia", new Vector3((a + b) / 2, 2.32f, z0 - 0.06f), new Vector3(span + 0.1f, 0.3f, 0.08f), felt);
+            for (int i = 0; i < n; i++)
+            {
+                float cx = a + w * (i + 0.5f);
+                Block(buildings, "garage door", new Vector3(cx, 0.02f, z0 - 0.03f), new Vector3(w - 0.45f, 2.1f, 0.06f), StreetKit.Colour(Hex(r.Pick(doors)), 0.5f));
+                Block(buildings, "handle", new Vector3(cx, 0.45f, z0 - 0.07f), new Vector3(0.22f, 0.05f, 0.04f), felt);
+            }
+            var solid = new GameObject("lock-ups solid");
+            solid.transform.SetParent(buildings, false);
+            var bc = solid.AddComponent<BoxCollider>();
+            bc.center = new Vector3((a + b) / 2, 1.3f, z0 + 2.7f);
+            bc.size = new Vector3(span, 2.6f, 5.4f);
+        }
+
         /// <summary>No model at all: a plain block of building, so the street is never open.</summary>
         void PlainBlock(float a, float b, float height, Color c, float depth = 8f)
         {
@@ -824,7 +854,7 @@ namespace HardGraft.Game
                 case "garages": return new[] { "facade.garages", "building.garages", "building.garage" };
                 case "warehouse": case "dock": case "containers": return new[] { "facade." + kind, "facade.warehouse", "building.warehouse" };
                 case "ruin": return new[] { "facade.ruin", "building.ruin", "facade.warehouse" };
-                case "office": case "fortress": return new[] { "facade." + kind, "facade.office", "building.office", "facade.tower" };
+                case "office": case "fortress": return new[] { "facade." + kind, "facade.office", "building.office", "facade.tower", "facade.shop" };
                 case "club": case "casino": return new[] { "facade." + kind, "facade.club", "facade.pub", "facade.shop", "building.shop_parade" };
                 case "pub": return new[] { "facade.pub", "building.pub", "facade.shop", "building.corner_shop" };
                 case "shop": case "showroom": case "precinct": case "mall": case "market": case "gym_front":
@@ -852,7 +882,11 @@ namespace HardGraft.Game
                 float h = kind == "tower" ? 18f : kind == "garages" ? 2.6f : kind == "warehouse" ? 7f : 8.5f;
                 if (kind == "warehouse" || kind == "dock" || kind == "containers") { Sheds(f.x0, f.x1, r, doors); unmet.Clear(); }
                 else if (kind == "car_park") { CarPark(f.x0, f.x1, doors); unmet.Clear(); }
+                else if (kind == "garages") { LockUps(f.x0, f.x1, r); }
+                // Nothing in the stock fits a run this narrow: a ginnel between its neighbours, gated, never a blank block.
+                else if (f.x1 - f.x0 < 7f) { gaps.Clear(); gaps.Add(new Vector2(f.x0, f.x1)); }
                 else PlainBlock(f.x0, f.x1, h, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.75f);
+                if (gaps.Count > 0 && f.x1 - f.x0 < 7f) { foreach (var g in gaps) Passage(g.x, g.y, r); gaps.Clear(); }
                 gaps.Clear();
             }
             float top = 0;
@@ -865,7 +899,10 @@ namespace HardGraft.Game
             foreach (var g in gaps) Passage(g.x, g.y, r);
             PlaceUnmet(unmet, units);
             foreach (var c in cues) DoorCue(c);
-            if (label.Length > 0)
+            // A bank's ground floor carries its own name (BankFront): no second board over it.
+            bool bank = false;
+            foreach (var p in s.props) if (p.kind == "bank_front" && p.x > f.x0 && p.x < f.x1) bank = true;
+            if (label.Length > 0 && !bank)
             {
                 var brand = ShopSigns.For(f.kind, label, f.colour);
                 float w = Mathf.Min(f.x1 - f.x0 - 0.8f, Mathf.Max(3.2f, label.Length * 0.36f));

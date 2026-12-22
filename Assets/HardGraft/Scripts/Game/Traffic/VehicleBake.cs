@@ -20,6 +20,7 @@ namespace HardGraft.Game.Traffic
         sealed class Spec
         {
             public string id, name; public VehicleKind kind; public Skin skin;
+            public float belt = 0.5f;                       // bottom of the windows, as a share of the height
             public float glass = 0.40f;                     // windows are darker than this, paint above them lighter
             public float radius;                            // wheel, where the chord misleads (skirts and flaps by the tyre)
             public float rear, front;                       // axles, roughly (measured from the model within 0.3 m)
@@ -38,7 +39,7 @@ namespace HardGraft.Game.Traffic
             new Spec { id = "1e1jsi75", radius = .31f, name = "hot hatch", skin = Skin.Keep, rear = -1.32f, front = 1.2f, head = new Vector2(.58f, .6f), tail = new Vector2(.7f, .72f), plateF = .35f, plateR = .73f, parked = 0.4f, driving = 0.6f },
             new Spec { id = "izdhwx4t", name = "family SUV", skin = Skin.Light, rear = -1.33f, front = 1.33f, head = new Vector2(.62f, .87f), tail = new Vector2(.6f, 1.02f), plateF = .53f, plateR = .85f, parked = 12, driving = 13 },
             new Spec { id = "j1l98bgo", radius = .375f, name = "crossover", skin = Skin.Light, rear = -1.3f, front = 1.32f, head = new Vector2(.6f, .9f), tail = new Vector2(.66f, 1.06f), plateF = .62f, plateR = .93f, parked = 11, driving = 12 },
-            new Spec { id = "anj1xezf", name = "people carrier", glass = 0.6f, skin = Skin.Light, rear = -1.37f, front = 1.38f, head = new Vector2(.6f, .77f), tail = new Vector2(.7f, 1.02f), plateF = .42f, plateR = .8f, parked = 9, driving = 9 },
+            new Spec { id = "anj1xezf", name = "people carrier", glass = 0.6f, belt = 0.6f, skin = Skin.Light, rear = -1.37f, front = 1.38f, head = new Vector2(.6f, .77f), tail = new Vector2(.7f, 1.02f), plateF = .42f, plateR = .8f, parked = 9, driving = 9 },
             new Spec { id = "kch6fn92", radius = .36f, name = "van with windows", kind = VehicleKind.Van, skin = Skin.Light, rear = -1.47f, front = 1.45f, head = new Vector2(.62f, .85f), tail = new Vector2(.78f, 1.1f), plateF = .63f, plateR = .78f, parked = 6, driving = 6 },
             new Spec { id = "vfjqyejh", name = "old saloon", skin = Skin.Keep, rear = -1.23f, front = 1.43f, head = new Vector2(.6f, .75f), tail = new Vector2(.64f, .76f), plateF = .42f, plateR = .72f, parked = 1.5f, driving = 1 },
             new Spec { id = "duf5lv7f", name = "panel van", kind = VehicleKind.Van, skin = Skin.Keep, rear = -1.52f, front = 1.73f, head = new Vector2(.62f, .9f), tail = new Vector2(.85f, 1f), plateF = .4f, plateR = .53f, plateX = -.33f, parked = 6, driving = 9 },
@@ -294,7 +295,7 @@ namespace HardGraft.Game.Traffic
                 foreach (float dx in new[] { -W, -W / 2, 0, W / 2, W }) { top = Mathf.Max(top, Face(body, cx + dx, y + H, dir) * dir); bottom = Mathf.Max(bottom, Face(body, cx + dx, y - H, dir) * dir); }
                 if (top < -8) top = bottom; if (bottom < -8) bottom = top;
                 float mid = Mathf.Max((top + bottom) / 2, Mathf.Max(top, bottom) - 0.02f);
-                top = Mathf.Clamp(top, mid - 0.03f, mid + 0.03f) + 0.02f; bottom = Mathf.Clamp(bottom, mid - 0.03f, mid + 0.03f) + 0.02f;
+                top = Mathf.Clamp(top, mid - 0.03f, mid + 0.03f) + 0.035f; bottom = Mathf.Clamp(bottom, mid - 0.03f, mid + 0.03f) + 0.035f;
                 int k = v.Count;
                 // Read from outside: left is −x of the bonnet looking at it from in front, so x runs against dir.
                 foreach (var c in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
@@ -361,7 +362,7 @@ namespace HardGraft.Game.Traffic
                 {
                     case Skin.Light:
                         // Below the windows, shaded panels still count: only plastic and rubber are really dark there.
-                        bool low = p.y < height * 0.5f;
+                        bool low = p.y < height * s.belt;
                         paint = Mathf.Clamp01((val - (low ? 0.27f : s.glass)) / 0.08f) * Mathf.Clamp01(((low ? 0.42f : 0.30f) - sat) / 0.08f); break;
                     case Skin.Blue: paint = Mathf.Clamp01((sat - 0.45f) / 0.12f) * Mathf.Clamp01((0.09f - Mathf.Abs(h - 0.61f)) / 0.03f) * Mathf.Clamp01((val - (p.y < height * 0.55f ? 0.2f : 0.36f)) / 0.08f); break;
                     case Skin.Green: paint = Mathf.Clamp01((sat - 0.18f) / 0.08f) * Mathf.Clamp01((0.10f - Mathf.Abs(h - 0.43f)) / 0.03f) * Mathf.Clamp01((val - 0.22f) / 0.06f); break;

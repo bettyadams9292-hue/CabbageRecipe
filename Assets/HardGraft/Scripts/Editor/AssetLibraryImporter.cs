@@ -330,7 +330,7 @@ namespace HardGraft.EditorTools
                     foreach (var a in also.Split(','))
                     {
                         var a2 = a.Trim();
-                        if (a2.Length == 0) continue;
+                        if (a2.Length == 0 || a2 == e.role) continue;   // an override may have made the extra role the main one
                         entries.Add(new HGAssetLibrary.Entry
                         {
                             id = e.id, name = e.name, group = e.group, category = e.category, role = a2, prefab = e.prefab,
@@ -495,6 +495,32 @@ namespace HardGraft.EditorTools
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
         }
 
+        const string StripPath = "Tools/Assets/strip.txt";
+
+        /// <summary>The models listed in Tools/Assets/strip.txt (by sloyd id) lose the stray scraps floating round them.</summary>
+        static bool Listed(string assetPath)
+        {
+            if (!File.Exists(StripPath)) return false;
+            var folder = Path.GetFileName(Path.GetDirectoryName(assetPath) ?? "");
+            foreach (var raw in File.ReadAllLines(StripPath))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                var id = line.Split(' ', '|', '\t')[0];
+                if (folder.StartsWith(id + "_", StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
+        void OnPostprocessModel(GameObject root)
+        {
+            if (!Ours(assetPath) || !Listed(assetPath)) return;
+            int dropped = 0;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.sharedMesh != null) dropped += MeshScraps.Strip(mf.sharedMesh);
+            if (dropped > 0) Debug.Log($"[library] {Path.GetFileName(assetPath)}: removed {dropped} floating scraps");
+        }
+
         void OnPreprocessTexture()
         {
             if (!Ours(assetPath)) return;
@@ -558,6 +584,76 @@ namespace HardGraft.EditorTools
                 if (tex != null) return tex;
             }
             return t.texture;
+        }
+    }
+
+    /// <summary>
+    /// Takes the floating scraps off a mesh: pieces (triangles joined by shared corners) that are tiny next to the whole
+    /// (under 0.5 % of its triangles) and lie wholly outside the main piece's bounds (grown by 2 % of its size).
+    /// Real details (a chimney pot, a door handle) touch or sit inside the main body, so they stay.
+    /// </summary>
+    static class MeshScraps
+    {
+        static int Find(int[] p, int x) { while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; } return x; }
+
+        public static int Strip(Mesh m)
+        {
+            var v = m.vertices;
+            if (v.Length == 0) return 0;
+            float q = 1000f / Mathf.Max(1e-3f, m.bounds.size.magnitude);
+            var weld = new Dictionary<Vector3Int, int>();
+            var id = new int[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                var k = Vector3Int.RoundToInt(v[i] * q);
+                if (!weld.TryGetValue(k, out var j)) { j = weld.Count; weld[k] = j; }
+                id[i] = j;
+            }
+            var par = new int[weld.Count];
+            for (int i = 0; i < par.Length; i++) par[i] = i;
+            var subs = new int[m.subMeshCount][];
+            for (int s = 0; s < subs.Length; s++)
+            {
+                subs[s] = m.GetTriangles(s);
+                var t = subs[s];
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                {
+                    int a = Find(par, id[t[i]]);
+                    par[Find(par, id[t[i + 1]])] = a;
+                    par[Find(par, id[t[i + 2]])] = a;
+                }
+            }
+            var count = new Dictionary<int, int>();
+            var box = new Dictionary<int, Bounds>();
+            int total = 0;
+            foreach (var t in subs)
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                {
+                    int r = Find(par, id[t[i]]);
+                    count.TryGetValue(r, out var n); count[r] = n + 1; total++;
+                    var b = box.TryGetValue(r, out var bb) ? bb : new Bounds(v[t[i]], Vector3.zero);
+                    b.Encapsulate(v[t[i]]); b.Encapsulate(v[t[i + 1]]); b.Encapsulate(v[t[i + 2]]);
+                    box[r] = b;
+                }
+            int main = -1, best = 0;
+            foreach (var kv in count) if (kv.Value > best) { best = kv.Value; main = kv.Key; }
+            if (main < 0) return 0;
+            var core = box[main];
+            core.Expand(core.size.magnitude * 0.02f);
+            var drop = new Dictionary<int, bool>();
+            foreach (var kv in count)
+                if (kv.Key != main && kv.Value < total * 0.005f && !core.Intersects(box[kv.Key])) drop[kv.Key] = true;
+            if (drop.Count == 0) return 0;
+            for (int s = 0; s < subs.Length; s++)
+            {
+                var t = subs[s];
+                var keep = new List<int>(t.Length);
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                    if (!drop.ContainsKey(Find(par, id[t[i]]))) { keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]); }
+                m.SetTriangles(keep, s);
+            }
+            m.RecalculateBounds();
+            return drop.Count;
         }
     }
 }

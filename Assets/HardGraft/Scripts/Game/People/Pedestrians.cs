@@ -43,7 +43,7 @@ namespace HardGraft.Game.People
     /// <summary>
     /// The people about: world/Pedestrians.ts on the open town. The passers-by spawn round you out of sight, walk the
     /// pavements' lanes, stop at hotspots, go in and out of shops, get out of a fight's way, and are gone again behind
-    /// you; what each says and does as who they are is World.ts folk() (streetFolk.ts). Mugging them is gameplay's (PeopleGlue.Mug).
+    /// you; what each says and does as who they are is World.ts folk() (streetFolk.ts). Mugging them is Mugging.cs.
     ///
     /// They're drawn and animated like the fighters but kept out of the fight sim, so they stay cheap: each is stepped
     /// in its walkway's own frame at the game's 60 Hz by the ported CivilianBrain, posed less often far off, and not
@@ -226,6 +226,7 @@ namespace HardGraft.Game.People
         public override void Tick(float dt)
         {
             if (Ctx.world == null || Ctx.Player == null || Settings == null || Looks == null || Looks.others.Length == 0) return;
+            mugs?.Tick();
             SetUpWays();
             acc = Mathf.Min(acc + dt, 0.1f);
             while (acc >= K.DT)
@@ -872,6 +873,8 @@ namespace HardGraft.Game.People
         public void addictRefuse() { if (addictTalking != null) addictLeaves(addictTalking, StreetFolk.Lines("ADDICT_SPURNED")); }
 
         // ---------------------------------------------------------------- talking to them, mugging them
+        Mugging mugs;
+        public Mugging Mugs => mugs ??= new Mugging(this);
         public Rng Dice => rng;
 
         /// <summary>Someone close enough to mug: only people walking about or stood, not anyone already running.</summary>
@@ -896,10 +899,10 @@ namespace HardGraft.Game.People
             if (Ctx.areas.Peeking || Ctx.Player.IsKO || GameSession.Locked || PeopleGlue.Busy || Fighting) yield break;
             Ped addict = null;
             foreach (var c in civilians) if (c.addictSince >= 0 && Vector3.Distance(c.at, near) <= 1.5f) { addict = c; break; }
-            var mug = addict == null && PeopleGlue.Mug != null ? FindMuggable(near) : null;
+            var mug = addict == null ? FindMuggable(near) : null;
             if ((addict == null && mug == null) || Ctx.areas.SomethingToUse()) yield break;
             if (addict != null) yield return new WorldInteraction { at = addict.at, what = "Talk to " + addict.look.Him + ": after money or gear", verb = "Talk", use = () => FolkUI.OpenAddict(Ctx, this, addict) };
-            else yield return new WorldInteraction { at = mug.at, what = "Mug " + mug.look.Him, verb = "Mug", use = () => PeopleGlue.Mug(this, mug) };
+            else yield return new WorldInteraction { at = mug.at, what = "Mug " + mug.look.Him, verb = "Mug", use = () => Mugs.mug(mug) };
         }
 
     }

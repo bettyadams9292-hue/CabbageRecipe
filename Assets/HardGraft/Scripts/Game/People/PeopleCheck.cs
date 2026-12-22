@@ -27,6 +27,8 @@ namespace HardGraft.Game.People
             Directory.CreateDirectory(folder);
             File.Delete(Path.Combine(folder, "report.txt"));
             SessionState.SetString(Key, folder + "|" + streets + "|" + (File.Exists(SaveFile) ? Convert.ToBase64String(File.ReadAllBytes(SaveFile)) : ""));
+            // Someone else's refresh would otherwise wipe the running game.
+            EditorApplication.LockReloadAssemblies();
             EditorApplication.EnterPlaymode();
             return "started";
         }
@@ -79,6 +81,7 @@ namespace HardGraft.Game.People
         void OnDestroy()
         {
             Application.logMessageReceived -= Trouble;
+            EditorApplication.UnlockReloadAssemblies();
             if (!string.IsNullOrEmpty(save)) File.WriteAllBytes(SaveFile, Convert.FromBase64String(save));
         }
 
@@ -108,7 +111,14 @@ namespace HardGraft.Game.People
             Say("  trouble beside a " + walker.brain.temper + " walker: " + walker.brain.activity + ", " + Vector3.Distance(from, walker.at).ToString("0.0") + " m in 1.5 s");
             Shot(walker, street + "_trouble");
             Wide(street + "_wide", p);
+            var victim = p.civilians.OrderBy(q => (q.at - me).sqrMagnitude).FirstOrDefault(q => q.crossTo == null && !q.mugged);
+            if (victim == null) return;
+            int before = Ctx(p).world.Actors.Count;
+            var got = p.Mugs.mug(victim);
+            for (int i = 0; i < 90; i++) p.Tick(1 / 60f);
+            Say("  mugged a " + victim.brain.temper + " " + victim.brain.kind + ": " + (got == null ? "no" : got.Value.resisted ? "fights (team " + victim.f.team + ")" : "handed over £" + got.Value.cash + " and " + got.Value.items.Count + " things, now " + victim.brain.activity) + "; actors " + before + " to " + Ctx(p).world.Actors.Count + ", police heat " + GameSession.HeatIn().police + ", street " + GameSession.HeatIn().street);
         }
+        static GameContext Ctx(Pedestrians p) => p.Ctx;
 
         void Shot(Ped c, string name)
         {

@@ -24,12 +24,12 @@ MonoBehaviour:
     head: {x: 0.58, y: 0.71, z: 1.8473417}
     tail: {x: 0.68, y: 1.15, z: -1.65024}
     body:
-    - {fileID: -147312651307932223, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 6385597188951635626, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 2264554968229793900, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 5755162179106687963, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -1522413173080500253, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -7908991683332752860, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: 2880531083910905403, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -1541161082477892045, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 3350300061795419812, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 5083561043046187771, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 0ece95f5c7947ac4ab11fe9fca2c2a37, type: 2}
     paintable: 1
     parked: 22
@@ -45,12 +45,12 @@ MonoBehaviour:
     head: {x: 0.62, y: 0.6, z: 1.9001733}
     tail: {x: 0.72, y: 1.07, z: -1.6977898}
     body:
-    - {fileID: -8209862226380996370, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 3658805069714648396, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 258030483449872276, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2463641840026387727, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1303190860453529318, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 7049387379850930851, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -5203558918693121884, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 3615124974080997297, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5366552302742105549, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -3992477754542808495, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 04dc16bc3aed2df46aaff172aa109879, type: 2}
     paintable: 1
     parked: 22
@@ -66,12 +66,12 @@ MonoBehaviour:
     head: {x: 0.6, y: 0.72, z: 1.7437037}
     tail: {x: 0.62, y: 0.85, z: -1.8276209}
     body:
-    - {fileID: -858804325119315129, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -7158637040300430500, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 2671741049336642318, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -1607777350412437999, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 7268815367713086076, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -4565639675993338300, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: 8920891392403141978, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 1256324192836815055, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -4247014252786968351, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 8611345519176782536, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 6d6b12d8407be2044af529ba6614f1f0, type: 2}
     paintable: 0
     parked: 5
@@ -87,16 +87,16 @@ MonoBehaviour:
     head: {x: 0.58, y: 0.6, z: 1.8205135}
     tail: {x: 0.7, y: 0.72, z: -1.8665751}
     body:
-    - {fileID: 8819021835343162520, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -5580881968030413958, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 4102698928104515740, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 7198606405794027579, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -8683649809619157321, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2535663058848846015, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -8921973156712830727, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 578289747230964878, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -504215607251843897, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 6367765410953111304, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 0828e8f5064884548bef881ccca3fef9, type: 2}
     paintable: 0
-    parked: 2
-    driving: 3
+    parked: 0.4
+    driving: 0.6
   - id: izdhwx4t
     name: family SUV
     kind: 0
@@ -105,15 +105,15 @@ MonoBehaviour:
     rearAxle: -1.3320546
     wheelRadius: 0.36930186
     track: 0.7907686
-    head: {x: 0.62, y: 0.93, z: 1.9339653}
+    head: {x: 0.62, y: 0.87, z: 1.9603148}
     tail: {x: 0.6, y: 1.02, z: -2.1077895}
     body:
-    - {fileID: 6244098482036632723, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 5998762987516922338, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 1358333839777700023, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -554599870767048057, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5710347298752261885, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -7079460424573147370, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: 6278202698681574978, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 8777523984518094885, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2635522957754394410, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -4037322378941804544, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 52a71919e0b6e52499ec5fcfea8c618f, type: 2}
     paintable: 1
     parked: 12
@@ -129,12 +129,12 @@ MonoBehaviour:
     head: {x: 0.6, y: 0.9, z: 2.0172849}
     tail: {x: 0.66, y: 1.06, z: -2.059557}
     body:
-    - {fileID: -8503829512139888167, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 5305076228779849457, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -8571642318694820025, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -7353792006135173756, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2860459044190488109, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 4799759312540781704, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: 6084634379074468707, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -9074860451724537020, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 6855601598182865026, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 601683809274282705, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 5e3b98743ec6b854ab7baf5d2cf5a597, type: 2}
     paintable: 1
     parked: 11
@@ -150,12 +150,12 @@ MonoBehaviour:
     head: {x: 0.6, y: 0.77, z: 2.1438475}
     tail: {x: 0.7, y: 1.02, z: -2.1757855}
     body:
-    - {fileID: 2466711704907456230, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -5882717060455119362, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 414689300540316735, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2900490298175770851, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2108595953077856423, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5114267567377916747, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -6299706788946117468, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -1503012728667857691, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2143725942327393697, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2871229736054834337, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 8557177f4b76ae54fa18eb005bb8d072, type: 2}
     paintable: 1
     parked: 9
@@ -171,12 +171,12 @@ MonoBehaviour:
     head: {x: 0.62, y: 0.85, z: 2.1511736}
     tail: {x: 0.78, y: 1.1, z: -2.2241893}
     body:
-    - {fileID: 5709570395748982779, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 5966098814913674082, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 945832881221792788, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -8997816140659927513, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 3585910091133197889, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -420556520515316659, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -4748983103348719294, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -7492807278974366685, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2517514246546963289, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2259106505078780034, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 199389475dfc3914c8a204b365403927, type: 2}
     paintable: 1
     parked: 6
@@ -192,14 +192,14 @@ MonoBehaviour:
     head: {x: 0.6, y: 0.75, z: 2.1100855}
     tail: {x: 0.64, y: 0.76, z: -2.2101636}
     body:
-    - {fileID: -5640725188591192003, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -8799896396303832419, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 338165534489510391, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 747998795894845351, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -8402441830103483542, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2201969251561590634, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -3479570959029891509, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 2618910008368438336, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -520106079512493376, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1105375633329152360, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: e40e8d46e8e54024ca7f05580a5df2f1, type: 2}
-    paintable: 1
+    paintable: 0
     parked: 1.5
     driving: 1
   - id: duf5lv7f
@@ -213,12 +213,12 @@ MonoBehaviour:
     head: {x: 0.62, y: 0.9, z: 2.409466}
     tail: {x: 0.85, y: 1, z: -2.5074975}
     body:
-    - {fileID: -2666695042042781423, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -1557459209753692202, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -5224566863854061056, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 4032468778627444335, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1870632911049308451, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 7878828828823377389, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: 8713780565976238772, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 5949281024394266392, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 9154952966611694367, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 8498687285940186958, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: e8552df36d18a0f4eb32e0544adcf64b, type: 2}
     paintable: 0
     parked: 6
@@ -234,12 +234,12 @@ MonoBehaviour:
     head: {x: 0.7, y: 1.25, z: 2.2639182}
     tail: {x: 0.85, y: 1.1, z: -2.5208416}
     body:
-    - {fileID: -3199784022392537901, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 6330295056656382744, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -5720211910797488382, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2519277622400219823, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -6622394256507444880, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -231345892163812378, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -2884026583124205134, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 700874071402097419, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -1288118844483703667, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -6491566324544609558, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 7c7a014d1d4dd3b4f8fb1e307065a0c0, type: 2}
     paintable: 1
     parked: 2
@@ -255,12 +255,12 @@ MonoBehaviour:
     head: {x: 0.7, y: 1.1, z: 2.4072256}
     tail: {x: 0.88, y: 1.15, z: -2.5076103}
     body:
-    - {fileID: 374209945151986022, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 2388457734133556554, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 1527290720461903717, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -1481968399434928515, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -8754883646459431087, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5505605445199634937, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: 5453719998033646027, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -8895644026447607670, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -4920498766891972524, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -4449771133874149593, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 5c39b712d395f79478e90db9de11190a, type: 2}
     paintable: 0
     parked: 2
@@ -276,12 +276,12 @@ MonoBehaviour:
     head: {x: 0.85, y: 0.67, z: 3.6633976}
     tail: {x: 1.1, y: 0.9, z: -3.7405415}
     body:
-    - {fileID: 8812307460304363453, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 6374871874671372757, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: 43140917004398356, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2200579085584097529, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2894225502396179578, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 3774648580768403273, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     wheel:
-    - {fileID: -2778113219435587068, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
-    - {fileID: -6584094278019936758, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 5855059597071824267, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2337872087450105177, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
     material: {fileID: 2100000, guid: 8658bb6ad1891024ea879b2877abeaab, type: 2}
     paintable: 0
     parked: 0

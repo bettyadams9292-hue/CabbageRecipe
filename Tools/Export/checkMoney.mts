@@ -73,7 +73,7 @@ P(R(K.branchDeposit(p, 10, 'califax')));
 P(K.chooseBank(p, 'califax'), K.chooseBank(p, 'califax'));
 P(R(K.branchDeposit(p, 50, 'lloyds')), R(K.branchDeposit(p, 50, 'califax')), R(K.branchWithdraw(p, 900, 'califax')), R(K.branchWithdraw(p, 1, 'califax')));
 p.credit(12.5); M();
-p.save.area = 'home'; P(p.toTin(30), p.fromTin(500)); p.save.area = 'estate'; P(p.toTin(30)); M();
+p.save.area = 'home'; p.inHouse = true; P(p.toTin(30), p.fromTin(500)); p.save.area = 'estate'; p.inHouse = false; P(p.toTin(30)); M();
 for (const n of ['A', 'Derek', 'Mo O’Neil', 'Zoë']) P(K.accountNumber(n, 'califax'), K.accountNumber(n, 'lloyds'));
 for (const l of p.save.finance.ledger) P('led', l.kind, l.what, l.amount);
 seed = 42; fresh(200000, 0, null); p.save.clock = clock;

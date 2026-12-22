@@ -38,7 +38,7 @@ Material:
     m_Ints: []
     m_Floats: []
     m_Colors:
-    - _Head: {r: 0.62, g: 0.93, b: 1.8739654, a: 0.19}
+    - _Head: {r: 0.62, g: 0.87, b: 1.9003148, a: 0.19}
     - _Tail: {r: 0.6, g: 1.02, b: -2.0577896, a: 0.1805}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -121,3 +121,4 @@ cj9173zp|||||no|modelled lying flat (face up) and the library can't pitch it; us
 v61xpxen|90||width|1.6||Victorian bench with tall cast-iron ends: 1.6 wide, 0.92 tall, 0.89 deep
 y0nqpcgt||street.speed_sign_20||||a 20 mph limit sign on its post (terminal sign at a 20 zone entry)
 kabna97i||||||the white plate face is at y 0.85–1.05 m, x ±0.48 m; the streetscape letters names onto it
+1e1jsi75||vehicle.car||||body kit and a big rear wing: reads as broken parked by a kerb, so not a prop.car (still a vehicle.car)
