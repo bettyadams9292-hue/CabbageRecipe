@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Rendering;
+using HardGraft.Game.Streetscape;
 
 namespace HardGraft.Game
 {
@@ -194,6 +195,8 @@ namespace HardGraft.Game
         {
             public readonly List<Vector3> v = new List<Vector3>();
             public readonly List<int> t = new List<int>();
+            /// <summary>Explicit UVs (kerbs: along, across/down); empty means world metres (x, z).</summary>
+            public readonly List<Vector2> uv = new List<Vector2>();
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
             {
                 int i = v.Count;
@@ -340,21 +343,16 @@ namespace HardGraft.Game
             var root = new GameObject("Brack ground").transform;
             root.SetParent(transform, false);
             IndexCarriageways();
-            roadMat = Surface("road", new Color(0.23f, 0.23f, 0.25f), 4f, new Color(0.78f, 0.78f, 0.8f), "street.road_slab");
-            // UK footway: concrete flags (the library paving slab, washed towards grey, its slabs at 0.6 m), a grey kerb.
-            pavementMat = Surface("pavement", new Color(0.62f, 0.6f, 0.57f), 1.2f, new Color(0.82f, 0.83f, 0.86f), "PavingSlab", "street.paving");
-            kerbMat = Flat(new Color(0.6f, 0.6f, 0.58f), "Brack kerb");
-            // Drives, yards and forecourts: block paving.
-            yardMat = Surface("yard", new Color(0.5f, 0.5f, 0.48f), 0.9f, new Color(0.66f, 0.64f, 0.64f), "PavingSlab", "street.paving");
-            hardMat = Flat(new Color(0.43f, 0.42f, 0.4f), "Brack hard standing");
+            // Department 4's ground (Streetscape/GroundMaterials): UV0 in world metres, so every layer tiles at 1.
+            roadMat = GroundMaterials.Get(GroundMaterials.Surface.Tarmac) ?? Flat(new Color(0.23f, 0.23f, 0.25f), "Brack road");
+            pavementMat = GroundMaterials.Get(GroundMaterials.Surface.Flags) ?? Flat(new Color(0.62f, 0.6f, 0.57f), "Brack pavement");
+            kerbMat = GroundMaterials.Get(GroundMaterials.Surface.Kerb) ?? Flat(new Color(0.6f, 0.6f, 0.58f), "Brack kerb");
+            parkMat = GroundMaterials.Get(GroundMaterials.Surface.Grass) ?? Flat(new Color32(0x5e, 0x7a, 0x45, 0xff), "Brack lawn", 0.05f);
+            vergeMat = parkMat;
+            yardMat = GroundMaterials.Get(GroundMaterials.Surface.Concrete) ?? Flat(new Color(0.5f, 0.5f, 0.48f), "Brack yard");
+            hardMat = yardMat;
             groundMat = Flat(new Color(0.45f, 0.44f, 0.41f), "Brack ground");
-            // Grass: the library's grass block reads as a pattern when tiled, so lawns are a plain mown green.
-            parkMat = Flat(new Color32(0x5e, 0x7a, 0x45, 0xff), "Brack lawn", 0.05f);
-            tileOf["park"] = 2f;
-            vergeMat = new Material(parkMat) { name = "Brack verge" };
-            vergeMat.SetColor("_BaseColor", parkMat.GetColor("_BaseColor") * new Color(0.88f, 0.88f, 0.84f));
-            tileOf["verge"] = tileOf["park"];
-            tileOf["lawn"] = tileOf["park"];
+            foreach (var layer in new[] { "road", "pavement", "kerb", "park", "verge", "lawn", "yard", "hard" }) tileOf[layer] = 1f;
             waterMat = Flat(new Color32(0x3e, 0x5a, 0x66, 0xff), "Brack water", 0.85f);
             markingMat = Flat(new Color32(0xee, 0xec, 0xe4, 0xff), "Brack road marking", 0.3f);
 
@@ -387,7 +385,7 @@ namespace HardGraft.Game
                 if (rb.mini) { Disc(c, 4.5f, RoadY + 0.002f, "road"); Disc(c, 1.2f, MarkingY, "marking"); continue; }
                 float w = Carriage("primary");
                 Disc(c, rb.r + w / 2, RoadY + 0.002f, "road");
-                Disc(c, Mathf.Max(2f, rb.r - w / 2), RoadY + 0.004f, "kerb");
+                Disc(c, Mathf.Max(2f, rb.r - w / 2), RoadY + 0.004f, "pavement");
                 Disc(c, Mathf.Max(1.6f, rb.r - w / 2 - 0.3f), RoadY + 0.03f, "park");
             }
             foreach (var cp in data.carParks) Polygon(cp, CarParkY, "road");
@@ -405,11 +403,12 @@ namespace HardGraft.Game
                 var mesh = new Mesh { name = $"{name} {tx},{tz}", indexFormat = IndexFormat.UInt32 };
                 mesh.SetVertices(kv.Value.v);
                 mesh.SetTriangles(kv.Value.t, 0);
-                if (tileOf.TryGetValue(name, out var tile))
+                if (kv.Value.uv.Count == kv.Value.v.Count) mesh.SetUVs(0, kv.Value.uv);
+                else if (tileOf.TryGetValue(name, out var tile))
                 {
                     // World-space tiling: the texture lies the same way everywhere, seamless across segments.
                     var uv = new List<Vector2>(kv.Value.v.Count);
-                    foreach (var v in kv.Value.v) uv.Add(new Vector2(v.x / tile, (v.z + (name == "kerb" ? v.y * 4 : 0)) / tile));
+                    foreach (var v in kv.Value.v) uv.Add(new Vector2(v.x / tile, v.z / tile));
                     mesh.SetUVs(0, uv);
                 }
                 mesh.RecalculateNormals();
@@ -453,7 +452,8 @@ namespace HardGraft.Game
         void Kerbs(float[][] pts, float half, bool ring)
         {
             const float Step = 1.5f;
-            for (int i = 0; i < pts.Length - 1; i++)
+            float walked = 0;
+            for (int i = 0; i < pts.Length - 1; walked += new Vector2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]).magnitude, i++)
             {
                 var a = new Vector2(pts[i][0], pts[i][1]); var b = new Vector2(pts[i + 1][0], pts[i + 1][1]);
                 float len = (b - a).magnitude;
@@ -472,10 +472,15 @@ namespace HardGraft.Game
                         var q0 = p0 + n * side * KerbW; var q1 = p1 + n * side * KerbW;
                         Vector3 W(Vector2 p, float y) { var v = ToWorld(p.x, p.y); v.y = y; return v; }
                         var m = Layer("kerb", W(mid, 0));
+                        // UVs: u along the kerb (metres), v across its top and down each face (metres).
+                        float u0 = walked + t0, u1 = walked + t1, up = KerbTop - RoadY, back = KerbTop - PavementY;
                         m.Quad(W(p0, KerbTop), W(p1, KerbTop), W(q1, KerbTop), W(q0, KerbTop));
+                        m.uv.Add(new Vector2(u0, 0)); m.uv.Add(new Vector2(u1, 0)); m.uv.Add(new Vector2(u1, KerbW)); m.uv.Add(new Vector2(u0, KerbW));
                         var toRoad = Dir(new[] { -n.x * side, -n.y * side });
                         m.Face(W(p0, RoadY), W(p1, RoadY), W(p1, KerbTop), W(p0, KerbTop), toRoad);
+                        m.uv.Add(new Vector2(u0, -up)); m.uv.Add(new Vector2(u1, -up)); m.uv.Add(new Vector2(u1, 0)); m.uv.Add(new Vector2(u0, 0));
                         m.Face(W(q0, PavementY), W(q1, PavementY), W(q1, KerbTop), W(q0, KerbTop), -toRoad);
+                        m.uv.Add(new Vector2(u0, KerbW + back)); m.uv.Add(new Vector2(u1, KerbW + back)); m.uv.Add(new Vector2(u1, KerbW)); m.uv.Add(new Vector2(u0, KerbW));
                     }
             }
         }

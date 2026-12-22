@@ -129,4 +129,15 @@ for (const t of Object.keys(loot.LOOT)) for (let i = 0; i < 6; i++) { const r = 
   const t1 = inv.takeStack(list, list[0].uid, 2, nu);
   put('stacks', `${r1 ? `${r1.uid}:${r1.qty}` : '-'}|${r2 ? `${r2.uid}:${r2.qty}` : '-'}|${t1.uid}:${t1.qty}|${stacks(list)}|${inv.spaceFor(list, 3, { id: 'plasters' })}`);
 }
+// waiting
+const waiting = await mod('world/waiting.ts');
+for (const c of [480, 725, 1100, 1350, 2000]) put(`waits ${c}`, waiting.waitChoices(c).map((w: any) => `${w.id}:${w.label}:${w.minutes}`).join(','));
+{
+  const q = new Progress(newSave(createCharacter({ name: 'T', appearance: defaultAppearance(), background: 'estate_scrapper', allocated: emptyAllocation() })));
+  for (const m of [60, 600, 960, 30, 2000]) {
+    const r = waiting.waitFor(q, m, m % 120 === 0);
+    put(`wait ${m}`, `${r.ok}|${r.ok ? r.minutes : 0}|${r.ok ? r.text : r.reason}|${r.stopped ?? 'null'}|${f6(q.save.clock)}|` + needs.NEED_KEYS.map((k: string) => f6(q.save.needs[k])).join('|'));
+  }
+}
+put('ff', [10, 60, 300, 960].map((m) => f6(waiting.ffSeconds(m))).join('|'));
 console.log(out.join('\n'));

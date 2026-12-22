@@ -119,3 +119,5 @@ cj9173zp|||||no|modelled lying flat (face up) and the library can't pitch it; us
 9s4qsjg5|180||||no|stray fragments float round it; use rx8tv15v TownhouseFacade
 3renrfqr|||||no|loose leaf clumps round its base; use lfdzx988 BoxwoodShrub
 v61xpxen|90||width|1.6||Victorian bench with tall cast-iron ends: 1.6 wide, 0.92 tall, 0.89 deep
+y0nqpcgt||street.speed_sign_20||||a 20 mph limit sign on its post (terminal sign at a 20 zone entry)
+kabna97i||||||the white plate face is at y 0.85–1.05 m, x ±0.48 m; the streetscape letters names onto it

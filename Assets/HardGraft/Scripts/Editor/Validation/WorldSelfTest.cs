@@ -47,14 +47,24 @@ namespace HardGraft.EditorTools.Validation
             var ms = new Mover[300];
             for (int i = 0; i < ms.Length; i++) { ms[i] = new Mover { id = i + 1, at = new Vector3(R(-150, 150), 0, R(-150, 150)), velocity = new Vector3(R(-2, 2), 0, R(-2, 2)) }; town.Report(ms[i]); }
             for (int i = 0; i < 100; i++) { town.Report(ms[i]); town.Near(ms[i].at, 12, got); }
+            // The counter sees every thread, and the editor's others allocate when they like: the field's own garbage would
+            // be in every round, so the least of ten rounds is its.
             var w = new Stopwatch();
-            using var gc = new Garbage();
-            w.Start();
-            for (int f = 0; f < 100; f++)
-                for (int i = 0; i < ms.Length; i++) { ms[i].at += ms[i].velocity * 0.016f; town.Report(ms[i]); town.Near(ms[i].at, 12, got); }
-            double each = w.Elapsed.TotalMilliseconds / 100;
-            long garbage = gc.Bytes;
-            note = $"300 movers report and ask: {each:0.000} ms a frame, {garbage} bytes of garbage in 100 frames";
+            double each = double.MaxValue;
+            long garbage = long.MaxValue, most = 0;
+            for (int round = 0; round < 10; round++)
+            {
+                using var gc = new Garbage();
+                long from = gc.Bytes;
+                w.Restart();
+                for (int f = 0; f < 100; f++)
+                    for (int i = 0; i < ms.Length; i++) { ms[i].at += ms[i].velocity * 0.016f; town.Report(ms[i]); town.Near(ms[i].at, 12, got); }
+                each = Math.Min(each, w.Elapsed.TotalMilliseconds / 100);
+                long made = gc.Bytes - from;
+                garbage = Math.Min(garbage, made);
+                most = Math.Max(most, made);
+            }
+            note = $"300 movers report and ask: {each:0.000} ms a frame, {garbage} bytes of garbage in 100 frames (least of ten rounds; other threads made up to {most})";
             return garbage > 0 ? "makes garbage: " + garbage + " bytes" : null;
         }
 

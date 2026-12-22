@@ -23,6 +23,8 @@ namespace HardGraft.Game.Validation
     {
         const string OrderFile = "Temp/hg-probe.json";
         public static bool Running { get; private set; }
+        /// <summary>A run has written its results (or stopped with an error) since play began.</summary>
+        public static bool Finished { get; private set; }
 
         JObject order;
         FightWorld world;
@@ -47,7 +49,7 @@ namespace HardGraft.Game.Validation
         const float WalkSpeed = 4.5f, WalkSeconds = 60f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Running = false; sinceLoad.Restart(); }
+        static void Reset() { Running = false; Finished = false; sinceLoad.Restart(); }
         static readonly System.Diagnostics.Stopwatch sinceLoad = new System.Diagnostics.Stopwatch();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -81,7 +83,7 @@ namespace HardGraft.Game.Validation
         }
 
         void OnEnable() => Application.logMessageReceived += OnLog;
-        void OnDisable() { Application.logMessageReceived -= OnLog; Running = false; }
+        void OnDisable() { Application.logMessageReceived -= OnLog; if (Running) Finished = true; Running = false; }
         void OnLog(string text, string stack, LogType type)
         {
             if (type == LogType.Log || type == LogType.Warning) return;

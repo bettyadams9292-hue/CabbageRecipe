@@ -63,7 +63,7 @@ namespace HardGraft.EditorTools
                 }
             }
             finally { EditorUtility.ClearProgressBar(); }
-            AssetDatabase.SaveAssets();
+            foreach (var sp in specs) { var mat = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/{sp.surface}.mat"); if (mat != null) AssetDatabase.SaveAssetIfDirty(mat); }
             Debug.Log("[ground] generated " + done + " ground materials in " + MatDir);
         }
 
@@ -340,8 +340,8 @@ namespace HardGraft.EditorTools
         static void Grass(Spec s, Color[] col, float[] h)
         {
             int n = s.size;
-            var dark = new Color(0.21f, 0.27f, 0.13f); var light = new Color(0.37f, 0.43f, 0.22f);
-            var straw = new Color(0.50f, 0.48f, 0.32f); var earth = new Color(0.33f, 0.27f, 0.19f);
+            var dark = new Color(0.22f, 0.26f, 0.15f); var light = new Color(0.35f, 0.39f, 0.24f);
+            var straw = new Color(0.47f, 0.45f, 0.31f); var earth = new Color(0.33f, 0.28f, 0.21f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
@@ -350,11 +350,11 @@ namespace HardGraft.EditorTools
                     Cells(u, v, 150, s.seed + 2, out float f1, out float f2, out int id);
                     float clump = Mathf.Clamp01(1f - f1);
                     var c = Color.Lerp(dark, light, Mathf.Clamp01(blade * 0.7f + clump * 0.5f - 0.1f));
-                    float dry = Fbm(u, v, 6, 4, s.seed + 3);
-                    c = Color.Lerp(c, straw, S(0.58f, 0.78f, dry) * 0.45f * blade);
+                    float dry = Fbm(u, v, 2, 5, s.seed + 3);
+                    c = Color.Lerp(c, straw, S(0.45f, 0.75f, dry) * 0.6f * blade); if (Hash(x, y, s.seed + 6) < 0.12f) c = Color.Lerp(c, straw, 0.55f);   // dry patches, dead blades
                     float bare = Fbm(u, v, 3, 4, s.seed + 4);
                     c = Color.Lerp(c, earth, S(0.8f, 0.9f, bare) * 0.5f);
-                    if (Hash(id, 9, s.seed + 5) < 0.06f && f1 < 0.35f) c = new Color(0.20f, 0.36f, 0.14f);   // clover
+                    if (Hash(id, 9, s.seed + 5) < 0.06f && f1 < 0.35f) c = new Color(0.21f, 0.31f, 0.15f);   // clover
                     col[y * n + x] = new Color(c.r, c.g, c.b, 1);
                     h[y * n + x] = blade * 0.6f + clump * 0.3f;
                 }
@@ -462,7 +462,7 @@ namespace HardGraft.EditorTools
 
         static void GrassMacro(Spec s, float[] m)
         {
-            BaseMacro(s, m, 0.14f);
+            BaseMacro(s, m, 0.2f);
             var rnd = new System.Random(s.seed + 2);
             Stains(s, m, rnd, 6, 0.8f, 3f, 1.12f);         // worn, paler patches
             Stains(s, m, rnd, 6, 0.6f, 2.5f, 0.86f);       // lush, darker patches

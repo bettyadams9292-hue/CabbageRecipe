@@ -20,6 +20,7 @@ namespace HardGraft.Game.Traffic
         sealed class Spec
         {
             public string id, name; public VehicleKind kind; public Skin skin;
+            public float glass = 0.40f;                     // windows are darker than this, paint above them lighter
             public float radius;                            // wheel, where the chord misleads (skirts and flaps by the tyre)
             public float rear, front;                       // axles, roughly (measured from the model within 0.3 m)
             public Vector2 head, tail;                      // lamp x, y
@@ -32,14 +33,14 @@ namespace HardGraft.Game.Traffic
         static readonly Spec[] Specs =
         {
             new Spec { id = "1ed8aaeq", name = "small hatchback", skin = Skin.Light, rear = -1.35f, front = 1.28f, head = new Vector2(.58f, .71f), tail = new Vector2(.68f, 1.15f), plateF = .54f, plateR = .87f, parked = 22, driving = 20 },
-            new Spec { id = "tuzyvg3m", radius = .325f, name = "hatchback", skin = Skin.Blue, rear = -1.42f, front = 1.22f, head = new Vector2(.62f, .6f), tail = new Vector2(.72f, 1.07f), plateF = .48f, plateR = .6f, parked = 22, driving = 20 },
+            new Spec { id = "tuzyvg3m", radius = .325f, name = "hatchback", skin = Skin.Blue, rear = -1.42f, front = 1.22f, head = new Vector2(.62f, .6f), tail = new Vector2(.72f, 1.07f), plateF = .48f, plateR = .7f, parked = 22, driving = 20 },
             new Spec { id = "x6zzziqy", name = "coupe", skin = Skin.Keep, rear = -1.27f, front = 1.2f, head = new Vector2(.6f, .72f), tail = new Vector2(.62f, .85f), plateF = .4f, plateR = .7f, parked = 5, driving = 5 },
-            new Spec { id = "1e1jsi75", radius = .31f, name = "hot hatch", skin = Skin.Keep, rear = -1.32f, front = 1.2f, head = new Vector2(.58f, .6f), tail = new Vector2(.7f, .72f), plateF = .35f, plateR = .73f, parked = 2, driving = 3 },
-            new Spec { id = "izdhwx4t", name = "family SUV", skin = Skin.Light, rear = -1.33f, front = 1.33f, head = new Vector2(.62f, .93f), tail = new Vector2(.6f, 1.02f), plateF = .53f, plateR = .85f, parked = 12, driving = 13 },
+            new Spec { id = "1e1jsi75", radius = .31f, name = "hot hatch", skin = Skin.Keep, rear = -1.32f, front = 1.2f, head = new Vector2(.58f, .6f), tail = new Vector2(.7f, .72f), plateF = .35f, plateR = .73f, parked = 0.4f, driving = 0.6f },
+            new Spec { id = "izdhwx4t", name = "family SUV", skin = Skin.Light, rear = -1.33f, front = 1.33f, head = new Vector2(.62f, .87f), tail = new Vector2(.6f, 1.02f), plateF = .53f, plateR = .85f, parked = 12, driving = 13 },
             new Spec { id = "j1l98bgo", radius = .375f, name = "crossover", skin = Skin.Light, rear = -1.3f, front = 1.32f, head = new Vector2(.6f, .9f), tail = new Vector2(.66f, 1.06f), plateF = .62f, plateR = .93f, parked = 11, driving = 12 },
-            new Spec { id = "anj1xezf", name = "people carrier", skin = Skin.Light, rear = -1.37f, front = 1.38f, head = new Vector2(.6f, .77f), tail = new Vector2(.7f, 1.02f), plateF = .42f, plateR = .8f, parked = 9, driving = 9 },
+            new Spec { id = "anj1xezf", name = "people carrier", glass = 0.6f, skin = Skin.Light, rear = -1.37f, front = 1.38f, head = new Vector2(.6f, .77f), tail = new Vector2(.7f, 1.02f), plateF = .42f, plateR = .8f, parked = 9, driving = 9 },
             new Spec { id = "kch6fn92", radius = .36f, name = "van with windows", kind = VehicleKind.Van, skin = Skin.Light, rear = -1.47f, front = 1.45f, head = new Vector2(.62f, .85f), tail = new Vector2(.78f, 1.1f), plateF = .63f, plateR = .78f, parked = 6, driving = 6 },
-            new Spec { id = "vfjqyejh", name = "old saloon", skin = Skin.Green, rear = -1.23f, front = 1.43f, head = new Vector2(.6f, .75f), tail = new Vector2(.64f, .76f), plateF = .36f, plateR = .72f, parked = 1.5f, driving = 1 },
+            new Spec { id = "vfjqyejh", name = "old saloon", skin = Skin.Keep, rear = -1.23f, front = 1.43f, head = new Vector2(.6f, .75f), tail = new Vector2(.64f, .76f), plateF = .42f, plateR = .72f, parked = 1.5f, driving = 1 },
             new Spec { id = "duf5lv7f", name = "panel van", kind = VehicleKind.Van, skin = Skin.Keep, rear = -1.52f, front = 1.73f, head = new Vector2(.62f, .9f), tail = new Vector2(.85f, 1f), plateF = .4f, plateR = .53f, plateX = -.33f, parked = 6, driving = 9 },
             new Spec { id = "4xj38sca", name = "pickup", kind = VehicleKind.Pickup, skin = Skin.Light, rear = -1.42f, front = 1.67f, head = new Vector2(.7f, 1.25f), tail = new Vector2(.85f, 1.1f), plateF = .63f, plateR = .75f, parked = 2, driving = 2.5f },
             new Spec { id = "ee7rdbjt", name = "builder's pickup", kind = VehicleKind.Pickup, skin = Skin.Keep, rear = -1.47f, front = 1.68f, head = new Vector2(.7f, 1.1f), tail = new Vector2(.88f, 1.15f), plateF = .6f, plateR = .75f, parked = 2, driving = 2.5f },
@@ -51,6 +52,7 @@ namespace HardGraft.Game.Traffic
 
         public static string Bake()
         {
+            if (Application.isPlaying) return "not while playing: stop Play Mode first";
             var log = new StringBuilder();
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(Dir + "/Vehicle.shader");
             var glowShader = AssetDatabase.LoadAssetAtPath<Shader>(Dir + "/Glow.shader");
@@ -79,7 +81,11 @@ namespace HardGraft.Game.Traffic
             }
             EditorUtility.SetDirty(lib);
             EditorUtility.SetDirty(lib.glow);
-            AssetDatabase.SaveAssets();
+            // Only what this made: SaveAssets would write out everyone's unsaved objects, project settings included.
+            foreach (var m in lib.models) AssetDatabase.SaveAssetIfDirty(m.material);
+            AssetDatabase.SaveAssetIfDirty(lib.glow);
+            AssetDatabase.SaveAssetIfDirty(holder);
+            AssetDatabase.SaveAssetIfDirty(lib);
             return log.ToString();
         }
 
@@ -288,7 +294,7 @@ namespace HardGraft.Game.Traffic
                 foreach (float dx in new[] { -W, -W / 2, 0, W / 2, W }) { top = Mathf.Max(top, Face(body, cx + dx, y + H, dir) * dir); bottom = Mathf.Max(bottom, Face(body, cx + dx, y - H, dir) * dir); }
                 if (top < -8) top = bottom; if (bottom < -8) bottom = top;
                 float mid = Mathf.Max((top + bottom) / 2, Mathf.Max(top, bottom) - 0.02f);
-                top = Mathf.Clamp(top, mid - 0.03f, mid + 0.03f) + 0.012f; bottom = Mathf.Clamp(bottom, mid - 0.03f, mid + 0.03f) + 0.012f;
+                top = Mathf.Clamp(top, mid - 0.03f, mid + 0.03f) + 0.02f; bottom = Mathf.Clamp(bottom, mid - 0.03f, mid + 0.03f) + 0.02f;
                 int k = v.Count;
                 // Read from outside: left is −x of the bonnet looking at it from in front, so x runs against dir.
                 foreach (var c in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
@@ -356,7 +362,7 @@ namespace HardGraft.Game.Traffic
                     case Skin.Light:
                         // Below the windows, shaded panels still count: only plastic and rubber are really dark there.
                         bool low = p.y < height * 0.5f;
-                        paint = Mathf.Clamp01((val - (low ? 0.27f : 0.40f)) / 0.08f) * Mathf.Clamp01(((low ? 0.42f : 0.30f) - sat) / 0.08f); break;
+                        paint = Mathf.Clamp01((val - (low ? 0.27f : s.glass)) / 0.08f) * Mathf.Clamp01(((low ? 0.42f : 0.30f) - sat) / 0.08f); break;
                     case Skin.Blue: paint = Mathf.Clamp01((sat - 0.45f) / 0.12f) * Mathf.Clamp01((0.09f - Mathf.Abs(h - 0.61f)) / 0.03f) * Mathf.Clamp01((val - (p.y < height * 0.55f ? 0.2f : 0.36f)) / 0.08f); break;
                     case Skin.Green: paint = Mathf.Clamp01((sat - 0.18f) / 0.08f) * Mathf.Clamp01((0.10f - Mathf.Abs(h - 0.43f)) / 0.03f) * Mathf.Clamp01((val - 0.22f) / 0.06f); break;
                 }
@@ -365,11 +371,10 @@ namespace HardGraft.Game.Traffic
                 {
                     // White lamps and plates look like white paint; underneath is never painted.
                     var hd = q - m.head; hd.y *= 2f; hd.z *= 0.45f;
-                    var tl = q - m.tail; tl.y *= 1.2f; tl.z *= 0.45f;
-                    if (hd.magnitude < 0.17f || tl.magnitude < 0.13f) paint = 0;
+                    if (hd.magnitude < 0.17f) paint = 0;
                 }
                 if (q.y < 0.22f) paint = 0;
-                foreach (float z in new[] { m.frontAxle, m.rearAxle }) if (Near2(q, z, m.wheelRadius) < m.wheelRadius * m.wheelRadius * 1.06f && q.x > m.track - 0.16f) paint = 0;
+                foreach (float z in new[] { m.frontAxle, m.rearAxle }) if (Near2(q, z, m.wheelRadius) < m.wheelRadius * m.wheelRadius * 0.96f && q.x > m.track - 0.16f) paint = 0;
                 bool glass = paint < 0.3f && q.y > height * 0.52f && val < 0.5f;
                 float gloss = Mathf.Lerp(glass ? 0.88f : 0.38f, 0.74f, paint);
                 if (paint > 0.8f) lums.Add(val);
@@ -379,6 +384,19 @@ namespace HardGraft.Game.Traffic
             float white = lums.Count > 0 ? lums[(int)(lums.Count * 0.85f)] : 1;
             for (int i = 0; i < o.Length; i++)
                 if (used[i]) o[i].g = Mathf.Pow(Mathf.Clamp01(o[i].g / white), 0.6f); else o[i] = new Color(0, 1, 0.4f, 1);
+            // Grow every island outwards so its edges don't fade to "not paint" in the smaller mips.
+            for (int pass = 0; pass < 10; pass++)
+            {
+                var was = (bool[])used.Clone();
+                for (int y = 1; y < S - 1; y++)
+                    for (int x = 1; x < S - 1; x++)
+                    {
+                        int i = y * S + x;
+                        if (was[i]) continue;
+                        int j = was[i - 1] ? i - 1 : was[i + 1] ? i + 1 : was[i - S] ? i - S : was[i + S] ? i + S : -1;
+                        if (j >= 0) { o[i] = o[j]; used[i] = true; }
+                    }
+            }
             var made = new Texture2D(S, S, TextureFormat.RGBA32, false);
             made.SetPixels(o); made.Apply();
             return made;
