@@ -7,36 +7,22 @@ namespace HardGraft.Game
 {
     /// <summary>
     /// The open world: Brack, the web game's town plan (src/map/network/brack.ts, exported by Tools/Export/exportBrack.mts),
-    /// with Hard Graft's streets laid on it. Nothing here is drawn new:
+    /// with Hard Graft's streets laid on it, everything drawn from the asset library (<see cref="HGAssetLibrary"/>):
     /// <list type="bullet">
-    /// <item>the streets you play are the web game's own, exported as the game drew them (Imported/Areas), each placed on a
-    /// straight run of a road in its own district (Tools/Export/layStreets.mts);</item>
-    /// <item>the rest of the town's buildings are the game's low-poly kit (Imported/Kit/polykit.glb), picked from the same
-    /// lists the game uses for each kind of frontage (city/street.ts SOLID) and tinted with its district tints;</item>
-    /// <item>roads, pavements and park lawns take their colours from the kit's own road, pavement and garden tiles.</item>
+    /// <item>the streets you play are built from the game's own level data by <see cref="StreetBuilder"/>, both sides of
+    /// the road, each laid on a straight run of a road in its own district (Tools/Export/layStreets.mts);</item>
+    /// <item>the rest of the town (Brack's plots, "lots") is built from the library's houses, shops, flats and works at
+    /// their real sizes (BrackDressing.cs), with gardens, yards and car parks round them;</item>
+    /// <item>roads, pavements and kerbs are generated ribbons textured with the library's road slab, paving and kerb.</item>
     /// </list>
-    /// Roads, river and parks are built once; streets and kit buildings stream in and out round <see cref="focus"/>.
+    /// Roads, river and parks are built once; streets and plots stream in and out round <see cref="focus"/>.
     /// Brack's sheet is x east, y south, in metres; the world is X east, Z north, centred on the sheet.
     /// </summary>
     public sealed partial class BrackWorld : MonoBehaviour
     {
-        [System.Serializable]
-        public sealed class StreetAsset
-        {
-            public string id;
-            /// <summary>The street's own side, as the game draws it.</summary>
-            public GameObject prefab;
-            /// <summary>The other side of the road, built from the same district's makings (exporter.js farSideOf).</summary>
-            public GameObject far;
-            /// <summary>street.json: the house slots on each side, and a side street's cuts.</summary>
-            public TextAsset info;
-        }
-
         public TextAsset brackJson;
-        public GameObject polykit;
-        /// <summary>British houses and shops (houses1.fbx): the town's own buildings on its house, terrace and shop plots.</summary>
-        public GameObject houses;
-        public List<StreetAsset> streets = new List<StreetAsset>();
+        /// <summary>The asset library (Resources/HGAssetLibrary when left empty).</summary>
+        public HGAssetLibrary library;
         public Transform focus;
         public float lotRadius = 420f;
         public float streetRadius = 520f;
@@ -58,7 +44,13 @@ namespace HardGraft.Game
         sealed class Bridge { public int road; public float[] a, b; public string cls; }
         sealed class Park { public string name; public float[][] poly; }
         sealed class Lot { public string kind; public float[] c, dir, front; public float w, d; public string character; public int road = -1; public bool corner; public float garden; }
-        public sealed class Placement { public string id; public float[] origin, u, west, east; public int road; public string cls; public float roadWidth, c, minX, maxX; public bool lane; public float[][] footprint; public string attachedTo; }
+        public sealed class Mouth { public float x, half; }
+        public sealed class Placement
+        {
+            public string id; public float[] origin, u, west, east; public int road; public string cls; public float roadWidth, c, minX, maxX;
+            public bool lane; public float[][] footprint; public string attachedTo;
+            public Mouth[] mouths, farMouths; public float? cutGroundBefore, cutBuildingsBefore;
+        }
         sealed class Data
         {
             public float w, h;
@@ -106,16 +98,10 @@ namespace HardGraft.Game
         {
             if (data != null) return;
             if (brackJson == null) brackJson = Resources.Load<TextAsset>("World/brack");
+            if (library == null) library = HGAssetLibrary.Load();
             data = JsonConvert.DeserializeObject<Data>(brackJson.text);
             foreach (var p in data.placements) placementOf[p.id] = p;
-            foreach (var s in streets)
-            {
-                if (s.prefab != null) streetPrefab[s.id] = s.prefab;
-                if (s.far != null) streetFar[s.id] = s.far;
-            }
-            IndexKit();
-            IndexHouses();
-            IndexStreetInfo();
+            PrepareStock();
             BuildGround();
             IndexLots();
             if (playerStart != null && StreetPoint(spawnStreet, spawnX, spawnZ, out var at, out var east))
@@ -132,70 +118,77 @@ namespace HardGraft.Game
             else if (world != null && world.Player != null) Stream(new Vector3(world.Player.pos.x, 0, world.Player.pos.z));
         }
 
-        // ---------------------------------------------------------------------------------------- the kit
-        readonly Dictionary<string, GameObject> kit = new Dictionary<string, GameObject>();
-        readonly Dictionary<string, Bounds> kitBounds = new Dictionary<string, Bounds>();
+        // ---------------------------------------------------------------------------------------- the library
+        readonly Dictionary<string, List<HGAssetLibrary.Entry>> stock = new Dictionary<string, List<HGAssetLibrary.Entry>>();
 
-        void IndexKit()
+        /// <summary>Everything the library has for any of these roles (or, failing a role, a model by that name).</summary>
+        List<HGAssetLibrary.Entry> Stock(params string[] keys)
         {
-            if (polykit == null) return;
-            foreach (Transform t in polykit.transform)
-            {
-                kit[t.name] = t.gameObject;
-                var rs = t.GetComponentsInChildren<MeshFilter>();
-                bool any = false;
-                var b = new Bounds();
-                foreach (var mf in rs)
+            string k = string.Join("|", keys);
+            if (stock.TryGetValue(k, out var l)) return l;
+            l = new List<HGAssetLibrary.Entry>();
+            if (library != null)
+                foreach (var key in keys)
                 {
-                    if (mf.sharedMesh == null) continue;
-                    var mb = TransformBounds(mf.sharedMesh.bounds, t.worldToLocalMatrix * mf.transform.localToWorldMatrix);
-                    if (!any) { b = mb; any = true; } else b.Encapsulate(mb);
+                    var r = library.Role(key);
+                    if (r.Count > 0) { foreach (var e in r) if (!l.Contains(e)) l.Add(e); continue; }
+                    var n = library.Named(key);
+                    if (n != null && !l.Contains(n)) l.Add(n);
                 }
-                kitBounds[t.name] = b;
-            }
+            return stock[k] = l;
         }
 
-        static Bounds TransformBounds(Bounds b, Matrix4x4 m)
+        static HGAssetLibrary.Entry PickOf(List<HGAssetLibrary.Entry> l, uint h) => l == null || l.Count == 0 ? null : l[(int)(h % (uint)l.Count)];
+        HGAssetLibrary.Entry Pick(uint h, params string[] keys) => PickOf(Stock(keys), h);
+
+        /// <summary>A library model in a parent's space: its front (+Z) along localRot's forward, standing on localPos.</summary>
+        GameObject Put(HGAssetLibrary.Entry e, Transform parent, Vector3 localPos, Quaternion localRot, float fit = 1f, bool solid = false, Color? tone = null)
         {
-            var c = m.MultiplyPoint3x4(b.center);
-            var e = b.extents;
-            var ax = m.MultiplyVector(new Vector3(e.x, 0, 0));
-            var ay = m.MultiplyVector(new Vector3(0, e.y, 0));
-            var az = m.MultiplyVector(new Vector3(0, 0, e.z));
-            var ext = new Vector3(Mathf.Abs(ax.x) + Mathf.Abs(ay.x) + Mathf.Abs(az.x), Mathf.Abs(ax.y) + Mathf.Abs(ay.y) + Mathf.Abs(az.y), Mathf.Abs(ax.z) + Mathf.Abs(ay.z) + Mathf.Abs(az.z));
-            return new Bounds(c, ext * 2);
+            if (e == null || e.prefab == null) return null;
+            var go = HGAssetLibrary.Spawn(e, parent, Vector3.zero, Quaternion.identity, fit);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            if (tone.HasValue) ApplyTone(go, tone.Value);
+            if (solid)
+            {
+                var box = go.AddComponent<BoxCollider>();
+                box.center = new Vector3(0, e.size.y * fit / 2, 0);
+                box.size = e.size * fit;
+            }
+            return go;
         }
 
-        /// <summary>The colour a flat kit tile reads as from above: its upward faces' vertex colours, area-weighted.</summary>
-        Color TileColour(string id, Color fallback)
+        readonly Dictionary<(Material, Color32), Material> tinted = new Dictionary<(Material, Color32), Material>();
+        Material Tinted(Material m, Color tint)
         {
-            if (!kit.TryGetValue(id, out var go)) return fallback;
-            double r = 0, g = 0, bl = 0, wsum = 0;
-            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            if (m == null) return m;
+            var key = (m, (Color32)tint);
+            if (tinted.TryGetValue(key, out var t) && t != null) return t;
+            t = new Material(m) { name = m.name + " tone" };
+            if (t.HasProperty("_BaseColor")) t.SetColor("_BaseColor", m.GetColor("_BaseColor") * tint);
+            else if (t.HasProperty("_Color")) t.SetColor("_Color", m.GetColor("_Color") * tint);
+            return tinted[key] = t;
+        }
+
+        void ApplyTone(GameObject go, Color tone)
+        {
+            if (tone.r > 0.995f && tone.g > 0.995f && tone.b > 0.995f) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
-                var m = mf.sharedMesh;
-                if (m == null || !m.isReadable) continue;
-                var v = m.vertices; var c = m.colors; var t = m.triangles;
-                if (c == null || c.Length != v.Length) continue;
-                var mr = mf.GetComponent<MeshRenderer>();
-                var tint = mr != null && mr.sharedMaterial != null && mr.sharedMaterial.HasProperty("baseColorFactor") ? mr.sharedMaterial.GetColor("baseColorFactor") : Color.white;
-                for (int i = 0; i < t.Length; i += 3)
-                {
-                    var n = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
-                    float area = n.magnitude * 0.5f;
-                    if (area <= 0 || Mathf.Abs(n.normalized.y) < 0.9f) continue;
-                    var col = (c[t[i]] + c[t[i + 1]] + c[t[i + 2]]) / 3f * tint;
-                    r += col.r * area; g += col.g * area; bl += col.b * area; wsum += area;
-                }
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = Tinted(mats[i], tone);
+                r.sharedMaterials = mats;
             }
-            // The kit's vertex colours are linear (PolyKit decodes them so); a material's colour is sRGB.
-            return wsum > 0 ? new Color((float)(r / wsum), (float)(g / wsum), (float)(bl / wsum)).gamma : fallback;
         }
 
         // ---------------------------------------------------------------------------------------- roads, river, parks
-        const float GroundY = -0.12f, RiverY = -0.11f, ParkY = -0.105f, PavementY = -0.10f, CarParkY = -0.09f, RoadY = -0.08f;
+        // The road surface is the world's y = 0 (where cars and people stand); everything flat sits a touch under it,
+        // the kerb stands 12 cm proud of the carriageway along its edges.
+        const float GroundY = -0.05f, VergeY = -0.045f, RiverY = -0.04f, ParkY = -0.035f, PavementY = -0.03f, CarParkY = -0.015f, RoadY = 0f, MarkingY = 0.006f, KerbTop = 0.12f;
         const float Tile = 256f;
-        Material roadMat, pavementMat, groundMat, waterMat, parkMat, markingMat, vergeMat;
+        const float Footway = 2.8f, KerbW = 0.18f;
+        Material roadMat, pavementMat, groundMat, waterMat, parkMat, markingMat, vergeMat, kerbMat, yardMat, hardMat;
+        readonly Dictionary<string, float> tileOf = new Dictionary<string, float>();
 
         sealed class MeshBits
         {
@@ -208,6 +201,15 @@ namespace HardGraft.Game
                 // Facing up whichever way round the corners come (Unity's front faces wind clockwise seen from above).
                 var n = Vector3.Cross(b - a, d - a);
                 if (n.y >= 0) { t.Add(i); t.Add(i + 1); t.Add(i + 3); t.Add(i + 1); t.Add(i + 2); t.Add(i + 3); }
+                else { t.Add(i); t.Add(i + 3); t.Add(i + 1); t.Add(i + 1); t.Add(i + 3); t.Add(i + 2); }
+            }
+            /// <summary>A quad facing <paramref name="want"/> (for upright faces).</summary>
+            public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 want)
+            {
+                int i = v.Count;
+                v.Add(a); v.Add(b); v.Add(c); v.Add(d);
+                var n = Vector3.Cross(b - a, d - a);
+                if (Vector3.Dot(n, want) >= 0) { t.Add(i); t.Add(i + 1); t.Add(i + 3); t.Add(i + 1); t.Add(i + 2); t.Add(i + 3); }
                 else { t.Add(i); t.Add(i + 3); t.Add(i + 1); t.Add(i + 1); t.Add(i + 3); t.Add(i + 2); }
             }
             public void Tri(Vector3 a, Vector3 b, Vector3 c)
@@ -227,35 +229,134 @@ namespace HardGraft.Game
             return m;
         }
 
-        static Material Flat(Color c, string name)
+        static Shader litShader;
+        static Shader Lit => litShader != null ? litShader : (litShader = Shader.Find("Universal Render Pipeline/Lit"));
+
+        static Material Flat(Color c, string name, float smooth = 0.12f)
         {
-            var sh = Shader.Find("Universal Render Pipeline/Lit");
-            var m = new Material(sh) { name = name, enableInstancing = true };
+            var m = new Material(Lit) { name = name, enableInstancing = true };
             m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", 0.15f);
+            m.SetFloat("_Smoothness", smooth);
             return m;
         }
 
+        /// <summary>
+        /// A ground material from a library model's own surface: its main texture (and normal map), set to repeat, laid
+        /// in world space every <paramref name="tile"/> metres (the ribbons' UVs are world metres / tile).
+        /// </summary>
+        Material Surface(string layer, Color fallback, float tile, Color tint, params string[] keys)
+        {
+            tileOf[layer] = tile;
+            var e = Pick(0, keys);
+            Material src = null;
+            if (e != null && e.prefab != null)
+            {
+                float best = -1;
+                foreach (var r in e.prefab.GetComponentsInChildren<Renderer>(true))
+                {
+                    var b = r.bounds.size;
+                    if (r.sharedMaterial != null && b.x * b.z > best) { best = b.x * b.z; src = r.sharedMaterial; }
+                }
+            }
+            var m = Flat(fallback, "Brack " + layer);
+            if (src != null)
+            {
+                Texture tex = src.HasProperty("_BaseMap") ? src.GetTexture("_BaseMap") : null;
+                if (tex == null) tex = src.mainTexture;
+                if (tex != null)
+                {
+                    tex.wrapMode = TextureWrapMode.Repeat;
+                    m.SetTexture("_BaseMap", tex);
+                    var bc = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : Color.white;
+                    m.SetColor("_BaseColor", bc * tint);
+                    if (src.HasProperty("_BumpMap") && src.GetTexture("_BumpMap") != null)
+                    {
+                        var n = src.GetTexture("_BumpMap");
+                        n.wrapMode = TextureWrapMode.Repeat;
+                        m.SetTexture("_BumpMap", n);
+                        m.EnableKeyword("_NORMALMAP");
+                    }
+                }
+                else if (src.HasProperty("_BaseColor")) m.SetColor("_BaseColor", src.GetColor("_BaseColor") * tint);
+            }
+            return m;
+        }
+
+        /// <summary>A road's width in the plan: its carriageway and the land its frontage stands back from.</summary>
         float WidthOf(string cls) => data.roadWidth != null && data.roadWidth.TryGetValue(cls, out var w) ? w : 9f;
+        /// <summary>
+        /// The carriageway actually laid: a town's main roads are two lanes each way at most (the plan's 22 m and 15 m
+        /// are kerb to kerb with parking and verges), the rest of the plan's width goes to wider footways.
+        /// </summary>
+        float Carriage(string cls) => cls == "primary" ? Mathf.Min(WidthOf(cls), 14f) : cls == "secondary" ? Mathf.Min(WidthOf(cls), 11f) : WidthOf(cls);
+
+        // Carriageway segments, binned, so kerbs stop where another road's carriageway crosses.
+        readonly Dictionary<(int, int), List<(Vector2 a, Vector2 b, float half)>> roadBins = new Dictionary<(int, int), List<(Vector2, Vector2, float)>>();
+        const float Bin = 32f;
+
+        void IndexCarriageways()
+        {
+            foreach (var r in data.roads)
+            {
+                if (r.cls == "path" || r.cls == "lane") continue;
+                float half = Carriage(r.cls) / 2;
+                for (int i = 0; i < r.pts.Length - 1; i++)
+                {
+                    var a = new Vector2(r.pts[i][0], r.pts[i][1]); var b = new Vector2(r.pts[i + 1][0], r.pts[i + 1][1]);
+                    int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - half) / Bin), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + half) / Bin);
+                    int y0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - half) / Bin), y1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + half) / Bin);
+                    for (int x = x0; x <= x1; x++)
+                        for (int y = y0; y <= y1; y++)
+                        {
+                            if (!roadBins.TryGetValue((x, y), out var l)) roadBins[(x, y)] = l = new List<(Vector2, Vector2, float)>();
+                            l.Add((a, b, half));
+                        }
+                }
+            }
+        }
+
+        static float SegDist2(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var d = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, d) / Mathf.Max(1e-6f, d.sqrMagnitude));
+            return (a + d * t - p).magnitude;
+        }
+
+        /// <summary>Is this point (sheet coords) on a carriageway or a roundabout (with a margin)?</summary>
+        bool OnCarriageway(Vector2 q, float margin)
+        {
+            if (roadBins.TryGetValue((Mathf.FloorToInt(q.x / Bin), Mathf.FloorToInt(q.y / Bin)), out var l))
+                foreach (var (a, b, half) in l) if (SegDist2(q, a, b) < half + margin) return true;
+            foreach (var rb in data.roundabouts)
+            {
+                float rr = rb.mini ? 4.5f : rb.r + Carriage("primary") / 2;
+                if ((new Vector2(rb.at[0], rb.at[1]) - q).magnitude < rr + margin) return true;
+            }
+            return false;
+        }
 
         void BuildGround()
         {
             var root = new GameObject("Brack ground").transform;
             root.SetParent(transform, false);
-            var road = TileColour("cars/road-tile", new Color(0.23f, 0.23f, 0.25f));
-            var pave = TileColour("cars/sidewalk-tile", new Color(0.62f, 0.6f, 0.57f));
-            var slab = TileColour("hood/driveway-slab-tile", new Color(0.7f, 0.7f, 0.68f));
-            roadMat = Flat(road, "Brack road");
-            pavementMat = Flat(pave, "Brack pavement");
-            groundMat = Flat(new Color(pave.r * 0.78f, pave.g * 0.78f, pave.b * 0.76f), "Brack ground");
-            // The game's garden tint on its slab tile (city/street.ts, gardens), and the map's canal colour (map/worldMap.ts).
-            parkMat = Flat(slab * new Color32(0x7f, 0x90, 0x68, 0xff), "Brack lawn");
-            // Rougher grass between the houses: the same garden green, a shade darker and duller.
-            vergeMat = Flat(slab * new Color32(0x6c, 0x7a, 0x5a, 0xff), "Brack verge");
-            waterMat = Flat(new Color32(0x3e, 0x5a, 0x66, 0xff), "Brack water");
-            waterMat.SetFloat("_Smoothness", 0.85f);
-            // Road-marking white (the kit's lane-marking tile is mostly tarmac, so its average reads grey).
-            markingMat = Flat(new Color32(0xee, 0xec, 0xe4, 0xff), "Brack road marking");
+            IndexCarriageways();
+            roadMat = Surface("road", new Color(0.23f, 0.23f, 0.25f), 4f, new Color(0.78f, 0.78f, 0.8f), "street.road_slab");
+            // UK footway: concrete flags (the library paving slab, washed towards grey, its slabs at 0.6 m), a grey kerb.
+            pavementMat = Surface("pavement", new Color(0.62f, 0.6f, 0.57f), 1.2f, new Color(0.82f, 0.83f, 0.86f), "PavingSlab", "street.paving");
+            kerbMat = Flat(new Color(0.6f, 0.6f, 0.58f), "Brack kerb");
+            // Drives, yards and forecourts: block paving.
+            yardMat = Surface("yard", new Color(0.5f, 0.5f, 0.48f), 0.9f, new Color(0.66f, 0.64f, 0.64f), "PavingSlab", "street.paving");
+            hardMat = Flat(new Color(0.43f, 0.42f, 0.4f), "Brack hard standing");
+            groundMat = Flat(new Color(0.45f, 0.44f, 0.41f), "Brack ground");
+            // Grass: the library's grass block reads as a pattern when tiled, so lawns are a plain mown green.
+            parkMat = Flat(new Color32(0x5e, 0x7a, 0x45, 0xff), "Brack lawn", 0.05f);
+            tileOf["park"] = 2f;
+            vergeMat = new Material(parkMat) { name = "Brack verge" };
+            vergeMat.SetColor("_BaseColor", parkMat.GetColor("_BaseColor") * new Color(0.88f, 0.88f, 0.84f));
+            tileOf["verge"] = tileOf["park"];
+            tileOf["lawn"] = tileOf["park"];
+            waterMat = Flat(new Color32(0x3e, 0x5a, 0x66, 0xff), "Brack water", 0.85f);
+            markingMat = Flat(new Color32(0xee, 0xec, 0xe4, 0xff), "Brack road marking", 0.3f);
 
             float maxX = data.w;
             foreach (var r in data.roads) foreach (var p in r.pts) maxX = Mathf.Max(maxX, p[0]);
@@ -268,30 +369,32 @@ namespace HardGraft.Game
                     Layer("ground", (a + c) / 2).Quad(a, new Vector3(c.x, GroundY, a.z), c, new Vector3(a.x, GroundY, c.z));
                 }
 
-            // Roads, each on a pavement as wide as the road plus a footway either side.
+            // Roads, each on a pavement as wide as the road plus a footway either side, a kerb between.
             foreach (var r in data.roads)
             {
                 float w = WidthOf(r.cls);
                 if (r.cls == "lane") continue;   // a side street's own setts
                 if (r.cls == "path") { Ribbon(r.pts, w / 2, PavementY, "pavement"); continue; }
-                Ribbon(r.pts, w / 2 + 2.6f, PavementY, "pavement");
-                Ribbon(r.pts, w / 2, RoadY, "road");
-                if (!r.ring && r.cls != "pedestrian") CentreLine(r.pts);
+                Ribbon(r.pts, w / 2 + Footway, PavementY, "pavement");
+                if (r.cls == "pedestrian") continue;   // a precinct: paved wall to wall
+                Ribbon(r.pts, Carriage(r.cls) / 2, RoadY, "road");
+                Kerbs(r.pts, Carriage(r.cls) / 2, r.ring);
+                if (!r.ring) CentreLine(r.pts);
             }
             foreach (var rb in data.roundabouts)
             {
                 var c = ToWorld(rb.at);
-                if (rb.mini) { Disc(c, 4.5f, RoadY + 0.002f, "road"); continue; }
-                float w = WidthOf("primary");
+                if (rb.mini) { Disc(c, 4.5f, RoadY + 0.002f, "road"); Disc(c, 1.2f, MarkingY, "marking"); continue; }
+                float w = Carriage("primary");
                 Disc(c, rb.r + w / 2, RoadY + 0.002f, "road");
-                Disc(c, Mathf.Max(2f, rb.r - w / 2), RoadY + 0.004f, "park");
+                Disc(c, Mathf.Max(2f, rb.r - w / 2), RoadY + 0.004f, "kerb");
+                Disc(c, Mathf.Max(1.6f, rb.r - w / 2 - 0.3f), RoadY + 0.03f, "park");
             }
             foreach (var cp in data.carParks) Polygon(cp, CarParkY, "road");
             // The land between the roads: grass in the districts where people live, yards and hard standing elsewhere.
             if (data.districts != null)
                 foreach (var d in data.districts)
-                    if (d.character == "semi" || d.character == "villa" || d.character == "terrace" || d.character == "council")
-                        Polygon(d.poly, GroundY + 0.004f, "verge");
+                    Polygon(d.poly, VergeY, d.character == "semi" || d.character == "villa" || d.character == "terrace" || d.character == "council" ? "verge" : "hard");
             foreach (var pk in data.parks) Polygon(pk.poly, ParkY, "park");
             Polygon(data.riverPoly, RiverY, "water");
             foreach (var b in data.basins) Polygon(b, RiverY, "water");
@@ -302,13 +405,25 @@ namespace HardGraft.Game
                 var mesh = new Mesh { name = $"{name} {tx},{tz}", indexFormat = IndexFormat.UInt32 };
                 mesh.SetVertices(kv.Value.v);
                 mesh.SetTriangles(kv.Value.t, 0);
+                if (tileOf.TryGetValue(name, out var tile))
+                {
+                    // World-space tiling: the texture lies the same way everywhere, seamless across segments.
+                    var uv = new List<Vector2>(kv.Value.v.Count);
+                    foreach (var v in kv.Value.v) uv.Add(new Vector2(v.x / tile, (v.z + (name == "kerb" ? v.y * 4 : 0)) / tile));
+                    mesh.SetUVs(0, uv);
+                }
                 mesh.RecalculateNormals();
+                mesh.RecalculateTangents();
                 mesh.RecalculateBounds();
                 var go = new GameObject(mesh.name);
                 go.transform.SetParent(root, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = name == "road" ? roadMat : name == "pavement" ? pavementMat : name == "water" ? waterMat : name == "park" ? parkMat : name == "marking" ? markingMat : name == "verge" ? vergeMat : groundMat;
+                mr.sharedMaterial = name switch
+                {
+                    "road" => roadMat, "pavement" => pavementMat, "water" => waterMat, "park" => parkMat, "marking" => markingMat,
+                    "verge" => vergeMat, "kerb" => kerbMat, "yard" => yardMat, "hard" => hardMat, _ => groundMat,
+                };
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 go.isStatic = true;
             }
@@ -332,12 +447,70 @@ namespace HardGraft.Game
         }
 
         /// <summary>
+        /// Kerbstones along both edges of a carriageway: a 18 cm strip standing 12 cm proud, broken wherever another
+        /// road's carriageway (a junction) or a roundabout takes over.
+        /// </summary>
+        void Kerbs(float[][] pts, float half, bool ring)
+        {
+            const float Step = 1.5f;
+            for (int i = 0; i < pts.Length - 1; i++)
+            {
+                var a = new Vector2(pts[i][0], pts[i][1]); var b = new Vector2(pts[i + 1][0], pts[i + 1][1]);
+                float len = (b - a).magnitude;
+                if (len < 0.2f) continue;
+                var d = (b - a) / len;
+                var n = new Vector2(-d.y, d.x);
+                int steps = Mathf.Max(1, Mathf.CeilToInt(len / Step));
+                foreach (int side in new[] { 1, -1 })
+                    for (int s = 0; s < steps; s++)
+                    {
+                        float t0 = len * s / steps, t1 = len * (s + 1) / steps;
+                        var mid = a + d * ((t0 + t1) / 2) + n * side * (half + KerbW / 2);
+                        // Skip where this edge runs into another carriageway (a junction's mouth).
+                        if (CrossesOther(mid, a, b) || OnStreetLand(mid)) continue;   // the game's streets lay their own kerbs
+                        var p0 = a + d * t0 + n * side * half; var p1 = a + d * t1 + n * side * half;
+                        var q0 = p0 + n * side * KerbW; var q1 = p1 + n * side * KerbW;
+                        Vector3 W(Vector2 p, float y) { var v = ToWorld(p.x, p.y); v.y = y; return v; }
+                        var m = Layer("kerb", W(mid, 0));
+                        m.Quad(W(p0, KerbTop), W(p1, KerbTop), W(q1, KerbTop), W(q0, KerbTop));
+                        var toRoad = Dir(new[] { -n.x * side, -n.y * side });
+                        m.Face(W(p0, RoadY), W(p1, RoadY), W(p1, KerbTop), W(p0, KerbTop), toRoad);
+                        m.Face(W(q0, PavementY), W(q1, PavementY), W(q1, KerbTop), W(q0, KerbTop), -toRoad);
+                    }
+            }
+        }
+
+        /// <summary>Is the carriageway the point is on some road other than the segment a–b's own?</summary>
+        bool CrossesOther(Vector2 q, Vector2 a, Vector2 b)
+        {
+            if (roadBins.TryGetValue((Mathf.FloorToInt(q.x / Bin), Mathf.FloorToInt(q.y / Bin)), out var l))
+                foreach (var (sa, sb, half) in l)
+                {
+                    if ((sa - a).sqrMagnitude < 0.01f && (sb - b).sqrMagnitude < 0.01f) continue;
+                    if (SegDist2(q, sa, sb) < half - 0.05f)
+                    {
+                        // A continuation of the same road round a bend is no junction: only count roads at an angle or apart.
+                        var d0 = (b - a).normalized; var d1 = (sb - sa).normalized;
+                        bool sameLine = Mathf.Abs(Vector2.Dot(d0, d1)) > 0.97f && SegDist2(sa, a - d0 * 1000, b + d0 * 1000) < 0.5f;
+                        bool joined = (sa - b).sqrMagnitude < 0.01f || (sb - a).sqrMagnitude < 0.01f;
+                        if (!sameLine && !(joined && Mathf.Abs(Vector2.Dot(d0, d1)) > 0.7f)) return true;
+                    }
+                }
+            foreach (var rb in data.roundabouts)
+            {
+                float rr = rb.mini ? 4.5f : rb.r + Carriage("primary") / 2;
+                if ((new Vector2(rb.at[0], rb.at[1]) - q).magnitude < rr) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// The white dashed line down the middle of the carriageway (3 m of line, 6 m of gap), stopping short of each
         /// end where the road meets another at a junction.
         /// </summary>
         void CentreLine(float[][] pts)
         {
-            const float Dash = 3f, Gap = 6f, Half = 0.06f, Clear = 9f, Y = RoadY + 0.006f;
+            const float Dash = 3f, Gap = 6f, Half = 0.06f, Clear = 9f, Y = MarkingY;
             var line = new List<Vector3>();
             var at = new List<float> { 0 };
             foreach (var q in pts)
@@ -442,14 +615,14 @@ namespace HardGraft.Game
 
         /// <summary>
         /// The water's edge is a wall you can't walk through (the sim's world is flat), except where a bridge crosses;
-        /// bridges get the kit's low retaining wall as parapets, so they read as bridges and keep you on them.
+        /// bridges get railings as parapets, so they read as bridges and keep you on them.
         /// </summary>
         void BuildRiverEdges(Transform root)
         {
             var edges = new GameObject("Water's edge").transform;
             edges.SetParent(root, false);
             var spans = new List<(Vector3 a, Vector3 b, float half)>();
-            foreach (var br in data.bridges) spans.Add((ToWorld(br.a), ToWorld(br.b), WidthOf(br.cls) / 2 + 2.6f));
+            foreach (var br in data.bridges) spans.Add((ToWorld(br.a), ToWorld(br.b), WidthOf(br.cls) / 2 + Footway));
             void Edge(float[][] poly)
             {
                 for (int i = 0; i < poly.Length; i++)
@@ -468,6 +641,7 @@ namespace HardGraft.Game
             }
             Edge(data.riverPoly);
             foreach (var b in data.basins) Edge(b);
+            var rail = Stock("fence.railing", "wall.retaining");
             foreach (var s in spans)
             {
                 var d = s.b - s.a;
@@ -481,18 +655,7 @@ namespace HardGraft.Game
                     go.transform.position = (a + b) / 2 + Vector3.up * 0.5f;
                     go.transform.rotation = Quaternion.LookRotation(d);
                     go.AddComponent<BoxCollider>().size = new Vector3(0.4f, 1f, d.magnitude);
-                    if (kit.TryGetValue("hood/landscape-block-retaining-wall", out var wall))
-                    {
-                        int n = Mathf.Max(1, Mathf.RoundToInt(d.magnitude / 4f));
-                        for (int j = 0; j < n; j++)
-                        {
-                            var piece = Instantiate(wall, go.transform.parent);
-                            piece.name = "parapet wall";
-                            piece.transform.position = a + d * ((j + 0.5f) / n);
-                            piece.transform.rotation = Quaternion.LookRotation(Vector3.Cross(d, Vector3.up).normalized * k);
-                            piece.transform.localScale = new Vector3(d.magnitude / n / 4f, 1.2f, 1f);
-                        }
-                    }
+                    Run(edges, a, b, rail, 7);
                 }
             }
         }
@@ -505,46 +668,11 @@ namespace HardGraft.Game
             return new Vector2(p.x - q.x, p.z - q.z).magnitude;
         }
 
-        // ---------------------------------------------------------------------------------------- buildings (kit)
-        /// <summary>The game's own picks for each kind of frontage (city/street.ts SOLID / REAR), by Brack's building kinds.</summary>
-        static readonly Dictionary<string, string[]> Picks = new Dictionary<string, string[]>
-        {
-            ["house"] = new[] { "hood/two-storey-family-house", "hood/split-level-house", "hood/porch-front-cottage", "hood/single-storey-ranch-house" },
-            ["terrace"] = new[] { "hood/townhouse-row-unit", "hood/townhouse-row-unit", "nyc/bldg-walkup-infill" },
-            ["flats"] = new[] { "nyc/bldg-tenement", "nyc/bldg-brownstone", "nyc/bldg-corner-tenement" },
-            ["shop"] = new[] { "nyc/bldg-shop-row", "nyc/bldg-corner-shop", "nyc/bldg-walkup-infill" },
-            // Works and depots: low garages and workshops, the odd warehouse.
-            ["shed"] = new[] { "nyc/bldg-auto-garage", "nyc/bldg-auto-garage", "nyc/bldg-firehouse", "hood/open-carport" },
-            ["box"] = new[] { "nyc/bldg-department-store", "nyc/bldg-shop-row" },
-            ["tower"] = new[] { "nyc/bldg-postwar-apartment", "nyc/bldg-prewar-apartment" },
-            ["civic"] = new[] { "nyc/bldg-brick-church", "nyc/bldg-public-school", "nyc/bldg-firehouse", "nyc/bldg-bank" },
-            ["ruin"] = new[] { "nyc/bldg-loft-warehouse", "nyc/bldg-tenement", "nyc/bldg-auto-garage" },
-        };
-        /// <summary>The game's district tints (city/street.ts WARM / COOL / GRIT / DARK), by Brack's district characters.</summary>
-        static readonly string[] Warm = { "#ffffff", "#f0dcc8", "#e6c8b0", "#d9d2c4", "#f4e6d0" };
-        static readonly string[] Cool = { "#ffffff", "#d4dde2", "#c8cfd6", "#e2e6e8", "#bcc8cc" };
-        static readonly string[] Grit = { "#b8b0a8", "#a8a49c", "#c4b8a8", "#9c9890", "#d0c8bc" };
-        static readonly string[] Dark = { "#8a8684", "#7c7672", "#948c84", "#6e6a68" };
-        static string[] TintsFor(string character) => character switch
-        {
-            "council" or "industrial" or "docks" => Grit,
-            "derelict" => Dark,
-            "retail" => Cool,
-            _ => Warm,
-        };
-
+        // ---------------------------------------------------------------------------------------- plots and lamps
         const float Cell = 64f;
         readonly Dictionary<(int, int), List<int>> lotCells = new Dictionary<(int, int), List<int>>();
         readonly Dictionary<int, GameObject> liveLots = new Dictionary<int, GameObject>();
-        readonly Dictionary<(Material, Color), Material> tinted = new Dictionary<(Material, Color), Material>();
         Transform lotRoot, streetRoot;
-
-        // ---- street lamps along Brack's own roads (the streets bring their own)
-        const string LampModel = "hood/cobra-head-street-light";
-        readonly List<(Vector3 at, Vector3 overRoad)> lamps = new List<(Vector3, Vector3)>();
-        readonly Dictionary<(int, int), List<int>> lampCells = new Dictionary<(int, int), List<int>>();
-        readonly Dictionary<int, GameObject> liveLamps = new Dictionary<int, GameObject>();
-        Vector3 lampPole, lampArm;
 
         static bool InPoly(Vector2 p, float[][] poly)
         {
@@ -557,30 +685,51 @@ namespace HardGraft.Game
             return c;
         }
 
+        // ---- street lamps along Brack's own roads (the streets bring their own)
+        readonly List<(Vector3 at, Vector3 overRoad, uint h)> lamps = new List<(Vector3, Vector3, uint)>();
+        readonly Dictionary<(int, int), List<int>> lampCells = new Dictionary<(int, int), List<int>>();
+        readonly Dictionary<int, GameObject> liveLamps = new Dictionary<int, GameObject>();
+        /// <summary>Per lamp model: where its column stands (normalised frame) and which way its head reaches.</summary>
+        readonly Dictionary<HGAssetLibrary.Entry, (Vector3 pole, Vector3 arm)> lampShape = new Dictionary<HGAssetLibrary.Entry, (Vector3, Vector3)>();
+
+        (Vector3 pole, Vector3 arm) LampShape(HGAssetLibrary.Entry e)
+        {
+            if (lampShape.TryGetValue(e, out var s)) return s;
+            // Measure the spawned model: the column is what reaches the ground, the head is the bulk above it.
+            var go = HGAssetLibrary.Spawn(e, null, Vector3.zero, Quaternion.identity);
+            Vector3 low = Vector3.zero, all = Vector3.zero; int nl = 0, na = 0;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var m = mf.sharedMesh;
+                if (m == null || !m.isReadable) continue;
+                var mat = mf.transform.localToWorldMatrix;
+                foreach (var v in m.vertices)
+                {
+                    var q = mat.MultiplyPoint3x4(v);
+                    if (q.y < 0.4f) { low += q; nl++; }
+                    if (q.y > e.size.y * 0.75f) { all += q; na++; }
+                }
+            }
+            Vector3 pole = nl > 0 ? low / nl : Vector3.zero, head = na > 0 ? all / na : Vector3.forward;
+            pole.y = 0;
+            var arm = head - pole; arm.y = 0;
+            s = (pole, arm.sqrMagnitude > 0.04f ? arm.normalized : Vector3.forward);
+            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
+            return lampShape[e] = s;
+        }
+
         void IndexLamps()
         {
-            // Where the kit lamp's column stands (its lowest points) and which way its head reaches.
-            if (kit.TryGetValue(LampModel, out var lamp))
-            {
-                Vector3 low = Vector3.zero; int n = 0; var b = kitBounds[LampModel];
-                foreach (var mf in lamp.GetComponentsInChildren<MeshFilter>())
-                {
-                    if (mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
-                    var m = lamp.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
-                    foreach (var v in mf.sharedMesh.vertices) { var q = m.MultiplyPoint3x4(v); if (q.y < b.min.y + 0.3f) { low += q; n++; } }
-                }
-                lampPole = n > 0 ? low / n : b.center;
-                lampPole.y = 0;
-                var head = b.center - lampPole; head.y = 0;
-                lampArm = head.sqrMagnitude > 1e-4f ? head.normalized : Vector3.forward;
-            }
+            // UK lighting: a column every ~30 m at the back of the kerb, alternating sides, the lantern over the road.
             const float Every = 30f;
             foreach (var r in data.roads)
             {
                 if (r.ring || r.cls == "path" || r.cls == "lane") continue;
-                float half = WidthOf(r.cls) / 2 + 0.35f;
+                bool pedestrian = r.cls == "pedestrian";
+                float half = Carriage(r.cls) / 2 + (pedestrian ? 0.5f : 0.55f);
                 float walked = 0, next = 8f;
                 int side = (r.id & 1) == 0 ? 1 : -1;
+                int n = 0;
                 for (int i = 0; i < r.pts.Length - 1; i++)
                 {
                     var a = new Vector2(r.pts[i][0], r.pts[i][1]); var b2 = new Vector2(r.pts[i + 1][0], r.pts[i + 1][1]);
@@ -591,20 +740,20 @@ namespace HardGraft.Game
                     while (next <= walked + l)
                     {
                         var q = a + d * (next - walked) + nrm * side * half;
-                        bool onStreet = false;
-                        foreach (var p in data.placements) if (InPoly(q, p.footprint)) { onStreet = true; break; }
-                        if (!onStreet && !InPoly(q, data.riverPoly))
+                        if (!OnStreetLand(q) && !InPoly(q, data.riverPoly) && !OnCarriageway(q, 0.3f))
                         {
                             var at = ToWorld(q.x, q.y);
                             var toRoad = Dir(new[] { -nrm.x * side, -nrm.y * side });
                             int k = lamps.Count;
-                            lamps.Add((at, toRoad));
+                            lamps.Add((at, toRoad, Hash(r.id, 5)));
                             var cell = (Mathf.FloorToInt(at.x / Cell), Mathf.FloorToInt(at.z / Cell));
                             if (!lampCells.TryGetValue(cell, out var list)) lampCells[cell] = list = new List<int>();
                             list.Add(k);
                         }
                         next += Every;
-                        side = -side;
+                        // Wide roads light from both sides in turn; narrow ones keep to one side, as UK side roads do.
+                        if (WidthOf(r.cls) >= 12) side = -side;
+                        n++;
                     }
                     walked += l;
                 }
@@ -613,15 +762,16 @@ namespace HardGraft.Game
 
         GameObject BuildLamp(int i)
         {
-            if (!kit.TryGetValue(LampModel, out var model)) return null;
-            var (at, overRoad) = lamps[i];
-            var go = Instantiate(model, lotRoot);
+            var (at, overRoad, h) = lamps[i];
+            // One lamp model per road, so a road's columns match.
+            var e = Pick(h, "street.lamp");
+            if (e == null) return null;
+            var (pole, arm) = LampShape(e);
+            var rot = Quaternion.FromToRotation(arm, overRoad);
+            var go = HGAssetLibrary.Spawn(e, lotRoot, at - rot * pole, rot);
             go.name = "lamp";
-            var rot = Quaternion.FromToRotation(lampArm, overRoad);
-            go.transform.SetPositionAndRotation(at - rot * lampPole, rot);
-            var col = new GameObject("column").AddComponent<BoxCollider>();
-            col.transform.SetParent(go.transform, false);
-            col.transform.localPosition = lampPole + Vector3.up * 1.5f;
+            var col = go.AddComponent<BoxCollider>();
+            col.center = pole + Vector3.up * 1.5f;
             col.size = new Vector3(0.25f, 3f, 0.25f);
             return go;
         }
@@ -632,6 +782,7 @@ namespace HardGraft.Game
             lotRoot.SetParent(transform, false);
             streetRoot = new GameObject("Streets").transform;
             streetRoot.SetParent(transform, false);
+            Infill();
             for (int i = 0; i < data.lots.Length; i++)
             {
                 var c = ToWorld(data.lots[i].c);
@@ -639,6 +790,7 @@ namespace HardGraft.Game
                 if (!lotCells.TryGetValue(k, out var l)) lotCells[k] = l = new List<int>();
                 l.Add(i);
             }
+            IndexRows();
             IndexLamps();
             IndexProps();
         }
@@ -650,214 +802,14 @@ namespace HardGraft.Game
             return h;
         }
 
-        // ---- the British houses (houses1.fbx), by the kind of plot they go on
-        static readonly Dictionary<string, string[]> HousePicks = new Dictionary<string, string[]>
-        {
-            ["house"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse", "SemiDetachedHouse", "BrickTerracedHouse" },
-            ["terrace"] = new[] { "TerracedHouse", "BrickTerracedHouse", "TownhouseFacade" },
-            ["shop"] = new[] { "ShopParade", "ShopfrontBuilding", "ShopHouse", "TerracedShopBuilding", "BrickStorefrontBuilding", "CornerShopBuilding", "BrickShopBuilding" },
-            // Council flats: rows of terraced houses, the way a British estate is built (its tower blocks stay the kit's).
-            ["flats"] = new[] { "BrickTerracedHouse", "TerracedHouse", "TownhouseFacade" },
-            ["ruin"] = new[] { "AbandonedHouse", "BrickShopBuilding" },
-            ["civic"] = new[] { "OfficeBuilding" },
-            ["box"] = new[] { "OfficeBuilding" },
-        };
-        sealed class House { public GameObject template; public Bounds bounds; }
-        readonly Dictionary<string, House> houseModels = new Dictionary<string, House>();
-        Transform houseTemplates;
-
-        void IndexHouses()
-        {
-            if (houses == null) return;
-            houseTemplates = new GameObject("house templates").transform;
-            houseTemplates.SetParent(transform, false);
-            houseTemplates.gameObject.SetActive(false);
-            foreach (Transform t in houses.transform)
-            {
-                // "SemiDetachedHouse — retextured" → SemiDetachedHouse. Each is set upright and at its true size, front to +Z.
-                var name = t.name.Split(' ')[0];
-                var holder = new GameObject(name);
-                holder.transform.SetParent(houseTemplates, false);
-                var inst = Instantiate(t.gameObject, holder.transform);
-                inst.transform.localRotation = t.rotation;
-                inst.transform.localScale = t.lossyScale;
-                inst.transform.localPosition = Vector3.zero;
-                var b = new Bounds(); bool any = false;
-                foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
-                // Centred on x and z, standing on y = 0.
-                inst.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
-                b.center = new Vector3(0, b.size.y / 2, 0);
-                houseModels[name] = new House { template = holder, bounds = b };
-            }
-        }
-
-        /// <summary>
-        /// The house a road's rows are built from: each road has a style (brack.json roadStyles, never the same as a
-        /// road it meets), and a terrace is the same house all along it, as real terraces are.
-        /// </summary>
-        static readonly Dictionary<string, string[]> StylePicks = new Dictionary<string, string[]>
-        {
-            ["terrace"] = new[] { "TerracedHouse", "BrickTerracedHouse", "TownhouseFacade" },
-            ["flats"] = new[] { "BrickTerracedHouse", "TownhouseFacade", "TerracedHouse" },
-            ["house"] = new[] { "SemiDetachedHouse", "VictorianBrickHouse", "BrickTerracedHouse" },
-        };
-        /// <summary>The shops a parade is made of, packed side by side at their own widths.</summary>
-        static readonly string[] ShopUnits = { "ShopfrontBuilding", "ShopHouse", "TerracedShopBuilding", "BrickStorefrontBuilding", "BrickShopBuilding", "ShopHouse", "ShopfrontBuilding" };
-        /// <summary>Slight differences in each house's brick and paint, so a row isn't one house printed out.</summary>
-        static readonly Color[] HouseTones = { Color.white, new Color(0.96f, 0.93f, 0.9f), new Color(0.92f, 0.9f, 0.88f), new Color(1f, 0.97f, 0.94f), new Color(0.9f, 0.88f, 0.86f) };
-
-        GameObject PlaceHouse(string model, Transform parent, Vector3 localPos, float s, Color tone)
-        {
-            if (!houseModels.TryGetValue(model, out var h)) return null;
-            var piece = Instantiate(h.template, parent);
-            piece.SetActive(true);
-            piece.name = model;
-            piece.transform.localPosition = localPos;
-            piece.transform.localRotation = Quaternion.identity;
-            piece.transform.localScale = Vector3.one * s;
-            if (tone != Color.white)
-                foreach (var mr in piece.GetComponentsInChildren<MeshRenderer>(true))
-                {
-                    var mats = mr.sharedMaterials;
-                    for (int m = 0; m < mats.Length; m++) mats[m] = Tinted(mats[m], tone);
-                    mr.sharedMaterials = mats;
-                }
-            return piece;
-        }
-
-        /// <summary>A plot built from the British houses, fronts on its front line, rows centred across it.</summary>
-        GameObject BuildHouseLot(int i, Lot lot)
-        {
-            if (!HousePicks.TryGetValue(lot.kind, out var picks)) return null;
-            int style = lot.road >= 0 && data.roadStyles != null && data.roadStyles.TryGetValue(lot.road, out var st) ? st : (int)(Hash(i, 3) % 3);
-            bool homes = lot.kind == "house" || lot.kind == "terrace" || lot.kind == "flats";
-            string id;
-            if (homes && lot.corner && Hash(i, 7) % 5 < 2) id = "CornerShopBuilding";              // the shop on the corner
-            else if (homes && StylePicks.TryGetValue(lot.kind, out var byStyle)) id = byStyle[style % byStyle.Length];
-            else id = picks[Hash(i, 3) % (uint)picks.Length];
-            if (!houseModels.TryGetValue(id, out var h)) return null;
-            var root = new GameObject($"lot {i} {lot.kind}");
-            root.transform.SetParent(lotRoot, false);
-            root.transform.SetPositionAndRotation(ToWorld(lot.c), Quaternion.LookRotation(Dir(lot.front)));
-            float front = lot.d / 2;
-            float row, depth, height;
-            int units;
-            if (lot.kind == "shop")
-            {
-                // A parade: different shops side by side at their own widths, packed from one end.
-                var list = new List<(string m, float w, float d, float hgt)>();
-                float used = 0;
-                for (int k = 0; k < 12; k++)
-                {
-                    var m = k == 0 && lot.corner ? "CornerShopBuilding" : ShopUnits[(Hash(i, 3) + (uint)k * 3) % (uint)ShopUnits.Length];
-                    if (!houseModels.TryGetValue(m, out var hm)) continue;
-                    float sm = Mathf.Clamp(lot.d / hm.bounds.size.z, 0.9f, 1.15f);
-                    float wm = hm.bounds.size.x * sm;
-                    if (used + wm > lot.w + 1f) break;
-                    list.Add((m, wm, hm.bounds.size.z * sm, hm.bounds.size.y * sm));
-                    used += wm;
-                }
-                if (list.Count == 0) { Kill(root); return null; }
-                float x = -used / 2;
-                depth = 0; height = 0;
-                foreach (var (m, wm, dm, hgt) in list)
-                {
-                    float sm = wm / houseModels[m].bounds.size.x;
-                    PlaceHouse(m, root.transform, new Vector3(x + wm / 2, 0, front - dm / 2), sm, HouseTones[Hash(i * 31 + (int)(x * 10), 8) % (uint)HouseTones.Length]);
-                    x += wm;
-                    depth = Mathf.Max(depth, dm); height = Mathf.Max(height, hgt);
-                }
-                row = used; units = list.Count;
-            }
-            else
-            {
-                var size = h.bounds.size;
-                float s = Mathf.Clamp(lot.d / Mathf.Max(1f, size.z), 0.85f, 1.2f);
-                if (size.x * s > lot.w * 1.25f) s = Mathf.Max(0.6f, lot.w * 1.25f / size.x);
-                units = Mathf.Max(1, Mathf.FloorToInt(lot.w / (size.x * s) + 0.25f));
-                row = units * size.x * s; depth = size.z * s; height = size.y * s;
-                for (int k = 0; k < units; k++)
-                    PlaceHouse(id, root.transform, new Vector3(-row / 2 + (k + 0.5f) * size.x * s, 0, front - depth / 2), s,
-                        HouseTones[Hash(i * 31 + k, 8) % (uint)HouseTones.Length]);
-            }
-            var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, height / 2, front - depth / 2);
-            box.size = new Vector3(row, height, depth);
-            if (homes) LotGardens(root.transform, i, lot, units, row, depth);
-            else LotSurroundings(root.transform, i, lot, row, depth);
-            return root;
-        }
-
-        GameObject BuildLot(int i)
-        {
-            var lot = data.lots[i];
-            var own = BuildHouseLot(i, lot);
-            if (own != null) return own;
-            if (!Picks.TryGetValue(lot.kind, out var picks)) picks = Picks["flats"];
-            var id = picks[Hash(i, 1) % (uint)picks.Length];
-            if (!kit.TryGetValue(id, out var model)) return null;
-            var mb = kitBounds[id];
-            var tints = TintsFor(lot.character);
-            ColorUtility.TryParseHtmlString(tints[Hash(i, 2) % (uint)tints.Length], out var tint);
-
-            var root = new GameObject($"lot {i} {lot.kind}");
-            root.transform.SetParent(lotRoot, false);
-            var c = ToWorld(lot.c);
-            var dir = Dir(lot.dir);
-            var front = Dir(lot.front);
-            root.transform.SetPositionAndRotation(c, Quaternion.LookRotation(front));
-            // The footprint in its own frame: width across the front, depth back from it.
-            float modelW = Mathf.Max(0.5f, mb.size.x), modelD = Mathf.Max(0.5f, mb.size.z);
-            // Units across the front, each near the model's own depth: a deep plot (a works, a depot) is the building
-            // at the front and its yard behind, not one model stretched over 50 m (which reads as a giant block).
-            int n = Mathf.Max(1, Mathf.RoundToInt(lot.w / modelW));
-            float unitW = lot.w / n;
-            float sx = unitW / modelW, sz = Mathf.Clamp(lot.d / modelD, 0.8f, 1.3f);
-            float sy = Mathf.Clamp((sx + sz) / 2, 0.8f, 1.3f);
-            float builtD = modelD * sz;
-            for (int k = 0; k < n; k++)
-            {
-                var piece = Instantiate(model, root.transform);
-                piece.name = id;
-                float z = lot.d / 2 - builtD / 2;
-                piece.transform.localPosition = new Vector3((k + 0.5f) * unitW - lot.w / 2 - (mb.center.x * sx), -mb.min.y * sy, z - mb.center.z * sz);
-                piece.transform.localRotation = Quaternion.identity;
-                piece.transform.localScale = new Vector3(sx, sy, sz);
-                foreach (var mr in piece.GetComponentsInChildren<MeshRenderer>())
-                {
-                    var mats = mr.sharedMaterials;
-                    for (int m = 0; m < mats.Length; m++) mats[m] = Tinted(mats[m], tint);
-                    mr.sharedMaterials = mats;
-                }
-            }
-            var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, mb.size.y * sy / 2, lot.d / 2 - builtD / 2);
-            box.size = new Vector3(lot.w, mb.size.y * sy, builtD);
-            _ = dir;
-            LotSurroundings(root.transform, i, lot, lot.w, builtD);
-            return root;
-        }
-
-        Material Tinted(Material m, Color tint)
-        {
-            if (m == null || tint == Color.white) return m;
-            if (tinted.TryGetValue((m, tint), out var t)) return t;
-            t = new Material(m) { name = m.name + " tinted" };
-            if (t.HasProperty("baseColorFactor")) t.SetColor("baseColorFactor", m.GetColor("baseColorFactor") * tint);
-            if (t.HasProperty("_BaseColor")) t.SetColor("_BaseColor", m.GetColor("_BaseColor") * tint);
-            tinted[(m, tint)] = t;
-            return t;
-        }
-
         // ---------------------------------------------------------------------------------------- streaming
-        readonly Dictionary<string, GameObject> streetPrefab = new Dictionary<string, GameObject>();
-        readonly Dictionary<string, GameObject> streetFar = new Dictionary<string, GameObject>();
         readonly Dictionary<string, GameObject> liveStreets = new Dictionary<string, GameObject>();
         (int, int) lastCell = (int.MinValue, int.MinValue);
 
         /// <summary>Bring in what's near <paramref name="at"/> and let go of what's far. Call with force to rebuild now.</summary>
         public void Stream(Vector3 at, bool force = false)
         {
+            if (data == null) return;
             var cell = (Mathf.FloorToInt(at.x / Cell), Mathf.FloorToInt(at.z / Cell));
             if (!force && cell == lastCell) return;
             lastCell = cell;
@@ -901,39 +853,45 @@ namespace HardGraft.Game
             }
         }
 
+        static Vector2[] Mouths(Mouth[] ms)
+        {
+            if (ms == null) return System.Array.Empty<Vector2>();
+            var o = new Vector2[ms.Length];
+            for (int i = 0; i < ms.Length; i++) o[i] = new Vector2(ms[i].x, ms[i].half);
+            return o;
+        }
+
         /// <summary>
-        /// One of the game's streets on its stretch of road. Its glb is in the web game's frame mirrored in x (glTFast):
-        /// local −X runs along the street's +x, local +Z points from the buildings to the road.
+        /// One of the game's streets on its stretch of road, both sides built from its level data by the street
+        /// builder. Each side's holder is that side's own frame: local +X along its x, local +Z from the road into its
+        /// buildings, at its z = 0 (c from the road's centre).
         /// </summary>
         public GameObject LayStreet(Placement p)
         {
-            if (!streetPrefab.TryGetValue(p.id, out var prefab) || prefab == null) return null;
+            var level = LevelData.Get(p.id);
+            if (level == null) return null;
             var root = new GameObject(p.id);
             root.transform.SetParent(streetRoot, false);
             var u = Dir(p.u);
             var b = Vector3.Cross(u, Vector3.up);   // left of u: where the street's own buildings are
             var o = ToWorld(p.origin);
-            // This side: frame z = 0 sits c from the road's centre, towards its buildings; local +Z runs to the road.
-            Side(prefab, root.transform, "near", o + b * p.c, Quaternion.LookRotation(-b, Vector3.up));
+            var near = new GameObject("near").transform;
+            near.SetParent(root.transform, false);
+            near.SetPositionAndRotation(o + b * p.c, Quaternion.LookRotation(b, Vector3.up));
+            var far = new GameObject("far").transform;
+            far.SetParent(root.transform, false);
             // The far side: the same frame turned round about the road's centre, its x running back the other way.
-            if (streetFar.TryGetValue(p.id, out var far) && far != null)
-                Side(far, root.transform, "far", o + u * (p.minX + p.maxX) - b * p.c, Quaternion.LookRotation(b, Vector3.up));
-            LayStreetHouses(p, root.transform);
-            return root;
-        }
-
-        void Side(GameObject prefab, Transform parent, string name, Vector3 at, Quaternion rot)
-        {
-            var go = Instantiate(prefab, parent);
-            go.name = name;
-            go.transform.SetPositionAndRotation(at, rot);
-            // Solid where something stands up off the ground: walls, cars, bins (the sim's world is flat, so floors,
-            // kerbs and road markings need no collision, and the probe's capsule starts above a kerb anyway).
-            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            far.SetPositionAndRotation(o + u * (p.minX + p.maxX) - b * p.c, Quaternion.LookRotation(-b, Vector3.up));
+            float width = p.roadWidth > 0 ? p.roadWidth : WidthOf(p.cls);
+            try
             {
-                if (mf.sharedMesh == null || mf.sharedMesh.bounds.size.y * mf.transform.lossyScale.y < 0.3f) continue;
-                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                StreetBuilder.Build(level, new StreetBuildSpec { far = false, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width }, near, library);
+                // A side street's cut is at its start; on the far side (x reversed) that end is at its far x, which the
+                // spec can't say ("before" only), so the far side of a side street is built whole.
+                StreetBuilder.Build(level, new StreetBuildSpec { far = true, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
             }
+            catch (System.Exception ex) { Debug.LogException(ex); }
+            return root;
         }
 
         /// <summary>Let go of something streamed out (straight away when the editor is previewing the town).</summary>

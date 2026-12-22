@@ -1,0 +1,52 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Theme.uss" />
+    <ui:Style src="Hud.uss" />
+    <ui:Style src="Screens.uss" />
+    <ui:VisualElement name="root" class="hg-root" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="hud roaming" picking-mode="Ignore">
+            <ui:VisualElement name="areaBanner" class="area-banner" picking-mode="Ignore" />
+            <ui:VisualElement name="bossBar" class="boss-bar off" picking-mode="Ignore">
+                <ui:Label name="bossName" class="boss-name f-stencil-900" picking-mode="Ignore" />
+                <ui:VisualElement name="bossSlot" class="boss-slot" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hudTop" class="hud-top" picking-mode="Ignore">
+                <ui:VisualElement name="playerPanel" class="fighter-panel left" picking-mode="Ignore" />
+                <ui:Label name="vs" class="vs f-stencil-900 hidden" text="VS" picking-mode="Ignore" />
+                <ui:VisualElement name="enemyPanel" class="fighter-panel right hidden" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="flow" class="hud-flow" picking-mode="Ignore">
+                <ui:VisualElement name="storyInfo" class="story-info" picking-mode="Ignore">
+                    <ui:VisualElement class="story-row" picking-mode="Ignore">
+                        <ui:Label name="lvl" class="lvl f-head-800" text="LVL 1" picking-mode="Ignore" />
+                        <ui:Label name="money" class="money f-head-800" text="£0" picking-mode="Ignore" />
+                        <ui:Label name="clock" class="hud-clock morning f-ui-700" text="Mon 08:00" picking-mode="Ignore" />
+                        <ui:VisualElement class="story-gap" picking-mode="Ignore" />
+                        <ui:VisualElement name="needs" class="needs-chips" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="xp-bar" picking-mode="Ignore">
+                        <ui:VisualElement name="xpFill" class="xp-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="statusStrip" class="status-strip off" picking-mode="Ignore" />
+                    <ui:Label name="objective" class="objective f-ui-600" picking-mode="Ignore" />
+                    <ui:Label name="route" class="route-line f-head-700 off" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="ntfStack" class="ntf-stack" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hudButtons" class="hud-buttons" picking-mode="Ignore" />
+            <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore" />
+            <ui:VisualElement name="promptWrap" class="prompt-wrap" picking-mode="Ignore">
+                <ui:VisualElement name="prompt" class="prompt off" picking-mode="Ignore" />
+                <ui:VisualElement name="subBar" class="sub-bar off" picking-mode="Ignore">
+                    <ui:VisualElement name="subFill" class="sub-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="notices" class="notices" picking-mode="Ignore" />
+            <ui:VisualElement name="hurtEdge" class="hurt-edge" picking-mode="Ignore" />
+            <ui:Label name="combo" class="combo f-stencil-900" picking-mode="Ignore" />
+            <ui:VisualElement name="floaters" class="layer" picking-mode="Ignore" />
+            <ui:VisualElement name="bubbles" class="layer" picking-mode="Ignore" />
+            <ui:VisualElement name="markers" class="layer" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="screens" class="layer" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

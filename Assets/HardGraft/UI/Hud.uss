@@ -1,0 +1,731 @@
+/* The in-game HUD, ported from street-fight-uk/src/ui/Hud.ts with styles.css (layout) and theme.css (look).
+   Sizes are the web game's CSS pixels at a 1920 x 1080 window (the panel's reference resolution). */
+
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+.off {
+    display: none;
+}
+.hidden {
+    visibility: hidden;
+}
+
+/* ---- Fighters: a stencilled name over two painted slots ------------------------------------------------- */
+.hud-top {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    flex-direction: row;
+    align-items: flex-start;
+}
+.fighter-panel {
+    flex-grow: 1;
+    flex-basis: 0;
+    max-width: 460px;
+}
+.fighter-panel.right {
+    margin-left: auto;
+}
+.name-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 27px;
+    margin-bottom: 3px;
+}
+.fighter-panel.right .name-row {
+    flex-direction: row-reverse;
+}
+.fighter-name {
+    font-size: 22px;
+    letter-spacing: 0.66px;
+    color: var(--text);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+}
+.fatigue {
+    font-size: 14px;
+    letter-spacing: 0.56px;
+    color: var(--neon-blue);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+    margin-bottom: 2px;
+}
+.exhausted .fatigue, .ko .fatigue {
+    color: var(--no-entry);
+}
+.bar-health {
+    height: 18px;
+}
+.bar-stamina {
+    height: 7px;
+    margin-top: 5px;
+    width: 82%;
+}
+.fighter-panel.right .bar-stamina {
+    align-self: flex-end;
+}
+.bar-text {
+    position: absolute;
+    right: 8px;
+    top: 1px;
+    font-size: 14px;
+    color: var(--text);
+    background-color: rgba(14, 15, 12, 0.45);
+    padding: 0 3px;
+    text-shadow: 0 1px 1px rgb(0, 0, 0);
+}
+.fighter-panel.right .bar-text {
+    right: auto;
+    left: 8px;
+}
+.style-row {
+    margin-top: 3px;
+    font-size: 14px;
+    letter-spacing: 0.28px;
+    color: var(--muted);
+    text-shadow: 0 1px 3px rgb(0, 0, 0);
+}
+.fighter-panel.right .style-row {
+    -unity-text-align: upper-right;
+}
+.vs {
+    font-size: 22px;
+    color: var(--no-entry);
+    opacity: 0.8;
+    padding-top: 18px;
+    margin: 0 14px;
+}
+/* Roaming, your own bars need no name over them: it's you. */
+.roaming .fighter-panel.left .name-row, .roaming .fighter-panel.left .style-row {
+    display: none;
+}
+
+/* ---- The boss: name over a long bar at the bottom ----------------------------------------------------- */
+.boss-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    width: 720px;
+    translate: -50% 0;
+}
+.boss-bar.over-hotbar {
+    bottom: 90px;
+}
+.boss-name {
+    font-size: 24px;
+    letter-spacing: 1.44px;
+    color: var(--sign-white);
+    text-shadow: 0 2px 0 rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+    margin-bottom: 4px;
+}
+.boss-slot {
+    height: 14px;
+}
+
+/* ---- The column under the bars: level, money, clock, the job in hand, notifications ------------------- */
+.hud-flow {
+    position: absolute;
+    top: 134px;
+    left: 12px;
+    right: 12px;
+    align-items: flex-start;
+}
+.story-info {
+    align-items: flex-start;
+    max-width: 560px;
+    width: 100%;
+    margin-bottom: 6px;
+}
+.fighting .story-info {
+    display: none;
+}
+.story-row {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 26px;
+    font-size: 19px;
+    letter-spacing: 0.38px;
+}
+.lvl {
+    color: var(--ink);
+    background-color: var(--sign-white);
+    padding: 0 6px;
+    border-width: 1.5px;
+    border-color: var(--ink);
+    height: 26px;
+    -unity-text-align: middle-center;
+    font-size: 19px;
+    margin-right: 10px;
+}
+.money {
+    color: var(--sign-white);
+    text-shadow: 0 1px 0 rgb(0, 0, 0);
+    padding: 0 2px;
+    font-size: 19px;
+    margin-right: 10px;
+}
+.hud-clock {
+    font-size: 14.8px;
+    letter-spacing: 0.59px;
+    color: #f3efe6;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-radius: 3px;
+    padding: 1px 6px 1px 6px;
+    border-left-width: 2px;
+    border-color: #f3efe6;
+    text-shadow: 0 1px 0 rgb(0, 0, 0);
+}
+.hud-clock.morning { border-color: #f2c14e; }
+.hud-clock.afternoon { border-color: #f3efe6; }
+.hud-clock.evening { border-color: #e8743b; }
+.hud-clock.night { border-color: #5b7bd5; color: #cfd8f5; }
+.story-gap {
+    flex-grow: 1;
+}
+.needs-chips {
+    flex-direction: row;
+}
+.need-chip {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    background-color: rgba(16, 18, 26, 0.85);
+    border-width: 2px;
+    border-color: var(--accent);
+    margin-left: 5px;
+    align-items: center;
+    justify-content: center;
+}
+.need-chip.u2 {
+    border-color: var(--no-entry);
+}
+.need-chip .need-icon {
+    width: 70%;
+    height: 70%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.xp-bar {
+    width: 170px;
+    height: 3px;
+    background-color: var(--pit);
+    opacity: 0.55;
+    margin-top: 5px;
+}
+.xp-fill {
+    height: 100%;
+    background-color: var(--neon-blue);
+}
+.status-strip {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 5px;
+}
+.status-chip {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 10px;
+    margin-right: 6px;
+    font-size: 14px;
+    letter-spacing: 0.28px;
+    color: #ffb070;
+}
+.status-chip.hot {
+    color: #ffffff;
+}
+.status-chip .chip-text {
+    font-size: 14px;
+    color: #ffb070;
+}
+.status-chip.hot .chip-text {
+    color: #ffffff;
+}
+.status-chip.weapon .chip-text {
+    color: var(--text);
+}
+.wbar {
+    width: 46px;
+    height: 4px;
+    margin-left: 8px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+.wbar-fill {
+    height: 100%;
+}
+.objective {
+    margin-top: 5px;
+    max-width: 100%;
+    font-size: 15px;
+    color: #f2f0ea;
+    background-color: rgba(12, 14, 20, 0.78);
+    padding: 5px 12px;
+    border-left-width: 3px;
+    border-color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.objective.open {
+    white-space: normal;
+}
+.route-line {
+    margin-top: 5px;
+    font-size: 15px;
+    color: #ffffff;
+    background-color: var(--flag-blue);
+    padding: 3px 9px 2px 7px;
+    border-width: 1.5px;
+    border-color: #ffffff;
+}
+
+/* ---- Notifications: cards that drop in under the top bars, newest on top, three at most ---------------- */
+.ntf-stack {
+    align-self: center;
+    width: 440px;
+}
+.ntf {
+    flex-direction: row;
+    align-items: center;
+    padding: 7px 12px 7px 8px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background-color: rgba(16, 18, 26, 0.9);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+}
+.ntf.warn {
+    background-color: rgba(58, 14, 18, 0.92);
+    border-color: rgba(232, 51, 58, 0.45);
+}
+.ntf-accent {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: var(--accent);
+}
+.ntf.cash .ntf-accent { background-color: #4fc16a; }
+.ntf.item .ntf-accent { background-color: var(--neon-blue); }
+.ntf.warn .ntf-accent { background-color: var(--no-entry); }
+.ntf-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.06);
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+.ntf-icon-img {
+    width: 88%;
+    height: 88%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.ntf-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.ntf-title {
+    font-size: 16.7px;
+    color: #f2f0ea;
+    white-space: normal;
+}
+.ntf-body {
+    font-size: 15.5px;
+    color: #f2f0ea;
+    opacity: 0.92;
+    white-space: normal;
+}
+.ntf-count {
+    align-self: flex-start;
+    font-size: 14px;
+    margin-left: 10px;
+    color: var(--accent);
+}
+.ntf.cash .ntf-count { color: #4fc16a; }
+.ntf.item .ntf-count { color: var(--neon-blue); }
+
+/* ---- Buttons, top right: the bag, the phone, pause ----------------------------------------------------- */
+.hud-buttons {
+    position: absolute;
+    top: 84px;
+    right: 16px;
+    flex-direction: row;
+}
+.hud-btn {
+    width: 44px;
+    height: 44px;
+    margin-left: 6px;
+    align-items: center;
+    justify-content: center;
+}
+.hud-btn-icon {
+    width: 34px;
+    height: 34px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.hud-btn .k {
+    position: absolute;
+    right: 3px;
+    bottom: 1px;
+    font-size: 10px;
+    color: var(--faint);
+}
+.slot-count {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    min-width: 20px;
+    padding: 0 3px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    -unity-text-align: middle-center;
+    color: #111111;
+    background-color: var(--sign-white);
+}
+.bag-btn.full .slot-count {
+    color: #ffffff;
+    background-color: var(--no-entry);
+}
+.bell-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: var(--no-entry);
+    border-width: 2px;
+    border-color: #10121a;
+}
+.pause-bars {
+    flex-direction: row;
+}
+.pause-bar {
+    width: 4px;
+    height: 13px;
+    margin: 0 1.5px;
+    background-color: var(--sign-white);
+}
+.bail-btn {
+    position: absolute;
+    top: 134px;
+    right: 16px;
+    width: auto;
+    padding: 6px 12px;
+    align-items: center;
+}
+.bail-btn .bail-title {
+    font-size: 17px;
+    color: #ffffff;
+}
+.bail-btn .bail-cost {
+    font-size: 12px;
+    color: #ffffff;
+}
+
+/* ---- Hotbar: medical, food and drink, stamina, weapon -------------------------------------------------- */
+.hotbar {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    translate: -50% 0;
+    flex-direction: row;
+}
+.hb-slot {
+    width: 58px;
+    height: 58px;
+    margin: 0 4px;
+    overflow: hidden;
+}
+.hb-ico {
+    position: absolute;
+    left: 13%;
+    top: 7%;
+    width: 74%;
+    height: 74%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.hb-slot.empty .hb-ico {
+    opacity: 0.28;
+    -unity-background-image-tint-color: rgb(150, 150, 150);
+}
+.hb-k {
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    font-size: 13px;
+    color: var(--accent);
+    text-shadow: 0 1px 2px rgb(0, 0, 0);
+}
+.hb-n {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    min-width: 18px;
+    padding: 0 3px;
+    border-radius: 6px;
+    font-size: 11px;
+    -unity-text-align: middle-center;
+    color: #111111;
+    background-color: var(--sign-white);
+}
+.hb-bar {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 16px;
+    height: 3px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+.hb-bar-fill {
+    height: 100%;
+}
+.hb-cd {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 13px;
+    background-color: rgba(8, 10, 16, 0.6);
+}
+.hb-tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 13px;
+    font-size: 9.5px;
+    letter-spacing: 0.76px;
+    color: #ffffff;
+    -unity-text-align: middle-center;
+}
+.hb-slot.food .hb-tag {
+    font-size: 8.5px;
+    letter-spacing: 0;
+}
+.hb-slot.stamina .hb-tag {
+    letter-spacing: 0;
+}
+
+/* ---- The context prompt: a slim pill just above the hotbar ---------------------------------------------- */
+.prompt-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 108px;
+    translate: -50% 0;
+    align-items: center;
+}
+.prompt {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background-color: rgba(14, 15, 18, 0.86);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+.prompt-text {
+    font-size: 17px;
+    color: #f4f4f6;
+}
+.prompt-what {
+    font-size: 14px;
+    letter-spacing: 0.84px;
+    color: #ff5a60;
+    margin-right: 10px;
+}
+.kbd {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    margin: 0 4px;
+    border-radius: 6px;
+    background-color: #ffffff;
+    border-bottom-width: 2px;
+    border-color: rgba(0, 0, 0, 0.5);
+    font-size: 12px;
+    letter-spacing: 0.24px;
+    color: #111111;
+    -unity-text-align: middle-center;
+}
+.prompt.interact .kbd {
+    margin: 0 10px 0 0;
+}
+.prompt.locked {
+    opacity: 0.7;
+}
+.sub-bar {
+    margin-top: 6px;
+    width: 260px;
+    height: 8px;
+    background-color: var(--pit);
+    border-width: 2px;
+    border-color: var(--ink);
+}
+.sub-fill {
+    height: 100%;
+    background-color: var(--no-entry);
+}
+
+/* ---- Entering an area: the painted name, the other name in a red strip under it ------------------------ */
+.area-banner {
+    position: absolute;
+    top: 22%;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+}
+.place-title {
+    font-size: 58px;
+    color: var(--sign-white);
+    -unity-text-align: middle-center;
+    text-shadow: 0 3px 2px rgba(0, 0, 0, 0.6);
+}
+.title-art {
+    -unity-background-scale-mode: scale-to-fit;
+}
+.place-sub {
+    margin-top: 4px;
+    font-size: 20px;
+    letter-spacing: 1.2px;
+    color: var(--sign-white);
+    background-color: var(--accent);
+    padding: 2px 12px;
+}
+
+/* ---- Call-outs: stencilled spray across the screen ------------------------------------------------------ */
+.notices {
+    position: absolute;
+    top: 24%;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+.notice {
+    margin-bottom: 6px;
+    -unity-text-align: middle-center;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+.notice.big {
+    font-size: 96px;
+    letter-spacing: -0.96px;
+    color: var(--accent);
+}
+.notice.info {
+    font-size: 30px;
+    letter-spacing: 1.8px;
+    color: var(--sign-white);
+}
+.notice.warn {
+    font-size: 34px;
+    letter-spacing: 2px;
+    color: var(--accent);
+}
+.notice-art {
+    align-items: center;
+}
+.combo {
+    position: absolute;
+    left: 20px;
+    top: 34%;
+    font-size: 38px;
+    color: var(--accent);
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+}
+.floater {
+    position: absolute;
+    font-size: 26px;
+    color: #ffffff;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+    translate: -50% -50%;
+}
+.floater.clean { color: var(--accent); }
+.floater.block { color: #b8c8d8; }
+.hurt-edge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+}
+
+/* ---- Speech: white sign-board bubbles over heads --------------------------------------------------------- */
+.speech {
+    position: absolute;
+    max-width: 240px;
+    padding: 6px 10px 7px;
+    border-radius: 2px;
+    background-color: var(--sign-white);
+    border-width: 1.5px;
+    border-color: var(--ink);
+    translate: -50% -100%;
+}
+.speech-name {
+    font-size: 12px;
+    letter-spacing: 0.48px;
+    color: var(--no-entry);
+}
+.speech-text {
+    font-size: 14px;
+    color: var(--ink);
+    white-space: normal;
+}
+.speech-tail {
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    width: 14px;
+    height: 7px;
+    margin-left: -7px;
+}
+
+/* ---- Edge markers: someone coming at you from off screen ---------------------------------------------- */
+.edge-marker {
+    position: absolute;
+    width: 16px;
+    height: 28px;
+    translate: 0 -50%;
+    opacity: 0.55;
+}
+.edge-marker.near {
+    opacity: 1;
+}
+
+/* ---- Pussying out: slammed across the middle of the screen ---------------------------------------------- */
+.shame {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    align-items: center;
+}
+.shame-title {
+    font-size: 110px;
+    color: var(--accent);
+    text-shadow: 0 4px 0 rgba(0, 0, 0, 0.7);
+}
+.shame-sub {
+    font-size: 22px;
+    color: var(--sign-white);
+    text-shadow: 0 2px 0 rgb(0, 0, 0);
+}

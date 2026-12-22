@@ -1,0 +1,55 @@
+/* Hard Graft "Council Estate Grime" (street-fight-uk/src/ui/theme.css), the tokens and type every screen shares.
+   Type:  Big Shoulders Stencil  titles, call-outs (display)
+          Big Shoulders          headings, buttons, numbers (head)
+          Inter / Inter Display  reading text, prompts, dialogs (ui)
+   Big Shoulders is a variable font on the web; Unity can't pick a weight from one, so each weight the CSS uses
+   is baked out as its own file (Medium 500, Bold 700, ExtraBold 800, Black 900; the Stencil at 600, 800, 900). */
+
+:root, .hg-root {
+    --asphalt: #1b2133;
+    --asphalt-2: #242b40;
+    --pit: #0c101c;
+    --concrete: #c3c8d6;
+    --concrete-2: #e6e9f1;
+    --sign-white: #f5f6fa;
+    --ink: #0d1120;
+    --accent: #e8333a;
+    --accent-deep: #b3141f;
+    --flag-blue: #1f4fd1;
+    --neon-blue: #3d86ff;
+    --no-entry: #c8102e;
+    --text: #eef0f6;
+    --muted: #9aa1b4;
+    --faint: #646b80;
+    -unity-font: url("Fonts/Inter-Regular.ttf");
+    -unity-font-definition: initial;
+    color: #eef0f6;
+    font-size: 16px;
+}
+
+.hg-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Type, by family and weight. */
+.f-stencil-600 { -unity-font: url("Fonts/BigShouldersStencil-SemiBold.ttf"); -unity-font-definition: initial; }
+.f-stencil-800 { -unity-font: url("Fonts/BigShouldersStencil-ExtraBold.ttf"); -unity-font-definition: initial; }
+.f-stencil-900 { -unity-font: url("Fonts/BigShouldersStencil-Black.ttf"); -unity-font-definition: initial; }
+.f-head-500 { -unity-font: url("Fonts/BigShoulders-Medium.ttf"); -unity-font-definition: initial; }
+.f-head-700 { -unity-font: url("Fonts/BigShoulders-Bold.ttf"); -unity-font-definition: initial; }
+.f-head-800 { -unity-font: url("Fonts/BigShoulders-ExtraBold.ttf"); -unity-font-definition: initial; }
+.f-head-900 { -unity-font: url("Fonts/BigShoulders-Black.ttf"); -unity-font-definition: initial; }
+.f-ui-400 { -unity-font: url("Fonts/Inter-Regular.ttf"); -unity-font-definition: initial; }
+.f-ui-600 { -unity-font: url("Fonts/Inter-SemiBold.ttf"); -unity-font-definition: initial; }
+.f-ui-700 { -unity-font: url("Fonts/Inter-Bold.ttf"); -unity-font-definition: initial; }
+.f-disp-800 { -unity-font: url("Fonts/InterDisplay-ExtraBold.ttf"); -unity-font-definition: initial; }
+.f-disp-900 { -unity-font: url("Fonts/InterDisplay-Black.ttf"); -unity-font-definition: initial; }
+
+Label {
+    padding: 0;
+    margin: 0;
+}

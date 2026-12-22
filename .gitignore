@@ -37,3 +37,7 @@ crashlytics-build.properties
 # The asset library (Desktop/HardGraft/HARD_GRAFT_ASSETS, 4 GB): imported, not versioned
 /Assets/HardGraft/Library/
 /Assets/HardGraft/Library.meta
+
+# Unity crash recovery
+/Assets/_Recovery/
+/Assets/_Recovery.meta

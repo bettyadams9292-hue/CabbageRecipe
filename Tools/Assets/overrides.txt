@@ -13,7 +13,6 @@ uy0rfqr3|90|||8.5||
 ghdoa2as||||7.5||parade of five shop units, flats over
 zfz07mol||||7.5||parade of five shop units, flats over
 rl5wrk3s||||8.5||two-storey office
-9s4qsjg5|180|||||a few stray fragments float near it
 ny9fcu0w||||5||single-storey supermarket
 2xcqk4jv||||7.5||
 ykis2hnx|90|||13||four-storey tenement
@@ -32,14 +31,12 @@ ycoym45b||backdrop.skyline|height|60|yes|a grey city skyline card: distant backd
 # --- Vehicles
 vjs5sw5j|90|||||
 n0mzg0i6||||||a toy robot, not a car
-w8hkqrix|||height|3.2||a stubby model (wide for its length): scaled by height, so 9.6 m long and 3.7 m wide
 # --- Street furniture (lamps: the arm reaches over the road, +Z)
 0t9uq23s|90|||||arm reaches +Z
 t2iby0ad|90|||||arm reaches +Z
 7kt11g9k||||||arm reaches +Z
 1b0thu7v|90|||||
 8h1nmzme|90|||||
-v61xpxen|90|||||
 btssctec||||||lumpy, melted-looking lid
 egrs8xcu|90|||||open side faces +Z
 539tpafp|90|||||open side faces +Z
@@ -76,7 +73,6 @@ w6ouipxg|||||no|only fragments of the fence; no floor
 # --- Trees
 zafblut8||tree.park|height|10||a broad spreading tree
 feci3pu0|||height|6.5||lollipop street tree in its own tree pit
-3renrfqr||||||loose leaf clumps round its base
 # --- Litter and debris
 n8hlum5j||litter.bike_frame|long|1.05||a bare bicycle frame
 3hci7bq8||litter.cigarette|long|0.085||one cigarette
@@ -91,7 +87,6 @@ c7dq94f8|180|||||
 1mlzaal1|270|||||
 r8uwnk8x||street.utility_pit|long|1.2||a concrete cable pit with its lid
 jyahbdzi|90|||||
-cj9173zp||||||modelled lying flat (face up)
 # --- scale fixes from the scale sheets
 hhhvejlz||||3.4||
 67kvbgbn||||1.8||its three bins come out at about 1.07 m
@@ -117,3 +112,10 @@ qsiuogdf|90|||||
 75pfbu4x|90|||||
 44pkw08c|90|||||
 qw2cxb8v|||height|1.6||four flash sheets framed in a column
+# --- coordinator fixes (round 2)
+w8hkqrix|||width|2.86||a stubby model: scaled so its body is 2.55 m wide (2.86 over the mirrors), which makes it 7.5 m long and 2.5 m tall
+r2dgkp0d||litter.bottle_wine|long|0.3||modelled lying on its side (no pitch in the library): used as a dropped bottle
+cj9173zp|||||no|modelled lying flat (face up) and the library can't pitch it; use jyahbdzi
+9s4qsjg5|180||||no|stray fragments float round it; use rx8tv15v TownhouseFacade
+3renrfqr|||||no|loose leaf clumps round its base; use lfdzx988 BoxwoodShrub
+v61xpxen|90||width|1.6||Victorian bench with tall cast-iron ends: 1.6 wide, 0.92 tall, 0.89 deep
