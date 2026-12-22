@@ -161,6 +161,9 @@ namespace HardGraft.Game.Areas
             public GroundItem item;
             public LevelData.Container container;
             public bool empty;
+            /// <summary>A door: shut for the night (world/hours.ts shutText), or its shop shut after a robbery.</summary>
+            public string shut;
+            public bool shopShut;
             /// <summary>Something a system lets you use (GameSystem.Interactions).</summary>
             public WorldInteraction world;
         }
@@ -190,7 +193,11 @@ namespace HardGraft.Game.Areas
                         if (ex.kind != "door" || IsJunction(ex)) continue;
                         // The door is on the wall behind its exit spot: stand anywhere in front of it.
                         var at = a.frame.World(ex.x, Mathf.Max(ex.z, lv.bounds != null ? lv.bounds.minZ : ex.z) + 0.4f);
-                        Consider(new Interactable { kind = "exit", area = a, at = at, label = ex.label, exit = ex, locked = !string.IsNullOrEmpty(ex.requires) && !GameSession.Has(ex.requires) }, INTERACT_RANGE, 0);
+                        // World.ts findInteractable: locked by the story, by the clock (hours.ts), or a shop shut after it was robbed.
+                        var shut = Core.GameClock.shutText(ex.to, GameSession.Clock);
+                        bool shopShut = !string.IsNullOrEmpty(ex.shop) && !GameSession.IsShopOpen(ex.shop);
+                        bool locked = shut != null || shopShut || (!string.IsNullOrEmpty(ex.requires) && !GameSession.Has(ex.requires));
+                        Consider(new Interactable { kind = "exit", area = a, at = at, label = ex.label, exit = ex, locked = locked, shut = shut, shopShut = shopShut }, INTERACT_RANGE, 0);
                     }
                 if (lv.stations != null)
                     foreach (var s in lv.stations)
@@ -208,18 +215,29 @@ namespace HardGraft.Game.Areas
                     }
             }
             foreach (var w in GameSystems.Interactions(pos))
-                Consider(new Interactable { kind = "world", at = w.at, label = w.what, locked = w.locked, world = w }, w.range, 0);
+                Consider(new Interactable { kind = "world", at = w.at, label = (string.IsNullOrEmpty(w.what) ? "" : w.what + "|") + w.verb, locked = w.locked, world = w }, w.range, 0);
             return best;
         }
 
-        static string PromptOf(Interactable it)
+        /// <summary>What USE does, as Game.updatePrompt words it: "how", with " (shut, opens at 08:00)" or " (locked)" on a door.</summary>
+        static string PromptOf(Interactable it) => SplitLabel(it).how + Why(it);
+
+        /// <summary>House labels are "THING|What it does": the plate shows THING, then the key, then what it does.</summary>
+        static (string what, string how) SplitLabel(Interactable it)
         {
             var label = it.label ?? "";
             int bar = label.IndexOf('|');
-            if (bar >= 0) label = label.Substring(bar + 1);
-            if (it.kind == "container" && it.empty) label += " (empty)";
-            if (it.kind == "exit" && it.locked) label += " (locked)";
-            return label;
+            return bar >= 0 ? (label.Substring(0, bar), label.Substring(bar + 1)) : (null, label);
+        }
+
+        static string Why(Interactable it) => it.kind == "exit" && it.shut != null ? " (" + it.shut.Replace("Shut. Opens", "shut, opens") + ")" : (it.kind == "exit" || it.kind == "world") && it.locked ? " (locked)" : "";
+
+        /// <summary>Game.updatePrompt: "WHAT\u0001⟦E⟧ how (why)", the key as the device you last used.</summary>
+        static string PromptText(Interactable it)
+        {
+            var (what, how) = SplitLabel(it);
+            var key = PlayerInput.Current != null && PlayerInput.Current.LastDevice == InputSource.Gamepad ? "LB" : "E";
+            return (what != null ? what + "\u0001" : "") + "\u27e6" + key + "\u27e7 " + how + Why(it);
         }
 
         /// <summary>USE: whatever's nearest (World.ts interact).</summary>
@@ -230,7 +248,9 @@ namespace HardGraft.Game.Areas
             switch (it.kind)
             {
                 case "exit":
-                    if (it.locked) { GameSession.Toast(it.exit.lockedText ?? "Locked", "warn"); return true; }
+                    // World.ts interact: shut for the night says when it opens; a robbed shop says for how long; else the lock's own text.
+                    if (it.locked && it.shut != null && !it.shopShut && (string.IsNullOrEmpty(it.exit.requires) || GameSession.Has(it.exit.requires))) { GameSession.Toast(it.shut + ". Open " + Core.GameClock.hoursText(it.exit.to) + ".", "warn"); return true; }
+                    if (it.locked) { GameSession.Toast(it.shopShut ? "Shutters down. Closed for " + (GameSession.Shop(it.exit.shop).closedUntil - GameSession.Trips) + " more trips after what happened." : it.exit.lockedText ?? "Locked", "warn"); return true; }
                     if (GameSession.Locked) { GameSession.Toast("Not while there’s a fight on", "warn"); return true; }
                     GoThrough(it.area, it.exit);
                     return true;

@@ -239,9 +239,11 @@ namespace HardGraft.Game.Areas
             HudModel.Bank = GameSession.Bank;
             HudModel.SlotsUsed = GameSession.Inventory.Count;
             HudModel.SlotsCap = GameSession.InventoryCap;
-            var prompt = it != null ? PromptOf(it) : "";
-            HudModel.Prompt = string.IsNullOrEmpty(prompt) ? "" : prompt + "\u0001\u27e6E\u27e7 " + (it.kind == "container" ? "Search" : it.kind == "item" ? "Pick up" : it.kind == "exit" ? "Go in" : it.world != null ? it.world.verb : "Use");
-            HudModel.PromptInteract = it != null;
+            // Game.updatePrompt: a hold, a finisher, getting up come first; else what USE does here (only when you're free).
+            var fight = FightPrompt();
+            bool canUse = fight == null && it != null && Player != null && Player.IsFree && (hud == null || !hud.ScreenOpen);
+            HudModel.Prompt = fight ?? (canUse ? PromptText(it) : "");
+            HudModel.PromptInteract = canUse;
             var act = ActiveEncounter(out _);
             HudModel.Boss = act != null && act.boss != null && act.bossDef != null ? new HudModel.BossInfo { fighter = act.boss, name = act.bossDef.name, title = act.bossDef.title } : null;
         }
@@ -251,7 +253,9 @@ namespace HardGraft.Game.Areas
         {
             var p = Player;
             if (p == null) return;
-            p.stats.level = GameSession.Level;
+            // Progress.fighterConfig and applyModifiers: your attributes, styles, level, upgrades, gear, buffs, injuries, needs.
+            GameSession.ApplyCharacter(p);
+            GameSession.ApplyModifiers(p);
             p.vitals.Reset();
             p.poise = p.stats.MaxPoise;
             var held = GameSession.Held;
@@ -359,14 +363,19 @@ namespace HardGraft.Game.Areas
         /// <summary>The last area the systems were told you're in, and the entry you're coming in by (null: on foot).</summary>
         string toldArea, arrivingBy;
 
+        string tripArea;
+
         void SetHere(Live a)
         {
             if (here == a) return;
             bool first = here == null;
             here = a;
             var lv = a.level;
-            // Each area change is a trip: the game's clock for refills and restocks.
-            if (!first) GameSession.Trips++;
+            // Each area change is a trip (Progress.tick): refills and restocks, heat cooling, the record ageing.
+            GameSession.EnterDistrict(lv.district);
+            if (tripArea != null && tripArea != lv.id) GameSession.Tick();
+            tripArea = lv.id;
+            GameSession.InHouse = lv.id == "home" || lv.id == "basement";
             GameSession.Area = lv.id;
             GameSession.AreaName = lv.name;
             GameSession.District = lv.district;

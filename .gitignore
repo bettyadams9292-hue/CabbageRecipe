@@ -41,3 +41,4 @@ crashlytics-build.properties
 # Unity crash recovery
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+/Drafts/.landing/

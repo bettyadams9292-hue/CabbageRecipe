@@ -26,6 +26,19 @@ const data = `C:/Program Files/Unity/Hub/Editor/${v}/Editor/Data/DotNetSdk`;
 const sdk = readdirSync(`${data}/sdk`).find((d) => existsSync(`${data}/sdk/${d}/Roslyn/bincore/csc.dll`));
 const out = mkdtempSync(join(tmpdir(), 'hgcheck-'));
 
+// One landing at a time: checking and copying must not interleave with another department's.
+const lock = 'Drafts/.landing';
+if (land) {
+  const until = Date.now() + 60000;
+  for (;;) {
+    try { mkdirSync(lock); break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    try { if (Date.now() - statSync(lock).mtimeMs > 120000) { rmSync(lock, { recursive: true, force: true }); continue; } } catch { continue; }
+    if (Date.now() > until) { console.error('someone else is landing (Drafts/.landing): try again shortly'); rmSync(out, { recursive: true, force: true }); process.exit(3); }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  process.on('exit', () => rmSync(lock, { recursive: true, force: true }));
+}
+
 const sources = (dir) => {
   const all = new Set([...walk(`Assets/HardGraft/Scripts/${dir}`), ...[...drafts.keys()].filter((p) => p.startsWith(`Assets/HardGraft/Scripts/${dir}/`))].filter((p) => p.endsWith('.cs')));
   return [...all].map((p) => drafts.get(p) ?? p).filter((p) => statSync(p).size > 0);

@@ -12,7 +12,8 @@ namespace HardGraft.Game
     {
         public struct Door
         {
-            public float x, w, h;
+            /// <summary>Along the front from the model's centre, width, height, sill (doors up steps), in metres at the model's size now.</summary>
+            public float x, w, h, y;
             /// <summary>'d' front door, 's' shop door, 'e' entrance (flats, offices), 'g' garage door.</summary>
             public char kind;
             /// <summary>A way in on foot (not a garage door).</summary>
@@ -20,12 +21,15 @@ namespace HardGraft.Game
         }
 
         static Dictionary<string, Door[]> doors;
+        /// <summary>Each model's width when its doors were measured (the figures scale with it if the library rescales).</summary>
+        static Dictionary<string, float> measured;
         static List<string> holed, parts;
 
         static void Load()
         {
             if (doors != null) return;
             doors = new Dictionary<string, Door[]>();
+            measured = new Dictionary<string, float>();
             holed = new List<string>();
             parts = new List<string>();
             var text = Resources.Load<TextAsset>("Data/doors");
@@ -47,12 +51,13 @@ namespace HardGraft.Game
                         var p = item.Trim().Split(':');
                         int o = 0;
                         char kind = 'd';
-                        if (p.Length == 4) { kind = p[0].Length > 0 ? p[0][0] : 'd'; o = 1; }
+                        if (p.Length > 0 && p[0].Length == 1 && char.IsLetter(p[0][0])) { kind = p[0][0]; o = 1; }
                         if (p.Length - o < 3) continue;
-                        list.Add(new Door { kind = kind, x = F(p[o]), w = F(p[o + 1]), h = F(p[o + 2]) });
+                        list.Add(new Door { kind = kind, x = F(p[o]), w = F(p[o + 1]), h = F(p[o + 2]), y = p.Length - o > 3 ? F(p[o + 3]) : 0f });
                     }
                 }
                 doors[id] = list.ToArray();
+                if (f.Length > 3 && f[3].Trim().StartsWith("W=")) measured[id] = F(f[3].Trim().Substring(2));
             }
         }
 
@@ -62,7 +67,13 @@ namespace HardGraft.Game
         public static Door[] Of(HGAssetLibrary.Entry e)
         {
             Load();
-            return e != null && doors.TryGetValue(e.id, out var d) ? d : System.Array.Empty<Door>();
+            if (e == null || !doors.TryGetValue(e.id, out var d)) return System.Array.Empty<Door>();
+            // Measured at one size: scale to the model's size now.
+            if (!measured.TryGetValue(e.id, out float w0) || w0 <= 0.01f || Mathf.Abs(e.size.x / w0 - 1f) < 0.002f) return d;
+            float k = e.size.x / w0;
+            var scaled = new Door[d.Length];
+            for (int i = 0; i < d.Length; i++) scaled[i] = new Door { kind = d[i].kind, x = d[i].x * k, w = d[i].w * k, h = d[i].h * k, y = d[i].y * k };
+            return scaled;
         }
 
         /// <summary>Is this model listed at all (so "no doors" means measured, not unknown)?</summary>

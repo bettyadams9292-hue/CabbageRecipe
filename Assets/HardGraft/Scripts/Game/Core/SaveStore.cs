@@ -137,11 +137,12 @@ namespace HardGraft.Game.Core
             return o;
         }
 
-        /// <summary>Empty a slot (main, backup, snapshot). Slot 1 also loses the first port's single file.</summary>
+        /// <summary>Empty a slot (main, backup, snapshot). Slot 1 also sets the first port's single file aside.</summary>
         public static void ClearSlot(int slot)
         {
             foreach (var k in new[] { MAIN(slot), BACKUP(slot), SNAP(slot) }) { Remove(k); Remove(SUM(k)); }
-            if (slot == 1) { try { if (File.Exists(GameSession.SavePath)) File.Delete(GameSession.SavePath); } catch { } }
+            // The first port's single file isn't thrown away: it's set aside (….bak), so a new game in slot 1 doesn't pick it up again.
+            if (slot == 1) { try { var old = GameSession.SavePath; if (File.Exists(old)) File.Copy(old, old + ".bak", true); if (File.Exists(old)) File.Delete(old); } catch { } }
         }
 
         public static void Clear() => ClearSlot(Slot);

@@ -706,9 +706,13 @@ namespace HardGraft.Game
             go.transform.localScale = new Vector3(kx, 1, 1);
             if (u.mirror && go.transform.childCount > 0)
             {
+                // Mirrored along the street: a flip between the holder and the model's own turn, so a model the library
+                // turned (its yaw) is mirrored along its front, not front to back.
                 var n = go.transform.GetChild(0);
-                n.localScale = new Vector3(-n.localScale.x, n.localScale.y, n.localScale.z);
-                n.localPosition = new Vector3(-n.localPosition.x, n.localPosition.y, n.localPosition.z);
+                var flip = new GameObject("mirrored").transform;
+                flip.SetParent(go.transform, false);
+                flip.localScale = new Vector3(-1, 1, 1);
+                n.SetParent(flip, false);
             }
             StreetKit.ApplyTint(go, tint);
             var bc = go.AddComponent<BoxCollider>();
@@ -747,7 +751,7 @@ namespace HardGraft.Game
                 }
                 else Block(buildings, "shutter", new Vector3(sx, 0, -back - 0.05f), new Vector3(Mathf.Min(4.5f, w - 3f), 4.2f, 0.1f), StreetKit.Colour(Hex("#9aa0a4"), 0.4f));
                 // The personnel door: a shed has none of its own, so a door set into the cladding.
-                foreach (float d in doors) if (d > a0 && d < a1) { DoorPart(d); doorsPlaced.Add(d); }
+                foreach (float d in doors) if (d > a0 && d < a1 && KeepBuilding(d)) { DoorPart(d); DoorCue(new Cue { x = d, side = d < sx ? -1f : 1f, w = 1.25f, top = 2.25f }); }
             }
         }
 
@@ -792,17 +796,17 @@ namespace HardGraft.Game
         void Solid(LevelData.Facade f, string label, StreetRng r, string asKind, List<float> doors)
         {
             string kind = asKind ?? f.kind;
-            var stock = StreetKit.Buildings(lib, SolidRoles(kind));
             bool same = kind == "terrace" || kind == "semi" || kind == "garages";
             float spacing = kind == "semi" ? 1.6f : kind == "tower" || kind == "warehouse" || kind == "office" ? 1.2f : 0f;
             var unmet = new List<float>();
-            var units = FillWithDoors(stock, f.x0, f.x1, same, spacing, r, doors, unmet);
+            var cues = new List<Cue>();
+            var units = FillRun(kind, f.x0, f.x1, same, spacing, r, doors, unmet, cues);
             var gaps = GapsOf(units, f.x0, f.x1);
             var tint = TintFor(r, kind);
             if (units.Count == 0)
             {
                 float h = kind == "tower" ? 18f : kind == "garages" ? 2.6f : kind == "warehouse" ? 7f : 8.5f;
-                if (kind == "warehouse" || kind == "dock" || kind == "containers") Sheds(f.x0, f.x1, r, doors);
+                if (kind == "warehouse" || kind == "dock" || kind == "containers") { Sheds(f.x0, f.x1, r, doors); unmet.Clear(); }
                 else PlainBlock(f.x0, f.x1, h, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.75f);
                 gaps.Clear();
             }
@@ -814,8 +818,8 @@ namespace HardGraft.Game
                 if (go != null) top = Mathf.Max(top, u.e.size.y);
             }
             foreach (var g in gaps) Passage(g.x, g.y, r);
-            PlaceUnmet(unmet);
-            foreach (float d in doors) DoorCue(d);
+            PlaceUnmet(unmet, units);
+            foreach (var c in cues) DoorCue(c);
             if (label.Length > 0)
             {
                 var brand = ShopSigns.For(f.kind, label, f.colour);
@@ -903,9 +907,9 @@ namespace HardGraft.Game
         {
             var brand = ShopSigns.For(f.kind, label, f.colour);
             string interior = brand.interior ?? InteriorFor(f.kind, label);
-            var stock = StreetKit.Buildings(lib, SolidRoles(f.kind));
             var unmet = new List<float>();
-            var units = FillWithDoors(stock, f.x0, f.x1, true, 0f, r, doors, unmet);
+            var cues = new List<Cue>();
+            var units = FillRun(f.kind, f.x0, f.x1, true, 0f, r, doors, unmet, cues);
             var tint = TintFor(r, f.kind);
             float top = 0;
             if (units.Count == 0) PlainBlock(f.x0, f.x1, 8f, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.8f);
@@ -936,8 +940,8 @@ namespace HardGraft.Game
                     }
                 }
             }
-            PlaceUnmet(unmet);
-            foreach (float d in doors) DoorCue(d);
+            PlaceUnmet(unmet, units);
+            foreach (var c in cues) DoorCue(c);
             float cx = (f.x0 + f.x1) / 2;
             if (!KeepBuilding(cx)) return;
             float w = Mathf.Min(f.x1 - f.x0 - 0.6f, Mathf.Max(3.4f, brand.text.Length * 0.42f));
@@ -959,11 +963,11 @@ namespace HardGraft.Game
             bool mirror = false;
             // The house whose own front door stands on the game's door (the street's pick if it can).
             var fit = doors.Count > 0 ? BestDoorUnit(homes, doorX, f.x0, f.x1, e, 0f) : null;
-            if (fit != null) { e = fit.Value.e; w = fit.Value.w; hx = fit.Value.cx; mirror = fit.Value.mirror; doorsPlaced.Add(doorX); }
+            if (fit != null) { e = fit.Value.e; w = fit.Value.w; hx = fit.Value.cx; mirror = fit.Value.mirror; }
             if (e != null) PlaceUnit(new Unit { e = e, cx = hx, w = w, mirror = mirror }, Hex("#f2e2d0"));
             else PlainBlock(hx - w / 2, hx + w / 2, 8.5f, Hex("#c8b8a0"));
-            if (doors.Count > 0 && fit == null) PlaceUnmet(new List<float> { doorX });
-            foreach (float d in doors) DoorCue(d);
+            if (doors.Count > 0 && fit == null) PlaceUnmet(new List<float> { doorX }, new List<Unit>());
+            if (fit != null) DoorCue(new Cue { x = doorX, side = doorX >= hx ? 1f : -1f, w = fit.Value.door.w * fit.Value.kx, top = fit.Value.door.y + fit.Value.door.h });
             foreach (var (a, b) in new[] { (f.x0, hx - w / 2), (hx + w / 2, f.x1) })
             {
                 if (b - a < 0.4f) continue;

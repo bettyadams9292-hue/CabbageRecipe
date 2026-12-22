@@ -24,7 +24,7 @@ namespace HardGraft.Game
         public sealed class Entry { public string id; public float x, z; public int facing; }
         public sealed class Exit
         {
-            public string id, kind, side, to, toEntry, label, requires, lockedText;
+            public string id, kind, side, to, toEntry, label, requires, lockedText, shop;
             public float x, z;
             public bool junction;
         }
