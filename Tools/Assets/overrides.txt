@@ -90,7 +90,7 @@ jyahbdzi|90|||||
 # --- scale fixes from the scale sheets
 hhhvejlz||||3.4||
 67kvbgbn||||1.8||its three bins come out at about 1.07 m
-iu291j0c||||11||a row of four three-storey Victorian terraces (about 5 m a house)
+iu291j0c||||9.5||a row of four Victorian terraces (about 5.6 m a house)
 2vr6lhk6||||2.7||
 7tk6v3fu||||8||
 # --- Interiors and props

@@ -1,8 +1,8 @@
 ﻿# category | regex on the catalogue name (no "|": one alternative per line; first match wins) | role | dim | metres | also-roles (comma) | off:note = unusable
 # dim: height (y), width (x, across the front), depth (z), long (max of x,z), max (largest)
 Characters|^HumanHead|character.head|height|0.25||
-Characters|^HumanFigure|character.figure|height|1.8||
-Characters|^AthleticMale|character.male|height|1.8||
+Characters|^HumanFigure|character.figure|height|1.75||
+Characters|^AthleticMale|character.male|height|1.75||
 Bikes_Scooters|^DirtBike|vehicle.motorbike|long|2.1||
 Bikes_Scooters|^MountainBike|vehicle.bike|long|1.75||
 Bikes_Scooters|^Bicycle|vehicle.bike|long|1.75||
@@ -21,7 +21,7 @@ Cars_Vans_Buses|^VintageSedan|prop.car|long|4.6|vehicle.car|
 Buildings|^Building Customizer|facade.customizer_base|height|8.5||off:Sloyd Building Customizer base
 Buildings|Diorama|backdrop.diorama|height|8||off:a diorama on a base, not a building
 Buildings|Skyline|backdrop.skyline|height|40||off:a skyline card
-Buildings|^SemiDetachedHouse|facade.semi|height|8.5||
+Buildings|^SemiDetachedHouse|facade.semi|height|9||
 Buildings|^(Victorian)?Terrace(d)?House|facade.terrace|height|8.5||
 Buildings|^BrickTerracedHouse|facade.terrace|height|8.5||
 Buildings|^TerracedHouseRow|facade.terrace|height|8.5||
@@ -50,11 +50,11 @@ Buildings|^BrickGuardhouse|building.guardhouse|height|3||
 Buildings|^ConcreteEntrancePavilion|building.pavilion|height|4||
 Buildings|^BrickBuilding|facade.warehouse|height|9||
 Building_Parts|^RollerShutter|part.roller_shutter|width|3||
-Building_Parts|^FrontDoor|part.front_door|height|2.1||
-Building_Parts|^CompositeDoor|part.front_door|height|2.1||
-Building_Parts|^FireExitDoor|part.fire_exit|height|2.1||
+Building_Parts|^FrontDoor|part.front_door|height|2.0||
+Building_Parts|^CompositeDoor|part.front_door|height|2.0||
+Building_Parts|^FireExitDoor|part.fire_exit|height|2.0||
 Building_Parts|^SciFi|part.bulkhead_door|height|2.2||
-Building_Parts|Door$|part.door|height|2.1||
+Building_Parts|Door$|part.door|height|2.0||
 Building_Parts|^Awning|part.awning|width|3||
 Building_Parts|Staircase|part.staircase|height|3||
 Building_Parts|^Doorway|part.doorway_wall|height|3||
@@ -96,8 +96,8 @@ Street_Furniture|SpeedLimitSign|street.road_sign|height|2.5||
 Street_Furniture|CityLimitSign|street.road_sign|height|2.5||
 Street_Furniture|^DogWasteBin|street.dog_bin|height|1.1||
 Street_Furniture|Bench|prop.bench|width|1.8||
-Street_Furniture|Streetlight Customizer|street.lamp|height|6.5|prop.lamp_post|
-Street_Furniture|StreetLamp|street.lamp|height|6.5|prop.lamp_post|
+Street_Furniture|Streetlight Customizer|street.lamp|height|6.0|prop.lamp_post|
+Street_Furniture|StreetLamp|street.lamp|height|6.0|prop.lamp_post|
 Street_Furniture|^TelephoneBox|prop.phonebox|height|2.5||
 Street_Furniture|^ManholeCover|street.manhole|width|0.7||
 Street_Furniture|^GalvanizedBin|street.dustbin|height|0.75||

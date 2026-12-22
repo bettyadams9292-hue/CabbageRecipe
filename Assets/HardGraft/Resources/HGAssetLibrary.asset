@@ -19,10 +19,10 @@ MonoBehaviour:
     category: Characters
     role: character.figure
     prefab: {fileID: 919132149155446097, guid: 4c078adda14748b48ad19e3566785ac6, type: 3}
-    scale: 0.9999999
+    scale: 0.9722221
     yaw: 0
-    offset: {x: 0.00028672811, y: -0.000000009189928, z: -0.012831321}
-    size: {x: 0.60825443, y: 1.8, z: 0.29642704}
+    offset: {x: 0.00027876344, y: -0.000000008934652, z: -0.012474895}
+    size: {x: 0.5913585, y: 1.75, z: 0.28819296}
     usable: 1
     note: 
   - id: trf3gp2e
@@ -43,10 +43,10 @@ MonoBehaviour:
     category: Characters
     role: character.figure
     prefab: {fileID: 919132149155446097, guid: a6cc96d9862949749b0df5fe1a7a0ad4, type: 3}
-    scale: 0.9999999
+    scale: 0.9722221
     yaw: 0
-    offset: {x: 0.00028672811, y: -0.000000009189928, z: -0.012831321}
-    size: {x: 0.60825443, y: 1.8, z: 0.29642704}
+    offset: {x: 0.00027876344, y: -0.000000008934652, z: -0.012474895}
+    size: {x: 0.5913585, y: 1.75, z: 0.28819296}
     usable: 1
     note: 
   - id: isfqat93
@@ -55,10 +55,10 @@ MonoBehaviour:
     category: Characters
     role: character.male
     prefab: {fileID: 919132149155446097, guid: 184e5d78c6241244fbf11357e5804bb5, type: 3}
-    scale: 0.99999976
+    scale: 0.972222
     yaw: 0
-    offset: {x: -0.00023847813, y: -0.000000013255709, z: -0.01704878}
-    size: {x: 0.60292554, y: 1.8, z: 0.3111394}
+    offset: {x: -0.00023185373, y: -0.0000000128874955, z: -0.016575202}
+    size: {x: 0.5861776, y: 1.75, z: 0.3024966}
     usable: 1
     note: 
   - id: tne25204
@@ -511,24 +511,24 @@ MonoBehaviour:
     category: Cars_Vans_Buses
     role: prop.bus
     prefab: {fileID: 919132149155446097, guid: 37968736be26bc041a1f9592a9999c4a, type: 3}
-    scale: 0.7988827
+    scale: 0.62638986
     yaw: 0
-    offset: {x: 0.026521878, y: -0.00000022839814, z: 0.5097453}
-    size: {x: 3.6475759, y: 3.2, z: 9.586595}
+    offset: {x: 0.020795338, y: -0.00000017908296, z: 0.39968228}
+    size: {x: 2.86, y: 2.5090637, z: 7.51668}
     usable: 1
-    note: 'a stubby model (wide for its length): scaled by height, so 9.6 m long and 3.7 m wide'
+    note: 'a stubby model: scaled so its body is 2.55 m wide (2.86 over the mirrors), which makes it 7.5 m long and 2.5 m tall'
   - id: w8hkqrix
     name: CityBus
     group: 02_VEHICLES
     category: Cars_Vans_Buses
     role: vehicle.bus
     prefab: {fileID: 919132149155446097, guid: 37968736be26bc041a1f9592a9999c4a, type: 3}
-    scale: 0.7988827
+    scale: 0.62638986
     yaw: 0
-    offset: {x: 0.026521878, y: -0.00000022839814, z: 0.5097453}
-    size: {x: 3.6475759, y: 3.2, z: 9.586595}
+    offset: {x: 0.020795338, y: -0.00000017908296, z: 0.39968228}
+    size: {x: 2.86, y: 2.5090637, z: 7.51668}
     usable: 1
-    note: 'also prop.bus; a stubby model (wide for its length): scaled by height, so 9.6 m long and 3.7 m wide'
+    note: 'also prop.bus; a stubby model: scaled so its body is 2.55 m wide (2.86 over the mirrors), which makes it 7.5 m long and 2.5 m tall'
   - id: vfjqyejh
     name: VintageSedan
     group: 02_VEHICLES
@@ -571,10 +571,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 40f8119975b4f6d46a7d338da5ee845b, type: 3}
-    scale: 1
+    scale: 0.952381
     yaw: 0
-    offset: {x: -0.0017085075, y: -0.000000052247607, z: -0.0024636611}
-    size: {x: 1.1672686, y: 2.1, z: 0.43434817}
+    offset: {x: -0.0016271501, y: -0.000000049759628, z: -0.002346344}
+    size: {x: 1.1116844, y: 2, z: 0.41366494}
     usable: 1
     note: 
   - id: k7eii5s7
@@ -751,10 +751,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 6fdbf31a84cbc1c45bae741cc24d6369, type: 3}
-    scale: 0.9999999
+    scale: 0.9523809
     yaw: 0
-    offset: {x: -0.03666037, y: -0.0000000016701567, z: -0.018972112}
-    size: {x: 0.9093919, y: 2.1, z: 0.2123661}
+    offset: {x: -0.03491464, y: -0.0000000015906255, z: -0.018068679}
+    size: {x: 0.86608756, y: 2, z: 0.20225345}
     usable: 1
     note: 
   - id: 4ubivzgt
@@ -799,10 +799,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 13cc47095894a904b81d6b97cd8960bd, type: 3}
-    scale: 1.0499998
+    scale: 0.9999999
     yaw: 0
-    offset: {x: 0.024709068, y: -0.000000003005701, z: -0.02732625}
-    size: {x: 1.166876, y: 2.1, z: 0.21572335}
+    offset: {x: 0.023532446, y: -0.0000000028625724, z: -0.026025001}
+    size: {x: 1.1113105, y: 2, z: 0.20545082}
     usable: 1
     note: 
   - id: jsyt6wr7
@@ -811,10 +811,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.front_door
     prefab: {fileID: 919132149155446097, guid: b99e575c77865d2488ebafa07f7cc969, type: 3}
-    scale: 1.0243901
+    scale: 0.97560966
     yaw: 0
-    offset: {x: -0.034239493, y: 0.00000001526194, z: -0.0007770064}
-    size: {x: 1.0136057, y: 2.1, z: 0.26103348}
+    offset: {x: -0.032609046, y: 0.00000001453518, z: -0.00074000616}
+    size: {x: 0.9653388, y: 2, z: 0.24860333}
     usable: 1
     note: 
   - id: 7mvx4xbr
@@ -919,10 +919,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: bf2b3d2c821b05248b44c9c9da39ded9, type: 3}
-    scale: 1.05
+    scale: 1
     yaw: 0
-    offset: {x: 0.011097049, y: -0.0000000037424606, z: -0.0014857728}
-    size: {x: 1.1560775, y: 2.1, z: 0.25093043}
+    offset: {x: 0.010568619, y: -0.0000000035642482, z: -0.0014150217}
+    size: {x: 1.1010263, y: 2, z: 0.23898137}
     usable: 1
     note: 
   - id: 7x7sh83c
@@ -955,10 +955,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 936fec92ccb065e459be3e8050390f70, type: 3}
-    scale: 1.0344825
+    scale: 0.98522145
     yaw: 0
-    offset: {x: 0.057725146, y: 0.00000015064249, z: -0.0015512104}
-    size: {x: 0.91594636, y: 2.1, z: 0.26614264}
+    offset: {x: 0.054976333, y: 0.00000014346905, z: -0.0014773434}
+    size: {x: 0.87232995, y: 2, z: 0.2534692}
     usable: 1
     note: 
   - id: h41gf6mj
@@ -1027,10 +1027,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 150e1dcd25b00e541ab1b70dfe199ff5, type: 3}
-    scale: 1.0243901
+    scale: 0.97560966
     yaw: 0
-    offset: {x: -0.020657662, y: -4.6757104e-10, z: 0.0006622319}
-    size: {x: 1.0234218, y: 2.1, z: 0.2735683}
+    offset: {x: -0.019673964, y: -4.4530576e-10, z: 0.00063069706}
+    size: {x: 0.9746874, y: 2, z: 0.26054123}
     usable: 1
     note: 
   - id: qlu5ej34
@@ -1063,10 +1063,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.fire_exit
     prefab: {fileID: 919132149155446097, guid: 916b0b41dd2a77a4992d1de5ced8cbda, type: 3}
-    scale: 1.0344825
+    scale: 0.98522145
     yaw: 0
-    offset: {x: 0.008100762, y: 0.00000014810621, z: -0.0016029509}
-    size: {x: 1.0951979, y: 2.1, z: 0.2891955}
+    offset: {x: 0.007715012, y: 0.00000014105353, z: -0.0015266199}
+    size: {x: 1.0430456, y: 2, z: 0.2754243}
     usable: 1
     note: 
   - id: vrozcngy
@@ -1087,10 +1087,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 433b4fb14909b9a42bcb9915eacb2a88, type: 3}
-    scale: 1.0499998
+    scale: 0.9999999
     yaw: 0
-    offset: {x: -0.016587868, y: 0.0000001237019, z: 0.008768226}
-    size: {x: 1.1820389, y: 2.1, z: 0.5048293}
+    offset: {x: -0.01579797, y: 0.00000011781134, z: 0.008350692}
+    size: {x: 1.1257514, y: 2, z: 0.48078984}
     usable: 1
     note: 
   - id: db327265
@@ -1099,10 +1099,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.door
     prefab: {fileID: 919132149155446097, guid: 11aef6104ab4f2d49b2e7ece2aa1ce3f, type: 3}
-    scale: 1.0499998
+    scale: 0.9999999
     yaw: 0
-    offset: {x: 0.04151412, y: -2.3582e-10, z: -0.0019024665}
-    size: {x: 1.0193807, y: 2.1, z: 0.25378102}
+    offset: {x: 0.039537262, y: -2.245905e-10, z: -0.0018118729}
+    size: {x: 0.9708388, y: 2, z: 0.24169621}
     usable: 1
     note: 
   - id: ossdzlfh
@@ -1159,10 +1159,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.front_door
     prefab: {fileID: 919132149155446097, guid: 8f16a65a1fe08f848bffd4a2fae88678, type: 3}
-    scale: 0.7499999
+    scale: 0.7142856
     yaw: 0
-    offset: {x: -0.015725812, y: -0.000000002651548, z: -0.076875485}
-    size: {x: 0.9911796, y: 2.1, z: 0.31949288}
+    offset: {x: -0.014976963, y: -0.000000002525284, z: -0.07321475}
+    size: {x: 0.9439806, y: 2, z: 0.3042789}
     usable: 1
     note: 
   - id: z9i1dpp0
@@ -1267,10 +1267,10 @@ MonoBehaviour:
     category: Building_Parts
     role: part.front_door
     prefab: {fileID: 919132149155446097, guid: c2bdd51aec157e344b58ffe404a61b61, type: 3}
-    scale: 0.9999999
+    scale: 0.9523809
     yaw: 0
-    offset: {x: 0.026484307, y: 0.0000000033993242, z: -0.01718519}
-    size: {x: 0.99579096, y: 2.1, z: 0.27470875}
+    offset: {x: 0.02522315, y: 0.0000000032374519, z: -0.016366849}
+    size: {x: 0.9483724, y: 2, z: 0.2616274}
     usable: 1
     note: 
   - id: a089hbhk
@@ -1483,10 +1483,10 @@ MonoBehaviour:
     category: Buildings
     role: facade.semi
     prefab: {fileID: 919132149155446097, guid: 411b9db6433a6f84391f2de6c711bf5d, type: 3}
-    scale: 1.2505118
+    scale: 1.3240713
     yaw: 0
-    offset: {x: -0.059555706, y: -0.00000019701227, z: 0.1175615}
-    size: {x: 12.505117, y: 8.5, z: 8.4986725}
+    offset: {x: -0.06305898, y: -0.00000020860124, z: 0.12447688}
+    size: {x: 13.240713, y: 9, z: 8.998595}
     usable: 1
     note: 
   - id: vcckf48r
@@ -1619,8 +1619,8 @@ MonoBehaviour:
     yaw: 180
     offset: {x: 0.553278, y: 0.00000012036583, z: 0.05092644}
     size: {x: 8.224468, y: 10.5, z: 7.760514}
-    usable: 1
-    note: a few stray fragments float near it
+    usable: 0
+    note: stray fragments float round it; use rx8tv15v TownhouseFacade
   - id: dkktgfjd
     name: LockUpGaragesBlock
     group: 03_ENVIRONMENTS
@@ -1951,10 +1951,10 @@ MonoBehaviour:
     category: Buildings
     role: facade.semi
     prefab: {fileID: 919132149155446097, guid: abe3049b7311e65479bc5ac9d61a45c9, type: 3}
-    scale: 1.2505118
+    scale: 1.3240713
     yaw: 0
-    offset: {x: -0.059555106, y: -0.0000001970122, z: 0.1175615}
-    size: {x: 12.505117, y: 8.5, z: 8.498674}
+    offset: {x: -0.06305835, y: -0.00000020860115, z: 0.12447688}
+    size: {x: 13.240713, y: 9, z: 8.998596}
     usable: 1
     note: 
   - id: ja6te2kh
@@ -2023,12 +2023,12 @@ MonoBehaviour:
     category: Buildings
     role: facade.terrace
     prefab: {fileID: 919132149155446097, guid: 158205b847155d44db54902bef3cf4b4, type: 3}
-    scale: 1.0887746
+    scale: 0.9403053
     yaw: 0
-    offset: {x: 0.1446117, y: -0.000000027731419, z: 0.13002749}
-    size: {x: 26.130589, y: 11, z: 9.232397}
+    offset: {x: 0.12489192, y: -0.00000002394986, z: 0.11229646}
+    size: {x: 22.567327, y: 9.5, z: 7.9734335}
     usable: 1
-    note: a row of four three-storey Victorian terraces (about 5 m a house)
+    note: a row of four Victorian terraces (about 5.6 m a house)
   - id: tyeutkk8
     name: VictorianTerraceHouse
     group: 03_ENVIRONMENTS
@@ -2755,10 +2755,10 @@ MonoBehaviour:
     category: Street_Furniture
     role: street.lamp
     prefab: {fileID: 919132149155446097, guid: a727aaad667327c4781d58f8a0e31612, type: 3}
-    scale: 0.8124999
+    scale: 0.74999994
     yaw: 90
-    offset: {x: -0.000000036321573, y: 0.00000001811236, z: -0}
-    size: {x: 0.30387503, y: 6.5, z: 1.3706871}
+    offset: {x: -0.00000003352761, y: 0.000000016719103, z: -0}
+    size: {x: 0.28050002, y: 6, z: 1.2652497}
     usable: 1
     note: arm reaches +Z
   - id: 0t9uq23s
@@ -2767,10 +2767,10 @@ MonoBehaviour:
     category: Street_Furniture
     role: prop.lamp_post
     prefab: {fileID: 919132149155446097, guid: a727aaad667327c4781d58f8a0e31612, type: 3}
-    scale: 0.8124999
+    scale: 0.74999994
     yaw: 90
-    offset: {x: -0.000000036321573, y: 0.00000001811236, z: -0}
-    size: {x: 0.30387503, y: 6.5, z: 1.3706871}
+    offset: {x: -0.00000003352761, y: 0.000000016719103, z: -0}
+    size: {x: 0.28050002, y: 6, z: 1.2652497}
     usable: 1
     note: also street.lamp; arm reaches +Z
   - id: 7d29enn7
@@ -2899,12 +2899,12 @@ MonoBehaviour:
     category: Street_Furniture
     role: prop.bench
     prefab: {fileID: 919132149155446097, guid: e940d838600b0aa4593d5a00f72ee3e9, type: 3}
-    scale: 1.1249999
+    scale: 0.99999994
     yaw: 90
-    offset: {x: -0.0043093706, y: -0.000000060960005, z: 0.053595122}
-    size: {x: 1.8, y: 1.043921, z: 0.9954464}
+    offset: {x: -0.0038305519, y: -0.000000054186675, z: 0.04764011}
+    size: {x: 1.6, y: 0.92792976, z: 0.88484126}
     usable: 1
-    note: 
+    note: 'Victorian bench with tall cast-iron ends: 1.6 wide, 0.92 tall, 0.89 deep'
   - id: zgd1clbw
     name: ModularStoneBench
     group: 03_ENVIRONMENTS
@@ -2935,10 +2935,10 @@ MonoBehaviour:
     category: Street_Furniture
     role: street.lamp
     prefab: {fileID: 919132149155446097, guid: f7a85c760a122a74cb3b17a2576a0171, type: 3}
-    scale: 0.8124999
+    scale: 0.74999994
     yaw: 90
-    offset: {x: -0.00000003026798, y: 0.000000023439522, z: 0.000000024214383}
-    size: {x: 0.39325002, y: 6.5, z: 1.4153746}
+    offset: {x: -0.000000027939675, y: 0.000000021636485, z: 0.00000002235174}
+    size: {x: 0.36300004, y: 6, z: 1.3064998}
     usable: 1
     note: arm reaches +Z
   - id: t2iby0ad
@@ -2947,10 +2947,10 @@ MonoBehaviour:
     category: Street_Furniture
     role: prop.lamp_post
     prefab: {fileID: 919132149155446097, guid: f7a85c760a122a74cb3b17a2576a0171, type: 3}
-    scale: 0.8124999
+    scale: 0.74999994
     yaw: 90
-    offset: {x: -0.00000003026798, y: 0.000000023439522, z: 0.000000024214383}
-    size: {x: 0.39325002, y: 6.5, z: 1.4153746}
+    offset: {x: -0.000000027939675, y: 0.000000021636485, z: 0.00000002235174}
+    size: {x: 0.36300004, y: 6, z: 1.3064998}
     usable: 1
     note: also street.lamp; arm reaches +Z
   - id: btssctec
@@ -3343,10 +3343,10 @@ MonoBehaviour:
     category: Street_Furniture
     role: street.lamp
     prefab: {fileID: 919132149155446097, guid: 3adb118b59d44fb43a9d3817408857a6, type: 3}
-    scale: 0.8124998
+    scale: 0.7499998
     yaw: 0
-    offset: {x: 0.0004980777, y: 0.00000002214041, z: -0.506743}
-    size: {x: 0.5267579, y: 6.5, z: 2.1031954}
+    offset: {x: 0.00045976404, y: 0.000000020437302, z: -0.46776274}
+    size: {x: 0.48623806, y: 6, z: 1.941411}
     usable: 1
     note: arm reaches +Z
   - id: 7kt11g9k
@@ -3355,10 +3355,10 @@ MonoBehaviour:
     category: Street_Furniture
     role: prop.lamp_post
     prefab: {fileID: 919132149155446097, guid: 3adb118b59d44fb43a9d3817408857a6, type: 3}
-    scale: 0.8124998
+    scale: 0.7499998
     yaw: 0
-    offset: {x: 0.0004980777, y: 0.00000002214041, z: -0.506743}
-    size: {x: 0.5267579, y: 6.5, z: 2.1031954}
+    offset: {x: 0.00045976404, y: 0.000000020437302, z: -0.46776274}
+    size: {x: 0.48623806, y: 6, z: 1.941411}
     usable: 1
     note: also street.lamp; arm reaches +Z
   - id: i5ji5mxa
@@ -6713,14 +6713,14 @@ MonoBehaviour:
     name: WineBottle
     group: 06_PROPS
     category: Drinks_Bottles
-    role: drinks.bottle
+    role: litter.bottle_wine
     prefab: {fileID: 919132149155446097, guid: 9b881f039ce45e943bdf85ff749bcd73, type: 3}
-    scale: 2.9943678
+    scale: 0.9677418
     yaw: 0
-    offset: {x: 0.0005494062, y: 0.000000022838398, z: -0.039647847}
-    size: {x: 0.24600315, y: 0.24999999, z: 0.9282542}
+    offset: {x: 0.00017756113, y: 0.000000007381081, z: -0.012813682}
+    size: {x: 0.0795051, y: 0.08079683, z: 0.3}
     usable: 1
-    note: 
+    note: 'modelled lying on its side (no pitch in the library): used as a dropped bottle'
   - id: 82l48mpv
     name: WineGlass
     group: 06_PROPS
@@ -9995,8 +9995,8 @@ MonoBehaviour:
     yaw: 0
     offset: {x: 0.19033876, y: 0.016921304, z: 0.20170435}
     size: {x: 0.35, y: 0.033842564, z: 0.20305423}
-    usable: 1
-    note: modelled lying flat (face up)
+    usable: 0
+    note: modelled lying flat (face up) and the library can't pitch it; use jyahbdzi
   - id: 8p08alys
     name: JunctionBox
     group: 06_PROPS
@@ -10907,8 +10907,8 @@ MonoBehaviour:
     yaw: 0
     offset: {x: -0.021892577, y: -1.7219633e-10, z: 0.012418175}
     size: {x: 1.728643, y: 1, z: 1.7408437}
-    usable: 1
-    note: loose leaf clumps round its base
+    usable: 0
+    note: loose leaf clumps round its base; use lfdzx988 BoxwoodShrub
   - id: 6vxohej3
     name: OliveTreeInPlanter
     group: 08_NATURE
