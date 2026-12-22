@@ -73,6 +73,7 @@ const out = {
   lootFor,
   jewelLooks,
   finishes: clean(FINISHES),
+  jewels: Object.fromEntries(Object.entries(JEWELS as Record<string, any>).map(([id, d]) => [id, { id, name: d.name, cat: d.cat, rarity: d.rarity, stone: d.stone ?? null, finishes: d.finishes, base: d.base }])),
   bagSlots: BAG_SLOTS,
   starterGroceries: STARTER_GROCERIES,
   xpForNextLevel: levels,

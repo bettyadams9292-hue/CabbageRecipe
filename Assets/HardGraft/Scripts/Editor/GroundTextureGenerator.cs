@@ -32,7 +32,7 @@ namespace HardGraft.EditorTools
         static Spec[] Specs() => new[]
         {
             new Spec { surface = GroundMaterials.Surface.Tarmac, size = 1024, tile = 2f, macroTile = 41f, smooth = 0.18f, normalStrength = 2.2f, fine = Tarmac, macro = TarmacMacro, seed = 11 },
-            new Spec { surface = GroundMaterials.Surface.Flags, size = 1024, tile = 3f, macroTile = 37f, smooth = 0.14f, normalStrength = 3f, fine = Flags, macro = PavingMacro, seed = 23 },
+            new Spec { surface = GroundMaterials.Surface.Flags, size = 2048, tile = 4.8f, macroTile = 37f, smooth = 0.14f, normalStrength = 3f, fine = Flags, macro = PavingMacro, seed = 23 },
             new Spec { surface = GroundMaterials.Surface.BlockPaving, size = 1024, tile = 2.4f, macroTile = 31f, smooth = 0.14f, normalStrength = 3f, fine = BlockPaving, macro = PavingMacro, seed = 37 },
             new Spec { surface = GroundMaterials.Surface.Kerb, size = 512, tile = 0.915f, macroTile = 29f, smooth = 0.12f, normalStrength = 2f, fine = Kerb, macro = PavingMacro, seed = 41 },
             new Spec { surface = GroundMaterials.Surface.Setts, size = 1024, tile = 1.2f, macroTile = 33f, smooth = 0.24f, normalStrength = 4f, fine = Setts, macro = PavingMacro, seed = 53 },
@@ -231,7 +231,7 @@ namespace HardGraft.EditorTools
 
         static void Flags(Spec s, Color[] col, float[] h)
         {
-            int n = s.size; const int per = 5; const float flag = 0.6f;
+            int n = s.size; const int per = 8; const float flag = 0.6f;
             var basec = new Color(0.64f, 0.62f, 0.58f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
@@ -244,11 +244,11 @@ namespace HardGraft.EditorTools
                     var c = Mul(basec, 1f + (Hash(ix, iy, s.seed) - 0.5f) * 0.14f);
                     float sp = Hash(x, y, s.seed + 3);
                     c = Mul(c, 1f + (sp - 0.5f) * 0.08f + (Fbm(u, v, 40, 3, s.seed + 5) - 0.5f) * 0.12f);
-                    if (Hash(ix, iy, s.seed + 11) < 0.18f)   // gum, oil, lichen
+                    if (Hash(ix, iy, s.seed + 11) < 0.1f)   // gum, oil, lichen
                     {
                         float cxs = ix + 0.25f + 0.5f * Hash(ix, iy, s.seed + 12), cys = iy + 0.25f + 0.5f * Hash(ix, iy, s.seed + 13);
                         float d = new Vector2(fx - cxs, fy - cys).magnitude + 0.15f * (Fbm(u, v, 30, 2, s.seed + 14) - 0.5f);
-                        c = Mul(c, Mathf.Lerp(0.82f, 1f, S(0.06f, 0.2f, d)));
+                        c = Mul(c, Mathf.Lerp(0.9f, 1f, S(0.06f, 0.2f, d)));
                     }
                     float crackH = 0;
                     if (Hash(ix, iy, s.seed + 21) < 0.1f)    // a cracked flag now and then
@@ -269,7 +269,7 @@ namespace HardGraft.EditorTools
         static void BlockPaving(Spec s, Color[] col, float[] h)
         {
             int n = s.size; float T = s.tile;
-            Color[] palette = { new Color(0.56f, 0.37f, 0.30f), new Color(0.47f, 0.31f, 0.27f), new Color(0.42f, 0.36f, 0.33f), new Color(0.62f, 0.46f, 0.36f), new Color(0.36f, 0.31f, 0.30f) };
+            Color[] palette = { new Color(0.50f, 0.38f, 0.33f), new Color(0.42f, 0.33f, 0.30f), new Color(0.36f, 0.33f, 0.32f), new Color(0.55f, 0.47f, 0.40f), new Color(0.30f, 0.28f, 0.28f) };
             int rows = Mathf.RoundToInt(T / 0.1f), cols = Mathf.RoundToInt(T / 0.2f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
@@ -340,8 +340,8 @@ namespace HardGraft.EditorTools
         static void Grass(Spec s, Color[] col, float[] h)
         {
             int n = s.size;
-            var dark = new Color(0.20f, 0.29f, 0.12f); var light = new Color(0.40f, 0.50f, 0.22f);
-            var straw = new Color(0.55f, 0.53f, 0.32f); var earth = new Color(0.33f, 0.27f, 0.19f);
+            var dark = new Color(0.21f, 0.27f, 0.13f); var light = new Color(0.37f, 0.43f, 0.22f);
+            var straw = new Color(0.50f, 0.48f, 0.32f); var earth = new Color(0.33f, 0.27f, 0.19f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
@@ -352,8 +352,8 @@ namespace HardGraft.EditorTools
                     var c = Color.Lerp(dark, light, Mathf.Clamp01(blade * 0.7f + clump * 0.5f - 0.1f));
                     float dry = Fbm(u, v, 6, 4, s.seed + 3);
                     c = Color.Lerp(c, straw, S(0.58f, 0.78f, dry) * 0.45f * blade);
-                    float bare = Fbm(u, v, 10, 3, s.seed + 4);
-                    c = Color.Lerp(c, earth, S(0.72f, 0.82f, bare) * 0.7f);
+                    float bare = Fbm(u, v, 3, 4, s.seed + 4);
+                    c = Color.Lerp(c, earth, S(0.8f, 0.9f, bare) * 0.5f);
                     if (Hash(id, 9, s.seed + 5) < 0.06f && f1 < 0.35f) c = new Color(0.20f, 0.36f, 0.14f);   // clover
                     col[y * n + x] = new Color(c.r, c.g, c.b, 1);
                     h[y * n + x] = blade * 0.6f + clump * 0.3f;

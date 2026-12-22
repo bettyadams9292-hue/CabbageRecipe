@@ -231,6 +231,8 @@ namespace HardGraft.Game
             signs = Child("signs");
             Materials();
             Ground();
+            // Built into the frontage as the props are laid (a bank front, a cash machine), so made first.
+            features ??= Child("features");
             Props();
             Frontage();
             Features();
@@ -682,7 +684,7 @@ namespace HardGraft.Game
             for (int i = 0; i < chosen.Count; i++)
             {
                 float w = Mathf.Max(1f, chosen[i].size.x) * kx;
-                units.Add(new Unit { e = chosen[i], cx = x + w / 2, w = w, mirror = same ? (i & 1) == 1 : r.Chance(0.5f) });
+                units.Add(new Unit { e = chosen[i], cx = x + w / 2, w = w, mirror = Mirrorable(chosen[i]) && (same ? (i & 1) == 1 : r.Chance(0.5f)) });
                 float gapStart = x + w;
                 x += w + (i < chosen.Count - 1 ? spacing + pad : 0);
                 if (gapsOut != null && i < chosen.Count - 1 && x - gapStart > 0.6f) gapsOut.Add(new Vector2(gapStart, x));
@@ -740,7 +742,12 @@ namespace HardGraft.Game
                 // The bay, a touch narrower so the joints between units read.
                 PlainBlock(a0 + 0.15f, a1 - 0.15f, h, c, 14f);
                 // A darker band of brick at the foot.
-                Block(buildings, "plinth", new Vector3((a0 + a1) / 2, 0, -back - 0.03f), new Vector3(w - 0.3f, 1.2f, 0.08f), StreetKit.Colour(Hex("#6a4a3c"), 0.1f));
+                // A darker band of brick at the foot, broken where a door is.
+                var cut = new List<float> { a0 + 0.15f };
+                foreach (float d in doors) if (d > a0 && d < a1) { cut.Add(d - 0.75f); cut.Add(d + 0.75f); }
+                cut.Add(a1 - 0.15f);
+                for (int k = 0; k + 1 < cut.Count; k += 2)
+                    if (cut[k + 1] - cut[k] > 0.1f) Block(buildings, "plinth", new Vector3((cut[k] + cut[k + 1]) / 2, 0, -back - 0.03f), new Vector3(cut[k + 1] - cut[k], 1.2f, 0.08f), StreetKit.Colour(Hex("#6a4a3c"), 0.1f));
                 float sx = (a0 + a1) / 2;
                 // The game's door is the personnel door; the shutter stands beside it.
                 foreach (float d in doors) if (d > a0 && d < a1) sx = Mathf.Clamp(d + (d < (a0 + a1) / 2 ? 3f : -3f), a0 + 2.4f, a1 - 2.4f);
@@ -752,6 +759,42 @@ namespace HardGraft.Game
                 else Block(buildings, "shutter", new Vector3(sx, 0, -back - 0.05f), new Vector3(Mathf.Min(4.5f, w - 3f), 4.2f, 0.1f), StreetKit.Colour(Hex("#9aa0a4"), 0.4f));
                 // The personnel door: a shed has none of its own, so a door set into the cladding.
                 foreach (float d in doors) if (d > a0 && d < a1 && KeepBuilding(d)) { DoorPart(d); DoorCue(new Cue { x = d, side = d < sx ? -1f : 1f, w = 1.25f, top = 2.25f }); }
+            }
+        }
+
+        /// <summary>
+        /// A multi-storey car park (the library has none): open concrete decks every 2.9 m on columns, solid spandrels,
+        /// and a brick stair core where the game's door is, its door set into the core.
+        /// </summary>
+        void CarPark(float a, float b, List<float> doors)
+        {
+            var concrete = StreetKit.Colour(Hex("#a8a59e"), 0.1f);
+            var dark = StreetKit.Colour(Hex("#2a2b2d"), 0.1f);
+            const float storey = 2.9f, depth = 16f;
+            const int levels = 4;
+            float z0 = -back;
+            for (int i = 0; i <= levels; i++)
+            {
+                float y = i * storey;
+                if (i > 0) Block(buildings, "deck", new Vector3((a + b) / 2, y - 0.3f, z0 + depth / 2), new Vector3(b - a, 0.3f, depth), concrete);
+                Block(buildings, "spandrel", new Vector3((a + b) / 2, y, z0 + 0.12f), new Vector3(b - a, i == 0 ? 0.35f : 1.05f, 0.24f), concrete);
+                if (i < levels) Block(buildings, "inside", new Vector3((a + b) / 2, y + 0.01f, z0 + 2f), new Vector3(b - a, storey - 0.32f, 0.05f), dark);
+            }
+            for (float x = a + 0.2f; x <= b - 0.1f; x += 7.5f)
+                Block(buildings, "column", new Vector3(x, 0, z0 + 0.4f), new Vector3(0.45f, levels * storey, 0.45f), concrete);
+            var solid = new GameObject("car park solid");
+            solid.transform.SetParent(buildings, false);
+            var bc = solid.AddComponent<BoxCollider>();
+            bc.center = new Vector3((a + b) / 2, levels * storey / 2, z0 + depth / 2);
+            bc.size = new Vector3(b - a, levels * storey, depth);
+            foreach (float d in doors)
+            {
+                if (d < a || d > b || !KeepBuilding(d)) continue;
+                // The stair core: brick, a storey taller than the decks, the door at its foot.
+                Block(buildings, "stair core", new Vector3(d, 0, z0 + 2.4f), new Vector3(4.2f, (levels + 1) * storey, 4.8f), StreetKit.Colour(Hex("#8a4a38"), 0.1f));
+                ShopSigns.Board(signs, "STAIRS", Hex("#1d4ea8"), Color.white, new Vector3(d, 2.75f, -back - 0.06f), 1.1f, 0.3f, 0.04f);
+                DoorPart(d);
+                DoorCue(new Cue { x = d, side = 1f, w = 1.25f, top = 2.25f });
             }
         }
 
@@ -807,6 +850,7 @@ namespace HardGraft.Game
             {
                 float h = kind == "tower" ? 18f : kind == "garages" ? 2.6f : kind == "warehouse" ? 7f : 8.5f;
                 if (kind == "warehouse" || kind == "dock" || kind == "containers") { Sheds(f.x0, f.x1, r, doors); unmet.Clear(); }
+                else if (kind == "car_park") { CarPark(f.x0, f.x1, doors); unmet.Clear(); }
                 else PlainBlock(f.x0, f.x1, h, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.75f);
                 gaps.Clear();
             }
@@ -1143,6 +1187,8 @@ namespace HardGraft.Game
                     if (x > p.x - h.x - 0.9f && x < p.x + h.x + 0.9f && p.z + h.y > z - 0.85f && p.z - h.y < z + 0.85f) return false;
                 }
                 foreach (var q in s.spots) if (Mathf.Abs(q.x - x) < 0.9f && Mathf.Abs(q.y - z) < 0.9f) return false;
+                // Never a column standing in front of a way in (a door, the subway steps), where it hides it from the road.
+                foreach (var e in s.exits) if (e.kind == "door" && !e.junction && Mathf.Abs(e.x - x) < (s.SubwayStairs(e) ? SubwayGap + 0.4f : 1.3f)) return false;
                 return true;
             }
             for (float d = 0; d <= 3f; d += 0.25f)

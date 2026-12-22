@@ -16,6 +16,19 @@ namespace HardGraft.Game
         /// <summary>Where a unit's door stands along the street from the unit's centre (turned to the road, maybe mirrored, at scale kx).</summary>
         static float DoorOffset(DoorTable.Door d, bool mirror, float kx) => (mirror ? 1f : -1f) * d.x * kx;
 
+        /// <summary>
+        /// May this model be mirrored along the street? Not one with lettering or a shopfront on it (shops, pubs,
+        /// offices, entrances): mirrored, its sign reads backwards.
+        /// </summary>
+        static bool Mirrorable(HGAssetLibrary.Entry e)
+        {
+            if (e == null) return false;
+            string r = e.role ?? "";
+            if (r.StartsWith("facade.shop") || r.StartsWith("facade.pub") || r.StartsWith("facade.office") || r.StartsWith("facade.precinct") || r.StartsWith("building.shop") || r.StartsWith("building.corner") || r.StartsWith("building.grocery")) return false;
+            foreach (var d in DoorTable.Of(e)) if (d.kind == 's' || d.kind == 'e') return false;
+            return true;
+        }
+
         struct DoorFit { public HGAssetLibrary.Entry e; public bool mirror; public float cx, w, score, kx; public DoorTable.Door door; }
 
         /// <summary>A way in as built: where its door is, which side its lantern goes, the door's size and sill.</summary>
@@ -34,15 +47,15 @@ namespace HardGraft.Game
                 foreach (var d in DoorTable.Of(e))
                 {
                     if (!d.Walk) continue;
-                    foreach (float kx in new[] { 1f, 0.94f, 0.88f })
+                    foreach (float kx in new[] { 1f, 0.94f, 0.88f, 0.85f })
                     {
                         float w = Natural(e) * kx;
-                        for (int m = 0; m < 2; m++)
+                        for (int m = 0; m < (Mirrorable(e) ? 2 : 1); m++)
                         {
                             bool mirror = m == 1;
                             float cx = x - DoorOffset(d, mirror, kx);
                             float left = cx - w / 2, right = cx + w / 2;
-                            if (left < lo - 0.05f || right > hi + 0.05f) continue;
+                            if (left < lo - 0.05f || right > hi + 0.2f) continue;
                             float seg = left - lo;
                             float score = (1f - kx) * 3f;
                             if (prefer != null && e != prefer) score += 2f;
@@ -187,12 +200,13 @@ namespace HardGraft.Game
             var cue = new GameObject("way in " + c.x.ToString("0.0"));
             cue.transform.SetParent(furniture, false);
             cue.transform.localPosition = new Vector3(c.x + c.side * (c.w / 2 + 0.28f), 0, wall);
-            var glow = StreetKit.Colour(new Color(1f, 0.86f, 0.6f), 0.6f, true);
+            var glow = StreetKit.Colour(new Color(0.95f, 0.62f, 0.28f), 0.6f, true);
             var dark = StreetKit.Colour(Hex("#1d1f22"), 0.4f);
             float y = Mathf.Max(1.9f, c.top - 0.35f);
-            Block(cue.transform, "lantern bracket", new Vector3(0, y + 0.3f, -0.1f), new Vector3(0.04f, 0.04f, 0.2f), dark);
-            Block(cue.transform, "lantern", new Vector3(0, y + 0.06f, -0.2f), new Vector3(0.15f, 0.22f, 0.15f), glow);
-            Block(cue.transform, "lantern cap", new Vector3(0, y + 0.28f, -0.2f), new Vector3(0.19f, 0.04f, 0.19f), dark);
+            Block(cue.transform, "lantern bracket", new Vector3(0, y + 0.26f, -0.08f), new Vector3(0.03f, 0.03f, 0.16f), dark);
+            Block(cue.transform, "lantern frame", new Vector3(0, y, -0.17f), new Vector3(0.13f, 0.2f, 0.13f), dark);
+            Block(cue.transform, "lantern", new Vector3(0, y + 0.03f, -0.17f), new Vector3(0.1f, 0.14f, 0.14f), glow);
+            Block(cue.transform, "lantern cap", new Vector3(0, y + 0.2f, -0.17f), new Vector3(0.16f, 0.04f, 0.16f), dark);
         }
 
         /// <summary>

@@ -1,0 +1,289 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9d52372c23620649806db0e76d919d0, type: 3}
+  m_Name: VehicleLibrary
+  m_EditorClassIdentifier: HardGraft.Game::HardGraft.Game.Traffic.VehicleLibrary
+  models:
+  - id: 1ed8aaeq
+    name: small hatchback
+    kind: 0
+    size: {x: 1.7282116, y: 1.7197003, z: 4.1}
+    frontAxle: 1.2764311
+    rearAxle: -1.3500364
+    wheelRadius: 0.32454246
+    track: 0.73742634
+    head: {x: 0.58, y: 0.71, z: 1.8473417}
+    tail: {x: 0.68, y: 1.15, z: -1.65024}
+    body:
+    - {fileID: 7187900507865302365, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -284815856470384623, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -625559914952967053, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 7337382517347362615, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 8813887153356276862, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 0ece95f5c7947ac4ab11fe9fca2c2a37, type: 2}
+    paintable: 1
+    parked: 22
+    driving: 20
+  - id: tuzyvg3m
+    name: hatchback
+    kind: 0
+    size: {x: 1.7919375, y: 1.540657, z: 4.1}
+    frontAxle: 1.2163739
+    rearAxle: -1.3944533
+    wheelRadius: 0.34307837
+    track: 0.7241667
+    head: {x: 0.62, y: 0.6, z: 1.9001733}
+    tail: {x: 0.72, y: 1.07, z: -1.6977898}
+    body:
+    - {fileID: 8711832982313681652, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1256059492978528711, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -8439685004841142556, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 9058309487554144256, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 4117587247924732098, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 04dc16bc3aed2df46aaff172aa109879, type: 2}
+    paintable: 1
+    parked: 22
+    driving: 20
+  - id: x6zzziqy
+    name: coupe
+    kind: 0
+    size: {x: 1.7464793, y: 1.4287127, z: 4.1}
+    frontAxle: 1.212442
+    rearAxle: -1.2548172
+    wheelRadius: 0.355255
+    track: 0.73980784
+    head: {x: 0.6, y: 0.72, z: 1.7437037}
+    tail: {x: 0.62, y: 0.85, z: -1.8276209}
+    body:
+    - {fileID: 7842436293919494190, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5964759133278525040, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -642817175411862494, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 306882436012006210, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -7600961056870410149, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 6d6b12d8407be2044af529ba6614f1f0, type: 2}
+    paintable: 0
+    parked: 5
+    driving: 5
+  - id: 1e1jsi75
+    name: hot hatch
+    kind: 0
+    size: {x: 1.7447381, y: 1.3176349, z: 4.1}
+    frontAxle: 1.1999723
+    rearAxle: -1.3041232
+    wheelRadius: 0.42
+    track: 0.745927
+    head: {x: 0.58, y: 0.6, z: 1.8205135}
+    tail: {x: 0.7, y: 0.72, z: -1.8665751}
+    body:
+    - {fileID: -2716124980511577731, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 3529138329040574191, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -7765421841462223617, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: -1546548796392183499, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -6517275601040890514, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 0828e8f5064884548bef881ccca3fef9, type: 2}
+    paintable: 0
+    parked: 2
+    driving: 3
+  - id: izdhwx4t
+    name: family SUV
+    kind: 0
+    size: {x: 1.867424, y: 1.6677765, z: 4.4}
+    frontAxle: 1.3087405
+    rearAxle: -1.3320546
+    wheelRadius: 0.36930186
+    track: 0.7907686
+    head: {x: 0.62, y: 0.93, z: 1.9339653}
+    tail: {x: 0.6, y: 1.02, z: -2.1077895}
+    body:
+    - {fileID: 2550403025347218608, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -6657288414891942176, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -3176275356850738797, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 6802626807240610375, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -3222717329547454805, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 52a71919e0b6e52499ec5fcfea8c618f, type: 2}
+    paintable: 1
+    parked: 12
+    driving: 13
+  - id: j1l98bgo
+    name: crossover
+    kind: 0
+    size: {x: 1.9100351, y: 1.6991248, z: 4.4}
+    frontAxle: 1.3106619
+    rearAxle: -1.2832947
+    wheelRadius: 0.41674033
+    track: 0.8175565
+    head: {x: 0.6, y: 0.9, z: 2.0172849}
+    tail: {x: 0.66, y: 1.06, z: -2.059557}
+    body:
+    - {fileID: -2525438521980026885, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -3641809779706058171, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -1191227401916839527, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: -624332174583685440, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 3031866366173877972, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 5e3b98743ec6b854ab7baf5d2cf5a597, type: 2}
+    paintable: 1
+    parked: 11
+    driving: 12
+  - id: anj1xezf
+    name: people carrier
+    kind: 0
+    size: {x: 1.8362099, y: 1.6526841, z: 4.7}
+    frontAxle: 1.4001422
+    rearAxle: -1.3561736
+    wheelRadius: 0.35435098
+    track: 0.7672558
+    head: {x: 0.6, y: 0.77, z: 2.1438475}
+    tail: {x: 0.7, y: 1.02, z: -2.1757855}
+    body:
+    - {fileID: 1395911451997531898, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1830840343477627774, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 271620640416792339, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: -7942530843538204666, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -6349966861310926332, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 8557177f4b76ae54fa18eb005bb8d072, type: 2}
+    paintable: 1
+    parked: 9
+    driving: 9
+  - id: kch6fn92
+    name: van with windows
+    kind: 1
+    size: {x: 1.8347595, y: 1.9491869, z: 4.7}
+    frontAxle: 1.467869
+    rearAxle: -1.4793482
+    wheelRadius: 0.38281173
+    track: 0.7452986
+    head: {x: 0.62, y: 0.85, z: 2.1511736}
+    tail: {x: 0.78, y: 1.1, z: -2.2241893}
+    body:
+    - {fileID: -4864965683102609242, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 7017493135338152165, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2824082391687650755, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 2611511748456600234, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1190168756541815599, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 199389475dfc3914c8a204b365403927, type: 2}
+    paintable: 1
+    parked: 6
+    driving: 6
+  - id: vfjqyejh
+    name: old saloon
+    kind: 0
+    size: {x: 1.7058643, y: 1.4383588, z: 4.6}
+    frontAxle: 1.4497743
+    rearAxle: -1.238234
+    wheelRadius: 0.36136502
+    track: 0.6948557
+    head: {x: 0.6, y: 0.75, z: 2.1100855}
+    tail: {x: 0.64, y: 0.76, z: -2.2101636}
+    body:
+    - {fileID: -5562447639842431042, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5957733811675643889, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -7097131726665895254, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 7512485497080659890, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -8452600441041157689, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: e40e8d46e8e54024ca7f05580a5df2f1, type: 2}
+    paintable: 1
+    parked: 1.5
+    driving: 1
+  - id: duf5lv7f
+    name: panel van
+    kind: 1
+    size: {x: 1.8163772, y: 2.3594325, z: 5.3}
+    frontAxle: 1.7374978
+    rearAxle: -1.5424824
+    wheelRadius: 0.34959388
+    track: 0.7573211
+    head: {x: 0.62, y: 0.9, z: 2.409466}
+    tail: {x: 0.85, y: 1, z: -2.5074975}
+    body:
+    - {fileID: 3862063984001160978, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 2387613174951004505, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -5444523924147937318, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: -9041918965068793006, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 1823370580898535455, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: e8552df36d18a0f4eb32e0544adcf64b, type: 2}
+    paintable: 0
+    parked: 6
+    driving: 9
+  - id: 4xj38sca
+    name: pickup
+    kind: 2
+    size: {x: 2.0122213, y: 2.065215, z: 5.3}
+    frontAxle: 1.667481
+    rearAxle: -1.4166595
+    wheelRadius: 0.42
+    track: 0.8706384
+    head: {x: 0.7, y: 1.25, z: 2.2639182}
+    tail: {x: 0.85, y: 1.1, z: -2.5208416}
+    body:
+    - {fileID: -3891703933015835295, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 4369220710886003682, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -1052982801158039045, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: -6859471044026068251, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -3277899265256235521, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 7c7a014d1d4dd3b4f8fb1e307065a0c0, type: 2}
+    paintable: 1
+    parked: 2
+    driving: 2.5
+  - id: ee7rdbjt
+    name: builder's pickup
+    kind: 2
+    size: {x: 2.102318, y: 2.1734655, z: 5.3}
+    frontAxle: 1.688504
+    rearAxle: -1.4392017
+    wheelRadius: 0.3976965
+    track: 0.891647
+    head: {x: 0.7, y: 1.1, z: 2.4072256}
+    tail: {x: 0.88, y: 1.15, z: -2.5076103}
+    body:
+    - {fileID: 8296809311210502560, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 8071861479493481560, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -422928459619101610, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: -3931696540482035995, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -2163743560631900594, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 5c39b712d395f79478e90db9de11190a, type: 2}
+    paintable: 0
+    parked: 2
+    driving: 2.5
+  - id: w8hkqrix
+    name: midibus
+    kind: 3
+    size: {x: 2.5555873, y: 2.5090637, z: 7.51668}
+    frontAxle: 1.8762245
+    rearAxle: -1.8825371
+    wheelRadius: 0.37228101
+    track: 1.1518087
+    head: {x: 0.85, y: 0.67, z: 3.6633976}
+    tail: {x: 1.1, y: 0.9, z: -3.7405415}
+    body:
+    - {fileID: -7429826834730096479, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: -6819933467990029152, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 5698752919790720019, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    wheel:
+    - {fileID: 5387936968383967372, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    - {fileID: 5494415849934082799, guid: 3cdb214bab3d33a43b12e4fd47a14b02, type: 2}
+    material: {fileID: 2100000, guid: 8658bb6ad1891024ea879b2877abeaab, type: 2}
+    paintable: 0
+    parked: 0
+    driving: 0
+  glow: {fileID: 2100000, guid: d178cc125e8e6da4597c8e93101b8a7e, type: 2}

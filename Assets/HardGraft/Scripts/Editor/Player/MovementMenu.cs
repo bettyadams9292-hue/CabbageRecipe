@@ -1,0 +1,22 @@
+using HardGraft.Game.Player;
+using UnityEditor;
+using UnityEngine;
+
+namespace HardGraft.EditorTools.Player
+{
+    /// <summary>Department 5's acceptance tests, from the menu. Edit mode only (they drive virtual input devices).</summary>
+    public static class MovementMenu
+    {
+        [MenuItem("Hard Graft/Tests/Movement acceptance")]
+        public static void Run()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[movement] run the acceptance tests outside play mode");
+                return;
+            }
+            bool ok = MovementAcceptance.Run(out var report);
+            if (ok) Debug.Log(report); else Debug.LogError(report);
+        }
+    }
+}

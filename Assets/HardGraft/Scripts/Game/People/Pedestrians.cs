@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HardGraft.Anim;
 using HardGraft.Game.Areas;
+using HardGraft.Game.World;
 using HardGraft.Sim;
 using UnityEngine;
 
@@ -27,6 +28,10 @@ namespace HardGraft.Game.People
         public double crossX, crossZ;
         public int crossDir;
         public float slack;
+        /// <summary>Not posed for a while (or ever): the animator would blend from an old pose in front of you.</summary>
+        public bool stale = true;
+        /// <summary>Their id in Movers.Field, theirs while they're pooled too.</summary>
+        public int mover;
         public FightWorld.Actor actor;
 
         // What's solid, as they see it: their own bench isn't in the way when they're sitting down on it.
@@ -56,7 +61,7 @@ namespace HardGraft.Game.People
 
         public readonly List<Ped> civilians = new List<Ped>();
         readonly List<Walkway> ways = new List<Walkway>();
-        readonly Dictionary<PersonLook, Stack<(Fighter f, HumanRigView v)>> pool = new Dictionary<PersonLook, Stack<(Fighter, HumanRigView)>>();
+        readonly Dictionary<PersonLook, Stack<(Fighter f, HumanRigView v, int mover)>> pool = new Dictionary<PersonLook, Stack<(Fighter, HumanRigView, int)>>();
         readonly HashSet<PersonLook> about = new HashSet<PersonLook>();
         TownFolk settings;
         Transform root;
@@ -273,6 +278,12 @@ namespace HardGraft.Game.People
                 Settle(c, p, at);
                 c.at = c.way.World(c.b.x, c.b.z);
             }
+
+            // Cars, and everyone else, see them.
+            var field = Movers.Field;
+            if (field != null)
+                foreach (var c in civilians)
+                    field.Report(new Mover { id = c.mover, kind = MoverKind.Person, at = c.at, velocity = (c.at - c.prevAt) / K.DT, radius = K.BODY_RADIUS });
 
             for (int i = civilians.Count - 1; i >= 0; i--)
             {
@@ -608,7 +619,7 @@ namespace HardGraft.Game.People
             var c = new Ped { way = way, look = look };
             if (pool.TryGetValue(look, out var spare) && spare.Count > 0)
             {
-                (c.f, c.view) = spare.Pop();
+                (c.f, c.view, c.mover) = spare.Pop();
                 c.f.ambientPose = null; c.f.activity = null; c.f.yawOverride = null;
                 c.f.state = "idle";
                 c.view.gameObject.SetActive(true);
@@ -619,6 +630,7 @@ namespace HardGraft.Game.People
                 var names = PeopleGlue.GruntNames(look.Female);
                 c.f = new Fighter(new FighterConfig { id = id, name = names[id % names.Length], team = "neutral", attributes = Attributes.All(4), level = 1, style = GameData.Combat.Style("street") });
                 c.f.background = true;
+                c.mover = MoverIds.New();
                 c.view = HumanRigView.Create(c.f, look.entry.prefab, look.entry.info.text);
                 c.view.transform.SetParent(root, true);
             }
@@ -638,8 +650,8 @@ namespace HardGraft.Game.People
             var c = Drop(i);
             if (c.view == null) return;
             c.view.gameObject.SetActive(false);
-            if (!pool.TryGetValue(c.look, out var s)) pool[c.look] = s = new Stack<(Fighter, HumanRigView)>();
-            s.Push((c.f, c.view));
+            if (!pool.TryGetValue(c.look, out var s)) pool[c.look] = s = new Stack<(Fighter, HumanRigView, int)>();
+            s.Push((c.f, c.view, c.mover));
         }
 
         /// <summary>Off the street's list, their character still there (they've gone into a fight, or remove pools it).</summary>
@@ -651,6 +663,7 @@ namespace HardGraft.Game.People
             foreach (var o in civilians) { if (o.brain.follow == c.brain) o.brain.parted(); if (o.brain.friend == c.b) o.brain.friend = null; }
             if (addictTalking == c) addictTalking = null;
             Hush(c);
+            Movers.Field?.Remove(c.mover);
             about.Remove(c.look);
             civilians.RemoveAt(i);
             return c;
@@ -690,8 +703,17 @@ namespace HardGraft.Game.People
                 c.slack += dt;
                 float d2 = (at - me).sqrMagnitude;
                 // Behind the camera nobody's posed; far off, a person is a few pixels high: every third frame, staggered.
-                if (cam != null && d2 > 36 && !Seen(at, 3)) { c.slack = Mathf.Min(c.slack, 0.1f); continue; }
+                if (cam != null && d2 > 36 && !Seen(at, 3)) { if (c.slack > 0.5f) { c.stale = true; c.slack = 0.5f; } continue; }
                 if (d2 > 45 * 45 && (tick + c.b.id) % 3 != 0) continue;
+                // Settled into what they're doing before they're seen, not blending out of a pose from long ago.
+                if (c.stale)
+                {
+                    c.stale = false;
+                    var v = new Vector3(c.f.vel.x, 0, c.f.vel.z);
+                    for (int k = 8; k > 0; k--) { Place(c, at - v * (0.05f * k)); c.view.Render(0.05f, Time.time - 0.05f * k, 0); }
+                    Place(c, at);
+                    c.slack = 0.05f;
+                }
                 c.view.Render(c.slack, Time.time, 0);
                 c.slack = 0;
             }

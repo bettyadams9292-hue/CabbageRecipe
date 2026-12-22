@@ -180,6 +180,13 @@ namespace HardGraft.Game.Core
 
         public static Daylight daylight(double clock)
         {
+            var d = daylightD(clock);
+            return new Daylight { sun = (float)d.sun, golden = (float)d.golden, lamps = (float)d.lamps, windows = (float)d.windows };
+        }
+
+        /// <summary>daylight() at full precision.</summary>
+        public static (double sun, double golden, double lamps, double windows) daylightD(double clock)
+        {
             double m = minuteOfDay(clock);
             double sun = Smooth(DAWN0, DAWN1, m) * (1 - Smooth(DUSK0, DUSK1, m));
             double Bump(double centre, double half) => Math.Max(0, 1 - Math.Abs(m - centre) / half);
@@ -187,7 +194,7 @@ namespace HardGraft.Game.Core
             double lamps = 1 - Smooth(0.35, 0.8, sun);
             double late = m >= 60 && m < 5 * 60 ? 0.55 : 1;
             double windows = Math.Max(0.12, (1 - Smooth(0.2, 0.75, sun)) * late);
-            return new Daylight { sun = (float)sun, golden = (float)golden, lamps = (float)lamps, windows = (float)windows };
+            return (sun, golden, lamps, windows);
         }
 
         /// <summary>Nightlife streets are busiest in the evening and at night.</summary>

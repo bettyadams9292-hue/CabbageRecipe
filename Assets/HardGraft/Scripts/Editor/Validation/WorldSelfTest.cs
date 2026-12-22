@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using HardGraft.Game.World;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace HardGraft.EditorTools.Validation
@@ -45,14 +46,35 @@ namespace HardGraft.EditorTools.Validation
             var town = new MoverField();
             var ms = new Mover[300];
             for (int i = 0; i < ms.Length; i++) { ms[i] = new Mover { id = i + 1, at = new Vector3(R(-150, 150), 0, R(-150, 150)), velocity = new Vector3(R(-2, 2), 0, R(-2, 2)) }; town.Report(ms[i]); }
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            var w = Stopwatch.StartNew();
+            for (int i = 0; i < 100; i++) { town.Report(ms[i]); town.Near(ms[i].at, 12, got); }
+            var w = new Stopwatch();
+            using var gc = new Garbage();
+            w.Start();
             for (int f = 0; f < 100; f++)
                 for (int i = 0; i < ms.Length; i++) { ms[i].at += ms[i].velocity * 0.016f; town.Report(ms[i]); town.Near(ms[i].at, 12, got); }
             double each = w.Elapsed.TotalMilliseconds / 100;
-            long garbage = GC.GetAllocatedBytesForCurrentThread() - before;
+            long garbage = gc.Bytes;
             note = $"300 movers report and ask: {each:0.000} ms a frame, {garbage} bytes of garbage in 100 frames";
             return garbage > 0 ? "makes garbage: " + garbage + " bytes" : null;
+        }
+
+        /// <summary>Managed memory allocated since it was made (Unity's own counter: Mono's GC.GetAllocatedBytesForCurrentThread always says 0).</summary>
+        sealed class Garbage : IDisposable
+        {
+            ProfilerRecorder r = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            readonly long from;
+            public Garbage() => from = r.CurrentValue;
+            public long Bytes => r.Valid ? r.CurrentValue - from : throw new InvalidOperationException("no garbage counter");
+            public void Dispose() => r.Dispose();
+        }
+
+        /// <summary>Does the garbage counter work? The other tests' zeros mean nothing if it doesn't.</summary>
+        public static string GarbageCounterTest(out string note)
+        {
+            using var gc = new Garbage();
+            var some = new byte[100000];
+            note = $"sees {gc.Bytes} bytes for {some.Length}";
+            return gc.Bytes < some.Length ? "the garbage counter doesn't work here" : null;
         }
 
         static float D(in Mover m, Vector3 at) { float x = m.at.x - at.x, z = m.at.z - at.z; return x * x + z * z; }
@@ -96,6 +118,10 @@ namespace HardGraft.EditorTools.Validation
             var root = new GameObject("streamer test") { hideFlags = HideFlags.DontSave };
             try
             {
+                // Once round first, so compiling the code isn't timed.
+                var first = new CellStreamer(new IWorldLayer[] { new TestLayer { Name = "first", Radius = 100 } }, root.transform);
+                for (int i = 0; i < 300; i++) first.Step(new Vector3(i, 0, 0), Vector3.right, 2);
+                first.Clear();
                 var ground = new TestLayer { Name = "ground", Order = 0, Radius = 200 };
                 var houses = new TestLayer { Name = "houses", Order = 10, Radius = 150, under = ground, pieceMs = 0.3 };
                 var s = new CellStreamer(new IWorldLayer[] { houses, ground }, root.transform);
@@ -111,9 +137,12 @@ namespace HardGraft.EditorTools.Validation
                 if (Cells.Distance(houses.order[0], Vector3.zero) > 0) return "didn't start where the player is";
                 int cells = s.Built;
                 // Idle: nothing allocated.
-                long g = GC.GetAllocatedBytesForCurrentThread();
+                long g;
+                using (var gc = new Garbage())
+                {
                 for (int i = 0; i < 200; i++) s.Step(new Vector3(i * 0.02f, 0, 0), Vector3.forward, 2);
-                g = GC.GetAllocatedBytesForCurrentThread() - g;
+                    g = gc.Bytes;
+                }
                 if (g > 0) return $"idle makes garbage: {g} bytes in 200 frames";
                 // Walking to and fro over a cell line mustn't load and unload.
                 int unloads = s.Stats[0].unloaded + s.Stats[1].unloaded;

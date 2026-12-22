@@ -96,7 +96,7 @@ namespace HardGraft.Anim
         readonly Foot[] feet = new Foot[2];
 
         double lastX, lastZ, sinceMove, vx, vz, combat, combatHold;
-        double? walkYaw;
+
         string key = "";
         Pose offset;
         double offsetT = 1, offsetDur = 0.1;
@@ -214,7 +214,13 @@ namespace HardGraft.Anim
             double wantCombat = f.team != "neutral" && combatHold > 0 ? 1 : 0;
             combat += (wantCombat - combat) * (1 - Math.Exp(-(wantCombat > 0 ? 14 : f.running ? 12 : 5) * dt));
 
-            Turn(dt, speed);
+            if (jumped)
+            {
+                // Put somewhere else (an area change, a respawn): arrive facing the new way, no spin.
+                yaw = f.yawOverride.HasValue ? RhYaw(f.yawOverride.Value) : FacingYaw(f);
+                yawVel = 0;
+            }
+            else Turn(dt, speed);
 
             var passthrough = overridePose ?? Activity(time) ?? Stroll(dt, speed);
             if (passthrough != null)
@@ -276,30 +282,58 @@ namespace HardGraft.Anim
             return walk ?? runP;
         }
 
+        /// <summary>
+        /// The view's facing. ONE authority: the simulation decides which way a fighter faces (Fighter.fwd, or
+        /// yawOverride when they're put somewhere); the view only draws it. The sim keeps the original's rule (facing
+        /// set on the frame: the way you move, or toward your man), so the drawing turns the body onto it at a human
+        /// rate: in a fight quickly (the timings are the sim's, this is only the picture), roaming a little slower, and
+        /// slower still at a sprint so a runner arcs; a reversal always pivots quickly. The follow is a critically
+        /// damped spring solved in closed form, exact at any frame rate.
+        /// (It used to face its own smoothed velocity when roaming and integrate a stiff spring with explicit Euler,
+        /// which went unstable below about 40 fps and spun the body round: see Docs/departments/5-player.md.)
+        /// </summary>
         void Turn(double dt, double speed)
         {
             double want = f.yawOverride.HasValue ? RhYaw(f.yawOverride.Value) : FacingYaw(f);
-            double rate = f.yawOverride.HasValue ? 9 : 24;
-            if (!f.yawOverride.HasValue && combat < 0.5 && (f.state == "idle" || f.state == "walk"))
+            double smooth, maxRate;
+            if (f.yawOverride.HasValue) { smooth = 0.12; maxRate = 9; }
+            else if (combat > 0.5 || f.state != "idle" && f.state != "walk") { smooth = TURN_SMOOTH_FIGHT; maxRate = TURN_RATE_FIGHT; }
+            else
             {
-                // Not fighting: face the way you're walking, in any direction.
-                if (speed > 0.5) walkYaw = Math.Atan2(vx, vz);
-                if (walkYaw.HasValue) want = walkYaw.Value;
-                rate = 11;
+                double run = Clamp01(speed / 5.5);
+                smooth = TURN_SMOOTH_ROAM + 0.04 * run;
+                maxRate = TURN_RATE_ROAM + (TURN_RATE_SPRINT - TURN_RATE_ROAM) * run;
+                if (Math.Abs(Wrap(want - yaw)) > 2.1) maxRate = TURN_RATE_ROAM;
             }
-            else walkYaw = null;
-            TurnTo(want, rate, dt);
+            TurnTo(want, smooth, maxRate, dt);
         }
 
-        /// <summary>Turn on a critically damped spring: winds up into a turn and eases out, the short way round.</summary>
-        void TurnTo(double want, double rate, double dt)
+        /// <summary>Seconds the drawn facing takes to settle onto the sim's, and the fastest it may turn (rad/s).</summary>
+        public const double TURN_SMOOTH_FIGHT = 0.045, TURN_RATE_FIGHT = 25, TURN_SMOOTH_ROAM = 0.065, TURN_RATE_ROAM = 14, TURN_RATE_SPRINT = 8;
+
+        /// <summary>
+        /// Follow `want` the short way round on a critically damped spring, solved in closed form (Game Programming
+        /// Gems 4, "Critically Damped Ease-In/Ease-Out Smoothing", the same as Unity's SmoothDamp): stable at any dt.
+        /// </summary>
+        void TurnTo(double want, double smoothTime, double maxRate, double dt)
         {
-            double step = Math.Min(dt, 1 / 30.0);
-            double diff = Wrap(want - yaw);
-            double w = rate * 1.15;
-            yawVel += (w * w * diff - 2 * w * yawVel) * step;
-            yaw = Wrap(yaw + yawVel * step);
-            if (Math.Abs(diff) < 1e-4 && Math.Abs(yawVel) < 1e-3) yawVel = 0;
+            if (dt <= 0) return;
+            double change = Wrap(yaw - want);
+            double maxChange = maxRate * smoothTime;
+            if (change > maxChange) change = maxChange; else if (change < -maxChange) change = -maxChange;
+            double omega = 2 / smoothTime;
+            double x = omega * dt;
+            double exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+            double temp = (yawVel + omega * change) * dt;
+            yawVel = (yawVel - omega * temp) * exp;
+            double next = want + (change + temp) * exp;
+            // Don't overshoot.
+            if (Wrap(want - yaw) * Wrap(next - want) > 0)
+            {
+                next = want;
+                yawVel = 0;
+            }
+            yaw = Wrap(next);
         }
 
         // ---- 1. key poses ----

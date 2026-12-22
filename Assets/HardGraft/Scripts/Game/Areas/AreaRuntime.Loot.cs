@@ -9,14 +9,14 @@ namespace HardGraft.Game.Areas
     /// <summary>Loot, cash, secrets, breakables, containers and USE (world/World.ts).</summary>
     public sealed partial class AreaRuntime
     {
-        float Rng() => (float)lootRng.NextDouble();
+        double Rng() => lootRng.NextDouble();
 
         /// <summary>Leave something on the ground (drops, overflow), clearing the cheapest old junk past 40 things.</summary>
         void DropOnGround(Live a, ItemStack stack, Vector3 at)
         {
             at = FreeSpot(at);
             var g = new GroundItem { stack = stack, at = at };
-            g.view = PickupViews.Item(a.root != null ? a.root.transform : transform, at, ItemData.Get(stack.id), Rng() * 360f);
+            g.view = PickupViews.Item(a.root != null ? a.root.transform : transform, at, ItemData.Get(stack.id), (float)Rng() * 360f);
             a.items.Add(g);
             if (a.items.Count > MAX_GROUND_ITEMS)
             {

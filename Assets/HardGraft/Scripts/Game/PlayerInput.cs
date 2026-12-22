@@ -74,6 +74,8 @@ namespace HardGraft.Game
 
         /// <summary>USE pressed this render frame (also delivered to the sim as CommandFrame.Use).</summary>
         public bool UsePressed { get; private set; }
+        /// <summary>A move direction is held this render frame (keys, stick or D-pad).</summary>
+        public bool MoveHeld { get; private set; }
 
         readonly bool[] menuThisFrame = new bool[14];
         bool lp, hp, lk, hk, jump, dodge, grab, swap, use;
@@ -118,6 +120,9 @@ namespace HardGraft.Game
         }
 
         public PlayerInput() { Current = this; }
+
+        /// <summary>Tests make their own inputs: put the game's back afterwards.</summary>
+        public static void RestoreCurrent(PlayerInput input) => Current = input;
 
         /// <summary>Is the menu action pressed this render frame (for HUD / menus that poll).</summary>
         public bool MenuPressed(MenuAction a) => menuThisFrame[(int)a];
@@ -247,6 +252,7 @@ namespace HardGraft.Game
                 rumbleUntil = -1;
                 pad?.SetMotorSpeeds(0, 0);
             }
+            MoveHeld = RawMove(out _, out _).sqrMagnitude > 0.01f;
             EndPoll();
         }
 

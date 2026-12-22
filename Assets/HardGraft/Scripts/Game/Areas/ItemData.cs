@@ -36,6 +36,8 @@ namespace HardGraft.Game.Areas
         public sealed class LootRoll { public int cash; public readonly List<KeyValuePair<string, int>> items = new List<KeyValuePair<string, int>>(); }
         /// <summary>A jewellery item's look: its design (id, category, rarity, stone) and finish.</summary>
         public sealed class JewelLook { public string id, finish, cat, rarity, stone, name; }
+        /// <summary>items/jewellery.ts JewelDef (what the bonuses and shops read).</summary>
+        public sealed class Jewel { public string id, name, cat, rarity, stone; public string[] finishes; public float @base; }
         public sealed class Finish { public string id, name, quality; public float mult; }
         public sealed class Grocery { public string id; public int qty; }
         public sealed class Upgrade { public string id, name, per; public int maxRank; public int[] cost; public HardGraft.Sim.Modifier[][] modifiers; }
@@ -59,6 +61,7 @@ namespace HardGraft.Game.Areas
         static int baseSlots = 4, levelCap = 30;
 
         public static Dictionary<string, JewelLook> JewelLooks { get; private set; } = new Dictionary<string, JewelLook>();
+        public static Dictionary<string, Jewel> Jewels { get; private set; } = new Dictionary<string, Jewel>();
         public static Dictionary<string, Finish> Finishes { get; private set; } = new Dictionary<string, Finish>();
         public static List<Grocery> StarterGroceries { get; private set; } = new List<Grocery>();
         public static Dictionary<string, Upgrade> Upgrades { get; private set; } = new Dictionary<string, Upgrade>();
@@ -72,6 +75,9 @@ namespace HardGraft.Game.Areas
         public static StorageUpgradeDef StorageUpgrade { get; private set; } = new StorageUpgradeDef { slots = 30, cost = 250, max = 150 };
         /// <summary>Every item, by id.</summary>
         public static IReadOnlyDictionary<string, Item> All { get { Load(); return items; } }
+
+        /// <summary>The loot tables' ids, in the game's order.</summary>
+        public static IEnumerable<string> LootTableIds { get { Load(); return loot.Keys; } }
 
         public static bool Loaded => items != null;
         public static int BaseSlots { get { Load(); return baseSlots; } }
@@ -103,6 +109,7 @@ namespace HardGraft.Game.Areas
             levelCap = (int?)root["levelCap"] ?? 30;
             JewelLooks = Read("jewelLooks", new Dictionary<string, JewelLook>());
             Finishes = Read("finishes", new Dictionary<string, Finish>());
+            Jewels = Read("jewels", new Dictionary<string, Jewel>());
             StarterGroceries = Read("starterGroceries", new List<Grocery>());
             Upgrades = Read("upgrades", new Dictionary<string, Upgrade>());
             MoveUnlocks = Read("moveUnlocks", new Dictionary<string, MoveUnlock>());
@@ -136,7 +143,7 @@ namespace HardGraft.Game.Areas
         }
 
         /// <summary>The game's rollLoot: cash on its chance, then `rolls` picks weighted against "nothing".</summary>
-        public static LootRoll Roll(string tableId, System.Func<float> rng)
+        public static LootRoll Roll(string tableId, System.Func<double> rng)
         {
             Load();
             var o = new LootRoll();
@@ -147,14 +154,14 @@ namespace HardGraft.Game.Areas
             foreach (var e in t.entries) if (e.weight > 0 && items.ContainsKey(e.id)) { entries.Add(e); total += e.weight; }
             for (int r = 0; r < t.rolls; r++)
             {
-                float pick = rng() * total;
+                double pick = rng() * total;
                 foreach (var e in entries)
                 {
                     pick -= e.weight;
                     if (pick < 0)
                     {
                         int lo = e.qty != null && e.qty.Length == 2 ? e.qty[0] : 1, hi = e.qty != null && e.qty.Length == 2 ? e.qty[1] : 1;
-                        o.items.Add(new KeyValuePair<string, int>(e.id, lo + Mathf.FloorToInt(rng() * (hi - lo + 1))));
+                        o.items.Add(new KeyValuePair<string, int>(e.id, lo + (int)System.Math.Floor(rng() * (hi - lo + 1))));
                         break;
                     }
                 }

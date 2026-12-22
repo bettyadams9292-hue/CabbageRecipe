@@ -98,7 +98,9 @@ namespace HardGraft.Game
             Fighter foe = null;
             if (p != null && world.Sim != null && !p.IsKO && p.SquaredUp && p.vitals.IsInCombat(world.Sim.frame)) foe = p.target;
             fightBlend = Mathf.MoveTowards(fightBlend, foe != null ? 1 : 0, dt / 0.6f);
-            if (foe != null && Time.unscaledTime - lastLook > assistDelay)
+            // Movement is read relative to the camera, so it never turns while you steer: only when you stand and let go.
+            bool steering = PlayerInput.Current != null && PlayerInput.Current.MoveHeld;
+            if (foe != null && !steering && Time.unscaledTime - lastLook > assistDelay)
             {
                 var me = GameData.ToUnity(p.pos);
                 var them = GameData.ToUnity(foe.pos);
