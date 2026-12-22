@@ -1,0 +1,571 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HardGraft.Game
+{
+    /// <summary>
+    /// The town plan, drawn on purpose (Docs/port/TOWN_BRIEF.md), in place of Brack's generated street web. Brack's
+    /// river, its basins and its district and park names stay as the frame; the roads, zones, greens and the places
+    /// of the game's streets are laid here:
+    /// <list type="bullet">
+    /// <item><b>The long street</b>: the game's twenty streets (world/strip.ts), in order, each running straight on into
+    /// the next through a junction, closed into a ring round the old town (the river crossing it on two bridges). It
+    /// is the town's main road; its own frontage (each street's buildings, left of the way it runs) faces out.</item>
+    /// <item><b>Zones</b>: each street's district is the pocket of land behind it, between the radial avenues that leave
+    /// the ring at the junctions either side, out to the outer road (and a smaller pocket on the inside, in to the
+    /// core road). Avenues run between green corridors, so every pocket has a clear edge and three ways in.</item>
+    /// <item><b>Pockets</b>: laid in the ring's own polar frame (arcs round the centre, spokes out from it), so their
+    /// streets are crescents: terraces with back lanes, loops of semis round an oval green with closes off them, shop
+    /// grids round a square, big sheds and boxes on service roads, villas round a park.</item>
+    /// <item><b>Side streets</b> turn off their main street exactly where the game puts them, into the pocket behind.</item>
+    /// </list>
+    /// Everything is generated from the tables below at Build time, deterministically. Coordinates are Brack's sheet
+    /// (x east, y south, metres).
+    /// </summary>
+    public sealed partial class BrackWorld
+    {
+        // ---------------------------------------------------------------------------------------- the plan's tables
+        /// <summary>
+        /// Each street of the long street: its district (the zone's name), the zone's character behind it (outside the
+        /// ring) and in front (inside), and the pattern its pocket is laid in.
+        /// </summary>
+        static readonly (string id, string district, string outer, string inner)[] Zones =
+        {
+            ("stadium", "Kirkgate", "terrace", "terrace"),
+            ("leisure", "Leisure Park", "retail", "centre"),
+            ("residential", "Hollins", "hollins", "terrace"),
+            ("estate", "Home Estate", "semi", "terrace"),
+            ("high_street", "High Street", "centre", "centre"),
+            ("alleys", "Back Alleys", "centre", "centre"),
+            ("industrial", "Industrial Quarter", "industrial", "industrial"),
+            ("ind_estate", "Trading Estate", "retail", "industrial"),
+            ("market", "Old Market", "market", "centre"),
+            ("subway", "The Subway", "terrace", "centre"),
+            ("city", "City Centre", "centre", "centre"),
+            ("docks", "Canal Docks", "docks", "docks"),
+            ("precinct", "Kingsway", "retail", "centre"),
+            ("mall", "Riverside Centre", "retail", "centre"),
+            ("car_park", "Multi-storey", "retail", "centre"),
+            ("nightlife", "Neon Mile", "centre", "centre"),
+            ("factory", "Abandoned Factory", "derelict", "derelict"),
+            ("underground", "Deep Line", "council", "terrace"),
+            ("territory", "Dunc’s Territory", "council", "terrace"),
+            ("hq", "Hale House", "villa", "villa"),
+        };
+        /// <summary>The ring's centre (the old town), set just north of the river so it crosses the ring twice.</summary>
+        const float JunctionGap = 22f, PocketDepth = 330f, CoreRadius = 150f, Corridor = 9f;
+        /// <summary>Carriageways (kerb to kerb): main road, avenue, residential street, close, service road, back lane.</summary>
+        static readonly Dictionary<string, float> PlanWidths = new Dictionary<string, float>
+        {
+            ["primary"] = 10f, ["secondary"] = 7f, ["residential"] = 5.5f, ["close"] = 5f, ["service"] = 6.5f, ["lane"] = 3f, ["path"] = 2.5f, ["pedestrian"] = 8f,
+        };
+
+        // ---------------------------------------------------------------------------------------- the generator
+        Vector2 ringC;
+        float ringR, outerR;
+        int nextRoadId = 1;
+        readonly List<Road> planRoads = new List<Road>();
+        readonly List<Park> planParks = new List<Park>();
+        readonly List<DistrictArea> planDistricts = new List<DistrictArea>();
+        readonly List<float[][]> planSquares = new List<float[][]>();
+        readonly List<Lot> planLots = new List<Lot>();
+        readonly Dictionary<int, int> planStyles = new Dictionary<int, int>();
+
+        Vector2 Polar(float th, float r) => ringC + new Vector2(Mathf.Cos(th), Mathf.Sin(th)) * r;
+        static float[] F(Vector2 v) => new[] { v.x, v.y };
+
+        bool InWater(Vector2 q)
+        {
+            if (data.riverPoly != null && InPoly(q, data.riverPoly)) return true;
+            if (data.basins != null) foreach (var b in data.basins) if (InPoly(q, b)) return true;
+            return false;
+        }
+
+        /// <summary>A road through these points, split where it would run through water or across the game's streets.</summary>
+        int AddRoad(List<Vector2> pts, string cls, string name = null, int style = -1, bool keepWater = false, float w = 0, bool keepStreet = false)
+        {
+            int first = -1;
+            var cur = new List<Vector2>();
+            void Flush()
+            {
+                if (cur.Count >= 2 && Length(cur) > 6f)
+                {
+                    var r = new Road { id = nextRoadId++, name = name, cls = cls, pts = new float[cur.Count][], w = w };
+                    for (int i = 0; i < cur.Count; i++) r.pts[i] = F(cur[i]);
+                    planRoads.Add(r);
+                    if (style >= 0) planStyles[r.id] = style;
+                    if (first < 0) first = r.id;
+                }
+                cur = new List<Vector2>();
+            }
+            foreach (var p in pts)
+            {
+                bool bad = (!keepWater && InWater(p)) || (!keepStreet && OnPlannedStreet(p));
+                if (bad) { Flush(); continue; }
+                cur.Add(p);
+            }
+            Flush();
+            return first;
+        }
+
+        static float Length(List<Vector2> pts) { float l = 0; for (int i = 1; i < pts.Count; i++) l += (pts[i] - pts[i - 1]).magnitude; return l; }
+
+        // The game's streets' land as laid so far (pocket roads keep off it).
+        readonly List<float[][]> streetLand = new List<float[][]>();
+        bool OnPlannedStreet(Vector2 q) { foreach (var f in streetLand) if (InPoly(q, f)) return true; return false; }
+
+        /// <summary>A pocket's own frame: s across it (arc length at the reference radius), t out from the ring's centre.</summary>
+        sealed class Pocket
+        {
+            public string id, district, character;
+            public float thA, thB;      // the avenues' centre lines either side
+            public bool inner;
+            public int index;
+        }
+
+
+        /// <summary>An arc round the ring's centre at radius t, from angle a to b, a point every few metres.</summary>
+        List<Vector2> Arc(float a, float b, float t, float step = 6f)
+        {
+            int n = Mathf.Max(2, Mathf.CeilToInt(Mathf.Abs(b - a) * t / step) + 1);
+            var o = new List<Vector2>(n);
+            for (int i = 0; i < n; i++) o.Add(Polar(Mathf.Lerp(a, b, i / (float)(n - 1)), t));
+            return o;
+        }
+
+        List<Vector2> Spoke(float th, float t0, float t1, float step = 6f)
+        {
+            int n = Mathf.Max(2, Mathf.CeilToInt(Mathf.Abs(t1 - t0) / step) + 1);
+            var o = new List<Vector2>(n);
+            for (int i = 0; i < n; i++) o.Add(Polar(th, Mathf.Lerp(t0, t1, i / (float)(n - 1))));
+            return o;
+        }
+
+        /// <summary>A rounded rectangle in the polar frame (angles a..b, radii t0..t1), corners of radius rad metres, closed.</summary>
+        List<Vector2> Loop(float a, float b, float t0, float t1, float rad)
+        {
+            // Walk the rectangle in (s, t) with s in metres at the mid radius, rounding each corner.
+            float tm = (t0 + t1) / 2, s0 = a * tm, s1 = b * tm;
+            rad = Mathf.Min(rad, (s1 - s0) / 2.2f, (t1 - t0) / 2.2f);
+            var st = new List<Vector2>();
+            void Corner(float cs, float ct, float from)
+            {
+                for (int k = 0; k <= 6; k++)
+                {
+                    float ang = from + k * (Mathf.PI / 2) / 6;
+                    st.Add(new Vector2(cs + Mathf.Cos(ang) * rad, ct + Mathf.Sin(ang) * rad));
+                }
+            }
+            Corner(s1 - rad, t0 + rad, -Mathf.PI / 2);
+            Corner(s1 - rad, t1 - rad, 0);
+            Corner(s0 + rad, t1 - rad, Mathf.PI / 2);
+            Corner(s0 + rad, t0 + rad, Mathf.PI);
+            st.Add(st[0]);
+            // Dense along the straights, so the polar map bends them.
+            var dense = new List<Vector2> { st[0] };
+            for (int i = 1; i < st.Count; i++)
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt((st[i] - st[i - 1]).magnitude / 6f));
+                for (int k = 1; k <= n; k++) dense.Add(Vector2.Lerp(st[i - 1], st[i], k / (float)n));
+            }
+            var o = new List<Vector2>(dense.Count);
+            foreach (var q in dense) o.Add(Polar(q.x / tm, q.y));
+            return o;
+        }
+
+        float[][] Poly(List<Vector2> pts) { var o = new float[pts.Count][]; for (int i = 0; i < pts.Count; i++) o[i] = F(pts[i]); return o; }
+
+        /// <summary>A sector of the ring (angles a..b, radii t0..t1) as a polygon.</summary>
+        float[][] Sector(float a, float b, float t0, float t1)
+        {
+            var pts = Arc(a, b, t0, 12f);
+            var back = Arc(b, a, t1, 12f);
+            pts.AddRange(back);
+            return Poly(pts);
+        }
+
+        // ---------------------------------------------------------------------------------------- the plan
+        void PlanTown()
+        {
+            data.roadWidth = new Dictionary<string, float>(PlanWidths);
+            var old = new Dictionary<string, Placement>();
+            foreach (var p in data.placements) old[p.id] = p;
+            // The other towns out east are kept as they were laid (their roads and streets), joined on by the A-road.
+            var keepRoads = new List<Road>();
+            foreach (var r in data.roads) if (r.id >= 100000) keepRoads.Add(r);
+            var keepPlacements = new List<Placement>();
+            foreach (var p in data.placements) if (p.id.Length >= 4 && p.id[0] == 't' && char.IsDigit(p.id[1])) keepPlacements.Add(p);
+
+            // ---- the ring: streets, junction gaps, two bridges (W before Kirkgate, E after the docks)
+            var seq = new List<(string id, float len)>();
+            seq.Add(("#bridgeW", 0));
+            for (int i = 0; i < Zones.Length; i++)
+            {
+                var p = old[Zones[i].id];
+                seq.Add((Zones[i].id, p.maxX - p.minX));
+                if (Zones[i].id == "docks") seq.Add(("#bridgeE", 0));
+                else if (i < Zones.Length - 1) seq.Add(("#gap", JunctionGap));
+            }
+            float bridgeW = 130f, bridgeE = 130f;
+            // Find the centre and turn that put both bridges over the river: search the centre's y and the start angle.
+            float best = float.MaxValue;
+            float R0 = SolveRing(seq, bridgeW, bridgeE);
+            Vector2 bestC = new Vector2(1600, 900); float bestTh = Mathf.PI, bestR = R0;
+            for (float th0 = 0; th0 < Mathf.PI * 2; th0 += 0.015f)
+            {
+                var spans = Spans(seq, R0, th0, bridgeW, bridgeE);
+                for (float cy = 760; cy <= 1080; cy += 20)
+                    for (float cx = 1450; cx <= 1750; cx += 50)
+                    {
+                        ringC = new Vector2(cx, cy);
+                        float e = Mathf.Abs(cx - 1600) * 0.05f;
+                        // Both bridges over the water first (cheap), then the streets clear of it.
+                        foreach (var (id, a0, b0) in spans)
+                            if (id == "#bridgeW" || id == "#bridgeE")
+                            {
+                                if (!InWater(Polar((a0 + b0) / 2, R0))) e += 1000;
+                                if (InWater(Polar(a0, R0))) e += 300;
+                                if (InWater(Polar(b0, R0))) e += 300;
+                            }
+                        if (e >= best) continue;
+                        foreach (var (id, a0, b0) in spans)
+                            if (id[0] != '#')
+                                for (int k = 0; k <= 4; k++) if (InWater(Polar(Mathf.Lerp(a0, b0, k / 4f), R0))) e += 500;
+                        if (e < best) { best = e; bestC = ringC; bestTh = th0; }
+                    }
+            }
+            ringC = bestC; ringR = bestR; outerR = ringR + PocketDepth;
+            var ring = Spans(seq, ringR, bestTh, bridgeW, bridgeE);
+            Debug.Log($"[town] ring centre {ringC} radius {ringR:0} start {bestTh * Mathf.Rad2Deg:0}°, fit {best:0}");
+
+            // ---- the game's streets on the ring
+            var placed = new List<Placement>();
+            var gapAngles = new List<float>();
+            var gapMids = new List<Vector2>();
+            var ringPts = new List<Vector2>();
+            int zi = 0;
+            for (int k = 0; k < ring.Count; k++)
+            {
+                var (id, a, b) = ring[k];
+                var A = Polar(a, ringR); var B = Polar(b, ringR);
+                if (id == "#gap") { gapAngles.Add((a + b) / 2); gapMids.Add((A + B) / 2); AddRoad(new List<Vector2> { A, (A + B) / 2, B }, "primary", null, -1, true, 10f, true); continue; }
+                if (id[0] == '#')
+                {
+                    int rid = AddRoad(new List<Vector2> { A, B }, "primary", "Brack Bridge", -1, true);
+                    var br = new Bridge { road = rid, a = F(A), b = F(B), cls = "primary" };
+                    bridges.Add(br);
+                    continue;
+                }
+                var op = old[id];
+                var u = (B - A).normalized;
+                var bl = new Vector2(u.y, -u.x);
+                var origin = A - u * op.minX;
+                var np = new Placement
+                {
+                    id = id, origin = F(origin), u = F(u), cls = op.cls, roadWidth = op.roadWidth, c = op.c, minX = op.minX, maxX = op.maxX,
+                    lane = op.lane, west = F(A), east = F(B), mouths = new Mouth[0], farMouths = new Mouth[0],
+                };
+                float half = op.c + 19f;
+                np.footprint = new[] { F(A + bl * half), F(B + bl * half), F(B - bl * half), F(A - bl * half) };
+                streetLand.Add(np.footprint);
+                np.road = AddRoadUnchecked(new List<Vector2> { A, B }, op.cls, Zones[zi].district + " road", op.roadWidth);
+                placed.Add(np);
+                zi++;
+            }
+            // ---- side streets: off their main street where the game turns them, out into the pocket behind
+            var mouths = new Dictionary<string, List<Mouth>>();
+            var sideEnds = new List<(Vector2 end, Vector2 dir)>();
+            foreach (var op in data.placements)
+            {
+                if (string.IsNullOrEmpty(op.attachedTo)) continue;
+                var main = placed.Find(p => p.id == op.attachedTo);
+                if (main == null) continue;
+                float jx = op.junctionX ?? 0;
+                var mu = new Vector2(main.u[0], main.u[1]);
+                var mb = new Vector2(mu.y, -mu.x);
+                var onMain = new Vector2(main.origin[0], main.origin[1]) + mu * jx;
+                // The side street's frame: its x runs out from the main street (left of the main street: its own side).
+                var su = mb;
+                var sb = new Vector2(su.y, -su.x);
+                var sOrigin = onMain + su * (main.c + 17f) - sb * op.c;
+                var sp = new Placement
+                {
+                    id = op.id, origin = F(sOrigin), u = F(su), cls = op.cls, roadWidth = op.roadWidth, c = op.c, minX = op.minX, maxX = op.maxX,
+                    lane = op.lane, attachedTo = op.attachedTo, junctionX = op.junctionX, cutGroundBefore = op.cutGroundBefore, cutBuildingsBefore = op.cutBuildingsBefore,
+                    mouths = new Mouth[0], farMouths = new Mouth[0], road = -1,
+                };
+                var c0 = sOrigin + sb * op.c;   // its centre line at x = 0
+                var P0 = c0 + su * (op.cutGroundBefore ?? op.minX); var P1 = c0 + su * op.maxX;
+                sp.west = F(P0); sp.east = F(P1);
+                float half = op.c + 17f;
+                sp.footprint = new[] { F(P0 + sb * half), F(P1 + sb * half), F(P1 - sb * half), F(P0 - sb * half) };
+                streetLand.Add(sp.footprint);
+                placed.Add(sp);
+                if (!mouths.TryGetValue(main.id, out var ml)) mouths[main.id] = ml = new List<Mouth>();
+                ml.Add(new Mouth { x = jx, half = Mathf.Max(2.5f, op.roadWidth / 2 + 1f) });
+                sideEnds.Add((P1, su));
+            }
+            foreach (var p in placed) if (mouths.TryGetValue(p.id, out var ml)) p.mouths = ml.ToArray();
+
+            // ---- the outer road, the core road, and the avenues between the pockets
+            AddRoad(Arc(0, Mathf.PI * 2, outerR, 8f), "primary", "Brack Ring Road", -1);
+            AddRoad(Arc(0, Mathf.PI * 2, CoreRadius, 6f), "secondary", "Market Circle", -1);
+            for (int i = 0; i < gapAngles.Count; i++)
+            {
+                // From the junction in the middle of the gap, out to the ring road and in to Market Circle.
+                var o = Spoke(gapAngles[i], ringR, outerR); o[0] = gapMids[i];
+                AddRoad(o, "secondary", null, -1, false, 0, true);
+                var n = Spoke(gapAngles[i], ringR, CoreRadius); n[0] = gapMids[i];
+                AddRoad(n, "secondary", null, -1, false, 0, true);
+            }
+            // The A-road east to the other towns.
+            {
+                var from = Polar(Mathf.Atan2(985 - ringC.y, 3240 - ringC.x), outerR);
+                AddRoad(new List<Vector2> { from, Vector2.Lerp(from, new Vector2(3240, 985), 0.5f), new Vector2(3240, 985) }, "primary", "The A-road", -1, true);
+            }
+
+            // ---- the pockets
+            // Each street's pocket runs from the avenue before it to the avenue after (or the bridge's end).
+            int gi = 0, z = 0;
+            float prevEdge = float.NaN;
+            for (int k = 0; k < ring.Count; k++)
+            {
+                var (id, a, b) = ring[k];
+                if (id[0] == '#') { prevEdge = id == "#gap" ? (a + b) / 2 : b; if (id == "#gap") gi++; continue; }
+                float edgeA = float.IsNaN(prevEdge) ? a : prevEdge;
+                float edgeB = k + 1 < ring.Count ? (ring[k + 1].id == "#gap" ? (ring[k + 1].a + ring[k + 1].b) / 2 : b) : b;
+                var zone = Zones[z];
+                // A bridge end has no avenue: the pocket starts at the street's own end there.
+                bool avA = !(k > 0 && ring[k - 1].id != "#gap"), avB = k + 1 < ring.Count && ring[k + 1].id == "#gap";
+                var outer = new Pocket { id = zone.id, district = zone.district, character = zone.outer, thA = edgeA, thB = edgeB, index = z };
+                var inner = new Pocket { id = zone.id, district = zone.district, character = zone.inner, thA = edgeA, thB = edgeB, inner = true, index = z };
+                LayPocket(outer, avA, avB);
+                LayPocket(inner, avA, avB);
+                z++;
+            }
+            // The core: Victoria Park inside Market Circle, north of the river.
+            {
+                var pts = new List<Vector2>();
+                for (int i = 0; i < 40; i++) { var q = Polar(i / 40f * Mathf.PI * 2, CoreRadius - 9f); if (!InWater(q)) pts.Add(q); }
+                if (pts.Count > 3) planParks.Add(new Park { name = "Victoria Park", poly = Poly(pts) });
+            }
+            // A green belt beyond the ring road, and the country beyond it.
+            planParks.Add(new Park { name = "Brack Common", poly = Sector(0, Mathf.PI * 2 - 0.001f, outerR + 9f, outerR + 60f) });
+
+            // ---- the side streets' far ends meet the pocket roads
+            foreach (var (end, dir) in sideEnds)
+            {
+                var near = NearestRoadPoint(end + dir * 4f, 60f);
+                if (near.HasValue) AddRoad(new List<Vector2> { end, near.Value }, "residential", null, -1, false, 0, true);
+            }
+
+            data.roads = planRoads.ToArray();
+            foreach (var r in keepRoads) planRoads.Add(r);
+            data.roads = planRoads.ToArray();
+            placed.AddRange(keepPlacements);
+            data.placements = placed.ToArray();
+            data.parks = planParks.ToArray();
+            data.districts = planDistricts.ToArray();
+            data.lots = planLots.ToArray();
+            data.roundabouts = new Roundabout[0];
+            data.bridges = bridges.ToArray();
+            data.carParks = carParksPlan.ToArray();
+            data.roadStyles = planStyles;
+            squares = planSquares;
+            Debug.Log($"[town] planned: {data.roads.Length} roads, {data.parks.Length} greens, {data.districts.Length} zone areas, {placed.Count} streets");
+        }
+
+        readonly List<Bridge> bridges = new List<Bridge>();
+        readonly List<float[][]> carParksPlan = new List<float[][]>();
+        List<float[][]> squares = new List<float[][]>();
+
+        int AddRoadUnchecked(List<Vector2> pts, string cls, string name, float w)
+        {
+            var r = new Road { id = nextRoadId++, name = name, cls = cls, pts = new float[pts.Count][], w = w };
+            for (int i = 0; i < pts.Count; i++) r.pts[i] = F(pts[i]);
+            planRoads.Add(r);
+            return r.id;
+        }
+
+        Vector2? NearestRoadPoint(Vector2 q, float within)
+        {
+            Vector2? best = null; float bd = within;
+            foreach (var r in planRoads)
+            {
+                if (r.cls == "lane") continue;
+                for (int i = 0; i < r.pts.Length - 1; i++)
+                {
+                    var a = new Vector2(r.pts[i][0], r.pts[i][1]); var b = new Vector2(r.pts[i + 1][0], r.pts[i + 1][1]);
+                    var d = b - a; float t = Mathf.Clamp01(Vector2.Dot(q - a, d) / Mathf.Max(1e-6f, d.sqrMagnitude));
+                    var p = a + d * t; float dist = (p - q).magnitude;
+                    if (dist < bd && !OnPlannedStreet(p)) { bd = dist; best = p; }
+                }
+            }
+            return best;
+        }
+
+        /// <summary>The ring's radius for these pieces (chords of the streets, the gaps and the bridges, closing the circle).</summary>
+        static float SolveRing(List<(string id, float len)> seq, float bw, float be)
+        {
+            float lo = 100, hi = 2000;
+            for (int it = 0; it < 50; it++)
+            {
+                float R = (lo + hi) / 2, sum = 0;
+                foreach (var (id, len) in seq)
+                {
+                    float l = id == "#bridgeW" ? bw : id == "#bridgeE" ? be : len;
+                    sum += 2 * Mathf.Asin(Mathf.Min(1, l / (2 * R)));
+                }
+                // A last junction gap closes the ring (Hale House into the bridge).
+                sum += 2 * Mathf.Asin(Mathf.Min(1, JunctionGap / (2 * R)));
+                if (sum > Mathf.PI * 2) lo = R; else hi = R;
+            }
+            return (lo + hi) / 2;
+        }
+
+        static List<(string id, float a, float b)> Spans(List<(string id, float len)> seq, float R, float th0, float bw, float be)
+        {
+            var o = new List<(string, float, float)>();
+            float th = th0;
+            foreach (var (id, len) in seq)
+            {
+                float l = id == "#bridgeW" ? bw : id == "#bridgeE" ? be : len;
+                float d = 2 * Mathf.Asin(Mathf.Min(1, l / (2 * R)));
+                o.Add((id, th, th + d));
+                th += d;
+            }
+            return o;
+        }
+
+        // ---------------------------------------------------------------------------------------- pockets
+        // A pocket is laid in depth d from the ring (its main road): d = 0 on the ring's line, the street's own land to
+        // d = 24, the pocket's roads behind, its far road (the ring road outside, Market Circle inside) at d = Far.
+        float T(Pocket p, float d) => p.inner ? ringR - d : ringR + d;
+        float Far(Pocket p) => p.inner ? ringR - CoreRadius : outerR - ringR;
+        List<Vector2> ArcD(Pocket p, float a, float b, float d, float step = 6f) => Arc(a, b, T(p, d), step);
+        List<Vector2> SpokeD(Pocket p, float th, float d0, float d1) => Spoke(th, T(p, d0), T(p, d1));
+        List<Vector2> LoopD(Pocket p, float a, float b, float d0, float d1, float rad) => Loop(a, b, Mathf.Min(T(p, d0), T(p, d1)), Mathf.Max(T(p, d0), T(p, d1)), rad);
+        float[][] SectorD(Pocket p, float a, float b, float d0, float d1) => Sector(a, b, Mathf.Min(T(p, d0), T(p, d1)), Mathf.Max(T(p, d0), T(p, d1)));
+
+        void LayPocket(Pocket p, bool avenueA, bool avenueB)
+        {
+            float far = Far(p);
+            if (far < 60f) return;
+            // The corridor either side: the avenue's half, its footway and a strip of green with trees.
+            float edge = 3.5f + 2f + Corridor;
+            float tMin = Mathf.Min(T(p, 24f), T(p, far - 9f));
+            float a = p.thA + (avenueA ? edge / tMin : 2f / tMin), b = p.thB - (avenueB ? edge / tMin : 2f / tMin);
+            if (b <= a) return;
+            planDistricts.Add(new DistrictArea { name = p.district, character = InfillCharacter(p.character), poly = SectorD(p, p.thA, p.thB, 6f, far - 6f) });
+            // Green corridors along the avenues (a tree-lined strip each side, the pocket's clear edge).
+            if (avenueA) planParks.Add(new Park { poly = SectorD(p, p.thA + 5.6f / tMin, a, 24f, far - 9f) });
+            if (avenueB) planParks.Add(new Park { poly = SectorD(p, b, p.thB - 5.6f / tMin, 24f, far - 9f) });
+            int style0 = p.index % 3;
+            switch (p.character)
+            {
+                case "terrace": LayTerraces(p, a, b, style0); break;
+                case "semi": case "villa": case "council": case "hollins": LayEstate(p, a, b, style0); break;
+                case "centre": case "market": LayGrid(p, a, b, style0); break;
+                case "retail": LayRetail(p, a, b); break;
+                default: LayWorks(p, a, b); break;   // industrial, docks, derelict
+            }
+        }
+
+        /// <summary>The kind of plots the infill builds for a pocket's character.</summary>
+        static string InfillCharacter(string c) => c switch { "hollins" => "semi", "market" => "centre", _ => c };
+
+        /// <summary>
+        /// Tight terraces: streets round the arc every 46 m, a back lane between each pair of rows (and one behind the
+        /// main road's buildings), a cross street through a wide pocket.
+        /// </summary>
+        void LayTerraces(Pocket p, float a, float b, int style)
+        {
+            float far = Far(p);
+            int k = 0;
+            AddRoad(ArcD(p, a + 1f / T(p, 25f), b - 1f / T(p, 25f), 25.5f), "lane");
+            for (float d = 47f; d < far - 20f; d += 46f, k++)
+            {
+                AddRoad(ArcD(p, p.thA, p.thB, d), "residential", null, (style + k) % 3);
+                if (d + 23f < far - 16f) AddRoad(ArcD(p, a + 1f / T(p, d + 23f), b - 1f / T(p, d + 23f), d + 23f), "lane");
+            }
+            if ((b - a) * T(p, 47f) > 150f) AddRoad(SpokeD(p, (a + b) / 2, 47f, far), "residential", null, (style + 2) % 3);
+        }
+
+        /// <summary>
+        /// Semis round greens: a loop road round an oval green, joined to both avenues and out to the far road, two
+        /// closes off it towards the main road; Hollins has its tower blocks on the green; Hale House is villas round a park.
+        /// </summary>
+        void LayEstate(Pocket p, float a, float b, int style)
+        {
+            float far = Far(p);
+            float tm = T(p, far / 2);
+            float inset = p.character == "villa" ? 46f : 40f;
+            float la = a + inset / tm, lb = b - inset / tm;
+            float d0 = 24f + inset, d1 = far - inset;
+            if (lb <= la || d1 - d0 < 40f || (lb - la) * tm < 40f) { LayTerraces(p, a, b, style); return; }
+            AddRoad(LoopD(p, la, lb, d0, d1, 22f), "residential", null, style);
+            float dm = (d0 + d1) / 2;
+            AddRoad(ArcD(p, p.thA, la, dm), "residential", null, (style + 1) % 3);
+            AddRoad(ArcD(p, lb, p.thB, dm), "residential", null, (style + 1) % 3);
+            AddRoad(SpokeD(p, (la + lb) / 2, d1, far), "residential", null, (style + 2) % 3);
+            // Closes towards the main road, each ending in a turning head.
+            float closeLen = d0 - 24f - 16f;
+            if (closeLen > 18f)
+                foreach (float f in new[] { 0.28f, 0.72f })
+                    AddRoad(SpokeD(p, Mathf.Lerp(la, lb, f), d0, d0 - closeLen), "close", null, (style + 2) % 3);
+            // The green in the loop: the houses inside the loop face it across the road, gardens back onto the green.
+            float gIn = p.character == "villa" ? 32f : 26f;
+            float ga = la + gIn / tm, gb = lb - gIn / tm, gd0 = d0 + gIn, gd1 = d1 - gIn;
+            if (gb > ga && gd1 - gd0 > 16f && (gb - ga) * tm > 16f)
+            {
+                string name = p.character == "villa" ? "Hale Park" : p.district == "Home Estate" ? "St Mary’s Green" : p.district == "Hollins" ? "Hollins Green" : null;
+                planParks.Add(new Park { name = name, poly = Poly(LoopD(p, ga, gb, gd0, gd1, 14f)) });
+                if (p.character == "hollins")
+                    for (int i = 0; i < 3; i++)
+                    {
+                        // The Hollins towers, three on the green, each facing the loop road.
+                        float th = Mathf.Lerp(ga, gb, (i + 0.5f) / 3f);
+                        var c = Polar(th, T(p, (gd0 + gd1) / 2));
+                        var toRoad = (Polar(th, T(p, gd1 + 30f)) - c).normalized;
+                        planLots.Add(new Lot { kind = "tower", c = F(c), dir = F(new Vector2(-toRoad.y, toRoad.x)), front = F(toRoad), w = 22f, d = 18f, character = "council", road = -1 });
+                    }
+            }
+        }
+
+        /// <summary>Shopping streets: a grid of arcs and spokes; the Old Market round its square.</summary>
+        void LayGrid(Pocket p, float a, float b, int style)
+        {
+            float far = Far(p);
+            int k = 0;
+            var arcs = new List<float>();
+            for (float d = 52f; d < far - 22f; d += 56f) arcs.Add(d);
+            foreach (var d in arcs) AddRoad(ArcD(p, p.thA, p.thB, d), "residential", null, (style + k++) % 3);
+            float tm = T(p, far / 2);
+            int spokes = Mathf.Clamp(Mathf.FloorToInt((b - a) * tm / 70f), 1, 4);
+            for (int i = 1; i <= spokes; i++)
+                AddRoad(SpokeD(p, Mathf.Lerp(a, b, i / (spokes + 1f)), arcs.Count > 0 ? arcs[0] : 52f, far), "residential", null, (style + k++) % 3);
+            if (p.character == "market" && arcs.Count >= 2)
+            {
+                // The market square: half the block either side of the middle spoke between the first two arcs, paved.
+                float th = (a + b) / 2, half = 26f / T(p, arcs[0]);
+                planSquares.Add(SectorD(p, th - half, th + half, arcs[0] + 6f, arcs[1] - 6f));
+            }
+        }
+
+        /// <summary>Retail: a service road behind big boxes, their car parks out to the road, a spoke out to the far road.</summary>
+        void LayRetail(Pocket p, float a, float b)
+        {
+            float far = Far(p);
+            for (float d = 60f; d < far - 40f; d += 80f) AddRoad(ArcD(p, p.thA, p.thB, d), "service");
+            AddRoad(SpokeD(p, (a + b) / 2, 60f, far), "service");
+        }
+
+        /// <summary>Works: sheds along service roads every 70 m, a spoke out to the far road.</summary>
+        void LayWorks(Pocket p, float a, float b)
+        {
+            float far = Far(p);
+            for (float d = 58f; d < far - 24f; d += 70f) AddRoad(ArcD(p, p.thA, p.thB, d), "service");
+            AddRoad(SpokeD(p, (a + b) / 2, 58f, far), "service");
+        }
+    }
+}

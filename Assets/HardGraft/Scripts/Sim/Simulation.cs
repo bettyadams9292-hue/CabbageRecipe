@@ -170,6 +170,8 @@ namespace HardGraft.Sim
                     // Fighters: solid bodies, split the overlap (2.5D's same-line rule, all the way round).
                     float overlap = PUSH_DISTANCE - d;
                     if (overlap <= 0) continue;
+                    // Stood in exactly the same spot: apart along the way the first one faces.
+                    if (d <= 1e-4f) { nx = a.fwd.x; nz = a.fwd.z; }
                     a.pos.x -= nx * overlap / 2; a.pos.z -= nz * overlap / 2;
                     b.pos.x += nx * overlap / 2; b.pos.z += nz * overlap / 2;
                 }

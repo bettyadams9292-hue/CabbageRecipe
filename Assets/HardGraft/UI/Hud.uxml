@@ -2,6 +2,8 @@
     <ui:Style src="Theme.uss" />
     <ui:Style src="Hud.uss" />
     <ui:Style src="Screens.uss" />
+    <ui:Style src="Kit.uss" />
+    <ui:Style src="Menu.uss" />
     <ui:VisualElement name="root" class="hg-root" picking-mode="Ignore">
         <ui:VisualElement name="hud" class="hud roaming" picking-mode="Ignore">
             <ui:VisualElement name="areaBanner" class="area-banner" picking-mode="Ignore" />

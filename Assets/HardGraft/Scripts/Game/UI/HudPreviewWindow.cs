@@ -126,6 +126,26 @@ namespace HardGraft.Game.UI
                 case "outcome": hud.ShowKnockedOut(61, 245, new[] { "Street Thug" }, null); break;
                 case "controls": hud.ShowControls(); break;
                 case "moves": hud.previewPlayer = p; hud.ShowMovesFor(p); break;
+                case "menu": new HardGraft.Game.Shell.MainMenu().Show(hud); break;
+                case "kit":
+                {
+                    var g = new GameScreen();
+                    var page = ScreenKit.Page(g, "The Crown", sub: "Sheila's behind the bar", wallet: ScreenKit.Wallet(245, 1000), area: "pub");
+                    page.Tabs(new[] { "Drinks", "Food", "Hire" }, 0, i => { });
+                    page.Section("Drinks");
+                    page.Row("Pint of bitter", "Takes the edge off: +5 health", "£4", "Buy", () => { }, icon: "Icons/pub");
+                    page.Row("Double whisky", "Steadies the hands", "£9", "Buy", () => { }, ScreenKit.Tone.Cost);
+                    page.Row("Champagne", "Not tonight", "£60", "Too dear", null);
+                    page.Stats(("On you", "£245", true), ("Drinks", "3", false), ("Tab", "£12", false));
+                    page.Bar("Health", 0.46f, "61 / 133");
+                    page.Note("Bought a pint of bitter.");
+                    var grid = page.Grid();
+                    page.Tile("Items/first_aid", "First aid kit", 2, true, () => { }, grid);
+                    page.Tile("Items/energy_drink", "Energy drink", 1, false, () => { }, grid);
+                    page.Done();
+                    hud.Open(g);
+                    break;
+                }
             }
             for (int i = 0; i < 40; i++) hud.Tick(0.025f);
             win.Repaint();

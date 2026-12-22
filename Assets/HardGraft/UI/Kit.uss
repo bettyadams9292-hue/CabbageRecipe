@@ -1,0 +1,366 @@
+/* The shared screen look (theme.css "Venue themes on the shared screens", .vn-* and .vn-themed): every panel screen is
+   one card on a smoked view of the street, coloured by the place you're in. Colours are set by ScreenKit.cs from the
+   venue theme (USS can't take per-screen variables); sizes, type and shapes are here. */
+
+.kit-screen {
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background-color: rgba(4, 5, 8, 0.72);
+}
+.kit-card {
+    width: 780px;
+    max-height: 100%;
+    border-radius: 16px;
+    border-width: 1px;
+    overflow: hidden;
+    flex-shrink: 1;
+}
+.kit-card.narrow {
+    width: 620px;
+}
+.kit-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 9px;
+}
+.kit-head {
+    flex-direction: row;
+    align-items: center;
+    padding: 22px 20px 12px;
+    flex-shrink: 0;
+}
+.kit-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    border-width: 1px;
+    margin-right: 14px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.kit-mark-img {
+    width: 82%;
+    height: 82%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.kit-titles {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.kit-kicker {
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    margin-bottom: 4px;
+}
+.kit-title {
+    font-size: 30px;
+    letter-spacing: -0.45px;
+    white-space: normal;
+}
+.kit-title-art {
+    height: 44px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.kit-sub {
+    margin-top: 3px;
+    font-size: 13px;
+    white-space: normal;
+}
+.kit-wallet {
+    flex-shrink: 0;
+    max-width: 45%;
+    margin-left: 12px;
+    font-size: 13px;
+    -unity-text-align: upper-right;
+    white-space: normal;
+}
+.kit-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 19px;
+    border-width: 1px;
+    margin-left: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.kit-close-x {
+    font-size: 18px;
+}
+.kit-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    border-top-width: 1px;
+}
+.kit-body-inner {
+    padding: 12px 20px 16px;
+}
+.kit-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 10px 16px 14px;
+    border-top-width: 1px;
+    flex-shrink: 0;
+}
+
+/* Sections, copy, feedback */
+.kit-sec {
+    margin-top: 14px;
+}
+.kit-h3 {
+    margin: 14px 0 8px 0;
+    font-size: 11.5px;
+    letter-spacing: 1.15px;
+}
+.kit-copy {
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    white-space: normal;
+}
+.kit-copy.small {
+    font-size: 12.5px;
+    margin-top: 8px;
+}
+.kit-quote {
+    font-size: 14px;
+    -unity-font-style: italic;
+    border-left-width: 3px;
+    padding-left: 12px;
+    white-space: normal;
+    margin-bottom: 10px;
+}
+.kit-note {
+    margin: 10px 0 2px 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border-width: 1px;
+    font-size: 13.5px;
+    white-space: normal;
+}
+.kit-note.empty {
+    display: none;
+}
+
+/* Rows: what it is, a line about it, a price, its button */
+.kit-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    border-width: 1px;
+}
+.kit-row.off {
+    opacity: 0.62;
+}
+.kit-row-icon {
+    width: 44px;
+    height: 44px;
+    margin-right: 12px;
+    -unity-background-scale-mode: scale-to-fit;
+    flex-shrink: 0;
+}
+.kit-what {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.kit-what-b {
+    font-size: 15px;
+    white-space: normal;
+}
+.kit-what-s {
+    font-size: 12.5px;
+    white-space: normal;
+}
+.kit-price {
+    font-size: 15px;
+    margin: 0 12px;
+    flex-shrink: 0;
+}
+.kit-tag {
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    margin-left: 12px;
+}
+
+/* Buttons: Inter pills in the place's accent */
+.kit-btn {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border-width: 1px;
+    margin-left: 8px;
+}
+.kit-row .kit-btn {
+    margin-left: 12px;
+    padding: 0 16px;
+}
+.kit-btn-label {
+    font-size: 14px;
+}
+.kit-btn-sub {
+    font-size: 11.5px;
+    opacity: 0.75;
+    margin-left: 8px;
+}
+.kit-btn.disabled {
+    opacity: 0.42;
+}
+.kit-ring {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-width: 2px;
+    border-radius: 999px;
+    display: none;
+}
+.focused > .kit-ring {
+    display: flex;
+}
+.kit-tab > .kit-ring, .kit-card-item > .kit-ring, .kit-tile > .kit-ring {
+    left: -3px;
+    top: -3px;
+    right: -3px;
+    bottom: -3px;
+    border-radius: 14px;
+}
+.kit-tab > .kit-ring {
+    border-radius: 999px;
+}
+
+/* Tabs and chips */
+.kit-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 4px 0 10px 0;
+}
+.kit-tab {
+    padding: 9px 13px;
+    border-radius: 999px;
+    border-width: 1px;
+    margin: 0 6px 6px 0;
+}
+.kit-tab-label {
+    font-size: 12.5px;
+}
+
+/* Stats and bars */
+.kit-stats {
+    flex-direction: row;
+    margin-top: 10px;
+}
+.kit-stat {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 12px;
+    border-radius: 12px;
+    border-width: 1px;
+    margin-right: 8px;
+    min-width: 0;
+}
+.kit-stat.big {
+    flex-grow: 1.4;
+}
+.kit-stat-k {
+    font-size: 10.5px;
+    letter-spacing: 1.05px;
+    margin-bottom: 6px;
+}
+.kit-stat-v {
+    font-size: 17px;
+}
+.kit-stat.big .kit-stat-v {
+    font-size: 28px;
+}
+.kit-bar-row {
+    margin-bottom: 8px;
+}
+.kit-bar-head {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+.kit-bar-k {
+    font-size: 12.5px;
+}
+.kit-bar-v {
+    font-size: 12.5px;
+}
+.kit-bar {
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.kit-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+/* Cards and item tiles */
+.kit-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.kit-card-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border-width: 1px;
+    margin: 0 8px 8px 0;
+}
+.kit-card-item.wide {
+    width: 100%;
+    margin-right: 0;
+}
+.kit-tile {
+    width: 96px;
+    height: 108px;
+    padding: 6px;
+    border-radius: 12px;
+    border-width: 1px;
+    margin: 0 8px 8px 0;
+    align-items: center;
+}
+.kit-tile-img {
+    width: 64px;
+    height: 64px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.kit-tile-name {
+    font-size: 11.5px;
+    -unity-text-align: upper-center;
+    white-space: normal;
+    margin-top: 4px;
+}
+.kit-tile-n {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    min-width: 18px;
+    padding: 0 4px;
+    border-radius: 6px;
+    font-size: 11px;
+    -unity-text-align: middle-center;
+    color: #111111;
+    background-color: #f5f6fa;
+}
+
+/* Confirm: a small card with two buttons */
+.kit-confirm-body {
+    font-size: 15px;
+    white-space: normal;
+    margin: 4px 0 6px 0;
+}

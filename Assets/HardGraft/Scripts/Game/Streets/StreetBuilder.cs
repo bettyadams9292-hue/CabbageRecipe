@@ -136,10 +136,14 @@ namespace HardGraft.Game
 
     // ============================================================================================ the builder
 
-    sealed class SideBuilder
+    sealed partial class SideBuilder
     {
         const float KerbDepth = 0.3f, JunctionGap = 1.9f, SubwayGap = 1.9f, Extent = 14f;
-        const float RoadY = -0.08f, PaveTop = 0f, PaveBottom = -0.14f, KerbTop = 0.045f;
+        const float PaveBottom = -0.16f;
+        /// <summary>The road's surface (BrackWorld's tarmac), the kerb's top (its upstand above the road), the pavement's top just under it.</summary>
+        static float RoadY => StreetGround.roadY;
+        static float KerbTop => StreetGround.roadY + StreetGround.kerbUpstand;
+        static float PaveTop => KerbTop - 0.015f;
 
         static readonly HashSet<string> ShopKinds = new HashSet<string> { "shop", "pub", "showroom", "casino", "gym_front", "club", "precinct", "mall", "office" };
         static readonly HashSet<string> AwningInteriors = new HashSet<string> { "takeaway", "cafe", "general", "offlicence", "salon", "plants", "furniture", "gadgets", "pawn", "bookies" };
@@ -229,6 +233,7 @@ namespace HardGraft.Game
             Ground();
             Props();
             Frontage();
+            Features();
             Lamps();
             Trees();
             RoadDetails();
@@ -265,6 +270,14 @@ namespace HardGraft.Game
             alleyMat = StreetKit.Colour(Hex("#6f6b66"), 0.1f);
             yellowMat = StreetKit.Colour(Hex("#d9b521"), 0.3f);
             if (paveMat == null) paveMat = StreetKit.Colour(new Color(0.62f, 0.61f, 0.58f));
+            // The town's own surfaces, where it has set them (StreetGround).
+            if (StreetGround.pavement != null) { paveMat = StreetGround.pavement; paveTile = StreetGround.pavementTile; }
+            if (StreetGround.kerb != null) { kerbMat = StreetGround.kerb; kerbTile = StreetGround.kerbTile; }
+            if (StreetGround.setts != null) { settsMat = StreetGround.setts; settsTile = StreetGround.settsTile; }
+            if (StreetGround.yard != null) { yardMat = StreetGround.yard; yardTile = StreetGround.yardTile; }
+            if (StreetGround.plaza != null) { plazaMat = StreetGround.plaza; plazaTile = StreetGround.plazaTile; }
+            if (StreetGround.garden != null) gardenMat = StreetGround.garden;
+            if (StreetGround.alley != null) alleyMat = StreetGround.alley;
         }
 
         static Color Hex(string h) => StreetKit.Hex(h, Color.white);
@@ -281,10 +294,10 @@ namespace HardGraft.Game
         // ---------------------------------------------------------------------------------------- ground
 
         /// <summary>A slab of ground between game z0 and z1 (z0 nearer the buildings), its top at PaveTop.</summary>
-        void Slab(Material m, float tile, float a, float b, float z0, float z1, float top = PaveTop)
+        void Slab(Material m, float tile, float a, float b, float z0, float z1, float? top = null)
         {
             if (!GroundSpan(ref a, ref b)) return;
-            flat.Box(m, tile, a, b, PaveBottom, top, -Mathf.Max(z0, z1), -Mathf.Min(z0, z1));
+            flat.Box(m, tile, a, b, PaveBottom, top ?? PaveTop, -Mathf.Max(z0, z1), -Mathf.Min(z0, z1));
         }
 
         void KerbRun(float a, float b, float z, bool dropped = false)
@@ -304,20 +317,30 @@ namespace HardGraft.Game
         {
             if (hasRoad)
             {
-                Slab(paveMat, paveTile, x0, x1, back, kerb);
-                // Kerb stones, dropped across the mouths of side streets so the lane's setts run over the pavement.
-                var cuts = new List<(float, float)>();
-                foreach (var m in Mouths()) cuts.Add((m.x - m.y, m.x + m.y));
-                cuts.Sort((p, q) => p.Item1.CompareTo(q.Item1));
+                // Where a side road comes in, the pavement stops square at its mouth and the kerb turns the corner into
+                // it; a back lane or footpath crosses the pavement over a dropped kerb, the pavement running on.
+                var cuts = new List<(float a, float b, bool road)>();
+                foreach (var m in Mouths()) cuts.Add((m.x - m.y, m.x + m.y, !LaneMouth(m)));
+                cuts.Sort((p, q) => p.a.CompareTo(q.a));
                 float at = x0;
-                foreach (var (a, b) in cuts)
+                foreach (var (a, b, road) in cuts)
                 {
-                    if (a > at) KerbRun(at, Mathf.Min(a, x1), kerb);
-                    KerbRun(Mathf.Max(a, x0), Mathf.Min(b, x1), kerb, true);
-                    at = Mathf.Max(at, b);
+                    float ca = Mathf.Max(a, x0), cb = Mathf.Min(b, x1);
+                    if (ca > at) { Slab(paveMat, paveTile, at, ca, back, kerb); KerbRun(at, ca, kerb); Yellows(at, ca, kerb); }
+                    if (road)
+                    {
+                        // The kerb returning along each side of the side road, from the main kerb back to the building line.
+                        KerbReturn(ca, kerb, +1);
+                        KerbReturn(cb, kerb, -1);
+                    }
+                    else
+                    {
+                        Slab(paveMat, paveTile, ca, cb, back, kerb);
+                        KerbRun(ca, cb, kerb, true);
+                    }
+                    at = Mathf.Max(at, cb);
                 }
-                if (at < x1) KerbRun(at, x1, kerb);
-                Yellows(x0, x1, kerb);
+                if (at < x1) { Slab(paveMat, paveTile, at, x1, back, kerb); KerbRun(at, x1, kerb); Yellows(at, x1, kerb); }
                 return;
             }
             if (backLane)
@@ -336,6 +359,26 @@ namespace HardGraft.Game
             else Slab(yardMat, yardTile, x0, x1, back, front);
             KerbRun(x0, x1, front);
             Yellows(x0, x1, front);
+        }
+
+        /// <summary>A kerb running back from the main kerb line to the building line along the edge of a side road at <paramref name="x"/>; <paramref name="into"/> +1 if the road is to its right.</summary>
+        void KerbReturn(float x, float kerbZ, int into)
+        {
+            if (!KeepGround(x)) return;
+            float x0k = into > 0 ? x - KerbDepth : x, x1k = into > 0 ? x : x + KerbDepth;
+            flat.Box(kerbMat, kerbTile, x0k, x1k, PaveBottom, KerbTop, -(kerbZ + KerbDepth), -back + 0.01f);
+        }
+
+        /// <summary>Is this mouth a back lane or footpath (crossed on a dropped kerb), not a side road?</summary>
+        bool LaneMouth(Vector2 m)
+        {
+            foreach (var e in s.exits)
+            {
+                if (e.kind != "door" || !e.junction || Mathf.Abs(e.x - m.x) > m.y + 0.5f) continue;
+                if (e.to != null && LevelData.Profiles.TryGetValue(e.to, out var pr)) return pr.backLane || pr.ground == "lane";
+                return true;
+            }
+            return false;
         }
 
         /// <summary>Gaps in the frontage: BrackWorld's junction mouths, the game's own junctions, subway steps, the lock-up.</summary>
@@ -396,7 +439,16 @@ namespace HardGraft.Game
                     Slab(paveMat, paveTile, bx0, bx1, kerb - 0.02f, bz1, PaveTop + 0.004f);
                     KerbRun(bx0 - KerbDepth, bx1 + KerbDepth, bz1);
                 }
-                if (p.kind == "bank_front") continue; // the bank's ground floor is its building
+                // The bank's ground floor and cash machines are built into the wall; market stalls and kiosks are built.
+                if (p.kind == "bank_front") { if (KeepBuilding(p.x)) BankFront(p.x, hx, LabelAt(p.x)); continue; }
+                if (p.kind == "atm") { if (KeepBuilding(p.x)) AtmInWall(p.x); continue; }
+                if ((p.kind == "market_stall" || p.kind == "kiosk") && StreetKit.First(lib, 0, "prop." + p.kind) == null)
+                {
+                    features ??= Child("features");
+                    var st = MarketStall(L(p.x, p.z), StreetRng.Hash(s.id + ":stall:" + i));
+                    if (p.turned || (p.rot & 1) == 1) st.transform.localRotation = Quaternion.Euler(0, 90, 0);
+                    continue;
+                }
                 int copies = p.kind == "bollard_row" ? 4 : 1;
                 var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":prop:" + i + ":" + p.kind), PropRoles(p.kind));
                 int quarter = (p.turned ? 1 : 0) + p.rot;
@@ -512,7 +564,7 @@ namespace HardGraft.Game
                 run = kept;
             }
             // Mouths and steps: the ground of the gap behind the building line (a ginnel, the stairwell's railings).
-            foreach (var g in gaps) GapDressing(g.x, g.y);
+            foreach (var m in Mouths()) if (LaneMouth(m)) GapDressing(m.x - m.y, m.x + m.y);
 
             foreach (var f in run)
             {
@@ -527,6 +579,13 @@ namespace HardGraft.Game
                 else if (label.Length > 0 && ShopKinds.Contains(f.kind) && !BackOfHouse.IsMatch(label)) Shops(f, label, doors, frng);
                 else Solid(f, label, frng, null, doors);
             }
+        }
+
+        /// <summary>The name of the frontage at x (a bank's ground floor carries its building's name).</summary>
+        string LabelAt(float x)
+        {
+            foreach (var f in s.facades) if (x >= f.x0 && x <= f.x1 && !string.IsNullOrEmpty(f.label) && f.label != "back") return ShopSigns.BrandName(f.label);
+            return null;
         }
 
         static LevelData.Facade Copy(LevelData.Facade f, float a, float b, string label) =>
@@ -549,21 +608,28 @@ namespace HardGraft.Game
         /// otherwise mixed, never two the same side by side. What can't be filled is left as gaps between buildings
         /// (side passages and ginnels), which <paramref name="gapsOut"/> returns.
         /// </summary>
-        List<Unit> Fill(IReadOnlyList<HGAssetLibrary.Entry> stock, float a, float b, bool same, float spacing, StreetRng r, List<Vector2> gapsOut)
+        List<Unit> Fill(IReadOnlyList<HGAssetLibrary.Entry> stock, float a, float b, bool same, float spacing, StreetRng r, List<Vector2> gapsOut, HGAssetLibrary.Entry force = null)
         {
             var units = new List<Unit>();
             float span = b - a;
             if (stock.Count == 0 || span < 1.5f) return units;
+            // Nothing in the stock fits (even squeezed): leave it to be a passage.
+            float smallest = float.MaxValue;
+            foreach (var e in stock) smallest = Mathf.Min(smallest, Natural(e));
+            if (force != null) smallest = Mathf.Min(smallest, Natural(force));
+            if (smallest * 0.88f > span) return units;
             var chosen = new List<HGAssetLibrary.Entry>();
             if (same)
             {
                 // The stock's house whose width fills the span best, starting from the street's own pick.
                 int start = (int)(r.U() % (uint)stock.Count);
-                HGAssetLibrary.Entry best = null;
+                HGAssetLibrary.Entry best = force != null && Natural(force) * 0.88f <= span ? force : null;
                 float bestErr = float.MaxValue;
-                for (int i = 0; i < stock.Count; i++)
+                bool forced = best != null;
+                for (int i = 0; !forced && i < stock.Count; i++)
                 {
                     var e = stock[(start + i) % stock.Count];
+                    if (Natural(e) * 0.88f > span) continue;
                     float w = Mathf.Max(1f, e.size.x);
                     int n = Mathf.Max(1, Mathf.RoundToInt((span + spacing) / (w + spacing)));
                     float k = (span - spacing * (n - 1)) / (n * w);
@@ -599,8 +665,9 @@ namespace HardGraft.Game
                 {
                     HGAssetLibrary.Entry small = stock[0];
                     foreach (var e in stock) if (e.size.x < small.size.x) small = e;
-                    chosen.Add(small);
+                    if (Natural(small) * 0.88f <= span) chosen.Add(small);
                 }
+                if (chosen.Count == 0) return units;
             }
             float total = 0;
             foreach (var e in chosen) total += Mathf.Max(1f, e.size.x);
@@ -615,8 +682,6 @@ namespace HardGraft.Game
             for (int i = 0; i < chosen.Count; i++)
             {
                 float w = Mathf.Max(1f, chosen[i].size.x) * kx;
-                // A narrow strip squeezed in (a building wider than the run) is centred on the run.
-                if (w > span) x = a + (span - w) / 2;
                 units.Add(new Unit { e = chosen[i], cx = x + w / 2, w = w, mirror = same ? (i & 1) == 1 : r.Chance(0.5f) });
                 float gapStart = x + w;
                 x += w + (i < chosen.Count - 1 ? spacing + pad : 0);
@@ -681,6 +746,8 @@ namespace HardGraft.Game
                     StreetKit.Spawn(shutter, buildings, new Vector3(sx, 0, -back - shutter.size.z / 2 * k - 0.02f), ToRoad, Mathf.Max(0.6f, k));
                 }
                 else Block(buildings, "shutter", new Vector3(sx, 0, -back - 0.05f), new Vector3(Mathf.Min(4.5f, w - 3f), 4.2f, 0.1f), StreetKit.Colour(Hex("#9aa0a4"), 0.4f));
+                // The personnel door: a shed has none of its own, so a door set into the cladding.
+                foreach (float d in doors) if (d > a0 && d < a1) { DoorPart(d); doorsPlaced.Add(d); }
             }
         }
 
@@ -728,14 +795,16 @@ namespace HardGraft.Game
             var stock = StreetKit.Buildings(lib, SolidRoles(kind));
             bool same = kind == "terrace" || kind == "semi" || kind == "garages";
             float spacing = kind == "semi" ? 1.6f : kind == "tower" || kind == "warehouse" || kind == "office" ? 1.2f : 0f;
-            var gaps = new List<Vector2>();
-            var units = Fill(stock, f.x0, f.x1, same, spacing, r, gaps);
+            var unmet = new List<float>();
+            var units = FillWithDoors(stock, f.x0, f.x1, same, spacing, r, doors, unmet);
+            var gaps = GapsOf(units, f.x0, f.x1);
             var tint = TintFor(r, kind);
             if (units.Count == 0)
             {
                 float h = kind == "tower" ? 18f : kind == "garages" ? 2.6f : kind == "warehouse" ? 7f : 8.5f;
                 if (kind == "warehouse" || kind == "dock" || kind == "containers") Sheds(f.x0, f.x1, r, doors);
                 else PlainBlock(f.x0, f.x1, h, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.75f);
+                gaps.Clear();
             }
             float top = 0;
             foreach (var u in units)
@@ -745,7 +814,8 @@ namespace HardGraft.Game
                 if (go != null) top = Mathf.Max(top, u.e.size.y);
             }
             foreach (var g in gaps) Passage(g.x, g.y, r);
-            Doors(doors, units);
+            PlaceUnmet(unmet);
+            foreach (float d in doors) DoorCue(d);
             if (label.Length > 0)
             {
                 var brand = ShopSigns.For(f.kind, label, f.colour);
@@ -807,27 +877,6 @@ namespace HardGraft.Game
             Box(furniture, "wall solid", new Vector3((a + b) / 2, 0, z), new Vector3(len, 1.8f, 0.25f));
         }
 
-        /// <summary>The game's doors (exits) at their x on the building line, at real size; the house moved to take it.</summary>
-        void Doors(List<float> doors, List<Unit> units)
-        {
-            foreach (float x in doors)
-            {
-                if (!KeepBuilding(x)) continue;
-                var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":door:" + x), "part.front_door", "part.door");
-                float wallZ = -back;
-                // Stand the door on the face of the building it is in (a model's front may be a little proud of the line).
-                if (e != null)
-                {
-                    var go = StreetKit.Spawn(e, furniture, new Vector3(x, 0, wallZ - e.size.z / 2 - 0.02f), ToRoad, 1f);
-                    if (go != null) go.name = "door";
-                }
-                else
-                {
-                    Block(furniture, "door", new Vector3(x, 0, wallZ - 0.06f), new Vector3(1.0f, 2.1f, 0.1f), StreetKit.Colour(Hex("#2a3a5a"), 0.4f));
-                }
-            }
-        }
-
         // ---- shops -----------------------------------------------------------------------------
 
         static string InteriorFor(string kind, string label)
@@ -855,10 +904,12 @@ namespace HardGraft.Game
             var brand = ShopSigns.For(f.kind, label, f.colour);
             string interior = brand.interior ?? InteriorFor(f.kind, label);
             var stock = StreetKit.Buildings(lib, SolidRoles(f.kind));
-            var units = Fill(stock, f.x0, f.x1, true, 0f, r, null);
+            var unmet = new List<float>();
+            var units = FillWithDoors(stock, f.x0, f.x1, true, 0f, r, doors, unmet);
             var tint = TintFor(r, f.kind);
             float top = 0;
             if (units.Count == 0) PlainBlock(f.x0, f.x1, 8f, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.8f);
+            else foreach (var g in GapsOf(units, f.x0, f.x1)) Passage(g.x, g.y, r);
             foreach (var u in units)
             {
                 if (!KeepBuilding(u.cx)) continue;
@@ -885,7 +936,8 @@ namespace HardGraft.Game
                     }
                 }
             }
-            Doors(doors, units);
+            PlaceUnmet(unmet);
+            foreach (float d in doors) DoorCue(d);
             float cx = (f.x0 + f.x1) / 2;
             if (!KeepBuilding(cx)) return;
             float w = Mathf.Min(f.x1 - f.x0 - 0.6f, Mathf.Max(3.4f, brand.text.Length * 0.42f));
@@ -904,9 +956,14 @@ namespace HardGraft.Game
             float doorX = doors.Count > 0 ? doors[0] : (f.x0 + f.x1) / 2;
             float w = e != null ? Mathf.Max(1f, e.size.x) : 8f;
             float hx = Mathf.Max(f.x0 + w / 2, Mathf.Min(f.x1 - w / 2, doorX));
-            if (e != null) PlaceUnit(new Unit { e = e, cx = hx, w = Mathf.Min(w, f.x1 - f.x0) }, Hex("#f2e2d0"));
+            bool mirror = false;
+            // The house whose own front door stands on the game's door (the street's pick if it can).
+            var fit = doors.Count > 0 ? BestDoorUnit(homes, doorX, f.x0, f.x1, e, 0f) : null;
+            if (fit != null) { e = fit.Value.e; w = fit.Value.w; hx = fit.Value.cx; mirror = fit.Value.mirror; doorsPlaced.Add(doorX); }
+            if (e != null) PlaceUnit(new Unit { e = e, cx = hx, w = w, mirror = mirror }, Hex("#f2e2d0"));
             else PlainBlock(hx - w / 2, hx + w / 2, 8.5f, Hex("#c8b8a0"));
-            Doors(doors, null);
+            if (doors.Count > 0 && fit == null) PlaceUnmet(new List<float> { doorX });
+            foreach (float d in doors) DoorCue(d);
             foreach (var (a, b) in new[] { (f.x0, hx - w / 2), (hx + w / 2, f.x1) })
             {
                 if (b - a < 0.4f) continue;

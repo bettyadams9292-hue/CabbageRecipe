@@ -1,6 +1,7 @@
 # Rules for everyone working on the port (read PORTING.md too)
 
 - Web game (read only, never edit): `C:\Users\Derek\Desktop\HardGraft\street-fight-uk`. Never open supabase_password.txt.
+- Read Docs/ARCHITECTURE.md first: it decides who owns what and how code lands (Drafts + Tools/check.mjs).
 - Unity project: `C:\Users\Derek\HardGraft`. Edit ONLY the files your brief gives you. Need a change elsewhere? Put it
   in your report as an exact request. Do not commit, push, or switch branch: the main session does.
 - One Unity editor is shared. Write whole, compiling files (write big new files in one go; never leave a reference to

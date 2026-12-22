@@ -1,0 +1,2649 @@
+{
+ "streetFolk": {
+  "ADDICT_ASKS": [
+   "Spare a couple of quid, mate? For the bus.",
+   "Got any gear on you? Anything. I’m rattling here.",
+   "Mate. Mate. Just a quid. I’ll pay you back.",
+   "You sorting? Go on, I know you are.",
+   "I’m not after much. Just enough to get right.",
+   "Any change, boss? Haven’t eaten since yesterday."
+  ],
+  "ADDICT_ASK_EVERY": 5,
+  "ADDICT_GAVE_UP": [
+   "Forget it then.",
+   "Fine. I’ll ask someone else.",
+   "Nobody helps round here."
+  ],
+  "ADDICT_GIFTS": [
+   2,
+   5
+  ],
+  "ADDICT_GIVE_UP": 22,
+  "ADDICT_NOTICE": 6.5,
+  "ADDICT_PRICE_SHARE": 0.6,
+  "ADDICT_SCORED": [
+   "Oh, you’re a lifesaver.",
+   "That’s me sorted. Nice one.",
+   "Knew you were sorting. Ta."
+  ],
+  "ADDICT_SPURNED": [
+   "Alright, alright. No need.",
+   "Tight. Proper tight.",
+   "Yeah, well. Your loss, innit.",
+   "Forget it then."
+  ],
+  "ADDICT_THANKS": [
+   "You’re a good one. Honest.",
+   "Bless you, mate. Bless you.",
+   "Sound. I won’t forget that.",
+   "Cheers, boss. Cheers."
+  ],
+  "ADDICT_WALLET_MAX": 3,
+  "DECENT_HELP": [
+   "Christ, you’re in a state. Here, have these.",
+   "You need patching up. Take these, go on.",
+   "Here, love. Plasters. Look after yourself."
+  ],
+  "DECENT_LINES": [
+   "Alright, mate.",
+   "Morning.",
+   "You alright?",
+   "Cold one, isn’t it."
+  ],
+  "GIFT_STREET_HEAT": -2,
+  "MIX_ROUGH": {
+   "decent": 0.12,
+   "rough": 0.2,
+   "addict": 0.14
+  },
+  "MIX_TOWN": {
+   "decent": 0.22,
+   "rough": 0.08,
+   "addict": 0.05
+  },
+  "ROUGH_LINES": [
+   "What you looking at?",
+   "Got a problem, pal?",
+   "Watch where you’re walking.",
+   "You lost or something?",
+   "Keep walking."
+  ],
+  "STROLL": {
+   "ordinary": [
+    0.42,
+    0.72
+   ],
+   "decent": [
+    0.42,
+    0.68
+   ],
+   "rough": [
+    0.5,
+    0.75
+   ],
+   "addict": [
+    0.3,
+    0.42
+   ]
+  }
+ },
+ "civilians": {
+  "CIVILIAN_DENSITY": {
+   "metro_tanner_road": 6,
+   "metro_high_street": 8,
+   "metro_market_square": 9,
+   "metro_canal_docks": 5,
+   "metro_riverside": 8,
+   "metro_neon_mile": 7,
+   "metro_deep_line": 4,
+   "estate": 5,
+   "high_street": 9,
+   "city": 9,
+   "subway": 4,
+   "residential": 6,
+   "leisure": 6,
+   "stadium": 6,
+   "market": 7,
+   "mall": 8,
+   "precinct": 7,
+   "nightlife": 8,
+   "ind_estate": 4,
+   "docks": 2,
+   "car_park": 2,
+   "underground": 5,
+   "alleys": 2,
+   "industrial": 3,
+   "mill_lane": 3,
+   "canal_towpath": 2,
+   "tanner_footpath": 3,
+   "terrace_walk": 4,
+   "gasworks_road": 2,
+   "railway_arches": 3,
+   "chandlers_lane": 2,
+   "coopers_yard": 4,
+   "neon_alley": 5,
+   "harrow_cut": 2
+  },
+  "DESPAWN": 22,
+  "PAIR_SHARE": 0.18,
+  "SHOP_IN": 0.14,
+  "SHOP_OUT": 0.3,
+  "SPAWN_MAX": 17,
+  "SPAWN_MIN": 11
+ },
+ "Mugging": {
+  "ASSAULT_HEAT": 6,
+  "MUG_HEAT": 8,
+  "MUG_WITNESS_HEAT": 2
+ },
+ "events": {
+  "ADDICT_SHARE": 0.45,
+  "CRUISE_HEAT": 20,
+  "EVENTS": [
+   {
+    "id": "happy_hour",
+    "hours": [
+     17,
+     19
+    ],
+    "chance": 1,
+    "cooldown": 20,
+    "text": "Happy hour at Weatherspoons: half price at the bar till seven."
+   },
+   {
+    "id": "sale",
+    "when": [
+     "morning",
+     "afternoon"
+    ],
+    "chance": 0.15,
+    "cooldown": 8,
+    "text": "Sale on: 20% off for the next three hours."
+   },
+   {
+    "id": "plain_clothes",
+    "when": [
+     "evening",
+     "night"
+    ],
+    "chance": 0.22,
+    "cooldown": 4,
+    "text": "Word is there’s plain clothes about tonight. Careful who you sell to."
+   },
+   {
+    "id": "scrap",
+    "when": [
+     "evening",
+     "night"
+    ],
+    "chance": 0.14,
+    "cooldown": 2,
+    "text": "A scrap’s kicking off up the street."
+   },
+   {
+    "id": "closing_time",
+    "hours": [
+     23,
+     2
+    ],
+    "chance": 0.35,
+    "cooldown": 20,
+    "text": "Chucking-out time: the streets are full of the worse for wear."
+   },
+   {
+    "id": "gang_cruise",
+    "when": [
+     "evening",
+     "night"
+    ],
+    "chance": 0.3,
+    "cooldown": 3,
+    "text": "A car’s crawling past. Same lads keep looking over."
+   },
+   {
+    "id": "match_day",
+    "days": [
+     5
+    ],
+    "hours": [
+     12,
+     19
+    ],
+    "chance": 0.6,
+    "cooldown": 24,
+    "text": "Match day: the lads are out in their colours. Keep your head down."
+   },
+   {
+    "id": "pay_day",
+    "days": [
+     4
+    ],
+    "hours": [
+     12,
+     22
+    ],
+    "chance": 0.5,
+    "cooldown": 20,
+    "text": "Payday Friday: the street’s rammed and everyone’s got a few quid on them."
+   },
+   {
+    "id": "foot_patrol",
+    "when": [
+     "morning",
+     "afternoon"
+    ],
+    "chance": 0.12,
+    "cooldown": 6,
+    "text": "Police on foot patrol round here. Not the day for it."
+   },
+   {
+    "id": "addicts_out",
+    "when": [
+     "night"
+    ],
+    "chance": 0.2,
+    "cooldown": 8,
+    "text": "The street’s full of people looking for something tonight."
+   },
+   {
+    "id": "sunday_quiet",
+    "days": [
+     6
+    ],
+    "hours": [
+     6,
+     12
+    ],
+    "chance": 0.5,
+    "cooldown": 24,
+    "text": "Sunday morning. Dead quiet out."
+   },
+   {
+    "id": "off_a_van",
+    "when": [
+     "morning",
+     "afternoon"
+    ],
+    "chance": 0.06,
+    "cooldown": 12,
+    "text": "A box fell off the back of a van. Nobody’s claiming it."
+   },
+   {
+    "id": "bin_bags",
+    "hours": [
+     6,
+     11
+    ],
+    "chance": 0.08,
+    "cooldown": 6,
+    "text": "Someone’s bin bag’s split all over the pavement. Might be something in it."
+   },
+   {
+    "id": "wallet",
+    "chance": 0.07,
+    "cooldown": 4,
+    "text": "Someone’s dropped their wallet on the pavement."
+   }
+  ],
+  "HAPPY_MULT": 0.5,
+  "MATCH_CROWD": 1.5,
+  "MATCH_ROUGH": 0.45,
+  "MATCH_SCRAP": 0.4,
+  "PATROL_CALL": 0.35,
+  "PATROL_SECONDS": 8,
+  "PAY_DAY_CASH": 2,
+  "PAY_DAY_CROWD": 1.3,
+  "SALE_MINUTES": 180,
+  "SALE_MULT": 0.8,
+  "SALE_NAMES": {
+   "clothes_shop": "JD Streets",
+   "jeweller": "H. Sterling",
+   "pawn_shop": "Cash Degenerator"
+  },
+  "SALE_SHOPS": {
+   "clothes_shop": "threads",
+   "jeweller": "jeweller",
+   "pawn_shop": "pawn"
+  },
+  "SHOPPING_STREETS": [
+   "High Street",
+   "City Centre",
+   "Riverside Centre",
+   "Kingsway",
+   "Old Market",
+   "Kirkgate"
+  ],
+  "SUNDAY_CROWD": 0.4,
+  "VAN_GOODS": [
+   "calipods",
+   "headphones",
+   "phone_cheap",
+   "smartwatch",
+   "sunglasses"
+  ]
+ },
+ "rumours": {
+  "RUMOUR_AT": [
+   15,
+   30,
+   50,
+   75
+  ]
+ },
+ "contacts": {
+  "CHAINS": {
+   "terry": [
+    {
+     "kind": "sort",
+     "title": "Barred for life",
+     "brief": "Some lad called Rhys glassed one of Terry’s regulars and laughed about it. He drinks on the estate. Make sure he stops laughing.",
+     "area": "estate",
+     "target": "Rhys",
+     "mates": 1,
+     "needs": 0,
+     "mult": 2,
+     "reward": "first_aid"
+    },
+    {
+     "kind": "recover",
+     "title": "The landlord’s ring",
+     "brief": "Ray’s late dad’s ring went missing the night Shaun Pike was in. Shaun’s been flashing it about on the High Street. Get it back.",
+     "area": "high_street",
+     "target": "Shaun Pike",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "ring_signet",
+     "item": "job_ring"
+    },
+    {
+     "kind": "sort",
+     "title": "Last orders",
+     "brief": "The Gaffer’s old crew want Weatherspoons. Their top boy, Vinnie Rourke, is on Hollins with his lads. Terry wants it finished.",
+     "area": "residential",
+     "target": "Vinnie Rourke",
+     "mates": 3,
+     "needs": 35,
+     "mult": 3,
+     "reward": "w_baseball_bat"
+    }
+   ],
+   "bev": [
+    {
+     "kind": "debt",
+     "title": "The window cleaner",
+     "brief": "Ste borrowed for a new van and bought a holiday instead. He’s on the estate, tanned. He’ll pay.",
+     "area": "estate",
+     "target": "Ste",
+     "mates": 0,
+     "needs": 0,
+     "mult": 2,
+     "reward": "plasters"
+    },
+    {
+     "kind": "debt",
+     "title": "Double or nothing",
+     "brief": "Lorraine borrowed to cover a bet and lost that as well. She’s on Hollins with her brothers, and they say she isn’t paying.",
+     "area": "residential",
+     "target": "Lorraine",
+     "body": "female",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "chain_silver",
+     "fights": true
+    },
+    {
+     "kind": "debt",
+     "title": "The big one",
+     "brief": "Martin Hale (no relation, he says) owes Bev more than her house is worth. He’s on the High Street with two minders. Every penny.",
+     "area": "high_street",
+     "target": "Martin Hale",
+     "mates": 2,
+     "needs": 35,
+     "mult": 3,
+     "reward": "watch_silver",
+     "fights": true
+    }
+   ],
+   "kez": [
+    {
+     "kind": "deliver",
+     "title": "Drop-off",
+     "brief": "A parcel for Tash on the estate. Don’t open it, don’t stop, don’t be late.",
+     "area": "estate",
+     "target": "Tash",
+     "body": "female",
+     "mates": 0,
+     "needs": 0,
+     "mult": 2,
+     "reward": "energy_drink",
+     "item": "job_parcel"
+    },
+    {
+     "kind": "deal",
+     "title": "New customer",
+     "brief": "Someone on the High Street wants a lot more than usual. Kez wants you there for it. Watch him.",
+     "area": "high_street",
+     "target": "Big Col",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "chain_cheap",
+     "item": "job_package",
+     "fights": true
+    },
+    {
+     "kind": "deliver",
+     "title": "The re-up",
+     "brief": "Kez’s supplier needs paying, and he only deals face to face. Take the bag to Leon on Hollins. All of it.",
+     "area": "residential",
+     "target": "Leon",
+     "mates": 0,
+     "needs": 35,
+     "mult": 3,
+     "reward": "watch_cheap",
+     "item": "job_parcel"
+    }
+   ],
+   "del": [
+    {
+     "kind": "deliver",
+     "title": "Fresh off the lorry",
+     "brief": "A box of ‘genuine’ trainers for a stall in the Back Alleys. Quick, before anyone asks where they came from.",
+     "area": "alleys",
+     "target": "Mandy",
+     "body": "female",
+     "mates": 0,
+     "needs": 0,
+     "mult": 2,
+     "reward": "fry_up",
+     "item": "job_parcel"
+    },
+    {
+     "kind": "recover",
+     "title": "Lorry’s gone missing",
+     "brief": "The phones Del was going to sell got nicked off the lorry by Craig Mullen’s lot. They’re in the Industrial Quarter. Del wants his stock.",
+     "area": "industrial",
+     "target": "Craig Mullen",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "watch_cheap",
+     "item": "job_phones"
+    },
+    {
+     "kind": "recover",
+     "title": "The ledger",
+     "brief": "Del’s book of who owes him (and who he owes) is with a grass called Nicky in the alleys. If the police get it, Del’s finished.",
+     "area": "alleys",
+     "target": "Nicky",
+     "mates": 2,
+     "needs": 35,
+     "mult": 3,
+     "reward": "w_wrench",
+     "item": "job_ledger"
+    }
+   ],
+   "nails": [
+    {
+     "kind": "sort",
+     "title": "New management",
+     "brief": "A few of the Gaffer’s lads reckon they’re in charge now. Their mouthy one, Dazza, is on the High Street. Put him right.",
+     "area": "high_street",
+     "target": "Dazza",
+     "mates": 2,
+     "needs": 0,
+     "mult": 2,
+     "reward": "w_chain"
+    },
+    {
+     "kind": "debt",
+     "title": "Protection",
+     "brief": "The kebab shop’s owner stopped paying when the Gaffer went. He’s got his cousin with him now. Collect.",
+     "area": "high_street",
+     "target": "Mehmet",
+     "mates": 1,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "first_aid",
+     "fights": true
+    },
+    {
+     "kind": "sort",
+     "title": "One firm",
+     "brief": "The last of the Gaffer’s crew are in the Industrial Quarter with their top boy, Clint Varley. After this, the alleys are Nails’.",
+     "area": "industrial",
+     "target": "Clint Varley",
+     "mates": 3,
+     "needs": 35,
+     "mult": 3,
+     "reward": "w_metal_bar"
+    }
+   ]
+  },
+  "CONTACTS": {
+   "terry": {
+    "id": "terry",
+    "name": "Terry Walsh",
+    "role": "Fixer",
+    "area": "pub",
+    "where": "Weatherspoons, by the door",
+    "kinds": [
+     "sort",
+     "recover"
+    ],
+    "line": "Sit down, son. I’ve always got something for someone who can handle himself.",
+    "look": {
+     "seed": 7301,
+     "body": "male",
+     "top": "shirt",
+     "topColour": "#3a3f4a"
+    },
+    "rewards": [
+     "w_baseball_bat",
+     "w_crowbar",
+     "w_hammer",
+     "first_aid",
+     "ring_signet"
+    ]
+   },
+   "bev": {
+    "id": "bev",
+    "name": "Bev Okafor",
+    "role": "Money lender",
+    "area": "high_street",
+    "where": "Outside the bookies, High Street",
+    "kinds": [
+     "debt"
+    ],
+    "line": "Everybody pays Bev in the end, love. Some of them just need reminding.",
+    "look": {
+     "seed": 7302,
+     "body": "female",
+     "top": "leather",
+     "topColour": "#5a1a2a"
+    },
+    "rewards": [
+     "chain_silver",
+     "watch_silver",
+     "plasters",
+     "first_aid"
+    ]
+   },
+   "kez": {
+    "id": "kez",
+    "name": "Kez",
+    "role": "Dealer",
+    "area": "residential",
+    "where": "By the garages, Hollins",
+    "kinds": [
+     "deal",
+     "deliver"
+    ],
+    "line": "You buying or you working? Either way, keep your voice down.",
+    "look": {
+     "seed": 7303,
+     "body": "male",
+     "top": "hoodie",
+     "topColour": "#1b1d22"
+    },
+    "rewards": [
+     "energy_drink",
+     "chain_cheap",
+     "watch_cheap",
+     "plasters"
+    ]
+   },
+   "del": {
+    "id": "del",
+    "name": "Dodgy Del",
+    "role": "Market trader",
+    "area": "alleys",
+    "where": "Round the back of the far terraces, Back Alleys",
+    "kinds": [
+     "deliver",
+     "recover"
+    ],
+    "requires": "boss_sully",
+    "line": "Del’s the name, quality’s the game. Fell off a lorry? Never heard of it.",
+    "look": {
+     "seed": 7304,
+     "body": "male",
+     "top": "gilet",
+     "topColour": "#2d4a2a"
+    },
+    "rewards": [
+     "fry_up",
+     "meal_deal",
+     "watch_cheap",
+     "w_wrench",
+     "first_aid"
+    ]
+   },
+   "nails": {
+    "id": "nails",
+    "name": "Nails",
+    "role": "Enforcer",
+    "area": "alleys",
+    "where": "By the bins at the top of the Back Alleys",
+    "kinds": [
+     "sort",
+     "debt"
+    ],
+    "requires": "boss_gaffer",
+    "line": "Gaffer’s gone. Somebody’s got to keep these streets in line. Might as well be us.",
+    "look": {
+     "seed": 7305,
+     "body": "male",
+     "top": "bomber",
+     "topColour": "#202a1e"
+    },
+    "rewards": [
+     "w_metal_bar",
+     "w_chain",
+     "first_aid",
+     "ring_signet"
+    ]
+   }
+  }
+ },
+ "jobs": {
+  "BOARD_SIZE": 2,
+  "BOARD_TRIPS": 4,
+  "CHAINS": {
+   "terry": [
+    {
+     "kind": "sort",
+     "title": "Barred for life",
+     "brief": "Some lad called Rhys glassed one of Terry’s regulars and laughed about it. He drinks on the estate. Make sure he stops laughing.",
+     "area": "estate",
+     "target": "Rhys",
+     "mates": 1,
+     "needs": 0,
+     "mult": 2,
+     "reward": "first_aid"
+    },
+    {
+     "kind": "recover",
+     "title": "The landlord’s ring",
+     "brief": "Ray’s late dad’s ring went missing the night Shaun Pike was in. Shaun’s been flashing it about on the High Street. Get it back.",
+     "area": "high_street",
+     "target": "Shaun Pike",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "ring_signet",
+     "item": "job_ring"
+    },
+    {
+     "kind": "sort",
+     "title": "Last orders",
+     "brief": "The Gaffer’s old crew want Weatherspoons. Their top boy, Vinnie Rourke, is on Hollins with his lads. Terry wants it finished.",
+     "area": "residential",
+     "target": "Vinnie Rourke",
+     "mates": 3,
+     "needs": 35,
+     "mult": 3,
+     "reward": "w_baseball_bat"
+    }
+   ],
+   "bev": [
+    {
+     "kind": "debt",
+     "title": "The window cleaner",
+     "brief": "Ste borrowed for a new van and bought a holiday instead. He’s on the estate, tanned. He’ll pay.",
+     "area": "estate",
+     "target": "Ste",
+     "mates": 0,
+     "needs": 0,
+     "mult": 2,
+     "reward": "plasters"
+    },
+    {
+     "kind": "debt",
+     "title": "Double or nothing",
+     "brief": "Lorraine borrowed to cover a bet and lost that as well. She’s on Hollins with her brothers, and they say she isn’t paying.",
+     "area": "residential",
+     "target": "Lorraine",
+     "body": "female",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "chain_silver",
+     "fights": true
+    },
+    {
+     "kind": "debt",
+     "title": "The big one",
+     "brief": "Martin Hale (no relation, he says) owes Bev more than her house is worth. He’s on the High Street with two minders. Every penny.",
+     "area": "high_street",
+     "target": "Martin Hale",
+     "mates": 2,
+     "needs": 35,
+     "mult": 3,
+     "reward": "watch_silver",
+     "fights": true
+    }
+   ],
+   "kez": [
+    {
+     "kind": "deliver",
+     "title": "Drop-off",
+     "brief": "A parcel for Tash on the estate. Don’t open it, don’t stop, don’t be late.",
+     "area": "estate",
+     "target": "Tash",
+     "body": "female",
+     "mates": 0,
+     "needs": 0,
+     "mult": 2,
+     "reward": "energy_drink",
+     "item": "job_parcel"
+    },
+    {
+     "kind": "deal",
+     "title": "New customer",
+     "brief": "Someone on the High Street wants a lot more than usual. Kez wants you there for it. Watch him.",
+     "area": "high_street",
+     "target": "Big Col",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "chain_cheap",
+     "item": "job_package",
+     "fights": true
+    },
+    {
+     "kind": "deliver",
+     "title": "The re-up",
+     "brief": "Kez’s supplier needs paying, and he only deals face to face. Take the bag to Leon on Hollins. All of it.",
+     "area": "residential",
+     "target": "Leon",
+     "mates": 0,
+     "needs": 35,
+     "mult": 3,
+     "reward": "watch_cheap",
+     "item": "job_parcel"
+    }
+   ],
+   "del": [
+    {
+     "kind": "deliver",
+     "title": "Fresh off the lorry",
+     "brief": "A box of ‘genuine’ trainers for a stall in the Back Alleys. Quick, before anyone asks where they came from.",
+     "area": "alleys",
+     "target": "Mandy",
+     "body": "female",
+     "mates": 0,
+     "needs": 0,
+     "mult": 2,
+     "reward": "fry_up",
+     "item": "job_parcel"
+    },
+    {
+     "kind": "recover",
+     "title": "Lorry’s gone missing",
+     "brief": "The phones Del was going to sell got nicked off the lorry by Craig Mullen’s lot. They’re in the Industrial Quarter. Del wants his stock.",
+     "area": "industrial",
+     "target": "Craig Mullen",
+     "mates": 2,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "watch_cheap",
+     "item": "job_phones"
+    },
+    {
+     "kind": "recover",
+     "title": "The ledger",
+     "brief": "Del’s book of who owes him (and who he owes) is with a grass called Nicky in the alleys. If the police get it, Del’s finished.",
+     "area": "alleys",
+     "target": "Nicky",
+     "mates": 2,
+     "needs": 35,
+     "mult": 3,
+     "reward": "w_wrench",
+     "item": "job_ledger"
+    }
+   ],
+   "nails": [
+    {
+     "kind": "sort",
+     "title": "New management",
+     "brief": "A few of the Gaffer’s lads reckon they’re in charge now. Their mouthy one, Dazza, is on the High Street. Put him right.",
+     "area": "high_street",
+     "target": "Dazza",
+     "mates": 2,
+     "needs": 0,
+     "mult": 2,
+     "reward": "w_chain"
+    },
+    {
+     "kind": "debt",
+     "title": "Protection",
+     "brief": "The kebab shop’s owner stopped paying when the Gaffer went. He’s got his cousin with him now. Collect.",
+     "area": "high_street",
+     "target": "Mehmet",
+     "mates": 1,
+     "needs": 15,
+     "mult": 2.5,
+     "reward": "first_aid",
+     "fights": true
+    },
+    {
+     "kind": "sort",
+     "title": "One firm",
+     "brief": "The last of the Gaffer’s crew are in the Industrial Quarter with their top boy, Clint Varley. After this, the alleys are Nails’.",
+     "area": "industrial",
+     "target": "Clint Varley",
+     "mates": 3,
+     "needs": 35,
+     "mult": 3,
+     "reward": "w_metal_bar"
+    }
+   ]
+  },
+  "CONTACTS": {
+   "terry": {
+    "id": "terry",
+    "name": "Terry Walsh",
+    "role": "Fixer",
+    "area": "pub",
+    "where": "Weatherspoons, by the door",
+    "kinds": [
+     "sort",
+     "recover"
+    ],
+    "line": "Sit down, son. I’ve always got something for someone who can handle himself.",
+    "look": {
+     "seed": 7301,
+     "body": "male",
+     "top": "shirt",
+     "topColour": "#3a3f4a"
+    },
+    "rewards": [
+     "w_baseball_bat",
+     "w_crowbar",
+     "w_hammer",
+     "first_aid",
+     "ring_signet"
+    ]
+   },
+   "bev": {
+    "id": "bev",
+    "name": "Bev Okafor",
+    "role": "Money lender",
+    "area": "high_street",
+    "where": "Outside the bookies, High Street",
+    "kinds": [
+     "debt"
+    ],
+    "line": "Everybody pays Bev in the end, love. Some of them just need reminding.",
+    "look": {
+     "seed": 7302,
+     "body": "female",
+     "top": "leather",
+     "topColour": "#5a1a2a"
+    },
+    "rewards": [
+     "chain_silver",
+     "watch_silver",
+     "plasters",
+     "first_aid"
+    ]
+   },
+   "kez": {
+    "id": "kez",
+    "name": "Kez",
+    "role": "Dealer",
+    "area": "residential",
+    "where": "By the garages, Hollins",
+    "kinds": [
+     "deal",
+     "deliver"
+    ],
+    "line": "You buying or you working? Either way, keep your voice down.",
+    "look": {
+     "seed": 7303,
+     "body": "male",
+     "top": "hoodie",
+     "topColour": "#1b1d22"
+    },
+    "rewards": [
+     "energy_drink",
+     "chain_cheap",
+     "watch_cheap",
+     "plasters"
+    ]
+   },
+   "del": {
+    "id": "del",
+    "name": "Dodgy Del",
+    "role": "Market trader",
+    "area": "alleys",
+    "where": "Round the back of the far terraces, Back Alleys",
+    "kinds": [
+     "deliver",
+     "recover"
+    ],
+    "requires": "boss_sully",
+    "line": "Del’s the name, quality’s the game. Fell off a lorry? Never heard of it.",
+    "look": {
+     "seed": 7304,
+     "body": "male",
+     "top": "gilet",
+     "topColour": "#2d4a2a"
+    },
+    "rewards": [
+     "fry_up",
+     "meal_deal",
+     "watch_cheap",
+     "w_wrench",
+     "first_aid"
+    ]
+   },
+   "nails": {
+    "id": "nails",
+    "name": "Nails",
+    "role": "Enforcer",
+    "area": "alleys",
+    "where": "By the bins at the top of the Back Alleys",
+    "kinds": [
+     "sort",
+     "debt"
+    ],
+    "requires": "boss_gaffer",
+    "line": "Gaffer’s gone. Somebody’s got to keep these streets in line. Might as well be us.",
+    "look": {
+     "seed": 7305,
+     "body": "male",
+     "top": "bomber",
+     "topColour": "#202a1e"
+    },
+    "rewards": [
+     "w_metal_bar",
+     "w_chain",
+     "first_aid",
+     "ring_signet"
+    ]
+   }
+  },
+  "CONTACT_IDS": [
+   "terry",
+   "bev",
+   "kez",
+   "del",
+   "nails"
+  ],
+  "JOB_KINDS": [
+   "sort",
+   "debt",
+   "deliver",
+   "recover",
+   "deal"
+  ],
+  "JOB_KIND_NAME": {
+   "sort": "Sort someone out",
+   "debt": "Collect a debt",
+   "deliver": "Deliver a package",
+   "recover": "Get something back",
+   "deal": "Buy and sell"
+  },
+  "STANDING_CHAIN": 12,
+  "STANDING_DROP": 3,
+  "STANDING_FAIL": 6,
+  "STANDING_JOB": 5,
+  "STANDING_MAX": 100,
+  "STREET_CHANCE": 0.3,
+  "TARGET_ARCH": {
+   "sort": [
+    "thug",
+    "hothead",
+    "brawler",
+    "bruiser"
+   ],
+   "mate": [
+    "thug",
+    "casual",
+    "hothead",
+    "brawler"
+   ]
+  },
+  "TIERS": [
+   {
+    "at": 0,
+    "name": "Nobody",
+    "mult": 1
+   },
+   {
+    "at": 10,
+    "name": "Known",
+    "mult": 1.15
+   },
+   {
+    "at": 30,
+    "name": "Trusted",
+    "mult": 1.3
+   },
+   {
+    "at": 60,
+    "name": "Inner circle",
+    "mult": 1.5
+   }
+  ]
+ },
+ "save": {
+  "BOARD_SIZE": 2,
+  "CONTACT_IDS": [
+   "terry",
+   "bev",
+   "kez",
+   "del",
+   "nails"
+  ],
+  "JOB_KINDS": [
+   "sort",
+   "debt",
+   "deliver",
+   "recover",
+   "deal"
+  ],
+  "JOB_KIND_NAME": {
+   "sort": "Sort someone out",
+   "debt": "Collect a debt",
+   "deliver": "Deliver a package",
+   "recover": "Get something back",
+   "deal": "Buy and sell"
+  },
+  "STANDING_MAX": 100
+ },
+ "shifts": {
+  "DAY_LIMIT": 8,
+  "SHIFTS": {
+   "bar": {
+    "id": "bar",
+    "name": "Bar work",
+    "boss": "Ray",
+    "pitch": "Pulling pints and collecting glasses. Nine quid an hour, cash.",
+    "hours": [
+     8,
+     24
+    ],
+    "rate": 9,
+    "energy": 5,
+    "hunger": 6
+   },
+   "vans": {
+    "id": "vans",
+    "name": "Van runs",
+    "boss": "Gary",
+    "pitch": "Lifting sofas up tower-block stairs. Twelve an hour, and you’ll feel it.",
+    "hours": [
+     8,
+     20
+    ],
+    "rate": 12,
+    "energy": 9,
+    "hunger": 9
+   },
+   "door": {
+    "id": "door",
+    "name": "Door work",
+    "boss": "Tony",
+    "pitch": "On the door from eight. Fifteen an hour; some nights you earn it.",
+    "hours": [
+     20,
+     4
+    ],
+    "rate": 15,
+    "energy": 7,
+    "hunger": 6,
+    "trouble": {
+     "chance": 0.3,
+     "bonus": 25,
+     "xp": 40
+    }
+   }
+  },
+  "SHIFT_LENGTHS": [
+   2,
+   4,
+   6
+  ]
+ },
+ "companions": {
+  "COMPANIONS": {
+   "shaz": {
+    "personality": "joker",
+    "fightStyle": "mma",
+    "id": "shaz",
+    "name": "Shaz Patel",
+    "nickname": "Shaz",
+    "role": "Street fighter",
+    "style": "street",
+    "attributes": {
+     "strength": 6,
+     "speed": 6,
+     "endurance": 6,
+     "agility": 6,
+     "defence": 5,
+     "technique": 4
+    },
+    "fee": 250,
+    "ai": {
+     "aggression": 0.45,
+     "blockChance": 0.3,
+     "dodgeChance": 0.1,
+     "parryChance": 0.03,
+     "range": 0.95,
+     "comboLength": 3,
+     "grabChance": 0.08,
+     "specialChance": 0.1,
+     "reactionFrames": 16
+    },
+    "damageMult": 0.7,
+    "health": 0,
+    "strengths": "Cheap, game for anything",
+    "weaknesses": "Nothing special",
+    "look": {
+     "top": "hoodie",
+     "topColour": "#7a1414",
+     "bottoms": "trackies"
+    },
+    "seed": 9101,
+    "body": "female",
+    "line": "Two-fifty and I’ve got your back. Can’t say fairer."
+   },
+   "danny": {
+    "personality": "hothead",
+    "fightStyle": "combo",
+    "id": "danny",
+    "name": "Danny Moran",
+    "nickname": "“Jabs”",
+    "role": "Boxing specialist",
+    "style": "boxing",
+    "attributes": {
+     "strength": 6,
+     "speed": 8,
+     "endurance": 6,
+     "agility": 6,
+     "defence": 6,
+     "technique": 7
+    },
+    "fee": 450,
+    "ai": {
+     "aggression": 0.5,
+     "blockChance": 0.45,
+     "dodgeChance": 0.2,
+     "parryChance": 0.08,
+     "range": 1,
+     "comboLength": 4,
+     "grabChance": 0.02,
+     "specialChance": 0.15,
+     "reactionFrames": 12
+    },
+    "damageMult": 0.75,
+    "health": 10,
+    "strengths": "Fast hands, long strings, slips punches",
+    "weaknesses": "Kicks and grapplers trouble him",
+    "look": {
+     "top": "tshirt",
+     "topColour": "#1f2a44",
+     "bottoms": "shorts"
+    },
+    "seed": 9102,
+    "body": "male",
+    "line": "Ex-ABA. Point me at someone and keep out of my way."
+   },
+   "mia": {
+    "personality": "fast",
+    "fightStyle": "kickboxing",
+    "id": "mia",
+    "name": "Mia Chen",
+    "nickname": "Mia",
+    "role": "Fast and agile fighter",
+    "style": "kickboxing",
+    "attributes": {
+     "strength": 5,
+     "speed": 9,
+     "endurance": 6,
+     "agility": 9,
+     "defence": 5,
+     "technique": 7
+    },
+    "fee": 650,
+    "requires": "boss_gaffer",
+    "requiresText": "Beat the Gaffer first",
+    "ai": {
+     "aggression": 0.55,
+     "blockChance": 0.25,
+     "dodgeChance": 0.35,
+     "parryChance": 0.06,
+     "range": 1.15,
+     "comboLength": 4,
+     "grabChance": 0.02,
+     "specialChance": 0.2,
+     "reactionFrames": 10
+    },
+    "damageMult": 0.75,
+    "health": 0,
+    "strengths": "Quick, dodges a lot, long kicks",
+    "weaknesses": "Light: big hitters hurt her",
+    "look": {
+     "top": "vest",
+     "topColour": "#e8e4dc",
+     "bottoms": "shorts"
+    },
+    "seed": 9103,
+    "body": "female",
+    "line": "Heard you took the Gaffer down. I can work with that."
+   },
+   "leah": {
+    "personality": "professional",
+    "fightStyle": "counter",
+    "id": "leah",
+    "name": "Leah Grant",
+    "nickname": "Leah",
+    "role": "Defensive fighter",
+    "style": "karate",
+    "attributes": {
+     "strength": 5,
+     "speed": 6,
+     "endurance": 8,
+     "agility": 6,
+     "defence": 9,
+     "technique": 8
+    },
+    "fee": 700,
+    "requires": "boss_sully",
+    "requiresText": "Beat Sully Kane first",
+    "ai": {
+     "aggression": 0.3,
+     "blockChance": 0.6,
+     "dodgeChance": 0.15,
+     "parryChance": 0.15,
+     "range": 1.2,
+     "comboLength": 2,
+     "grabChance": 0.02,
+     "specialChance": 0.1,
+     "reactionFrames": 10
+    },
+    "damageMult": 0.7,
+    "health": 30,
+    "strengths": "Blocks and parries, very hard to put down",
+    "weaknesses": "Doesn’t finish fights quickly",
+    "look": {
+     "top": "tshirt",
+     "topColour": "#f0eee8",
+     "bottoms": "trackies"
+    },
+    "seed": 9104,
+    "body": "female",
+    "line": "I don’t start fights. I just end them."
+   },
+   "jonno": {
+    "personality": "loyal",
+    "fightStyle": "wrestling",
+    "id": "jonno",
+    "name": "Jonno Price",
+    "nickname": "Jonno",
+    "role": "Wrestler",
+    "style": "wrestling",
+    "attributes": {
+     "strength": 8,
+     "speed": 5,
+     "endurance": 8,
+     "agility": 5,
+     "defence": 6,
+     "technique": 6
+    },
+    "fee": 0,
+    "challenge": true,
+    "ai": {
+     "aggression": 0.45,
+     "blockChance": 0.3,
+     "dodgeChance": 0.05,
+     "parryChance": 0.03,
+     "range": 0.85,
+     "comboLength": 2,
+     "grabChance": 0.3,
+     "specialChance": 0.1,
+     "reactionFrames": 14
+    },
+    "damageMult": 0.75,
+    "health": 20,
+    "strengths": "Takedowns, holds people for you",
+    "weaknesses": "Slow on his feet",
+    "look": {
+     "top": "vest",
+     "topColour": "#2a5a3a",
+     "bottoms": "trackies"
+    },
+    "seed": 9105,
+    "body": "male",
+    "line": "Money? Nah. Put me on my back and I’m yours."
+   },
+   "tank": {
+    "personality": "heavy",
+    "fightStyle": "heavy_boxing",
+    "id": "tank",
+    "name": "Lee “Tank” Riley",
+    "nickname": "Tank",
+    "role": "Heavyweight brawler",
+    "style": "boxing",
+    "attributes": {
+     "strength": 10,
+     "speed": 4,
+     "endurance": 9,
+     "agility": 3,
+     "defence": 7,
+     "technique": 4
+    },
+    "fee": 1200,
+    "requires": "boss_sully",
+    "requiresText": "Beat Sully Kane first",
+    "ai": {
+     "aggression": 0.5,
+     "blockChance": 0.2,
+     "dodgeChance": 0,
+     "parryChance": 0,
+     "range": 1,
+     "comboLength": 2,
+     "grabChance": 0.15,
+     "specialChance": 0.1,
+     "reactionFrames": 18
+    },
+    "damageMult": 0.85,
+    "health": 60,
+    "strengths": "Hits like a lorry, soaks damage",
+    "weaknesses": "Slow, easy to dodge",
+    "look": {
+     "top": "puffer",
+     "topColour": "#1a1a1a",
+     "bottoms": "jeans"
+    },
+    "seed": 9106,
+    "body": "male",
+    "line": "Twelve hundred. I’m worth every penny and every stitch."
+   },
+   "reg": {
+    "personality": "veteran",
+    "fightStyle": "technical_boxing",
+    "id": "reg",
+    "name": "Reg Abbott",
+    "nickname": "Old Reg",
+    "role": "Experienced street fighter",
+    "style": "boxing",
+    "attributes": {
+     "strength": 7,
+     "speed": 6,
+     "endurance": 7,
+     "agility": 6,
+     "defence": 8,
+     "technique": 10
+    },
+    "fee": 1800,
+    "requires": "boss_ratcatcher",
+    "requiresText": "Beat the Ratcatcher first",
+    "ai": {
+     "aggression": 0.4,
+     "blockChance": 0.5,
+     "dodgeChance": 0.2,
+     "parryChance": 0.2,
+     "range": 1,
+     "comboLength": 4,
+     "grabChance": 0.08,
+     "specialChance": 0.25,
+     "reactionFrames": 8
+    },
+    "damageMult": 0.85,
+    "health": 25,
+    "strengths": "Reads fights, counters, never panics",
+    "weaknesses": "Costs a fortune, not young",
+    "look": {
+     "top": "coat",
+     "topColour": "#3a2a1a",
+     "bottoms": "jeans"
+    },
+    "seed": 9107,
+    "body": "male",
+    "line": "Forty years on these streets, son. You’ll want me."
+   },
+   "kay": {
+    "personality": "aggressive",
+    "fightStyle": "muay_thai",
+    "id": "kay",
+    "name": "Kayleigh Marsh",
+    "nickname": "Kay",
+    "role": "Muay Thai scrapper",
+    "style": "muay_thai",
+    "attributes": {
+     "strength": 7,
+     "speed": 7,
+     "endurance": 7,
+     "agility": 6,
+     "defence": 5,
+     "technique": 6
+    },
+    "fee": 900,
+    "requires": "boss_gaffer",
+    "requiresText": "Beat the Gaffer first",
+    "ai": {
+     "aggression": 0.7,
+     "blockChance": 0.2,
+     "dodgeChance": 0.1,
+     "parryChance": 0.04,
+     "range": 1,
+     "comboLength": 3,
+     "grabChance": 0.15,
+     "specialChance": 0.2,
+     "reactionFrames": 12
+    },
+    "damageMult": 0.8,
+    "health": 15,
+    "strengths": "Knees and elbows, never takes a step back",
+    "weaknesses": "Barely defends; walks into counters",
+    "look": {
+     "top": "vest",
+     "topColour": "#a01818",
+     "bottoms": "shorts"
+    },
+    "seed": 9108,
+    "body": "female",
+    "line": "I don’t do waiting about. Point and I’ll go."
+   },
+   "paddy": {
+    "personality": "brawler",
+    "fightStyle": "street",
+    "id": "paddy",
+    "name": "Paddy Doyle",
+    "nickname": "Paddy",
+    "role": "Dirty street brawler",
+    "style": "street",
+    "attributes": {
+     "strength": 7,
+     "speed": 6,
+     "endurance": 7,
+     "agility": 6,
+     "defence": 5,
+     "technique": 5
+    },
+    "fee": 550,
+    "ai": {
+     "aggression": 0.55,
+     "blockChance": 0.25,
+     "dodgeChance": 0.1,
+     "parryChance": 0.03,
+     "range": 0.95,
+     "comboLength": 3,
+     "grabChance": 0.2,
+     "specialChance": 0.15,
+     "reactionFrames": 14
+    },
+    "damageMult": 0.78,
+    "health": 15,
+    "strengths": "Mixes punches, kicks and grabs; hard to read",
+    "weaknesses": "Sloppy defence, no real technique",
+    "look": {
+     "top": "hoodie",
+     "topColour": "#3a4a2a",
+     "bottoms": "trackies"
+    },
+    "seed": 9109,
+    "body": "male",
+    "line": "Rules? Never heard of them. Five-fifty and I’m yours."
+   },
+   "dean": {
+    "personality": "weapons",
+    "fightStyle": "weapons",
+    "id": "dean",
+    "name": "Dean “Bats” Carter",
+    "nickname": "Bats",
+    "role": "Weapons specialist",
+    "style": "street",
+    "attributes": {
+     "strength": 7,
+     "speed": 6,
+     "endurance": 6,
+     "agility": 5,
+     "defence": 6,
+     "technique": 7
+    },
+    "fee": 1000,
+    "requires": "boss_gaffer",
+    "requiresText": "Beat the Gaffer first",
+    "ai": {
+     "aggression": 0.45,
+     "blockChance": 0.35,
+     "dodgeChance": 0.1,
+     "parryChance": 0.05,
+     "range": 1.1,
+     "comboLength": 2,
+     "grabChance": 0.04,
+     "specialChance": 0.1,
+     "reactionFrames": 13
+    },
+    "damageMult": 0.75,
+    "health": 10,
+    "strengths": "Deadly with bats, bars and pipes; picks weapons up mid-fight",
+    "weaknesses": "Ordinary with his fists",
+    "look": {
+     "top": "puffer",
+     "topColour": "#22324a",
+     "bottoms": "jeans"
+    },
+    "seed": 9110,
+    "body": "male",
+    "line": "Give me a bat and a reason. A grand, and I bring my own reason."
+   }
+  },
+  "COMPANION_LEVEL_BONUS": {
+   "damage": 0.04,
+   "health": 6
+  },
+  "COMPANION_LEVEL_CAP": 10,
+  "COMPANION_LIST": [
+   {
+    "personality": "joker",
+    "fightStyle": "mma",
+    "id": "shaz",
+    "name": "Shaz Patel",
+    "nickname": "Shaz",
+    "role": "Street fighter",
+    "style": "street",
+    "attributes": {
+     "strength": 6,
+     "speed": 6,
+     "endurance": 6,
+     "agility": 6,
+     "defence": 5,
+     "technique": 4
+    },
+    "fee": 250,
+    "ai": {
+     "aggression": 0.45,
+     "blockChance": 0.3,
+     "dodgeChance": 0.1,
+     "parryChance": 0.03,
+     "range": 0.95,
+     "comboLength": 3,
+     "grabChance": 0.08,
+     "specialChance": 0.1,
+     "reactionFrames": 16
+    },
+    "damageMult": 0.7,
+    "health": 0,
+    "strengths": "Cheap, game for anything",
+    "weaknesses": "Nothing special",
+    "look": {
+     "top": "hoodie",
+     "topColour": "#7a1414",
+     "bottoms": "trackies"
+    },
+    "seed": 9101,
+    "body": "female",
+    "line": "Two-fifty and I’ve got your back. Can’t say fairer."
+   },
+   {
+    "personality": "hothead",
+    "fightStyle": "combo",
+    "id": "danny",
+    "name": "Danny Moran",
+    "nickname": "“Jabs”",
+    "role": "Boxing specialist",
+    "style": "boxing",
+    "attributes": {
+     "strength": 6,
+     "speed": 8,
+     "endurance": 6,
+     "agility": 6,
+     "defence": 6,
+     "technique": 7
+    },
+    "fee": 450,
+    "ai": {
+     "aggression": 0.5,
+     "blockChance": 0.45,
+     "dodgeChance": 0.2,
+     "parryChance": 0.08,
+     "range": 1,
+     "comboLength": 4,
+     "grabChance": 0.02,
+     "specialChance": 0.15,
+     "reactionFrames": 12
+    },
+    "damageMult": 0.75,
+    "health": 10,
+    "strengths": "Fast hands, long strings, slips punches",
+    "weaknesses": "Kicks and grapplers trouble him",
+    "look": {
+     "top": "tshirt",
+     "topColour": "#1f2a44",
+     "bottoms": "shorts"
+    },
+    "seed": 9102,
+    "body": "male",
+    "line": "Ex-ABA. Point me at someone and keep out of my way."
+   },
+   {
+    "personality": "fast",
+    "fightStyle": "kickboxing",
+    "id": "mia",
+    "name": "Mia Chen",
+    "nickname": "Mia",
+    "role": "Fast and agile fighter",
+    "style": "kickboxing",
+    "attributes": {
+     "strength": 5,
+     "speed": 9,
+     "endurance": 6,
+     "agility": 9,
+     "defence": 5,
+     "technique": 7
+    },
+    "fee": 650,
+    "requires": "boss_gaffer",
+    "requiresText": "Beat the Gaffer first",
+    "ai": {
+     "aggression": 0.55,
+     "blockChance": 0.25,
+     "dodgeChance": 0.35,
+     "parryChance": 0.06,
+     "range": 1.15,
+     "comboLength": 4,
+     "grabChance": 0.02,
+     "specialChance": 0.2,
+     "reactionFrames": 10
+    },
+    "damageMult": 0.75,
+    "health": 0,
+    "strengths": "Quick, dodges a lot, long kicks",
+    "weaknesses": "Light: big hitters hurt her",
+    "look": {
+     "top": "vest",
+     "topColour": "#e8e4dc",
+     "bottoms": "shorts"
+    },
+    "seed": 9103,
+    "body": "female",
+    "line": "Heard you took the Gaffer down. I can work with that."
+   },
+   {
+    "personality": "professional",
+    "fightStyle": "counter",
+    "id": "leah",
+    "name": "Leah Grant",
+    "nickname": "Leah",
+    "role": "Defensive fighter",
+    "style": "karate",
+    "attributes": {
+     "strength": 5,
+     "speed": 6,
+     "endurance": 8,
+     "agility": 6,
+     "defence": 9,
+     "technique": 8
+    },
+    "fee": 700,
+    "requires": "boss_sully",
+    "requiresText": "Beat Sully Kane first",
+    "ai": {
+     "aggression": 0.3,
+     "blockChance": 0.6,
+     "dodgeChance": 0.15,
+     "parryChance": 0.15,
+     "range": 1.2,
+     "comboLength": 2,
+     "grabChance": 0.02,
+     "specialChance": 0.1,
+     "reactionFrames": 10
+    },
+    "damageMult": 0.7,
+    "health": 30,
+    "strengths": "Blocks and parries, very hard to put down",
+    "weaknesses": "Doesn’t finish fights quickly",
+    "look": {
+     "top": "tshirt",
+     "topColour": "#f0eee8",
+     "bottoms": "trackies"
+    },
+    "seed": 9104,
+    "body": "female",
+    "line": "I don’t start fights. I just end them."
+   },
+   {
+    "personality": "loyal",
+    "fightStyle": "wrestling",
+    "id": "jonno",
+    "name": "Jonno Price",
+    "nickname": "Jonno",
+    "role": "Wrestler",
+    "style": "wrestling",
+    "attributes": {
+     "strength": 8,
+     "speed": 5,
+     "endurance": 8,
+     "agility": 5,
+     "defence": 6,
+     "technique": 6
+    },
+    "fee": 0,
+    "challenge": true,
+    "ai": {
+     "aggression": 0.45,
+     "blockChance": 0.3,
+     "dodgeChance": 0.05,
+     "parryChance": 0.03,
+     "range": 0.85,
+     "comboLength": 2,
+     "grabChance": 0.3,
+     "specialChance": 0.1,
+     "reactionFrames": 14
+    },
+    "damageMult": 0.75,
+    "health": 20,
+    "strengths": "Takedowns, holds people for you",
+    "weaknesses": "Slow on his feet",
+    "look": {
+     "top": "vest",
+     "topColour": "#2a5a3a",
+     "bottoms": "trackies"
+    },
+    "seed": 9105,
+    "body": "male",
+    "line": "Money? Nah. Put me on my back and I’m yours."
+   },
+   {
+    "personality": "heavy",
+    "fightStyle": "heavy_boxing",
+    "id": "tank",
+    "name": "Lee “Tank” Riley",
+    "nickname": "Tank",
+    "role": "Heavyweight brawler",
+    "style": "boxing",
+    "attributes": {
+     "strength": 10,
+     "speed": 4,
+     "endurance": 9,
+     "agility": 3,
+     "defence": 7,
+     "technique": 4
+    },
+    "fee": 1200,
+    "requires": "boss_sully",
+    "requiresText": "Beat Sully Kane first",
+    "ai": {
+     "aggression": 0.5,
+     "blockChance": 0.2,
+     "dodgeChance": 0,
+     "parryChance": 0,
+     "range": 1,
+     "comboLength": 2,
+     "grabChance": 0.15,
+     "specialChance": 0.1,
+     "reactionFrames": 18
+    },
+    "damageMult": 0.85,
+    "health": 60,
+    "strengths": "Hits like a lorry, soaks damage",
+    "weaknesses": "Slow, easy to dodge",
+    "look": {
+     "top": "puffer",
+     "topColour": "#1a1a1a",
+     "bottoms": "jeans"
+    },
+    "seed": 9106,
+    "body": "male",
+    "line": "Twelve hundred. I’m worth every penny and every stitch."
+   },
+   {
+    "personality": "veteran",
+    "fightStyle": "technical_boxing",
+    "id": "reg",
+    "name": "Reg Abbott",
+    "nickname": "Old Reg",
+    "role": "Experienced street fighter",
+    "style": "boxing",
+    "attributes": {
+     "strength": 7,
+     "speed": 6,
+     "endurance": 7,
+     "agility": 6,
+     "defence": 8,
+     "technique": 10
+    },
+    "fee": 1800,
+    "requires": "boss_ratcatcher",
+    "requiresText": "Beat the Ratcatcher first",
+    "ai": {
+     "aggression": 0.4,
+     "blockChance": 0.5,
+     "dodgeChance": 0.2,
+     "parryChance": 0.2,
+     "range": 1,
+     "comboLength": 4,
+     "grabChance": 0.08,
+     "specialChance": 0.25,
+     "reactionFrames": 8
+    },
+    "damageMult": 0.85,
+    "health": 25,
+    "strengths": "Reads fights, counters, never panics",
+    "weaknesses": "Costs a fortune, not young",
+    "look": {
+     "top": "coat",
+     "topColour": "#3a2a1a",
+     "bottoms": "jeans"
+    },
+    "seed": 9107,
+    "body": "male",
+    "line": "Forty years on these streets, son. You’ll want me."
+   },
+   {
+    "personality": "aggressive",
+    "fightStyle": "muay_thai",
+    "id": "kay",
+    "name": "Kayleigh Marsh",
+    "nickname": "Kay",
+    "role": "Muay Thai scrapper",
+    "style": "muay_thai",
+    "attributes": {
+     "strength": 7,
+     "speed": 7,
+     "endurance": 7,
+     "agility": 6,
+     "defence": 5,
+     "technique": 6
+    },
+    "fee": 900,
+    "requires": "boss_gaffer",
+    "requiresText": "Beat the Gaffer first",
+    "ai": {
+     "aggression": 0.7,
+     "blockChance": 0.2,
+     "dodgeChance": 0.1,
+     "parryChance": 0.04,
+     "range": 1,
+     "comboLength": 3,
+     "grabChance": 0.15,
+     "specialChance": 0.2,
+     "reactionFrames": 12
+    },
+    "damageMult": 0.8,
+    "health": 15,
+    "strengths": "Knees and elbows, never takes a step back",
+    "weaknesses": "Barely defends; walks into counters",
+    "look": {
+     "top": "vest",
+     "topColour": "#a01818",
+     "bottoms": "shorts"
+    },
+    "seed": 9108,
+    "body": "female",
+    "line": "I don’t do waiting about. Point and I’ll go."
+   },
+   {
+    "personality": "brawler",
+    "fightStyle": "street",
+    "id": "paddy",
+    "name": "Paddy Doyle",
+    "nickname": "Paddy",
+    "role": "Dirty street brawler",
+    "style": "street",
+    "attributes": {
+     "strength": 7,
+     "speed": 6,
+     "endurance": 7,
+     "agility": 6,
+     "defence": 5,
+     "technique": 5
+    },
+    "fee": 550,
+    "ai": {
+     "aggression": 0.55,
+     "blockChance": 0.25,
+     "dodgeChance": 0.1,
+     "parryChance": 0.03,
+     "range": 0.95,
+     "comboLength": 3,
+     "grabChance": 0.2,
+     "specialChance": 0.15,
+     "reactionFrames": 14
+    },
+    "damageMult": 0.78,
+    "health": 15,
+    "strengths": "Mixes punches, kicks and grabs; hard to read",
+    "weaknesses": "Sloppy defence, no real technique",
+    "look": {
+     "top": "hoodie",
+     "topColour": "#3a4a2a",
+     "bottoms": "trackies"
+    },
+    "seed": 9109,
+    "body": "male",
+    "line": "Rules? Never heard of them. Five-fifty and I’m yours."
+   },
+   {
+    "personality": "weapons",
+    "fightStyle": "weapons",
+    "id": "dean",
+    "name": "Dean “Bats” Carter",
+    "nickname": "Bats",
+    "role": "Weapons specialist",
+    "style": "street",
+    "attributes": {
+     "strength": 7,
+     "speed": 6,
+     "endurance": 6,
+     "agility": 5,
+     "defence": 6,
+     "technique": 7
+    },
+    "fee": 1000,
+    "requires": "boss_gaffer",
+    "requiresText": "Beat the Gaffer first",
+    "ai": {
+     "aggression": 0.45,
+     "blockChance": 0.35,
+     "dodgeChance": 0.1,
+     "parryChance": 0.05,
+     "range": 1.1,
+     "comboLength": 2,
+     "grabChance": 0.04,
+     "specialChance": 0.1,
+     "reactionFrames": 13
+    },
+    "damageMult": 0.75,
+    "health": 10,
+    "strengths": "Deadly with bats, bars and pipes; picks weapons up mid-fight",
+    "weaknesses": "Ordinary with his fists",
+    "look": {
+     "top": "puffer",
+     "topColour": "#22324a",
+     "bottoms": "jeans"
+    },
+    "seed": 9110,
+    "body": "male",
+    "line": "Give me a bat and a reason. A grand, and I bring my own reason."
+   }
+  ],
+  "COMPANION_WAITS_OUTSIDE": [
+   "basement"
+  ],
+  "MAX_ACTIVE_SLOTS": 2
+ },
+ "personality": {
+  "FIGHT_STYLES": {
+   "heavy_boxing": {
+    "id": "heavy_boxing",
+    "name": "Heavy boxing",
+    "text": "Slow, heavy hooks and overhands that break guards. Hard to stagger, easy to see coming.",
+    "moves": "boxing",
+    "mods": {
+     "attackSpeed": 0.85,
+     "damage": 1.22,
+     "move": 0.92,
+     "taken": 0.92,
+     "poise": 25
+    },
+    "ai": {
+     "comboLength": 2,
+     "reactionFrames": 18,
+     "dodgeChance": 0.05
+    },
+    "heavyBias": 0.7,
+    "kickBias": -1,
+    "counters": false,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "technical_boxing": {
+    "id": "technical_boxing",
+    "name": "Technical boxing",
+    "text": "Jab, slip, combinations. Lots of accurate shots, few big ones.",
+    "moves": "boxing",
+    "mods": {
+     "attackSpeed": 1.08,
+     "damage": 0.95,
+     "move": 1,
+     "taken": 1,
+     "poise": 0
+    },
+    "ai": {
+     "comboLength": 4,
+     "dodgeChance": 0.25,
+     "parryChance": 0.1
+    },
+    "heavyBias": 0.25,
+    "kickBias": -1,
+    "counters": true,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "kickboxing": {
+    "id": "kickboxing",
+    "name": "Kickboxing",
+    "text": "Long kicks and quick punches from range, always moving.",
+    "moves": "kickboxing",
+    "mods": {
+     "attackSpeed": 1.1,
+     "damage": 0.92,
+     "move": 1.08,
+     "taken": 1.05,
+     "poise": 0
+    },
+    "ai": {
+     "range": 1.2,
+     "dodgeChance": 0.3,
+     "comboLength": 3
+    },
+    "heavyBias": 0.3,
+    "kickBias": 0.5,
+    "counters": false,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "muay_thai": {
+    "id": "muay_thai",
+    "name": "Muay Thai",
+    "text": "Knees, elbows and the clinch. Brutal up close, punishing kicks.",
+    "moves": "muay_thai",
+    "mods": {
+     "attackSpeed": 0.98,
+     "damage": 1.1,
+     "move": 1,
+     "taken": 0.98,
+     "poise": 10
+    },
+    "ai": {
+     "grabChance": 0.18,
+     "comboLength": 3,
+     "range": 1
+    },
+    "heavyBias": 0.5,
+    "kickBias": 0.45,
+    "counters": false,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "wrestling": {
+    "id": "wrestling",
+    "name": "Wrestling",
+    "text": "Shoots for takedowns and slams. Holds people for you. Clumsy on the feet.",
+    "moves": "wrestling",
+    "mods": {
+     "attackSpeed": 0.92,
+     "damage": 1.05,
+     "move": 0.95,
+     "taken": 0.95,
+     "poise": 20
+    },
+    "ai": {
+     "grabChance": 0.4,
+     "comboLength": 2,
+     "range": 0.85
+    },
+    "heavyBias": 0.4,
+    "kickBias": 0.1,
+    "counters": false,
+    "weaponMult": 0.9,
+    "unarmedMult": 1
+   },
+   "grappling": {
+    "id": "grappling",
+    "name": "Grappling",
+    "text": "Takes it to the ground and finishes with submissions.",
+    "moves": "bjj",
+    "mods": {
+     "attackSpeed": 0.95,
+     "damage": 1,
+     "move": 0.95,
+     "taken": 0.97,
+     "poise": 10
+    },
+    "ai": {
+     "grabChance": 0.45,
+     "comboLength": 2
+    },
+    "heavyBias": 0.3,
+    "kickBias": 0.1,
+    "counters": false,
+    "weaponMult": 0.9,
+    "unarmedMult": 1
+   },
+   "mma": {
+    "id": "mma",
+    "name": "MMA",
+    "text": "Strikes to set up takedowns, a bit of everything. No real weak spot, no real strength.",
+    "moves": "kickboxing",
+    "mods": {
+     "attackSpeed": 1,
+     "damage": 1,
+     "move": 1,
+     "taken": 1,
+     "poise": 5
+    },
+    "ai": {
+     "grabChance": 0.2,
+     "comboLength": 3
+    },
+    "heavyBias": 0.4,
+    "kickBias": 0.3,
+    "counters": false,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "street": {
+    "id": "street",
+    "name": "Street fighting",
+    "text": "Dirty and unpredictable: punches, kicks, grabs and whatever’s to hand.",
+    "moves": "street",
+    "mods": {
+     "attackSpeed": 1,
+     "damage": 1.04,
+     "move": 1,
+     "taken": 1.02,
+     "poise": 0
+    },
+    "ai": {
+     "grabChance": 0.15,
+     "comboLength": 3,
+     "aggression": 0.55
+    },
+    "heavyBias": 0.45,
+    "kickBias": 0.35,
+    "counters": false,
+    "weaponMult": 1.1,
+    "unarmedMult": 1
+   },
+   "counter": {
+    "id": "counter",
+    "name": "Defensive counter-fighting",
+    "text": "Blocks, parries and makes you pay. Rarely leads, always answers.",
+    "moves": "karate",
+    "mods": {
+     "attackSpeed": 1,
+     "damage": 0.95,
+     "move": 0.98,
+     "taken": 0.85,
+     "poise": 15
+    },
+    "ai": {
+     "blockChance": 0.65,
+     "parryChance": 0.2,
+     "aggression": 0.25,
+     "comboLength": 2
+    },
+    "heavyBias": 0.35,
+    "kickBias": 0.3,
+    "counters": true,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "combo": {
+    "id": "combo",
+    "name": "Fast combinations",
+    "text": "Strings of quick shots, in and out before they can answer. Each hit is light.",
+    "moves": "boxing",
+    "mods": {
+     "attackSpeed": 1.18,
+     "damage": 0.85,
+     "move": 1.12,
+     "taken": 1.1,
+     "poise": 0
+    },
+    "ai": {
+     "comboLength": 5,
+     "dodgeChance": 0.35,
+     "reactionFrames": 9
+    },
+    "heavyBias": 0.15,
+    "kickBias": 0.35,
+    "counters": false,
+    "weaponMult": 1,
+    "unarmedMult": 1
+   },
+   "weapons": {
+    "id": "weapons",
+    "name": "Weapons",
+    "text": "Deadly with a bat, bar or pipe in hand; ordinary without one. Picks weapons up in fights.",
+    "moves": "street",
+    "mods": {
+     "attackSpeed": 1,
+     "damage": 1,
+     "move": 1,
+     "taken": 1,
+     "poise": 0
+    },
+    "ai": {
+     "comboLength": 2,
+     "range": 1.1
+    },
+    "heavyBias": 0.5,
+    "kickBias": 0.1,
+    "counters": false,
+    "weaponMult": 1.35,
+    "unarmedMult": 0.82,
+    "weaponClasses": [
+     "blunt",
+     "long",
+     "heavy"
+    ]
+   }
+  },
+  "PERSONALITIES": {
+   "aggressive": {
+    "id": "aggressive",
+    "name": "Aggressive fighter",
+    "text": "Confrontational. Goes straight in, prefers attacking to defending, and lets the other side know about it.",
+    "followDist": 1.5,
+    "engageRange": 11,
+    "targeting": "nearest",
+    "retreatAt": 0,
+    "helpsCrew": false,
+    "chatty": 0.6,
+    "taunts": true,
+    "home": {
+     "sit": 2,
+     "phone": 1,
+     "tv": 2,
+     "stretch": 2,
+     "chat": 2,
+     "pace": 1
+    }
+   },
+   "veteran": {
+    "id": "veteran",
+    "name": "Calm veteran",
+    "text": "Composed and experienced. Defends first, picks his moments, steps back when it gets dangerous. Doesn’t say much.",
+    "followDist": 1.6,
+    "engageRange": 7,
+    "targeting": "onPlayer",
+    "retreatAt": 0.3,
+    "helpsCrew": true,
+    "chatty": 0.25,
+    "taunts": false,
+    "home": {
+     "sit": 4,
+     "tv": 2,
+     "kitchen": 1,
+     "chat": 1
+    }
+   },
+   "hothead": {
+    "id": "hothead",
+    "name": "Hothead",
+    "text": "Short fuse. Wades in close, gets wound up, winds the opposition up. Can’t sit still.",
+    "followDist": 1.3,
+    "engageRange": 10,
+    "targeting": "nearest",
+    "retreatAt": 0,
+    "helpsCrew": false,
+    "chatty": 0.7,
+    "taunts": true,
+    "home": {
+     "pace": 3,
+     "stand": 2,
+     "sit": 1,
+     "phone": 1,
+     "chat": 2
+    }
+   },
+   "joker": {
+    "id": "joker",
+    "name": "Joker",
+    "text": "Never serious for long. Cracks jokes in a fight and at home, winds the others up, relaxed about everything.",
+    "followDist": 1.4,
+    "engageRange": 8,
+    "targeting": "nearest",
+    "retreatAt": 0.2,
+    "helpsCrew": false,
+    "chatty": 0.9,
+    "taunts": true,
+    "home": {
+     "chat": 4,
+     "sit": 2,
+     "tv": 2,
+     "kitchen": 2,
+     "phone": 1
+    }
+   },
+   "loyal": {
+    "id": "loyal",
+    "name": "Loyal friend",
+    "text": "Looks after you. Stays close, goes for whoever’s on you, helps a crew mate who’s gone down. Glad to be home.",
+    "followDist": 1,
+    "engageRange": 8,
+    "targeting": "onPlayer",
+    "retreatAt": 0,
+    "helpsCrew": true,
+    "chatty": 0.5,
+    "taunts": false,
+    "home": {
+     "sit": 3,
+     "kitchen": 2,
+     "chat": 3,
+     "tv": 1
+    }
+   },
+   "professional": {
+    "id": "professional",
+    "name": "Quiet professional",
+    "text": "Says little, wastes nothing. Finishes off whoever’s weakest and keeps out of fights that aren’t hers.",
+    "followDist": 1.7,
+    "engageRange": 6.5,
+    "targeting": "weakest",
+    "retreatAt": 0.25,
+    "helpsCrew": false,
+    "chatty": 0.15,
+    "taunts": false,
+    "home": {
+     "stretch": 3,
+     "sit": 2,
+     "phone": 2,
+     "stand": 1
+    }
+   },
+   "heavy": {
+    "id": "heavy",
+    "name": "Heavy hitter",
+    "text": "Big, confident, intimidating. Walks through people and expects them to fall over.",
+    "followDist": 1.5,
+    "engageRange": 9,
+    "targeting": "nearest",
+    "retreatAt": 0,
+    "helpsCrew": false,
+    "chatty": 0.45,
+    "taunts": true,
+    "home": {
+     "sit": 4,
+     "tv": 3,
+     "kitchen": 2
+    }
+   },
+   "fast": {
+    "id": "fast",
+    "name": "Fast fighter",
+    "text": "Quick in everything. Darts in and out, never still for long, gets bored easily.",
+    "followDist": 1.4,
+    "engageRange": 9,
+    "targeting": "weakest",
+    "retreatAt": 0.25,
+    "helpsCrew": false,
+    "chatty": 0.5,
+    "taunts": false,
+    "home": {
+     "stretch": 3,
+     "phone": 2,
+     "pace": 2,
+     "chat": 2,
+     "sit": 1
+    }
+   },
+   "brawler": {
+    "id": "brawler",
+    "name": "Street brawler",
+    "text": "Unpredictable. Fights dirty, mixes everything, never where you expect him.",
+    "followDist": 1.4,
+    "engageRange": 9,
+    "targeting": "nearest",
+    "retreatAt": 0,
+    "helpsCrew": false,
+    "chatty": 0.55,
+    "taunts": true,
+    "home": {
+     "sit": 2,
+     "kitchen": 2,
+     "chat": 2,
+     "tv": 1,
+     "stand": 1
+    }
+   },
+   "weapons": {
+    "id": "weapons",
+    "name": "Weapons specialist",
+    "text": "Never comfortable empty-handed. Picks up anything useful in a fight and knows exactly how to use it.",
+    "followDist": 1.5,
+    "engageRange": 8,
+    "targeting": "nearest",
+    "retreatAt": 0.25,
+    "helpsCrew": false,
+    "chatty": 0.35,
+    "taunts": false,
+    "home": {
+     "sit": 2,
+     "stand": 2,
+     "phone": 2,
+     "kitchen": 1
+    }
+   }
+  }
+ },
+ "brain": {},
+ "reputation": {
+  "REP": {
+   "fight": 3,
+   "optional": 2,
+   "boss": 15,
+   "job": 4,
+   "dealerDown": 6,
+   "gave": 2,
+   "shiftHour": 1,
+   "business": 10,
+   "gangBeaten": 3,
+   "mug": -6,
+   "assault": -5,
+   "bail": -3,
+   "deal": -1
+  },
+  "REP_MAX": 100,
+  "REP_MIN": -100,
+  "RUMOUR_AT": [
+   15,
+   30,
+   50,
+   75
+  ],
+  "TIER_NAMES": {
+   "hated": "Hated",
+   "disliked": "Not welcome",
+   "unknown": "Nobody",
+   "known": "Known",
+   "respected": "Respected",
+   "legend": "A legend"
+  }
+ },
+ "heat": {
+  "GANG_GRUDGE": 20,
+  "GANG_HUNT": 50,
+  "HEAT": {
+   "mug": {
+    "police": 8,
+    "street": 10
+   },
+   "witness": {
+    "police": 2,
+    "street": 3
+   },
+   "assault": {
+    "police": 6,
+    "street": 8
+   },
+   "robbery": {
+    "street": 15
+   },
+   "provoke": {
+    "gang": 25
+   },
+   "beatCrew": {
+    "gang": 6
+   },
+   "bail": {
+    "gang": 10
+   },
+   "bailBroke": {
+    "gang": 45
+   },
+   "beatHunters": {
+    "gang": -15
+   }
+  },
+  "HEAT_COOL": {
+   "police": 8,
+   "street": 4,
+   "gang": 3
+  },
+  "HEAT_KINDS": [
+   "police",
+   "street",
+   "gang"
+  ],
+  "KNOWN_FACE_HEAT": 30
+ },
+ "misc": {
+  "GRUNT_NAMES": {
+   "male": [
+    "Kyle",
+    "Jordan",
+    "Callum",
+    "Dean",
+    "Liam",
+    "Connor",
+    "Ryan",
+    "Tyler",
+    "Jamie",
+    "Reece",
+    "Lewis",
+    "Bradley",
+    "Kieran",
+    "Shane",
+    "Darren",
+    "Wayne",
+    "Lee",
+    "Mason",
+    "Harvey",
+    "Jayden",
+    "Aaron",
+    "Craig",
+    "Danny",
+    "Jake",
+    "Kai",
+    "Mikey",
+    "Robbie",
+    "Stevie",
+    "Tommo",
+    "Deano"
+   ],
+   "female": [
+    "Chelsea",
+    "Jade",
+    "Shannon",
+    "Kayleigh",
+    "Courtney",
+    "Leanne",
+    "Stacey",
+    "Demi",
+    "Tasha",
+    "Kerry",
+    "Nikki",
+    "Jodie"
+   ]
+  },
+  "ROUGH_DISTRICTS": [
+   "Back Alleys",
+   "Kingsway",
+   "Canal Docks",
+   "Hollins",
+   "Abandoned Factory",
+   "Industrial Quarter",
+   "Dunc’s Territory"
+  ],
+  "KERB": {
+   "home": null,
+   "estate": 0.45,
+   "high_street": 0.45,
+   "alleys": null,
+   "industrial": null,
+   "subway": 0.45,
+   "city": 0.45,
+   "territory": null,
+   "residential": 0.45,
+   "leisure": 0.45,
+   "stadium": 0.45,
+   "market": null,
+   "docks": null,
+   "ind_estate": 0.45,
+   "factory": null,
+   "precinct": null,
+   "mall": null,
+   "car_park": null,
+   "nightlife": 0.45,
+   "underground": 0.45,
+   "hq": null,
+   "gym_store": null,
+   "boxing_gym": null,
+   "karate_dojo": null,
+   "wrestling_club": null,
+   "grow_shop": null,
+   "clothes_shop": null,
+   "barber_shop": null,
+   "tattoo_studio": null,
+   "pawn_shop": null,
+   "pub": null,
+   "police_station": null,
+   "fight_club": null,
+   "furniture_shop": null,
+   "car_dealer": null,
+   "bike_shop": null,
+   "casino": null,
+   "basement": null,
+   "jeweller": null,
+   "estate_agent": null,
+   "ashcombe": null,
+   "property": null,
+   "metro_tanner_road": null,
+   "metro_high_street": null,
+   "metro_market_square": null,
+   "metro_canal_docks": null,
+   "metro_riverside": null,
+   "metro_neon_mile": null,
+   "metro_deep_line": null,
+   "pub_cellar": null,
+   "pub_room": null,
+   "car_park_roof": null,
+   "t1d1": 0.45,
+   "t1d2": 0.45,
+   "t1d3": null,
+   "t1d4": 0.45,
+   "t2d1": 0.45,
+   "t2d2": null,
+   "t2d3": 0.45,
+   "t2d4": 0.45,
+   "t3d1": 0.45,
+   "t3d2": null,
+   "t3d3": 0.45,
+   "t3d4": null,
+   "t4d1": 0.45,
+   "t4d2": 0.45,
+   "t4d3": null,
+   "t4d4": null,
+   "t5d1": null,
+   "t5d2": 0.45,
+   "t5d3": null,
+   "t5d4": null,
+   "t6d1": 0.45,
+   "t6d2": 0.45,
+   "t6d3": null,
+   "t6d4": null,
+   "mill_lane": null,
+   "canal_towpath": null,
+   "tanner_footpath": null,
+   "terrace_walk": null,
+   "gasworks_road": null,
+   "railway_arches": null,
+   "chandlers_lane": null,
+   "coopers_yard": null,
+   "neon_alley": null,
+   "harrow_cut": null
+  }
+ }
+}

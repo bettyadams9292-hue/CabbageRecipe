@@ -1,0 +1,289 @@
+{
+ "GANG_GRUDGE": 20,
+ "GANG_HUNT": 50,
+ "HEAT": {
+  "mug": {
+   "police": 8,
+   "street": 10
+  },
+  "witness": {
+   "police": 2,
+   "street": 3
+  },
+  "assault": {
+   "police": 6,
+   "street": 8
+  },
+  "robbery": {
+   "street": 15
+  },
+  "provoke": {
+   "gang": 25
+  },
+  "beatCrew": {
+   "gang": 6
+  },
+  "bail": {
+   "gang": 10
+  },
+  "bailBroke": {
+   "gang": 45
+  },
+  "beatHunters": {
+   "gang": -15
+  }
+ },
+ "HEAT_COOL": {
+  "police": 8,
+  "street": 4,
+  "gang": 3
+ },
+ "HEAT_KINDS": [
+  "police",
+  "street",
+  "gang"
+ ],
+ "KNOWN_FACE_HEAT": 30,
+ "BENT_BASE": 0.25,
+ "BENT_SARGE": "Sgt Kerrigan",
+ "BRIBERY_HEAT": 15,
+ "BUNG_COOL": 30,
+ "CAUGHT_CHANCE": 0.06,
+ "CAUGHT_HEAT": 25,
+ "CLEAN_DISTRICTS": [
+  "City Centre",
+  "Ashcombe Park",
+  "Riverside Centre"
+ ],
+ "COOL_PER_HEAT": 5,
+ "GEAR_BACK_SHARE": 0.3,
+ "OWE_INTEREST": 0.25,
+ "PAPERWORK_SHARE": 0.5,
+ "REFUSED_DEALT": 1.25,
+ "REFUSED_TAKEN": 0.85,
+ "ROSTER_SIZE": 6,
+ "ROUGH_DISTRICTS": [
+  "Back Alleys",
+  "Kingsway",
+  "Canal Docks",
+  "Hollins",
+  "Abandoned Factory",
+  "Industrial Quarter",
+  "Dunc’s Territory"
+ ],
+ "SARGE_SHARE": 0.4,
+ "STRAIGHT_SARGE": "Sgt Okonjo",
+ "TIPOFF_SECONDS": 25,
+ "AFTER_MANHUNT": 60,
+ "MANHUNT_ARRIVE": 3,
+ "MANHUNT_HEAT": 100,
+ "MANHUNT_ON_SCENE": 4,
+ "MANHUNT_REINFORCE": 4,
+ "BAIL_BASE": [
+  0,
+  150,
+  300,
+  600,
+  1200
+ ],
+ "BAIL_CAP_BASE": 900,
+ "BAIL_CAP_PER_LEVEL": 150,
+ "BAIL_NO_CHARGE": 100,
+ "BAIL_PER_ARREST": 0.25,
+ "BAIL_PER_EXTRA": 0.5,
+ "BAIL_SEIZED_SHARE": 0.1,
+ "CELL_NIGHT_COOL": 15,
+ "CELL_NIGHT_TRIPS": 4,
+ "COURT_FINE_SHARE": 0.4,
+ "CRIME_NAME": {
+  "mugging": "Robbery from the person (mugging)",
+  "assault": "Assault occasioning actual bodily harm",
+  "robbery": "Armed robbery of a shop",
+  "assault_police": "Assault on a police officer",
+  "bribery": "Attempting to bribe an officer",
+  "dealing": "Possession with intent to supply",
+  "fare_evasion": "Fare evasion on the Metro",
+  "bladed_article": "Possession of a bladed article in public"
+ },
+ "CRIME_SEVERITY": {
+  "mugging": 1,
+  "assault": 2,
+  "robbery": 3,
+  "assault_police": 4,
+  "bribery": 2,
+  "dealing": 3,
+  "fare_evasion": 1,
+  "bladed_article": 2
+ },
+ "CRIME_SPENT_TRIPS": 60,
+ "RECORD_MAX": 30,
+ "SETTLE_PER_HEAT": 8,
+ "SETTLE_PER_SEVERITY": 60,
+ "SENTENCE_BASE": 60,
+ "SENTENCE_MAX": 420,
+ "SENTENCE_PER_ARREST": 15,
+ "SENTENCE_PER_CHARGE": 25,
+ "SENTENCE_PER_SEVERITY": 40,
+ "BAIL_MAX": 0.6,
+ "BAIL_MIN": 0.25,
+ "ARREST_HEAT": 60,
+ "ROBBABLE": {
+  "threads": {
+   "area": "clothes_shop",
+   "counter": "clothes_counter",
+   "keeper": "Priya",
+   "grab": [
+    "hoodie_grey",
+    "hoodie_black",
+    "designer_hoodie",
+    "tracksuit_top",
+    "tracksuit_top_red",
+    "football_home",
+    "football_away",
+    "hoodie_navy",
+    "tracksuit_top_grey",
+    "polo_navy",
+    "polo_white",
+    "polo_bottle",
+    "shirt_oxford",
+    "shirt_check",
+    "jumper_navy",
+    "jumper_oat",
+    "quarter_zip_black",
+    "quarter_zip_grey",
+    "gilet_black",
+    "gilet_olive",
+    "windbreaker",
+    "windbreaker_retro",
+    "harrington_stone",
+    "harrington_black",
+    "designer_tracksuit_top",
+    "designer_trackies",
+    "luxury_puffer",
+    "luxury_leather",
+    "luxury_jeans",
+    "designer_trainers",
+    "luxury_runners",
+    "iconic_hoodie",
+    "iconic_joggers",
+    "iconic_puffer",
+    "grail_trainers",
+    "iconic_boots",
+    "bomber_jacket",
+    "puffer_black",
+    "puffer_red",
+    "puffer_navy",
+    "leather_jacket",
+    "denim_jacket",
+    "long_coat",
+    "workwear_hivis",
+    "trackies_black",
+    "trackies_navy",
+    "joggers_grey",
+    "joggers_black",
+    "jeans_blue",
+    "jeans_black",
+    "jeans_light",
+    "chinos_stone",
+    "chinos_navy",
+    "cargos_khaki",
+    "cargo_shorts",
+    "denim_shorts",
+    "trainers_white",
+    "trainers_black",
+    "trainers_navy",
+    "runners",
+    "runners_red",
+    "hitops_black",
+    "hitops_white",
+    "boots_work",
+    "steel_toecaps"
+   ]
+  },
+  "pawn": {
+   "area": "pawn_shop",
+   "counter": "pawn_counter",
+   "keeper": "Mr Kaur",
+   "grab": [
+    "watch_basic",
+    "watch_silver",
+    "chain_silver",
+    "chain_gold",
+    "ring_signet",
+    "phone_cheap",
+    "headphones",
+    "calipods",
+    "coin_silver",
+    "earring_silver",
+    "smartwatch",
+    "handheld"
+   ]
+  },
+  "pub": {
+   "area": "pub",
+   "counter": "bar",
+   "keeper": "Ray",
+   "grab": [
+    "cash_bundle",
+    "cash_bundle",
+    "lighter",
+    "phone_cheap"
+   ]
+  }
+ },
+ "ROBBERY_CLOSED_TRIPS": 8,
+ "ASSAULT_HEAT": 6,
+ "MUG_HEAT": 8,
+ "MUG_WITNESS_HEAT": 2,
+ "MUG_MEMORY": 900,
+ "SURNAMES": [
+  "Dawson",
+  "Pritchard",
+  "Okafor",
+  "Harland",
+  "Mercer",
+  "Bains",
+  "Whitlock",
+  "Gallagher",
+  "Kowalski",
+  "Fenwick",
+  "Ashworth",
+  "McBride",
+  "Achebe",
+  "Sutcliffe",
+  "Royle",
+  "Hussain",
+  "Tate",
+  "Brennan",
+  "Lister",
+  "Odukoya",
+  "Carver",
+  "Stokes",
+  "Nolan",
+  "Fairclough",
+  "Mistry",
+  "Holroyd",
+  "Quinn",
+  "Varley",
+  "Doyle",
+  "Pearce"
+ ],
+ "CELL": {
+  "x": 6.5,
+  "z": 0.3699999999999999,
+  "hw": 1.62,
+  "hd": 1.91
+ },
+ "CREW": {
+  "shaz": "Shaz",
+  "danny": "“Jabs”",
+  "mia": "Mia",
+  "leah": "Leah",
+  "jonno": "Jonno",
+  "tank": "Tank",
+  "reg": "Old Reg",
+  "kay": "Kay",
+  "paddy": "Paddy",
+  "dean": "Bats"
+ }
+}

@@ -179,8 +179,7 @@ namespace HardGraft.Game
             var list = E("nav-list");
             void Add(string label, string sub, string cls, Action go)
             {
-                var under = E("nav-underline");
-                var item = E("nav-item " + cls, E("nav-bar"), E("nav-label-box", L(label.ToUpperInvariant(), "nav-label f-head-800"), under), L(sub, "nav-sub f-ui-400"));
+                var item = NavItem(label, sub, cls);
                 list.Add(item);
                 Item(s, item, go);
             }
@@ -220,6 +219,13 @@ namespace HardGraft.Game
             s.back = CloseAll;
             Push(s);
         }
+
+        /// <summary>A menu line as the pause and main menus draw it: quiet lettering, a red bar, underline and detail when chosen.</summary>
+        public static VisualElement NavItem(string label, string sub, string cls = "") =>
+            E("nav-item " + cls, E("nav-bar"), E("nav-label-box", L(label.ToUpperInvariant(), "nav-label f-head-800"), E("nav-underline")), L(sub, "nav-sub f-ui-600"));
+
+        /// <summary>A plain box with classes (and children), not clickable: for screens built in code.</summary>
+        public static VisualElement Box(string cls, params VisualElement[] kids) => E(cls, kids);
 
         // ---- result cards ---------------------------------------------------------------------------------------
 

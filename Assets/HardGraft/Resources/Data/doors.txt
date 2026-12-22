@@ -1,0 +1,86 @@
+# Where each library building's own street door is (Scripts/Game/Streets/DoorTable.cs reads the copy in
+# Assets/HardGraft/Resources/Data/doors.txt; keep the two the same).
+#
+# One line per model (HGAssetLibrary entry id = Sloyd id), tab or | separated:
+#   id | name | doors
+# doors: comma-separated  x:w:h  in the model's normalised frame (metres; x along its front, +X as the library has
+# it, 0 = the model's centre; w the door's width, h its height), or "none" if its front has no door.
+# Prefix k: kind of opening:  d = a front door (default), s = a shop door, g = a garage door (not a way in on foot),
+# e = an entrance (flats, offices: glazed double doors).
+# "holed" marks a door part with holes through it: never used.
+# Measured from orthographic front renders with a 0.5 m grid (scratchpad/streets/doors_*.png, 50 px a metre).
+#
+# ---- door parts
+g20husr3 | WoodenDoor (part.door) | holed
+t6blynq5 | WoodenDoor (part.door) | part
+r3voc7qp | PanelDoor (part.door) | part
+jsyt6wr7 | FrontDoor (part.front_door) | part
+65qtfdxq | WoodenDoor (part.door) | part
+766qmhcg | PanelDoor (part.door) | part
+eixjzw7e | PaneledDoor (part.door) | part
+fyrrlu3l | SteelDoor (part.door) | part
+db327265 | WoodenDoor (part.door) | part
+8g8hgrhq | FrontDoor (part.front_door) | holed
+t2lua97u | CompositeDoor (part.front_door) | part
+#
+# ---- shops
+nx7ht53k | ShopFront (building.shop_unit) | s:0:1.1:2.3
+gocbjphc | CornerShopBuilding 11.5 | s:-3.9:1.25:2.3
+gf2nb56e | ShopFront retextured (front panel) | s:-1.3:1.1:2.3
+8v7wh8oq | ShopFront window repaired (front panel) | s:-1.3:1.1:2.3
+1qjlcx68 | ShopfrontBuilding 6.5 | s:1.97:0.86:2.4
+cts45qc4 | BookshopFacade | s:1.53:1.0:2.3
+uy0rfqr3 | Shopfront 4.4 | s:1.25:0.75:2.2
+lj3vm7lz | ShopfrontBuilding 6.3 | s:0.07:0.9:2.3
+4byg2qcs | ShopFront 6.2 | s:-0.99:0.9:2.3
+vfkgffjv | CornerShopBuilding 8.4 | s:-0.35:1.4:2.3
+ghdoa2as | ShopParade retextured (six units) | s:-8.24:1.2:2.3,s:-5.0:1.2:2.3,s:-1.7:1.2:2.3,s:1.7:1.2:2.3,s:5.06:1.2:2.3,s:8.26:1.2:2.3
+zfz07mol | ShopParade (six units, door left of each) | s:-8.84:0.7:2.1,s:-5.64:0.7:2.1,s:-2.32:0.7:2.1,s:1.1:0.7:2.1,s:4.44:0.7:2.1,s:7.66:0.7:2.1
+ny9fcu0w | GroceryStore | s:0.28:1.3:2.2
+2xcqk4jv | BrickStorefrontBuilding | s:0:1.2:2.3
+1g4et8iu | TerracedShopBuilding | s:0:1.1:2.3
+ye9tf391 | BrickShopBuilding | s:0:1.2:2.3
+21xr9lyi | ShopHouse | s:2.03:1.0:2.3
+22j4dcdp | CornerPub (a door at each end) | s:-3.29:0.75:2.3,s:3.31:0.75:2.3
+#
+# ---- houses
+ypf7j95o | Cottage | d:1.3:0.95:2.1
+rx8tv15v | TownhouseFacade | d:1.69:1.05:2.2
+q5992fok | SemiDetachedHouse retextured (pair) | d:-1.17:0.8:2.1,d:1.17:0.8:2.1
+u3y87se0 | SemiDetachedHouse (pair) | d:-1.08:0.8:2.1,d:1.12:0.8:2.1
+9s4qsjg5 | BrickTownhouse | d:1.9:1.05:2.2
+i8oy5h58 | House 6.8 | d:1.34:0.9:2.1
+ji1y3hr1 | House 6.4 | d:-1.49:0.9:2.1
+ja6te2kh | House 5.7 | d:-1.08:0.75:2.1
+uls5zbyz | House (Blender) 5.7 | d:-1.07:0.8:2.1
+103qu7uv | BrickHouse 6.6 | d:-1.96:0.85:2.1
+38edw8ne | BrickHouse holes fixed | d:0:0.9:2.1
+kkm2fgkl | BrickHouse 7.5 | d:0:0.95:2.1
+wp616slp | VictorianBrickHouse | d:-0.53:0.85:2.1
+qfn6cfjv | VictorianTerraceHouse 4.9 | d:1.48:1.0:2.1
+k6ilm3yo | VictorianTerraceHouse 5.3 | d:1.73:0.9:2.1
+tyeutkk8 | VictorianTerraceHouse 5.3 (up steps) | d:-1.61:0.8:2.1
+o7qvar85 | BrickTerracedHouse | d:1.81:0.9:2.1
+1wziw98c | TerracedHouse retextured | d:-1.65:0.85:2.1
+dfcrutfw | TerracedHouse | d:-1.63:0.8:2.1
+iu291j0c | TerracedHouseRow (four houses, up steps) | d:-8.67:0.9:2.1,d:-3.77:0.9:2.1,d:3.73:0.9:2.1,d:8.73:0.9:2.1
+7tk6v3fu | AbandonedHouse (boarded door) | d:0:1.3:2.2
+ij8izwn0 | BrickCottageDiorama (a yard wall) | none
+#
+# ---- flats, towers, offices
+4yptulcz | TwoStoreyFlatBlock (four ground-floor flats) | d:-4.71:0.85:2.1,d:-1.21:0.85:2.1,d:2.37:0.85:2.1,d:6.07:0.85:2.1
+ykis2hnx | BrickTenementBuilding | d:-2.93:0.9:2.2,d:0.85:0.9:2.2
+krai674m | HighRiseApartmentBlock | none
+w9yzd0s3 | ResidentialTowerBlock | none
+cspmewtp | ApartmentTower | e:0:1.6:2.4
+g2e4tqqu | PanelApartmentBlock | e:1.1:1.6:2.4
+hggoevb7 | ApartmentTower ground floor | e:0:1.6:2.4
+rl5wrk3s | OfficeBuilding | e:-1.3:1.6:2.4
+xxjwcyov | BrickBuilding (office) | e:0:1.7:2.4
+hhhvejlz | ConcreteEntrancePavilion | e:-0.29:1.3:2.3
+#
+# ---- garages and the rest
+dkktgfjd | LockUpGaragesBlock | g:-3.54:1.6:2.1,g:-1.74:1.6:2.1,g:0:1.6:2.1,g:1.76:1.6:2.1,g:3.5:1.6:2.1
+eiq97w2s | Garage (five) | g:-4.31:1.8:2.1,g:-2.11:1.8:2.1,g:0:1.8:2.1,g:2.19:1.8:2.1,g:4.29:1.8:2.1
+67kvbgbn | BinStore | none
+2vr6lhk6 | BrickGuardhouse | d:-0.62:0.75:2.0

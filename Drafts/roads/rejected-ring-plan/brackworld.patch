@@ -1,0 +1,207 @@
+diff --git a/Assets/HardGraft/Scripts/Game/BrackDressing.cs b/Assets/HardGraft/Scripts/Game/BrackDressing.cs
+index ec559b2..05e07f5 100644
+--- a/Assets/HardGraft/Scripts/Game/BrackDressing.cs
++++ b/Assets/HardGraft/Scripts/Game/BrackDressing.cs
+@@ -29,7 +29,7 @@ namespace HardGraft.Game
+             {
+                 if (r.ring || r.cls == "lane") continue;
+                 // Down the middle of the footway.
+-                float off = r.cls == "path" ? 0f : (Carriage(r.cls) / 2 + KerbW + WidthOf(r.cls) / 2 + Footway) / 2;
++                float off = r.cls == "path" ? 0f : (RW(r) / 2 + KerbW + RW(r) / 2 + Footway) / 2;
+                 foreach (int side in r.cls == "path" ? new[] { 0 } : new[] { 1, -1 })
+                 {
+                     List<Vector3> cur = null;
+@@ -206,7 +206,7 @@ namespace HardGraft.Game
+                         float m = float.MaxValue;
+                         for (int k = 0; k < road.pts.Length - 1; k++)
+                             m = Mathf.Min(m, SegDist2(f, new Vector2(road.pts[k][0], road.pts[k][1]), new Vector2(road.pts[k + 1][0], road.pts[k + 1][1])));
+-                        best = Mathf.Min(best, m - WidthOf(road.cls) / 2 - KerbW - Footway);
++                        best = Mathf.Min(best, m - RW(road) / 2 - KerbW - Footway);
+                     }
+                     // Never more than a deep front garden (a plot further back has open ground before it).
+                     gap = best == float.MaxValue ? 0 : Mathf.Clamp(best, 0, 12f);
+@@ -317,7 +317,7 @@ namespace HardGraft.Game
+                 case "terrace": kind = "terrace"; w = 6.1f; d = 10.5f; garden = 4.5f; break;
+                 case "semi": kind = "house"; w = 13.4f; d = 9.4f; setback = 4f; garden = 12f; break;
+                 case "villa": kind = "house"; w = 16f; d = 10f; setback = 6f; garden = 14f; break;
+-                case "council": kind = "flats"; w = 24.8f; d = 9.1f; setback = 5f; garden = 12f; break;
++                case "council": if (h % 3 == 0) { kind = "flats"; w = 24.8f; d = 9.1f; setback = 5f; garden = 12f; } else { kind = "house"; w = 13.4f; d = 9.4f; setback = 3.5f; garden = 10f; } break;
+                 case "industrial": case "docks": kind = "shed"; w = 32f; d = 22f; setback = 6f; garden = 6f; break;
+                 case "derelict": if (h % 3 == 0) { kind = "ruin"; w = 22f; d = 14f; setback = 4f; } else { kind = "terrace"; w = 6.1f; d = 10.5f; garden = 4f; } break;
+                 default: return false;
+@@ -341,7 +341,7 @@ namespace HardGraft.Game
+             foreach (var r in data.roads)
+             {
+                 if (r.ring || r.cls == "path" || r.cls == "lane" || r.cls == "pedestrian") continue;
+-                float half = WidthOf(r.cls) / 2 + KerbW + Footway;
++                float half = RW(r) / 2 + KerbW + Footway;
+                 foreach (int side in new[] { 1, -1 })
+                 {
+                     float walked = 0, next = 4f;
+@@ -942,7 +942,7 @@ namespace HardGraft.Game
+                             if (SegDist2(q, a, b) < half + margin) return true;
+                         }
+             foreach (var rb in data.roundabouts)
+-                if ((new Vector2(rb.at[0], rb.at[1]) - q).magnitude < (rb.mini ? 4.5f : rb.r + Carriage("primary") / 2) + margin) return true;
++                if ((new Vector2(rb.at[0], rb.at[1]) - q).magnitude < (rb.mini ? 4.5f : rb.r + WidthOf("primary") / 2) + margin) return true;
+             return false;
+         }
+ 
+@@ -952,7 +952,7 @@ namespace HardGraft.Game
+             foreach (var r in data.roads)
+             {
+                 if (r.ring || r.cls == "path" || r.cls == "lane" || r.cls == "pedestrian") continue;
+-                float w = Carriage(r.cls);
++                float w = RW(r);
+                 float total = 0;
+                 for (int i = 0; i < r.pts.Length - 1; i++) total += new Vector2(r.pts[i + 1][0] - r.pts[i][0], r.pts[i + 1][1] - r.pts[i][1]).magnitude;
+                 float walked = 0, next = 12f;
+@@ -1002,7 +1002,7 @@ namespace HardGraft.Game
+             foreach (var r in data.roads)
+             {
+                 if (r.ring || r.cls == "path" || r.cls == "lane") continue;
+-                float w = Carriage(r.cls);
++                float w = RW(r);
+                 float walked = 0, next = 15f;
+                 int n = 0;
+                 for (int i = 0; i < r.pts.Length - 1; i++)
+@@ -1017,7 +1017,7 @@ namespace HardGraft.Game
+                         uint h = Hash(r.id * 104729 + n++, 71);
+                         int side = (h & 1) == 0 ? 1 : -1;
+                         var along = a + d * (next - walked);
+-                        var q = along + nrm * side * (WidthOf(r.cls) / 2 + Footway - 0.7f);
++                        var q = along + nrm * side * (RW(r) / 2 + Footway - 0.7f);
+                         string ch = CharacterAt(q);
+                         bool centre = ch == "centre" || ch == "retail";
+                         next += centre ? 14f + (h >> 3) % 8 : 45f + (h >> 3) % 30;
+@@ -1044,7 +1044,7 @@ namespace HardGraft.Game
+                         if (e == null) continue;
+                         // Bus shelters and phone boxes stand at the back of the footway, the rest nearer the kerb.
+                         if (what[0] != "prop.busstop" && what[0] != "prop.phonebox") q = along + nrm * side * (w / 2 + KerbW + 0.6f);
+-                        else q = along + nrm * side * (WidthOf(r.cls) / 2 + Footway - e.size.z / 2 - 0.1f);
++                        else q = along + nrm * side * (RW(r) / 2 + Footway - e.size.z / 2 - 0.1f);
+                         AddProp(e, q, face, true, false);
+                     }
+                     walked += l;
+diff --git a/Assets/HardGraft/Scripts/Game/BrackWorld.cs b/Assets/HardGraft/Scripts/Game/BrackWorld.cs
+index dbef56d..24ae4b2 100644
+--- a/Assets/HardGraft/Scripts/Game/BrackWorld.cs
++++ b/Assets/HardGraft/Scripts/Game/BrackWorld.cs
+@@ -39,7 +39,7 @@ namespace HardGraft.Game
+         static readonly Vector2 Centre = new Vector2(1600, 1000);
+ 
+         // ---------------------------------------------------------------------------------------- data (brack.json)
+-        sealed class Road { public int id; public string name; public string cls; public bool ring; public float[][] pts; }
++        sealed class Road { public int id; public string name; public string cls; public bool ring; public float[][] pts; public float w; }
+         sealed class Roundabout { public float[] at; public float r; public bool mini; }
+         sealed class Bridge { public int road; public float[] a, b; public string cls; }
+         sealed class Park { public string name; public float[][] poly; }
+@@ -49,7 +49,7 @@ namespace HardGraft.Game
+         {
+             public string id; public float[] origin, u, west, east; public int road; public string cls; public float roadWidth, c, minX, maxX;
+             public bool lane; public float[][] footprint; public string attachedTo;
+-            public Mouth[] mouths, farMouths; public float? cutGroundBefore, cutBuildingsBefore;
++            public Mouth[] mouths, farMouths; public float? cutGroundBefore, cutBuildingsBefore, junctionX;
+         }
+         sealed class Data
+         {
+@@ -100,6 +100,7 @@ namespace HardGraft.Game
+             if (brackJson == null) brackJson = Resources.Load<TextAsset>("World/brack");
+             if (library == null) library = HGAssetLibrary.Load();
+             data = JsonConvert.DeserializeObject<Data>(brackJson.text);
++            PlanTown();
+             foreach (var p in data.placements) placementOf[p.id] = p;
+             PrepareStock();
+             BuildGround();
+@@ -284,11 +285,8 @@ namespace HardGraft.Game
+ 
+         /// <summary>A road's width in the plan: its carriageway and the land its frontage stands back from.</summary>
+         float WidthOf(string cls) => data.roadWidth != null && data.roadWidth.TryGetValue(cls, out var w) ? w : 9f;
+-        /// <summary>
+-        /// The carriageway actually laid: a town's main roads are two lanes each way at most (the plan's 22 m and 15 m
+-        /// are kerb to kerb with parking and verges), the rest of the plan's width goes to wider footways.
+-        /// </summary>
+-        float Carriage(string cls) => cls == "primary" ? Mathf.Min(WidthOf(cls), 14f) : cls == "secondary" ? Mathf.Min(WidthOf(cls), 11f) : WidthOf(cls);
++        /// <summary>A road's carriageway, kerb to kerb: its own if it has one (the game's streets), else its class's.</summary>
++        float RW(Road r) => r.w > 0 ? r.w : WidthOf(r.cls);
+ 
+         // Carriageway segments, binned, so kerbs stop where another road's carriageway crosses.
+         readonly Dictionary<(int, int), List<(Vector2 a, Vector2 b, float half)>> roadBins = new Dictionary<(int, int), List<(Vector2, Vector2, float)>>();
+@@ -298,8 +296,8 @@ namespace HardGraft.Game
+         {
+             foreach (var r in data.roads)
+             {
+-                if (r.cls == "path" || r.cls == "lane") continue;
+-                float half = Carriage(r.cls) / 2;
++                if (r.cls == "path") continue;
++                float half = RW(r) / 2;
+                 for (int i = 0; i < r.pts.Length - 1; i++)
+                 {
+                     var a = new Vector2(r.pts[i][0], r.pts[i][1]); var b = new Vector2(r.pts[i + 1][0], r.pts[i + 1][1]);
+@@ -329,7 +327,7 @@ namespace HardGraft.Game
+                 foreach (var (a, b, half) in l) if (SegDist2(q, a, b) < half + margin) return true;
+             foreach (var rb in data.roundabouts)
+             {
+-                float rr = rb.mini ? 4.5f : rb.r + Carriage("primary") / 2;
++                float rr = rb.mini ? 4.5f : rb.r + WidthOf("primary") / 2;
+                 if ((new Vector2(rb.at[0], rb.at[1]) - q).magnitude < rr + margin) return true;
+             }
+             return false;
+@@ -372,25 +370,26 @@ namespace HardGraft.Game
+             // Roads, each on a pavement as wide as the road plus a footway either side, a kerb between.
+             foreach (var r in data.roads)
+             {
+-                float w = WidthOf(r.cls);
++                float w = RW(r);
+                 if (r.cls == "lane") continue;   // a side street's own setts
+                 if (r.cls == "path") { Ribbon(r.pts, w / 2, PavementY, "pavement"); continue; }
+                 Ribbon(r.pts, w / 2 + Footway, PavementY, "pavement");
+                 if (r.cls == "pedestrian") continue;   // a precinct: paved wall to wall
+-                Ribbon(r.pts, Carriage(r.cls) / 2, RoadY, "road");
+-                Kerbs(r.pts, Carriage(r.cls) / 2, r.ring);
++                Ribbon(r.pts, RW(r) / 2, RoadY, "road");
++                Kerbs(r.pts, RW(r) / 2, r.ring);
+                 if (!r.ring) CentreLine(r.pts);
+             }
+             foreach (var rb in data.roundabouts)
+             {
+                 var c = ToWorld(rb.at);
+                 if (rb.mini) { Disc(c, 4.5f, RoadY + 0.002f, "road"); Disc(c, 1.2f, MarkingY, "marking"); continue; }
+-                float w = Carriage("primary");
++                float w = WidthOf("primary");
+                 Disc(c, rb.r + w / 2, RoadY + 0.002f, "road");
+                 Disc(c, Mathf.Max(2f, rb.r - w / 2), RoadY + 0.004f, "kerb");
+                 Disc(c, Mathf.Max(1.6f, rb.r - w / 2 - 0.3f), RoadY + 0.03f, "park");
+             }
+             foreach (var cp in data.carParks) Polygon(cp, CarParkY, "road");
++            foreach (var sq in squares) Polygon(sq, PavementY + 0.004f, "pavement");
+             // The land between the roads: grass in the districts where people live, yards and hard standing elsewhere.
+             if (data.districts != null)
+                 foreach (var d in data.districts)
+@@ -498,7 +497,7 @@ namespace HardGraft.Game
+                 }
+             foreach (var rb in data.roundabouts)
+             {
+-                float rr = rb.mini ? 4.5f : rb.r + Carriage("primary") / 2;
++                float rr = rb.mini ? 4.5f : rb.r + WidthOf("primary") / 2;
+                 if ((new Vector2(rb.at[0], rb.at[1]) - q).magnitude < rr) return true;
+             }
+             return false;
+@@ -726,7 +725,7 @@ namespace HardGraft.Game
+             {
+                 if (r.ring || r.cls == "path" || r.cls == "lane") continue;
+                 bool pedestrian = r.cls == "pedestrian";
+-                float half = Carriage(r.cls) / 2 + (pedestrian ? 0.5f : 0.55f);
++                float half = RW(r) / 2 + (pedestrian ? 0.5f : 0.55f);
+                 float walked = 0, next = 8f;
+                 int side = (r.id & 1) == 0 ? 1 : -1;
+                 int n = 0;
+@@ -752,7 +751,7 @@ namespace HardGraft.Game
+                         }
+                         next += Every;
+                         // Wide roads light from both sides in turn; narrow ones keep to one side, as UK side roads do.
+-                        if (WidthOf(r.cls) >= 12) side = -side;
++                        if (RW(r) >= 12) side = -side;
+                         n++;
+                     }
+                     walked += l;

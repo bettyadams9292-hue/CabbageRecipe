@@ -20,6 +20,8 @@ namespace HardGraft.Sim
         public int grabProtectFrames;
         public string weapon;
         public int? weaponHits;
+        /// <summary>Workshop upgrades on the weapon in hand (<see cref="WeaponMods"/>).</summary>
+        public Dictionary<string, int> weaponMods;
         public bool specials = true, finishers = true;
         public Dictionary<string, int> styleLevels;
     }
@@ -28,6 +30,8 @@ namespace HardGraft.Sim
     {
         public WeaponData data;
         public int hits;
+        /// <summary>Workshop upgrades, null for none.</summary>
+        public Dictionary<string, int> mods;
     }
 
     public sealed class LastHit
@@ -172,7 +176,7 @@ namespace HardGraft.Sim
             unlockSpecials = cfg.specials;
             unlockFinishers = cfg.finishers;
             styleLevels = cfg.styleLevels;
-            if (!string.IsNullOrEmpty(cfg.weapon)) EquipWeapon(cfg.weapon, cfg.weaponHits);
+            if (!string.IsNullOrEmpty(cfg.weapon)) EquipWeapon(cfg.weapon, cfg.weaponHits, cfg.weaponMods);
             spawn = new V3(cfg.x, 0, cfg.z);
             spawnYaw = cfg.yaw;
             pos = spawn;
@@ -221,10 +225,14 @@ namespace HardGraft.Sim
         /// <summary>The line I move and dodge along: toward my target when squared up, else the way I face.</summary>
         public V2 FightAxis => SquaredUp ? DirTo(target) : fwd;
 
-        public void EquipWeapon(string id, int? hits = null)
+        public void EquipWeapon(string id, int? hits = null, Dictionary<string, int> mods = null)
         {
-            var data = CombatData.Current.Weapons[id];
-            weapon = new HeldWeapon { data = data, hits = Math.Max(1, Math.Min(data.durability, hits ?? data.durability)) };
+            var data = WeaponMods.Upgraded(id, mods);
+            weapon = new HeldWeapon
+            {
+                data = data, hits = Math.Max(1, Math.Min(data.durability, hits ?? data.durability)),
+                mods = mods != null && mods.Count > 0 ? new Dictionary<string, int>(mods) : null,
+            };
         }
 
         public int TechLevel(string styleId)
@@ -508,7 +516,7 @@ namespace HardGraft.Sim
             if (yawOverride == null && (IsFree || (state == "jump" && stateFrame == 1)))
             {
                 if (running) fwd = moveIn.Normalized(fwd);
-                else if (squared) fwd = DirTo(target);
+                else if (squared) { if (DistTo(target) > 0.05f) fwd = DirTo(target); }
                 else if (moveIn.Length > 0.1f) fwd = moveIn.Normalized(fwd);
             }
 
@@ -519,8 +527,18 @@ namespace HardGraft.Sim
                 bool fight = team != "player" || vitals.IsInCombat(frame);
                 float up = fight ? WALK_ACCEL : ROAM_ACCEL;
                 float down = fight ? WALK_DECEL : ROAM_DECEL;
-                bool speeding = want.Length > flat.Length || V2.Dot(want, flat) < 0;
-                flat = Approach(flat, want, (speeding ? up : down) * dt);
+                if (squared)
+                {
+                    // Squared up: each axis has its own weight (toward and away, and round), as moveX and moveZ had.
+                    var right = axis.Right;
+                    float Ease(float v, float to) => Approach(v, to, (Math.Abs(to) > Math.Abs(v) || to * v < 0 ? up : down) * dt);
+                    flat = axis * Ease(V2.Dot(flat, axis), V2.Dot(want, axis)) + right * Ease(V2.Dot(flat, right), V2.Dot(want, right));
+                }
+                else
+                {
+                    bool speeding = want.Length > flat.Length || V2.Dot(want, flat) < 0;
+                    flat = Approach(flat, want, (speeding ? up : down) * dt);
+                }
             }
             else flat = want;
             vel.x = flat.x;
@@ -530,7 +548,7 @@ namespace HardGraft.Sim
             if (kl > 0)
             {
                 float nl = kl - KNOCKBACK_DECEL * dt;
-                knock = nl <= 0 ? default : knock * (nl / kl);
+                knock = nl <= 0 ? default : new V2(knock.x / kl * nl, knock.z / kl * nl);
             }
 
             if (grapple == null)

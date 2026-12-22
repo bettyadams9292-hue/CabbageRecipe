@@ -1,0 +1,60 @@
+# Hard Graft in Unity: shared architecture
+
+The Project Director (main session) owns this file, `Scripts/Game/World/WorldContracts.cs`, `GameSystems.cs`, the scene
+and every commit. The user's directive: eight departments, one coherent UK world, the soul of the original kept.
+
+**What wins when things disagree:** the original game's rules, numbers, text, story, UI and street order come from its
+repo unchanged. The 3D world around them (roads, houses, people, traffic) is designed properly, to look like the real
+north-east of England. The map's layout model is the user's aerial photo ("this is how the map should be laid out"):
+`C:\Users\Derek\.claude\projects\C--Users-Derek-HardGraft\0ecf963f-dabb-4d9f-b727-0b5af6f6e96c\tool-results\image-403f55c3d40ccf59ba5673f160b8fb0e695ac0aa78505e6155265ca62a0b5af1.webp`
+(pattern only; never its real street or business names).
+
+## Standards
+- Unity 6000.7.1f1, URP, C# 9. UI Toolkit. Assemblies: HardGraft.Sim (no engine), .Anim, .Game, .Editor.
+- 1 unit = 1 m, Y up, +Z north, +X east. Pavement y 0, carriageway y −0.12 (12 cm kerb). Drive on the LEFT.
+- Scale: person 1.75, door 0.84 × 2.0, storey 2.7, terrace house 4.5–5.5 wide × 8–9 deep, semi 6.5–7.5 wide, parking bay
+  2.0 × 5.5, lamp 5–6 m (main road 8), wheelie bin 1.07. Carriageways: main 7.3–10, avenue 6.7–7.3, residential
+  5–5.5, close 4.8, back lane 3–3.7. Pavement 1.8–2.0, shops 3+. Junction radii 4–6, main 8–10.
+- Folders: `Scripts/Game/<Department folder>`, data in `Resources/Data`, generated assets in `Assets/HardGraft/<Dept>`.
+  Models come from the library by role (`HGAssetLibrary`), never by path.
+- Everything generated is deterministic: seed from the map version + ids, never time or global Random.
+- Frame budget, 60 fps at 1080p on this machine: sim+game 4 ms, people 2, traffic 1.5, streaming 2, rendering the
+  rest; ≤ 2,500 draw calls, no garbage per frame. Generate once and pool; no Update on props.
+- Movement: the simulation is the ONLY thing that moves or turns a fighter. The view only draws it.
+
+## The data flow
+`Town.Map` (ITownMap, Dept 2) → plots → buildings (3) → streetscape (4); walk graph → people (6); lanes → cars (7).
+World content is `IWorldLayer` cells, loaded by the streamer (8). Cars and people see each other through
+`Movers.Field` (8 provides, 5/6/7 report). Gameplay plugs in as `GameSystem` (see GameSystems.cs). The game's own
+twenty streets (LevelData + StreetBuilder) are real roads in the map (`RoadEdge.street`), placed through `StreetPoint`.
+Until Dept 2 lands the map, build and test against a small hand-made ITownMap in your own test code.
+
+## Who owns what (nobody else edits it)
+| # | Department | Files |
+|---|---|---|
+| 1 | Original game & gameplay | Areas/, Core/, Money/, Crime/, Business/, Jobs/, Training/, Shell/, UI/ (+ Assets/HardGraft/UI), Interiors/, GameSession, LevelData, Hud, Sim/ combat rules & AI, Tools/Export (gameplay), Tools/Parity |
+| 2 | Roads & planning | Roads/ (new), BrackWorld.cs, Resources/World, Tools/Export/{exportBrack,layStreets,cleanBrack} |
+| 3 | Buildings | Buildings/ (new), Streets/StreetBuilder, StreetDoors, DoorTable, Tools/Assets/doors.txt |
+| 4 | Streetscape & visuals | Streetscape/ (new), Streets/StreetFeatures, StreetGround, BrackDressing.cs, HGAssetLibrary + Editor importers, Tools/Assets, sky/lighting/post, ground materials |
+| 5 | Player, animation, camera, character bodies | FightWorld, CameraRig, PlayerInput, HumanRigView, FighterView, Anim/, Look/, Sim movement (locomotion, turning) with the parity harness kept green |
+| 6 | People | People/, TownFolk, CharacterLibrary |
+| 7 | Vehicles | Traffic/ (new) |
+| 8 | Tech, streaming, validation | World/ except the contracts, Validation/ (new), Editor/Validation, quality settings (via the Director) |
+Sim/ is shared by 1 (rules) and 5 (movement): 5 edits only movement, turning and separation; tell each other first.
+
+## Working method
+1. **Draft, check, land.** Write new and changed files under `Drafts/<name>/`, mirroring the project
+   (`Drafts/roads/Assets/HardGraft/Scripts/Game/Roads/RoadMap.cs`). `node Tools/check.mjs <name>` compiles the whole
+   game with your drafts in about 7 seconds, outside Unity. `node Tools/check.mjs <name> --land` moves them into Assets
+   only if that passes. Never write half-finished code into Assets: it stops everyone, and the user, playing.
+   Names: gameplay, roads, buildings, streetscape, player, people, traffic, tech.
+2. Refresh Unity after landing, once per batch. One editor, one play mode: see Docs/port/BRIEF.md.
+3. INVESTIGATE → RESEARCH → DESIGN → IMPLEMENT → TEST → REFINE → DOCUMENT, in slices that each leave the game working.
+   Research with real sources and cite them; decide, don't collect links. Don't download files, add packages or copy
+   other people's code: ask the Director with name, source and licence.
+4. No commits, no scene saves, no edits outside your files. Need something: ask the Director (message "main").
+5. Report honestly, using exactly these stages: Implemented · Compiled · Tested · Verified in Play Mode · Visually
+   inspected · Integrated. Never claim one that didn't happen.
+6. Keep `Docs/departments/<n>-<name>.md` current (objective, done, files, findings with sources, decisions, tests and
+   results, problems, dependencies, next). Usage limits can stop you without warning: that file is how work survives.
+7. After finishing a slice, carry on to the next weakness in your department.

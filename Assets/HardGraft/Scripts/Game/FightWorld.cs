@@ -15,6 +15,8 @@ namespace HardGraft.Game
         {
             public Fighter fighter;
             public FighterAI brain;
+            /// <summary>Drives the fighter in place of <see cref="brain"/> when set (crew): the frame in, its commands out.</summary>
+            public System.Func<int, CommandFrame> drive;
             /// <summary>The web game's own character, posed by the ported animator.</summary>
             public HumanRigView human;
             /// <summary>Stand-in body, only when no character has been assigned.</summary>
@@ -141,7 +143,8 @@ namespace HardGraft.Game
                 commands.Clear();
                 foreach (var a in Actors)
                 {
-                    if (a.brain != null) commands[a.fighter.id] = a.brain.Think(Sim.frame + 1);
+                    if (a.drive != null) commands[a.fighter.id] = a.drive(Sim.frame + 1);
+                    else if (a.brain != null) commands[a.fighter.id] = a.brain.Think(Sim.frame + 1);
                     else if (a.fighter == Player) commands[a.fighter.id] = input.Consume(cameraRig != null ? cameraRig.yaw : 0);
                 }
                 Sim.Step(commands);

@@ -35,6 +35,7 @@ namespace HardGraft.Sim
         public int slowFrames;
         public bool unblockable;
 
+        public MoveData Clone() => (MoveData)MemberwiseClone();
         public bool IsWeaponMove => style == "weapon";
         public bool IsKick => limb == "leadFoot" || limb == "rearFoot";
     }
@@ -110,6 +111,7 @@ namespace HardGraft.Sim
         public MoveData light, heavy;
         public string colour;
         public float length;
+        public WeaponData Clone() => (WeaponData)MemberwiseClone();
     }
 
     public sealed class Attributes
@@ -153,6 +155,7 @@ namespace HardGraft.Sim
         public string weapon;
         public float cashDrop, xp;
         public Tell tell;
+        public Archetype Clone() => (Archetype)MemberwiseClone();
     }
 
     public sealed class BossSummon { public string archetype, weapon; }

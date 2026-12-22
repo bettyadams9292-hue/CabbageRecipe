@@ -1,0 +1,83 @@
+/* The main menu (theme.css "Main menu, premium pass" .hg-menu, and the start screen scene, ui/menuScene.ts). */
+
+.hg-menu {
+    justify-content: flex-end;
+    padding: 0 0 119px 100px;
+    background-color: #0b0d12;
+    overflow: hidden;
+}
+.menu-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+.menu-shot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.menu-street {
+    position: absolute;
+    left: -4%;
+    top: -4%;
+    right: -4%;
+    bottom: -4%;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.menu-fighter {
+    position: absolute;
+    left: 66%;
+    bottom: -3%;
+    height: 100%;
+    translate: -50% 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.menu-shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.menu-logo {
+    position: absolute;
+    left: 84px;
+    top: 54px;
+    width: 576px;
+    height: 230px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-position-x: left;
+}
+.menu-list {
+    align-items: flex-start;
+}
+.hg-menu .nav-item {
+    margin-bottom: 6px;
+    padding: 8px 14px 8px 22px;
+}
+.hg-menu .nav-label {
+    font-size: 32px;
+    letter-spacing: 1.1px;
+    color: rgba(236, 232, 224, 0.6);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+.hg-menu .nav-item.primary .nav-label {
+    font-size: 47px;
+}
+.hg-menu .nav-sub {
+    font-size: 15px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+.menu-footer {
+    position: absolute;
+    left: 100px;
+    bottom: 34px;
+    font-size: 12px;
+    letter-spacing: 0.72px;
+    color: rgba(236, 232, 224, 0.38);
+}

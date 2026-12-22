@@ -26,6 +26,8 @@ namespace HardGraft.Sim
     {
         public static int Round(double x) => (int)Math.Floor(x + 0.5);
         public static float Sign(float x) => x > 0 ? 1 : x < 0 ? -1 : 0;
+        /// <summary>A short authored decimal back as the double the web game has (6.3f is 6.30000019…, this gives 6.3).</summary>
+        public static double Dec(double v) => Math.Round(v, 5);
         public static float Clamp(float v, float lo, float hi) => v < lo ? lo : v > hi ? hi : v;
     }
 

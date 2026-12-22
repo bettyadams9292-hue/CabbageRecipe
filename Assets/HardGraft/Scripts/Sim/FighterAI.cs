@@ -483,7 +483,6 @@ namespace HardGraft.Sim
                 return cmd;
             }
             lx = 0;
-            lz = 0;
 
             if (me.CanFinish(foe))
             {
