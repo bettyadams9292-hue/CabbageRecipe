@@ -64,6 +64,10 @@ namespace HardGraft.Game.World
     public sealed class WalkEdge { public int id, a, b, road = -1; public Vector3[] path; public float width; public bool crossing, zebra; }
     public sealed class WalkNode { public int id; public Vector3 at; public List<int> edges = new List<int>(); }
 
+    /// <summary>When a neighbourhood was built. It decides its streets, plots, building lines and houses.</summary>
+    public enum Era { Historic, Victorian, Edwardian, Interwar, PostWar, LateTwentieth, Contemporary }
+    public enum Frontage { OnPavement, Forecourt, WalledGarden, OpenGarden, Driveway, Shopfront, Yard }
+
     public enum PlotUse { Terrace, Semi, Detached, Flats, Tower, Shops, Pub, Retail, Industrial, Civic, School, Church, Garage, Open }
 
     /// <summary>A piece of land with a road frontage, for exactly one building (or terrace house) and its gardens.</summary>
@@ -81,6 +85,41 @@ namespace HardGraft.Game.World
         /// <summary>Real addresses: odd one side, even the other.</summary>
         public int number;
         public int seed;
+        public Era era;
+        public Frontage frontage;
+        /// <summary>The plot's own boundary, front left first, clockwise from above. Plots never overlap.</summary>
+        public Vector3[] outline;
+        /// <summary>The block it was cut from, and its neighbourhood's profile.</summary>
+        public int block = -1;
+        public string profile;
+    }
+
+    /// <summary>Land enclosed by streets, lanes or a boundary, cut into plots.</summary>
+    public sealed class UrbanBlock { public int id; public string zone; public Vector3[] outline; public int[] roads, plots; }
+
+    /// <summary>
+    /// How one kind of neighbourhood is built (Resources/World/neighbourhoods.json; the user's Agent 2 directive, 8 and 13).
+    /// Ranges are (least, most) in metres; mixes are building kinds with weights.
+    /// </summary>
+    public sealed class NeighbourhoodProfile
+    {
+        public string id, name, typology, streetPattern, parking, rearGarden;
+        public Era era;
+        public float dwellingsPerHectare, carriageway, footway, greenShare;
+        public Vector2 plotWidth, plotDepth, setback, height, blockLength, blockDepth;
+        public Frontage[] frontages;
+        public bool backLanes;
+        public Dictionary<string, float> dominant = new Dictionary<string, float>(), secondary = new Dictionary<string, float>(), occasional = new Dictionary<string, float>();
+        public string[] materials, roofs;
+        /// <summary>Profiles that may meet this one directly; any others need a street, green or railway between.</summary>
+        public string[] neighbours;
+    }
+
+    /// <summary>The planning layers behind the map, for buildings, validation and overlays.</summary>
+    public interface ITownFabric
+    {
+        IReadOnlyList<UrbanBlock> Blocks { get; }
+        IReadOnlyDictionary<string, NeighbourhoodProfile> Profiles { get; }
     }
 
     /// <summary>A green, park, square, car park, pitch, river bank: land that's open on purpose.</summary>

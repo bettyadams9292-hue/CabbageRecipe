@@ -9,6 +9,12 @@ north-east of England. The map's layout model is the user's aerial photo ("this 
 `C:\Users\Derek\.claude\projects\C--Users-Derek-HardGraft\0ecf963f-dabb-4d9f-b727-0b5af6f6e96c\tool-results\image-403f55c3d40ccf59ba5673f160b8fb0e695ac0aa78505e6155265ca62a0b5af1.webp`
 (pattern only; never its real street or business names).
 
+**Town planning (user's directive, Docs/directives/agent-2-urban-planning.md):** Department 2 is the authority on spatial
+organisation: streets, blocks, plots, building lines, and WHICH building types and eras go where and beside what.
+Department 3 makes the buildings and their catalogue, and picks a compatible one for each plot by those rules. The
+character reference is Wallsend and its later neighbourhoods; the layout pattern is the user's aerial photo. Both are
+references for urban DNA: street, district and business names stay the game's own.
+
 ## Standards
 - Unity 6000.7.1f1, URP, C# 9. UI Toolkit. Assemblies: HardGraft.Sim (no engine), .Anim, .Game, .Editor.
 - 1 unit = 1 m, Y up, +Z north, +X east. Pavement y 0, carriageway y −0.12 (12 cm kerb). Drive on the LEFT.
