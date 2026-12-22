@@ -8,7 +8,7 @@ Stages: Implemented · Compiled · Tested · Verified in Play Mode · Visually i
 | 2 | Roads & planning | Plan v1 REJECTED by the user: circular estates, generic geometry. Redesigning the rules from measured real street networks | User approves the 2D master plan and its three detail views. No 3D town work before that |
 | 3 | Buildings | Street frontages from library; door alignment compiled, not inspected | Every enterable door single and centred |
 | 4 | Streetscape | Library sizes corrected, catalogue of 331 roles: tested, integrated. Ground materials in progress | Tarmac, flags and kerb judged at eye level and from 40 m, dry and wet |
-| 5 | Player | Spinning: cause proven (turn spring unstable below about 40 fps; two facing authorities; fight camera assist). Fix being written | Scripted walk/run/circle/stop tests at 25, 30 and 60 fps with no unexpected turn, then Play Mode |
+| 5 | Player | Spinning: fixed and TESTED by script (Department 5: 113 of 113 checks at 60, 30, 25 and 20 fps; the Director's rerun raised no failure). NOT yet verified in Play Mode | Play Mode check with pictures, after Department 8's measurement; then hand wraps, eyes and the runtime look |
 | 6 | People | The original's street people: landed, compiled, not play-tested | Nobody leaves the pavement in a 10-minute soak |
 | 7 | Vehicles | Static parked cars only | Cars drive the lane graph on the left and give way |
 | 8 | Tech | Mover field and cell streamer: tested in edit mode, not yet used by a real layer in Play Mode. About 36 fps measured earlier | Baseline report, then a one-command validation run |
