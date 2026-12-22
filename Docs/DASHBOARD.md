@@ -9,7 +9,7 @@ Stages: Implemented · Compiled · Tested · Verified in Play Mode · Visually i
 | 3 | Buildings | Doors: all 40 street exits rendered; the Director looked at 20. Most are right. Left: a dock door still doubled, flats entrance is an empty hole, CALIFAX sign twice, loose mesh pieces on the flats. Not in Play Mode | Those fixed and re-rendered, then Play Mode; then building parts on a test street (town map gated) |
 | 4 | Streetscape | Library sizes corrected, catalogue of 331 roles: tested, integrated. Ground materials in progress | Tarmac, flags and kerb judged at eye level and from 40 m, dry and wet |
 | 5 | Player | Spinning: fixed and TESTED by script (Department 5: 113 of 113 checks at 60, 30, 25 and 20 fps; the Director's rerun raised no failure). NOT yet verified in Play Mode | Play Mode check with pictures, after Department 8's measurement; then hand wraps, eyes and the runtime look |
-| 6 | People | The original's street people: landed, compiled, not play-tested | Nobody leaves the pavement in a 10-minute soak |
+| 6 | People | Street people behave exactly as in the web game (12,960 samples, 0 different; rerun by the Director). Department 6 reports them and mugging VERIFIED in Play Mode on three streets. Weak: up to 38 ms stutter when a new person is made; they ignore side roads; mugging to a KO not checked | Stutter gone, 2 ms cost cut, walk-graph navigation on a test map |
 | 7 | Vehicles | Static parked cars only | Cars drive the lane graph on the left and give way |
 | 8 | Tech | Mover field and cell streamer: tested in edit mode, not yet used by a real layer in Play Mode. About 36 fps measured earlier | Baseline report, then a one-command validation run |
 
