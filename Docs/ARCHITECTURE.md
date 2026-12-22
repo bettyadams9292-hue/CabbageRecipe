@@ -35,6 +35,20 @@ World content is `IWorldLayer` cells, loaded by the streamer (8). Cars and peopl
 twenty streets (LevelData + StreetBuilder) are real roads in the map (`RoadEdge.street`), placed through `StreetPoint`.
 Until Dept 2 lands the map, build and test against a small hand-made ITownMap in your own test code.
 
+### Using Movers.Field (people, cars, player)
+Ids come from `MoverIds.New()`, one per thing, `MoverIds.Player` for the player; never Fighter.id. Report every step,
+Remove(id) when pooled or destroyed. Near() measures centre to centre on the ground, nearest first, and includes you;
+if the array is too small you get the nearest. Add a long vehicle's length to your radius. In edit mode Field is null:
+make a `new MoverField()` for tests.
+
+### Writing an IWorldLayer (roads, buildings, streetscape, parked cars)
+A plain class with a plain constructor is found by itself. Cells are 64 m and the RectInt is in METRES (west, south, 64,
+64). A thing belongs to the cell where `Cells.Owns(cell, anchor)` (not Bounds.Contains); seed with `Cells.Seed(cell,
+salt)`. The parent is at the world origin. Yield null between pieces of 0.5 ms or less, `CellStreamer.NextFrame` to
+wait a frame. In a cell, lower Order finishes first; neighbours may not exist yet. Unload(cell) takes back what you pool.
+Edit-mode pictures: `WorldStreaming.BuildAround(point, within)` then `ClearPreview()` (needs Town.Map).
+`CellDigest.Of(root)` tells whether two builds came out the same.
+
 ## Who owns what (nobody else edits it)
 | # | Department | Files |
 |---|---|---|
