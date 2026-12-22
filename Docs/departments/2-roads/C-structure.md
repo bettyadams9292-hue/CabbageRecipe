@@ -1,39 +1,54 @@
-# C · Master plan v2 — step 1: structure only (for review before streets)
+# C · Master plan v2 — step 1: structure only (v3 drawing, for review before streets)
 
-Drawing: `C-structure_v2.png` (3200 px; scale bar, north arrow, legend). Source: `Drafts/roads-plan/structure.mjs`.
-Town 2.6 × 1.4 km, river along the south. Nothing here is a street layout yet: old roads, river, burn, railway, the
-later main roads, district boundaries, and the twenty game streets on the old roads.
+Drawing: `C-structure_v3.png` (3200 px; legend, scale bar, north arrow). Source: `Drafts/roads-plan/structure.mjs`.
+Built-up town ≈ 2.4 × 1.3 km on the north bank; fields, meadow, cemetery, allotments and playing fields at the edges,
+roads carrying on out of town (labelled: to Newcastle, A-road to Saltmere and the coast, Coast Road west/east, bypass
+north and south through the river tunnel, to the moor).
 
-## How it grew (B-rules stages)
-- **Stage 0.** River Brack with its north-bank quays; Brack Burn in a dene on the west, the old village's edge. Old
-  through-roads: the **High Street** along the river terrace (bending gently), **Station Road** from the ferry landing
-  north through the old village green to the next village, **Hollins Lane** NW to the old pit, **Crown Lane** NE from
-  the green, **Church Bank** NE from the High Street's east end to the colliery hamlet (Hale), **Quay Road** to the
-  east quay, **Kirk Lane** to the old church by the burn mouth, **West Lane** (field road), **Market Lane** to the old
-  market place.
-- **Stage 1.** The **railway** on embankment ~250 m north of the river, bridging the old roads; works and quays below.
-- **Later main roads:** the 1920s **Coast Road** along the north edge, the 1970s **Brack Bypass** (dual) on the east
-  edge, the **Riverside Road** along the quays (in two parts: the quay at Canal Docks is the game's walk, not a road).
-- District boundaries follow those lines, the burn and the field edges (stage 2–6 detail comes next).
+## Stage 0 — old lines
+River Brack with its quays and a ferry landing at the foot of Station Road; **Brack Burn** in its wooded dene (Burn
+Dene, a park: streets stop at it); **the canal** from the north-east down past Canal Side Works, under the High Street
+and the railway, into the river at the docks, with **two basins cut into the north bank** beside its mouth (the
+canal towpath side street runs beside it from Canal Side Works). Old roads: High Street (bending, W–E), Station Road
+(ferry → village green → north), Hollins Lane, Crown Lane, Church Bank, Quay Road, Kirk Lane, West Lane, Market Lane,
+**Neon Lane** (quay → under the railway → High Street), **Works Lane** (along the railway), **Pit Lane** (riverside
+works → across the High Street → the pit and the hamlet of Hale → Church Bank).
 
-## The twenty game streets (red, numbered in order), all on old roads or the lines that grew off them
-1–5 on the **High Street** west to east (Kirkgate, Leisure Park, Hollins, Home Estate, the High Street itself, which
-Station Road crosses mid-street as the town's main crossroads); 6 Back Alleys down the back lane behind the south-side
-shops; 7 into the works yard by the railway; 8–9 along the railway to the **old market place** at Market Lane;
-10 **under the railway** (the subway); 11 down to the river through the 1970s centre; 12 **along the quay**; 13 back up
-through the precinct; 14–15 shopping centre and car park; 16 **under the railway again** up Neon Mile; 17 past the old
-factory; 18 up to the High Street; 19 across it at a crossroads and up towards Church Bank; 20 to **Hale House** by the
-old hamlet's green. Bends are 2–8° along roads; the right angles are real junctions (back lane, railway, quay).
+## Stage 1 and later
+Railway on embankment with the game's stations: Tanner Road, High Street, Market Square, Canal Docks, Riverside,
+Neon Mile, Deep Line. Coast Road (1920s) on the north edge; Brack Bypass (1970s, dual) on the east edge with the
+Trading Estate beside it; Riverside Road behind the quays from the west to Station Road and from Neon Lane east — the
+quay itself (game street 12) is left for walking.
 
-## Districts (era of their dominant fabric)
-West: Kirkgate (Victorian terraces + the football ground by the burn), The Pit (old pit-village terraces and works
-between railway and river), Leisure Park (leisure centre and playing fields), Hollins (post-war estate along Hollins
-Lane, west of the burn too), Home Estate (interwar between Hollins Lane and Station Road). Centre: High Street, Back
-Alleys (terraces + lanes behind the shops), Industrial Quarter and Trading Estate (railside yards), Old Market (market
-place by the station), Saltmere Road (Edwardian garden terraces round the old village green), City Centre (1970s
-redevelopment between railway and river — NTDC-A 4.5 describes exactly this south-of-the-Metro mix), Kingsway
-(post-war precinct), Riverside Centre, Multi-storey, Canal Docks (the quays and basins), The Subway, Neon Mile
-(Victorian commercial streets either side of the railway). North: Crown Heights (interwar). East: Abandoned Factory
-(railside and riverside works), Deep Line (post-war on cleared terraces), Dunc's Territory (post-war estates), Hale
-House (old hamlet, its green and big houses on Church Bank), Ironbridge Fields (modern housing on the old ironworks).
-Each name appears once; every bit of land belongs to a district.
+## The twenty game streets — each in or fronting its own district
+| # | street | district | sits on |
+|---|---|---|---|
+| 1–5 | stadium, leisure, residential, estate, high_street | Kirkgate, Leisure Park, Hollins, Home Estate, High Street | the old High Street (Station Road crosses 5 mid-street) |
+| 6 | alleys | Back Alleys | the back lane behind the south-side shops, beside the canal |
+| 7 | industrial (Canal Side Works) | Industrial Quarter | the canal bank |
+| 8 | ind_estate | Trading Estate (its old goods-yard end) | along the railway east of the canal |
+| 9 | market | Old Market | the market place where Market Lane meets the railway |
+| 10 | subway | The Subway | under the railway |
+| 11 | city | City Centre (its 1970s south part) | down to the river |
+| 12 | docks | Canal Docks | the quay between the basins and the river |
+| 13–15 | precinct, mall, car_park | Kingsway, Riverside Centre, Multi-storey | 1970s redevelopment roads (not old roads) |
+| 16 | nightlife | Neon Mile | Neon Lane, under the railway arches |
+| 17 | factory (Harrow & Lowe Works) | Abandoned Factory | Works Lane |
+| 18–19 | underground, territory | Deep Line, Dunc's Territory | Pit Lane, crossing the High Street between them |
+| 20 | hq | Hale House | Pit Lane up to the hamlet of Hale |
+
+## Districts against the reference map (one sentence of reason for each change kept)
+- **City Centre** runs from the High Street (old centre, north of the railway) down across the railway to street 11
+  (1970s part) — as you suggested; no change of idea.
+- **The Pit** is back with Dunc's Territory in the east, as the old colliery land on Pit Lane.
+- **Trading Estate** is again the large estate beside the eastern bypass; it reaches the game's street 8 by running
+  down the canal-side strip (canal-side land is where trading estates sit), so it is one area.
+- **Leisure Park** is north of the High Street (west of Hollins), as in the reference.
+- **Abandoned Factory**: *reason to keep the move* — the river runs along the town's south edge (as in Wallsend, the
+  directive's reference) instead of through the middle, so the districts the reference put south of the river
+  (factory, Deep Line, The Pit, Dunc's, Hale House, Neon Mile, Kingsway, Multi-storey) sit east of the centre between
+  the High Street and the river, in the game's street order.
+- **Riverside Centre and Multi-storey** are one 1970s development on the riverside (one block, split by its service road).
+- **Kirkgate** takes the west and south-west: the old church, the football ground (Kirkgate Park) and the shipyard
+  terraces down to the river.
+- **Hollins** is cut back to the east side of the burn; the west of the burn is fields, the cemetery and playing fields.

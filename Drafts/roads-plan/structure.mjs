@@ -21,7 +21,7 @@ export const OLD_ROADS = [
   // From the village green north-east to the hamlet on the hill, and on to the north road.
   { id: 'crown', name: 'Crown Lane', cls: 'Avenue', pts: [[-230, 320], [-120, 380], [20, 450], [150, 540], [250, 660], [300, 800]] },
   // The church lane from the High Street east end north-east to the old colliery hamlet.
-  { id: 'church', name: 'Church Bank', cls: 'Avenue', pts: [[420, -140], [470, -20], [560, 110], [660, 230], [780, 340], [920, 450], [1060, 560], [1150, 640]] },
+  { id: 'church', name: 'Church Bank', cls: 'Avenue', pts: [[740, 200], [820, 300], [780, 340], [920, 450], [1060, 560], [1150, 640], [1300, 760]] },
   // Down to the quay at the riverside hamlet, east end.
   { id: 'quay', name: 'Quay Road', cls: 'Avenue', pts: [[1000, -132], [1010, -260], [1000, -400], [985, -560]] },
   // The west lane from the High Street to the old church and the burn mouth (Kirkgate).
@@ -30,6 +30,37 @@ export const OLD_ROADS = [
   { id: 'west', name: 'West Lane', cls: 'Avenue', pts: [[-1150, -95], [-1160, 80], [-1140, 260], [-1170, 450], [-1150, 620], [-1170, 800]] },
   // The market lane: from the High Street south to the old market place by the railway.
   { id: 'market', name: 'Market Lane', cls: 'Avenue', pts: [[0, -100], [2, -200], [4, -284]] },
+  // From the quay up under the railway to the High Street (Neon Mile), and the works lane along the railway east of it.
+  { id: 'neon', name: 'Neon Lane', cls: 'Residential', pts: [[432, -372], [445, -320], [455, -230], [450, -140]] },
+  { id: 'works', name: 'Works Lane', cls: 'Residential', pts: [[455, -262], [500, -255], [550, -246]] },
+  // The old colliery lane: from the riverside works north across the High Street to the pit and the hamlet of Hale.
+  { id: 'pit', name: 'Pit Lane', cls: 'Avenue', pts: [[560, -520], [556, -330], [558, -140], [565, -40], [600, 30], [660, 120], [740, 200]] },
+];
+/** The canal (an old line, stage 0): from the north-east down past Canal Side Works, under the High Street and the railway, into the river at the docks. */
+export const CANAL = [[1300, 860], [1100, 760], [850, 620], [600, 470], [350, 300], [120, 140], [-40, 20], [-90, -60], [-95, -150], [-100, -265], [-104, -300], [-95, -335], [-50, -400], [30, -455], [100, -500], [120, -540]];
+/** Dock basins cut into the north bank beside the canal mouth. */
+export const BASINS = [[[110, -445], [205, -447], [208, -486], [112, -488]], [[-60, -470], [20, -468], [60, -505], [-40, -515]]];
+/** The game's stations (metro stops on the railway; Deep Line is underground). */
+export const STATIONS = [['Tanner Road', -760], ['High Street', -175], ['Market Square', 45], ['Canal Docks', 175], ['Riverside', 320], ['Neon Mile', 448], ['Deep Line', 780]];
+/** Where roads leave town (labels at the map edge). */
+export const EXITS = [['To Newcastle', [-1400, -105]], ['A-road to Saltmere and the coast', [1400, -110]], ['Coast Road west', [-1400, 760]], ['Coast Road east', [1400, 780]], ['Bypass north', [1300, 900]], ['Bypass south, river tunnel', [1160, -540]], ['To the moor', [-1010, 860]]];
+/** Open land drawn now (streets stop at it): parks, the burn's dene, playing fields, cemetery, allotments, fields at the edges. */
+export const OPEN = [
+  { name: 'Burn Dene', kind: 'park', pts: [[-975, 820], [-880, 820], [-870, 560], [-895, 250], [-890, 60], [-880, -80], [-905, -300], [-950, -520], [-1010, -520], [-990, -300], [-965, -80], [-975, 250], [-950, 560]] },
+  { name: 'Kirkgate Park', kind: 'pitch', pts: [[-840, -120], [-700, -110], [-690, -230], [-830, -240]] },
+  { name: 'Victoria Park', kind: 'park', pts: [[-420, 200], [-300, 180], [-260, 290], [-330, 380], [-450, 350]] },
+  { name: 'Hollins Rec', kind: 'pitch', pts: [[-760, 380], [-640, 360], [-620, 470], [-740, 500]] },
+  { name: 'Hale Park', kind: 'park', pts: [[680, 160], [820, 140], [860, 260], [760, 320], [660, 260]] },
+  { name: 'Brack Cemetery', kind: 'cemetery', pts: [[-1380, 300], [-1180, 300], [-1180, 500], [-1380, 520]] },
+  { name: 'Leazes Allotments', kind: 'allotments', pts: [[-200, 700], [-40, 690], [-30, 790], [-200, 800]] },
+  { name: 'Farm fields', kind: 'fields', pts: [[-1420, 560], [-1180, 540], [-1050, 700], [-1060, 840], [-1420, 840]] },
+  { name: 'Farm fields', kind: 'fields', pts: [[350, 830], [600, 700], [900, 720], [1100, 840]] },
+  { name: 'Playing fields', kind: 'pitch', pts: [[-1400, -130], [-1180, -125], [-1180, -300], [-1400, -305]] },
+  { name: 'Farm fields', kind: 'fields', pts: [[-1420, -80], [-1000, -82], [-990, 300], [-1180, 300], [-1180, 540], [-1420, 560]] },
+  { name: 'Riverside meadow', kind: 'fields', pts: [[-1420, -310], [-1180, -310], [-1180, -480], [-1100, -525], [-1420, -545]] },
+  { name: 'Farm fields', kind: 'fields', pts: [[-900, 700], [-700, 720], [-480, 740], [-260, 690], [-200, 800], [-900, 810]] },
+  { name: 'Farm fields', kind: 'fields', pts: [[1180, -330], [1420, -320], [1420, 860], [1180, 860]] },
+  { name: 'School field', kind: 'pitch', pts: [[230, 470], [360, 450], [380, 560], [250, 580]] },
 ];
 // ------------------------------------------------------------------------------------------------ stage 1 and later main roads
 /** The railway on embankment along the river terrace, bridging the old roads. */
@@ -38,8 +69,8 @@ export const RAIL = [[-1400, -320], [-1000, -318], [-600, -322], [-300, -330], [
 export const LATER_ROADS = [
   { id: 'coast', name: 'Coast Road', cls: 'Main', pts: [[-1400, 760], [-1000, 790], [-600, 805], [-250, 800], [100, 800], [500, 795], [1150, 790], [1400, 780]] },
   { id: 'bypass', name: 'Brack Bypass', cls: 'Main', dual: true, pts: [[1180, 790], [1170, 640], [1150, 450], [1150, 250], [1170, 40], [1180, -150], [1170, -350], [1160, -520]] },
-  { id: 'riverside', name: 'Riverside Road', cls: 'Main', pts: [[-870, -520], [-600, -515], [-300, -515], [-150, -510], [0, -500], [100, -492]] },
-  { id: 'riverside_e', name: 'Riverside Road', cls: 'Main', pts: [[215, -504], [400, -515], [700, -535], [985, -535], [1160, -520]] },
+  { id: 'riverside', name: 'Riverside Road', cls: 'Main', pts: [[-1100, -525], [-870, -520], [-600, -515], [-300, -512], [-150, -512]] },
+  { id: 'riverside_e', name: 'Riverside Road', cls: 'Main', pts: [[432, -372], [470, -430], [560, -500], [700, -530], [985, -535], [1160, -520]] },
 ];
 
 /**
@@ -61,30 +92,30 @@ export const RUN = [
 
 /** Districts (the game's names), drawn by hand along roads, the railway, the burn and field boundaries. */
 export const DISTRICTS = [
-  { id: 'kirkgate', name: 'Kirkgate', era: 'Victorian', pts: [[-1400, -105], [-1150, -95], [-900, -75], [-690, -58], [-540, -52], [-400, -56], [-400, -322], [-1400, -320]] },
-  { id: 'leisure', name: 'Leisure Park', era: 'LateTwentieth', pts: [[-915, -76], [-690, -58], [-540, -52], [-440, -54], [-480, 100], [-540, 160], [-700, 180], [-905, 200], [-935, 80]] },
-  { id: 'hollins', name: 'Hollins', era: 'PostWar', pts: [[-1400, -105], [-915, -78], [-935, 80], [-905, 200], [-700, 180], [-540, 160], [-480, 100], [-440, -54], [-330, -64], [-330, 180], [-600, 300], [-700, 420], [-760, 560], [-760, 800], [-1400, 780]] },
-  { id: 'home', name: 'Home Estate', era: 'Interwar', pts: [[-330, -64], [-240, -68], [-236, 180], [-236, 480], [-240, 800], [-760, 800], [-760, 560], [-700, 420], [-600, 300], [-330, 180]] },
-  { id: 'highstreet', name: 'High Street', era: 'Victorian', pts: [[-240, -68], [-60, -88], [0, -100], [10, -20], [-195, 60], [-238, 60]] },
-  { id: 'saltmere', name: 'Saltmere Road', era: 'Edwardian', pts: [[-238, 60], [-195, 60], [10, -20], [0, -100], [200, -118], [300, -128], [250, 160], [150, 300], [20, 380], [-120, 380], [-236, 320]] },
-  { id: 'crown', name: 'Crown Heights', era: 'Interwar', pts: [[-236, 320], [-120, 380], [20, 380], [150, 300], [300, 380], [320, 800], [-240, 800], [-236, 480]] },
-  { id: 'alleys', name: 'Back Alleys', era: 'Victorian', pts: [[-400, -56], [-60, -88], [0, -100], [60, -105], [60, -192], [-400, -192]] },
-  { id: 'industrial', name: 'Industrial Quarter', era: 'Victorian', pts: [[-400, -192], [-100, -192], [-100, -326], [-400, -328]] },
-  { id: 'trading', name: 'Trading Estate', era: 'LateTwentieth', pts: [[-100, -192], [-8, -192], [-8, -334], [-100, -332]] },
-  { id: 'market', name: 'Old Market', era: 'Historic', pts: [[-8, -192], [60, -192], [60, -105], [140, -112], [140, -338], [-8, -334]] },
-  { id: 'neon', name: 'Neon Mile', era: 'Victorian', pts: [[140, -112], [300, -128], [420, -140], [470, -142], [470, -515], [430, -515], [430, -345], [140, -338]] },
-  { id: 'factory', name: 'Abandoned Factory', era: 'Victorian', pts: [[470, -142], [545, -141], [545, -345], [1170, -330], [1165, -500], [985, -535], [700, -535], [470, -515]] },
-  { id: 'deepline', name: 'Deep Line', era: 'PostWar', pts: [[545, -141], [700, -150], [1000, -132], [1180, -140], [1170, -330], [545, -345]] },
-  { id: 'duncs', name: 'Dunc’s Territory', era: 'PostWar', pts: [[300, -128], [420, -140], [700, -150], [1000, -132], [1180, -140], [1170, 40], [1150, 300], [900, 300], [780, 230], [640, 120], [500, 100], [420, 40], [250, 160]] },
-  { id: 'hale', name: 'Hale House', era: 'Historic', pts: [[250, 160], [420, 40], [500, 100], [640, 120], [780, 230], [900, 300], [760, 420], [560, 400], [300, 380], [150, 300]] },
-  { id: 'ironbridge', name: 'Ironbridge Fields', era: 'Contemporary', pts: [[300, 380], [560, 400], [760, 420], [900, 300], [1150, 300], [1150, 640], [1170, 790], [320, 800]] },
-  { id: 'subway', name: 'The Subway', era: 'Victorian', pts: [[60, -338], [140, -338], [140, -400], [60, -400]] },
-  { id: 'city', name: 'City Centre', era: 'LateTwentieth', pts: [[-170, -332], [60, -338], [60, -400], [140, -400], [170, -340], [170, -492], [100, -492], [0, -500], [-150, -510]] },
-  { id: 'kingsway', name: 'Kingsway', era: 'PostWar', pts: [[170, -340], [240, -341], [240, -496], [170, -494]] },
-  { id: 'riverside', name: 'Riverside Centre', era: 'LateTwentieth', pts: [[240, -341], [340, -343], [340, -510], [240, -500]] },
-  { id: 'multistorey', name: 'Multi-storey', era: 'LateTwentieth', pts: [[340, -343], [430, -345], [430, -515], [340, -510]] },
-  { id: 'pit', name: 'The Pit', era: 'Victorian', pts: [[-1400, -320], [-400, -328], [-170, -332], [-150, -510], [-300, -515], [-870, -520], [-1400, -545]] },
-  { id: 'docks', name: 'Canal Docks', era: 'Victorian', pts: [[-150, -510], [0, -500], [100, -492], [215, -504], [400, -515], [470, -515], [470, -560], [-150, -545]] },
+  { id: 'kirkgate', name: 'Kirkgate', era: 'Victorian', pts: [[-1180, -100], [-900, -76], [-690, -58], [-524, -55], [-524, -95], [-300, -95], [-300, -330], [-300, -512], [-660, -515], [-1100, -525], [-1180, -480], [-1180, -310]] },
+  { id: 'leisure', name: 'Leisure Park', era: 'LateTwentieth', pts: [[-880, -74], [-690, -58], [-524, -55], [-524, -95], [-440, -95], [-440, -54], [-470, 60], [-560, 140], [-700, 180], [-870, 200]] },
+  { id: 'hollins', name: 'Hollins', era: 'PostWar', pts: [[-440, -54], [-440, -95], [-330, -95], [-330, -64], [-330, 120], [-450, 190], [-560, 300], [-600, 420], [-640, 560], [-760, 620], [-870, 560], [-880, 300], [-870, 200], [-700, 180], [-560, 140], [-470, 60]] },
+  { id: 'home', name: 'Home Estate', era: 'Interwar', pts: [[-330, -64], [-330, -95], [-240, -95], [-240, -68], [-236, 120], [-300, 180], [-420, 200], [-450, 350], [-330, 380], [-260, 290], [-236, 320], [-236, 480], [-260, 690], [-480, 740], [-700, 720], [-760, 620], [-640, 560], [-600, 420], [-560, 300], [-450, 190], [-330, 120]] },
+  { id: 'highstreet', name: 'High Street', era: 'Victorian', pts: [[-240, -95], [-90, -95], [-90, -88], [-110, -20], [-160, 50], [-236, 60], [-240, -68]] },
+  { id: 'alleys', name: 'Back Alleys', era: 'Victorian', pts: [[-300, -95], [-96, -95], [-95, -170], [-300, -170]] },
+  { id: 'industrial', name: 'Industrial Quarter', era: 'Victorian', pts: [[-300, -170], [-95, -170], [-100, -265], [-104, -300], [-95, -335], [-300, -330]] },
+  { id: 'trading', name: 'Trading Estate', era: 'LateTwentieth', pts: [[-95, -335], [-104, -300], [-100, -265], [-95, -150], [-90, -60], [-40, 20], [120, 140], [350, 300], [600, 470], [850, 620], [1100, 760], [1180, 790], [1175, 560], [900, 500], [650, 360], [400, 200], [170, 60], [40, -40], [0, -105], [0, -200], [0, -338]] },
+  { id: 'market', name: 'Old Market', era: 'Historic', pts: [[0, -105], [140, -115], [140, -340], [0, -338], [0, -200]] },
+  { id: 'subway', name: 'The Subway', era: 'Victorian', pts: [[60, -338], [140, -340], [140, -400], [60, -400]] },
+  { id: 'city', name: 'City Centre', era: 'LateTwentieth', pts: [[140, -115], [300, -128], [425, -140], [425, -342], [232, -341], [215, -400], [205, -492], [100, -496], [60, -470], [30, -455], [-50, -400], [-95, -336], [60, -338], [60, -400], [140, -400]] },
+  { id: 'kingsway', name: 'Kingsway', era: 'PostWar', pts: [[215, -400], [232, -341], [290, -380], [285, -450], [300, -518], [205, -506], [205, -492]] },
+  { id: 'riverside', name: 'Riverside Centre', era: 'LateTwentieth', pts: [[232, -341], [345, -344], [360, -450], [380, -522], [300, -518], [285, -450], [290, -380]] },
+  { id: 'multistorey', name: 'Multi-storey', era: 'LateTwentieth', pts: [[345, -344], [425, -345], [432, -372], [470, -430], [470, -522], [380, -522], [360, -450]] },
+  { id: 'neon', name: 'Neon Mile', era: 'Victorian', pts: [[425, -140], [480, -142], [478, -255], [470, -345], [480, -425], [470, -430], [432, -372], [425, -345]] },
+  { id: 'factory', name: 'Abandoned Factory', era: 'Victorian', pts: [[480, -142], [548, -140], [548, -345], [1170, -335], [1160, -520], [985, -535], [700, -530], [560, -505], [470, -522], [470, -430], [480, -425], [470, -345], [478, -255]] },
+  { id: 'deepline', name: 'Deep Line', era: 'PostWar', pts: [[548, -140], [700, -150], [1000, -132], [1170, -140], [1170, -330], [700, -345], [548, -345]] },
+  { id: 'duncs', name: 'Dunc’s Territory', era: 'PostWar', pts: [[425, -140], [548, -140], [700, -150], [900, -142], [900, 40], [800, 120], [740, 200], [660, 120], [600, 30], [580, -45], [500, -30], [430, -40], [300, 120], [170, 60], [40, -40], [0, -105], [140, -115], [300, -128]] },
+  { id: 'pit', name: 'The Pit', era: 'Victorian', pts: [[900, -142], [1170, -140], [1160, 250], [900, 300], [820, 300], [740, 200], [800, 120], [900, 40]] },
+  { id: 'hale', name: 'Hale House', era: 'Historic', pts: [[300, 120], [430, -40], [500, -30], [580, -45], [600, 30], [660, 120], [740, 200], [820, 300], [650, 360], [400, 200]] },
+  { id: 'ironbridge', name: 'Ironbridge Fields', era: 'Contemporary', pts: [[820, 300], [900, 300], [1160, 250], [1175, 560], [900, 500], [650, 360]] },
+  { id: 'saltmere', name: 'Saltmere Road', era: 'Edwardian', pts: [[-236, 60], [-160, 50], [-110, -20], [-90, -60], [-40, 20], [120, 140], [160, 230], [60, 330], [-120, 380], [-236, 320], [-236, 120]] },
+  { id: 'crown', name: 'Crown Heights', era: 'Interwar', pts: [[-236, 320], [-120, 380], [60, 330], [160, 230], [120, 140], [350, 300], [600, 470], [850, 620], [700, 690], [520, 720], [330, 760], [100, 700], [-30, 800], [-200, 690], [-260, 690], [-236, 480]] },
+  { id: 'docks', name: 'Canal Docks', era: 'Victorian', pts: [[-300, -330], [-95, -335], [-50, -400], [30, -455], [60, -470], [100, -496], [205, -506], [300, -518], [300, -530], [-150, -525], [-300, -512]] },
 ];
 
 const dir = (deg) => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
@@ -127,7 +158,7 @@ export function legendAndScale(f, items, title) {
   let lx = W - 900, ly = H - 150;
   items.forEach(([label, col, kind], i) => {
     const cx = lx + Math.floor(i / 5) * 300, cy = ly + (i % 5) * 26;
-    if (kind === 'line') cv.line([cx, cy + 7], [cx + 40, cy + 7], 5, col); else cv.poly([[cx, cy], [cx + 40, cy], [cx + 40, cy + 16], [cx, cy + 16]], col);
+    if (kind === 'line') cv.line([cx, cy + 7], [cx + 40, cy + 7], 5, col); else { const bg = [246, 243, 236], a = 0.45, c = col.map((v, k) => Math.round(bg[k] * (1 - a) + v * a)); cv.poly([[cx, cy], [cx + 40, cy], [cx + 40, cy + 16], [cx, cy + 16]], kind === 'solid' ? col : c); }
     text(cv, label, cx + 50, cy + 1, [0, 0, 0], 2);
   });
 }
@@ -151,21 +182,29 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const f = frame(3200), { cv, P, S } = f;
   for (const d of DISTRICTS) cv.poly(d.pts.map(P), ERA_COL[d.era], 0.45);
   for (const d of DISTRICTS) cv.polyline([...d.pts, d.pts[0]].map(P), 2, [90, 80, 70], 0.8);
+  for (const o of OPEN) cv.poly(o.pts.map(P), o.kind === 'fields' ? [214, 222, 186] : o.kind === 'cemetery' ? [170, 195, 165] : o.kind === 'allotments' ? [175, 200, 120] : [150, 200, 130], 0.95);
   cv.poly(riverPoly().map(P), [150, 190, 215]);
+  for (const b of BASINS) cv.poly(b.map(P), [150, 190, 215]);
+  cv.polyline(CANAL.map(P), 14 * S * 1.6, [120, 170, 210]);
   cv.polyline(BURN.map(P), 6, [120, 170, 210]);
   for (const r of OLD_ROADS) cv.polyline(r.pts.map(P), (r.cls === 'Main' ? 9 : 6) * S * 1.6, [60, 50, 45]);
   for (const r of LATER_ROADS) cv.polyline(r.pts.map(P), (r.dual ? 20 : 10) * S * 1.6, [30, 30, 30]);
   cv.polyline(RAIL.map(P), 5, [110, 40, 40]);
   for (let i = 0; i < RAIL.length - 1; i++) for (let t = 0; t < 1; t += 0.1) { const a = RAIL[i], b = RAIL[i + 1]; const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; const q = P(p); cv.line([q[0], q[1] - 6], [q[0], q[1] + 6], 2, [110, 40, 40]); }
+  for (const [name, x] of STATIONS) { let best = RAIL[0], bd = 1e9; for (let i = 0; i + 1 < RAIL.length; i++) { const a = RAIL[i], b = RAIL[i + 1]; if (x >= a[0] && x <= b[0]) { best = [x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])]; } } const q = P(best); cv.poly([[q[0] - 9, q[1] - 9], [q[0] + 9, q[1] - 9], [q[0] + 9, q[1] + 9], [q[0] - 9, q[1] + 9]], [255, 255, 255]); cv.poly([[q[0] - 6, q[1] - 6], [q[0] + 6, q[1] - 6], [q[0] + 6, q[1] + 6], [q[0] - 6, q[1] + 6]], [200, 30, 30]); }
   const run = layRun();
   run.forEach((r) => { if (r.id) cv.line(P(r.from), P(r.to), 7, [210, 20, 20]); });
   const L = [];
-  run.filter((r) => r.id).forEach((r, i) => { const m = P([(r.from[0] + r.to[0]) / 2, (r.from[1] + r.to[1]) / 2]); L.push({ s: String(i + 1), at: [m[0], m[1] - 14], col: [200, 0, 0] }); });
-  for (const d of DISTRICTS) { let cx = 0, cz = 0; for (const p of d.pts) { cx += p[0]; cz += p[1]; } L.push({ s: d.name, at: P([cx / d.pts.length, cz / d.pts.length]), scale: 3 }); }
-  for (const r of [...OLD_ROADS, ...LATER_ROADS]) { const p = r.pts[Math.floor(r.pts.length / 2)]; L.push({ s: r.name, at: P(p), scale: 2, col: [60, 40, 30] }); }
-  L.push({ s: 'RIVER BRACK', at: P([0, -650]), scale: 4, col: [40, 80, 120] }); L.push({ s: 'BRACK BURN', at: P([-900, 300]), scale: 2, col: [40, 80, 120] });
+  run.filter((r) => r.id).forEach((r, i) => { const m = P([(r.from[0] + r.to[0]) / 2, (r.from[1] + r.to[1]) / 2]); L.push({ s: String(i + 1), at: [m[0], m[1] - 16], col: [200, 0, 0], scale: 3 }); });
+  for (const d of DISTRICTS) { let cx = 0, cz = 0; for (const p of d.pts) { cx += p[0]; cz += p[1]; } L.push({ s: d.name, at: P([cx / d.pts.length, cz / d.pts.length]), scale: 4 }); }
+  for (const r of [...OLD_ROADS, ...LATER_ROADS]) { const p = r.pts[Math.floor(r.pts.length / 2)]; L.push({ s: r.name, at: P(p), scale: 3, col: [60, 40, 30] }); }
+  L.push({ s: 'RIVER BRACK', at: P([-300, -590]), scale: 5, col: [40, 80, 120] }); L.push({ s: 'BRACK BURN', at: P([-930, 400]), scale: 3, col: [40, 80, 120] }); L.push({ s: 'CANAL', at: P([500, 420]), scale: 3, col: [40, 80, 120] });
+  for (const o of OPEN) { let cx = 0, cz = 0; for (const p of o.pts) { cx += p[0]; cz += p[1]; } L.push({ s: o.name, at: P([cx / o.pts.length, cz / o.pts.length]), scale: 2, col: [40, 90, 40] }); }
+  for (const [name, x] of STATIONS) L.push({ s: name + ' stn', at: P([x, -300]), scale: 2, col: [160, 20, 20] });
+  for (const [name, at] of EXITS) L.push({ s: name, at: P([Math.max(-1380, Math.min(1180, at[0])), Math.max(-600, Math.min(800, at[1]))]), scale: 2, col: [80, 60, 40] });
+  L.push({ s: 'FERRY', at: P([-150, -560]), scale: 2, col: [40, 80, 120] });
   labels(f, L);
-  legendAndScale(f, [['Old through-road', [60, 50, 45], 'line'], ['Later main road', [30, 30, 30], 'line'], ['Railway', [110, 40, 40], 'line'], ['Game street (in order)', [210, 20, 20], 'line'], ['River and burn', [150, 190, 215]], ['Historic', ERA_COL.Historic], ['Victorian', ERA_COL.Victorian], ['Edwardian', ERA_COL.Edwardian], ['Interwar', ERA_COL.Interwar], ['Post-war', ERA_COL.PostWar], ['Late 20th c.', ERA_COL.LateTwentieth], ['Contemporary', ERA_COL.Contemporary]], 'BRACK - STRUCTURE V2 - TOWN 2.6 X 1.4 KM');
+  legendAndScale(f, [['Old through-road', [60, 50, 45], 'line'], ['Later main road', [30, 30, 30], 'line'], ['Railway', [110, 40, 40], 'line'], ['Game street (in order)', [210, 20, 20], 'line'], ['River, canal, burn', [150, 190, 215], 'solid'], ['Park, pitch, cemetery', [150, 200, 130], 'solid'], ['Fields at the edge', [214, 222, 186], 'solid'], ['Station', [200, 30, 30], 'solid'], ['Historic', ERA_COL.Historic], ['Victorian', ERA_COL.Victorian], ['Edwardian', ERA_COL.Edwardian], ['Interwar', ERA_COL.Interwar], ['Post-war', ERA_COL.PostWar], ['Late 20th c.', ERA_COL.LateTwentieth], ['Contemporary', ERA_COL.Contemporary]], 'BRACK - STRUCTURE V3 - TOWN 2.4 X 1.3 KM');
   cv.save(process.argv[2]);
   console.log(run.filter((r) => r.id).map((r, i) => `${i + 1} ${r.id} ${r.from.map(Math.round)} -> ${r.to.map(Math.round)}`).join('\n'));
 }
