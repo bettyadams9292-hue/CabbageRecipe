@@ -5,7 +5,7 @@ Stages: Implemented · Compiled · Tested · Verified in Play Mode · Visually i
 | # | Department | State now | Next acceptance test |
 |---|---|---|---|
 | 1 | Original game | Combat, areas, loot, HUD: integrated earlier. Title menu: seen in Play Mode. Clock/needs/hotbar/shops/bank/casino: compiled only. Police: compiled only. Training, jobs, creator, phone: not started | Every repo module listed with its true state; police play-tested |
-| 2 | Roads & planning | Old generated network in place; ring plan rejected. User directive received (Docs/directives/agent-2-urban-planning.md); research started | Deliverables 1–6 and the plan drawing; then the demonstration neighbourhood in the real map |
+| 2 | Roads & planning | Plan v1 REJECTED by the user: circular estates, generic geometry. Redesigning the rules from measured real street networks | User approves the 2D master plan and its three detail views. No 3D town work before that |
 | 3 | Buildings | Street frontages from library; door alignment compiled, not inspected | Every enterable door single and centred |
 | 4 | Streetscape | Library sizes corrected, catalogue of 331 roles: tested, integrated. Ground materials in progress | Tarmac, flags and kerb judged at eye level and from 40 m, dry and wet |
 | 5 | Player | Spinning: cause proven (turn spring unstable below about 40 fps; two facing authorities; fight camera assist). Fix being written | Scripted walk/run/circle/stop tests at 25, 30 and 60 fps with no unexpected turn, then Play Mode |

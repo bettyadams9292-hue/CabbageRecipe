@@ -15,6 +15,11 @@ Department 3 makes the buildings and their catalogue, and picks a compatible one
 character reference is Wallsend and its later neighbourhoods; the layout pattern is the user's aerial photo. Both are
 references for urban DNA: street, district and business names stay the game's own.
 
+**GATE (user's directive, Docs/directives/town-redesign.md):** plan v1 is rejected for its circular estates and generic
+geometry. Nobody builds the town's roads, plots, buildings, streetscape or traffic into the real map until the USER has
+approved a revised 2D master plan. Departments 3, 4, 6, 7 and 8 keep working on their systems against small test maps
+and the current world. The Director passes the plan to the user; no agent's or Director's opinion counts as approval.
+
 ## Standards
 - Unity 6000.7.1f1, URP, C# 9. UI Toolkit. Assemblies: HardGraft.Sim (no engine), .Anim, .Game, .Editor.
 - 1 unit = 1 m, Y up, +Z north, +X east. Pavement y 0, carriageway y −0.12 (12 cm kerb). Drive on the LEFT.
