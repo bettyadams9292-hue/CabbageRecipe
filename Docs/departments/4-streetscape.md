@@ -21,6 +21,23 @@ size from the asset library, clean ground materials, and north-east England ligh
 - Contact sheets (scratchpad `sheets/yaw_*.png`, `scale_*.png`) checked every world and interior model's front and
   scale next to a 1.8 m capsule and 6.5 m pole.
 
+## 2. Ground materials (done, first pass)
+- `Scripts/Editor/GroundTextureGenerator.cs`: menu *Hard Graft/Streetscape/Generate Ground Materials* (about 1 min)
+  writes `Assets/HardGraft/Streetscape/Ground/Textures/*` and `Streetscape/Resources/Ground/<Surface>.mat`. All procedural
+  (tiling value + cellular noise), deterministic, no downloaded art.
+- Surfaces (`GroundMaterials.Surface`): Tarmac (2 m fine repeat, aggregate chips in dark binder), Flags (600 mm,
+  8 × 8 = 4.8 m, 2048 px, joints, bevels, odd cracked/stained flag), BlockPaving (200 × 100 stretcher bond, muted
+  brindle), Kerb (915 mm units), Setts (100 × 200 granite courses, mossy joints), Grass (olive mix, straw, clover,
+  small bare patches), Soil, Gravel, Concrete (4 m saw-cut bays, broom finish).
+- Repetition: each has a grey "macro" map in URP Lit's detail slot (`_DETAIL_MULX2`, linear) at 29–41 m with low
+  noise, repairs (tarmac: rectangular patches with sealed edges), cracks, oil and gum stains, damp patches.
+- **Contract for Dept 2 (and anyone meshing ground):** `GroundMaterials.Get(Surface)`; UV0 = world metres on the
+  ground (x east, y north); kerbs: u along the kerb, v across the top / up the face (−0.12…0). The material scales
+  itself. `GroundMaterials` also installs itself into `StreetGround` (tile 1) before the scene loads, so the game's
+  own streets get flags, kerbs, setts, concrete yards and grass gardens.
+- Checked: test street rendered at eye level, across the kerb, and from 40 m, dry and wet (scratchpad
+  `streetscape/ground_*.png`). Wet here is only a smoothness/darkening test; the real wet look comes with weather (4).
+
 ## Decisions
 - One scale per model; per-use size differences (main-road lamps) go through `HGAssetLibrary.Spawn(fit)`.
 - No pitch in the library contract: models modelled lying down are either used lying (litter) or unusable.

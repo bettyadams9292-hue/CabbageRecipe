@@ -96,7 +96,52 @@ export function buildGraph(lines) {
   const seen = new Map();
   for (const e of edges) { const k = Math.min(e.from, e.to) + ':' + Math.max(e.from, e.to); const o = seen.get(k); if (!o || pathLen(e.pts) > pathLen(o.pts)) seen.set(k, e); }
   edges = [...seen.values()];
-  // 5. Renumber the nodes in use; degree and intended ends.
+  // 5. Loose ends: reach on to a road ahead (up to REACH m), or become a close with a turning head (residential spurs
+  // up to 90 m), or go (stubs). Repeated until nothing changes.
+  const REACH = 45;
+  for (let pass = 0; pass < 8; pass++) {
+    const deg = new Map();
+    for (const e of edges) for (const n of [e.from, e.to]) deg.set(n, (deg.get(n) || 0) + 1);
+    let changed = false;
+    for (const e of edges) {
+      if (e.dead || e.street) continue;
+      for (const endIsTo of [false, true]) {
+        const nid = endIsTo ? e.to : e.from;
+        if (deg.get(nid) !== 1 || e.close) continue;
+        // Main roads leave the town at its edges: those ends are meant.
+        const at0 = nodes[nid].at;
+        if ((e.cls === 'Main' || e.cls === 'Avenue') && (Math.abs(at0[0]) > 1440 || Math.abs(at0[1]) > 740 || at0[1] < -440)) continue;
+        const pts = endIsTo ? e.pts : [...e.pts].reverse();
+        const p = pts[pts.length - 1], q = pts[Math.max(0, pts.length - 3)];
+        const d = sub(p, q), dl = len(d) || 1, u = mul(d, 1 / dl);
+        // Reach: the nearest crossing of the ray ahead with another edge.
+        let hit = null;
+        for (const f of edges) {
+          if (f === e || f.dead) continue;
+          for (let i = 0; i + 1 < f.pts.length; i++) {
+            const x = segX(p, add(p, mul(u, REACH)), f.pts[i], f.pts[i + 1]);
+            if (x && (!hit || x.t < hit.t)) hit = { t: x.t, f, i, u: x.u };
+          }
+        }
+        if (hit && e.cls !== 'Close') {
+          const at = add(p, mul(u, REACH * hit.t));
+          const f = hit.f;
+          // Split f at the hit and join the end to the new node.
+          const nn = nodes.length; nodes.push({ id: nn, at });
+          const a = f.pts.slice(0, hit.i + 1).concat([at]), b = [at].concat(f.pts.slice(hit.i + 1));
+          edges.push({ ...f, pts: b, from: nn, to: f.to }); f.pts = a; f.to = nn;
+          if (endIsTo) { e.pts.push(at); e.to = nn; } else { e.pts.unshift(at); e.from = nn; }
+          changed = true; break;
+        }
+        const l = pathLen(e.pts);
+        if ((e.cls === 'Residential' || e.cls === 'Close') && l > 25 && l < 110 && deg.get(endIsTo ? e.from : e.to) > 1) { e.cls = 'Close'; e.close = true; changed = true; break; }
+        e.dead = true; changed = true; break;
+      }
+    }
+    edges = edges.filter((x) => !x.dead);
+    if (!changed) break;
+  }
+  // 6. Renumber the nodes in use; degree and intended ends.
   const used = new Map();
   for (const e of edges) for (const id of [e.from, e.to]) if (!used.has(id)) used.set(id, used.size);
   const outNodes = [...used.entries()].map(([old, id]) => ({ id, at: nodes[old].at.map((v) => Math.round(v * 100) / 100) }));

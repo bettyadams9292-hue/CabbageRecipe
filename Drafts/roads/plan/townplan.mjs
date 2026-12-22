@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Canvas, text } from './raster.mjs';
 import { layStreets } from './streets.mjs';
+import { buildGraph, pathLen } from './graph.mjs';
 
 const brack = JSON.parse(readFileSync(new URL('../../../Assets/HardGraft/Resources/World/brack.json', import.meta.url)));
 const placementOf = Object.fromEntries(brack.placements.map((p) => [p.id, p]));
@@ -33,7 +34,7 @@ const RUN = [
 const ROADS = [
   // The long bending main road along the bottom of the town (the photo's): from the west edge to Kirkgate, and on from
   // the end of the High Street, bending north-east through the town and out to the dual carriageway.
-  { name: 'Brack Road', cls: 'Main', pts: [[-1500, -95], [-1300, -80], [-1080, -70]] },
+  { name: 'Brack Road', cls: 'Main', pts: [[-1500, -95], [-1300, -80], [-1060, -70]] },
   { name: 'Brack Road', cls: 'Main', pts: [[-554, -64], [-440, -40], [-300, -10], [-100, 20], [150, 35], [450, 40], [800, 55], [1130, 70]] },
   // The dual carriageway on the east edge (A19-like), with the trading estate beyond it.
   { name: 'Brack Bypass', cls: 'Main', dual: true, pts: [[1060, -480], [1100, -250], [1130, 70], [1150, 400], [1190, 800]] },
@@ -156,12 +157,26 @@ const run = layRun();
 const streets = run.filter((r) => r.id);
 const roads = ROADS.map((r) => ({ ...r, pts: smooth(r.pts, 8) }));
 const local = layStreets(HOODS, roads, streets, OPEN, river, rail);
+// ---- one road graph: main roads, local streets and the game's streets (each from corner to corner of the run)
+const lines = [];
+for (const r of roads) lines.push({ pts: r.pts.map((p) => [...p]), attrs: { name: r.name, cls: r.cls, dual: !!r.dual } });
+for (const r of local.roads) lines.push({ pts: r.pts.map((p) => [...p]), attrs: { cls: r.cls, zone: r.zone, style: r.style ?? 0, close: !!r.close } });
+const RUN_CLS = { street: 'Residential', suburb: 'Residential', lane: 'BackLane', yard: 'Service', quay: 'Service', plaza: 'Shopping' };
+run.forEach((r, i) => {
+  if (!r.id) return;
+  const before = run[i - 1]?.junction, after = run[i + 1]?.junction;
+  const pts = [before ?? r.from, r.from, r.to, after ?? r.to].filter((p, k, a) => k === 0 || len(sub(p, a[k - 1])) > 0.5);
+  const cls = i < 5 ? (r.id === 'high_street' ? 'Shopping' : 'Main') : RUN_CLS[r.ground] || 'Residential';
+  lines.push({ fixed: true, pts, attrs: { cls, street: r.id, width: r.width, cars: !(r.ground === 'plaza' || r.ground === 'lane' || r.ground === 'quay'), name: brack.streets.find((x) => x.id === r.id)?.name } });
+});
+const graph = buildGraph(lines);
 const plan = {
   version: 1,
   river: { width: river.width, pts: smooth(river.pts, 20) },
   rail: smooth(rail, 20),
   run: streets.map((s) => ({ id: s.id, from: s.from, to: s.to, width: s.width, c: s.c, minX: s.minX, maxX: s.maxX, ground: s.ground })),
-  roads: [...roads.map((r) => ({ name: r.name, cls: r.cls, dual: !!r.dual, pts: r.pts })), ...local.roads],
+  nodes: graph.nodes,
+  edges: graph.edges,
   open: [...OPEN, ...local.open],
   zones: HOODS.map((h) => ({ id: h.id, name: h.name, profile: h.profile, pts: h.pts })),
 };
@@ -183,9 +198,11 @@ function preview(plan, file) {
   for (let i = 0; i + 1 < rv.length; i++) cv.line(P(rv[i]), P(rv[i + 1]), plan.river.width * S, [92, 130, 160]);
   cv.polyline(plan.rail.map(P), 4, [70, 60, 60]);
   const W_ = { Main: 9, Avenue: 6, Shopping: 7, Residential: 4, Close: 3.6, BackLane: 2, Service: 5, Footpath: 1.5 };
-  for (const r of plan.roads) cv.polyline(r.pts.map(P), Math.max(1.2, (W_[r.cls] || 4) * S * (r.dual ? 2 : 1)), r.cls === 'BackLane' ? [150, 140, 130] : r.cls === 'Footpath' ? [170, 150, 120] : [70, 70, 75]);
+  for (const r of plan.edges) cv.polyline(r.pts.map(P), Math.max(1.2, (W_[r.cls] || 4) * S * (r.dual ? 2 : 1)), r.cls === 'BackLane' ? [150, 140, 130] : r.cls === 'Footpath' ? [170, 150, 120] : [70, 70, 75]);
   // the game's streets in red, numbered in order
   plan.run.forEach((s, i) => { cv.line(P(s.from), P(s.to), 6, [200, 30, 30]); const m = P([(s.from[0] + s.to[0]) / 2, (s.from[1] + s.to[1]) / 2]); text(cv, String(i + 1), m[0] + 4, m[1] + 4, [255, 255, 255], 2); });
   for (const z of plan.zones) { let cx = 0, cz = 0; for (const p of z.pts) { cx += p[0]; cz += p[1]; } const c = P([cx / z.pts.length, cz / z.pts.length]); text(cv, z.name, c[0] - z.name.length * 5, c[1] - 6, [20, 20, 20], 2); }
+  const deg = new Map(); for (const e of plan.edges) for (const n of [e.from, e.to]) deg.set(n, (deg.get(n) || 0) + 1);
+  for (const n of plan.nodes) if (deg.get(n.id) === 1) { const e = plan.edges.find((x) => x.from === n.id || x.to === n.id); cv.disc(P(n.at), e.close ? 2.5 : 4, e.close ? [40, 120, 40] : [230, 0, 200]); }
   cv.save(file);
 }

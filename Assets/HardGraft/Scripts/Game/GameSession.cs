@@ -420,7 +420,9 @@ namespace HardGraft.Game
         }
 
         /// <summary>home/recipes.ts putInto: into a kitchen store, as many stacks as it takes.</summary>
-        public static void PutInto(List<ItemStack> list, string id, int n)
+        public static void PutInto(List<ItemStack> list, string id, int n) => PutInto(list, id, n, NewUid);
+
+        static void PutInto(List<ItemStack> list, string id, int n, Func<string> newUid)
         {
             int max = ItemData.Get(id)?.stack ?? 1;
             int left = n;
@@ -435,7 +437,7 @@ namespace HardGraft.Game
             while (left > 0)
             {
                 int put = Math.Min(left, max);
-                list.Add(new ItemStack { uid = NewUid(), id = id, qty = put });
+                list.Add(new ItemStack { uid = newUid(), id = id, qty = put });
                 left -= put;
             }
         }
@@ -1005,6 +1007,7 @@ namespace HardGraft.Game
                     else { r.inventory.Remove(big); r.worn["back"] = big; }
                 }
             }
+            bool noKitchen = r.pantry == null;
             r.pantry = r.pantry ?? new PantrySave();
             r.pantry.fridge = Stacks(r.pantry.fridge, 200).Where(s => ItemData.Get(s.id)?.store != null).ToList();
             r.pantry.cupboard = Stacks(r.pantry.cupboard, 200).Where(s => ItemData.Get(s.id)?.store != null).ToList();
@@ -1025,6 +1028,15 @@ namespace HardGraft.Game
                 if (int.TryParse(new string(digits.TakeWhile(char.IsDigit).ToArray()), out var num) && num >= r.uidSeq) r.uidSeq = num + 1;
             }
             r.uidSeq = Math.Max(1, r.uidSeq);
+            // Saves from before the kitchen worked: the house comes stocked.
+            if (noKitchen)
+                foreach (var g in ItemData.StarterGroceries)
+                {
+                    var d = ItemData.Get(g.id);
+                    if (d?.store == null) continue;
+                    PutInto(d.store == "fridge" ? r.pantry.fridge : r.pantry.cupboard, g.id, g.qty, () => "i" + (r.uidSeq++));
+                    if (!r.discovered.Contains(g.id)) r.discovered.Add(g.id);
+                }
             return r;
         }
 

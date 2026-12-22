@@ -830,7 +830,8 @@ namespace HardGraft.Game
                 case "shop": case "showroom": case "precinct": case "mall": case "market": case "gym_front":
                     return new[] { "facade." + kind, "facade.shop", "building.shop_parade", "building.corner_shop" };
                 case "rear": return new[] { "facade.rear", "facade.warehouse", "facade.terrace" };
-                case "leisure": case "stand": case "car_park": return new[] { "facade." + kind, "facade.office", "facade.warehouse" };
+                case "car_park": return new[] { "facade.car_park" };
+                case "leisure": case "stand": return new[] { "facade." + kind, "facade.office", "facade.warehouse" };
                 default: return new[] { "facade." + kind, "facade.terrace", "facade.shop", "facade.warehouse" };
             }
         }

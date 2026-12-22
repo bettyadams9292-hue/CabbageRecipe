@@ -105,6 +105,14 @@ namespace HardGraft.Game.Player
         }
 
         /// <summary>
+        /// The drawn facing follows the sim's on a critically damped spring (smooth time T). Following a facing that
+        /// turns steadily at rate w it trails by w·T (the spring's steady-state lag for a ramp), so the settle check
+        /// allows exactly that on top of SETTLE_ERR, with T the longest the animator uses (a sprint, roaming); after a
+        /// step in the sim's facing (more than 20° in one frame) it allows 4·T to settle.
+        /// </summary>
+        public const float LAG_T = (float)(FighterAnimator.TURN_SMOOTH_ROAM + 0.04);
+
+        /// <summary>
         /// Run a scenario: `drive(r, t)` sets keys/stick/camera each frame and returns an id for the input (when it
         /// changes, the settle and reversal checks restart).
         /// </summary>
@@ -114,7 +122,7 @@ namespace HardGraft.Game.Player
             var s = new Stats();
             float dt = 1f / fps;
             int lastId = int.MinValue;
-            float steadyFor = 0, last = float.NaN, lastSign = 0;
+            float steadyFor = 0, last = float.NaN, lastSign = 0, lastSim = float.NaN, simRate = 0;
             while (r.t < seconds)
             {
                 int id = drive(r, r.t);
@@ -130,11 +138,18 @@ namespace HardGraft.Game.Player
                     if (sg != 0) lastSign = sg;
                 }
                 last = r.drawn;
-                // The sim may still be turning toward a moving target; compare once the input has been steady 0.6 s.
-                if (steadyFor > 0.6f && r.p.yawOverride == null)
+                float simYaw = r.p.fwd.Yaw * Mathf.Rad2Deg;
+                if (!float.IsNaN(lastSim))
                 {
-                    float simYaw = r.p.fwd.Yaw * Mathf.Rad2Deg;
-                    s.maxSettledErr = Mathf.Max(s.maxSettledErr, Mathf.Abs(Wrap(r.drawn - simYaw)));
+                    float d = Wrap(simYaw - lastSim);
+                    if (Mathf.Abs(d) > 20) steadyFor = 0;
+                    else simRate += (d / dt - simRate) * (1 - Mathf.Exp(-dt / 0.1f));
+                }
+                lastSim = simYaw;
+                if (steadyFor > Mathf.Max(0.6f, 4 * LAG_T) && r.p.yawOverride == null)
+                {
+                    float beyond = Mathf.Abs(Wrap(r.drawn - simYaw)) - Mathf.Abs(simRate) * LAG_T;
+                    s.maxSettledErr = Mathf.Max(s.maxSettledErr, beyond);
                 }
             }
             return s;
@@ -167,7 +182,7 @@ namespace HardGraft.Game.Player
                     {
                         bool ok = s.maxRate <= MAX_RATE && s.reversals == 0 && s.maxSettledErr <= SETTLE_ERR && extra;
                         all &= ok;
-                        sb.AppendLine($"{(ok ? "PASS" : "FAIL")}  {name}: max {s.maxRate:0}°/s, reversals {s.reversals}, settled err {s.maxSettledErr:0.0}°{(extraName.Length > 0 ? ", " + extraName : "")}{s.note}");
+                        sb.AppendLine($"{(ok ? "PASS" : "FAIL")}  {name}: max {s.maxRate:0}°/s, reversals {s.reversals}, err beyond lag {s.maxSettledErr:0.0}°{(extraName.Length > 0 ? ", " + extraName : "")}{s.note}");
                     }
 
                     // 8 directions, walking then running (double-tap), each from standing facing north.
@@ -265,6 +280,9 @@ namespace HardGraft.Game.Player
                         () => NewRig(kb, pad, true, 3, 3)));
                     // Squared up, circling him (strafe), then walking out of range so facing returns to travel.
                     Check("squared up, strafe and leave range", Scenario(kb, pad, fps, 4f, (r, t) => { r.keys = new[] { Key.D }; return 1; },
+                        () => NewRig(kb, pad, true, 0, 4)));
+                    // The same in a fight (marked in combat): the fight breaking off at the edge of range eases round.
+                    Check("in a fight, strafe out of range", Scenario(kb, pad, fps, 4f, (r, t) => { r.keys = new[] { Key.D }; r.p.vitals.MarkCombat(r.sim.frame); return 1; },
                         () => NewRig(kb, pad, true, 0, 4)));
                     // Against a wall: walking into it at an angle slides along without turning back and forth.
                     Check("into a wall at 45°", Scenario(kb, pad, fps, 2.5f, (r, t) => { r.keys = new[] { Key.W, Key.D }; return 1; }, () =>

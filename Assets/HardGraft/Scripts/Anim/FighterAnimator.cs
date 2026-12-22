@@ -297,7 +297,9 @@ namespace HardGraft.Anim
             double want = f.yawOverride.HasValue ? RhYaw(f.yawOverride.Value) : FacingYaw(f);
             double smooth, maxRate;
             if (f.yawOverride.HasValue) { smooth = 0.12; maxRate = 9; }
-            else if (combat > 0.5 || f.state != "idle" && f.state != "walk") { smooth = TURN_SMOOTH_FIGHT; maxRate = TURN_RATE_FIGHT; }
+            // Fight rates only in a real fight (or a fight move): walking past someone, or a fight breaking off, turns at
+            // the roaming rate. This only draws; the sim's facing (what hits use) is untouched.
+            else if (f.vitals.IsInCombat(f.now) || f.state != "idle" && f.state != "walk") { smooth = TURN_SMOOTH_FIGHT; maxRate = TURN_RATE_FIGHT; }
             else
             {
                 double run = Clamp01(speed / 5.5);
@@ -333,7 +335,15 @@ namespace HardGraft.Anim
                 next = want;
                 yawVel = 0;
             }
-            yaw = Wrap(next);
+            // Never faster than maxRate: the spring alone can peak about half as fast again.
+            double delta = Wrap(next - yaw);
+            double most = maxRate * dt;
+            if (Math.Abs(delta) > most)
+            {
+                delta = Math.Sign(delta) * most;
+                yawVel = Math.Sign(delta) * maxRate;
+            }
+            yaw = Wrap(yaw + delta);
         }
 
         // ---- 1. key poses ----

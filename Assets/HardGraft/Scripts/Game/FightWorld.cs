@@ -148,6 +148,7 @@ namespace HardGraft.Game
                     else if (a.fighter == Player) commands[a.fighter.id] = input.Consume(cameraRig != null ? cameraRig.yaw : 0);
                 }
                 Sim.Step(commands);
+                ReportPlayer();
                 acc -= K.DT;
             }
 
@@ -160,6 +161,23 @@ namespace HardGraft.Game
             }
         }
 
+
+        /// <summary>Tell the world where the player is, every sim step, so cars and people can see them (Movers.Field).</summary>
+        void ReportPlayer()
+        {
+            var field = World.Movers.Field;
+            if (field == null || Player == null) return;
+            field.Report(new World.Mover
+            {
+                id = World.MoverIds.Player,
+                kind = World.MoverKind.Player,
+                at = GameData.ToUnity(Player.pos),
+                velocity = new Vector3(Player.vel.x, 0, Player.vel.z),
+                radius = K.BODY_RADIUS,
+            });
+        }
+
+        void OnDestroy() => World.Movers.Field?.Remove(World.MoverIds.Player);
         /// <summary>The ground under a point (the sim's heights are above it). Only the ground layers count, so a bin or a car never lifts anyone.</summary>
         float GroundAt(Vector3 p)
         {
