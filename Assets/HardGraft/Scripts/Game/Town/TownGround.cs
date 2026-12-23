@@ -283,11 +283,35 @@ namespace HardGraft.Game.TownPlan
         void Flat(Material m) { for (int k = 0; k < rest.n; k++) pts[k] = new Vector3(rest.v[k].x, LandY, rest.v[k].z); pen.Ground(m, pts, rest.n); }
 
         // ------------------------------------------------------------------------------------------ paint on the road
-        void Line(RectInt cell, Vector2 a, Vector2 b, float wide)
+        void Line(RectInt cell, Vector2 a, Vector2 b, float wide, Material paint = null)
         {
             var mid = (a + b) / 2; if (!Cells.Owns(cell, new Vector3(mid.x, 0, mid.y))) return;
             var n = (b - a).normalized; n = new Vector2(-n.y, n.x) * (wide / 2);
-            pen.Ground(TownMaterials.Paint, a + n, b + n, b - n, a - n, RoadY + 0.006f);
+            pen.Ground(paint != null ? paint : TownMaterials.Paint, a + n, b + n, b - n, a - n, RoadY + 0.006f);
+        }
+
+        // ---- double yellows: main roads, and avenues lined with shops and offices. The plan parks nobody there (Tools/Town/street.mjs busy).
+        static bool[] busy; static TownData busyOf;
+        static bool Busy(TownData d, int street)
+        {
+            if (busyOf != d)
+            {
+                busy = new bool[d.streets.Length]; busyOf = d;
+                foreach (var s in d.streets) busy[s.id] = s.cls == TownData.Cls.Main;
+                foreach (var p in d.plots) if (d.streets[p.street].cls == TownData.Cls.Avenue && d.profs[p.prof] is ("shops" or "highstreet" or "offices")) busy[p.street] = true;
+            }
+            return busy[street];
+        }
+        void Yellows(TownData d, RectInt cell, TownData.Edge e, float a0, float a1)
+        {
+            var paint = ModelStock.Tint(TownMaterials.Paint, new Color(1f, 0.78f, 0.16f)); float w = d.streets[e.street].w / 2; const float piece = 6;
+            int n = Mathf.Max(1, Mathf.CeilToInt((a1 - a0) / piece)); float step = (a1 - a0) / n; if (step < 0.5f) return;
+            for (int i = 0; i < n; i++)
+            {
+                var p = TownData.At(e.pts, e.along, a0 + i * step, out var u); var q = TownData.At(e.pts, e.along, a0 + (i + 1) * step, out var v);
+                if (ByZebra(d, cell, (p + q) / 2)) continue;
+                foreach (int side in new[] { -1, 1 }) foreach (float off in new[] { 0.26f, 0.42f }) Line(cell, p + new Vector2(-u.y, u.x) * (side * (w - off)), q + new Vector2(-v.y, v.x) * (side * (w - off)), 0.07f, paint);
+            }
         }
 
         readonly HashSet<int> seen = new HashSet<int>();
@@ -308,6 +332,7 @@ namespace HardGraft.Game.TownPlan
                     if ((main || (hazard && left < 13)) && !ByZebra(d, cell, TownData.At(e.pts, e.along, t + mark / 2, out _))) { var p = TownData.At(e.pts, e.along, t, out _); var q = TownData.At(e.pts, e.along, Mathf.Min(a1 - 0.6f, t + mark), out _); if ((q - p).sqrMagnitude > 0.5f) Line(cell, p, q, 0.1f); }
                     t += mark + gap;
                 }
+                if (Busy(d, e.street)) Yellows(d, cell, e, a0 + 0.4f, a1 - 0.4f);
                 GiveWay(d, cell, e, true); GiveWay(d, cell, e, false);
             }
             foreach (int i in d.zebrasNear.In(cell)) Zebra(d, cell, d.zebras[i]);

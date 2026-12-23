@@ -119,7 +119,7 @@ namespace HardGraft.Game.Traffic
             var toMetres = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale) * (e.prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix);
             // Spawn keeps the prefab root's own transform inside "normalised", so it counts too.
             toMetres = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale) * Matrix4x4.TRS(e.prefab.transform.localPosition, e.prefab.transform.localRotation, e.prefab.transform.localScale) * (e.prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix);
-            var v = src.vertices; var n = src.normals; var uv = src.uv; var t = src.triangles;
+            var v = src.vertices; var n = src.normals; var uv = src.uv; var t = src.GetTriangles(0, 0, false);   // full detail only: the model carries its lower levels too
             for (int i = 0; i < v.Length; i++) { v[i] = toMetres.MultiplyPoint3x4(v[i]); n[i] = toMetres.MultiplyVector(n[i]).normalized; }
 
             // The wheels: at 10 cm up, a tyre's edge is a chord whose length gives its radius.

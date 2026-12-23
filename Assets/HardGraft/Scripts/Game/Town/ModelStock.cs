@@ -53,7 +53,12 @@ namespace HardGraft.Game.TownPlan
                 var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var ring = new bool[v.Length]; var low = new bool[v.Length];
                 for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < 0.22f; ring[i] = low[i] && q.x * q.x + q.z * q.z > 0.36f * 0.36f; }
                 var mesh = Object.Instantiate(p.mesh); mesh.name = key; mesh.hideFlags = HideFlags.DontSave;
-                for (int k = 0; k < mesh.subMeshCount; k++) { var t = p.mesh.GetTriangles(k); var keep = new List<int>(t.Length); for (int i = 0; i < t.Length; i += 3) { int a = t[i], c = t[i + 1], e = t[i + 2]; if (low[a] && low[c] && low[e] && (ring[a] || ring[c] || ring[e])) continue; keep.Add(a); keep.Add(c); keep.Add(e); } mesh.SetTriangles(keep, k); }
+                // At every level of detail; a dropped triangle becomes a point, so the levels keep their places in the mesh.
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) { int a = t[i], c = t[i + 1], e = t[i + 2]; if (low[a] && low[c] && low[e] && (ring[a] || ring[c] || ring[e])) t[i + 1] = t[i + 2] = a; }
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
                 b.parts.Add(new Part { mesh = mesh, mats = p.mats, at = p.at - Vector3.up * 0.12f, turn = p.turn, scale = p.scale });
             }
             return models[key] = b;

@@ -101,6 +101,8 @@ export function detail(net, ps, land) {
     for (const [g, x0, x1, dr] of [[gap0, 0, gap0, drive && p.driveAt !== 1], [gap1, W - gap1, W, drive && p.driveAt === 1]]) if (g > 0.75 && !commercial && !(p.half === 0 && x1 === W) && !(p.half === 1 && x0 === 0)) {
       const z = dr ? hb - 0.35 : frontAt + 0.6, w = x1 - x0; if (w < 1.35) gates.push({ m: I.gSide, at: at((x0 + x1) / 2, z), yaw: yaw(p.h.face), w: w - 0.1, h: 1.8, p: p.i });
       else { const wide = Math.min(w - 0.15, dr ? 2.4 : 1.05), house = x0 === 0 ? 1 : 0, g0 = house ? x1 - wide - 0.05 : x0 + 0.05; gates.push({ m: wide > 1.5 ? I.gYard : I.gSide, at: at(g0 + wide / 2, z), yaw: yaw(p.h.face), w: wide, h: 1.8, p: p.i }); if (w - wide > 0.3) house ? bound('fence', 1.7, at(x0, z), at(g0, z), p) : bound('fence', 1.7, at(g0 + wide, z), at(x1, z), p); }
+      // A plot that widens towards the back leaves a gap beside the gate: fence it out to the plot's own side.
+      const [d, X] = x0 === 0 ? [d0, 0] : [d1, W], e = X + dot(d, u) * z / dot(d, n); if (x0 === 0 ? e < -0.25 : e > W + 0.25) bound('fence', 1.7, at(X, z), at(e, z), p);
     }
     // ---- a car on the drive
     if (drive && !works && r() < 0.62) { const z = Math.min(p.set + 2.4, Math.max(2.9, p.set - 0.4)), c = at((drive[0] + drive[1]) / 2, z); cars.push({ at: c, yaw: yaw(r() < 0.75 ? n : mul(n, -1)), k: Math.floor(r() * 997) }); }

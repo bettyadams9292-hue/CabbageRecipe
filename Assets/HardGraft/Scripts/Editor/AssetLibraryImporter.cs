@@ -472,12 +472,16 @@ namespace HardGraft.EditorTools
         }
     }
 
-    /// <summary>Import settings for everything under Assets/HardGraft/Library.</summary>
-    sealed class LibraryPostprocessor : AssetPostprocessor
+    /// <summary>
+    /// Import settings and levels of detail for the library's models. Raise the version when what happens to a model's
+    /// meshes changes: Unity then imports every model again by itself, on everyone's copy.
+    /// </summary>
+    sealed class LibraryModels : AssetPostprocessor
     {
         static bool Ours(string p) => p.StartsWith(AssetLibraryImporter.LibraryRoot + "/", StringComparison.Ordinal);
 
-        public override int GetPostprocessOrder() => 100; // after URP's own material description preprocessor
+        public override uint GetVersion() => 1;
+        public override int GetPostprocessOrder() => 100;
 
         void OnPreprocessModel()
         {
@@ -536,6 +540,14 @@ namespace HardGraft.EditorTools
                 MeshDetail.Apply(m, share);
             }
         }
+    }
+
+    /// <summary>Import settings for the textures and materials under Assets/HardGraft/Library.</summary>
+    sealed class LibraryPostprocessor : AssetPostprocessor
+    {
+        static bool Ours(string p) => p.StartsWith(AssetLibraryImporter.LibraryRoot + "/", StringComparison.Ordinal);
+
+        public override int GetPostprocessOrder() => 100; // after URP's own material description preprocessor
 
         void OnPreprocessTexture()
         {

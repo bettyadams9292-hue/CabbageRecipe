@@ -409,7 +409,7 @@ namespace HardGraft.Game
             else if (ground == "quay")
             {
                 Slab(yardMat, yardTile, a, b, PaveBack, front - 0.4f);
-                Slab(StreetKit.Colour(Hex("#6b5a44"), 0.1f), 0.25f, a, b, front - 0.4f, front);
+                Slab(settsMat, settsTile, a, b, front - 0.4f, front);   // a course of setts along the kerb: there's a road here, not the water's timber edge
             }
             else Slab(yardMat, yardTile, a, b, PaveBack, front);
             KerbRun(a, b, front);
@@ -1221,7 +1221,7 @@ namespace HardGraft.Game
                 Box(furniture, "fence solid", new Vector3((a + b) / 2, 0, z), new Vector3(b - a, 2f, 0.15f));
             }
             // A yard or garden behind.
-            Slab(f.kind == "hoarding" ? StreetKit.Colour(Hex("#8a8478"), 0.05f) : yard ? yardMat : gardenMat, yardTile, f.x0, f.x1, back - 9f, back, PaveTop - 0.02f);
+            Slab(f.kind == "hoarding" ? TownPlan.TownMaterials.Get("Gravel") : yard ? yardMat : gardenMat, f.kind == "hoarding" ? 1f : yardTile, f.x0, f.x1, back - 9f, back, PaveTop - 0.02f);
             if (f.kind == "hoarding")
             {
                 // A building site: something going up behind the hoarding.

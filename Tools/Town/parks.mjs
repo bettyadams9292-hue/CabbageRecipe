@@ -165,9 +165,10 @@ export function lay({ net, ps, land, D, G, S }) {
       const c = []; for (const q of o.cells) { const p = o.P(q); if (o.din(p) > 0.6 && o.din(p) < 1.6 && land.roadAt(p) > 0.8 && land.laneAt(p) > 1 && !o.busy(p)) c.push(p); } const put = []; for (let k = 0; k < c.length && put.length < 10; k++) { const p = c[Math.floor(o.r() * c.length)]; if (put.some((q) => len(sub(p, q)) < 24)) continue; put.push(p); lamp(p, norm(sub(o.c, p))); } if (w) { const m = add(add(w.e, mul(w.u, 3)), mul(left(w.u), 4)); if (o.din(m) > 0.5 && !o.busy(m)) item('abdkla9i', m, yaw(mul(w.u, -1))); }
       o.note = `${n} bays, ${used} taken, ${dis} disabled`;
     },
-    garages(o) { const a = o.ang, u = dir(a), v = left(u); let n = 0; for (const s of [1, -1]) for (let x = -80; x < 80; x += 9.6) for (let z = 0; z < 60; z += 2) { const b = box(add(o.c, add(mul(u, x), mul(v, s * z))), u, 9.4, 3); if (!fits(o, b, 1.2, 0)) continue; const far = box(add(b.c, mul(v, s * 2)), u, 9.4, 3); if (fits(o, far, 1.2, 0)) continue; if (z < 4) continue; item(Q.garage2, b.c, yaw(mul(v, -s))); claim(o, b, 0.2); n++; break; } o.note = `${n} garage blocks`; for (let k = 0; k < 4; k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]); if (okSpot(o, p, 1)) { item(k ? Q.pallets : Q.skip2, p, o.r() * 360); blob(o, p, 2); } } },
+    garages(o) { wayFor(o, 1, 'tarmac'); const a = o.ang, u = dir(a), v = left(u); let n = 0; for (const s of [1, -1]) for (let x = -80; x < 80; x += 9.6) for (let z = 0; z < 60; z += 2) { const b = box(add(o.c, add(mul(u, x), mul(v, s * z))), u, 9.4, 3); if (!fits(o, b, 1.2, 0)) continue; const far = box(add(b.c, mul(v, s * 2)), u, 9.4, 3); if (fits(o, far, 1.2, 0)) continue; if (z < 4) continue; item(Q.garage2, b.c, yaw(mul(v, -s))); claim(o, b, 0.2); n++; break; } o.note = `${n} garage blocks`; for (let k = 0; k < 4; k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]); if (okSpot(o, p, 1)) { item(k ? Q.pallets : Q.skip2, p, o.r() * 360); blob(o, p, 2); } } },
     dene(o) { const W = waysIn(o, 5, 70).slice().sort((a, b) => a.p[1] - b.p[1]); for (const w of W) { open(w, 2); path(o, [w.e, w.p], 1.7, 'gravel'); } for (let k = 1; k < W.length; k++) link(o, W[k - 1].p, W[k].p, 1.7, 'gravel'); furnish(o, { lamps: 0, benches: 90, trees: 0 }); },
     yard(o) {
+      const gate = wayFor(o, 2, 'concrete');
       const r = o.r, angs = [o.ang, o.ang + 90, o.ang + 180, o.ang + 270]; let ranks = 0;
       // Years of patching: tarmac, bare earth and newer concrete laid over the old slab, and weeds in the corners.
       for (let k = 0; k < o.a / 260; k++) { const w = 5 + r() * 12, b = find(o, w, 4 + r() * 8, { angles: angs, edge: 0.6, gap: 0, tries: 12 }); if (b) surf(r() < 0.45 ? 'tarmac' : r() < 0.6 ? 'soil' : 'concrete', b.q); }
@@ -179,10 +180,18 @@ export function lay({ net, ps, land, D, G, S }) {
       }
       if (o.a > 500) for (let k = 0; k < Math.min(14, o.a / 500); k++) { const b = find(o, 7.5, 4.5, { angles: angs, edge: 1.4, gap: 2, tries: 120 }); if (!b) continue; for (let x = -1; x <= 1; x++) for (const z of [-0.9, 0.9]) if (r() < 0.8) item(Q.pallets, b.at(x * 2.3, z), yaw(b.v) + (r() - 0.5) * 8); claim(o, b, 0.4); }
       for (let k = 0; k < Math.min(110, o.a / 80); k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]), m = [Q.pallets, Q.pallets, Q.skip, Q.skip2, Q.dumpster, 'hdig1uy1'][Math.floor(o.r() * 6)]; if (o.din(p) > 3 || o.din(p) < 1.6 || !okSpot(o, p, 1.8)) continue; item(m, p, Math.round(o.r() * 4) * 90 + o.ang); blob(o, p, 2.4); }
-      o.note = `${ranks} ranks of containers`;
+      o.note = `${ranks} ranks of containers`; if (!gate) o.note += ', no way in found';
     },
-    service(o) { for (let k = 0; k < Math.min(60, o.a / 45); k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]); if (o.din(p) > 2.4 || o.din(p) < 1.3 || !okSpot(o, p, 1.2)) continue; item(o.r() < 0.75 ? 'bin.trade' : Q.pallets, p, Math.round(o.r() * 4) * 90 + o.ang); blob(o, p, 1.8); } },
-    green(o) { const W = waysIn(o, 4, 35); for (const w of W) open(w, 2.4); if (W.length > 1) { const m = add(o.c, [0.01, 0]); for (const w of W) joinUp(o, w, [m], 1.8, 'tarmac'); } if (o.a > 2500 && o.r() < 0.6) { const pl = find(o, 15, 11, { angles: [o.ang, o.ang + 90, o.ang + 180, o.ang + 270], edge: 5 }); if (pl) { play(o, pl); spur(o, pl, 1.5); } } furnish(o, { lamps: 26, benches: 30, trees: 0 }); },
+    service(o) { if (o.a > 400) wayFor(o, 1, 'concrete'); for (let k = 0; k < Math.min(60, o.a / 45); k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]); if (o.din(p) > 2.4 || o.din(p) < 1.3 || !okSpot(o, p, 1.2)) continue; item(o.r() < 0.75 ? 'bin.trade' : Q.pallets, p, Math.round(o.r() * 4) * 90 + o.ang); blob(o, p, 1.8); } },
+    green(o) {
+      const W = waysIn(o, 4, 35); if (!W.length) { const l = laneWay(o); if (l) W.push(l); } for (const w of W) open(w, 2.4);
+      // Nobody can get to it: it's left to the trees.
+      if (!W.length) { clumps(o, Math.max(2, Math.round(o.a / 260)), 0.5); o.note = 'a wood behind the houses'; return; }
+      // A big one has a path all the way round it; a small one a path across, or in to a bench in the middle.
+      const round = o.a > 2600 ? smooth(loop(o, 7), true, 2) : null; if (round && round.every((p, i) => { const q = round[(i + 1) % round.length]; for (let k = 0; k <= 4; k++) if (o.din(lerp(p, q, k / 4)) < 2.5) return false; return true; })) { path(o, round, 1.6, 'tarmac', true); for (const w of W) joinUp(o, w, round, 1.8, 'tarmac'); }
+      else if (W.length === 1) joinUp(o, W[0], [add(o.c, [0.01, 0])], 1.8, 'tarmac');
+      else { const m = add(o.c, [0.01, 0]); for (const w of W) joinUp(o, w, [m], 1.8, 'tarmac'); } if (o.a > 2500 && o.r() < 0.6) { const pl = find(o, 15, 11, { angles: [o.ang, o.ang + 90, o.ang + 180, o.ang + 270], edge: 5 }); if (pl) { play(o, pl); spur(o, pl, 1.5); } } furnish(o, { lamps: 26, benches: 30, trees: 0 });
+    },
     common(o) { const W = waysIn(o, 4, 80); for (const w of W) { open(w, 2.4); } if (W.length) { const R2 = smooth(loop(o, 14), true, 2); path(o, R2, 1.6, 'gravel', true); for (const w of W) { joinUp(o, w, R2, 1.8, 'gravel'); } } furnish(o, { lamps: 0, benches: 60, trees: 0 }); clumps(o, Math.round(o.a / 3500), 0.3); },
   };
   // The quay: a setted edge with bollards along the water, a road behind it, and stacks of containers, pallets and
@@ -204,6 +213,15 @@ export function lay({ net, ps, land, D, G, S }) {
   };
   layouts.churchyard = layouts.cemetery; const blobBox = (o, b) => each(b, 0, (p) => o.take(p), 0.8);
   const laneWay = (o) => { let b = null, bd = 1e9; for (const q of o.cells) { const p = o.P(q), d = land.laneAt(p); if (d < bd && d > 0) { bd = d; b = p; } } if (!b || bd > 3) return null; let out = null; for (let a = 0; a < 360; a += 10) { const u = dir(a), v = land.laneAt(add(b, mul(u, 1))); if (!out || v < out.v) out = { v, u }; } return { p: add(b, mul(out.u, -2)), e: add(b, mul(out.u, bd)), u: mul(out.u, -1) }; };
+
+  /** A gateway a lorry or a car can use, from the street if the land meets one, else from the lane behind. */
+  const wayFor = (o, most, m) => {
+    // Wide enough for a lorry all the way in, or it's no gateway: look at plenty of places and keep the best few apart.
+    const clear = (w) => { for (let t = 1.2; t <= 9; t += 0.8) for (const s of [-2.6, 0, 2.6]) { const p = add(add(w.e, mul(w.u, t)), mul(left(w.u), s)); if (o.din(p) < 0.4 || land.roadAt(p) < 0) return false; } return true; };
+    const some = waysIn(o, 40, 6).filter(clear), W = []; for (const w of some) if (W.length < most && !W.some((q) => len(sub(q.p, w.p)) < 60)) W.push(w);
+    const back = W.length ? null : laneWay(o); if (back && clear(back)) W.push(back); o.ways = W;
+    for (const w of W) { open(w, 6); if (w !== back) D.drops.push({ p: add(w.e, mul(w.u, -0.8)), w: 5.2 }); path(o, [add(w.e, mul(w.u, 0.35)), w.p, add(w.p, mul(w.u, 6))], 5.4, m); } return W.length > 0;
+  };
 
   // ---- every piece: the named polygons, then the patches between the streets.
   const all = []; OPEN.forEach((o, i) => { const b = bbox(o.pts).map((v, k) => v + (k < 2 ? -18 : 18)), cells = []; for (let j = Math.max(0, Math.floor(b[1] - GZ)); j <= Math.min(GH - 1, Math.ceil(b[3] - GZ)); j++) for (let k = Math.max(0, Math.floor(b[0] - GX)); k <= Math.min(GW - 1, Math.ceil(b[2] - GX)); k++) { const p = [GX + k + 0.5, GZ + j + 0.5]; if (G.grown[j * GW + k] === i + 1 && land.roadAt(p) > 0 && land.laneAt(p) > 0) cells.push(j * GW + k); } if (cells.length > 60) all.push([piece(o.n, o.k, cells), o.pts]); else report.push(`${o.n}: no land left`); });

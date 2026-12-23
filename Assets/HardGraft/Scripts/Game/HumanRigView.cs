@@ -150,6 +150,55 @@ namespace HardGraft.Game
             for (int i = 0; i < bones.Length; i++) follows[i] = list.TryGetValue(bones[i].name, out var fo) ? fo : null;
 
             animator = new FighterAnimator(fighter, m, traits, height);
+            Merge(body);
+        }
+
+        // ---------------------------------------------------------------- one skin
+        // A person comes as a dozen meshes (body, eyes, hair, each garment) on the same bones. Drawn apart, every one is
+        // skinned, measured and culled on its own every frame, seen or not; as one mesh with a material each they look the
+        // same for a fraction of the work. Each model is merged once and shared by everyone who wears it.
+        sealed class Merged { public Mesh mesh; public List<int> parts = new List<int>(); }
+        static readonly Dictionary<Mesh, Merged> merged = new Dictionary<Mesh, Merged>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ForgetMerged() => merged.Clear();
+
+        void Merge(SkinnedMeshRenderer body)
+        {
+            var skins = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            // The box to cull by, round the hips: big enough for any pose, arms out or flat on the floor.
+            var box = new Bounds(Vector3.zero, Vector3.one * 2.9f);
+            if (!merged.TryGetValue(body.sharedMesh, out var g)) merged[body.sharedMesh] = g = Together(body, skins);
+            foreach (var s in skins) if (s.rootBone != null) { s.updateWhenOffscreen = false; s.localBounds = box; }
+            if (g.mesh == null) return;
+            var mats = new List<Material>();
+            foreach (int i in g.parts) { mats.Add(skins[i].sharedMaterial); if (skins[i] != body) skins[i].enabled = false; }
+            body.sharedMesh = g.mesh; body.sharedMaterials = mats.ToArray(); body.localBounds = box;
+        }
+
+        static Merged Together(SkinnedMeshRenderer body, SkinnedMeshRenderer[] skins)
+        {
+            var g = new Merged(); var bones = body.bones; var bind = body.sharedMesh.bindposes; var root = body.transform.localToWorldMatrix;
+            if (!body.sharedMesh.isReadable) return g;
+            var at = new Dictionary<Transform, int>(); for (int i = 0; i < bones.Length; i++) at[bones[i]] = i;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var tan = new List<Vector4>(); var uv = new List<Vector2>(); var col = new List<Color>(); var w = new List<BoneWeight>(); var tris = new List<int[]>();
+            for (int k = 0; k < skins.Length; k++)
+            {
+                var s = skins[k]; var m = s.sharedMesh; if (m == null || !m.isReadable || !s.enabled || !s.gameObject.activeInHierarchy || m.subMeshCount != 1 || s.sharedMaterials.Length != 1 || s.transform.localToWorldMatrix != root) continue;
+                // The same bones, bound the same way (their order may differ), or it stays as it is.
+                var own = s.bones; var b = m.bindposes; var to = new int[own.Length]; bool same = own.Length == b.Length;
+                for (int i = 0; same && i < own.Length; i++) { same = own[i] != null && at.TryGetValue(own[i], out to[i]); if (same) for (int e = 0; e < 16; e++) if (Mathf.Abs(b[i][e] - bind[to[i]][e]) > 1e-3f) { same = false; break; } }
+                if (!same) continue;
+                int first = v.Count, count = m.vertexCount;
+                void Take<T>(List<T> all, T[] part, T none) { if (part != null && part.Length == count) all.AddRange(part); else for (int i = 0; i < count; i++) all.Add(none); }
+                Take(v, m.vertices, default); Take(n, m.normals, Vector3.up); Take(tan, m.tangents, new Vector4(1, 0, 0, 1)); Take(uv, m.uv, default); Take(col, m.colors, Color.white);
+                var bw = m.boneWeights; for (int i = 0; i < bw.Length; i++) { var q = bw[i]; q.boneIndex0 = to[q.boneIndex0]; q.boneIndex1 = to[q.boneIndex1]; q.boneIndex2 = to[q.boneIndex2]; q.boneIndex3 = to[q.boneIndex3]; w.Add(q); }
+                var t = m.GetTriangles(0); for (int i = 0; i < t.Length; i++) t[i] += first; tris.Add(t); g.parts.Add(k);
+            }
+            if (g.parts.Count < 2 || w.Count != v.Count || !g.parts.Contains(System.Array.IndexOf(skins, body))) { g.parts.Clear(); return g; }
+            var mesh = new Mesh { name = body.sharedMesh.name + " (one skin)", hideFlags = HideFlags.DontSave, indexFormat = v.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(tan); mesh.SetUVs(0, uv); mesh.SetColors(col); mesh.boneWeights = w.ToArray(); mesh.bindposes = bind; mesh.subMeshCount = tris.Count;
+            for (int i = 0; i < tris.Count; i++) mesh.SetTriangles(tris[i], i, false);
+            mesh.RecalculateBounds(); mesh.UploadMeshData(true); g.mesh = mesh; return g;
         }
 
         /// <summary>The web game's XYZ Euler (R = Rx·Ry·Rz) as a quaternion, mirrored into Unity's frame.</summary>
