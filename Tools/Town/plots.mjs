@@ -25,7 +25,14 @@ export class Land {
       for (let j = Math.max(0, Math.floor((cz - R - Z0) / C)); j <= Math.min(NZ - 1, Math.ceil((cz + R - Z0) / C)); j++) for (let k = Math.max(0, Math.floor((cx - R - X0) / C)); k <= Math.min(NX - 1, Math.ceil((cx + R - X0) / C)); k++) { const d = Math.hypot(X0 + (k + 0.5) * C - cx, Z0 + (j + 0.5) * C - cz) - h, q = j * NX + k; if (d < this.road[q]) this.road[q] = d; } }
     // Land that isn't for plots (negative: why).
     this.fill(RIVER, -1); this.fill(ribbon(CANAL, 20), -2); this.fill(ribbon(RAIL, 16), -3); this.fill(ribbon(BURN, 12), -4);
-    OPEN.forEach((o, i) => this.fill(o.pts, -100 - i)); net.game.streets.forEach((g, i) => this.fill(corridor(g, 0.6), -300 - i));
+    OPEN.forEach((o, i) => this.fill(o.pts, -100 - i)); OPEN.forEach((o, i) => this.reach(o, i)); net.game.streets.forEach((g, i) => this.fill(corridor(g, 0.6), -300 - i));
+  }
+  /** Land that people go to must be reachable: where no road runs beside it, keep a way through to the nearest ones. */
+  reach(o, i) {
+    const pts = [], want = o.k === 'park' ? 3 : 2; for (let k = 0; k < o.pts.length; k++) { const a = o.pts[k], b = o.pts[(k + 1) % o.pts.length], L = len(sub(b, a)); for (let t = 0; t < L; t += 3) pts.push(lerp(a, b, t / L)); }
+    const near = [], got = []; for (const p of pts) { const d = this.roadAt(p); if (d < 14) near.push(p); } for (const p of near) if (!got.some((q) => len(sub(q, p)) < 70)) got.push(p); if (got.length >= want) return;
+    const c = []; for (const p of pts) { let d = this.roadAt(p); if (d < 14 || d > 46) continue; let q = p, out = null; for (let n = 0; n < 60 && this.roadAt(q) > 0.3; n++) { if (!out) { let b = 1e9; for (let a = 0; a < 360; a += 10) { const u = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)], v = this.roadAt(add(q, mul(u, 2))); if (v < b) { b = v; out = u; } } } q = add(q, out); const w = this.ownAt(q); if (w < 0 && w !== -100 - i) { q = null; break; } } if (q && this.roadAt(q) <= 0.3) c.push({ a: add(p, mul(out, -3)), b: q, l: len(sub(q, p)) }); }
+    c.sort((a, b) => a.l - b.l); for (const w of c) { if (got.length >= want) break; if (got.some((q) => len(sub(q, w.b)) < 75)) continue; got.push(w.b); this.fill(ribbon([w.a, w.b], 7), -100 - i); }
   }
   fill(poly, v, only = false) {
     const b = bbox(poly);

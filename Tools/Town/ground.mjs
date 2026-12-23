@@ -31,9 +31,12 @@ export function ground(net, ps, land, det) {
     c.name = named ? named[0] : null;
     for (const q of c.cells) g[q] = id(c.kind);
   }
+  // A park or ground reaches the pavement: the leftover strip round it is its own.
+  const grown = new Uint8Array(g.length); { let q = []; for (let i = 0; i < g.length; i++) { const o = land.ownAt(P0(i)); if (o <= -100 && o > -300 && land.roadAt(P0(i)) > 0) { grown[i] = -99 - o; q.push(i); } } for (let n = 0; n < 16; n++) { const nx = []; for (const i of q) for (const m of [i - 1, i + 1, i - GW, i + GW]) if (m >= 0 && m < g.length && !grown[m] && free[m] && !(lab[m] && patches[lab[m] - 1].name)) { grown[m] = grown[i]; g[m] = id(OPEN[grown[i] - 1].k); if (!lab[m]) lab[m] = -1; nx.push(m); } q = nx; } }
+  for (const c of patches) { c.cells = c.cells.filter((q) => !grown[q]); c.a = c.cells.length; }
   // Slivers take the kind beside them; between terraces they're a paved alley.
   const sl = []; for (let q = 0; q < g.length; q++) if (free[q] && !lab[q]) sl.push(q);
-  for (const q of sl) { const p = P0(q); let k = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) { const m = q + a + b * GW; if (m >= 0 && lab[m]) { k = id(patches[lab[m] - 1].kind); break; } } if (!k) { let o = null; for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1], [1.5, 1.5], [-1.5, -1.5]]) { o = det.plotAt(add(p, d)); if (o) break; } k = o && (P[o.prof].yard || H[o.model].shop) ? id('alley') : id(land.roadAt(p) < 1.5 ? 'verge' : 'gap'); } g[q] = k; }
+  for (const q of sl) { const p = P0(q); let k = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) { const m = q + a + b * GW; if (m >= 0 && lab[m] > 0 && !grown[m]) { k = id(patches[lab[m] - 1].kind); break; } } if (!k) { let o = null; for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1], [1.5, 1.5], [-1.5, -1.5]]) { o = det.plotAt(add(p, d)); if (o) break; } k = o && (P[o.prof].yard || H[o.model].shop) ? id('alley') : id(land.roadAt(p) < 1.5 ? 'verge' : 'gap'); } g[q] = k; }
   // Ground runs on under everything else, so nothing shows a hole at its edges.
   const under = g.slice(); { let q = []; for (let i = 0; i < under.length; i++) if (under[i]) q.push(i); for (let r = 0; r < 3; r++) { const nx = []; for (const i of q) for (const m of [i - 1, i + 1, i - GW, i + GW]) if (m >= 0 && m < under.length && !under[m] && under[i] !== id('water')) { under[m] = under[i]; nx.push(m); } q = nx; } }
 
@@ -61,5 +64,5 @@ export function ground(net, ps, land, det) {
   const DENS = { wood: [0.018, 5.5, 0.4], dene: [0.013, 6, 0.45], green: [0.0035, 11, 0.2], verge: [0.006, 9, 0.3], common: [0.0016, 9, 0.55], canalside: [0.004, 9, 0.5], riverside: [0.003, 9, 0.6], railside: [0.008, 5, 0.75], field: [0.00035, 14, 0.2], park: [0, 9, 0], churchyard: [0.005, 9, 0.25], cemetery: [0.0028, 12, 0.2] };
   for (let q = 0; q < g.length; q++) { const d = DENS[KIND[g[q]]]; if (!d || r() > d[0]) continue; const p = P0(q); if (!clear(p, 2.6)) continue; if (det.plotAt(add(p, [1.6, 0])) || det.plotAt(add(p, [-1.6, 0])) || det.plotAt(add(p, [0, 1.6])) || det.plotAt(add(p, [0, -1.6])) || ['water', 'rail'].includes(kindAt(add(p, [2, 0]))) || ['water', 'rail'].includes(kindAt(add(p, [-2, 0]))) || kindAt(add(p, [0, 2])) === 'water' || kindAt(add(p, [0, -2])) === 'water') continue;
     if (r() < d[2]) put(I.shrub, p, 0.8 + r() * 0.9, 2.4); else { const m = pick(TREES), room = land.roadAt(p) > 6; put(room ? m : I.tree1, p, 0.75 + r() * 0.45, d[1]); } }
-  return { g, under, patches, edges, kindAt };
+  return { g, under, grown, patches, edges, kindAt };
 }

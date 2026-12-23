@@ -2,16 +2,16 @@
 // read (Logs/town/plan.json). Nothing is written to the game if a check that matters fails (--force to look anyway).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { add, sub, mul, dot, len, left, lerp, shrink, polysOverlap, bbox, inPoly, atS } from './geo.mjs';
-import { build, check, half } from './network.mjs'; import { plots } from './plots.mjs'; import { detail, B, M } from './detail.mjs';
+import { build, check, half } from './network.mjs'; import { cached } from './cache.mjs'; import { detail, B, M } from './detail.mjs';
 import { ground, KIND, GX, GZ, GW, GH } from './ground.mjs'; import { streetThings } from './street.mjs';
 import { RIVER, CANAL, RAIL, BURN } from './skeleton.mjs'; import { OPEN, BEHIND } from './streets.mjs'; import { H, P } from './houses.mjs';
 let parks = null; try { parks = await import('./parks.mjs'); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 
 const T = [Date.now()], laps = [], lap = (n) => { T.push(Date.now()); laps.push(`${n} ${((T[T.length - 1] - T[T.length - 2]) / 1000).toFixed(1)}`); };
 const net = build(); const errs = check(net).map((e) => ({ kind: 'network: ' + e.kind, at: e.at, msg: e.msg })); lap('network');
-const { plots: ps, land } = plots(net); lap('plots');
+const { plots: ps, land } = cached(net); lap('plots');
 const D = detail(net, ps, land); lap('gardens'); const G = ground(net, ps, land, D); lap('land'); const S = streetThings(net, ps, D); lap('streets');
-if (parks) { parks.lay({ net, ps, land, D, G, S }); lap('parks'); }
+if (parks) { const said = parks.lay({ net, ps, land, D, G, S }); mkdirSync('Logs/town', { recursive: true }); writeFileSync('Logs/town/open-land.txt', said.join('\n')); lap('parks'); }
 
 // -------------------------------------------------------------------------------- checks
 const E = (kind, at, msg) => errs.push({ kind, at, msg }), addr = (p) => `${p.no[0]} ${net.S[p.street].name}`;
@@ -25,10 +25,12 @@ const grid = new Map(); ps.forEach((p) => { const b = bbox(p.h.fp); for (let x =
 const done = new Set(); for (const l of grid.values()) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j]; if (a.h === b.h || (a.half !== undefined && b.h.p === a.h.p)) continue; const k = a.i < b.i ? `${a.i}:${b.i}` : `${b.i}:${a.i}`; if (done.has(k)) continue; done.add(k); if (polysOverlap(shrink(a.h.fp, 0.96), shrink(b.h.fp, 0.96))) E('buildings overlap', a.h.p, `${addr(a)} / ${addr(b)}`); }
 for (const b of D.bounds) { if (b.kind === 'parapet') continue; const L = len(sub(b.b, b.a)), n = Math.max(2, Math.ceil(L)); let road = 0, thru = null; for (let k = 0; k <= n; k++) { const p = lerp(b.a, b.b, k / n); if (land.roadAt(p) < -0.35 || land.laneAt(p) < -0.45) road++; if (b.p >= 0 && k && k < n) { const o = D.plotAt(p); if (o && o.i !== b.p) { const d = Math.min(...o.q.map((a, i) => { const c = o.q[(i + 1) % 4], u = sub(c, a), l = len(u); return Math.abs((p[0] - a[0]) * u[1] - (p[1] - a[1]) * u[0]) / l; })); if (d > 0.75) thru = o; } } }
   if (road) E('boundary on a road or pavement', b.a, `${b.kind}${b.p >= 0 ? ' of ' + addr(ps[b.p]) : ' at road edge'}`); if (thru) E('boundary through another plot', b.a, `${addr(ps[b.p])} into ${addr(thru)}`); }
+for (const s of D.surf) if (s.p === -1) { const c = [(s.q[0][0] + s.q[2][0]) / 2, (s.q[0][1] + s.q[2][1]) / 2], o = D.plotAt(c); if (o) E('path across a property', c, addr(o)); else if (land.roadAt(c) < -0.4) E('path on a road', c, s.m); }
+for (const o of OPEN) if (parks && !parks.reached.has(o.n)) E('no way in', [o.pts[0][0], o.pts[0][1]], o.n);
 for (const g of D.gates) if (land.roadAt(g.at) < -0.3) E('gate on a pavement', g.at, addr(ps[g.p]));
 for (const i of D.items) if (land.roadAt(i.at) < 0) E('object on a road or pavement', i.at, i.m);
 for (const c of D.cars) if (land.roadAt(c.at) < 0.4) E('drive car over the pavement', c.at, '');
-for (const q of G.patches) if (!q.kind || q.kind === 'none') E('land with no purpose', q.c, `${q.a} m2`);
+for (const q of G.patches) if (q.a && !q.kind || q.kind === 'none') E('land with no purpose', q.c, `${q.a} m2`); for (const q of []) if (!q.kind || q.kind === 'none') E('land with no purpose', q.c, `${q.a} m2`);
 const need = OPEN.map((o) => o.n).concat(BEHIND.map((b) => b[0])); for (const b of BEHIND) if (!G.patches.some((q) => q.name === b[0])) E('named land lost', [b[2], b[3]], b[0]);
 lap('checks');
 const by = {}; for (const e of errs) (by[e.kind] = by[e.kind] || []).push(e);

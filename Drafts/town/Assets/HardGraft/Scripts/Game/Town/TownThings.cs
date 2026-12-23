@@ -1,0 +1,154 @@
+using System.Collections;
+using System.Collections.Generic;
+using HardGraft.Game.World;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace HardGraft.Game.TownPlan
+{
+    /// <summary>Things standing in gardens, streets and open land. Trees are seen from further off than a bin is.</summary>
+    public abstract class TownItems : IWorldLayer
+    {
+        public abstract string Name { get; } public abstract int Order { get; } public abstract float Radius { get; }
+        protected abstract bool Mine(Vector3 size);
+        public void Unload(RectInt cell) { }
+
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        {
+            var d = TownData.Load(); if (d == null) yield break; int n = 0;
+            foreach (int i in d.itemsIn.In(cell))
+            {
+                var q = d.items[i]; string id = d.names[q.m]; var m = ModelStock.Get(id); if (m == null || !Mine(m.size * q.s)) continue;
+                var tint = id == "bin.green" ? new Color(0.45f, 0.75f, 0.50f) : id == "bin.blue" ? new Color(0.45f, 0.60f, 1f) : Tone(m.entry.role, i);
+                ModelStock.Put(m, parent, new Vector3(q.p.x, 0.01f, q.p.y), q.yaw, Vector3.one * q.s, tint, ShadowCastingMode.On);
+                if ((++n & 3) == 0) yield return null;
+            }
+            foreach (var step in More(d, cell, parent)) yield return step;
+        }
+        protected virtual IEnumerable More(TownData d, RectInt cell, Transform parent) { yield break; }
+
+        static readonly Color[] Leaves = { Color.white, new Color(0.88f, 0.94f, 0.80f), new Color(1f, 1f, 0.84f), new Color(0.80f, 0.86f, 0.80f) };
+        static Color Tone(string role, int i) => role != null && (role.StartsWith("tree") || role == "shrub") ? Leaves[TownBuildings.Hash(i, 9) & 3] : Color.white;
+    }
+
+    public sealed class TownTrees : TownItems
+    {
+        public override string Name => "town trees"; public override int Order => 14; public override float Radius => 300;
+        protected override bool Mine(Vector3 s) => s.y > 2.6f;
+    }
+
+    public sealed class TownSmallThings : TownItems
+    {
+        public override string Name => "town things"; public override int Order => 22; public override float Radius => 105;
+        protected override bool Mine(Vector3 s) => s.y <= 2.6f;
+
+        protected override IEnumerable More(TownData d, RectInt cell, Transform parent)
+        {
+            foreach (int i in d.gatesIn.In(cell))
+            {
+                var g = d.gates[i]; var m = ModelStock.Get(d.names[g.m]); if (m == null) continue;
+                float wide = g.w / Mathf.Max(0.3f, m.size.x), tall = g.h > 0 ? g.h / m.size.y : 1f; var at = new Vector3(g.p.x, 0.02f, g.p.y); float yaw = g.yaw;
+                // A front gate stands open against its post; side and back gates are shut.
+                if (g.h <= 0 && g.w < 1.4f) { var r = Quaternion.Euler(0, yaw, 0); float swing = 78; at += r * new Vector3(g.w / 2, 0, 0) + Quaternion.Euler(0, yaw + swing, 0) * new Vector3(-g.w / 2, 0, 0); yaw += swing; }
+                ModelStock.Put(m, parent, at, yaw, new Vector3(wide, tall, 1), Color.white, ShadowCastingMode.On);
+                yield return null;
+            }
+            foreach (int i in d.flatIn.In(cell)) { var q = d.flat[i]; var m = ModelStock.Get(d.names[q.m]); if (m != null) ModelStock.Put(m, parent, new Vector3(q.p.x, TownGround.RoadY - m.size.y + 0.012f, q.p.y), q.yaw, Vector3.one, Color.white, ShadowCastingMode.Off); }
+            yield return null;
+            foreach (int i in d.signsIn.In(cell))
+            {
+                var s = d.signs[i]; var root = new GameObject("street name").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(s.p.x, 0, s.p.y), Quaternion.Euler(0, s.yaw + 180, 0));   // a board reads from its -Z side
+                string text = s.name.ToUpperInvariant(); float w = Mathf.Clamp(0.32f + text.Length * 0.075f, 0.8f, 1.7f);
+                ShopSigns.Board(root, text, new Color(0.93f, 0.93f, 0.90f), new Color(0.06f, 0.06f, 0.07f), new Vector3(0, 0.62f, 0), w, 0.24f, 0.03f);
+                foreach (int k in new[] { -1, 1 }) { var post = GameObject.CreatePrimitive(PrimitiveType.Cube); Kill(post.GetComponent<Collider>()); post.transform.SetParent(root, false); post.transform.localPosition = new Vector3(k * w * 0.36f, 0.36f, 0.035f); post.transform.localScale = new Vector3(0.05f, 0.76f, 0.04f); post.GetComponent<MeshRenderer>().sharedMaterial = TownMaterials.Get("DarkIron"); }
+                yield return null;
+            }
+            foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; ModelStock.Put(ModelStock.Get("8h1nmzme"), parent, new Vector3(s.p.x, 0.02f, s.p.y), s.yaw, Vector3.one, Color.white, ShadowCastingMode.On); }
+        }
+        static void Kill(Object o) { if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o); }
+    }
+
+    public sealed class TownLamps : IWorldLayer
+    {
+        public string Name => "town lamps"; public int Order => 20; public float Radius => 220;
+        public void Unload(RectInt cell) { }
+        /// <summary>Which way each lamp model's arm reaches, and where its column stands (in its own frame).</summary>
+        static readonly Dictionary<string, (Vector3 pole, float yaw)> shape = new Dictionary<string, (Vector3, float)>();
+
+        static (Vector3 pole, float yaw) Shape(ModelStock.Model m)
+        {
+            if (shape.TryGetValue(m.id, out var s)) return s;
+            Vector3 low = Vector3.zero, high = Vector3.zero; int nl = 0, nh = 0;
+            foreach (var p in m.parts) { if (!p.mesh.isReadable) continue; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); foreach (var v in p.mesh.vertices) { var q = x.MultiplyPoint3x4(v); if (q.y < 0.4f) { low += q; nl++; } if (q.y > m.size.y * 0.8f) { high += q; nh++; } } }
+            var pole = nl > 0 ? low / nl : new Vector3(0, 0, -m.size.z / 2 + 0.1f); var arm = (nh > 0 ? high / nh : new Vector3(0, 0, m.size.z / 2)) - pole; pole.y = 0; arm.y = 0;
+            return shape[m.id] = (pole, arm.sqrMagnitude > 0.01f ? Mathf.Atan2(arm.x, arm.z) * Mathf.Rad2Deg : 0);
+        }
+
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        {
+            var d = TownData.Load(); if (d == null) yield break;
+            foreach (int i in d.lampsIn.In(cell))
+            {
+                var l = d.lamps[i]; var m = ModelStock.Get(l.main ? "7kt11g9k" : "0t9uq23s"); if (m == null) continue; var (pole, reach) = Shape(m); float k = l.main ? 1.25f : 0.95f;
+                float yaw = Mathf.Atan2(l.over.x, l.over.y) * Mathf.Rad2Deg - reach; var at = new Vector3(l.p.x, 0.02f, l.p.y); var root = new GameObject("lamp"); root.transform.SetParent(parent, false); root.transform.position = at;
+                ModelStock.Put(m, root.transform, at - Quaternion.Euler(0, yaw, 0) * pole * k, yaw, Vector3.one * k, Color.white, ShadowCastingMode.On);
+                StreetLamp.Fit(root, at);
+                yield return null;
+            }
+        }
+    }
+
+    /// <summary>What stops you: houses, walls, fences, water's edges, trunks and posts, near the player only.</summary>
+    public sealed class TownSolids : IWorldLayer
+    {
+        public string Name => "town solids"; public int Order => 5; public float Radius => 70;
+        public void Unload(RectInt cell) { }
+
+        static void Box(Transform parent, string name, Vector2 p, float yaw, Vector3 size, float y0 = 0)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(new Vector3(p.x, y0 + size.y / 2, p.y), Quaternion.Euler(0, yaw, 0)); go.AddComponent<BoxCollider>().size = size;
+        }
+        static void Along(Transform parent, string name, Vector2 a, Vector2 b, float high, float thick) { var v = b - a; if (v.sqrMagnitude > 0.01f) Box(parent, name, (a + b) / 2, Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, new Vector3(thick, high, v.magnitude)); }
+
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        {
+            var d = TownData.Load(); if (d == null) yield break; int n = 0;
+            foreach (int i in d.plotsIn.In(cell))
+            {
+                var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model]; var s = TownBuildings.Drawn(id) ? TownBuildings.WorksSize(id == "unit") : ModelStock.Get(id)?.size ?? Vector3.zero;
+                if (s.x > 0) Box(parent, "house", p.house, p.yaw, new Vector3(s.x, s.y, s.z - 0.3f)); if ((++n & 7) == 0) yield return null;
+            }
+            foreach (int i in d.boundsIn.In(cell)) { var b = d.bounds[i]; string k = d.boundKinds[b.kind]; if (k == "goal") { Box(parent, k, b.a, 0, new Vector3(0.12f, b.h, 0.12f)); Box(parent, k, b.b, 0, new Vector3(0.12f, b.h, 0.12f)); continue; } Along(parent, k, b.a, b.b, Mathf.Max(1, b.h), k == "hedge" ? 0.6f : k is "wall" or "lowwall" or "stone" or "villa" or "parapet" ? 0.25f : 0.1f); if ((++n & 7) == 0) yield return null; }
+            foreach (int i in d.gatesIn.In(cell)) { var g = d.gates[i]; if (g.h > 0) Box(parent, "gate", g.p, g.yaw, new Vector3(g.w, 1.8f, 0.1f)); }
+            foreach (int i in d.lampsIn.In(cell)) Box(parent, "lamp", d.lamps[i].p, 0, new Vector3(0.2f, 4, 0.2f));
+            yield return null;
+            foreach (int i in d.itemsIn.In(cell))
+            {
+                var q = d.items[i]; var m = ModelStock.Get(d.names[q.m]); if (m == null || m.entry.role == "park.court") continue; bool tree = m.entry.role != null && m.entry.role.StartsWith("tree"); var s = m.size * q.s;
+                Box(parent, tree ? "trunk" : "thing", q.p, q.yaw, tree ? new Vector3(0.4f, 3, 0.4f) : new Vector3(s.x * 0.85f, s.y, s.z * 0.85f)); if ((++n & 7) == 0) yield return null;
+            }
+            foreach (int i in d.carsIn.In(cell)) { var c = d.cars[i]; var m = TownCars.Model(c); if (m != null) Box(parent, "parked car", c.p, c.yaw, new Vector3(m.size.x * 0.95f, 1.4f, m.size.z * 0.97f)); }
+            yield return null;
+            // The water's edge, except where something crosses it.
+            foreach (var (line, half) in new[] { (d.canal, 5f), (d.burn, 2.2f), (d.river, 0f) })
+                for (int i = 1; i < line.Length; i++)
+                {
+                    var v = line[i] - line[i - 1]; float len = v.magnitude; if (len < 0.01f) continue; v /= len; var side = new Vector2(-v.y, v.x);
+                    if (Mathf.Min(line[i].x, line[i - 1].x) - 8 > cell.xMax || Mathf.Max(line[i].x, line[i - 1].x) + 8 < cell.xMin || Mathf.Min(line[i].y, line[i - 1].y) - 8 > cell.yMax || Mathf.Max(line[i].y, line[i - 1].y) + 8 < cell.yMin) continue;
+                    for (float t = 0; t < len; t += 2) foreach (int k in half > 0 ? new[] { 1, -1 } : new[] { 0 })
+                    {
+                        var p = line[i - 1] + v * (t + 1) + side * (half * k); if (!Cells.Owns(cell, new Vector3(p.x, 0, p.y)) || Crossed(d, p)) continue;
+                        Along(parent, "water's edge", p - v * 1.05f, p + v * 1.05f, 1.4f, 0.2f);
+                    }
+                    yield return null;
+                }
+        }
+
+        /// <summary>Is a road, its pavement, a lane or a path here?</summary>
+        static bool Crossed(TownData d, Vector2 p)
+        {
+            foreach (int i in d.segsNear.In(Cells.At(new Vector3(p.x, 0, p.y)))) { ref var g = ref d.segs[i]; if (TownData.SegDist(p, g.a, g.b, out _) < d.streets[g.street].Half + 0.3f) return true; }
+            return false;
+        }
+    }
+}

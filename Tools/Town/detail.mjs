@@ -4,8 +4,8 @@ import { add, sub, mul, dot, len, norm, left, lerp, inPoly, centroid, shrink } f
 import { half } from './network.mjs';
 import { H, P } from './houses.mjs';
 /** Boundary kinds, in the order Unity knows them. */
-export const B = ['wall', 'lowwall', 'fence', 'picket', 'hedge', 'dwarf', 'palisade', 'villa', 'rail', 'knee', 'chain', 'stone', 'parapet'];
-export const M = ['grass', 'flags', 'concrete', 'tarmac', 'gravel', 'block', 'soil', 'setts', 'patio', 'meadow'];
+export const B = ['wall', 'lowwall', 'fence', 'picket', 'hedge', 'dwarf', 'palisade', 'villa', 'rail', 'knee', 'chain', 'stone', 'parapet', 'goal', 'grave'];
+export const M = ['grass', 'flags', 'concrete', 'tarmac', 'gravel', 'block', 'soil', 'setts', 'patio', 'meadow', 'line'];
 const I = { shed: 'bwgnb53a', shed2: 'ylw717hs', dryer: '8n233142', dryer2: 'mdoiyo5x', bbq: 'psbvrtdq', bbq2: 'lziel00k', swing: 'ty54wk9o', picnic: 'm7t9zavy', shrub: 'lfdzx988', tree1: 'feci3pu0', tree2: 'ko64jaml', maple: 'bg1ifblr', conifer: '7xugzd2h', conifer2: 'obsg2cc3', big: 'zafblut8', pot: 'rxcjf5it', pot2: 'gvcxikxb', olive: '6vxohej3', pergola: 'v7gkrdxs', dustbin: 'hdig1uy1',
   gGarden: 'kzxy3mgg', gIron: 'qjcf5s36', gSide: 'en1eynqt', gYard: 'com85t0r', gRed: 'e7gqrxjn', gWorks: 'vp2xcc5u' };
 export { I };
