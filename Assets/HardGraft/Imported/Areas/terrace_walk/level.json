@@ -1,0 +1,201 @@
+{
+ "id": "terrace_walk",
+ "def": {
+  "id": "terrace_walk",
+  "name": "Terrace Walk",
+  "district": "Kirkgate",
+  "theme": "stadium",
+  "facades": [
+   {
+    "kind": "semi",
+    "x0": 0,
+    "x1": 14
+   },
+   {
+    "kind": "terrace",
+    "x0": 14,
+    "x1": 36
+   },
+   {
+    "kind": "hoarding",
+    "x0": 36,
+    "x1": 44
+   },
+   {
+    "kind": "terrace",
+    "x0": 44,
+    "x1": 60,
+    "label": "back"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 6,
+    "z": -1.25,
+    "colour": "#2d5a2d"
+   },
+   {
+    "kind": "postbox",
+    "x": 20,
+    "z": -1.4
+   },
+   {
+    "kind": "skip",
+    "x": 40,
+    "z": -1
+   },
+   {
+    "kind": "cone",
+    "x": 52,
+    "z": 0.6
+   }
+  ],
+  "pickups": [
+   {
+    "id": "programme_box",
+    "kind": "secret",
+    "x": 46,
+    "z": -1.5,
+    "label": "An old programme box behind the turnstiles",
+    "reward": {
+     "cash": 60,
+     "items": [
+      "watch_gold"
+     ]
+    }
+   },
+   {
+    "id": "tenner",
+    "kind": "cash",
+    "x": 26,
+    "z": 0.8,
+    "amount": 10
+   }
+  ],
+  "containers": [
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 40,
+    "z": -0.1,
+    "label": "Search the skip",
+    "loot": "skip"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "away_fans",
+    "triggerX": 30,
+    "lock": [
+     20,
+     44
+    ],
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 40,
+     "xp": 110
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 32,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 54,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 9,
+    "range": 11
+   }
+  ],
+  "objective": "A short cut from Hollins to the ground, if the gate’s open",
+  "bounds": {
+   "minX": 0,
+   "maxX": 60,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 1.5,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 58.5,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_stadium",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "stadium",
+    "toEntry": "from_terrace_walk",
+    "label": "Kirkgate Ground",
+    "requires": "has_stadium_key",
+    "lockedText": "The ground’s service gate is locked this end too. Someone at the Old Market has a key."
+   },
+   {
+    "id": "to_residential",
+    "kind": "edge",
+    "side": "right",
+    "x": 60,
+    "z": 0,
+    "to": "residential",
+    "toEntry": "from_terrace_walk",
+    "label": "Hollins Estate"
+   }
+  ],
+  "weather": "clear"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -9.25
+  },
+  "max": {
+   "x": 60.29999997615814,
+   "y": 7.956706523895264,
+   "z": 0.7149999737739563
+  }
+ }
+}

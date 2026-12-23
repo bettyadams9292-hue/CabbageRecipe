@@ -1,0 +1,324 @@
+{
+ "id": "underground",
+ "def": {
+  "id": "underground",
+  "name": "Deep Line",
+  "district": "Deep Line",
+  "theme": "underground",
+  "bounds": {
+   "minX": 0,
+   "maxX": 88,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": -0.2,
+    "facing": 1
+   },
+   {
+    "id": "metro_deep_line",
+    "x": 44,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 86,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "metro_deep_line",
+    "kind": "door",
+    "x": 44,
+    "z": -1.5,
+    "to": "metro_deep_line",
+    "toEntry": "street",
+    "label": "Down to Deep Line station",
+    "requires": "boss_underground",
+    "lockedText": "Shutters down. Deep Line station opens once the Underground King’s found on the Deep Line."
+   },
+   {
+    "id": "to_factory",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "factory",
+    "toEntry": "right",
+    "label": "Harrow & Lowe Works"
+   },
+   {
+    "id": "to_territory",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 88,
+    "z": 0,
+    "to": "territory",
+    "toEntry": "left",
+    "label": "The Pit"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "platform",
+    "x0": 0,
+    "x1": 88,
+    "label": "KIRKGATE ROAD"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 10,
+    "z": -1.3
+   },
+   {
+    "kind": "vending",
+    "x": 18,
+    "z": -1.25
+   },
+   {
+    "kind": "pillar",
+    "x": 26,
+    "z": -1.25
+   },
+   {
+    "kind": "rubbish_bags",
+    "x": 34,
+    "z": -0.51
+   },
+   {
+    "kind": "pillar",
+    "x": 46.6,
+    "z": -1.25
+   },
+   {
+    "kind": "bench",
+    "x": 52,
+    "z": -1.3
+   },
+   {
+    "kind": "pillar",
+    "x": 62,
+    "z": -1.25
+   },
+   {
+    "kind": "cardboard",
+    "x": 70,
+    "z": -0.51
+   }
+  ],
+  "pickups": [
+   {
+    "id": "torch",
+    "kind": "item",
+    "item": "w_torch",
+    "x": 6,
+    "z": 0.6
+   },
+   {
+    "id": "aid",
+    "kind": "item",
+    "item": "first_aid",
+    "x": 40,
+    "z": 1
+   },
+   {
+    "id": "bar",
+    "kind": "item",
+    "item": "w_crowbar",
+    "x": 58,
+    "z": 0.8
+   },
+   {
+    "id": "tunnel_stash",
+    "kind": "secret",
+    "x": 84,
+    "z": -1.45,
+    "label": "In a maintenance alcove",
+    "reward": {
+     "cash": 200,
+     "items": [
+      "coin_sovereign"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "vending",
+    "kind": "cupboard",
+    "x": 18,
+    "z": -0.6,
+    "label": "Break into the vending machine",
+    "fixed": [
+     {
+      "id": "energy_drink",
+      "qty": 2
+     },
+     {
+      "id": "protein_bar",
+      "qty": 2
+     }
+    ]
+   },
+   {
+    "id": "bags",
+    "kind": "bag",
+    "x": 34,
+    "z": 0.55,
+    "label": "Search the bags",
+    "loot": "dumpster"
+   },
+   {
+    "id": "office",
+    "kind": "drawers",
+    "x": 74,
+    "z": -1.2,
+    "label": "Search the station office",
+    "loot": "drawers"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "platform",
+    "triggerX": 32,
+    "lock": [
+     20,
+     48
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "knifeman"
+       },
+       {
+        "archetype": "runner"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "gang_enforcer"
+       },
+       {
+        "archetype": "grappler"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 100,
+     "xp": 320
+    },
+    "objective": "Down the platform"
+   },
+   {
+    "id": "crane",
+    "triggerX": 70,
+    "lock": [
+     58,
+     88
+    ],
+    "optional": false,
+    "boss": "underground_king",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Silas Crane holds court at the end of the line"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 14221280,
+    "intensity": 12,
+    "range": 11
+   },
+   {
+    "x": 20,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 14221280,
+    "intensity": 7,
+    "range": 9
+   },
+   {
+    "x": 30,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 14221280,
+    "intensity": 9,
+    "range": 10
+   },
+   {
+    "x": 40,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 14221280,
+    "intensity": 7,
+    "range": 9
+   },
+   {
+    "x": 50,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 14221280,
+    "intensity": 12,
+    "range": 11
+   },
+   {
+    "x": 62,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 14221280,
+    "intensity": 7,
+    "range": 9
+   },
+   {
+    "x": 74,
+    "y": 2.9,
+    "z": -0.3,
+    "colour": 16736320,
+    "intensity": 14,
+    "range": 12
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Find the Underground King"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -13.989999771118164
+  },
+  "max": {
+   "x": 88,
+   "y": 23.059999465942383,
+   "z": 3.991614580154419
+  }
+ }
+}

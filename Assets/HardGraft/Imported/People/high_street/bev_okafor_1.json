@@ -1,0 +1,115 @@
+{
+ "name": "Bev Okafor",
+ "tag": null,
+ "team": "neutral",
+ "background": true,
+ "appearance": {
+  "version": 1,
+  "body": "female",
+  "muscle": 0.7112100050202571,
+  "weight": 0.3215888006146997,
+  "height": 0.9390864003938624,
+  "skinTone": "#b07752",
+  "face": {
+   "headWidth": -0.1055849654600024,
+   "jaw": -0.25223574866540727,
+   "nose": -0.5267860941588878,
+   "brow": 0.1991041572764516,
+   "eyeSpacing": -0.09614624944515526,
+   "ears": -0.26475438997149464
+  },
+  "hair": "crop",
+  "hairColour": "#2a1c12",
+  "greying": 0.20111795477569105,
+  "facialHair": "none",
+  "tattoos": {
+   "leftUpperArm": "none",
+   "rightUpperArm": "none",
+   "leftForearm": "none",
+   "rightForearm": "none",
+   "chest": "none",
+   "neck": "rose"
+  },
+  "inkColour": "#0d0d0d",
+  "faceScar": "brow",
+  "armScar": "none",
+  "top": "leather",
+  "topColour": "#5a1a2a",
+  "bottoms": "workwear",
+  "bottomsColour": "#1b1d22",
+  "shoes": "hitops",
+  "shoesColour": "#5b3a24",
+  "accessories": [],
+  "chainColour": "gold"
+ },
+ "metrics": {
+  "hipsY": 0.8020598888397217,
+  "spine": [
+   0,
+   0.13616935908794403,
+   0.061133336450438946
+  ],
+  "head": [
+   0,
+   0.37848134338855743,
+   0.0077102212235331535
+  ],
+  "shoulder": [
+   0.15585470013320446,
+   0.29464688897132874,
+   0.028282339044380933
+  ],
+  "upperArm": 0.22694117037840517,
+  "foreArm": 0.28620250162639815,
+  "hip": [
+   0.09525329247117043,
+   -0.011023163795471191,
+   0.07855649245902896
+  ],
+  "thigh": 0.36032952003835594,
+  "shin": 0.36587518188885826,
+  "ankleH": 0.07053253799676895,
+  "footFwd": 0.17,
+  "footBack": 0.12
+ },
+ "hipsRest": [
+  0,
+  0.8020598888397217,
+  -0.060145843774080276
+ ],
+ "rootScale": [
+  1,
+  1,
+  1
+ ],
+ "joints": [
+  "hips",
+  "spine",
+  "head",
+  "lShoulder",
+  "lElbow",
+  "rShoulder",
+  "rElbow",
+  "lHip",
+  "lKnee",
+  "rHip",
+  "rKnee",
+  "lFoot",
+  "rFoot"
+ ],
+ "jointNodes": {
+  "hips": "hips",
+  "spine": "spine",
+  "head": "head",
+  "lShoulder": "lShoulder",
+  "lElbow": "lElbow",
+  "rShoulder": "rShoulder",
+  "rElbow": "rElbow",
+  "lHip": "lHip",
+  "lKnee": "lKnee",
+  "rHip": "rHip",
+  "rKnee": "rKnee",
+  "lFoot": "lFoot",
+  "rFoot": "rFoot"
+ }
+}

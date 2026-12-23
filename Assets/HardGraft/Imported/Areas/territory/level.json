@@ -1,0 +1,306 @@
+{
+ "id": "territory",
+ "def": {
+  "id": "territory",
+  "name": "The Pit",
+  "district": "Dunc’s Territory",
+  "theme": "territory",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "from_harrow_cut",
+    "x": 20,
+    "z": -0.9,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_underground",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "underground",
+    "toEntry": "right",
+    "label": "Deep Line"
+   },
+   {
+    "id": "to_hq",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "hq",
+    "toEntry": "left",
+    "label": "Hale House",
+    "requiresAll": [
+     "has_dunc_phone",
+     "boss_docks",
+     "boss_precinct",
+     "boss_nightclub",
+     "boss_stadium"
+    ],
+    "lockedText": "Hale House is locked down. Beat Big Dunc, then break the Docks, the Precinct, the Neon Mile and the Firm."
+   },
+   {
+    "id": "turn_harrow_cut",
+    "kind": "door",
+    "junction": true,
+    "x": 20,
+    "z": -1.5,
+    "to": "harrow_cut",
+    "toEntry": "right",
+    "label": "Turn into Harrow Cut"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "warehouse",
+    "x0": 0,
+    "x1": 20,
+    "label": "CONDEMNED"
+   },
+   {
+    "kind": "hoarding",
+    "x0": 20,
+    "x1": 36
+   },
+   {
+    "kind": "garages",
+    "x0": 36,
+    "x1": 48
+   },
+   {
+    "kind": "warehouse",
+    "x0": 48,
+    "x1": 80,
+    "label": "THE PIT"
+   }
+  ],
+  "props": [
+   {
+    "kind": "drum",
+    "x": 8,
+    "z": -1.4
+   },
+   {
+    "kind": "scrap",
+    "x": 18,
+    "z": 1
+   },
+   {
+    "kind": "skip",
+    "x": 30,
+    "z": -1.2
+   },
+   {
+    "kind": "van",
+    "x": 42,
+    "z": 1.1,
+    "colour": "#202020"
+   },
+   {
+    "kind": "pallets",
+    "x": 50,
+    "z": -1.4
+   },
+   {
+    "kind": "drum",
+    "x": 76,
+    "z": -1.5
+   },
+   {
+    "kind": "drum",
+    "x": 76.7,
+    "z": -1.3
+   }
+  ],
+  "pickups": [
+   {
+    "id": "pipe",
+    "kind": "item",
+    "item": "w_metal_bar",
+    "x": 12,
+    "z": 0.3
+   },
+   {
+    "id": "energy",
+    "kind": "item",
+    "item": "energy_drink",
+    "x": 34,
+    "z": 0.6
+   },
+   {
+    "id": "firstaid",
+    "kind": "item",
+    "item": "first_aid",
+    "x": 47,
+    "z": -1
+   },
+   {
+    "id": "van_stash",
+    "kind": "secret",
+    "x": 42,
+    "z": -0.2,
+    "label": "In the van",
+    "reward": {
+     "items": [
+      "lucky_chain"
+     ],
+     "cash": 100
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 30,
+    "z": -0.35,
+    "label": "Search the skip",
+    "loot": "skip"
+   },
+   {
+    "id": "drums",
+    "kind": "crate",
+    "x": 8,
+    "z": -0.8,
+    "label": "Search behind the drums",
+    "loot": "crate"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "crate1",
+    "kind": "crate",
+    "x": 56,
+    "z": 1.3,
+    "hp": 2,
+    "drops": "plank",
+    "loot": "crate"
+   }
+  ],
+  "weather": "clear",
+  "encounters": [
+   {
+    "id": "gauntlet",
+    "triggerX": 22,
+    "lock": [
+     10,
+     38
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bat"
+       },
+       {
+        "archetype": "hothead"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 150,
+     "xp": 450
+    },
+    "objective": "Get through Dunc’s crew"
+   },
+   {
+    "id": "dunc",
+    "triggerX": 62,
+    "lock": [
+     52,
+     80
+    ],
+    "optional": false,
+    "boss": "dunc",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Into the Pit. Big Dunc is waiting."
+   }
+  ],
+  "lights": [
+   {
+    "x": 14,
+    "y": 4.4,
+    "z": 0.2,
+    "colour": 16742976,
+    "intensity": 13,
+    "range": 13
+   },
+   {
+    "x": 38,
+    "y": 4.4,
+    "z": 0.2,
+    "colour": 16742976,
+    "intensity": 13,
+    "range": 13
+   },
+   {
+    "x": 66,
+    "y": 4.4,
+    "z": 0.2,
+    "colour": 16724000,
+    "intensity": 18,
+    "range": 16
+   }
+  ],
+  "objective": "End it with Big Dunc"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.52
+  },
+  "max": {
+   "x": 79.85000000298024,
+   "y": 2.1396449143439336,
+   "z": 1.6979894638061523
+  }
+ }
+}

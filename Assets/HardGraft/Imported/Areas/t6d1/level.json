@@ -1,0 +1,321 @@
+{
+ "id": "t6d1",
+ "def": {
+  "id": "t6d1",
+  "name": "Crown Heights Market Street",
+  "district": "Crown Heights",
+  "theme": "high_street",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t5d4",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t5d4",
+    "toEntry": "right",
+    "label": "Ironbridge Yard"
+   },
+   {
+    "id": "to_t6d2",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "t6d2",
+    "toEntry": "left",
+    "label": "Crown Heights Quarter"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "shop",
+    "x0": 0,
+    "x1": 9,
+    "label": "ROYAL HEARTH & HOME"
+   },
+   {
+    "kind": "showroom",
+    "x0": 9,
+    "x1": 19,
+    "label": "YATES MOTO"
+   },
+   {
+    "kind": "showroom",
+    "x0": 19,
+    "x1": 28,
+    "label": "YATES MOTORS"
+   },
+   {
+    "kind": "pub",
+    "x0": 28,
+    "x1": 38,
+    "label": "THE ODELL ARMS"
+   },
+   {
+    "kind": "shop",
+    "x0": 38,
+    "x1": 48,
+    "label": "ROYAL THREADS"
+   },
+   {
+    "kind": "shop",
+    "x0": 48,
+    "x1": 58,
+    "label": "STATION JEWELLERS"
+   },
+   {
+    "kind": "shop",
+    "x0": 58,
+    "x1": 66,
+    "label": "OKAFOR GARDEN CENTRE"
+   },
+   {
+    "kind": "showroom",
+    "x0": 66,
+    "x1": 80,
+    "label": "PRITCHARD MOTO"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 4.75,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 11,
+    "z": -1.56
+   },
+   {
+    "kind": "bin",
+    "x": 50.5,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 57.15,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 62.6,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 68.1,
+    "z": -1.64
+   },
+   {
+    "kind": "van",
+    "x": 10.7,
+    "z": 1.83
+   },
+   {
+    "kind": "van",
+    "x": 47.6,
+    "z": 1.83
+   },
+   {
+    "kind": "van",
+    "x": 58.5,
+    "z": 1.83
+   },
+   {
+    "kind": "bus",
+    "x": 68.3,
+    "z": 2.03
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 12.5,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 300,
+    "x": 37,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 9.5,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 53,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 64,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 30,
+    "lock": [
+     19,
+     41
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "bouncer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "rival",
+        "weapon": "crowbar"
+       },
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 730,
+     "xp": 1300
+    },
+    "objective": "Fight your way along Crown Heights Market Street"
+   },
+   {
+    "id": "side",
+    "triggerX": 54,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "elite",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 520,
+     "xp": 800
+    },
+    "objective": "Fight your way along Crown Heights Market Street"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 36,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 61,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 6,
+  "objective": "Head east through Crown Heights"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -49.100196838378906
+  },
+  "max": {
+   "x": 92,
+   "y": 61.604190826416016,
+   "z": 8.800000190734863
+  }
+ }
+}

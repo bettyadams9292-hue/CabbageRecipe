@@ -1,0 +1,321 @@
+{
+ "id": "t5d4",
+ "def": {
+  "id": "t5d4",
+  "name": "Ironbridge Yard",
+  "district": "Ironbridge",
+  "theme": "industrial",
+  "bounds": {
+   "minX": 0,
+   "maxX": 100,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 98,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t5d3",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t5d3",
+    "toEntry": "right",
+    "label": "Ironbridge Quay"
+   },
+   {
+    "id": "to_t6d1",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 100,
+    "z": 0,
+    "to": "t6d1",
+    "toEntry": "left",
+    "label": "Crown Heights Market Street",
+    "requires": "boss_town5",
+    "lockedText": "Big Agnes Rudd holds the road out of Ironbridge. Beat The Forgemaster first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "gym_front",
+    "x0": 0,
+    "x1": 11,
+    "label": "WHITE GYM"
+   },
+   {
+    "kind": "hoarding",
+    "x0": 11,
+    "x1": 21
+   },
+   {
+    "kind": "warehouse",
+    "x0": 21,
+    "x1": 33
+   },
+   {
+    "kind": "hoarding",
+    "x0": 33,
+    "x1": 44
+   },
+   {
+    "kind": "warehouse",
+    "x0": 44,
+    "x1": 64
+   },
+   {
+    "kind": "fence",
+    "x0": 64,
+    "x1": 73
+   },
+   {
+    "kind": "hoarding",
+    "x0": 73,
+    "x1": 84
+   },
+   {
+    "kind": "warehouse",
+    "x0": 84,
+    "x1": 100
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 6.4,
+    "z": -1.56
+   },
+   {
+    "kind": "drum",
+    "x": 14.3,
+    "z": -1.62
+   },
+   {
+    "kind": "skip",
+    "x": 47,
+    "z": -1.22
+   },
+   {
+    "kind": "drum",
+    "x": 52.4,
+    "z": -1.62
+   },
+   {
+    "kind": "crates",
+    "x": 57.8,
+    "z": -1.42
+   },
+   {
+    "kind": "dumpster",
+    "x": 64.1,
+    "z": -1.32
+   },
+   {
+    "kind": "pallets",
+    "x": 10.9,
+    "z": 1.4
+   },
+   {
+    "kind": "pallets",
+    "x": 19.1,
+    "z": 1.4
+   },
+   {
+    "kind": "pallets",
+    "x": 57.5,
+    "z": 1.4
+   },
+   {
+    "kind": "barrier",
+    "x": 67.4,
+    "z": 1.7
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 17,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 305,
+    "x": 46,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "crate",
+    "x": 21,
+    "z": -0.6,
+    "label": "Search the crate",
+    "loot": "crate"
+   },
+   {
+    "id": "search2",
+    "kind": "skip",
+    "x": 62,
+    "z": -0.6,
+    "label": "Search the skip",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "barrel",
+    "x": 78,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 32,
+    "lock": [
+     21,
+     43
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "tooled"
+       },
+       {
+        "archetype": "gang_enforcer"
+       },
+       {
+        "archetype": "gang_enforcer",
+        "weapon": "metal_bar"
+       },
+       {
+        "archetype": "docker",
+        "weapon": "chain"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "docker"
+       },
+       {
+        "archetype": "bruiser",
+        "weapon": "chain"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "gang_enforcer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 770,
+     "xp": 1300
+    },
+    "objective": "Fight your way along Ironbridge Yard"
+   },
+   {
+    "id": "boss",
+    "triggerX": 84,
+    "lock": [
+     72,
+     98
+    ],
+    "optional": false,
+    "boss": "town5",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Big Agnes Rudd runs Ironbridge from the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16750680,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 36,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16750680,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 61,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16750680,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 85,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16750680,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 5,
+  "objective": "Find Big Agnes Rudd"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -47.03733444213867
+  },
+  "max": {
+   "x": 112,
+   "y": 24.864038467407227,
+   "z": 12.800000190734863
+  }
+ }
+}

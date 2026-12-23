@@ -1,0 +1,2754 @@
+{
+ "models": {
+  "nyc/bldg-auto-garage": {
+   "size": [
+    12,
+    7.2,
+    8
+   ],
+   "building": true,
+   "wall": -3.5,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/bldg-bank": {
+   "size": [
+    12,
+    10.2,
+    12
+   ],
+   "building": true,
+   "wall": 4.4,
+   "foot": 6,
+   "kit": "nyc"
+  },
+  "nyc/bldg-brick-church": {
+   "size": [
+    8,
+    16.4,
+    12
+   ],
+   "building": true,
+   "wall": 5.65,
+   "foot": 6,
+   "kit": "nyc"
+  },
+  "nyc/bldg-brownstone": {
+   "size": [
+    8,
+    17.06,
+    8
+   ],
+   "building": true,
+   "wall": 1.75,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/bldg-corner-shop": {
+   "size": [
+    8.85,
+    7,
+    8.85
+   ],
+   "building": true,
+   "wall": -3.75,
+   "foot": 3.95,
+   "kit": "nyc"
+  },
+  "nyc/bldg-corner-tenement": {
+   "size": [
+    8.61,
+    20.06,
+    13.2
+   ],
+   "building": true,
+   "wall": 5.65,
+   "foot": 5.84,
+   "kit": "nyc"
+  },
+  "nyc/bldg-department-store": {
+   "size": [
+    16,
+    23.06,
+    12.75
+   ],
+   "building": true,
+   "wall": 5.6,
+   "foot": 5.81,
+   "kit": "nyc"
+  },
+  "nyc/bldg-diner": {
+   "size": [
+    8,
+    5.45,
+    4
+   ],
+   "building": true,
+   "wall": -1.65,
+   "foot": 2,
+   "kit": "nyc"
+  },
+  "nyc/bldg-firehouse": {
+   "size": [
+    8,
+    7,
+    8
+   ],
+   "building": true,
+   "wall": 3.55,
+   "foot": 3.73,
+   "kit": "nyc"
+  },
+  "nyc/bldg-loft-warehouse": {
+   "size": [
+    12,
+    20.06,
+    8.95
+   ],
+   "building": true,
+   "wall": 3.25,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/bldg-movie-palace": {
+   "size": [
+    12,
+    13,
+    8
+   ],
+   "building": true,
+   "wall": 2.3,
+   "foot": 2.615,
+   "kit": "nyc"
+  },
+  "nyc/bldg-office-tower": {
+   "size": [
+    8,
+    32.06,
+    8
+   ],
+   "building": true,
+   "wall": 3.65,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/bldg-parking-garage": {
+   "size": [
+    12,
+    17.06,
+    12
+   ],
+   "building": true,
+   "wall": -5.7,
+   "foot": 6,
+   "kit": "nyc"
+  },
+  "nyc/bldg-postwar-apartment": {
+   "size": [
+    16,
+    50.06,
+    12
+   ],
+   "building": true,
+   "wall": 5.9,
+   "foot": 6,
+   "kit": "nyc"
+  },
+  "nyc/bldg-prewar-apartment": {
+   "size": [
+    16,
+    41.06,
+    12
+   ],
+   "building": true,
+   "wall": 5.55,
+   "foot": 5.97,
+   "kit": "nyc"
+  },
+  "nyc/bldg-public-school": {
+   "size": [
+    20,
+    13.2,
+    12
+   ],
+   "building": true,
+   "wall": 5.85,
+   "foot": 6,
+   "kit": "nyc"
+  },
+  "nyc/bldg-setback-tower": {
+   "size": [
+    16,
+    60,
+    16
+   ],
+   "building": true,
+   "wall": 3.7,
+   "foot": 7.97,
+   "kit": "nyc"
+  },
+  "nyc/bldg-shop-row": {
+   "size": [
+    12,
+    4.66,
+    8.92
+   ],
+   "building": true,
+   "wall": 3.7,
+   "foot": 3.97,
+   "kit": "nyc"
+  },
+  "nyc/bldg-subway": {
+   "size": [
+    4,
+    5.1353,
+    4
+   ],
+   "building": true,
+   "wall": -1.45,
+   "foot": 0.82,
+   "kit": "nyc"
+  },
+  "nyc/bldg-tenement": {
+   "size": [
+    8,
+    23.06,
+    9.2
+   ],
+   "building": true,
+   "wall": 3.65,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/bldg-walkup-infill": {
+   "size": [
+    4,
+    13,
+    9.370000000000001
+   ],
+   "building": true,
+   "wall": 3.8,
+   "foot": 3.91,
+   "kit": "nyc"
+  },
+  "nyc/curb-strip": {
+   "size": [
+    4,
+    0.12,
+    0.3
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.15,
+   "kit": "nyc"
+  },
+  "nyc/prop-area-railing": {
+   "size": [
+    4,
+    0.9,
+    0.124
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.062,
+   "kit": "nyc"
+  },
+  "nyc/prop-awning": {
+   "size": [
+    4,
+    1.27,
+    1
+   ],
+   "building": false,
+   "wall": 0.5,
+   "foot": 0.5,
+   "kit": "nyc"
+  },
+  "nyc/prop-barricade": {
+   "size": [
+    2.4,
+    1.115,
+    0.675
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.338,
+   "kit": "nyc"
+  },
+  "nyc/prop-bench": {
+   "size": [
+    1.8,
+    0.9352,
+    0.7294
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.365,
+   "kit": "nyc"
+  },
+  "nyc/prop-bike-rack": {
+   "size": [
+    3.5862,
+    0.9,
+    0.1896
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.095,
+   "kit": "nyc"
+  },
+  "nyc/prop-blade-sign": {
+   "size": [
+    0.51,
+    2.4,
+    1.025
+   ],
+   "building": false,
+   "wall": -0.45,
+   "foot": 0.512,
+   "kit": "nyc"
+  },
+  "nyc/prop-bollard": {
+   "size": [
+    0.44,
+    1,
+    0.44
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.22,
+   "kit": "nyc"
+  },
+  "nyc/prop-bus-shelter": {
+   "size": [
+    4,
+    2.6,
+    1.9
+   ],
+   "building": false,
+   "wall": -0.8,
+   "foot": 0.85,
+   "kit": "nyc"
+  },
+  "nyc/prop-cellar-hatch": {
+   "size": [
+    2,
+    0.143,
+    1.6
+   ],
+   "building": false,
+   "wall": -0.6,
+   "foot": 0.8,
+   "kit": "nyc"
+  },
+  "nyc/prop-dining-shed": {
+   "size": [
+    4,
+    2.6,
+    2.4
+   ],
+   "building": false,
+   "wall": -1,
+   "foot": 1.2,
+   "kit": "nyc"
+  },
+  "nyc/prop-doorman-canopy": {
+   "size": [
+    2.31,
+    4.07,
+    4
+   ],
+   "building": false,
+   "wall": -1.85,
+   "foot": 1.877,
+   "kit": "nyc"
+  },
+  "nyc/prop-dumpster": {
+   "size": [
+    3,
+    1.4,
+    1.7
+   ],
+   "building": false,
+   "wall": 0.8,
+   "foot": 0.85,
+   "kit": "nyc"
+  },
+  "nyc/prop-fire-escape": {
+   "size": [
+    4,
+    4.1319,
+    1.4000000000000004
+   ],
+   "building": false,
+   "wall": 4.35,
+   "foot": 4.075,
+   "kit": "nyc"
+  },
+  "nyc/prop-globe-lamp": {
+   "size": [
+    0.88,
+    3.98,
+    0.841
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.26,
+   "kit": "nyc"
+  },
+  "nyc/prop-hoarding-panel": {
+   "size": [
+    4,
+    2.4,
+    0.71
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.355,
+   "kit": "nyc"
+  },
+  "nyc/prop-hotdog-cart": {
+   "size": [
+    1.9,
+    2.33,
+    2.0324999999999998
+   ],
+   "building": false,
+   "wall": 0.75,
+   "foot": 1.129,
+   "kit": "nyc"
+  },
+  "nyc/prop-manhole-cover": {
+   "size": [
+    0.814,
+    0.2851,
+    0.814
+   ],
+   "building": false,
+   "wall": -0.35,
+   "foot": 0.407,
+   "kit": "nyc"
+  },
+  "nyc/prop-newsstand": {
+   "size": [
+    2.5,
+    2.3,
+    1.65
+   ],
+   "building": false,
+   "wall": -0.3,
+   "foot": 0.6,
+   "kit": "nyc"
+  },
+  "nyc/prop-parking-meter": {
+   "size": [
+    0.41,
+    1.3,
+    0.3405
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.191,
+   "kit": "nyc"
+  },
+  "nyc/prop-roof-ac": {
+   "size": [
+    1.5,
+    1.058,
+    1.3
+   ],
+   "building": false,
+   "wall": 0.6,
+   "foot": 0.65,
+   "kit": "nyc"
+  },
+  "nyc/prop-roof-bulkhead": {
+   "size": [
+    2.5,
+    2.89,
+    3.54
+   ],
+   "building": false,
+   "wall": 1.4,
+   "foot": 1.61,
+   "kit": "nyc"
+  },
+  "nyc/prop-rooftop-billboard": {
+   "size": [
+    7.44,
+    5.7668,
+    2.125
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": 0.35,
+   "kit": "nyc"
+  },
+  "nyc/prop-scaffold": {
+   "size": [
+    4,
+    3,
+    2
+   ],
+   "building": false,
+   "wall": 1,
+   "foot": 0.975,
+   "kit": "nyc"
+  },
+  "nyc/prop-steam-stack": {
+   "size": [
+    0.7392,
+    3,
+    0.7392
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.37,
+   "kit": "nyc"
+  },
+  "nyc/prop-street-lamp": {
+   "size": [
+    2.5604,
+    5.996,
+    0.9
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": 0.42,
+   "kit": "nyc"
+  },
+  "nyc/prop-street-sign": {
+   "size": [
+    1.34,
+    3,
+    1.2366
+   ],
+   "building": false,
+   "wall": -0.4,
+   "foot": -0.245,
+   "kit": "nyc"
+  },
+  "nyc/prop-street-tree": {
+   "size": [
+    3.05,
+    6,
+    3.05
+   ],
+   "building": false,
+   "wall": 1.25,
+   "foot": 0.7,
+   "kit": "nyc"
+  },
+  "nyc/prop-theatre-vertical-sign": {
+   "size": [
+    1.9,
+    6,
+    0.8
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": null,
+   "kit": "nyc"
+  },
+  "nyc/prop-traffic-cone": {
+   "size": [
+    0.56,
+    0.7,
+    0.56
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.28,
+   "kit": "nyc"
+  },
+  "nyc/prop-traffic-light": {
+   "size": [
+    2.6842,
+    5.2834,
+    0.7222
+   ],
+   "building": false,
+   "wall": 0.2,
+   "foot": -0.041,
+   "kit": "nyc"
+  },
+  "nyc/prop-trash-basket": {
+   "size": [
+    0.7194,
+    0.9,
+    0.7194
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.36,
+   "kit": "nyc"
+  },
+  "nyc/prop-trash-can": {
+   "size": [
+    0.72,
+    0.9,
+    0.6182
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.309,
+   "kit": "nyc"
+  },
+  "nyc/prop-wall-ad-panel": {
+   "size": [
+    4,
+    6,
+    0.08
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.04,
+   "kit": "nyc"
+  },
+  "nyc/prop-water-tower": {
+   "size": [
+    3.12,
+    5.06,
+    3.28
+   ],
+   "building": false,
+   "wall": 1.4,
+   "foot": 1.56,
+   "kit": "nyc"
+  },
+  "nyc/tile-plaza": {
+   "size": [
+    4,
+    0.05,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "nyc"
+  },
+  "nyc/tile-sidewalk": {
+   "size": [
+    4,
+    0.05,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "nyc"
+  },
+  "nyc/tile-street": {
+   "size": [
+    8,
+    0.05,
+    8
+   ],
+   "building": false,
+   "wall": 4,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/veh-box-truck": {
+   "size": [
+    2.62,
+    2.7,
+    6
+   ],
+   "building": false,
+   "wall": -2.85,
+   "foot": 3,
+   "kit": "nyc"
+  },
+  "nyc/veh-bus": {
+   "size": [
+    2.1782,
+    3.2,
+    11
+   ],
+   "building": false,
+   "wall": 5.4,
+   "foot": 5.5,
+   "kit": "nyc"
+  },
+  "nyc/veh-compact-car": {
+   "size": [
+    1.97,
+    1.6,
+    4
+   ],
+   "building": false,
+   "wall": 1.9,
+   "foot": 2,
+   "kit": "nyc"
+  },
+  "nyc/veh-fire-engine": {
+   "size": [
+    2.94,
+    3.04,
+    7.86
+   ],
+   "building": false,
+   "wall": 0.65,
+   "foot": 3.93,
+   "kit": "nyc"
+  },
+  "nyc/veh-food-truck": {
+   "size": [
+    3.7600000000000002,
+    3.28,
+    6.529999999999999
+   ],
+   "building": false,
+   "wall": -3.15,
+   "foot": 3.26,
+   "kit": "nyc"
+  },
+  "nyc/veh-garbage-truck": {
+   "size": [
+    2.8756,
+    3.49,
+    7.995
+   ],
+   "building": false,
+   "wall": 2.05,
+   "foot": 4,
+   "kit": "nyc"
+  },
+  "nyc/veh-taxi": {
+   "size": [
+    1.912,
+    1.665,
+    4.62
+   ],
+   "building": false,
+   "wall": 1.95,
+   "foot": 2.315,
+   "kit": "nyc"
+  },
+  "nyc/veh-town-car": {
+   "size": [
+    1.98,
+    1.5,
+    5
+   ],
+   "building": false,
+   "wall": 2.4,
+   "foot": 2.5,
+   "kit": "nyc"
+  },
+  "hood/backyard-barbecue-grill": {
+   "size": [
+    1.182,
+    1.188,
+    0.622
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.315,
+   "kit": "hood"
+  },
+  "hood/backyard-deck-module": {
+   "size": [
+    4,
+    0.45,
+    4
+   ],
+   "building": true,
+   "wall": -1.9,
+   "foot": 2,
+   "kit": "hood"
+  },
+  "hood/backyard-doghouse": {
+   "size": [
+    1.1322,
+    1.185,
+    1.09
+   ],
+   "building": true,
+   "wall": -0.35,
+   "foot": 0.545,
+   "kit": "hood"
+  },
+  "hood/backyard-garden-shed": {
+   "size": [
+    4,
+    4.115,
+    4
+   ],
+   "building": true,
+   "wall": 1.8,
+   "foot": 1.865,
+   "kit": "hood"
+  },
+  "hood/backyard-swing-set": {
+   "size": [
+    3.5,
+    2.4,
+    1.8
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.9,
+   "kit": "hood"
+  },
+  "hood/board-privacy-fence-run": {
+   "size": [
+    4,
+    1.8,
+    0.164
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.078,
+   "kit": "hood"
+  },
+  "hood/broad-canopy-shade-tree": {
+   "size": [
+    7.3406,
+    8.5363,
+    6.6262
+   ],
+   "building": false,
+   "wall": 3.15,
+   "foot": 0.306,
+   "kit": "hood"
+  },
+  "hood/chain-link-fence-run": {
+   "size": [
+    4,
+    1.75,
+    0.14
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.07,
+   "kit": "hood"
+  },
+  "hood/clipped-boundary-hedge-run": {
+   "size": [
+    4,
+    1.6552,
+    0.8
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.4,
+   "kit": "hood"
+  },
+  "hood/cobra-head-street-light": {
+   "size": [
+    1.05,
+    8.012,
+    3.125
+   ],
+   "building": false,
+   "wall": -0.75,
+   "foot": -0.512,
+   "kit": "hood"
+  },
+  "hood/columnar-evergreen-shrub": {
+   "size": [
+    0.8744,
+    2.4,
+    0.9077999999999999
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.458,
+   "kit": "hood"
+  },
+  "hood/detached-garage": {
+   "size": [
+    8,
+    4.6413,
+    4
+   ],
+   "building": true,
+   "wall": -1.65,
+   "foot": 1.86,
+   "kit": "hood"
+  },
+  "hood/driveway-slab-tile": {
+   "size": [
+    4,
+    0.05,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "hood"
+  },
+  "hood/family-crossover-suv": {
+   "size": [
+    2.35,
+    2.28,
+    4.58
+   ],
+   "building": false,
+   "wall": 2.2,
+   "foot": 2.29,
+   "kit": "hood"
+  },
+  "hood/family-minivan": {
+   "size": [
+    2.4144,
+    1.84,
+    4.99
+   ],
+   "building": false,
+   "wall": 2.4,
+   "foot": 2.5,
+   "kit": "hood"
+  },
+  "hood/folding-lawn-chair": {
+   "size": [
+    0.5938,
+    0.9127,
+    0.6096
+   ],
+   "building": false,
+   "wall": -0.2,
+   "foot": 0.305,
+   "kit": "hood"
+  },
+  "hood/front-porch-bay-module": {
+   "size": [
+    4,
+    2.6,
+    1.98
+   ],
+   "building": true,
+   "wall": 1,
+   "foot": 0.99,
+   "kit": "hood"
+  },
+  "hood/front-walk-path-run": {
+   "size": [
+    1.24,
+    0.22,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "hood"
+  },
+  "hood/garden-birdbath": {
+   "size": [
+    0.67,
+    0.9,
+    0.67
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.335,
+   "kit": "hood"
+  },
+  "hood/hvac-condenser-unit": {
+   "size": [
+    1.04,
+    1.049,
+    0.9898
+   ],
+   "building": false,
+   "wall": 0.4,
+   "foot": 0.495,
+   "kit": "hood"
+  },
+  "hood/kerb-storm-drain-inlet": {
+   "size": [
+    1,
+    0.21,
+    1.01
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": 0.73,
+   "kit": "hood"
+  },
+  "hood/kids-bmx-bike": {
+   "size": [
+    0.7167,
+    0.9041,
+    1.324
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.662,
+   "kit": "hood"
+  },
+  "hood/landscape-block-retaining-wall": {
+   "size": [
+    4,
+    0.8,
+    0.30310000000000004
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.151,
+   "kit": "hood"
+  },
+  "hood/open-carport": {
+   "size": [
+    8,
+    3.8156,
+    4
+   ],
+   "building": true,
+   "wall": -1.5,
+   "foot": 1.76,
+   "kit": "hood"
+  },
+  "hood/ornamental-front-yard-tree": {
+   "size": [
+    3.1170999999999998,
+    4.5004,
+    2.7118
+   ],
+   "building": false,
+   "wall": 1.25,
+   "foot": 0.837,
+   "kit": "hood"
+  },
+  "hood/park-drinking-fountain": {
+   "size": [
+    0.67,
+    1.0997,
+    0.6372
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.319,
+   "kit": "hood"
+  },
+  "hood/park-picnic-shelter": {
+   "size": [
+    8,
+    6.2995,
+    8
+   ],
+   "building": true,
+   "wall": 4,
+   "foot": 3.75,
+   "kit": "hood"
+  },
+  "hood/picket-fence-run": {
+   "size": [
+    4,
+    1.1,
+    0.162
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.084,
+   "kit": "hood"
+  },
+  "hood/playground-roundabout": {
+   "size": [
+    2.7432,
+    0.955,
+    2.7432
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 1.372,
+   "kit": "hood"
+  },
+  "hood/playground-slide": {
+   "size": [
+    1,
+    1.95,
+    3.025
+   ],
+   "building": false,
+   "wall": -0.5,
+   "foot": 1.512,
+   "kit": "hood"
+  },
+  "hood/porch-front-cottage": {
+   "size": [
+    8,
+    7.72,
+    8
+   ],
+   "building": true,
+   "wall": -3.4,
+   "foot": 3.634,
+   "kit": "hood"
+  },
+  "hood/residential-street-tile": {
+   "size": [
+    4,
+    0.07,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "hood"
+  },
+  "hood/roll-out-wheelie-bin": {
+   "size": [
+    0.665,
+    1.1092,
+    0.6863
+   ],
+   "building": false,
+   "wall": -0.15,
+   "foot": 0.343,
+   "kit": "hood"
+  },
+  "hood/rolled-kerb-run": {
+   "size": [
+    4,
+    0.21,
+    0.56
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": 0.28,
+   "kit": "hood"
+  },
+  "hood/sandbox": {
+   "size": [
+    1.96,
+    0.3906,
+    1.96
+   ],
+   "building": false,
+   "wall": -0.7,
+   "foot": 0.98,
+   "kit": "hood"
+  },
+  "hood/sidewalk-slab-tile": {
+   "size": [
+    4,
+    0.05,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "hood"
+  },
+  "hood/single-storey-ranch-house": {
+   "size": [
+    12,
+    5.9,
+    8
+   ],
+   "building": true,
+   "wall": -2.85,
+   "foot": 3.7,
+   "kit": "hood"
+  },
+  "hood/skateboard": {
+   "size": [
+    0.254,
+    0.1825,
+    0.8173
+   ],
+   "building": false,
+   "wall": -0.2,
+   "foot": 0.408,
+   "kit": "hood"
+  },
+  "hood/split-level-house": {
+   "size": [
+    12,
+    7.277,
+    8
+   ],
+   "building": true,
+   "wall": 2.85,
+   "foot": 4,
+   "kit": "hood"
+  },
+  "hood/spring-rider": {
+   "size": [
+    0.58,
+    1.03,
+    1.13
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.565,
+   "kit": "hood"
+  },
+  "hood/street-sign-post": {
+   "size": [
+    0.72,
+    2.4,
+    0.4
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.2,
+   "kit": "hood"
+  },
+  "hood/suburban-pickup-truck": {
+   "size": [
+    2,
+    1.9,
+    5.6
+   ],
+   "building": false,
+   "wall": 2.7,
+   "foot": 2.8,
+   "kit": "hood"
+  },
+  "hood/teeter-totter": {
+   "size": [
+    3,
+    0.778,
+    0.4038
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.202,
+   "kit": "hood"
+  },
+  "hood/timber-utility-pole": {
+   "size": [
+    3.995,
+    9,
+    8.0971
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.358,
+   "kit": "hood"
+  },
+  "hood/townhouse-row-unit": {
+   "size": [
+    4,
+    7.46,
+    8
+   ],
+   "building": true,
+   "wall": -3.35,
+   "foot": 3.96,
+   "kit": "hood"
+  },
+  "hood/trimmed-foundation-shrub": {
+   "size": [
+    0.8792,
+    0.9,
+    0.8715999999999999
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.427,
+   "kit": "hood"
+  },
+  "hood/two-storey-family-house": {
+   "size": [
+    8,
+    11.2,
+    8
+   ],
+   "building": true,
+   "wall": -3.55,
+   "foot": 3.98,
+   "kit": "hood"
+  },
+  "hood/yard-fence-gate-bay": {
+   "size": [
+    4,
+    1.2,
+    0.195
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.11,
+   "kit": "hood"
+  },
+  "cafe/back-bar-shelf-unit": {
+   "size": [
+    2,
+    2.4,
+    0.66
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.33,
+   "kit": "cafe"
+  },
+  "cafe/banquette-bench-run": {
+   "size": [
+    2,
+    1.15,
+    0.68
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.34,
+   "kit": "cafe"
+  },
+  "cafe/batch-brew-urn": {
+   "size": [
+    0.3158,
+    0.647,
+    0.3443
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.215,
+   "kit": "cafe"
+  },
+  "cafe/bistro-chair": {
+   "size": [
+    0.4572,
+    0.8761,
+    0.5578
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.279,
+   "kit": "cafe"
+  },
+  "cafe/bistro-table": {
+   "size": [
+    0.7,
+    0.75,
+    0.7
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.35,
+   "kit": "cafe"
+  },
+  "cafe/booth-divider-screen": {
+   "size": [
+    1.2,
+    1.6,
+    0.34
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.17,
+   "kit": "cafe"
+  },
+  "cafe/bus-tub-trolley": {
+   "size": [
+    0.986,
+    1.0225,
+    0.582
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.291,
+   "kit": "cafe"
+  },
+  "cafe/cafe-encaustic-floor-tile": {
+   "size": [
+    2,
+    0.05,
+    2
+   ],
+   "building": false,
+   "wall": 1,
+   "foot": 1,
+   "kit": "cafe"
+  },
+  "cafe/cafe-parasol": {
+   "size": [
+    2.7156,
+    2.6875,
+    2.7156
+   ],
+   "building": false,
+   "wall": 1.35,
+   "foot": 0.393,
+   "kit": "cafe"
+  },
+  "cafe/cafe-storefront-unit": {
+   "size": [
+    8,
+    6.95,
+    8
+   ],
+   "building": true,
+   "wall": -3.7,
+   "foot": 4,
+   "kit": "cafe"
+  },
+  "cafe/cafe-wall-sconce": {
+   "size": [
+    0.19,
+    0.27659999999999996,
+    0.2774
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/cake-stand": {
+   "size": [
+    0.3,
+    0.327,
+    0.2854
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.143,
+   "kit": "cafe"
+  },
+  "cafe/chalkboard-menu-board": {
+   "size": [
+    1.024,
+    1.1179999999999999,
+    0.155
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/coffee-grinder": {
+   "size": [
+    0.264,
+    0.448,
+    0.312
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.182,
+   "kit": "cafe"
+  },
+  "cafe/coffee-kiosk": {
+   "size": [
+    4,
+    3.2,
+    4
+   ],
+   "building": true,
+   "wall": -1.7,
+   "foot": 1.97,
+   "kit": "cafe"
+  },
+  "cafe/commercial-range": {
+   "size": [
+    1.2,
+    1.33,
+    0.8858999999999999
+   ],
+   "building": false,
+   "wall": 0.45,
+   "foot": 0.461,
+   "kit": "cafe"
+  },
+  "cafe/condiment-caddy": {
+   "size": [
+    0.26,
+    0.136,
+    0.14
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.07,
+   "kit": "cafe"
+  },
+  "cafe/corner-restaurant-unit": {
+   "size": [
+    8,
+    6.7,
+    8
+   ],
+   "building": true,
+   "wall": -3.7,
+   "foot": 4,
+   "kit": "cafe"
+  },
+  "cafe/drinks-fridge": {
+   "size": [
+    0.796,
+    1.9,
+    0.776
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.408,
+   "kit": "cafe"
+  },
+  "cafe/espresso-machine": {
+   "size": [
+    0.74,
+    0.7121,
+    0.5836
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.291,
+   "kit": "cafe"
+  },
+  "cafe/extraction-canopy": {
+   "size": [
+    1.6,
+    1.2000000000000002,
+    0.925
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/festoon-light-run": {
+   "size": [
+    2.1212,
+    0.6950000000000003,
+    0.1728
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/gelato-display-freezer": {
+   "size": [
+    1.37,
+    1.375,
+    0.8305
+   ],
+   "building": false,
+   "wall": 0.4,
+   "foot": 0.406,
+   "kit": "cafe"
+  },
+  "cafe/glazed-shopfront-screen": {
+   "size": [
+    2,
+    3.2,
+    0.66
+   ],
+   "building": true,
+   "wall": 0.25,
+   "foot": 0.33,
+   "kit": "cafe"
+  },
+  "cafe/hanging-plant-basket": {
+   "size": [
+    0.4554,
+    1.0577,
+    0.4544
+   ],
+   "building": false,
+   "wall": -0.2,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/interior-partition-wall": {
+   "size": [
+    2,
+    3.2,
+    0.15
+   ],
+   "building": true,
+   "wall": 0.05,
+   "foot": 0.075,
+   "kit": "cafe"
+  },
+  "cafe/kitchen-resin-floor-tile": {
+   "size": [
+    2,
+    0.05,
+    2
+   ],
+   "building": false,
+   "wall": 1,
+   "foot": 1,
+   "kit": "cafe"
+  },
+  "cafe/milk-pitcher": {
+   "size": [
+    0.104,
+    0.158,
+    0.1486
+   ],
+   "building": false,
+   "wall": -0.05,
+   "foot": 0.056,
+   "kit": "cafe"
+  },
+  "cafe/neon-window-sign": {
+   "size": [
+    0.62,
+    0.6600000000000001,
+    0.108
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/pass-heat-lamp": {
+   "size": [
+    1.2,
+    1.2500000000000002,
+    0.28
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/pastry-display-case": {
+   "size": [
+    1.55,
+    1.42,
+    0.874
+   ],
+   "building": false,
+   "wall": -0.4,
+   "foot": 0.42,
+   "kit": "cafe"
+  },
+  "cafe/patio-heater": {
+   "size": [
+    0.82,
+    2.2,
+    0.7798
+   ],
+   "building": false,
+   "wall": 0.2,
+   "foot": 0.249,
+   "kit": "cafe"
+  },
+  "cafe/pergola-bay-module": {
+   "size": [
+    2,
+    3.545,
+    2
+   ],
+   "building": false,
+   "wall": -0.7,
+   "foot": 0.9,
+   "kit": "cafe"
+  },
+  "cafe/planter-trough-divider": {
+   "size": [
+    2,
+    0.6396,
+    0.34
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.17,
+   "kit": "cafe"
+  },
+  "cafe/pos-terminal": {
+   "size": [
+    0.4686,
+    0.4274,
+    0.3492
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.175,
+   "kit": "cafe"
+  },
+  "cafe/poseur-table": {
+   "size": [
+    0.5312,
+    1.05,
+    0.5312
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.266,
+   "kit": "cafe"
+  },
+  "cafe/potted-olive-tree": {
+   "size": [
+    1.4173,
+    2,
+    1.2232
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.31,
+   "kit": "cafe"
+  },
+  "cafe/queue-belt-post": {
+   "size": [
+    0.46109999999999995,
+    1,
+    0.3322
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.166,
+   "kit": "cafe"
+  },
+  "cafe/restaurant-highchair": {
+   "size": [
+    0.54,
+    0.9974,
+    0.6032
+   ],
+   "building": false,
+   "wall": -0.2,
+   "foot": 0.302,
+   "kit": "cafe"
+  },
+  "cafe/retractable-box-awning": {
+   "size": [
+    2,
+    0.8360999999999996,
+    1.5
+   ],
+   "building": false,
+   "wall": 1.5,
+   "foot": null,
+   "kit": "cafe"
+  },
+  "cafe/service-counter-module": {
+   "size": [
+    2,
+    0.95,
+    0.75
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.375,
+   "kit": "cafe"
+  },
+  "cafe/serving-tray": {
+   "size": [
+    0.46,
+    0.04,
+    0.299
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.149,
+   "kit": "cafe"
+  },
+  "cafe/shop-coffee-roaster": {
+   "size": [
+    0.5760000000000001,
+    1.195,
+    0.8009999999999999
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.47,
+   "kit": "cafe"
+  },
+  "cafe/stainless-prep-table": {
+   "size": [
+    1.5,
+    1.2,
+    0.85
+   ],
+   "building": false,
+   "wall": -0.3,
+   "foot": 0.425,
+   "kit": "cafe"
+  },
+  "cafe/stemmed-wine-glass": {
+   "size": [
+    0.0814,
+    0.21,
+    0.0814
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.041,
+   "kit": "cafe"
+  },
+  "cafe/table-candle-lantern": {
+   "size": [
+    0.13,
+    0.2499,
+    0.13
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.065,
+   "kit": "cafe"
+  },
+  "cafe/table-herb-pot": {
+   "size": [
+    0.193,
+    0.2466,
+    0.1836
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.092,
+   "kit": "cafe"
+  },
+  "cafe/table-menu-holder": {
+   "size": [
+    0.11,
+    0.1851,
+    0.069
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.034,
+   "kit": "cafe"
+  },
+  "cafe/takeaway-cup": {
+   "size": [
+    0.0856,
+    0.1245,
+    0.0856
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.043,
+   "kit": "cafe"
+  },
+  "cafe/terrace-barrier-set": {
+   "size": [
+    2,
+    1.05,
+    0.2772
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.139,
+   "kit": "cafe"
+  },
+  "cafe/terrace-boundary-decal": {
+   "size": [
+    2,
+    0.012,
+    0.13
+   ],
+   "building": false,
+   "wall": null,
+   "foot": 0.065,
+   "kit": "cafe"
+  },
+  "cafe/timber-deck-tile": {
+   "size": [
+    0.4,
+    0.05,
+    0.4
+   ],
+   "building": false,
+   "wall": 0.2,
+   "foot": 0.2,
+   "kit": "cafe"
+  },
+  "cafe/waste-sorting-station": {
+   "size": [
+    0.88,
+    1.176,
+    0.526
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.263,
+   "kit": "cafe"
+  },
+  "cafe/water-carafe": {
+   "size": [
+    0.111,
+    0.3,
+    0.0962
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.048,
+   "kit": "cafe"
+  },
+  "cafe/wine-bottle": {
+   "size": [
+    0.0766,
+    0.3,
+    0.0681
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.035,
+   "kit": "cafe"
+  },
+  "cafe/wire-shelving-rack": {
+   "size": [
+    1.24,
+    1.75,
+    0.54
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.27,
+   "kit": "cafe"
+  },
+  "office/access-floor-tile": {
+   "size": [
+    0.8,
+    0.31,
+    0.8
+   ],
+   "building": true,
+   "wall": 0.4,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/access-gate": {
+   "size": [
+    1.6,
+    1,
+    0.275
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.138,
+   "kit": "office"
+  },
+  "office/bench-desk": {
+   "size": [
+    1.6,
+    0.72,
+    1.6
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.8,
+   "kit": "office"
+  },
+  "office/boardroom-table": {
+   "size": [
+    2.4,
+    0.7474,
+    1.2
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.6,
+   "kit": "office"
+  },
+  "office/boiling-water-tap": {
+   "size": [
+    0.103,
+    0.4149,
+    0.19
+   ],
+   "building": false,
+   "wall": -0.05,
+   "foot": 0.095,
+   "kit": "office"
+  },
+  "office/breakout-sofa": {
+   "size": [
+    1.6,
+    1.5,
+    0.8
+   ],
+   "building": false,
+   "wall": -0.35,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/cable-bundle": {
+   "size": [
+    0.5455,
+    0.6885,
+    0.5009
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.248,
+   "kit": "office"
+  },
+  "office/cable-tray": {
+   "size": [
+    1.6,
+    0.137,
+    0.2472
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.124,
+   "kit": "office"
+  },
+  "office/call-headset": {
+   "size": [
+    0.1898,
+    0.1844,
+    0.15689999999999998
+   ],
+   "building": false,
+   "wall": -0.05,
+   "foot": 0.078,
+   "kit": "office"
+  },
+  "office/camera-bar": {
+   "size": [
+    0.7576,
+    0.7454,
+    0.199
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.1,
+   "kit": "office"
+  },
+  "office/carpet-tile": {
+   "size": [
+    0.8,
+    0.05,
+    0.8
+   ],
+   "building": false,
+   "wall": 0.4,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/ceiling-baffle": {
+   "size": [
+    1.6,
+    0.9500000000000002,
+    0.131
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": null,
+   "kit": "office"
+  },
+  "office/ceiling-grid-tile": {
+   "size": [
+    0.8,
+    0.09640000000000004,
+    0.8
+   ],
+   "building": true,
+   "wall": 0.4,
+   "foot": null,
+   "kit": "office"
+  },
+  "office/coat-rack": {
+   "size": [
+    0.38,
+    1.75,
+    0.36970000000000003
+   ],
+   "building": false,
+   "wall": -0.15,
+   "foot": 0.172,
+   "kit": "office"
+  },
+  "office/coffee-machine": {
+   "size": [
+    0.35,
+    0.5636,
+    0.4
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.18,
+   "kit": "office"
+  },
+  "office/column-casing": {
+   "size": [
+    0.8,
+    3,
+    0.8
+   ],
+   "building": true,
+   "wall": 0.4,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/delivery-box": {
+   "size": [
+    0.563,
+    0.4294,
+    0.4418
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.221,
+   "kit": "office"
+  },
+  "office/desk-screen": {
+   "size": [
+    1.6,
+    0.44440000000000013,
+    0.1073
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.089,
+   "kit": "office"
+  },
+  "office/directory-totem": {
+   "size": [
+    0.4,
+    1.8,
+    0.4
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.2,
+   "kit": "office"
+  },
+  "office/exit-sign": {
+   "size": [
+    0.35,
+    0.2290000000000001,
+    0.0602
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": null,
+   "kit": "office"
+  },
+  "office/fire-door": {
+   "size": [
+    0.893,
+    2.098,
+    0.8059000000000001
+   ],
+   "building": true,
+   "wall": 0.05,
+   "foot": 0.757,
+   "kit": "office"
+  },
+  "office/fire-extinguisher": {
+   "size": [
+    0.24230000000000002,
+    0.5474,
+    0.1704
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.085,
+   "kit": "office"
+  },
+  "office/first-aid-box": {
+   "size": [
+    0.322,
+    0.2539,
+    0.11599999999999999
+   ],
+   "building": false,
+   "wall": -0.05,
+   "foot": null,
+   "kit": "office"
+  },
+  "office/flipchart-easel": {
+   "size": [
+    0.8,
+    1.75,
+    0.8
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/floor-box": {
+   "size": [
+    0.3,
+    0.2551,
+    0.2006
+   ],
+   "building": false,
+   "wall": -0.1,
+   "foot": 0.101,
+   "kit": "office"
+  },
+  "office/glazed-partition-run": {
+   "size": [
+    2.4,
+    2.7,
+    0.1
+   ],
+   "building": true,
+   "wall": 0,
+   "foot": 0.05,
+   "kit": "office"
+  },
+  "office/huddle-booth": {
+   "size": [
+    1.6,
+    1.4,
+    1.6
+   ],
+   "building": false,
+   "wall": -0.7,
+   "foot": 0.8,
+   "kit": "office"
+  },
+  "office/keyboard": {
+   "size": [
+    0.44,
+    0.0317,
+    0.1502
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.075,
+   "kit": "office"
+  },
+  "office/laptop": {
+   "size": [
+    0.32,
+    0.223,
+    0.2782
+   ],
+   "building": false,
+   "wall": -0.15,
+   "foot": 0.11,
+   "kit": "office"
+  },
+  "office/lift-landing-door": {
+   "size": [
+    1.6,
+    2.7,
+    0.8009
+   ],
+   "building": true,
+   "wall": 0.05,
+   "foot": 0.051,
+   "kit": "office"
+  },
+  "office/locker-bank": {
+   "size": [
+    0.4,
+    1.8,
+    0.5730999999999999
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.323,
+   "kit": "office"
+  },
+  "office/meeting-chair": {
+   "size": [
+    0.4,
+    0.817,
+    0.4774
+   ],
+   "building": false,
+   "wall": -0.2,
+   "foot": 0.239,
+   "kit": "office"
+  },
+  "office/microwave": {
+   "size": [
+    0.5,
+    0.35,
+    0.43979999999999997
+   ],
+   "building": false,
+   "wall": 0.2,
+   "foot": 0.248,
+   "kit": "office"
+  },
+  "office/monitor-arm": {
+   "size": [
+    0.669,
+    0.5947000000000001,
+    0.2946
+   ],
+   "building": false,
+   "wall": 0.2,
+   "foot": 0.218,
+   "kit": "office"
+  },
+  "office/mouse": {
+   "size": [
+    0.0606,
+    0.037,
+    0.1162
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.058,
+   "kit": "office"
+  },
+  "office/multifunction-printer": {
+   "size": [
+    0.74,
+    1.1,
+    0.7237
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.361,
+   "kit": "office"
+  },
+  "office/office-mug": {
+   "size": [
+    0.104,
+    0.09,
+    0.0766
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.038,
+   "kit": "office"
+  },
+  "office/paper-shredder": {
+   "size": [
+    0.4054,
+    0.6983,
+    0.3564
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.178,
+   "kit": "office"
+  },
+  "office/paper-stack": {
+   "size": [
+    0.3141,
+    0.0676,
+    0.2348
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.115,
+   "kit": "office"
+  },
+  "office/partition-run": {
+   "size": [
+    2.4,
+    2.7,
+    0.1
+   ],
+   "building": true,
+   "wall": 0.05,
+   "foot": 0.05,
+   "kit": "office"
+  },
+  "office/pedestal-unit": {
+   "size": [
+    0.4,
+    0.6,
+    0.6
+   ],
+   "building": false,
+   "wall": 0.3,
+   "foot": 0.3,
+   "kit": "office"
+  },
+  "office/phone-booth": {
+   "size": [
+    0.8,
+    2.2115,
+    0.8012
+   ],
+   "building": true,
+   "wall": -0.35,
+   "foot": 0.401,
+   "kit": "office"
+  },
+  "office/planter-divider": {
+   "size": [
+    1.6,
+    1.4,
+    0.4
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.2,
+   "kit": "office"
+  },
+  "office/reception-counter": {
+   "size": [
+    1.6,
+    1.17,
+    0.8
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/recycling-station": {
+   "size": [
+    1.2,
+    0.9535,
+    0.45
+   ],
+   "building": false,
+   "wall": 0.2,
+   "foot": 0.225,
+   "kit": "office"
+  },
+  "office/server-rack": {
+   "size": [
+    0.6,
+    1.2,
+    0.5998
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.3,
+   "kit": "office"
+  },
+  "office/sit-stand-desk": {
+   "size": [
+    1.6,
+    0.72,
+    0.8
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.4,
+   "kit": "office"
+  },
+  "office/speakerphone-puck": {
+   "size": [
+    0.2,
+    0.0811,
+    0.2
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.1,
+   "kit": "office"
+  },
+  "office/tambour-cupboard": {
+   "size": [
+    0.8,
+    1.6,
+    0.4504
+   ],
+   "building": false,
+   "wall": -0.2,
+   "foot": 0.225,
+   "kit": "office"
+  },
+  "office/task-chair": {
+   "size": [
+    0.638,
+    1.0677,
+    0.6738
+   ],
+   "building": false,
+   "wall": -0.25,
+   "foot": 0.337,
+   "kit": "office"
+  },
+  "office/tea-point-counter": {
+   "size": [
+    1.6,
+    1.14,
+    0.7822
+   ],
+   "building": false,
+   "wall": -0.3,
+   "foot": 0.482,
+   "kit": "office"
+  },
+  "office/wall-clock": {
+   "size": [
+    0.3172,
+    0.3171999999999999,
+    0.062
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": null,
+   "kit": "office"
+  },
+  "office/wall-display": {
+   "size": [
+    1.73,
+    1.2128999999999999,
+    0.14579999999999999
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.073,
+   "kit": "office"
+  },
+  "office/wastepaper-bin": {
+   "size": [
+    0.28,
+    0.34,
+    0.28
+   ],
+   "building": false,
+   "wall": -0.1,
+   "foot": 0.14,
+   "kit": "office"
+  },
+  "office/whiteboard": {
+   "size": [
+    1.6,
+    1.2000000000000002,
+    0.1292
+   ],
+   "building": false,
+   "wall": 0,
+   "foot": 0.065,
+   "kit": "office"
+  },
+  "cars/boombox": {
+   "size": [
+    0.6113999999999999,
+    0.5658,
+    0.236
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.118,
+   "kit": "cars"
+  },
+  "cars/boxy-sedan-70s": {
+   "size": [
+    2.068,
+    1.4236,
+    4.88
+   ],
+   "building": false,
+   "wall": 2.35,
+   "foot": 2.44,
+   "kit": "cars"
+  },
+  "cars/camper-van": {
+   "size": [
+    2.205,
+    2.2204,
+    4.6823999999999995
+   ],
+   "building": false,
+   "wall": 2.2,
+   "foot": 2.348,
+   "kit": "cars"
+  },
+  "cars/convertible-60s": {
+   "size": [
+    2.18,
+    1.4325,
+    5.3
+   ],
+   "building": false,
+   "wall": -0.8,
+   "foot": 2.65,
+   "kit": "cars"
+  },
+  "cars/guardrail": {
+   "size": [
+    4,
+    0.9,
+    0.34299999999999997
+   ],
+   "building": false,
+   "wall": 0.1,
+   "foot": 0.168,
+   "kit": "cars"
+  },
+  "cars/hatchback-80s": {
+   "size": [
+    1.97,
+    1.565,
+    4.2125
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2.11,
+   "kit": "cars"
+  },
+  "cars/jukebox": {
+   "size": [
+    0.85,
+    1.4,
+    0.717
+   ],
+   "building": false,
+   "wall": 0.35,
+   "foot": 0.367,
+   "kit": "cars"
+  },
+  "cars/lane-marking-decal": {
+   "size": [
+    4,
+    0.019,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "cars"
+  },
+  "cars/muscle-car-60s": {
+   "size": [
+    2.008,
+    1.2654,
+    4.74
+   ],
+   "building": false,
+   "wall": 2.35,
+   "foot": 2.37,
+   "kit": "cars"
+  },
+  "cars/oil-drum": {
+   "size": [
+    0.616,
+    0.9,
+    0.6006
+   ],
+   "building": false,
+   "wall": 0.25,
+   "foot": 0.3,
+   "kit": "cars"
+  },
+  "cars/phone-booth": {
+   "size": [
+    1.2,
+    2.3,
+    1.06
+   ],
+   "building": false,
+   "wall": -0.35,
+   "foot": 0.505,
+   "kit": "cars"
+  },
+  "cars/pickup-truck-70s": {
+   "size": [
+    2.2444,
+    1.805,
+    4.88
+   ],
+   "building": false,
+   "wall": 2.3,
+   "foot": 2.44,
+   "kit": "cars"
+  },
+  "cars/picnic-table": {
+   "size": [
+    1.8,
+    0.75,
+    1.51
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.755,
+   "kit": "cars"
+  },
+  "cars/planter": {
+   "size": [
+    0.31,
+    0.496,
+    0.31
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.155,
+   "kit": "cars"
+  },
+  "cars/road-tile": {
+   "size": [
+    4,
+    0.05,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "cars"
+  },
+  "cars/sidewalk-tile": {
+   "size": [
+    4,
+    0.05,
+    4
+   ],
+   "building": false,
+   "wall": 2,
+   "foot": 2,
+   "kit": "cars"
+  },
+  "cars/station-wagon-70s": {
+   "size": [
+    2.0066,
+    1.52,
+    5.08
+   ],
+   "building": false,
+   "wall": 2.45,
+   "foot": 2.539,
+   "kit": "cars"
+  },
+  "cars/street-lamp": {
+   "size": [
+    2.2452,
+    3.9726,
+    0.62
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.217,
+   "kit": "cars"
+  },
+  "cars/street-tile": {
+   "size": [
+    8,
+    0.05,
+    8
+   ],
+   "building": false,
+   "wall": 4,
+   "foot": 4,
+   "kit": "cars"
+  },
+  "cars/suitcase": {
+   "size": [
+    0.6,
+    0.4467,
+    0.29200000000000004
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.152,
+   "kit": "cars"
+  },
+  "cars/tire": {
+   "size": [
+    0.7,
+    0.6824,
+    0.277
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.139,
+   "kit": "cars"
+  },
+  "cars/traffic-cone": {
+   "size": [
+    0.35,
+    0.5,
+    0.35
+   ],
+   "building": false,
+   "wall": 0.05,
+   "foot": 0.175,
+   "kit": "cars"
+  },
+  "cars/traffic-light": {
+   "size": [
+    0.46,
+    3.1905,
+    0.539
+   ],
+   "building": false,
+   "wall": 0.15,
+   "foot": 0.011,
+   "kit": "cars"
+  },
+  "cars/wedge-coupe-80s": {
+   "size": [
+    1.982,
+    1.214,
+    4.4653
+   ],
+   "building": false,
+   "wall": -2,
+   "foot": 2.24,
+   "kit": "cars"
+  }
+ }
+}

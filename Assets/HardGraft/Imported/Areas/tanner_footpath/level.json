@@ -1,0 +1,209 @@
+{
+ "id": "tanner_footpath",
+ "def": {
+  "id": "tanner_footpath",
+  "name": "Tanner Footpath",
+  "district": "Home Estate",
+  "theme": "residential",
+  "facades": [
+   {
+    "kind": "terrace",
+    "x0": 0,
+    "x1": 12,
+    "label": "back"
+   },
+   {
+    "kind": "garages",
+    "x0": 12,
+    "x1": 22
+   },
+   {
+    "kind": "semi",
+    "x0": 22,
+    "x1": 38
+   },
+   {
+    "kind": "terrace",
+    "x0": 38,
+    "x1": 56,
+    "label": "back"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 9,
+    "z": -1.35
+   },
+   {
+    "kind": "bin",
+    "x": 11,
+    "z": -1.25
+   },
+   {
+    "kind": "trolley",
+    "x": 26,
+    "z": 1
+   },
+   {
+    "kind": "planter",
+    "x": 33,
+    "z": -1.3
+   },
+   {
+    "kind": "bike_rack",
+    "x": 45,
+    "z": -1.35
+   }
+  ],
+  "pickups": [
+   {
+    "id": "den",
+    "kind": "secret",
+    "x": 16.5,
+    "z": -1.45,
+    "label": "In the kids’ den behind the garages",
+    "reward": {
+     "cash": 25,
+     "items": [
+      "energy_drink",
+      "cap_black"
+     ]
+    }
+   },
+   {
+    "id": "quid",
+    "kind": "cash",
+    "x": 30,
+    "z": 0.7,
+    "amount": 5
+   },
+   {
+    "id": "chips",
+    "kind": "item",
+    "item": "chips",
+    "x": 48,
+    "z": -0.8
+   }
+  ],
+  "containers": [
+   {
+    "id": "bin",
+    "kind": "bin",
+    "x": 11,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "bin"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "kids_on_bikes",
+    "triggerX": 28,
+    "lock": [
+     18,
+     40
+    ],
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "hothead"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 20,
+     "xp": 60
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 8,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16763274,
+    "intensity": 8,
+    "range": 11
+   },
+   {
+    "x": 30,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16763274,
+    "intensity": 8,
+    "range": 11
+   },
+   {
+    "x": 50,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16763274,
+    "intensity": 8,
+    "range": 11
+   }
+  ],
+  "objective": "The back way from Tanner Road to the leisure centre",
+  "bounds": {
+   "minX": 0,
+   "maxX": 56,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 1.5,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 54.5,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_leisure",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "leisure",
+    "toEntry": "from_tanner_footpath",
+    "label": "Leisure Park"
+   },
+   {
+    "id": "to_estate",
+    "kind": "edge",
+    "side": "right",
+    "x": 56,
+    "z": 0,
+    "to": "estate",
+    "toEntry": "from_tanner_footpath",
+    "label": "Tanner Road Estate"
+   }
+  ],
+  "weather": "clear"
+ },
+ "bounds": {
+  "min": {
+   "x": -16,
+   "y": -0.5,
+   "z": -10.109999656677246
+  },
+  "max": {
+   "x": 72,
+   "y": 13,
+   "z": 2
+  }
+ }
+}

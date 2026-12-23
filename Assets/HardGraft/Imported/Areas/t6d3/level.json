@@ -1,0 +1,302 @@
+{
+ "id": "t6d3",
+ "def": {
+  "id": "t6d3",
+  "name": "Crown Heights Square",
+  "district": "Crown Heights",
+  "theme": "precinct",
+  "bounds": {
+   "minX": 0,
+   "maxX": 72,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 70,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t6d2",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t6d2",
+    "toEntry": "right",
+    "label": "Crown Heights Quarter"
+   },
+   {
+    "id": "to_t6d4",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 72,
+    "z": 0,
+    "to": "t6d4",
+    "toEntry": "left",
+    "label": "Crown Heights Exchange"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "precinct",
+    "x0": 0,
+    "x1": 8,
+    "label": "HARBOUR COFFEE"
+   },
+   {
+    "kind": "precinct",
+    "x0": 8,
+    "x1": 17,
+    "label": "CROWN POUND SHOP"
+   },
+   {
+    "kind": "mall",
+    "x0": 17,
+    "x1": 31
+   },
+   {
+    "kind": "precinct",
+    "x0": 31,
+    "x1": 40,
+    "label": "NORTHERN NAILS"
+   },
+   {
+    "kind": "precinct",
+    "x0": 40,
+    "x1": 50,
+    "label": "YATES’S FOOD COURT"
+   },
+   {
+    "kind": "mall",
+    "x0": 50,
+    "x1": 72
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 8.6,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 42,
+    "z": -1.52
+   },
+   {
+    "kind": "bin",
+    "x": 48.9,
+    "z": -1.56
+   },
+   {
+    "kind": "vending",
+    "x": 57.5,
+    "z": -1.57
+   },
+   {
+    "kind": "bench",
+    "x": 65.4,
+    "z": -1.64
+   },
+   {
+    "kind": "mall_planter",
+    "x": 8.4,
+    "z": 1.4
+   },
+   {
+    "kind": "mall_planter",
+    "x": 42.3,
+    "z": 1.4
+   },
+   {
+    "kind": "bench",
+    "x": 53.4,
+    "z": 1.62
+   },
+   {
+    "kind": "mall_planter",
+    "x": 64.9,
+    "z": 1.4
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 7,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 330,
+    "x": 35,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 14,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 44,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 56,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 24,
+    "lock": [
+     13,
+     35
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "rival"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "bouncer",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "gang_enforcer"
+       },
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 810,
+     "xp": 1400
+    },
+    "objective": "Fight your way along Crown Heights Square"
+   },
+   {
+    "id": "side",
+    "triggerX": 51,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "gang_enforcer"
+       },
+       {
+        "archetype": "gang_enforcer",
+        "weapon": "crowbar"
+       },
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "bouncer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 520,
+     "xp": 800
+    },
+    "objective": "Fight your way along Crown Heights Square"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 33,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 54,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 6,
+  "objective": "Head east through Crown Heights"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -46.23859786987305
+  },
+  "max": {
+   "x": 86.53833770751953,
+   "y": 59.707908630371094,
+   "z": 12.800000190734863
+  }
+ }
+}

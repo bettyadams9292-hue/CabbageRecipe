@@ -1,0 +1,302 @@
+{
+ "id": "t6d4",
+ "def": {
+  "id": "t6d4",
+  "name": "Crown Heights Exchange",
+  "district": "Crown Heights",
+  "theme": "hq",
+  "bounds": {
+   "minX": 0,
+   "maxX": 104,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 102,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t6d3",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t6d3",
+    "toEntry": "right",
+    "label": "Crown Heights Square"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "fortress",
+    "x0": 0,
+    "x1": 19
+   },
+   {
+    "kind": "office",
+    "x0": 19,
+    "x1": 29,
+    "label": "ROSSI HOUSE"
+   },
+   {
+    "kind": "fortress",
+    "x0": 29,
+    "x1": 47
+   },
+   {
+    "kind": "office",
+    "x0": 47,
+    "x1": 60
+   },
+   {
+    "kind": "fortress",
+    "x0": 60,
+    "x1": 76
+   },
+   {
+    "kind": "office",
+    "x0": 76,
+    "x1": 92
+   },
+   {
+    "kind": "office",
+    "x0": 92,
+    "x1": 104
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 8.7,
+    "z": -1.64
+   },
+   {
+    "kind": "bollard",
+    "x": 15.4,
+    "z": -1.8
+   },
+   {
+    "kind": "bin",
+    "x": 21.9,
+    "z": -1.56
+   },
+   {
+    "kind": "bin",
+    "x": 55.1,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 64.1,
+    "z": -1.52
+   },
+   {
+    "kind": "bench",
+    "x": 71.8,
+    "z": -1.64
+   },
+   {
+    "kind": "bollard_row",
+    "x": 10.2,
+    "z": 1.7
+   },
+   {
+    "kind": "fountain",
+    "x": 23.7,
+    "z": 0.9
+   },
+   {
+    "kind": "mall_planter",
+    "x": 63.4,
+    "z": 1.4
+   },
+   {
+    "kind": "fountain",
+    "x": 73.3,
+    "z": 0.9
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 13,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 345,
+    "x": 50,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 15,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 61.5,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 81,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 39,
+    "lock": [
+     28,
+     50
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "rival",
+        "weapon": "crowbar"
+       },
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "gang_enforcer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "rival"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 850,
+     "xp": 1450
+    },
+    "objective": "Fight your way along Crown Heights Exchange"
+   },
+   {
+    "id": "boss",
+    "triggerX": 88,
+    "lock": [
+     76,
+     102
+    ],
+    "optional": false,
+    "boss": "town6",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Cassius Thorne runs Crown Heights from the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 33,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 57,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 78,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 13676799,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 6,
+  "objective": "Find Cassius Thorne"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -49.99105453491211
+  },
+  "max": {
+   "x": 137.01235961914062,
+   "y": 60.54098892211914,
+   "z": 12.800000190734863
+  }
+ }
+}

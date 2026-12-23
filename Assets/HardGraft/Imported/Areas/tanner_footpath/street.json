@@ -1,0 +1,74 @@
+{
+ "id": "tanner_footpath",
+ "lane": true,
+ "kerb": null,
+ "farMouths": [],
+ "houses": [
+  {
+   "kind": "terrace",
+   "x0": 0,
+   "x1": 12
+  },
+  {
+   "kind": "semi",
+   "x0": 22,
+   "x1": 38
+  },
+  {
+   "kind": "terrace",
+   "x0": 38,
+   "x1": 56
+  }
+ ],
+ "farHouses": [
+  {
+   "kind": "terrace",
+   "x0": 0,
+   "x1": 12
+  },
+  {
+   "kind": "semi",
+   "x0": 22,
+   "x1": 38
+  },
+  {
+   "kind": "terrace",
+   "x0": 38,
+   "x1": 56
+  }
+ ],
+ "cutGroundBefore": -14,
+ "cutBuildingsBefore": -0.5,
+ "back": -2.1500000000000004,
+ "front": 2,
+ "x0": -16,
+ "x1": 72,
+ "ground": "lane",
+ "minX": 0,
+ "maxX": 56,
+ "mouths": [],
+ "near": {
+  "min": [
+   -16,
+   -0.5,
+   -10.109999656677246
+  ],
+  "max": [
+   72,
+   13,
+   2
+  ]
+ },
+ "far": {
+  "min": [
+   -16,
+   -0.5,
+   -10.109999656677246
+  ],
+  "max": [
+   63.3723258972168,
+   13,
+   1.280500054359436
+  ]
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "name": "Passer-by",
+ "tag": null,
+ "team": "neutral",
+ "background": true,
+ "appearance": {
+  "version": 1,
+  "body": "male",
+  "muscle": 0.3731094733695499,
+  "weight": 0.48514980081135783,
+  "height": 1.02614821174182,
+  "skinTone": "#5e3b24",
+  "face": {
+   "headWidth": 0.3500970261171459,
+   "jaw": 0.3819339338224381,
+   "nose": 0.6716280463151634,
+   "brow": -0.451547723589465,
+   "eyeSpacing": 0.33011672575958073,
+   "ears": 0.09897292787209155
+  },
+  "hair": "bald",
+  "hairColour": "#e0c48f",
+  "greying": 0.8878453175054529,
+  "facialHair": "stubble",
+  "tattoos": {
+   "leftUpperArm": "none",
+   "rightUpperArm": "none",
+   "leftForearm": "none",
+   "rightForearm": "none",
+   "chest": "none",
+   "neck": "none"
+  },
+  "inkColour": "#1a2230",
+  "faceScar": "none",
+  "armScar": "none",
+  "top": "denim",
+  "topColour": "#4a4d55",
+  "bottoms": "joggers",
+  "bottomsColour": "#2b2e35",
+  "shoes": "boots",
+  "shoesColour": "#1b1d22",
+  "accessories": [
+   "watch"
+  ],
+  "chainColour": "gold",
+  "headColour": "#24324f"
+ },
+ "metrics": {
+  "hipsY": 1.007354736328125,
+  "spine": [
+   0,
+   0.1771954596042633,
+   0.05024632508866489
+  ],
+  "head": [
+   0,
+   0.42426976561546326,
+   0.03155370010063052
+  ],
+  "shoulder": [
+   0.1938367672264576,
+   0.31397509574890137,
+   0.03233693877700716
+  ],
+  "upperArm": 0.26317839926355846,
+  "foreArm": 0.3515335537061433,
+  "hip": [
+   0.12334227934479713,
+   -0.013284362852573395,
+   0.06579236333345762
+  ],
+  "thigh": 0.4171519666882729,
+  "shin": 0.5066021947250199,
+  "ankleH": 0.0755116418004036,
+  "footFwd": 0.17,
+  "footBack": 0.12
+ },
+ "hipsRest": [
+  0,
+  1.007354736328125,
+  -0.06945148855447769
+ ],
+ "rootScale": [
+  1,
+  1,
+  1
+ ],
+ "joints": [
+  "hips",
+  "spine",
+  "head",
+  "lShoulder",
+  "lElbow",
+  "rShoulder",
+  "rElbow",
+  "lHip",
+  "lKnee",
+  "rHip",
+  "rKnee",
+  "lFoot",
+  "rFoot"
+ ],
+ "jointNodes": {
+  "hips": "hips",
+  "spine": "spine",
+  "head": "head",
+  "lShoulder": "lShoulder",
+  "lElbow": "lElbow",
+  "rShoulder": "rShoulder",
+  "rElbow": "rElbow",
+  "lHip": "lHip",
+  "lKnee": "lKnee",
+  "rHip": "rHip",
+  "rKnee": "rKnee",
+  "lFoot": "lFoot",
+  "rFoot": "rFoot"
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "id": "tattoo_studio",
+ "def": {
+  "id": "tattoo_studio",
+  "name": "Ink & Iron",
+  "district": "Hollins",
+  "theme": "shop",
+  "bounds": {
+   "minX": 0,
+   "maxX": 14,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 12.6,
+    "z": 0.4,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 13.4,
+    "z": 0.9,
+    "to": "residential",
+    "toEntry": "tattoo",
+    "label": "Back out to Hollins Estate"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 14,
+    "label": "INK & IRON — WALK-INS, NO UNDER 18s",
+    "colour": "#2a2522"
+   }
+  ],
+  "props": [
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 0.8,
+    "z": -1.85,
+    "size": [
+     0.25,
+     0.25
+    ],
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "barber_station",
+    "x": 2.6,
+    "z": -1.42,
+    "colour": "#2a2522"
+   },
+   {
+    "kind": "tattoo_bed",
+    "x": 3.8,
+    "z": -1.05
+   },
+   {
+    "kind": "flash_wall",
+    "x": 7,
+    "z": -1.95,
+    "solid": false
+   },
+   {
+    "kind": "barber_station",
+    "x": 9.4,
+    "z": -1.42,
+    "colour": "#2a2522"
+   },
+   {
+    "kind": "tattoo_bed",
+    "x": 10.6,
+    "z": -1.05,
+    "colour": "#5a1418"
+   },
+   {
+    "kind": "shop_shelf",
+    "x": 13.4,
+    "z": -1.4,
+    "size": [
+     0.6,
+     0.25
+    ]
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 7,
+    "z": 0,
+    "size": [
+     1.2,
+     0.7
+    ],
+    "colour": "#3a1418",
+    "solid": false
+   },
+   {
+    "kind": "shop_counter",
+    "x": 11.4,
+    "z": 4.6,
+    "size": [
+     0.9,
+     0.4
+    ]
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 0.8,
+    "z": 4.8,
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "waitingSofa",
+    "x": 4.6,
+    "z": 5,
+    "size": [
+     0.88,
+     0.36
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "chalkboardMenu",
+    "x": 1.6,
+    "z": 2.4,
+    "size": [
+     0.43,
+     0.22
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "tattoo_chair",
+    "x": 10.6,
+    "z": -0.2,
+    "label": "Get inked (Shaz, the tattooist)",
+    "npc": {
+     "name": "Shaz",
+     "seed": 8812,
+     "body": "female",
+     "top": "vest",
+     "topColour": "#141418",
+     "skinTone": "#e8c0a0",
+     "hair": "bun",
+     "hairColour": "#1c1612",
+     "dz": -0.95,
+     "tattoos": {
+      "leftUpperArm": "sleeve",
+      "rightUpperArm": "rose",
+      "leftForearm": "tribal",
+      "rightForearm": "swallow",
+      "chest": "none",
+      "neck": "star"
+     }
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 3.8,
+    "y": 2.7,
+    "z": 1.4000000000000001,
+    "colour": 16774376,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 7,
+    "y": 2.7,
+    "z": 1.6,
+    "colour": 16767152,
+    "intensity": 8.75,
+    "range": 11.4
+   },
+   {
+    "x": 10.6,
+    "y": 2.7,
+    "z": 1.4000000000000001,
+    "colour": 16774376,
+    "intensity": 11.25,
+    "range": 11.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Sit down with Shaz: tattoos, laser removal, re-inking",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 14.300000190734863,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

@@ -1,0 +1,314 @@
+{
+ "id": "t6d2",
+ "def": {
+  "id": "t6d2",
+  "name": "Crown Heights Quarter",
+  "district": "Crown Heights",
+  "theme": "nightlife",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t6d1",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t6d1",
+    "toEntry": "right",
+    "label": "Crown Heights Market Street"
+   },
+   {
+    "id": "to_t6d3",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "t6d3",
+    "toEntry": "left",
+    "label": "Crown Heights Square"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "shop",
+    "x0": 0,
+    "x1": 9,
+    "label": "STATION BOOZE"
+   },
+   {
+    "kind": "shop",
+    "x0": 9,
+    "x1": 18,
+    "label": "CITY BOOKIES"
+   },
+   {
+    "kind": "pub",
+    "x0": 18,
+    "x1": 27,
+    "label": "THE RED CASTLE"
+   },
+   {
+    "kind": "casino",
+    "x0": 27,
+    "x1": 43
+   },
+   {
+    "kind": "club",
+    "x0": 43,
+    "x1": 53,
+    "label": "NOVA"
+   },
+   {
+    "kind": "pub",
+    "x0": 53,
+    "x1": 62,
+    "label": "YATES’S BAR"
+   },
+   {
+    "kind": "shop",
+    "x0": 62,
+    "x1": 70,
+    "label": "LUCKY BOOKIES"
+   },
+   {
+    "kind": "club",
+    "x0": 70,
+    "x1": 80,
+    "label": "RUBY"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 5.2,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 13.1,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 49.1,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 57.6,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 64.4,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 70.2,
+    "z": -1.64
+   },
+   {
+    "kind": "car",
+    "x": 8.9,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 53.7,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 64.7,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 9,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 315,
+    "x": 39,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 13,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 54,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 61,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 30,
+    "lock": [
+     19,
+     41
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "bouncer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "bouncer",
+        "weapon": "crowbar"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 770,
+     "xp": 1350
+    },
+    "objective": "Fight your way along Crown Heights Quarter"
+   },
+   {
+    "id": "side",
+    "triggerX": 55,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 520,
+     "xp": 800
+    },
+    "objective": "Fight your way along Crown Heights Quarter"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 33,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 58,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 6,
+  "objective": "Head east through Crown Heights"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -52.050926208496094
+  },
+  "max": {
+   "x": 99.39667510986328,
+   "y": 70.02579498291016,
+   "z": 8.800000190734863
+  }
+ }
+}
