@@ -134,7 +134,7 @@ export function plots(net) {
 }
 
 /** Gardens run on into land nobody else wants, up to `most` further; named land behind the houses keeps its middle. */
-function grow(land, ps, most = 16) {
+function grow(land, ps, most = 1.5) {
   const keep = BEHIND.map(([, , x, z]) => [x, z]), step = 0.5;
   for (const p of ps) { if (H[p.model].works) continue; p.grew = 0; }
   for (let pass = 0; pass < most / step; pass++) for (const p of ps) {

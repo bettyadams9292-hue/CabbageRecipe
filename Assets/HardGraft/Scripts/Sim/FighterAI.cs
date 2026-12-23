@@ -602,6 +602,7 @@ namespace HardGraft.Sim
 
         static float Wrap(float a)
         {
+            if (!(Math.Abs(a) < 1e4f)) return 0;   // a runaway angle would never come down
             while (a > Math.PI) a -= (float)(2 * Math.PI);
             while (a < -Math.PI) a += (float)(2 * Math.PI);
             return a;

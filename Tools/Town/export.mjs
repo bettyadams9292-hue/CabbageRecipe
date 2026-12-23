@@ -36,7 +36,7 @@ lap('checks');
 const by = {}; for (const e of errs) (by[e.kind] = by[e.kind] || []).push(e);
 const rep = [`# Town plan check\n`, `${net.S.length} streets, ${net.nodes.length} junctions, ${ps.length} properties, ${seen.size} addresses, ${D.bounds.length} boundaries, ${D.gates.length} gates, ${D.items.length} garden and landscape objects, ${S.lamps.length} lamps, ${S.parked.length + D.cars.length} parked cars\n`];
 for (const [k, l] of Object.entries(by)) { rep.push(`\n## ${k}: ${l.length}\n`); for (const e of l.slice(0, 40)) rep.push(`- (${e.at.map((v) => v.toFixed(1))}) ${e.msg}`); }
-mkdirSync('Logs/town', { recursive: true }); writeFileSync('Logs/town/plan-check.md', rep.join('\n')); console.log(rep[1].trim()); for (const [k, l] of Object.entries(by)) console.log(` ${l.length} × ${k}: ${l.slice(0, 3).map((e) => e.at.map(Math.round) + ' ' + e.msg).join(' | ')}`);
+mkdirSync('Logs/town', { recursive: true }); writeFileSync('Logs/town/plan-check.md', rep.join('\n')); console.log(rep[1].trim()); for (const [k, l] of Object.entries(by)) console.log(` ${l.length} × ${k}: ${l.slice(0, 8).map((e) => e.at.map(Math.round) + ' ' + e.msg).join(' | ')}`);
 const use = {}; for (const q of G.patches) use[q.kind] = (use[q.kind] || 0) + q.a / 1e4; console.log(' land (ha):', Object.entries(use).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '));
 
 // -------------------------------------------------------------------------------- the file

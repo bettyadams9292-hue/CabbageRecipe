@@ -170,10 +170,13 @@ namespace HardGraft.Game.Validation
             yield return Secs(1.5f);
             Say($"started in {GameSession.Area}, clock {HudModel.Clock}, screen {Screen.width}x{Screen.height}, {1 / Time.smoothDeltaTime:0} fps");
             Say("cameras " + FindObjectsByType<Camera>().Length + ", audio listeners " + FindObjectsByType<AudioListener>().Length + ", event systems " + FindObjectsByType<UnityEngine.EventSystems.EventSystem>().Length);
+#if UNITY_EDITOR
+            LoopBreaker.Watch(gameObject, folder);
+#endif
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "input" ? Inputs() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : null;
+                var run = part == "input" ? Inputs() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : null;
                 if (run == null) continue;
                 // By hand, so that one part's exception ends that part and not the run.
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
@@ -520,6 +523,36 @@ namespace HardGraft.Game.Validation
         }
 
         /// <summary>Every street: where you arrive, what stands on crossing roads, and whether its pavement can be walked end to end.</summary>
+        /// <summary>Every main street of the game from above and from its pavement, and whether its people are where people can be.</summary>
+        IEnumerator Streets(People.Pedestrians peds)
+        {
+            GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60;
+            int bad = 0, all = 0; var plan = ctx.town.Plan;
+            foreach (var p in ctx.town.Placements.ToList())
+            {
+                if (LevelData.Get(p.id) == null) continue; if (p.id.Length == 4 && p.id[0] == 't' && p.id[2] == 'd' && p.id[3] != '1') continue;
+                
+#if UNITY_EDITOR
+                LoopBreaker.Doing(p.id);
+#endif
+                hud.CloseAll(); ctx.areas.Arrive(p.id, "", false); yield return Secs(1.3f);
+                var frame = ctx.areas.StreetFrame(p.id); if (frame == null) { Say("  " + p.id + ": no frame"); continue; }
+                var way = new People.StreetWay(frame, null); double mid = (way.MinX + way.MaxX) / 2; var c = way.World(mid, way.MinZ); var a = way.World(way.MinX, way.MinZ); var b = way.World(way.MaxX, way.MinZ); var along = (b - a).normalized;
+                int inside = 0, n = 0; string who = "";
+                foreach (var q in peds.civilians)
+                {
+                    if (q.view == null) continue; n++; var at = q.view.transform.position; string on = "";
+                    if (plan != null) foreach (int i in plan.plotsIn.In(World.Cells.At(at))) { var t = plan.plots[i]; var v = new Vector2(at.x, at.z); if (InQuad(v, t.f0, t.f1, t.b1, t.b0) && Mathf.Abs(Dist(v, t.f0, t.f1)) > 1.2f) on = "no. " + t.no + " " + plan.streets[t.street].name; }
+                    if (on != "") { inside++; if (who.Length < 90) who += on + "; "; }
+                }
+                all += n; bad += inside; Say($"  {p.id}: {n} people, {inside} on private land {who}; from ({a.x:0},{a.z:0}) to ({b.x:0},{b.z:0}), player ({ctx.PlayerPos.x:0},{ctx.PlayerPos.z:0})");
+                Shoot("street-" + p.id + "-top", c + Vector3.up * 95 - along * 1f, c, 50); var eye = way.World(way.MinX + 8, way.MinZ + 1) + Vector3.up * 1.8f; Shoot("street-" + p.id + "-eye", eye, eye + along * 20 + Vector3.up * 0.4f, 62);
+            }
+            Check("nobody walks on private land", bad == 0, bad + " of " + all);
+        }
+        static float Dist(Vector2 p, Vector2 a, Vector2 b) => TownPlan.TownData.SegDist(p, a, b, out _);
+        static bool InQuad(Vector2 p, params Vector2[] q) { bool inn = false; for (int i = 0, j = 3; i < 4; j = i++) if ((q[i].y > p.y) != (q[j].y > p.y) && p.x < (q[j].x - q[i].x) * (p.y - q[i].y) / (q[j].y - q[i].y) + q[i].x) inn = !inn; return inn; }
+
         IEnumerator Layout()
         {
             GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60;

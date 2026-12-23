@@ -68,6 +68,7 @@ namespace HardGraft.Anim
         static double Clamp01(double v) => Clamp(v, 0, 1);
         static double Wrap(double a)
         {
+            if (!(Math.Abs(a) < 1e4)) return 0;   // a runaway angle would never come down
             while (a > Math.PI) a -= 2 * Math.PI;
             while (a < -Math.PI) a += 2 * Math.PI;
             return a;
