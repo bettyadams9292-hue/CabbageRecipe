@@ -167,7 +167,20 @@ export function lay({ net, ps, land, D, G, S }) {
     },
     garages(o) { const a = o.ang, u = dir(a), v = left(u); let n = 0; for (const s of [1, -1]) for (let x = -80; x < 80; x += 9.6) for (let z = 0; z < 60; z += 2) { const b = box(add(o.c, add(mul(u, x), mul(v, s * z))), u, 9.4, 3); if (!fits(o, b, 1.2, 0)) continue; const far = box(add(b.c, mul(v, s * 2)), u, 9.4, 3); if (fits(o, far, 1.2, 0)) continue; if (z < 4) continue; item(Q.garage2, b.c, yaw(mul(v, -s))); claim(o, b, 0.2); n++; break; } o.note = `${n} garage blocks`; for (let k = 0; k < 4; k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]); if (okSpot(o, p, 1)) { item(k ? Q.pallets : Q.skip2, p, o.r() * 360); blob(o, p, 2); } } },
     dene(o) { const W = waysIn(o, 5, 70).slice().sort((a, b) => a.p[1] - b.p[1]); for (const w of W) { open(w, 2); path(o, [w.e, w.p], 1.7, 'gravel'); } for (let k = 1; k < W.length; k++) link(o, W[k - 1].p, W[k].p, 1.7, 'gravel'); furnish(o, { lamps: 0, benches: 90, trees: 0 }); },
-    yard(o) { for (let k = 0; k < Math.min(110, o.a / 80); k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]), m = [Q.pallets, Q.pallets, Q.skip, Q.skip2, Q.dumpster, 'hdig1uy1'][Math.floor(o.r() * 6)]; if (o.din(p) > 3 || o.din(p) < 1.6 || !okSpot(o, p, 1.8)) continue; item(m, p, Math.round(o.r() * 4) * 90 + o.ang); blob(o, p, 2.4); } },
+    yard(o) {
+      const r = o.r, angs = [o.ang, o.ang + 90, o.ang + 180, o.ang + 270]; let ranks = 0;
+      // Years of patching: tarmac, bare earth and newer concrete laid over the old slab, and weeds in the corners.
+      for (let k = 0; k < o.a / 260; k++) { const w = 5 + r() * 12, b = find(o, w, 4 + r() * 8, { angles: angs, edge: 0.6, gap: 0, tries: 12 }); if (b) surf(r() < 0.45 ? 'tarmac' : r() < 0.6 ? 'soil' : 'concrete', b.q); }
+      for (let k = 0; k < o.a / 70; k++) { const p = o.P(o.cells[Math.floor(r() * o.cells.length)]); if (o.din(p) > 3.5 || o.din(p) < 1 || !okSpot(o, p, 0.6)) continue; const w = 1.4 + r() * 2.4, b = box(p, dir(o.ang), w, 1 + r() * 1.4); surf('meadow', b.q, 2); }
+      // Ranks of containers with room for a lorry between them, then stacks of pallets and skips.
+      if (o.a > 700) for (let k = 0, want = Math.min(16, Math.round(o.a / 420)); k < want; k++) {
+        const n = 3 + Math.floor(r() * 5), b = find(o, n * 2.75 + 0.6, 6.8, { angles: angs, edge: 2.2, gap: k % 3 ? 4.5 : 1.5, tries: 160 }); if (!b) continue; ranks++;
+        const p0 = Math.floor(r() * 5); for (let q = 0; q < n; q++) { if (r() < 0.12) continue; const c = b.at((q - (n - 1) / 2) * 2.75, (r() - 0.5) * 0.4), y = yaw(b.v) + (r() < 0.5 ? 180 : 0) + (r() - 0.5) * 1.6; item('container.' + (r() < 0.5 ? p0 : Math.floor(r() * 5)), c, y); if (r() < 0.3) item('container.' + Math.floor(r() * 5), c, y, 0.995); } claim(o, b, 0.6);
+      }
+      if (o.a > 500) for (let k = 0; k < Math.min(14, o.a / 500); k++) { const b = find(o, 7.5, 4.5, { angles: angs, edge: 1.4, gap: 2, tries: 120 }); if (!b) continue; for (let x = -1; x <= 1; x++) for (const z of [-0.9, 0.9]) if (r() < 0.8) item(Q.pallets, b.at(x * 2.3, z), yaw(b.v) + (r() - 0.5) * 8); claim(o, b, 0.4); }
+      for (let k = 0; k < Math.min(110, o.a / 80); k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]), m = [Q.pallets, Q.pallets, Q.skip, Q.skip2, Q.dumpster, 'hdig1uy1'][Math.floor(o.r() * 6)]; if (o.din(p) > 3 || o.din(p) < 1.6 || !okSpot(o, p, 1.8)) continue; item(m, p, Math.round(o.r() * 4) * 90 + o.ang); blob(o, p, 2.4); }
+      o.note = `${ranks} ranks of containers`;
+    },
     service(o) { for (let k = 0; k < Math.min(60, o.a / 45); k++) { const p = o.P(o.cells[Math.floor(o.r() * o.cells.length)]); if (o.din(p) > 2.4 || o.din(p) < 1.3 || !okSpot(o, p, 1.2)) continue; item(o.r() < 0.75 ? 'bin.trade' : Q.pallets, p, Math.round(o.r() * 4) * 90 + o.ang); blob(o, p, 1.8); } },
     green(o) { const W = waysIn(o, 4, 35); for (const w of W) open(w, 2.4); if (W.length > 1) { const m = add(o.c, [0.01, 0]); for (const w of W) joinUp(o, w, [m], 1.8, 'tarmac'); } if (o.a > 2500 && o.r() < 0.6) { const pl = find(o, 15, 11, { angles: [o.ang, o.ang + 90, o.ang + 180, o.ang + 270], edge: 5 }); if (pl) { play(o, pl); spur(o, pl, 1.5); } } furnish(o, { lamps: 26, benches: 30, trees: 0 }); },
     common(o) { const W = waysIn(o, 4, 80); for (const w of W) { open(w, 2.4); } if (W.length) { const R2 = smooth(loop(o, 14), true, 2); path(o, R2, 1.6, 'gravel', true); for (const w of W) { joinUp(o, w, R2, 1.8, 'gravel'); } } furnish(o, { lamps: 0, benches: 60, trees: 0 }); clumps(o, Math.round(o.a / 3500), 0.3); },
@@ -219,6 +232,16 @@ export function lay({ net, ps, land, D, G, S }) {
   }
   for (const s of net.S) if (s.cls === 'BackLane') { const rr = rng('lane ' + s.name), L = s.cs[s.cs.length - 1]; for (let t = 5 + rr() * 8; t < L - 5; t += 9 + rr() * 16) { const q = atS(s.line, s.cs, t), p = add(q.p, mul(left(q.d), (rr() < 0.5 ? 1 : -1) * (s.w / 2 - 0.45))); if (land.roadAt(p) < 3 || D.gates.some((g) => Math.abs(g.at[0] - p[0]) < 1.5 && Math.abs(g.at[1] - p[1]) < 1.5) || !sp(p, 1.5)) continue; item(rr() < 0.55 ? ['h8vkfebd', 'utjv5lg4', 'utjv5lg4'][Math.floor(rr() * 3)] : junk(rr), p, rr() * 360, 0.85); dumped++; } }
   report.push(`spare land: ${filled} trees and shrubs, ${dumped} things dumped, ${lockups} blocks of lock-ups`);
+
+  // ---- the country round the town: old fields, no two the same size, hedged and gated, with a tree left standing here and there.
+  { const f = KIND.indexOf('field'), rr = rng('fields'), isField = (p) => { const q = cellAt(p); return q >= 0 && g[q] === f; }; let hedges = 0, trees = 0;
+    const lines = []; for (let x = -1500; x < 1420; x += 85 + rr() * 75) lines.push([[x + (rr() - 0.5) * 60, -690], [x + (rr() - 0.5) * 60, 895]]); for (let z = -650; z < 890; z += 70 + rr() * 60) lines.push([[-1515, z + (rr() - 0.5) * 50], [1425, z + (rr() - 0.5) * 50]]);
+    for (const [a, b] of lines) { const L = len(sub(b, a)), u = norm(sub(b, a)), n = left(u), ph = rr() * 6, amp = 2 + rr() * 5, P = (t) => add(add(a, mul(u, t)), mul(n, amp * Math.sin(t / 47 + ph)));
+      const ok = (p) => land.roadAt(p) > 3 && land.laneAt(p) > 2.5 && [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every((d) => { const q = add(p, d); return isField(q) && !D.plotAt(q); });
+      let from = null, next = 40 + rr() * 80, tree = rr() * 20; for (let t = 0; t <= L; t += 8) { const p = P(t); if (!ok(p)) { from = null; continue; }
+        if (t > next) { next = t + 60 + rr() * 110; from = null; const e = P(t - 8); if (ok(e)) { const q = lerp(e, p, 0.5); if (rr() < 0.6) { bound('rail', 1.1, lerp(e, p, 0.1), lerp(e, p, 0.9)); } else bound('stone', 1.1, q, add(q, mul(u, 0.4))); } from = p; continue; }
+        if (from) { bound('hedge', 1.35 + rr() * 0.5, from, p); hedges += 8; if (t > tree && sp(add(p, mul(n, 1.2)), 6)) { tree = t + 14 + rr() * 60; item(rr() < 0.5 ? I.big : I.tree2, add(p, mul(n, 1.2)), rr() * 360, 0.8 + rr() * 0.45); trees++; } } from = p; } }
+    report.push(`fields: ${Math.round(hedges)} m of hedge, ${trees} hedgerow trees`); }
 
   // ---- openings in the walls and railings, and nothing left standing on a path.
   const keep = trim(D.bounds.filter((b) => b.p === -1 && !['stone', 'goal', 'grave'].includes(b.kind)), (p) => !cuts.some((c) => Math.abs(c.p[0] - p[0]) < 5 && Math.abs(c.p[1] - p[1]) < 5 && len(sub(c.p, p)) < c.r)), rest = D.bounds.filter((b) => b.p !== -1 || ['stone', 'goal', 'grave'].includes(b.kind)); D.bounds.length = 0; for (const b of rest) D.bounds.push(b); for (const b of keep) D.bounds.push(b);

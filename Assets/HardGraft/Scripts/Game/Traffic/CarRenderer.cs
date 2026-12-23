@@ -57,6 +57,8 @@ namespace HardGraft.Game.Traffic
             halos = Make(haloMesh, lib.glow, false); pools = Make(poolMesh, lib.glow, false);
         }
 
+        /// <summary>Draw for this camera and no other (null: every camera).</summary>
+        public Camera only;
         public void Dispose()
         {
             foreach (var o in new Object[] { haloMesh, poolMesh }) if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o);
@@ -161,7 +163,7 @@ namespace HardGraft.Game.Traffic
             var p = b.rp.matProps;
             if (glow) p.SetVectorArray(GlowId, b.paint);
             else { p.SetVectorArray(PaintId, b.paint); p.SetVectorArray(LampsId, b.lamps); p.SetVectorArray(PlateId, b.plate); }
-            b.rp.layer = layer;
+            b.rp.layer = layer; b.rp.camera = only;
             Graphics.RenderMeshInstanced(b.rp, b.mesh, 0, b.m, b.n);
             b.n = 0; Calls++;
         }

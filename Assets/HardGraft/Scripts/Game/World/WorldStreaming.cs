@@ -38,6 +38,7 @@ namespace HardGraft.Game.World
             if (layers.Count == 0) return;
             var s = new GameObject("World cells").AddComponent<WorldStreaming>();
             s.Streamer = new CellStreamer(layers, s.transform);
+            TownPlan.TownHorizon.Make(s.transform);
             Town.Changed += s.Rebuild;
         }
 

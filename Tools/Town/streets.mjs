@@ -90,7 +90,14 @@ export default (J) => [
   S('Theatre Street', 'Residential', 'shops', [[508, -141], [504, -250], [500, -362]]),
   S('Neon Lane', 'Residential', 'shops', [[590, -150], [594, -240], J.factory.ja]),
   S('Exchange Street', 'Residential', 'offices', [[162, -234], [288, -240], [404, -248], [504, -248], [594, -240]]),
-  S('Chandler’s Row', 'Residential', '-', [[290, -374], J.chandlers_lane.jb, [262, -492], J.coopers_yard.jb]),
+  S('Chandler’s Row', 'Residential', 'shops', [[290, -374], J.chandlers_lane.jb, [262, -492], J.coopers_yard.jb]),
+  // South of Corporation Street: warehouses, print works and bonded stores, cut up into streets as the docks grew.
+  S('Fish Quay Lane', 'Residential', 'shops/offices', [[189, -477], [122, -474], [108, -486], [104, -530], [100, -580]], '>'),
+  S('Bonded Street', 'Residential', 'offices', [J.factory.jb, [727, -362], [696, -398], [650, -436], [617, -488]]),
+  S('Printworks Close', 'Close', 'offices', [[500, -362], [508, -428]]),
+  S('Ropery Close', 'Close', 'offices', [[284.5, -409], [362, -412]], '<'),
+  // The old coal wharf, along the canal.
+  S('Wharf Street', 'Residential', 'offices/-', [[102, -98], [98, -160], [104, -212], [120, -232], [162, -234]], '<'),
   // Service lanes: every shop's yard is reached from behind.
   S('Shambles Lane', 'BackLane', '-', [[157, -178], [289, -180]], '<>'),
   S('Assembly Yard', 'BackLane', '-', [[289, -188], [411, -190]], '<>'),
@@ -100,15 +107,14 @@ export default (J) => [
   S('Exchange Yard', 'BackLane', '-', [[289, -312], [397, -312]], '<>'),
   S('Theatre Yard', 'BackLane', '-', [[397, -304], [502, -304]], '<>'),
   S('Factory Yard', 'BackLane', '-', [[594, -222], [672, -232]]),
-  S('Chandler’s Yard', 'BackLane', '-', [[284, -418], [336, -432]]),
-  S('Riverside Yard', 'BackLane', '-', [[478, -364], [486, -412]]),
+  S('Riverside Yard', 'BackLane', '-', [[452, -366], [458, -412]]),
   S('Alleys Yard', 'BackLane', '-', [[-152, -196], [-154, -116]]),
   S('Staithes Yard', 'BackLane', '-', [[-72, -462], [0, -468]]),
   S('Park View Garages', 'BackLane', '-', [[-335, 432], [-288, 420]]),
   // Footpaths to the land behind the houses.
   ...[['Elsdon Allotments path', [[-560, 370], [-563, 340], [-552, 313]]], ['Kielder Green path', [[-684, 542], [-722, 506], [-736, 434]]], ['Byron Green path', [[-761, 244], [-790, 290], [-852, 304]]],
     ['Festival School path', [[440, 6], [440, 34]]], ['Ash Grove Allotments path', [[108, 440], [58, 424]]], ['Beech Green path', [[289, 371], [298, 440]]], ['Colliery Allotments path', [[1000, 460], [1002, 410]]],
-    ['Canal Wharf path', [[161, -234], [104, -238]]], ['Staithes Allotments path', [[-126, -356], [-128, -420]]], ['Riverside Walk path', [[-600, -535], [-602, -562]]]].map(([n, pts]) => S(n, 'Footpath', '-', pts)),
+    ['Canal Wharf path', [[99, -160], [66, -166]]], ['Staithes Allotments path', [[-126, -356], [-128, -420]]], ['Riverside Walk path', [[-600, -535], [-602, -562]]]].map(([n, pts]) => S(n, 'Footpath', '-', pts)),
   // ---------------------------------------------------------------- Dunc's Territory: council estate, 1950s-60s
   S('Coronation Road', 'Residential', 'postwar', [[290, -118], [288, -20], [330, 60], [430, 110], [470, 163]]),
   S('Jubilee Road', 'Residential', 'postwar', [[508, -141], [512, -40], [560, 40], [600, 122]]),
@@ -215,8 +221,8 @@ export default (J) => [
 /** What the land behind the houses is, by a point in it (the patch's shape is whatever the plots leave). */
 export const BEHIND = [
   ['Elsdon Allotments', 'allotments', -580, 270], ['Kielder Green', 'green', -725, 512], ['Byron Green', 'green', -780, 285], ['Festival Road School', 'school', 440, 45], ['Ash Grove Allotments', 'allotments', 45, 420], ['Beech Green', 'green', 292, 390],
-  ['Colliery Allotments', 'allotments', 1000, 395], ['Canal Wharf', 'canalside', 105, -236], ['Staithes Allotments', 'allotments', -128, -430], ['Riverside Walk', 'riverside', -602, -570], ['Factory Car Park', 'carpark', 672, -245], ['Chandler’s Car Park', 'carpark', 330, -445],
-  ['Riverside Car Park', 'carpark', 490, -420], ['Quayside Car Park', 'carpark', 660, -430], ['Staithes Yard', 'yard', 5, -475], ['Park View Garages', 'garages', -290, 405], ['Quay', 'quay', 700, -575], ['Pit Heap Common', 'common', 1190, 430],
+  ['Colliery Allotments', 'allotments', 1000, 395], ['Canal Wharf', 'canalside', 74, -236], ['Staithes Allotments', 'allotments', -128, -430], ['Riverside Walk', 'riverside', -602, -570], ['Factory Car Park', 'carpark', 672, -245], ['Chandler’s Car Park', 'carpark', 306, -470],
+  ['Riverside Car Park', 'carpark', 490, -420], ['Quayside Car Park', 'carpark', 646, -350], ['Staithes Yard', 'yard', 5, -475], ['Park View Garages', 'garages', -290, 405], ['Quay', 'quay', 700, -575], ['Pit Heap Common', 'common', 1190, 430],
   ['Saltmere Strip Car Park', 'carpark', 78, 246], ['Kingsbarrow Car Park', 'carpark', 802, -62], ['Old Market Car Park', 'carpark', 122, -474], ['Canal Docks Car Park', 'carpark', 241, -535],
   ['Shambles Car Park', 'carpark', 213, -151], ['Assembly Car Park', 'carpark', 342, -205], ['Kingsway Car Park', 'carpark', 459, -172], ['Stage Door Car Park', 'carpark', 547, -203],
   ['Market Lane Car Park', 'carpark', 230, -326], ['Exchange Car Park', 'carpark', 342, -288], ['Theatre Car Park', 'carpark', 455, -284], ['Neon Lane Car Park', 'carpark', 547, -280],

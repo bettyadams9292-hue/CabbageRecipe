@@ -39,10 +39,10 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>Queue every parked car this camera can see.</summary>
-        public static void Draw(Camera cam)
+        public static void Draw(Camera cam, bool alone = false)
         {
             if (cam == null || live.Count == 0) return; if (lib == null) lib = VehicleLibrary.Load(); if (lib == null) return;
-            drawer ??= new CarRenderer(lib); drawer.Begin(cam, 0);
+            drawer ??= new CarRenderer(lib); drawer.only = alone ? cam : null; drawer.Begin(cam, 0);
             foreach (var cell in live.Values) foreach (var c in cell) drawer.Add(c);
             drawer.End();
         }

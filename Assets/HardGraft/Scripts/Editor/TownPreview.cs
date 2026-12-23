@@ -23,21 +23,23 @@ namespace HardGraft.EditorTools
 
         public static string Take(string dir, IList<Shot> shots, float within = 380, int w = 1600, int h = 900)
         {
-            Directory.CreateDirectory(dir); var said = new StringBuilder(); Vector3 built = Vector3.positiveInfinity; CellStreamer cells = null;
-            var go = new GameObject("town preview camera") { hideFlags = HideFlags.HideAndDontSave }; var cam = go.AddComponent<Camera>(); cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500; cam.allowHDR = true;
-            var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp != null) urp.GetProperty("renderPostProcessing").SetValue(go.AddComponent(urp), true);
-            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; var tex = new Texture2D(w, h, TextureFormat.RGB24, false); cam.targetTexture = rt;
+            Directory.CreateDirectory(dir); var said = new StringBuilder(); Vector3 built = Vector3.positiveInfinity; CellStreamer cells = null; TownHorizon far = null;
+            // The editor holds on to queued cars until it next draws a frame, so each picture has a camera of its own that only its cars are drawn for.
+            var eyes = new List<GameObject>(); Camera Eye() { var go = new GameObject("town preview camera") { hideFlags = HideFlags.HideAndDontSave }; eyes.Add(go); var cam = go.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.1f; cam.farClipPlane = 400; cam.allowHDR = true;
+            var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp != null) urp.GetProperty("renderPostProcessing").SetValue(go.AddComponent(urp), true); return cam; }
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             try
             {
                 foreach (var s in shots)
                 {
                     if ((s.eye - built).sqrMagnitude > 60 * 60) { var sw = Stopwatch.StartNew(); cells = WorldStreaming.BuildAround(new Vector3(s.eye.x, 0, s.eye.z), within); built = s.eye; said.AppendLine($"{s.name}: built in {sw.Elapsed.TotalSeconds:0.0} s"); foreach (var l in cells.Stats) said.AppendLine($"   {l.name}: {l.built} cells, {l.failed} failed, {l.totalMs:0} ms, worst step {l.worstStepMs:0.0} ms"); }
-                    cam.transform.position = s.eye; cam.transform.LookAt(s.look); cam.fieldOfView = s.fov > 0 ? s.fov : 60;
-                    TownCars.Draw(cam); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
+                    if (far == null) { far = TownHorizon.Make(null); far.BuildNow(); said.AppendLine($"distant town: {far.Tiles} squares, {far.Triangles} triangles"); }
+                    var cam = Eye(); far.See(cam); cam.targetTexture = rt; cam.transform.position = s.eye; cam.transform.LookAt(s.look); cam.fieldOfView = s.fov > 0 ? s.fov : 60;
+                    TownCars.Draw(cam, true); cam.Render(); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
                     File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 }
             }
-            finally { WorldStreaming.ClearPreview(); TownCars.Draw(null); Object.DestroyImmediate(go); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); }
+            finally { WorldStreaming.ClearPreview(); if (far != null) Object.DestroyImmediate(far.gameObject); foreach (var g in eyes) Object.DestroyImmediate(g); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); }
             return said.ToString();
         }
 
