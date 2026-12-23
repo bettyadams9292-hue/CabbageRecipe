@@ -176,7 +176,7 @@ namespace HardGraft.Game.Validation
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "input" ? Inputs() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : null;
+                var run = part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : null;
                 if (run == null) continue;
                 // By hand, so that one part's exception ends that part and not the run.
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
@@ -210,6 +210,49 @@ namespace HardGraft.Game.Validation
                 d = At - from; d.y = 0; yield return Secs(0.25f);
             }
             Check("walks " + when, d.magnitude >= 0.4f, d.magnitude.ToString("0.00") + " m in 0.7 s");
+        }
+
+        // ================================================================ fighting: control always comes back
+        IEnumerator Combat()
+        {
+            hud.CloseAll(); ctx.areas.Arrive("estate", "start", false); yield return Secs(1);
+            var keys = new[] { Key.J, Key.I, Key.K, Key.L, Key.J, Key.K, Key.C, Key.LeftShift, Key.U, Key.Space, Key.W, Key.A, Key.S, Key.D };
+            var rnd = new System.Random(5);
+            Fighter Lad(float ahead) { var f = ctx.world.SpawnEnemy("thug", At + Quaternion.Euler(0, rig.yaw, 0) * new Vector3(ahead * 0.3f, 0, ahead), 0); ctx.areas.Own(f, "thug"); return f; }
+            IEnumerator Works(string after)
+            {
+                held.Clear(); SendKeys(); hud.CloseAll();
+                float till = Time.realtimeSinceStartup + 8;
+                while (!P.IsFree && Time.realtimeSinceStartup < till) yield return null;
+                bool free = P.IsFree; string why = Core.ControlWatch.Why(ctx.world);
+                P.vitals.RestoreStamina(9999); yield return Frames(4);
+                bool hit = false; Press(Key.J); float end = Time.realtimeSinceStartup + 0.6f; int n = 0;
+                while (Time.realtimeSinceStartup < end) { hit |= P.IsAttacking; if (++n == 3) Release(Key.J); yield return null; }
+                Release(Key.J); yield return Secs(0.7f);
+                Check("after " + after + ": free, and a punch comes out", free && hit, (free ? "" : "not free ") + (hit ? "" : "no punch ") + (why ?? "controls yours"));
+                yield return Walks("after " + after);
+            }
+            // Mashing, cut short by a hit: this is what used to lock you out of fighting for good.
+            for (int i = 0; i < 6; i++) { Press(Key.J); yield return Frames(2); Release(Key.J); yield return Frames(2); }
+            Say("  mashed: " + (P.flailing ? "flailing" : "not flailing") + ", " + P.state);
+            P.EnterHitReaction("hitstun", 20); yield return Works("mashing and being hit");
+            P.EnterHitReaction("knockdown", 0); yield return Works("being knocked down");
+            { var f = Lad(0.8f); yield return Frames(2); Grapple.Start(f, P, "ground", ctx.world.Sim.frame, ctx.world.Sim.bus); yield return Secs(0.3f); string was = P.state; ctx.areas.TakeOut(f); yield return Works("the one holding you goes (" + was + ")"); }
+            // Two real opponents, every key at random, with the menus thrown in.
+            var lads = new List<Fighter> { Lad(2.5f), Lad(3.5f) }; float stop = Time.realtimeSinceStartup + 30; int presses = 0; var seen = new HashSet<string>();
+            while (Time.realtimeSinceStartup < stop)
+            {
+                var k = keys[rnd.Next(keys.Length)]; if (held.Contains(k)) Release(k); else { Press(k); presses++; }
+                if (rnd.Next(60) == 0) { yield return Tap(Key.P); yield return Frames(3); hud.CloseAll(); }
+                P.vitals.health = P.vitals.MaxHealth; foreach (var f in lads) f.vitals.health = f.vitals.MaxHealth;
+                if (rnd.Next(25) == 0) P.vitals.RestoreStamina(9999);
+                seen.Add(P.state); yield return Secs(0.05f);
+            }
+            Say("  " + presses + " presses, states: " + string.Join(" ", seen));
+            yield return Picture("combat-fight");
+            foreach (var f in lads) ctx.areas.TakeOut(f);
+            yield return Works("30 seconds of a real fight");
+            Check("controls never stuck", Core.ControlWatch.Stuck == 0, Core.ControlWatch.LastStuck ?? "");
         }
 
         IEnumerator Inputs()

@@ -294,7 +294,7 @@ namespace HardGraft.Game
         // ---- events from the fight (Game.ts wire) -------------------------------------------------------------
 
         float lastCleanNotice = -99;
-        float playerDownAt = -1;
+        float playerDownAt = -1, flailSaidAt = -99;
 
         void OnEvent(SimEvent e)
         {
@@ -329,6 +329,15 @@ namespace HardGraft.Game
                     Floater(GameData.ToUnity(e.Hit.At) + Vector3.up * 0.25f, e.Hit.Damage >= 0.5f ? Mathf.RoundToInt(e.Hit.Damage).ToString() : "BLOCK", "block");
                     break;
                 case "guard:broken": Notify("GUARD BREAK", "warn"); break;
+                case "action:refused": if (IsPlayer(e.Fighter)) Notify("TOO TIRED", "warn"); break;
+                // Mashing: the string drops and you're left open. Said once in a while, not every time.
+                case "fighter:flail":
+                    if (!IsPlayer(e.Fighter) || now - flailSaidAt < 20) break;
+                    flailSaidAt = now;
+                    Notify("FLAILING", "warn");
+                    GameSession.Toast("Mashing leaves you open. One press as each shot lands keeps a combo going.", "warn");
+                    break;
+                case "fighter:fatigue": if (IsPlayer(e.Fighter) && e.Kind == "exhausted") Notify("EXHAUSTED \u2014 BACK OFF", "warn"); break;
                 case "fighter:knockdown": Notify("KNOCKDOWN", "info"); break;
                 case "fighter:ko":
                     Notify(IsPlayer(e.Fighter) ? "YOU\u2019RE DOWN" : "K.O.", "big");

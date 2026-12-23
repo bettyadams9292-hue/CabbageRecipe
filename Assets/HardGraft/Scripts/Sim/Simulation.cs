@@ -95,6 +95,8 @@ namespace HardGraft.Sim
                 f.target = pt != null && !pt.IsKO && pt.team != f.team && pt.team != "neutral" && f.team != "neutral" && fighters.Contains(pt) ? pt : NearestOpponent(f);
             }
 
+            foreach (var f in fighters) FreeIfHeldByNobody(f);
+
             foreach (var f in fighters.ToArray())
                 f.Update(commands.TryGetValue(f.id, out var c) ? c : CommandFrame.Empty(), frame, bus);
 
@@ -107,6 +109,20 @@ namespace HardGraft.Sim
                 if (!f.anchored && arena.Blocked(f.pos.x, f.pos.z, K.BODY_RADIUS * 0.7f)) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
 
             foreach (var f in fighters) f.UpdateVitals(frame, bus);
+        }
+
+        /// <summary>
+        /// A hold needs two. If the other one has gone (run off, cleared away, the fight reset) or let go without
+        /// telling us, get up: nothing else ever ends a clinch or being pinned.
+        /// </summary>
+        void FreeIfHeldByNobody(Fighter f)
+        {
+            var link = f.grapple;
+            bool holding = f.state == "clinch_hold" || f.state == "clinched" || f.state == "ground_top" || f.state == "ground_bottom";
+            if (link == null ? !holding : fighters.Contains(link.partner) && link.partner.grapple != null && link.partner.grapple.partner == f) return;
+            f.grapple = null;
+            if (holding || f.state == "attack") f.SetState("idle");
+            bus.Emit(new SimEvent("grapple:lost") { Fighter = f, Other = link?.partner });
         }
 
         public Fighter NearestOpponent(Fighter f)

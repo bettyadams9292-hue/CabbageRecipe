@@ -290,7 +290,13 @@ namespace HardGraft.Sim
             state = s;
             stateFrame = 0;
             stateDuration = duration;
-            if (s != "attack") move = null;
+            if (s != "attack")
+            {
+                move = null;
+                // Flailing lasts as long as the attack it's in. Cut short (hit, grabbed, parried, landing), it used to
+                // stay on for good, and while it's on every attack press is thrown away: no more fighting.
+                if (flailing) { flailing = false; pressFrames.Clear(); }
+            }
         }
 
         public void Respawn()
@@ -302,6 +308,8 @@ namespace HardGraft.Sim
             hitstop = 0;
             comboHits = 0;
             buffered = null;
+            holdFrames = 0;
+            yawOverride = null;
             grapple = null;
             weapon = null;
             droppedWeapon = null;
@@ -406,13 +414,9 @@ namespace HardGraft.Sim
                     if (buffered != null && m.frame >= m.CancelFrame && grapple == null && Grounded) TryAttack(buffered.button, buffered.special, frame, bus);
                     if (state == "attack" && move == m && m.frame >= m.Total - 1)
                     {
+                        bool flailed = flailing;
                         SetState(grapple != null ? (grapple.phase == "ground" ? "ground_top" : "clinch_hold") : "idle");
-                        if (flailing)
-                        {
-                            flailing = false;
-                            pressFrames.Clear();
-                            holdFrames = Math.Max(holdFrames, K.FLAIL_RECOVERY);
-                        }
+                        if (flailed) holdFrames = Math.Max(holdFrames, K.FLAIL_RECOVERY);
                     }
                     break;
                 }

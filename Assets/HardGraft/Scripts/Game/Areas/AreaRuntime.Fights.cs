@@ -409,6 +409,7 @@ namespace HardGraft.Game.Areas
             archetypeOf.Remove(f);
             areaOf.Remove(f);
             koAt.Remove(f);
+            if (f.grapple != null) Grapple.End(f, world.Sim.bus, "release");
             world.Sim.Remove(f);
             world.Tokens.Release(f);
             var actor = world.Actors.FirstOrDefault(x => x.fighter == f);

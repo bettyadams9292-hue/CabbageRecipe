@@ -140,6 +140,9 @@ namespace HardGraft.Game
             acc = Mathf.Min(acc + Time.deltaTime, 0.25f);
             while (acc >= K.DT)
             {
+                // Paid for first: if something in the step throws, the next frame goes on to the next step instead of
+                // throwing in the same place for ever with the controls dead.
+                acc -= K.DT;
                 commands.Clear();
                 foreach (var a in Actors)
                 {
@@ -149,7 +152,7 @@ namespace HardGraft.Game
                 }
                 Sim.Step(commands);
                 ReportPlayer();
-                acc -= K.DT;
+                Core.ControlWatch.Step(this);
             }
 
             float alpha = acc / K.DT;
