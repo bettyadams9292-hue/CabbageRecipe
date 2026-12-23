@@ -80,6 +80,13 @@ namespace HardGraft.Game
             foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (body == null || smr.bones.Length > body.bones.Length) body = smr;
             bones = body.bones;
+
+            // The export lost HumanBuilder's garment dye and eye colour shaders: bake them back (Look/LookMaterials).
+            var face = a?["face"] as JObject;
+            string eyeHex = a?["skinTone"] != null && face != null
+                ? Look.FromAppearance.EyeColour((string)a["skinTone"], face.ToObject<Look.FaceShape>())
+                : Look.LookMaterials.DefaultEye;
+            Look.LookMaterials.Apply(gameObject, body, eyeHex);
             var boneSet = new HashSet<Transform>(bones);
 
             // The joints, by name among what isn't a bone (MakeHuman has a bone called "head" too); the group they hang

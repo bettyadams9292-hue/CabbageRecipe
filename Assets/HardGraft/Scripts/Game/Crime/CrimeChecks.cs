@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using HardGraft.Game.Core;
 using HardGraft.Sim;
+using Newtonsoft.Json.Linq;
 
 namespace HardGraft.Game.Crime
 {
@@ -15,6 +17,76 @@ namespace HardGraft.Game.Crime
         static string F4(double n) => n.ToString("F4", CultureInfo.InvariantCulture);
         static string B(bool b) => b ? "true" : "false";
         static string A(float v) => ((double)(decimal)v).ToString("R", CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// One store for heat, muggings, record and police: a mugging, a theft and a police sighting, then every reader
+        /// (GameSession, CrimeProgress, the people's HeatHere) asked before and after a save round trip; and a save from
+        /// when the crime system kept its own copy, folded in (higher heat, mugging times joined).
+        /// </summary>
+        public static string RunStore()
+        {
+            var o = new List<string>();
+            var keep = GameSession.Data;
+            var keepFlags = new HashSet<string>(GameSession.Flags);
+            var keepHere = GameSession.Here;
+            try
+            {
+                GameSession.NewGame();
+                var P = new CrimeProgress();
+                P.enterDistrict("High Street");
+                GameSession.PlayTime = 100;
+                P.noteMugging(); P.addHeatOf(HeatChange.Of("mug")); P.logCrime("mugging");
+                GameSession.PlayTime = 160;
+                P.addHeatOf(HeatChange.Of("robbery")); P.logCrime("robbery");
+                P.addHeatOf(HeatChange.Of("witness")); P.addHeatOf(HeatChange.Of("witness"));
+                GameSession.AddHeat(5);
+                string Readers(string tag)
+                {
+                    var g = GameSession.HeatIn(); var c = P.heatIn(); var pg = People.PeopleGlue.HeatHere;
+                    string Fig(DistrictHeat h) => h.police + "/" + h.street + "/" + h.gang;
+                    bool same = Fig(g) == Fig(c) && Fig(c) == Fig(pg) && GameSession.Wanted == P.wanted && GameSession.MugStreak() == P.mugStreak() && GameSession.Data.record.Count == P.save.record.Count && GameSession.Data.heat == P.save.heat;
+                    return tag + ": GameSession " + Fig(g) + " CrimeProgress " + Fig(c) + " PeopleGlue " + Fig(pg) + " heat " + GameSession.Data.heat + "/" + P.save.heat + " wanted " + GameSession.Wanted + "/" + P.wanted + " streak " + GameSession.MugStreak() + "/" + P.mugStreak() + " record " + GameSession.Data.record.Count + " -> " + (same ? "SAME" : "DIFFERENT");
+                }
+                o.Add(Readers("after crimes"));
+                var json = GameSession.ToJson();
+                var back = Core.SaveStore.ParseImport(json);
+                GameSession.FromSave(back.save);
+                GameSession.Here = "High Street";
+                o.Add(Readers("after save+load"));
+                GameSession.Tick();
+                o.Add(Readers("after a trip"));
+                // A save from when the crime system kept its own copy, differing from the main one.
+                var old = JObject.Parse(json);
+                old["districtHeat"] = new JObject { ["High Street"] = new JObject { ["police"] = 10, ["street"] = 40, ["gang"] = 0 } };
+                old["heat"] = 10;
+                old["muggings"] = new JObject { ["High Street"] = new JArray(100.0) };
+                old["systems"] = new JObject { ["crime"] = new JObject
+                {
+                    ["heat"] = 33, ["districtHeat"] = new JObject { ["High Street"] = new JObject { ["police"] = 33, ["street"] = 5, ["gang"] = 0 }, ["Hollins"] = new JObject { ["police"] = 12, ["street"] = 0, ["gang"] = 0 } },
+                    ["record"] = new JArray(new JObject { ["crime"] = "assault", ["district"] = "Hollins", ["trip"] = 0 }),
+                    ["muggings"] = new JObject { ["High Street"] = new JArray(100.0, 150.0), ["Hollins"] = new JArray(20.0) },
+                    ["police"] = new JObject { ["known"] = new JObject { ["PC Dawson"] = "bent" }, ["contact"] = true, ["manhunt"] = false },
+                } };
+                var legacy = Core.SaveStore.ParseImport(old.ToString()).save;
+                GameSession.FromSave(legacy);
+                new CrimeSystem().Load(old["systems"]["crime"]);
+                var d = GameSession.Data;
+                o.Add("merged old save: heat " + d.heat + " High Street " + d.districtHeat["High Street"].police + "/" + d.districtHeat["High Street"].street + " Hollins " + (d.districtHeat.TryGetValue("Hollins", out var hh) ? hh.police : -1)
+                    + " muggings HS [" + string.Join(",", d.muggings["High Street"]) + "] Hollins [" + string.Join(",", d.muggings.TryGetValue("Hollins", out var mh) ? mh : new List<double>()) + "] record " + string.Join(",", d.record.Select(e => e.crime + "@" + e.district))
+                    + " police known " + string.Join(",", d.police.known.Keys) + " contact " + d.police.contact);
+                var resaved = JObject.Parse(GameSession.ToJson());
+                o.Add("resaved: systems.crime kept=" + (resaved["systems"]?["crime"] != null) + " police at top level=" + (resaved["police"] != null));
+            }
+            catch (Exception e) { o.Add("EXCEPTION " + e); }
+            finally
+            {
+                GameSession.Data = keep;
+                GameSession.Flags.Clear();
+                foreach (var f in keepFlags) GameSession.Flags.Add(f);
+                GameSession.Here = keepHere;
+            }
+            return string.Join("\n", o);
+        }
 
         public static string Run()
         {

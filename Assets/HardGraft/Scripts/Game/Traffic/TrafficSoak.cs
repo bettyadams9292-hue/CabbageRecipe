@@ -15,8 +15,8 @@ namespace HardGraft.Game.Traffic
     {
         public sealed class Result
         {
-            public int collisions, parkedHits, conflicts, peopleHit, walkedInto, hardStops, giveWays, pushedIn, crossed, longWaits, zebraYields;
-            public double carTime, offRoad, wrongSide, worstWait, waitSum, stoppedTime, metres, minCars = 999, meanMs, worstMs; public long garbage;
+            public int collisions, parkedHits, conflicts, peopleHit, walkedInto, hardStops, taken, forced, revoked, giveWays, pushedIn, crossed, longWaits, zebraYields;
+            public double carTime, offRoad, wrongSide, worstWait, waitSum, stoppedTime, metres, minCars = 999, closest = 99, closestBend = 99, meanMs, worstMs; public long garbage;
             public readonly List<string> notes = new List<string>();
         }
 
@@ -39,6 +39,16 @@ namespace HardGraft.Game.Traffic
             }
             return true;
         }
+
+        /// <summary>Least distance between two boxes' outlines, 0 if they overlap.</summary>
+        static float Gap(Vector3[] a, Vector3[] b)
+        {
+            if (Overlap(a, b)) return 0;
+            float best = 99;
+            for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { best = Mathf.Min(best, ToEdge(a[i], b[j], b[(j + 1) & 3])); best = Mathf.Min(best, ToEdge(b[i], a[j], a[(j + 1) & 3])); }
+            return best;
+        }
+        static float ToEdge(Vector3 p, Vector3 a, Vector3 b) { p.y = a.y = b.y = 0; var d = b - a; return Vector3.Distance(p, a + d * Mathf.Clamp01(Vector3.Dot(p - a, d) / d.sqrMagnitude)); }
 
         sealed class Walker { public int id; public Vector3 from, to; public float t, length; public bool zebra; }
 
@@ -67,6 +77,7 @@ namespace HardGraft.Game.Traffic
             var centre = new Vector3(10, 0, 60);
             // Fill up first, then count.
             for (int i = 0; i < 3000 && sim.count < want; i++) { sim.Populate(centre, want, 0, 420, null); if (i % 3 == 0) { sim.Step(); sim.Report(); } }
+            sim.removedStuck = sim.forced = sim.revoked = 0;
             int steps = Mathf.RoundToInt(minutes * 60 / TrafficSim.Dt);
             var watch = new Stopwatch(); long before = 0;
             var line = new Dictionary<int, float>(); var pushed = new List<(TrafficSim.Car car, float until)>();
@@ -112,6 +123,7 @@ namespace HardGraft.Game.Traffic
                     if (p.car.acc < -3.2f && p.car.why == TrafficSim.ByLine) { o.pushedIn++; pushed.RemoveAll(x => x.car == p.car); i = Mathf.Min(i, pushed.Count); }
                     else if (sim.time > p.until) pushed.RemoveAt(i);
                 }
+                o.taken = sim.removedStuck; o.forced = sim.forced; o.revoked = sim.revoked;
                 if (step % 5 != 0) continue;
 
                 var boxes = new Vector3[sim.count][];
@@ -124,6 +136,13 @@ namespace HardGraft.Game.Traffic
                         var d = sim.cars[j];
                         if ((c.front - d.front).sqrMagnitude > 200) continue;
                         long key = Key(c.moverId, d.moverId);
+                        // How close do they pass, coming opposite ways?
+                        if (Vector3.Dot(c.Heading, d.Heading) < -0.8f)
+                        {
+                            float g = Gap(boxes[i], boxes[j]);
+                            var on = net.lanes[c.route[0]];
+                            if (on.road >= 0) { o.closest = System.Math.Min(o.closest, g); if (net.Vmax(on, c.s) < on.speed - 0.2f) o.closestBend = System.Math.Min(o.closestBend, g); }
+                        }
                         if (!Overlap(boxes[i], boxes[j])) touching.Remove(key);
                         else if (touching.Add(key)) { o.collisions++; Note(o, $"{sim.time:F0}s cars touch at {c.front:F0}: lanes {c.route[0]}({net.lanes[c.route[0]].node}) v{c.v:F1} w{c.why} n{c.narrow} / {d.route[0]}({net.lanes[d.route[0]].node}) v{d.v:F1} w{d.why} n{d.narrow}"); }
                         if (Fouling(net, c, d)) { if (clash.Add(key)) { o.conflicts++; Note(o, $"{sim.time:F0}s both in a junction: lanes {c.route[0]} {d.route[0]} at {c.front:F0}"); } } else clash.Remove(key);
@@ -155,6 +174,7 @@ namespace HardGraft.Game.Traffic
             }
         }
 
+        // (counted by the simulation itself)
         static void Note(Result o, string s) { bool wait = s.Contains("waited"); int n = 0; foreach (var x in o.notes) if (x.Contains("waited") == wait) n++; if (n < 9) o.notes.Add(s); }
         static long Key(int a, int b) => a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
 
@@ -195,7 +215,7 @@ namespace HardGraft.Game.Traffic
             s.AppendLine($"collisions {r.collisions}, parked cars touched {r.parkedHits}, junction conflicts {r.conflicts}, people reached {r.peopleHit} (another {r.walkedInto} walked into a car's side)");
             s.AppendLine($"off the carriageway {r.offRoad:F1} s ({100 * r.offRoad / r.carTime:F2}%), wrong side {r.wrongSide:F1} s ({100 * r.wrongSide / r.carTime:F2}%)");
             s.AppendLine($"give-way lines crossed {r.crossed}, had to wait {r.giveWays} (mean {r.waitSum / System.Math.Max(1, r.giveWays):F1} s), made priority traffic brake hard {r.pushedIn}; hard stops {r.hardStops}");
-            s.AppendLine($"longest wait {r.worstWait:F0} s, waits over a minute {r.longWaits}; step {r.meanMs:F3} ms mean, {r.worstMs:F2} worst; heap growth {r.garbage / 1024} KB");
+            s.AppendLine($"longest wait {r.worstWait:F0} s, waits over a minute {r.longWaits}, taken away stuck {r.taken}, went after half a minute without priority {r.forced}, turns given back {r.revoked}\nclosest pass of oncoming cars {r.closest:F2} m, in bends {r.closestBend:F2} m; step {r.meanMs:F3} ms mean, {r.worstMs:F2} worst; heap growth {r.garbage / 1024} KB");
             foreach (var n in r.notes) s.AppendLine("  " + n);
             return s.ToString();
         }

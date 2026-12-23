@@ -372,8 +372,9 @@ namespace HardGraft.Game.Areas
             here = a;
             var lv = a.level;
             // Each area change is a trip (Progress.tick): refills and restocks, heat cooling, the record ageing.
-            GameSession.EnterDistrict(lv.district);
+            // Game.enterArea: the trip ticks where you were (heat cools half as fast there), then you arrive.
             if (tripArea != null && tripArea != lv.id) GameSession.Tick();
+            GameSession.EnterDistrict(lv.district);
             tripArea = lv.id;
             GameSession.InHouse = lv.id == "home" || lv.id == "basement";
             GameSession.Area = lv.id;

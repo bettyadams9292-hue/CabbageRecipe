@@ -21,7 +21,7 @@ function project(p, pts) {
   return best;
 }
 
-export function buildGraph(lines) {
+export function buildGraph(lines, opts = {}) {
   // 1. Snap dangling ends onto other lines (T junctions), extending a little if short of them.
   for (const L of lines) {
     if (L.fixed) continue;
@@ -58,6 +58,7 @@ export function buildGraph(lines) {
   const nodeAt = (p) => { for (const n of nodes) if (len(sub(n.at, p)) < 3) return n.id; nodes.push({ id: nodes.length, at: p }); return nodes.length - 1; };
   let edges = [];
   lines.forEach((L, i) => {
+    L.attrs = { ...L.attrs, line: i };
     const cs = cuts[i].sort((a, b) => a.s - b.s);
     let from = nodeAt(L.pts[0]), cur = [L.pts[0]], seg = 0;
     const flush = (to, at) => { cur.push(at); if (cur.length >= 2 && from !== to) edges.push({ ...L.attrs, from, to, pts: cur }); };
@@ -98,8 +99,8 @@ export function buildGraph(lines) {
   edges = [...seen.values()];
   // 5. Loose ends: reach on to a road ahead (up to REACH m), or become a close with a turning head (residential spurs
   // up to 90 m), or go (stubs). Repeated until nothing changes.
-  const REACH = 45;
-  for (let pass = 0; pass < 8; pass++) {
+  const REACH = opts.reachDist || 45;
+  for (let pass = 0; pass < (opts.prune === false && !opts.reach ? 0 : 8); pass++) {
     const deg = new Map();
     for (const e of edges) for (const n of [e.from, e.to]) deg.set(n, (deg.get(n) || 0) + 1);
     let changed = false;
@@ -133,6 +134,7 @@ export function buildGraph(lines) {
           if (endIsTo) { e.pts.push(at); e.to = nn; } else { e.pts.unshift(at); e.from = nn; }
           changed = true; break;
         }
+        if (opts.prune === false) continue;
         const l = pathLen(e.pts);
         if ((e.cls === 'Residential' || e.cls === 'Close') && l > 25 && l < 110 && deg.get(endIsTo ? e.from : e.to) > 1) { e.cls = 'Close'; e.close = true; changed = true; break; }
         e.dead = true; changed = true; break;

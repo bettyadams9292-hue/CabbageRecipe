@@ -39,19 +39,17 @@ namespace HardGraft.Game.Crime
         public CrimeSystem() { Cops = new Police(this); Running = new Bail(this); }
 
         public override string SaveKey => "crime";
-        public override void NewGame() { P.save = new CrimeSave(); P.here = ""; lastArea = null; }
-        public override JToken Save() => JToken.FromObject(P.save);
+        // Heat, districtHeat, record, muggings and police are GameSession.Data's (saved with the game): nothing of
+        // their own to keep. A save from when this system kept a copy ("systems.crime") is folded in on load.
+        public override void NewGame() { lastArea = null; }
+        public override JToken Save() => null;
         public override void Load(JToken saved)
         {
-            P.save = saved.ToObject<CrimeSave>() ?? new CrimeSave();
-            P.save.districtHeat = Heat.sanitiseHeatMap(P.save.districtHeat);
-            P.save.record = RecordBook.sanitiseRecord(P.save.record);
-            var pol = P.save.police = P.save.police ?? new PoliceSave();
-            pol.contact &= !pol.burned;
-            pol.seized = (pol.seized ?? new List<ItemStack>()).Where(x => x != null && ItemData.Get(x.id) != null).Take(40).ToList();
-            if (pol.serving != null && !(pol.serving.total > 0)) pol.serving = null;
-            P.here = "";
             lastArea = null;
+            if (!(saved is JObject o)) return;
+            var ser = Newtonsoft.Json.JsonSerializer.CreateDefault(new Newtonsoft.Json.JsonSerializerSettings { Error = (s, e) => e.ErrorContext.Handled = true });
+            GameSession.MergeCrime((int?)o["heat"] ?? 0, o["districtHeat"]?.ToObject<Dictionary<string, DistrictHeat>>(ser), o["record"]?.ToObject<List<CrimeEntry>>(ser),
+                o["muggings"]?.ToObject<Dictionary<string, List<double>>>(ser), o["police"]?.ToObject<PoliceSave>(ser));
         }
         public override void Boot() { Current = this; }
 

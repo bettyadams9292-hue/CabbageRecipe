@@ -259,6 +259,7 @@ namespace HardGraft.Game.Traffic
         {
             float v = c.v, worst = 0;                       // the strongest pull back from anything ahead
             float target = net.Vmax(net.lanes[c.route[0]], c.s) * c.eager;
+            if (c.narrow >= 0) target = Mathf.Min(target, 7);        // 15 mph between parked cars
             float look = Mathf.Max(28, v * v / 3f + v * 2 + 14);
             c.why = Nothing; c.narrowWait = -1;
             People(c, look, ref worst);
@@ -430,11 +431,16 @@ namespace HardGraft.Game.Traffic
                 if (standing && o.narrowWait == n.id && o.waited > 9 && o.waited > c.waited + 1) return false;      // their turn
                 if (n.mySide && !standing && to / Mathf.Max(o.v, 1) < 3.5f && c.waited < 20) return false;
             }
-            // Room to come out at the far end, unless it runs right up to a junction.
-            if (n.b + c.length + 1 < l.length)
-                for (int e = heads[l.id]; e >= 0; e = entries[e].next)
-                    if (entries[e].car != c && entries[e].car.v < 1.5f && entries[e].rear > n.a && entries[e].rear < n.b + c.length + 1) return false;
-            return true;
+            // Room to come out at the far end, and to stand there clear of it with whoever is already waiting at the junction.
+            float queue = 0;
+            for (int e = heads[l.id]; e >= 0; e = entries[e].next)
+            {
+                var o = entries[e].car;
+                if (o == c || entries[e].front < n.a || entries[e].front > l.length + 0.5f) continue;
+                if (o.v < 1.5f && entries[e].rear < n.b + c.length + 1) return false;
+                if (o.routeN < 2 || !o.let[1]) queue += o.length + 2.5f;
+            }
+            return queue == 0 || queue + c.length + 0.5f < l.length - n.b;
         }
 
         // ---------------------------------------------------------------- people
@@ -580,7 +586,7 @@ namespace HardGraft.Game.Traffic
             float wb = c.m.Wheelbase;
             float bend = Vector3.SignedAngle(Ahead(c, -1.5f), Ahead(c, 2f), Vector3.up) * Mathf.Deg2Rad / 3.5f;     // + right
             float want = net.Off(l, c.s) + Mathf.Clamp(-0.38f * wb * wb * bend, -0.55f, 0.55f);
-            c.off = fresh ? want : Mathf.MoveTowards(c.off, want, c.v * 0.22f * Dt);
+            c.off = fresh ? want : Mathf.MoveTowards(c.off, want, c.v * 0.3f * Dt);
             var front = p + new Vector3(dir.z, 0, -dir.x) * c.off;
             if (fresh) c.rear = front - dir * wb;
             var back = front - c.rear; back.y = 0;

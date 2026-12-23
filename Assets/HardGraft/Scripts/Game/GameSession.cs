@@ -94,6 +94,8 @@ namespace HardGraft.Game
         public int heat;
         public Dictionary<string, DistrictHeat> districtHeat = new Dictionary<string, DistrictHeat>();
         public List<CrimeEntry> record = new List<CrimeEntry>();
+        /// <summary>progress/cops.ts PoliceSave: bent and straight cops you know, Kerrigan, the property store, crew you owe, custody, a sentence, the manhunt.</summary>
+        public Crime.PoliceSave police = new Crime.PoliceSave();
         /// <summary>items/hotbar.ts HotbarSave: medic, food, stamina, weapon → item id or null.</summary>
         public Dictionary<string, string> hotbar = Hotbar.newHotbar();
         public int trips;
@@ -643,21 +645,8 @@ namespace HardGraft.Game
         }
 
         // ---------------------------------------------------------------- heat, the record, the clock of trips
-        static JObject Police
-        {
-            get
-            {
-                if (!Data.extra.TryGetValue("police", out var p) || !(p is JObject o))
-                {
-                    o = new JObject { ["known"] = new JObject(), ["contact"] = false, ["burned"] = false, ["seized"] = new JArray(), ["owed"] = null, ["custody"] = false, ["serving"] = null, ["manhunt"] = false };
-                    Data.extra["police"] = o;
-                }
-                return o;
-            }
-        }
-
         /// <summary>In a manhunt: full police heat somewhere, till you're caught (save.police.manhunt).</summary>
-        public static bool Manhunt { get => Police["manhunt"]?.Type == JTokenType.Boolean && (bool)Police["manhunt"]; set => Police["manhunt"] = value; }
+        public static bool Manhunt { get => Data.police.manhunt; set => Data.police.manhunt = value; }
 
         /// <summary>You're in `district` now: save.heat reads its police heat.</summary>
         public static void EnterDistrict(string district)
@@ -734,20 +723,63 @@ namespace HardGraft.Game
         }
 
         /// <summary>Change any of the three readings in a district (here by default).</summary>
-        public static DistrictHeat AddHeatOf(DistrictHeat d, string district = null)
+        public static DistrictHeat AddHeatOf(DistrictHeat d, string district = null) => AddHeatOf(d.police, d.street, d.gang, district);
+
+        /// <summary>Progress.addHeatOf: the one place heat changes (the crime system's CrimeProgress passes through to it).</summary>
+        public static DistrictHeat AddHeatOf(double police, double street, double gang, string district = null)
         {
-            district = district ?? Here;
-            d = d.Copy();
-            if (d.gang > 0 && !GangOn(district)) d.gang = 0;
+            district = district ?? Here ?? "";
+            // A crew that isn't involved yet doesn't get hotter (it can still cool).
+            if (gang > 0 && !GangOn(district)) gang = 0;
             var map = Data.districtHeat;
             if (!map.TryGetValue(district, out var h)) map[district] = h = new DistrictHeat();
             if (district == Here && h.police != Data.heat) h.police = Data.heat;
-            foreach (var k in Heat.HEAT_KINDS) if (d.Get(k) != 0) h.Put(k, Math.Max(0, Math.Min(100, h.Get(k) + d.Get(k))));
+            double D(string k) => k == "police" ? police : k == "street" ? street : gang;
+            foreach (var k in Heat.HEAT_KINDS) if (D(k) != 0) h.Put(k, Math.Max(0, Math.Min(100, R(h.Get(k) + D(k)))));
             if (h.police >= PoliceForce.MANHUNT_HEAT) Manhunt = true;
             if (h.Empty) map.Remove(district);
             if (district == Here) Data.heat = h.police;
             Notify();
             return h;
+        }
+
+        /// <summary>
+        /// A save written while the crime system kept its own copy ("systems.crime": heat, districtHeat, record, muggings,
+        /// police): folded into the one store. Where the two differ the higher heat wins and mugging times are joined.
+        /// </summary>
+        public static void MergeCrime(int heat, Dictionary<string, DistrictHeat> districtHeat, List<CrimeEntry> record, Dictionary<string, List<double>> muggings, Crime.PoliceSave police)
+        {
+            var d = Data;
+            d.heat = Math.Max(d.heat, Math.Max(0, Math.Min(100, heat)));
+            foreach (var kv in Heat.sanitiseHeatMap(districtHeat))
+            {
+                if (!d.districtHeat.TryGetValue(kv.Key, out var h)) d.districtHeat[kv.Key] = h = new DistrictHeat();
+                h.police = Math.Max(h.police, kv.Value.police); h.street = Math.Max(h.street, kv.Value.street); h.gang = Math.Max(h.gang, kv.Value.gang);
+            }
+            if (record != null)
+            {
+                var all = d.record.Concat(RecordBook.sanitiseRecord(record)).GroupBy(e => e.crime + "|" + e.district + "|" + e.trip).Select(g => g.First()).OrderBy(e => e.trip).ToList();
+                d.record = all.Skip(Math.Max(0, all.Count - RecordBook.RECORD_MAX)).ToList();
+            }
+            if (muggings != null)
+                foreach (var kv in muggings)
+                {
+                    var times = (d.muggings.TryGetValue(kv.Key, out var mine) ? mine : new List<double>()).Concat(kv.Value ?? new List<double>()).Where(t => !double.IsNaN(t)).Distinct().OrderBy(t => t).ToList();
+                    d.muggings[kv.Key] = times.Skip(Math.Max(0, times.Count - 12)).ToList();
+                }
+            if (police != null)
+            {
+                var p = d.police;
+                foreach (var kv in police.known ?? new Dictionary<string, string>()) if (!p.known.ContainsKey(kv.Key) && (kv.Value == "bent" || kv.Value == "straight")) p.known[kv.Key] = kv.Value;
+                p.burned |= police.burned;
+                p.contact = (p.contact || police.contact) && !p.burned;
+                foreach (var st in police.seized ?? new List<ItemStack>()) if (st != null && ItemData.Get(st.id) != null && !p.seized.Any(x => x.uid == st.uid)) p.seized.Add(st);
+                p.owed = police.owed ?? p.owed;
+                p.custody |= police.custody;
+                p.manhunt |= police.manhunt;
+                p.serving = police.serving ?? p.serving;
+            }
+            Notify();
         }
 
         /// <summary>Set one reading outright.</summary>
@@ -998,6 +1030,21 @@ namespace HardGraft.Game
             var held = Core.Inventory.sanitiseStack(r.held, seen);
             r.held = held != null && ItemData.Get(held.id)?.weapon != null ? held : null;
             r.inventory = Stacks(r.inventory, 99);
+            // progress/cops.ts sanitisePolice (its seized stacks share the uid check).
+            var pol = r.police ?? new Crime.PoliceSave();
+            var known = new Dictionary<string, string>();
+            if (pol.known != null) foreach (var kv in pol.known) if (kv.Value == "bent" || kv.Value == "straight") known[kv.Key] = kv.Value;
+            r.police = new Crime.PoliceSave
+            {
+                known = known,
+                contact = pol.contact && !pol.burned,
+                burned = pol.burned,
+                seized = Stacks(pol.seized, 40),
+                owed = pol.owed != null && pol.owed.id != null && pol.owed.left > 0 ? new Crime.Owed { id = pol.owed.id, left = pol.owed.left } : null,
+                custody = pol.custody,
+                manhunt = pol.manhunt,
+                serving = pol.serving != null && pol.serving.total > 0 && !double.IsNaN(pol.serving.until) ? new Crime.Serving { until = pol.serving.until, total = Math.Min(600, pol.serving.total) } : null,
+            };
             if (!r.worn.ContainsKey("back"))
             {
                 var big = r.inventory.Where(x => ItemData.BagSlots(x.id) > 0).OrderByDescending(x => ItemData.BagSlots(x.id)).FirstOrDefault();

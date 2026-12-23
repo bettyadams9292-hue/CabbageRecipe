@@ -1,6 +1,6 @@
 # C · Master plan v2 — step 1: structure only (v3 drawing, for review before streets)
 
-Drawing: `C-structure_v3.png` (3200 px; legend, scale bar, north arrow). Source: `Drafts/roads-plan/structure.mjs`.
+Drawing: `C-structure_v4.png` (v3 + review fixes) (3200 px; legend, scale bar, north arrow). Source: `Drafts/roads-plan/structure.mjs`.
 Built-up town ≈ 2.4 × 1.3 km on the north bank; fields, meadow, cemetery, allotments and playing fields at the edges,
 roads carrying on out of town (labelled: to Newcastle, A-road to Saltmere and the coast, Coast Road west/east, bypass
 north and south through the river tunnel, to the moor).
@@ -37,18 +37,27 @@ quay itself (game street 12) is left for walking.
 | 18–19 | underground, territory | Deep Line, Dunc's Territory | Pit Lane, crossing the High Street between them |
 | 20 | hq | Hale House | Pit Lane up to the hamlet of Hale |
 
-## Districts against the reference map (one sentence of reason for each change kept)
-- **City Centre** runs from the High Street (old centre, north of the railway) down across the railway to street 11
-  (1970s part) — as you suggested; no change of idea.
-- **The Pit** is back with Dunc's Territory in the east, as the old colliery land on Pit Lane.
-- **Trading Estate** is again the large estate beside the eastern bypass; it reaches the game's street 8 by running
-  down the canal-side strip (canal-side land is where trading estates sit), so it is one area.
-- **Leisure Park** is north of the High Street (west of Hollins), as in the reference.
-- **Abandoned Factory**: *reason to keep the move* — the river runs along the town's south edge (as in Wallsend, the
-  directive's reference) instead of through the middle, so the districts the reference put south of the river
-  (factory, Deep Line, The Pit, Dunc's, Hale House, Neon Mile, Kingsway, Multi-storey) sit east of the centre between
-  the High Street and the river, in the game's street order.
-- **Riverside Centre and Multi-storey** are one 1970s development on the riverside (one block, split by its service road).
-- **Kirkgate** takes the west and south-west: the old church, the football ground (Kirkgate Park) and the shipyard
-  terraces down to the river.
-- **Hollins** is cut back to the east side of the burn; the west of the burn is fields, the cemetery and playing fields.
+## Districts against the reference map (plan_v1.png)
+Kept as in plan_v1: river along the south; Kirkgate west/south-west with its park; **Leisure Park south of the High
+Street beside Kirkgate**; Hollins north-west (now east of the burn only); Home Estate north; Saltmere Road north of the
+High Street; Back Alleys, Industrial Quarter, Old Market south of the High Street; City Centre east of the High Street
+(now running down across the railway to street 11); Canal Docks on the quay; Kingsway, Riverside Centre, Multi-storey
+south of the railway; Neon Mile; **Abandoned Factory north of the railway** (with riverside works below it); Deep Line
+and Dunc's Territory east; Hale House north-east; Crown Heights north; Ironbridge Fields north-east.
+Changes, one sentence each for the user:
+- **Canal** added (new to plan_v1): the game has Canal Side Works, Canal Docks and a towpath, so the canal runs from
+  the north-east past the works to basins at the docks.
+- **The Pit** moves from the riverside east to the old colliery land beside Dunc's Territory, because in the game The
+  Pit belongs with Dunc's (its side street links the factory and Dunc's).
+- **The Subway** becomes the railway underpass between Old Market and the City Centre, because the game's Subway street
+  is that underpass; plan_v1's terraces there are now part of Kirkgate.
+- **Trading Estate** sits compact inside the bypass rather than beyond it, so the bypass stays the town's edge; a small
+  goods yard under the same name holds the game's street 8.
+
+## Review fixes in v4
+Riverside Road ends on Kirk Lane and Station Road / Neon Lane (no dead ends); canal crossed by the High Street, Bridge
+Lane, Moor Lane and a footbridge (bridges drawn), and by the 7→8 walk at Canal Side Works; metro drawn underground
+(dashed blue) between its entrances on the game streets at the levels' exit positions — High Street (5, x 40), Tanner
+Road (10, x 8), Market Square (11, x 40), Canal Docks (12, x 35), Riverside (14, x 12), Neon Mile (16, x 60), Deep Line
+(18, x 44); Church Bank smoothed and Hale Park beside Pit Lane; parks and fields edged by roads, the burn and old field
+lines; every bit of land is a district or named open land.

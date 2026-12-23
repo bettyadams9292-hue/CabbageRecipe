@@ -32,6 +32,8 @@ namespace HardGraft.Game.Validation
         BrackWorld town;
         Camera cam;
         CinemachineBrain brain;
+        RenderTexture full;
+        Light sun;
         int errors;
         readonly List<string> errorTexts = new List<string>();
 
@@ -50,11 +52,15 @@ namespace HardGraft.Game.Validation
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() { Running = false; Finished = false; sinceLoad.Restart(); }
+        static double beforeScene, afterScene;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Before() => beforeScene = sinceLoad.Elapsed.TotalSeconds;
         static readonly System.Diagnostics.Stopwatch sinceLoad = new System.Diagnostics.Stopwatch();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
         {
+            afterScene = sinceLoad.Elapsed.TotalSeconds;
             JObject o = null;
             if (Application.isEditor)
             {
@@ -142,11 +148,16 @@ namespace HardGraft.Game.Validation
             world = FindAnyObjectByType<FightWorld>();
             town = FindAnyObjectByType<BrackWorld>();
             while (world.Player == null) yield return null;
+            // The view is drawn at 1920 x 1080 whatever size the editor's window is.
             double ready = sinceLoad.Elapsed.TotalSeconds;
             for (int i = 0; i < 30; i++) yield return null;
             cam = Camera.main;
             brain = cam.GetComponent<CinemachineBrain>();
             brain.enabled = false;
+            if (Application.isEditor) { full = new RenderTexture(1920, 1080, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); full.Create(); cam.targetTexture = full; }
+            else Screen.SetResolution(1920, 1080, FullScreenMode.Windowed);
+            foreach (var l in FindObjectsByType<Light>()) if (l.type == LightType.Directional && l.shadows != LightShadows.None) sun = l;
+            WatchCauses();
             areas.Arrive("estate", "start", false);
 
             Watch("mainMs", ProfilerCategory.Internal, "CPU Main Thread Frame Time", 1e-6);
@@ -172,9 +183,9 @@ namespace HardGraft.Game.Validation
             var results = new JObject
             {
                 ["label"] = order["label"], ["at"] = DateTime.Now.ToString("s"), ["editor"] = Application.isEditor, ["unity"] = Application.unityVersion,
-                ["screen"] = Screen.width + "x" + Screen.height, ["gpu"] = SystemInfo.graphicsDeviceName, ["api"] = SystemInfo.graphicsDeviceType.ToString(),
+                ["screen"] = full != null ? "1920x1080 texture" : Screen.width + "x" + Screen.height, ["gpu"] = SystemInfo.graphicsDeviceName, ["api"] = SystemInfo.graphicsDeviceType.ToString(),
                 ["quality"] = QualitySettings.names[QualitySettings.GetQualityLevel()], ["lodBias"] = QualitySettings.lodBias, ["pipeline"] = GraphicsSettings.currentRenderPipeline != null ? GraphicsSettings.currentRenderPipeline.name : null,
-                ["bootSeconds"] = Math.Round(ready, 1), ["disturbanceSeen"] = foreign.Valid, ["mapVersion"] = Town.Map != null ? Town.Map.Version : 0,
+                ["bootSeconds"] = Math.Round(ready, 1), ["bootToSceneLoad"] = Math.Round(beforeScene, 1), ["bootSceneAndAwakes"] = Math.Round(afterScene - beforeScene, 1), ["bootStartsToPlayer"] = Math.Round(ready - afterScene, 1), ["disturbanceSeen"] = foreign.Valid, ["mapVersion"] = Town.Map != null ? Town.Map.Version : 0,
             };
             var views = new JArray(); results["views"] = views;
             for (int i = 0; i < Views.Length; i++)
@@ -184,11 +195,21 @@ namespace HardGraft.Game.Validation
                 yield return Settle();
                 Clear();
                 float until = Time.realtimeSinceStartup + 4;
-                while (Time.realtimeSinceStartup < until) { Hold(); yield return null; Sample(); }
+                var slow = new JArray();
+                while (Time.realtimeSinceStartup < until)
+                {
+                    Hold();
+                    yield return null;
+                    int had = frames.Count;
+                    Sample();
+                    if (frames.Count > had && frames[frames.Count - 1] > 200) slow.Add(Cause(Time.realtimeSinceStartup - until + 4));
+                }
                 var done = Result(v.name);
+                if (slow.Count > 0) done["slowFrames"] = slow;
                 views.Add(done);
                 if ((bool?)order["inventory"] == true) done["inView"] = Inventory();
-                if ((string)order["shots"] is string dir) { Directory.CreateDirectory(dir); ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"view{i + 1}.png")); yield return null; yield return null; }
+                if ((string)order["shots"] is string dir) Shot(Path.Combine(dir, $"view{i + 1}.png"));
+                if ((bool?)order["variants"] == true && (i == 0 || i == 2)) yield return Variants(done);
                 if (i == 0 || i == 3) if ((bool?)order["costs"] == true) { yield return Costs(results, v.name); }
             }
             if ((bool?)order["walk"] != false) yield return Walk(results);
@@ -201,8 +222,68 @@ namespace HardGraft.Game.Validation
             foreign.Dispose();
             Debug.Log("[probe] written: " + file);
             brain.enabled = true;
+            foreach (var c in causes) c.r.Dispose();
+            if (full != null) { cam.targetTexture = null; full.Release(); Destroy(full); }
             if ((bool?)order["quit"] == true) Application.Quit();
             Destroy(gameObject);
+        }
+
+        void Shot(string file)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            if (full == null) { ScreenCapture.CaptureScreenshot(file); return; }
+            var was = RenderTexture.active;
+            RenderTexture.active = full;
+            var t = new Texture2D(full.width, full.height, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, full.width, full.height), 0, 0);
+            t.Apply();
+            RenderTexture.active = was;
+            File.WriteAllBytes(file, t.EncodeToPNG());
+            Destroy(t);
+        }
+
+        // What a slow frame was doing: the usual suspects, summed over the frame, those over 5 ms.
+        readonly List<(string name, ProfilerRecorder r)> causes = new List<(string, ProfilerRecorder)>();
+        void WatchCauses()
+        {
+            void C(ProfilerCategory c, string n) => causes.Add((n, ProfilerRecorder.StartNew(c, n)));
+            foreach (var n in new[] { "BrackWorld.Update() [Invoke]", "TownFolk.Update() [Invoke]", "AreaRuntime.Update() [Invoke]", "FightWorld.Update() [Invoke]", "WorldStreaming.LateUpdate() [Invoke]", "StaticBatchingUtility.Combine" }) C(ProfilerCategory.Scripts, n);
+            C(ProfilerCategory.Memory, "GC.Collect");
+            foreach (var n in new[] { "GfxDeviceD3D12.WaitForLastPresentation", "Shader.CreateGPUProgram", "CreateGraphicsPipelineImpl", "Gfx.UploadMeshData", "Gfx.UploadTexture", "Inl_UniversalRenderTotal" }) C(ProfilerCategory.Render, n);
+            C(ProfilerCategory.Loading, "Loading.UpdatePreloading");
+        }
+        JObject Cause(double t)
+        {
+            var o = new JObject { ["t"] = Math.Round(t, 1), ["ms"] = Math.Round(frames[frames.Count - 1]), ["x"] = Math.Round(stood.x), ["z"] = Math.Round(stood.z) };
+            foreach (var c in causes) if (c.r.Valid && c.r.LastValue > 5000000) o[c.name] = Math.Round(c.r.LastValue * 1e-6);
+            return o;
+        }
+
+        /// <summary>The same view with one thing changed, 2.5 s each: what that thing costs is the difference.</summary>
+        IEnumerator Variants(JObject into)
+        {
+            var o = new JObject();
+            IEnumerator Take(string name)
+            {
+                float from = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup < from + 0.7f) { Hold(); yield return null; }
+                Clear();
+                while (Time.realtimeSinceStartup < from + 3.2f) { Hold(); yield return null; Sample(); }
+                var r = Result(name);
+                o[name] = new JObject { ["msMedian"] = r["msMedian"], ["gpuMs"] = r["gpuMs"], ["mainMs"] = r["mainMs"], ["drawCalls"] = r["drawCalls"], ["trisK"] = r["trisK"], ["frames"] = r["frames"], ["disturbedFramesLeftOut"] = r["disturbedFramesLeftOut"] };
+            }
+            yield return Take("as it is");
+            if (sun != null) { var was = sun.shadows; sun.shadows = LightShadows.None; yield return Take("no sun shadows"); sun.shadows = was; }
+            if (full != null)
+            {
+                var half = new RenderTexture(960, 540, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                cam.targetTexture = half; yield return Take("quarter of the pixels"); cam.targetTexture = full;
+                half.Release(); Destroy(half);
+            }
+            float far = cam.farClipPlane;
+            cam.farClipPlane = 150; yield return Take("nothing past 150 m"); cam.farClipPlane = far;
+            yield return Take("as it is, again");
+            into["variants"] = o;
         }
 
         Vector3 stood;
@@ -277,7 +358,7 @@ namespace HardGraft.Game.Validation
                 yield return null;
                 int had = frames.Count;
                 Sample();
-                if (frames.Count > had && frames[frames.Count - 1] > 50 && hitches.Count < 40) hitches.Add(new JObject { ["t"] = Math.Round(now - t0, 1), ["ms"] = Math.Round(frames[frames.Count - 1]), ["x"] = Math.Round(stood.x), ["z"] = Math.Round(stood.z) });
+                if (frames.Count > had && frames[frames.Count - 1] > 100 && hitches.Count < 40) hitches.Add(Cause(now - t0));
             }
             var r = Result("60 s walk, estate to the market");
             r["hitches"] = hitches;

@@ -722,8 +722,6 @@ namespace HardGraft.Game
                 flip.localScale = new Vector3(-1, 1, 1);
                 n.SetParent(flip, false);
             }
-            // Loose fragments of a model's mesh floating off it (bad exports) are taken off.
-            HardGraft.Game.Buildings.MeshIslands.Clean(go);
             StreetKit.ApplyTint(go, tint);
             var bc = go.AddComponent<BoxCollider>();
             bc.center = new Vector3(0, e.size.y / 2, 0);

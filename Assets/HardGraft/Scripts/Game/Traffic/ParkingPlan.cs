@@ -41,6 +41,7 @@ namespace HardGraft.Game.Traffic
         public readonly List<int>[] byRoad;
         readonly VehicleLibrary lib;
 
+        const float MouthClear = 16f, PassingPlace = 22f;
         const float JunctionClear = 10f, Pitch = 6f, WheelsUp = 0.62f, KerbGap = 0.18f, KerbHeight = 0.12f, RoadY = -0.12f;
         public const float BayWidth = 2.4f, BayLength = 4.8f, Aisle = 6f;
 
@@ -90,6 +91,19 @@ namespace HardGraft.Game.Traffic
                 if (r.width - full >= need) reach = full;
                 else if (canClimb && r.width - up >= need) reach = up;
                 else return;
+            }
+            // Where that leaves room for one car at a time: clear mouths, so one can wait to come in while another waits
+            // to go out, and a passing place every 45 m or so. Without them two queues lock solid.
+            float taken = (Any(ok[0]) ? reach : 0) + (Any(ok[1]) ? reach : 0);
+            if (!r.oneWay && r.width - taken < TrafficNet.TwoCars)
+            {
+                foreach (var side in ok)
+                {
+                    if (Clear(r.from) >= JunctionClear) Mark(side, 0, MouthClear, false);
+                    if (Clear(r.to) >= JunctionClear) Mark(side, length - MouthClear, length + 1, false);
+                    int runs = Mathf.Max(1, Mathf.RoundToInt((length - 2 * MouthClear) / 45));
+                    for (int g = 1; g < runs; g++) { float mid = MouthClear + (length - 2 * MouthClear) * g / runs; Mark(side, mid - PassingPlace / 2, mid + PassingPlace / 2, false); }
+                }
             }
             for (int s = 0; s < 2; s++)
             {

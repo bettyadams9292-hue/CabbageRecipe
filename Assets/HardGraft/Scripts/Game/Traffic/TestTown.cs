@@ -50,8 +50,8 @@ namespace HardGraft.Game.Traffic
             // The distributor: north from the cross street, round two easy bends, along the back and down to the mini roundabout.
             Road(xA, top, V, 7, 30, P(1, 1), Arc(new Vector3(-150, Y, 112), new Vector3(-150, Y, 190), new Vector3(-114, Y, 226), new Vector3(14, Y, 226)));
             Road(top, mini, V, 7, 30, P(1, 1), Arc(new Vector3(14, Y, 226), new Vector3(142, Y, 226), new Vector3(178, Y, 190), new Vector3(178, Y, 112)));
-            // Terraces: 5.5 m between kerbs, 1.8 m pavements, front doors on the street, cars up both sides.
-            Road(b, xB, R, 5.5f, 20, P(0, 0)); Road(c, laneE, R, 5.5f, 20, P(0, 1)); Road(laneE, xC, R, 5.5f, 20, P(1, 0)); Road(d, xD, R, 5.5f, 20, P(0, 0));
+            // Terraces: 6 m between kerbs, 1.8 m pavements, front doors on the street, cars up both sides.
+            Road(b, xB, R, 6, 20, P(0, 0)); Road(c, laneE, R, 6, 20, P(0, 1)); Road(laneE, xC, R, 6, 20, P(1, 0)); Road(d, xD, R, 6, 20, P(0, 0));
             Road(xA, xB, R, 6, 20, P(0, 1)); Road(xB, laneN, R, 6, 20, P(1, 1)); Road(laneN, xC, R, 6, 20, P(1, 1)); Road(xC, xD, R, 6, 20, P(1, 1)); Road(xD, xClose, R, 6, 20, P(1, 1)); Road(xClose, mini, R, 6, 20, P(1, 0));
             Road(xD, top, R, 5.5f, 20, P(0, 0));
             // Bins and garages: one way down the back lane, out into the next street.

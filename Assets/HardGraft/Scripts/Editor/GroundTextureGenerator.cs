@@ -36,7 +36,7 @@ namespace HardGraft.EditorTools
             new Spec { surface = GroundMaterials.Surface.BlockPaving, size = 1024, tile = 2.4f, macroTile = 31f, smooth = 0.14f, normalStrength = 3f, fine = BlockPaving, macro = PavingMacro, seed = 37 },
             new Spec { surface = GroundMaterials.Surface.Kerb, size = 512, tile = 0.915f, macroTile = 29f, smooth = 0.12f, normalStrength = 2f, fine = Kerb, macro = PavingMacro, seed = 41 },
             new Spec { surface = GroundMaterials.Surface.Setts, size = 1024, tile = 1.2f, macroTile = 33f, smooth = 0.24f, normalStrength = 4f, fine = Setts, macro = PavingMacro, seed = 53 },
-            new Spec { surface = GroundMaterials.Surface.Grass, size = 1024, tile = 3f, macroTile = 29f, smooth = 0.03f, normalStrength = 2.5f, fine = Grass, macro = GrassMacro, seed = 67 },
+            new Spec { surface = GroundMaterials.Surface.Grass, size = 2048, tile = 6f, macroTile = 29f, smooth = 0.03f, normalStrength = 2.5f, fine = Grass, macro = GrassMacro, seed = 67 },
             new Spec { surface = GroundMaterials.Surface.Soil, size = 1024, tile = 2f, macroTile = 31f, smooth = 0.05f, normalStrength = 3f, fine = Soil, macro = GrassMacro, seed = 71 },
             new Spec { surface = GroundMaterials.Surface.Gravel, size = 1024, tile = 1.5f, macroTile = 29f, smooth = 0.1f, normalStrength = 4f, fine = Gravel, macro = PavingMacro, seed = 83 },
             new Spec { surface = GroundMaterials.Surface.Concrete, size = 1024, tile = 4f, macroTile = 37f, smooth = 0.12f, normalStrength = 1.6f, fine = Concrete, macro = PavingMacro, seed = 97 },
@@ -346,13 +346,13 @@ namespace HardGraft.EditorTools
                 for (int x = 0; x < n; x++)
                 {
                     float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
-                    float blade = VNoise(u, v, 700, s.seed) * 0.6f + Hash(x, y, s.seed + 1) * 0.4f;
-                    Cells(u, v, 150, s.seed + 2, out float f1, out float f2, out int id);
+                    float blade = VNoise(u, v, 1400, s.seed) * 0.6f + Hash(x, y, s.seed + 1) * 0.4f;
+                    Cells(u, v, 300, s.seed + 2, out float f1, out float f2, out int id);
                     float clump = Mathf.Clamp01(1f - f1);
                     var c = Color.Lerp(dark, light, Mathf.Clamp01(blade * 0.7f + clump * 0.5f - 0.1f));
-                    float dry = Fbm(u, v, 2, 5, s.seed + 3);
+                    float dry = Fbm(u, v, 4, 5, s.seed + 3);
                     c = Color.Lerp(c, straw, S(0.45f, 0.75f, dry) * 0.6f * blade); if (Hash(x, y, s.seed + 6) < 0.12f) c = Color.Lerp(c, straw, 0.55f);   // dry patches, dead blades
-                    float bare = Fbm(u, v, 3, 4, s.seed + 4);
+                    float bare = Fbm(u, v, 6, 4, s.seed + 4);
                     c = Color.Lerp(c, earth, S(0.8f, 0.9f, bare) * 0.5f);
                     if (Hash(id, 9, s.seed + 5) < 0.06f && f1 < 0.35f) c = new Color(0.21f, 0.31f, 0.15f);   // clover
                     col[y * n + x] = new Color(c.r, c.g, c.b, 1);

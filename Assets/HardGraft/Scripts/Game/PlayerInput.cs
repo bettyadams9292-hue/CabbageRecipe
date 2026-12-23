@@ -124,6 +124,9 @@ namespace HardGraft.Game
         /// <summary>Tests make their own inputs: put the game's back afterwards.</summary>
         public static void RestoreCurrent(PlayerInput input) => Current = input;
 
+        /// <summary>A device only while it's still in the system: an unplugged pad (or a test's) can stay "current".</summary>
+        static T Live<T>(T d) where T : InputDevice => d != null && d.added ? d : null;
+
         /// <summary>Is the menu action pressed this render frame (for HUD / menus that poll).</summary>
         public bool MenuPressed(MenuAction a) => menuThisFrame[(int)a];
 
@@ -219,9 +222,9 @@ namespace HardGraft.Game
         /// <summary>Read the devices this render frame: latch presses, fire menu actions, gather camera look.</summary>
         public void Poll()
         {
-            var kb = Keyboard.current;
-            var pad = Gamepad.current;
-            var mouse = Mouse.current;
+            var kb = Live(Keyboard.current);
+            var pad = Live(Gamepad.current);
+            var mouse = Live(Mouse.current);
             LookX = LookY = 0;
             UsePressed = false;
             ShoulderSwapPressed = false;
@@ -316,7 +319,7 @@ namespace HardGraft.Game
             if (Down(kb.enterKey) || Down(kb.numpadEnterKey)) Emit(MenuAction.Confirm, InputSource.Keyboard, false);
 
             // Let go of the sprint direction: stop running (unless a pad's D-pad holds it).
-            var pad = Gamepad.current;
+            var pad = Live(Gamepad.current);
             if (runKey >= 0 && !Held(kb, runKey) && !(pad != null && PadHeld(pad, runKey))) runKey = -1;
         }
 
@@ -387,8 +390,8 @@ namespace HardGraft.Game
         /// <summary>The move this instant, screen-relative (x right, y forward), each axis -1..1 as the web game's clamp1.</summary>
         Vector2 RawMove(out bool block, out bool special)
         {
-            var kb = Keyboard.current;
-            var pad = Gamepad.current;
+            var kb = Live(Keyboard.current);
+            var pad = Live(Gamepad.current);
             Vector2 move = Vector2.zero;
             block = special = false;
             if (kb != null)
@@ -444,7 +447,7 @@ namespace HardGraft.Game
         /// </summary>
         public void Rumble(float strong, float weak, float ms)
         {
-            var pad = Gamepad.current;
+            var pad = Live(Gamepad.current);
             if (!vibration || pad == null || LastDevice != InputSource.Gamepad) return;
             pad.SetMotorSpeeds(Mathf.Min(1, strong), Mathf.Min(1, weak));
             rumbleUntil = Time.unscaledTime + ms / 1000f;

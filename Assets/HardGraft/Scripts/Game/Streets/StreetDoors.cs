@@ -190,17 +190,14 @@ namespace HardGraft.Game
             if (pool.Count > 0) part = pool[(int)(StreetRng.Hash(s.id + ":door:" + Mathf.RoundToInt(x * 10)) % (uint)pool.Count)];
             float wall = -back;
             // A dark reveal behind it, so whatever the wall has there doesn't show round its edges.
-            Block(furniture, "door reveal", new Vector3(x, 0, wall + 0.02f), new Vector3(1.25f, 2.3f, 0.06f), StreetKit.Colour(Hex("#1a1612"), 0.2f));
+            Block(furniture, "door reveal", new Vector3(x, 0, wall + 0.02f), new Vector3(1.1f, 2.15f, 0.06f), StreetKit.Colour(Hex("#1a1612"), 0.2f));
             if (part != null)
             {
                 var go = StreetKit.Spawn(part, furniture, new Vector3(x, 0, wall + part.size.z / 2 - 0.04f), ToRoad, 1f);
                 if (go != null) go.name = name;
             }
             else Block(furniture, name, new Vector3(x, 0, wall - 0.04f), new Vector3(1.0f, 2.1f, 0.08f), StreetKit.Colour(Hex("#2a3a5a"), 0.4f));
-            var frame = StreetKit.Colour(Hex("#e8e4d8"), 0.5f);
-            Block(furniture, "door frame", new Vector3(x - 0.62f, 0, wall - 0.05f), new Vector3(0.1f, 2.25f, 0.1f), frame);
-            Block(furniture, "door frame", new Vector3(x + 0.62f, 0, wall - 0.05f), new Vector3(0.1f, 2.25f, 0.1f), frame);
-            Block(furniture, "door head", new Vector3(x, 2.2f, wall - 0.05f), new Vector3(1.34f, 0.1f, 0.1f), frame);
+            // The part brings its own frame: nothing more round it (a second frame reads as a door within a door).
             Block(furniture, "door step", new Vector3(x, 0, wall - 0.22f), new Vector3(1.3f, 0.08f, 0.4f), StreetKit.Colour(Hex("#b8b4aa"), 0.2f));
         }
 

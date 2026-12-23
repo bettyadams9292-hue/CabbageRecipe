@@ -25,11 +25,15 @@ namespace HardGraft.Game.Traffic
         /// Two ordinary cars can pass where this much is free: clearance to the parked car, a car, 0.35 between, a car,
         /// and the kerb. Up to TwoWide a pair passes only if it isn't wide (vans, the bus).
         /// </summary>
-        const float TwoCars = ParkClear + 2 * HalfCar + 0.35f + 2 * HalfCar + KeepIn, TwoWide = 5.6f;
+        public const float TwoCars = ParkClear + 2 * HalfCar + 0.35f + 2 * HalfCar + KeepIn, TwoWide = 5.6f;
         /// <summary>Widths, mirrors and all, that add up to more than this can't pass in a stretch that's only TwoCars wide.</summary>
         public const float WidePair = 4.3f;
         /// <summary>How sharply the path swings out round something: metres sideways per metre.</summary>
-        const float Swing = 0.16f;
+        const float Swing = 0.16f, SwingNarrow = 0.22f;
+        /// <summary>Single file starts and ends this far beyond the parked cars; ones nearer together than Join are one stretch.</summary>
+        const float Margin = 6, Join = 19;
+        /// <summary>Keep in this many metres before someone coming the other way could start to swing out.</summary>
+        const int Early = 7;
 
         /// <summary>Where another lane's path fouls this one's: mine from a to b, theirs from oa to ob.</summary>
         public struct Foul { public int other; public float a, b, oa, ob; public bool yields; }
@@ -320,6 +324,8 @@ namespace HardGraft.Game.Traffic
         {
             var r = map.Roads[road];
             float width = r.width;
+            bool single = false;
+            for (int m = 0; m < left.Length; m++) single |= (left[m] > 0 || right[m] > 0) && width - left[m] - right[m] < TwoCars;
             foreach (int id in roadLanes[road])
             {
                 var l = lanes[id];
@@ -331,12 +337,14 @@ namespace HardGraft.Game.Traffic
                     float want = l.fromKerb;
                     if (mine > 0) want = Mathf.Max(want, mine + ParkClear + HalfCar);
                     // Room for whoever is coming round the cars on their side: keep in.
+                    // From before they swing out: a car that's turning out is at an angle, and its corner reaches further than its middle.
+                    for (int q = Mathf.Max(0, m - Early); q <= Mathf.Min(left.Length - 1, m + Early); q++) theirs = Mathf.Max(theirs, l.way > 0 ? right[q] : left[q]);
                     if (theirs > 0) want = Mathf.Min(want, Mathf.Max(mine > 0 ? mine + ParkClear + HalfCar : HalfCar + KeepIn, width - theirs - ParkClear - HalfCar));
                     if (!r.oneWay && theirs > 0 && mine <= 0) want = Mathf.Min(want, Mathf.Max(HalfCar + KeepIn, l.fromKerb - 0.55f));
                     l.off[i] = want - l.fromKerb;
                 }
                 // Out in good time and back gently.
-                Ease(l);
+                Ease(l, single ? SwingNarrow : Swing);
             }
             if (r.oneWay) return;
             // Single file where two can't pass. Joined up unless there's room between for a car to wait clear of both.
@@ -345,16 +353,16 @@ namespace HardGraft.Game.Traffic
             {
                 float free = width - left[m] - right[m];
                 if (left[m] <= 0 && right[m] <= 0 || free >= TwoWide) continue;
-                if (from >= 0 && m - to > 32) { AddNarrow(road, from, to, left, right, !any); from = -1; any = false; }
+                if (from >= 0 && m - to > Join) { AddNarrow(road, from, to, left, right, !any); from = -1; any = false; }
                 if (from < 0) from = m;
                 to = m; any |= free < TwoCars;
             }
             if (from >= 0) AddNarrow(road, from, to, left, right, !any);
         }
 
-        static void Ease(L l)
+        static void Ease(L l, float swing)
         {
-            float k = Swing * l.step;
+            float k = swing * l.step;
             for (int i = 1; i < l.n; i++) if (Mathf.Abs(l.off[i]) < Mathf.Abs(l.off[i - 1]) - k) l.off[i] = Mathf.Sign(l.off[i - 1]) * (Mathf.Abs(l.off[i - 1]) - k);
             for (int i = l.n - 2; i >= 0; i--) if (Mathf.Abs(l.off[i]) < Mathf.Abs(l.off[i + 1]) - k) l.off[i] = Mathf.Sign(l.off[i + 1]) * (Mathf.Abs(l.off[i + 1]) - k);
             // Junctions join lanes at their middles.
@@ -373,7 +381,7 @@ namespace HardGraft.Game.Traffic
             foreach (int k in roadLanes[road])
             {
                 var lane = lanes[k];
-                float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - 7, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + 7;
+                float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - Margin, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + Margin;
                 a = Mathf.Max(a, 0); b = Mathf.Min(b, lane.length);
                 bool mine = lane.way > 0 ? l : r, theirs = lane.way > 0 ? r : l;
                 lane.narrows.Add(new Narrow { id = id, a = a, b = b, mySide = mine && !theirs, wideOnly = wideOnly });
