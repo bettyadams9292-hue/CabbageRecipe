@@ -21,6 +21,8 @@ namespace HardGraft.Game.Traffic
         const float Drawn = 232, SolidWithin = 30; const int Solids = 10;
 
         public TrafficSim Sim { get; private set; }
+        /// <summary>The one running now.</summary>
+        public static TrafficSystem Now { get; private set; }
         public double BuildMs { get; private set; } public double StepMs { get; private set; }
         TownMap map; TrafficNet net; RoadObstacles obstacles; CarRenderer drawer; VehicleLibrary lib;
         FightWorld world; AreaRuntime areas; BrackWorld town; Camera cam; Transform streets;
@@ -30,7 +32,7 @@ namespace HardGraft.Game.Traffic
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin() { if (FindAnyObjectByType<BrackWorld>() != null && FindAnyObjectByType<TrafficSystem>() == null) new GameObject("Traffic").AddComponent<TrafficSystem>(); }
 
-        void Awake() { hidden = Hidden; }
+        void Awake() { hidden = Hidden; Now = this; }
 
         bool Ready()
         {
@@ -118,7 +120,7 @@ namespace HardGraft.Game.Traffic
 
         void Draw(Vector3 me)
         {
-            float t = acc / TrafficSim.Dt, dark = 1 - Core.GameClock.Now.sun; bool lit = dark > 0.35f; int solid = 0;
+            float t = acc / TrafficSim.Dt, dark = 1 - Core.GameClock.Now.sun; bool lit = dark > 0.35f || Core.WeatherSystem.Now.rain > 0.2f || Core.WeatherSystem.Now.mist > 0.4f; int solid = 0;
             drawer.Begin(cam, dark);
             for (int i = 0; i < Sim.count; i++)
             {

@@ -1,0 +1,203 @@
+using System.Collections;
+using System.Collections.Generic;
+using HardGraft.Game.Core;
+using HardGraft.Game.World;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace HardGraft.Game.TownPlan
+{
+    /// <summary>One gate that swings: hung on its post, opening into the garden, never out over the pavement.</summary>
+    public sealed class GateLeaf : MonoBehaviour
+    {
+        public int gate; public float open; public BoxCollider solid; float now, want;
+        /// <summary>Where you are: a gate never shuts solid on you.</summary>
+        public static Vector3 You;
+        public void Set(bool isOpen, bool atOnce) { want = isOpen ? open : 0; if (atOnce) { now = want; Turn(); } if (isOpen && solid != null) solid.enabled = false; enabled = !(atOnce && isOpen); }
+        public bool Moving => enabled;
+        void Turn() => transform.localRotation = Quaternion.Euler(0, now, 0);
+        void Update()
+        {
+            // Quick at first, easing onto the stop.
+            now = Mathf.MoveTowards(now, want, Time.deltaTime * (40 + Mathf.Abs(want - now) * 3.2f)); Turn(); if (!Mathf.Approximately(now, want)) return;
+            // Only a shut gate stops you: open or swinging, it can't pin anyone against a wall.
+            if (want != 0) { enabled = false; return; }
+            if (solid != null && !solid.enabled) { var p = transform.InverseTransformPoint(You); if (p.x > -0.45f && p.x < solid.size.x + 0.45f && Mathf.Abs(p.z) < 0.45f) return; solid.enabled = true; }
+            enabled = false;
+        }
+    }
+
+    /// <summary>Every garden, side and yard gate in the plan, made to the width of its opening with its posts left standing.</summary>
+    public sealed class TownGates : IWorldLayer
+    {
+        public string Name => "town gates"; public int Order => 21; public float Radius => 105;
+        public void Unload(RectInt cell) { }
+        public const float FrontOpen = 82, SideOpen = 95;
+
+        /// <summary>Changed from how the plan leaves them (opened or shut by you), and the ones in the world now.</summary>
+        internal static readonly HashSet<int> changed = new HashSet<int>(); internal static readonly Dictionary<int, List<GateLeaf>> live = new Dictionary<int, List<GateLeaf>>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() { changed.Clear(); live.Clear(); models.Clear(); }
+
+        /// <summary>A few front gates get left open; everything else is shut.</summary>
+        public static bool Open(TownData d, int i) => (d.gates[i].h <= 0 && TownBuildings.Hash(i, 301) % 100 < (d.gates[i].w > 1.8f ? 80 : 28)) != changed.Contains(i);
+        /// <summary>Bolted on the inside: some side and yard gates.</summary>
+        public static bool Bolted(TownData d, int i) => d.gates[i].h > 0 && TownBuildings.Hash(i, 303) % 100 < 45;
+        public static Vector2 Front(in TownData.Gate g) { float a = g.yaw * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(a), Mathf.Cos(a)); }
+        /// <summary>Which way is in: +1 the way it faces, −1 behind it.</summary>
+        public static float Inward(TownData d, in TownData.Gate g) { var f = Front(g); return TownExtras.InPlot(d, g.p + f * 0.7f) >= 0 && TownExtras.InPlot(d, g.p - f * 0.7f) < 0 ? 1 : -1; }
+
+        static readonly Dictionary<string, ModelStock.Model> models = new Dictionary<string, ModelStock.Model>();
+        /// <summary>A leaf hung at x = 0 reaching to x = w, front to +Z.</summary>
+        static ModelStock.Model Leaf(string kind, float w, float h)
+        {
+            w = Mathf.Round(w * 20) / 20; h = Mathf.Round(h * 20) / 20; string key = $"{kind} {w:0.00} {h:0.00}"; if (models.TryGetValue(key, out var m) && m != null) return m;
+            var p = new MeshPen(); p.Begin(Vector3.zero); var right = Vector3.right; var wood = TownMaterials.Get(kind == "dark" ? "BoardsDark" : kind == "painted" ? "White" : "Boards"); var iron = TownMaterials.Get("DarkIron"); Vector3 At(float x, float y, float z = 0) => new Vector3(x, y, z);
+            if (kind == "iron")
+            {
+                foreach (float x in new[] { 0.02f, w - 0.02f }) p.Box(iron, At(x, 0.06f), right, 0.04f, h - 0.06f, 0.035f); foreach (float y in new[] { 0.08f, 0.45f, h - 0.16f }) p.Box(iron, At(w / 2, y), right, w - 0.04f, 0.035f, 0.02f);
+                int n = Mathf.Max(3, Mathf.RoundToInt(w / 0.115f)); for (int i = 1; i < n; i++) { float x = w * i / n, arch = Mathf.Sin(Mathf.PI * i / n) * 0.10f; p.Box(iron, At(x, 0.08f), right, 0.014f, h - 0.10f + arch, 0.014f); }
+            }
+            else if (h < 1.3f)
+            {
+                // Pales on two rails with a brace.
+                int n = Mathf.Max(4, Mathf.RoundToInt(w / 0.125f)); for (int i = 0; i < n; i++) { float x = w * (i + 0.5f) / n; p.Box(wood, At(x, 0.07f, 0.012f), right, 0.078f, h - 0.09f - Mathf.Abs(i - (n - 1) / 2f) / n * 0.10f, 0.02f, x); }
+                foreach (float y in new[] { 0.20f, h - 0.30f }) p.Box(wood, At(w / 2, y, -0.014f), right, w, 0.08f, 0.03f, 0, true, true, 0.3f); Brace(p, wood, At(0.05f, 0.27f, -0.014f), At(w - 0.05f, h - 0.29f, -0.014f));
+            }
+            else
+            {
+                p.Box(wood, At(w / 2, 0.06f), right, w, h - 0.06f, 0.022f); foreach (float y in new[] { 0.22f, h * 0.5f, h - 0.30f }) p.Box(wood, At(w / 2, y, -0.027f), right, w, 0.10f, 0.03f, 0, true, true, 0.4f);
+                Brace(p, wood, At(0.05f, 0.32f, -0.027f), At(w - 0.05f, h * 0.5f, -0.027f)); Brace(p, wood, At(0.05f, h * 0.5f + 0.10f, -0.027f), At(w - 0.05f, h - 0.30f, -0.027f));
+            }
+            if (kind != "iron") foreach (float y in new[] { h < 1.3f ? 0.225f : 0.255f, h - (h < 1.3f ? 0.275f : 0.265f) }) p.Box(iron, At(w * 0.21f, y, h < 1.3f ? 0.027f : 0.016f), right, w * 0.40f, 0.035f, 0.008f);
+            p.Box(iron, At(w - 0.09f, h * 0.55f, 0.03f), right, 0.10f, 0.02f, 0.03f);
+            return models[key] = p.Stock(key, "gate");
+        }
+        static void Brace(MeshPen p, Material m, Vector3 a, Vector3 b)
+        {
+            var d = (b - a).normalized; var n = new Vector3(-d.y, d.x, 0) * 0.04f; foreach (int s in new[] { 1, -1 }) { var z = Vector3.forward * (0.014f * s); if (s > 0) p.Face(m, b - n + z, a - n + z, a + n + z, b + n + z); else p.Face(m, a - n + z, b - n + z, b + n + z, a + n + z); }
+        }
+
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        {
+            var d = TownData.Load(); if (d == null) yield break; int n = 0;
+            foreach (int i in d.gatesIn.In(cell))
+            {
+                var g = d.gates[i]; string was = d.names[g.m]; bool iron = was is "qjcf5s36" or "vp2xcc5u", tall = g.h > 0 || iron, two = g.w > 1.8f; uint h = TownBuildings.Hash(i, 305);
+                string kind = iron ? "iron" : h % 10 < 3 ? "dark" : !tall && h % 10 < 5 ? "painted" : "wood"; float high = iron ? (g.w > 2 ? 1.7f : 1.25f) : tall ? g.h : 1.0f, post = tall && !iron ? 0.09f : 0.08f;
+                var root = new GameObject("gate").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(g.p.x, 0.02f, g.p.y), Quaternion.Euler(0, g.yaw, 0));
+                float leafW = (two ? g.w / 2 : g.w) - post - 0.02f; if (leafW < 0.4f) leafW = 0.4f; var mat = iron ? TownMaterials.Get("DarkIron") : TownMaterials.Get(kind == "dark" ? "BoardsDark" : kind == "painted" ? "White" : "Timber"); float inward = Inward(d, g); var list = new List<GateLeaf>(2);
+                foreach (int s in new[] { -1, 1 })
+                {
+                    ModelStock.Put(Post(mat, post, high + 0.08f), parent, root.TransformPoint(new Vector3(s * (g.w / 2 - post / 2), 0, 0)), g.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
+                    if (!two && s != ((h >> 8) % 2 == 0 ? -1 : 1)) continue;
+                    // Hung on this side: turned right round for the right-hand post, so its hinges are always at x = 0.
+                    var hinge = new GameObject("hinge").transform; hinge.SetParent(root, false); hinge.localPosition = new Vector3(s * (g.w / 2 - post - 0.005f), 0, 0); var swing = new GameObject("leaf").transform; swing.SetParent(hinge, false); hinge.localRotation = Quaternion.Euler(0, s < 0 ? 0 : 180, 0);
+                    var m = Leaf(kind, leafW, high); ModelStock.Put(m, swing, hinge.position, hinge.eulerAngles.y, Vector3.one, Color.white, ShadowCastingMode.On);
+                    var box = swing.gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(leafW / 2, high / 2, 0); box.size = new Vector3(leafW, high, 0.07f);
+                    // A turn about up takes +x towards −z: the way in decides which way round.
+                    var leaf = swing.gameObject.AddComponent<GateLeaf>(); leaf.gate = i; leaf.solid = box; box.enabled = !Open(d, i); leaf.open = (tall ? SideOpen : FrontOpen) * (s < 0 ? -inward : inward); leaf.Set(Open(d, i), true); list.Add(leaf);
+                }
+                live[i] = list; if ((++n & 1) == 0) yield return null;
+            }
+        }
+        static ModelStock.Model Post(Material mat, float w, float h)
+        {
+            string key = $"post {mat.name} {w:0.00} {h:0.00}"; if (models.TryGetValue(key, out var m) && m != null) return m;
+            var p = new MeshPen(); p.Begin(Vector3.zero); p.Box(mat, Vector3.zero, Vector3.right, w, h, w); return models[key] = p.Stock(key, "gate");
+        }
+
+        /// <summary>Open or shut one.</summary>
+        public static void Toggle(TownData d, int i)
+        {
+            if (!changed.Remove(i)) changed.Add(i); bool open = Open(d, i);
+            if (live.TryGetValue(i, out var l)) foreach (var g in l) if (g != null) g.Set(open, false);
+            var at = new Vector3(d.gates[i].p.x, 1, d.gates[i].p.y); StreetSounds.Play(d.names[d.gates[i].m] is "qjcf5s36" or "vp2xcc5u" ? "gate-iron" : "gate-wood", at, 0.55f);
+        }
+    }
+
+    public static class BusStops
+    {
+        /// <summary>From the pole straight out to the road.</summary>
+        public static Vector2 ToRoad(TownData d, in TownData.Stop s)
+        {
+            var pts = d.streets[s.street].pts; float best = float.MaxValue; var to = Vector2.up;
+            for (int i = 1; i < pts.Length; i++) { float r = TownData.SegDist(s.p, pts[i - 1], pts[i], out float t); if (r >= best) continue; best = r; var u = (pts[i] - pts[i - 1]).normalized; var n = new Vector2(u.y, -u.x); to = Vector2.Dot(n, pts[i - 1] - s.p) > 0 ? n : -n; }
+            return to;
+        }
+    }
+
+    /// <summary>What you can put your hand to in the streets: gates, people's front doors, shop doors that aren't yours to open, bus times.</summary>
+    public sealed class StreetThings : GameSystem
+    {
+        public override string SaveKey => "gates";
+        public override JToken Save() => new JArray(System.Linq.Enumerable.ToArray(TownGates.changed));
+        public override void Load(JToken saved) { TownGates.changed.Clear(); if (saved is JArray a) foreach (var v in a) TownGates.changed.Add((int)v); Again(); }
+        public override void NewGame() { TownGates.changed.Clear(); Again(); }
+        static void Again() { var d = TownData.Load(); if (d == null) return; foreach (var g in TownGates.live) foreach (var l in g.Value) if (l != null && g.Key < d.gates.Length) l.Set(TownGates.Open(d, g.Key), true); }
+
+        static readonly string[] Knock = { "No answer.", "Nobody in.", "A curtain moves. Nobody comes.", "\"Not today, thank you.\"", "A dog goes off its head. Nobody comes.", "\"We've got one, ta.\"", "Telly's on. They're ignoring you." };
+        float knocked = -99;
+        public override void Tick(float dt) { if (Ctx != null) GateLeaf.You = Ctx.PlayerPos; }
+
+        public override IEnumerable<WorldInteraction> Interactions(Vector3 near)
+        {
+            var d = TownData.Load(); if (d == null || Ctx?.areas == null || Ctx.areas.InInterior) yield break; var p = new Vector2(near.x, near.z); const float reach = 2.4f;
+            // Nearest cell and any other it's right beside.
+            for (int cx = Mathf.FloorToInt((p.x - reach) / Cells.Size); cx <= Mathf.FloorToInt((p.x + reach) / Cells.Size); cx++) for (int cz = Mathf.FloorToInt((p.y - reach) / Cells.Size); cz <= Mathf.FloorToInt((p.y + reach) / Cells.Size); cz++)
+            {
+                var cell = new RectInt(cx * Cells.Size, cz * Cells.Size, Cells.Size, Cells.Size);
+                foreach (int i in d.gatesIn.In(cell))
+                {
+                    var g = d.gates[i]; float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i), bolted = !open && TownGates.Bolted(d, i) && TownExtras.InPlot(d, p) < 0; int n = i;
+                    yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = "Gate", verb = open ? "Shut it" : "Open it", locked = bolted, use = () => { if (bolted) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast("Bolted on the other side", "warn"); } else TownGates.Toggle(d, n); } };
+                }
+                foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; if ((s.p - p).sqrMagnitude > 1.7f) continue; string street = d.streets[s.street].name; yield return new WorldInteraction { at = new Vector3(s.p.x, 0, s.p.y), range = 1.3f, what = "Bus stop", verb = "Read the times", use = () => GameSession.Toast(Times(street, s.p), "info") }; }
+            }
+            // The house may be filed in the next square along.
+            for (int cx = Mathf.FloorToInt((p.x - 14) / Cells.Size); cx <= Mathf.FloorToInt((p.x + 14) / Cells.Size); cx++) for (int cz = Mathf.FloorToInt((p.y - 14) / Cells.Size); cz <= Mathf.FloorToInt((p.y + 14) / Cells.Size); cz++) foreach (int i in d.plotsIn.In(new RectInt(cx * Cells.Size, cz * Cells.Size, Cells.Size, Cells.Size)))
+            {
+                var q = d.plots[i]; if ((q.house - p).sqrMagnitude > 196 || !TownNumbers.Places().TryGetValue(d.models[q.model], out var doors)) continue; var turn = Quaternion.Euler(0, q.yaw, 0); var house = new Vector3(q.house.x, 0, q.house.y);
+                foreach (var door in doors)
+                {
+                    var at = house + turn * new Vector3(door.doorX, 0, door.at.z + 0.35f); if ((at - near).sqrMagnitude > 1.1f) continue; string prof = d.profs[q.prof]; bool shop = prof is "shops" or "highstreet" or "offices" or "works" or "workshops"; int seed = i;
+                    yield return new WorldInteraction { at = at, range = 1.0f, what = shop ? "Door" : q.no > 0 ? "No. " + q.no : "Front door", verb = shop ? "Try it" : "Knock", use = () => { if (Time.time - knocked < 1.6f) return; knocked = Time.time; StreetSounds.Play(shop ? "rattle" : "knock", at + Vector3.up * 1.2f, 0.7f); GameSession.Toast(shop ? "Locked" : Knock[(seed + (int)(Time.time / 20)) % Knock.Length], "info"); } }; break;
+                }
+            }
+        }
+        /// <summary>The next two on a stop's own regular timetable.</summary>
+        static string Times(string street, Vector2 at)
+        {
+            int route = 1 + (int)(TownBuildings.Hash(street.Length * 31 + street[0], 311) % 8), every = 12 + route % 3 * 4, first = (int)(TownBuildings.Hash((int)(at.x * 7 + at.y * 13), 313) % (uint)every), now = (int)GameClock.minuteOfDay(GameSession.Clock);
+            if (now < 330 || now > 1410) return $"{route}: first bus 05:{30 + first % 30:00}"; int next = now + every - ((now - first) % every); string T(int m) => $"{m / 60 % 24:00}:{m % 60:00}"; return $"{route} · due {T(next)}, then {T(next + every)}";
+        }
+    }
+
+    /// <summary>Small sounds made here from noise and decaying tones: there are no recordings in the project.</summary>
+    public static class StreetSounds
+    {
+        static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() => clips.Clear();
+        public static void Play(string name, Vector3 at, float loud)
+        {
+            if (!Application.isPlaying) return; var c = Get(name); var go = new GameObject("sound " + name); go.transform.position = at; var s = go.AddComponent<AudioSource>(); s.clip = c; s.volume = loud; s.spatialBlend = 1; s.minDistance = 1.5f; s.maxDistance = 22; s.rolloffMode = AudioRolloffMode.Linear; s.pitch = Random.Range(0.93f, 1.07f); s.Play(); Object.Destroy(go, c.length + 0.3f);
+        }
+        public static AudioClip Get(string name)
+        {
+            if (clips.TryGetValue(name, out var c) && c != null) return c; const int hz = 22050; var rnd = new System.Random(name.Length * 77 + name[0]); float len = name.StartsWith("gate") ? 0.95f : name == "knock" ? 0.75f : 0.5f; var v = new float[(int)(hz * len)];
+            void Hit(float t0, float loud, float dead, params float[] tones) { int a = (int)(t0 * hz); float low = 0; for (int i = a; i < v.Length; i++) { float t = (i - a) / (float)hz, e = Mathf.Exp(-t * dead), s = 0; foreach (var f in tones) s += Mathf.Sin(t * f * 6.2832f); low += ((float)rnd.NextDouble() * 2 - 1 - low) * 0.35f; v[i] += loud * e * (s / tones.Length * 0.7f + low * Mathf.Exp(-t * dead * 3)); } }
+            if (name.StartsWith("gate"))
+            {
+                bool iron = name.EndsWith("iron"); Hit(0, 0.5f, 45, iron ? 2100 : 420, iron ? 3170 : 910);
+                // The hinge: a wavering squeak that sticks and slips.
+                double ph = 0; for (int i = (int)(0.08f * hz); i < (int)(0.72f * hz); i++) { float t = i / (float)hz; float f = (iron ? 720 : 480) + 120 * Mathf.Sin(t * 9) + 60 * Mathf.Sin(t * 31); ph += f / hz; float saw = (float)(ph - System.Math.Floor(ph)) * 2 - 1; v[i] += saw * 0.07f * Mathf.Clamp01(Mathf.Sin(t * 47) + 0.35f) * Mathf.Sin((t - 0.08f) / 0.64f * Mathf.PI); }
+                Hit(0.76f, 0.6f, iron ? 18 : 38, iron ? 1300 : 190, iron ? 2550 : 330);
+            }
+            else if (name == "knock") foreach (float t in new[] { 0f, 0.19f, 0.36f }) Hit(t, 0.8f, 42, 165, 285, 520);
+            else foreach (float t in new[] { 0f, 0.09f, 0.21f }) Hit(t, 0.45f, 30, 880, 1430, 2210);
+            for (int i = 0; i < v.Length; i++) v[i] = Mathf.Clamp(v[i], -0.95f, 0.95f); c = AudioClip.Create(name, v.Length, 1, hz, false); c.SetData(v, 0); return clips[name] = c;
+        }
+    }
+}

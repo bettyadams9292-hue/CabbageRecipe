@@ -93,8 +93,8 @@ Shader "HardGraft/Ground"
                 half lum = dot(c, half3(0.3, 0.6, 0.1));
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = c * lerp(1, _Rain.x, wet) * lerp(1, 0.75, pool);
-                s.smoothness = lerp(lerp(_Smoothness * (0.6 + lum), _Rain.y, wet), 0.86, pool);
-                s.occlusion = 1; s.alpha = 1;
+                s.smoothness = lerp(lerp(_Smoothness * (0.6 + lum), _Rain.y * 0.8, wet), 0.8, pool);
+                s.occlusion = lerp(1, 0.72, wet); s.alpha = 1;
                 nt = normalize(lerp(nt, half3(0, 0, 1), pool * 0.9));
 
                 float3 N = normalize(i.normalWS), T = i.tangentWS.xyz, B = cross(N, T) * i.tangentWS.w;

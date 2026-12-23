@@ -20,7 +20,7 @@ namespace HardGraft.EditorTools
             //   name, sound (tile m, colour), worn (tile m, colour), worn share always/with wear, patch m, vary, break, smooth, rain (dark, shine, puddles)
             Surface("Tarmac", "ph_asphalt_01", 2.1f, C(66, 66, 68), "ph_asphalt_04", 4f, C(77, 77, 75), 0.04f, 0.45f, 17, 0.14f, 0.45f, 0.16f, R(0.50f, 0.58f, 0.10f));
             Surface("TarmacNew", "ph_clean_asphalt", 2.1f, C(43, 43, 46), "ph_asphalt_01", 2.1f, C(56, 56, 58), 0.2f, 0.2f, 9, 0.10f, 0.4f, 0.22f, R(0.55f, 0.62f, 0.05f));
-            Surface("TarmacOld", "ph_asphalt_04", 4f, C(96, 95, 91), "ph_asphalt_02", 3f, C(78, 77, 74), 0.25f, 0.5f, 9, 0.24f, 0.35f, 0.12f, R(0.48f, 0.54f, 0.18f));
+            Surface("TarmacOld", "ph_asphalt_04", 4f, C(96, 95, 91), "ph_asphalt_02", 4.4f, C(84, 83, 79), 0.06f, 0.38f, 9, 0.24f, 0.35f, 0.12f, R(0.48f, 0.54f, 0.18f));
             Surface("Flags", "Flags", 4.8f, C(150, 148, 141), "Flags", 4.8f, C(112, 110, 100), 0.06f, 0.6f, 9, 0.14f, 0, 0.14f, R(0.58f, 0.52f, 0.07f), 0.22f);
             Surface("Kerb", "Kerb", 0.915f, C(158, 157, 151), "Kerb", 0.915f, C(120, 119, 110), 0.08f, 0.5f, 7, 0.12f, 0, 0.12f, R(0.6f, 0.5f, 0.02f), 0.25f);
             Surface("BlockPaving", "BlockPaving", 2.4f, C(132, 96, 82), "BlockPaving", 2.4f, C(94, 82, 70), 0.06f, 0.5f, 6, 0.14f, 0, 0.14f, R(0.6f, 0.5f, 0.05f), 0.22f);

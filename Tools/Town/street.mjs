@@ -42,10 +42,10 @@ export function streetThings(net, ps, det) {
       things.push({ m: ['feci3pu0', 'ko64jaml', 'bg1ifblr'][Math.floor(r() * 3)], at: q.p, yaw: r() * 360, s: 0.62 + 0.12 * r() }); } }
     // Room to swing out and back: more by a wide junction, and none left standing on a bend.
     const wide = net.nodes.filter((n) => n.arms.some((a) => a.street === s.i) && (n.arms.length > 2 || n.kind === 'TurningHead')).map((n) => ({ p: n.p, m: 20 + Math.max(0, ...n.arms.filter((a) => a.street !== s.i).map((a) => net.S[a.street].w / 2 - 2.75)) * 1.5 + 3 }));
-    const room = (t) => { const q = atS(s.line, s.cs, t).p; return !wide.some((n) => len(sub(q, n.p)) < n.m); }, straight = (t) => { const a = atS(s.line, s.cs, Math.max(0, t - 9)).d, b = atS(s.line, s.cs, Math.min(L, t + 9)).d; return a[0] * b[0] + a[1] * b[1] > 0.94; };
+    const room = (t) => { const q = atS(s.line, s.cs, t).p; return !wide.some((n) => len(sub(q, n.p)) < n.m); }, straight = (t) => { const a = atS(s.line, s.cs, Math.max(0, t - 14)).d, b = atS(s.line, s.cs, Math.min(L, t + 14)).d; return a[0] * b[0] + a[1] * b[1] > 0.94; };
     // Cars at the kerb: most outside terraces, few where houses have drives, none on main roads.
     const busy = s.cls === 'Main' || (s.cls === 'Avenue' && traded.has(s.i));   // double yellows (TownGround.Busy)
-    if (!busy) for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 8; t < L - 8; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 14) && room(t) && straight(t) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
+    if (!busy) for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 15; t < L - 15; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 14) && room(t) && straight(t) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
   }
   return { lamps, signs, flat, things, parked, stops, zebras };
 }

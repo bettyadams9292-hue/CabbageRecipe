@@ -97,13 +97,16 @@ namespace HardGraft.Game.Traffic
             FindCrossings();
             FindStops();
             bus = new bool[lanes.Length];
+            // A midibus gets round an estate if the road's wide enough: that joins the main roads up.
+            bool Wide(L l) { int r = l.road >= 0 ? l.road : l.next.Length > 0 ? lanes[l.next[0]].road : -1; return l.cls == RoadClass.Residential && r >= 0 && map.Roads[r].width >= 5.4f; }
             for (int i = 0; i < lanes.Length; i++)
-                bus[i] = lanes[i].tightest > 6.5f && (lanes[i].cls == RoadClass.Main || lanes[i].cls == RoadClass.Avenue || lanes[i].cls == RoadClass.Shopping);
+                bus[i] = lanes[i].tightest > 6.5f && (lanes[i].cls == RoadClass.Main || lanes[i].cls == RoadClass.Avenue || lanes[i].cls == RoadClass.Shopping || Wide(lanes[i]));
             for (bool again = true; again;)
             {
                 again = false;
                 for (int i = 0; i < lanes.Length; i++)
                     if (bus[i] && lanes[i].next.Length > 0 && !Array.Exists(lanes[i].next, j => bus[j])) { bus[i] = false; again = true; }
+                    else if (bus[i] && lanes[i].next.Length == 0 && lanes[i].cls == RoadClass.Residential) { bus[i] = false; again = true; }
             }
         }
 
@@ -291,8 +294,28 @@ namespace HardGraft.Game.Traffic
             return t >= 0 && t <= 1 && u >= 0 && u <= 1;
         }
 
+        /// <summary>The plan's own stops: each on the lane that runs past it, the pole on its left.</summary>
+        void PlanStops(TownPlan.TownData d)
+        {
+            foreach (var stop in d.stops)
+            {
+                var p = new Vector3(stop.p.x, 0, stop.p.y); L best = null; float at = 0, near = 5.5f;
+                foreach (var l in lanes)
+                {
+                    if (l.node >= 0) continue;
+                    for (int i = 0; i < l.n; i += 2)
+                    {
+                        var v = p - l.at[i]; v.y = 0; float side = -v.x * l.dir[i].z + v.z * l.dir[i].x, along = v.x * l.dir[i].x + v.z * l.dir[i].z;
+                        if (side < 0 || Mathf.Abs(along) > 1.5f || side >= near) continue; near = side; best = l; at = i * l.step + along;
+                    }
+                }
+                if (best != null && at > 7.5f && at < best.length - 1.5f) best.stops.Add(new Bus { s = at });
+            }
+        }
+
         void FindStops()
         {
+            if (map is TownPlan.TownMap town) PlanStops(town.Data);
             for (int r = 0; r < map.Roads.Count; r++)
                 foreach (var k in map.Roads[r].kerbs)
                 {

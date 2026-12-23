@@ -55,7 +55,11 @@ approved, including CouncilSemi1920s, which was marked "usable". They are kept i
 | 7 | none made | Agent says its Blender operations cannot load an image as a texture, and image making in chat may cost credits. Nothing made or spent. | Tried a photographic brick image as the wall texture |
 | 8 | "02 Semi1930sGable v6" | Realistic grain close up, but brick blotchy and orange-red, roof tones clump like camouflage from 15 m. Too strong; v5 still the best overall. | Detailed procedural brick and tile recipe (uneven edges, cloud, mottle, grain, pits, recessed mortar), 0 credits |
 | 9 | "02 Semi1930sGable v7" (failed, ignore) | Timed out in Sloyd after about 16 minutes; nothing lost. | Same recipe at about half strength, each tile its own tone, 0 credits |
-| 10 | "02 Semi1930sGable v7b" | (running) | Lighter: correct the v6 images instead of rebuilding them, 0 credits |
+| 10 | "02 Semi1930sGable v7b" | Roof and clay surface now right, reads as real brick from the street. Every second horizontal mortar joint missing (came in with v6), pale line down one bay corner. | Lighter: correct the v6 images instead of rebuilding them, 0 credits |
+| 11 | "02 Semi1930sGable v8" | Bond now correct (24 courses, 8 bricks). Bricks about a third of real size on the walls, clay grain smeared vertically, lintels too bright. | Mortar layout rebuilt: 24 courses, 8 bricks, joints counted, 0 credits |
+| 12 | "02 Semi1930sGable v9" | Walls now right: correct bond at real size from all four corners. Left: lintel bricks a third too thin, pale line down one bay corner. | UVs set to one 1.8 m repeat, round grain, lintels matched to walls, 0 credits |
+| 13 | "02 Semi1930sGable v10" | Agent reported both fixed, but lintels are now smooth bands with no bricks. The bay "line" is only the angled face seen edge-on catching studio light; its brick is complete. | Lintel UVs to 75 mm pitch, bay corner line fixed, 0 credits |
+| 14 | "02 Semi1930sGable v11" | APPROVED IN SLOYD. 13.2 x 8.8 x 8.501 m, 7,251 tris, 5 materials. Lintels are real upright bricks, walls right from all sides, roof and base clean. | Lintels as 75 mm quads, one whole wall brick each; less shine on brick and tile, 0 credits |
 
 **Delivery rule (user, 2026-12-23):** no downloads per model. Everything is polished and checked inside Sloyd. When the full list is finished: export all, categorise, zip 16 models to a zip. The exported-file check for each model happens then.
 **Method notes (apply to every house):** picture first, then image-to-3D (10k tris, 4k, Private, Enhance Image off), then fix
@@ -76,6 +80,13 @@ credits a go and only 10 of 50 are left this month, so it is not used.
 - *Save triangles by rebuilding, not reducing.* Decimating damaged the doors and a hip; replacing roof slopes and base with flat geometry saved 2,500 triangles and looked better.
 - *Check all four corners at eye level, close up, before approving.* The corner cracks on House 01 could not be seen in the straight-on views and were wrongly passed in rounds 7 to 9.
 
+**HOUSE 02 APPROVED IN SLOYD: "02 Semi1930sGable v11"** (Agent chat tcmrqpwt), 14 rounds, 0 credits.
+
+- Scores (my own judgement from the Sloyd viewer): appearance 9, geometry 9, materials 9, texture 9, windows and doors 9, roof 9, polish 9. Unity readiness: unverified until the final export.
+- Main faults fixed: mesh rebuilt flat and at size, brick colour and shine, missing bed joints, brick scale, lintels.
+- Check at export: 303 non-manifold edges (reported on v4, not measured since), the pale look of angled brick in Unity light, ridge tiles have collapsed UVs so show plain colour, the less-shine setting may not carry over to Unity.
+- The black patch under the house in the viewer is the viewer's shadow, not part of the model (checked from below).
+
 **Lessons from House 02 (faster route):**
 - A full first request makes the Agent rebuild the house as clean flat geometry at the exact size, under 5,000 triangles. That beats repairing the image-to-3D mesh piece by piece: keep the picture and first model as the design, then ask for a clean rebuild.
 - The Agent cannot open another model's texture. Ask for brick and tile by size, bond and colour.
@@ -83,3 +94,47 @@ credits a go and only 10 of 50 are left this month, so it is not used.
 - State roughness in the first request (brick 0.92, tile 0.90, stone 0.90, frames 0.55, glass 0.12) and soldier-course lintels as whole bricks; both cost House 02 a round.
 - Limitation: the Agent cannot put a photo texture on a model. If the built-up brick is not good enough, the alternative is one shared photographic brick and tile set applied in Blender at the final export.
 - Texture maths must be light: ask for fast vectorised numpy, no pixel loops, no renders. A heavy recipe timed out after 16 minutes.
+- Always zoom right in on a plain wall and check the brick bond: House 02 lost every second bed joint and it only showed close up. Ask the Agent to count the joints. Two jobs at most run at once, shared with Leeko.
+- When the brick image changes, the UV scale must be set again: 24 courses = 1.8 m = 0.5556 UV units per metre. Check by counting courses against a window: 1.5 m = 20 courses.
+- Lintels: build them as a row of 75 mm quads, each mapped to one whole brick of the wall texture turned upright. Never trust the report alone: open the model and look.
+
+## House 03: CouncilSemi1920s
+
+Target 13.2 x 8.2 x 7.5 m (width x height x depth). Plain flat front, no bays, gabled grey slate roof, flat concrete canopies,
+red door on the right home and white on the left, doors at the outer ends.
+
+| Round | Version | Result | What was done |
+|---|---|---|---|
+| Reference | picture `d0sh48w7` | Good: right type, slate, canopies, brick lintels, two stacks with two pots each | New picture, 0 credits |
+| 1 | first model `uf5ukem2` | Design base only: right shape, slate, canopies, door colours; 9,998 tris; wavy frames, blank doors | Image-to-3D, 10k, 4k, Private, 0 credits |
+| 2 | "03 CouncilSemi1920s A" | 13.2 x 8.2 x 7.5 m first time, 5,136 tris, 4 materials. Shape clean from the front and all four corners. Front doors are plain slabs; brick and slate still flat colour. | Agent rebuild, step A: geometry, openings, UVs, flat colours, 4 materials, 0 credits. Step B will be the textures |
+| 3 | "03 CouncilSemi1920s B" | 5,768 tris. Bond, lintels, slate, panelled doors right first time. Left: 12 materials, slate zigzag on gable roof edges, blank back doors, brick a little orange. | Step B: brick, slate, roughness, brick lintels, panelled front doors, 0 credits |
+| 4 | "03 CouncilSemi1920s C" | 5,804 tris, 4 materials. All four faults fixed; no visible fault found. | 4 materials, plain dark roof edges, back door panels, browner brick, 0 credits |
+
+**HOUSE 03 APPROVED IN SLOYD** (chat `wblx1k9w`, version "03 CouncilSemi1920s C", 4 rounds, 0 credits)
+
+- 13.2 x 8.2 x 7.5 m (W x H x D), 5,804 triangles, 4 materials (Brick, Slate, Glass, Details), 2048 textures. Figures reported by Sloyd; triangles, texture size and mesh count also read in the viewer.
+- Checked by eye: front, four corners, brick close-up, roof from above, base from below.
+- Scores: architecture 9, geometry 9, materials 9, texture 9, windows and doors 9, roof 9, overall polish 9. Unity readiness: unverified.
+- Check at export: UV seam at the back-left corner (courses line up), non-manifold edges (not measured), roughness and specular in Unity.
+
+## House 04: TynesideFlats
+
+Target 6.4 x 8.6 x 8.5 m (width x height x depth). One mid-terrace piece: blank flat party walls so copies join in a row,
+one stone bay downstairs on the left, black and dark green doors side by side, two sash windows upstairs, half-width two-storey back offshoot.
+
+| Round | Version | Result | What was done |
+|---|---|---|---|
+| Reference | picture `ewma05wv` | Good: twin doors with fanlights, stone bay, blank side wall, stack with four pots | New picture, 0 credits. Old first try `elekvylj` stays rejected |
+| 1 | first model `kuo3ec0s` | Design base only: right form, canted stone bay, twin doors, fanlights; 9,988 tris; soft shapes | Image-to-3D, 10k, 4k, Private, 0 credits |
+| 2 | "04 TynesideFlats A" (chat `ajmofjw1`) | 6.4 x 8.6 x 8.5 m first time, 1,879 tris, 4 materials. Shape right from every side, side walls blank and flush. Faults: flat front doors, flat sashes, pale glass, crowded offshoot windows, brick tone changing mid-brick | Agent rebuild, step A: geometry, flush blank party walls, openings, flat colours, 0 credits |
+| 3 | "04 TynesideFlats B" | 2,467 tris, 4 materials; bond, slate, glass colour right. Faults: door panels still missing, glass far behind frame with brick between, brick flicker in offshoot lintels, brown ridge, pale gutter tops, back door against downpipe, 116 open edges | Step B: textures, door panels, sashes with depth, dark glass, offshoot windows moved, 0 credits |
+| 4 | "04 TynesideFlats C" | 3,877 tris. Panels, windows, ridge, lintels, gutters, back door gap all fixed (the report wrongly said the panels were missing). Left: offshoot side window lintel runs into the gutter, pale wedge under that roof edge. Mesh still has 193 boundary and 271 non-manifold edges, no gap seen | Geometry fixes for all of the above, 0 credits |
+| 5 | "04 TynesideFlats D" | 3,913 tris, 4 materials. Both faults fixed; no visible fault found | Offshoot window lowered, dark fascia and soffit, 0 credits |
+
+**HOUSE 04 APPROVED IN SLOYD** (chat `ajmofjw1`, version "04 TynesideFlats D", 5 rounds, 0 credits)
+
+- 6.4 x 8.6 x 8.5 m (W x H x D), 3,913 triangles, 4 materials (Brick, Slate, Glass, Details), 2048 textures. Size reported by Sloyd; triangles, texture size and mesh count also read in the viewer.
+- Checked by eye: front, four corners, offshoot side, roof from above, base from below. Brick bond, one tone per brick, sash and glass checked close up on step D. Front door panels seen at corner distance only.
+- Scores: architecture 9, geometry 9, materials 9, texture 9, windows and doors 9, roof 9, overall polish 9. Unity readiness: unverified.
+- Check at export: open edges (step C reported 193 boundary and 271 non-manifold; not measured again on D), copies joining in a row, roughness and specular in Unity.

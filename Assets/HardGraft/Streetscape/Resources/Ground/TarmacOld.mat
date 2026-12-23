@@ -41,7 +41,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _SecondMap:
         m_Texture: {fileID: 2800000, guid: 2d2e1fcbd39d3e944b6b361bbee63fea, type: 3}
-        m_Scale: {x: 0.33333334, y: 0.33333334}
+        m_Scale: {x: 0.22727272, y: 0.22727272}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
@@ -51,8 +51,8 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.7263002, g: 0.74153405, b: 0.7299091, a: 1}
     - _Bumps: {r: 1, g: 1, b: 0, a: 0}
-    - _Cover: {r: 0.25, g: 0.5, b: 0.12, a: 9}
+    - _Cover: {r: 0.06, g: 0.38, b: 0.12, a: 9}
     - _Rain: {r: 0.48, g: 0.54, b: 0.18, a: 0}
-    - _SecondColor: {r: 0.8445406, g: 0.8402126, b: 0.8537164, a: 1}
+    - _SecondColor: {r: 0.9031904, g: 0.89922136, b: 0.90533334, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

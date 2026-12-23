@@ -34,8 +34,8 @@ namespace HardGraft.Game.TownPlan
             var p = d.plots[plot]; uint h = Hash(p.street, 3) % 10;
             return d.profs[p.prof] switch
             {
-                "terrace" or "workshops" or "shops" => TownMaterials.Get(h < 6 ? "BrickSoot" : "BrickRed"), "pitrow" => TownMaterials.Get(h < 5 ? "BrickBuff" : "BrickSoot"),
-                "postwar" or "council" => TownMaterials.Get(h < 5 ? "BrickBuff" : "BrickRed"), _ => TownMaterials.Get("BrickRed"),
+                "terrace" or "workshops" or "shops" => TownMaterials.Get(h < 4 ? "BrickSoot" : h < 7 ? "BrickOld" : "BrickRed"), "pitrow" => TownMaterials.Get(h < 4 ? "BrickBuff" : h < 7 ? "BrickOld" : "BrickSoot"),
+                "postwar" or "council" => TownMaterials.Get(h < 4 ? "BrickBuff" : h < 7 ? "BrickWarm" : "BrickRed"), _ => TownMaterials.Get(h < 4 ? "BrickWarm" : h < 6 ? "BrickOld" : "BrickRed"),
             };
         }
 

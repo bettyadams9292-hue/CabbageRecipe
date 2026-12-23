@@ -138,8 +138,9 @@ namespace HardGraft.Game.People
                 {
                     if (Density(f.id) <= 0) continue;
                     if (keep.TryGetValue(f.id, out var old)) ways.Add(old);
-                    else Add(new StreetWay(f, Ctx.world.Arena), true);
+                    else { var w = new StreetWay(f, Ctx.world.Arena); Add(w, true); w.Queues(TownSpot.Near(Ctx.town.Plan, f.World((float)(w.MinX + w.MaxX) / 2, 0), (float)w.Length / 2 + 15), w.MinZ + 0.6, Math.Min(w.MaxZ, w.civMaxZ) - 0.25); }
                 }
+                var spots = TownSpot.Near(Ctx.town.Plan, at, reach + 10);
                 foreach (var line in Ctx.town.PavementLines(at, reach))
                     foreach (var part in OffTheStreets(line, frames))
                     {
@@ -152,6 +153,7 @@ namespace HardGraft.Game.People
                         foreach (var f in frames.Count > 0 ? frames : Ctx.areas.StreetFrames.ToList()) { float d = f.Distance(mid); if (d < bd) { bd = d; near = f; } }
                         w.area = near?.id ?? GameSession.Area;
                         w.district = near?.level.district ?? District;
+                        w.Furnish(spots);
                         Add(w, false);
                     }
             }
@@ -172,7 +174,11 @@ namespace HardGraft.Game.People
                 }
                 if (best == null) { c.way = null; continue; }
                 int dir = Vector3.Dot(c.way.Along(c.b.x), best.Along(bl.x)) >= 0 ? c.brain.dir : -c.brain.dir;
+                // Waiting for a bus or looking in a window, they carry on with it.
+                bool stood = c.brain.standAt != null && c.brain.spot != null; double until = c.brain.until;
                 PutOn(c, best, bl.x, bl.y, dir);
+                if (!stood) continue;
+                foreach (var h in best.hotspots) if (h.taken < h.slots && Math.Abs(h.x - bl.x) < 0.7 && Math.Abs(h.z - bl.y) < 0.7) { c.brain.claim(h, h.taken, frame); c.brain.until = until; break; }
             }
             for (int i = civilians.Count - 1; i >= 0; i--) if (civilians[i].way == null) remove(i);
             if (first && !Indoors) return;
@@ -307,18 +313,19 @@ namespace HardGraft.Game.People
                 foreach (var c in civilians)
                 {
                     var br = c.brain;
-                    if (c.crossTo != null || br.activity != "walk" || br.goal != null || br.standAt != null || br.follow != null || br.kind == "addict" || !(c.way is StreetWay)) continue;
+                    if (c.crossTo != null || br.activity != "walk" || br.goal != null || br.standAt != null || br.follow != null || br.kind == "addict") continue;
                     foreach (var d in c.way.Doors)
                     {
                         double ahead = (d.x - c.b.x) * br.dir;
                         if (ahead < 2 || ahead > 9 || br.considered.Contains(d.x)) continue;
                         br.considered.Add(d.x);
-                        if (PeopleData.hash01("shopper:" + c.b.id + ":" + PeopleData.Js(d.x) + ":" + GameSession.Trips) < SHOP_IN) br.goal = new CivilianBrain.Goal { x = d.x, z = c.way.MinZ + 0.25 };
+                        if (PeopleData.hash01("shopper:" + c.b.id + ":" + PeopleData.Js(d.x) + ":" + GameSession.Trips) < SHOP_IN) br.goal = new CivilianBrain.Goal { x = d.x, z = d.z };
                         break;
                     }
                 }
 
             if (frame % 30 != 0) return;
+            Buses();
             int cap = Cap();
             for (int i = civilians.Count - 1; i >= 0; i--)
             {
@@ -329,6 +336,46 @@ namespace HardGraft.Game.People
             if (!active && !GameSession.Locked)
                 // The town fills over a second or two when you arrive, then a body at a time.
                 for (int n = 0; n < (civilians.Count < cap / 2 ? 3 : 1) && civilians.Count < cap; n++) spawn(false);
+        }
+
+        readonly Dictionary<int, int> called = new Dictionary<int, int>();
+        /// <summary>How many have got on and off, for the checks.</summary>
+        public int Boarded { get; private set; } public int Alighted { get; private set; }
+        public int QueuePlaces => ways.Sum(w => w.hotspots.Count(h => h.kind == "queue"));
+
+        /// <summary>A bus in at a stop: whoever was waiting there gets on at its front door, and somebody may get off.</summary>
+        void Buses()
+        {
+            var sim = Traffic.TrafficSystem.Now?.Sim;
+            if (Indoors || sim == null) return;
+            for (int i = 0; i < sim.count; i++)
+            {
+                var bus = sim.cars[i];
+                if (!bus.bus || bus.dwell < 0.8f || bus.v > 0.2f) continue;
+                if (called.TryGetValue(bus.moverId, out int last) && frame - last < 60 * 25) continue;
+                called[bus.moverId] = frame;
+                var h = bus.Heading; var door = bus.front + h * (bus.nose - 0.9f) + new Vector3(-h.z, 0, h.x) * (bus.m.size.x / 2 + 0.6f);
+                foreach (var c in civilians)
+                {
+                    if (c.crossTo != null || c.brain.spot == null || c.brain.spot.kind != "queue" || (c.at - door).sqrMagnitude > 49) continue;
+                    var l = c.way.Local(door);
+                    c.brain.release();
+                    c.brain.dir = l.x >= c.b.x ? 1 : -1;
+                    c.brain.goal = new CivilianBrain.Goal { x = l.x, z = c.way is StreetWay ? Math.Min(l.y, Math.Min(c.way.MaxZ, c.way.civMaxZ) - 0.2) : Math.Max(-0.8, Math.Min(0.75, l.y)) };
+                    Boarded++;
+                }
+                if (civilians.Count >= MAX_PEOPLE || rng.Next() > 0.65) continue;
+                foreach (var w in ways)
+                {
+                    var l = w.Local(door);
+                    if (l.x < w.MinX + 1 || l.x > w.MaxX - 1 || (w is LineWay ? Mathf.Abs(l.y) > 2 : l.y < w.MinZ || l.y > Math.Min(w.MaxZ, w.civMaxZ) + 1.5)) continue;
+                    double z = w is LineWay ? Math.Max(-0.8, Math.Min(0.75, l.y)) : Math.Min(l.y, Math.Min(w.MaxZ, w.civMaxZ) - 0.3), x = l.x + 0.7;
+                    if ((w.World(x, z) - door).sqrMagnitude > 4 || w.Blocked(x, z, 0.3)) continue;
+                    var c = Make(w, x, z, "ordinary");
+                    if (c != null) { c.brain.dir = rng.Next() < 0.5 ? 1 : -1; Alighted++; }
+                    break;
+                }
+            }
         }
 
         /// <summary>Everyone each walkway's people step round: each other, you, the crew, whoever's fighting, the people stood about.</summary>
@@ -534,17 +581,23 @@ namespace HardGraft.Game.People
                 var way = PickWay();
                 double x, z;
                 Hotspot spot = null;
-                LevelData.Exit door = null;
+                // Some are out for the bus: a stop anywhere about, not only on the pavement that came up.
+                if (!Indoors && rng.Next() < 0.2)
+                {
+                    int seen = 0;
+                    foreach (var w in ways) foreach (var h in w.hotspots) if (h.kind == "queue" && h.taken < h.slots && InRange(w.World(h.x, h.z), me, near, far, arriving) && rng.Next() * ++seen < 1) { way = w; spot = h; }
+                }
+                (double x, double z)? door = null;
                 var free = way.hotspots.Where(h => h.taken < h.slots && InRange(way.World(h.x, h.z), me, near, far, arriving)).ToList();
-                if (free.Count > 0 && rng.Next() < 0.5) spot = free[(int)(rng.Next() * free.Count)];
-                if (spot == null && way is StreetWay && rng.Next() < SHOP_OUT)
+                if (spot == null && free.Count > 0 && rng.Next() < 0.5) spot = free[(int)(rng.Next() * free.Count)];
+                if (spot == null && rng.Next() < SHOP_OUT)
                 {
                     // Out of a shop door, near enough to see them step out: they come through it, so being seen is fine.
-                    var doors = way.Doors.Where(d => { float q = Vector3.Distance(way.World(d.x, way.MinZ), me); return q > 2.5f && q < 60; }).ToList();
+                    var doors = way.Doors.Where(d => { float q = Vector3.Distance(way.World(d.x, d.z), me); return q > 2.5f && q < 60; }).ToList();
                     if (doors.Count > 0) door = doors[(int)(rng.Next() * doors.Count)];
                 }
                 if (spot != null) { x = spot.x; z = spot.z; }
-                else if (door != null) { x = door.x; z = way.MinZ + 0.3; }
+                else if (door != null) { x = door.Value.x; z = door.Value.z; }
                 else
                 {
                     x = way.MinX + 0.5 + rng.Next() * (way.Length - 1);
@@ -561,7 +614,7 @@ namespace HardGraft.Game.People
                 else if (door != null)
                 {
                     br.dir = rng.Next() < 0.5 ? 1 : -1;
-                    br.considered.Add(door.x);
+                    br.considered.Add(door.Value.x);
                 }
                 if (Ctx.areas.FightOn) br.react(way.Local(me).x, frame);
                 // Some are out together: a friend walking alongside, at their pace.
@@ -737,6 +790,8 @@ namespace HardGraft.Game.People
                 if (to.sqrMagnitude > 0.01f) { to.Normalize(); return new V2(to.x, to.z); }
             }
             Vector3 d;
+            var sp = c.brain.standAt != null ? c.brain.spot : null;
+            if (sp != null && (sp.lookX != 0 || sp.lookZ != 0)) return new V2(sp.lookX, sp.lookZ);
             if (c.brain.pose == "browse") d = -c.way.Across(c.b.x);
             else if (c.brain.pose == "sit") d = c.way.Across(c.b.x);
             else if (c.brain.standAt != null || c.brain.activity == "watch") d = c.way.Along(c.b.x) * c.b.facing;

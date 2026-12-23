@@ -75,7 +75,7 @@ export function detail(net, ps, land) {
     if (p.front !== 'none') {
       const kind = p.front === 'lowhedge' ? 'lowwall' : p.front, hh = LOW[kind], e0 = 0.0; let z = 0.12, x = e0; for (let t = 0; t <= W; t += 0.5) z = Math.max(z, 0.12 + Math.max(0, 0.05 - land.roadAt(at(t, 0))));
       const run = (a, b) => { if (b - a > 0.25) { bound(kind, hh, at(a, z), at(b, z), p); if (p.front === 'lowhedge') bound('hedge', 1.3, at(a, z + 0.45), at(b, z + 0.45), p); } };
-      for (const [a, b, what] of openings) { run(x, a); x = b; const c = at((a + b) / 2, z); if (what === 'gate' && kind !== 'hedge' ? p.r1 < 0.85 : what === 'gate' && p.r1 < 0.5) gates.push({ m: kind === 'villa' ? I.gIron : I.gGarden, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); if (what === 'works') gates.push({ m: I.gWorks, at: at(a + 0.2, z + 1.4), yaw: yaw(u), w: 2.8, h: 0, p: p.i }); }
+      for (const [a, b, what] of openings) { run(x, a); x = b; const c = at((a + b) / 2, z); if (what === 'gate' && kind !== 'hedge' ? p.r1 < 0.85 : what === 'gate' && p.r1 < 0.5) gates.push({ m: kind === 'villa' ? I.gIron : I.gGarden, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); if (what === 'works') gates.push({ m: I.gWorks, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); }
       run(x, W);
     }
     // ---- side boundaries, one per shared line

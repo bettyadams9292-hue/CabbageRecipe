@@ -16,7 +16,7 @@ namespace HardGraft.EditorTools
     /// pavements, models and materials, traffic lanes. It only looks: nothing in the world is changed. Report in
     /// Logs/town/qa.md, or in the window (Hard Graft/Town/Check the town), where a click takes you to the place.
     /// </summary>
-    public sealed class TownCheck : EditorWindow
+    public sealed partial class TownCheck : EditorWindow
     {
         public sealed class Finding { public string check, what; public Vector2 at; public bool somewhere = true; }
         public sealed class Check { public string name, looked; public int count; public readonly List<Finding> found = new List<Finding>(); }
@@ -125,6 +125,7 @@ namespace HardGraft.EditorTools
             }
             // A road that runs off the map ends at the end of a street with no junction there.
             bool Off(Vector2 p) { foreach (var n in d.nodes) if (n.kind == TownData.Node.End && (n.p - p).sqrMagnitude < 400) return true; return false; }
+            Living(d, net, all);
             return all;
         }
 

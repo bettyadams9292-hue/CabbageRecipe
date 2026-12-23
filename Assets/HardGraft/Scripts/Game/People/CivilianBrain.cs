@@ -46,10 +46,12 @@ namespace HardGraft.Game.People
     /// <summary>civilians.ts Hotspot: a place people stop (a shop window, a pub doorway, a bench).</summary>
     public sealed class Hotspot
     {
-        public string kind; // browse | chat | group | sit
+        public string kind; // browse | chat | group | sit | queue (3D)
         public double x, z;
         public int? facing;
         public int slots, taken;
+        /// <summary>3D only: which way they look stood here (0, 0: as the kind of place says). "queue" is waiting for a bus.</summary>
+        public float lookX, lookZ;
     }
 
     /// <summary>
@@ -133,7 +135,7 @@ namespace HardGraft.Game.People
             double dx = spread[index % spread.Length];
             int face = s.kind == "chat" || s.kind == "group" ? (dx < 0 ? 1 : -1) : s.facing ?? 1;
             standAt = new Stand { x = s.x + dx, z = s.z + (s.kind == "group" ? (index == 1 ? -0.35 : 0.1) : 0), face = face };
-            until = frame + 60 * (s.kind == "sit" ? 30 + rng.Next() * 40 : s.kind == "browse" ? 5 + rng.Next() * 8 : 15 + rng.Next() * 30);
+            until = frame + 60 * (s.kind == "queue" ? 50 + rng.Next() * 60 : s.kind == "sit" ? 30 + rng.Next() * 40 : s.kind == "browse" ? 5 + rng.Next() * 8 : 15 + rng.Next() * 30);
         }
 
         public void release()
@@ -250,7 +252,7 @@ namespace HardGraft.Game.People
                 if (standAt == null) return null;
                 bool at = Math.Abs(self.x - standAt.x) < 0.2 && Math.Abs(self.z - standAt.z) < 0.2;
                 if (!at) return null;
-                return activity == "sit" ? "sit" : activity == "browse" ? "browse" : "talk";
+                return activity == "queue" ? null : activity == "sit" ? "sit" : activity == "browse" ? "browse" : "talk";
             }
         }
 
@@ -380,7 +382,7 @@ namespace HardGraft.Game.People
                     detour = null;
                     me.cmdX = Math.Max(-1, Math.Min(1, dx * 1.6)) * speed;
                     me.cmdZ = Math.Max(-0.8, Math.Min(0.8, (g.z - me.z) * 1.6));
-                    if (Math.Abs(dx) < 0.3 && me.z - g.z < 0.25) arrived = true;
+                    if (Math.Abs(dx) < 0.3 && Math.Abs(me.z - g.z) < 0.25) arrived = true;
                     return;
                 }
             }

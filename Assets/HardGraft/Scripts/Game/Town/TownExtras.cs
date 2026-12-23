@@ -48,9 +48,11 @@ namespace HardGraft.Game.TownPlan
         static Vector2 Left(Vector2 u) => new Vector2(-u.y, u.x);
         /// <summary>On a pavement or open ground: off every road and out of every garden.</summary>
         static bool Open(TownData d, Vector2 p, float fromRoad = 0.25f) => d.Carriageway(p, true) > fromRoad && InPlot(d, p) < 0;
-        static int InPlot(TownData d, Vector2 p)
+        public static int InPlot(TownData d, Vector2 p)
         {
-            foreach (int i in d.plotsIn.In(Cells.At(new Vector3(p.x, 0, p.y)))) { var q = d.plots[i]; if (Inside(p, q.f0, q.f1, q.b1, q.b0)) return i; }
+            // A plot is filed under its house, which can be in the next square along.
+            const float Reach = 28; int x0 = Mathf.FloorToInt((p.x - Reach) / Cells.Size), x1 = Mathf.FloorToInt((p.x + Reach) / Cells.Size), z0 = Mathf.FloorToInt((p.y - Reach) / Cells.Size), z1 = Mathf.FloorToInt((p.y + Reach) / Cells.Size);
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) foreach (int i in d.plotsIn.In(new RectInt(x * Cells.Size, z * Cells.Size, Cells.Size, Cells.Size))) { var q = d.plots[i]; if ((q.house - p).sqrMagnitude < 3600 && Inside(p, q.f0, q.f1, q.b1, q.b0)) return i; }
             return -1;
         }
         static bool Inside(Vector2 p, Vector2 a, Vector2 b, Vector2 c, Vector2 e)
@@ -115,7 +117,7 @@ namespace HardGraft.Game.TownPlan
                     if (s.cls is TownData.Cls.Residential or TownData.Cls.Close)
                     {
                         if (keep.green >= 0.6f && R(seed, 53) < 0.4f) Put("made.sign.watch", At(9f, 0.35f), Yaw(-u), 0.35f, "mouth of " + s.name);
-                        if (R(seed, 57) < 0.16f) Put("made.grit", At(6.4f, s.fw - 0.42f), Yaw(-v), 0.65f, "mouth of " + s.name);
+                        if (R(seed, 57) < 0.16f) Put("7d29enn7", At(6.4f, s.fw - 0.42f), Yaw(-v), 0.65f, "mouth of " + s.name);
                     }
                 }
             }

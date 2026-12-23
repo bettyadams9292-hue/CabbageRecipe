@@ -18,7 +18,7 @@ namespace HardGraft.Game.Validation
     /// keyboard and mouse, and writes report.txt and pictures. Parts: "input", "people", "light" (comma separated).
     /// A line starting PASS or FAIL is a check; anything else is a measurement.
     /// </summary>
-    public sealed class RecoveryCheck : MonoBehaviour
+    public sealed partial class RecoveryCheck : MonoBehaviour
     {
         const string Key_ = "HardGraft.RecoveryCheck";
 
@@ -176,7 +176,7 @@ namespace HardGraft.Game.Validation
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : null;
+                var run = part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : part == "living" ? Living(peds) : part == "weather" ? Weather() : null;
                 if (run == null) continue;
                 // By hand, so that one part's exception ends that part and not the run.
                 var stack = new Stack<IEnumerator>(); stack.Push(run);

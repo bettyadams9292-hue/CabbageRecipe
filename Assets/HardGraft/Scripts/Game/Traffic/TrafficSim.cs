@@ -139,7 +139,7 @@ namespace HardGraft.Game.Traffic
                 var p = net.At(spot.lane, spot.s, out _);
                 float d = Flat(p - viewer);
                 if (d < nearest || d > far || (hidden != null && !hidden(p))) continue;
-                Spawn(spot.lane, spot.s, -1, Rnd() < 0.06f);
+                Spawn(spot.lane, spot.s, -1, Rnd() < 0.12f);
             }
         }
 
@@ -152,7 +152,7 @@ namespace HardGraft.Game.Traffic
             for (int i = 0; i < count; i++) if (Flat(cars[i].front - p) < 14) return null;
             for (int i = 0; i < l.narrows.Count; i++) if (s > l.narrows[i].a - 12 && s < l.narrows[i].b + 8) return null;
             uint seed = (uint)(Rnd() * 16777215) * 7919u + 13;
-            var m = model >= 0 ? lib.models[model] : wantBus && net.bus[lane] ? lib.Bus : lib.Pick(seed, true);
+            var m = model >= 0 ? lib.models[model] : wantBus && net.bus[lane] && l.cls != RoadClass.Residential ? lib.Bus : lib.Pick(seed, true);
             if (m == null || s < m.size.z || s > l.length - 6) return null;
             var c = spare[--spares];
             c.index = count; cars[count++] = c;
@@ -203,6 +203,7 @@ namespace HardGraft.Game.Traffic
         {
             if (c.bus && !net.bus[to.id]) return 1e-4f;
             float w = to.cls switch { RoadClass.Main => 4, RoadClass.Avenue => 2.5f, RoadClass.Shopping => 1.4f, RoadClass.Residential => 1, RoadClass.Close => 0.22f, RoadClass.Service => 0.15f, _ => 0.04f };
+            if (c.bus && to.cls == RoadClass.Residential) w = 0.15f;
             float turn = Mathf.Abs(to.turn);
             if (to.node >= 0) w *= turn < 30 ? 1.6f : turn < 130 ? 1 : 0.02f;
             return w;
@@ -517,13 +518,12 @@ namespace HardGraft.Game.Traffic
 
         void StopAt(Car c, TrafficNet.L l, float me, ref float worst)
         {
-            if (c.stopLane == l.id) return;                 // been
             for (int i = 0; i < l.stops.Count; i++)
             {
                 float d = l.stops[i].s - me;
-                if (d < -1 || d > 45) continue;
+                if (d < -1 || d > 45 || c.stopLane == l.id * 16 + i) continue;     // gone by, a way off yet, or been
                 Hold(c, d, ByStop, ref worst);
-                if (d < 1.2f && c.v < 0.2f && (c.dwell += Dt) > 7 + 7 * VehicleLibrary.Rand(c.seed, (uint)l.id)) { c.stopLane = l.id; c.dwell = 0; }
+                if (d < 1.2f && c.v < 0.2f && (c.dwell += Dt) > 7 + 7 * VehicleLibrary.Rand(c.seed, (uint)l.id)) { c.stopLane = l.id * 16 + i; c.dwell = 0; }
             }
         }
 

@@ -51,15 +51,6 @@ namespace HardGraft.Game.TownPlan
 
         protected override IEnumerable More(TownData d, RectInt cell, Transform parent)
         {
-            foreach (int i in d.gatesIn.In(cell))
-            {
-                var g = d.gates[i]; var m = ModelStock.Get(d.names[g.m]); if (m == null) continue;
-                float wide = g.w / Mathf.Max(0.3f, m.size.x), tall = g.h > 0 ? g.h / m.size.y : 1f; var at = new Vector3(g.p.x, 0.02f, g.p.y); float yaw = g.yaw;
-                // A front gate stands open against its post; side and back gates are shut.
-                if (g.h <= 0 && g.w < 1.4f) { var r = Quaternion.Euler(0, yaw, 0); float swing = 78; at += r * new Vector3(g.w / 2, 0, 0) + Quaternion.Euler(0, yaw + swing, 0) * new Vector3(-g.w / 2, 0, 0); yaw += swing; }
-                ModelStock.Put(m, parent, at, yaw, new Vector3(wide, tall, 1), Color.white, ShadowCastingMode.On);
-                yield return null;
-            }
             TownExtras.Load(d); int e = 0;
             foreach (int i in TownExtras.near.In(cell)) { var x = TownExtras.all[i]; ModelStock.Put(ModelStock.Get(x.id), parent, new Vector3(x.p.x, d.Carriageway(x.p) < 0 ? TownGround.RoadY : 0.015f, x.p.y), x.yaw, Vector3.one * x.s, Color.white, ShadowCastingMode.On); if ((++e & 3) == 0) yield return null; }
             foreach (int i in d.flatIn.In(cell)) { var q = d.flat[i]; var m = ModelStock.Get(d.names[q.m]); if (m != null) ModelStock.Put(m, parent, new Vector3(q.p.x, TownGround.RoadY - m.size.y + 0.012f, q.p.y), q.yaw, Vector3.one, Color.white, ShadowCastingMode.Off); }
@@ -154,7 +145,6 @@ namespace HardGraft.Game.TownPlan
                 if (s.x > 0) Box(parent, "house", p.house, p.yaw, new Vector3(s.x, s.y, s.z - 0.3f)); if ((++n & 7) == 0) yield return null;
             }
             foreach (int i in d.boundsIn.In(cell)) { var b = d.bounds[i]; string k = d.boundKinds[b.kind]; if (k == "goal") { Box(parent, k, b.a, 0, new Vector3(0.12f, b.h, 0.12f)); Box(parent, k, b.b, 0, new Vector3(0.12f, b.h, 0.12f)); continue; } Along(parent, k, b.a, b.b, Mathf.Max(1, b.h), k == "hedge" ? 0.6f : k is "wall" or "lowwall" or "stone" or "villa" or "parapet" ? 0.25f : 0.1f); if ((++n & 7) == 0) yield return null; }
-            foreach (int i in d.gatesIn.In(cell)) { var g = d.gates[i]; if (g.h > 0) Box(parent, "gate", g.p, g.yaw, new Vector3(g.w, 1.8f, 0.1f)); }
             foreach (int i in d.lampsIn.In(cell)) Box(parent, "lamp", d.lamps[i].p, 0, new Vector3(0.2f, 4, 0.2f));
             foreach (int i in d.zebrasNear.In(cell)) foreach (var p in TownSmallThings.Beacons(d, d.zebras[i])) if (Cells.Owns(cell, new Vector3(p.x, 0, p.y))) Box(parent, "beacon", p, 0, new Vector3(0.12f, 2.6f, 0.12f));
             foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; if (!s.shelter) { Box(parent, "stop pole", s.p, 0, new Vector3(0.12f, 2.9f, 0.12f)); continue; } var (p, back) = TownSmallThings.Shelter(d, s); bool slim = TownSmallThings.Slim(d, s); float w = slim ? 3.0f : 3.9f; Box(parent, "shelter", p + back * (slim ? 0.42f : 0.60f), s.yaw, new Vector3(w, 2.4f, 0.12f)); var along = new Vector2(-back.y, back.x); foreach (int k in new[] { -1, 1 }) Box(parent, "shelter end", p + along * (k * (w / 2 - 0.05f)) + back * (slim ? 0.2f : 0.12f), s.yaw, new Vector3(0.1f, 2.4f, slim ? 0.55f : 0.95f)); Box(parent, "stop pole", s.p, 0, new Vector3(0.12f, 2.9f, 0.12f)); }
