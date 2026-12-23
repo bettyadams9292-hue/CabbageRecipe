@@ -349,17 +349,20 @@ namespace HardGraft.Game.Traffic
                 Ease(l, single ? SwingNarrow : Swing);
             }
             if (r.oneWay) return;
+            // It isn't over until they've swung right back in, and that takes longer the further out they had to go.
+            float furthest = 0; foreach (int id in roadLanes[road]) foreach (float o in lanes[id].off) furthest = Mathf.Max(furthest, o);
+            float margin = Mathf.Max(Margin, furthest / SwingNarrow + 1.5f), join = Mathf.Max(Join, 2 * margin + 7);
             // Single file where two can't pass. Joined up unless there's room between for a car to wait clear of both.
             int len = left.Length, from = -1, to = -1; bool any = false;
             for (int m = 0; m < len; m++)
             {
                 float free = width - left[m] - right[m];
                 if (left[m] <= 0 && right[m] <= 0 || free >= TwoWide) continue;
-                if (from >= 0 && m - to > Join) { AddNarrow(road, from, to, left, right, !any); from = -1; any = false; }
+                if (from >= 0 && m - to > join) { AddNarrow(road, from, to, left, right, !any, margin); from = -1; any = false; }
                 if (from < 0) from = m;
                 to = m; any |= free < TwoCars;
             }
-            if (from >= 0) AddNarrow(road, from, to, left, right, !any);
+            if (from >= 0) AddNarrow(road, from, to, left, right, !any, margin);
         }
 
         static void Ease(L l, float swing)
@@ -375,7 +378,7 @@ namespace HardGraft.Game.Traffic
             }
         }
 
-        void AddNarrow(int road, int from, int to, float[] left, float[] right, bool wideOnly)
+        void AddNarrow(int road, int from, int to, float[] left, float[] right, bool wideOnly, float margin)
         {
             bool l = false, r = false;
             for (int m = from; m <= to; m++) { l |= left[m] > 0; r |= right[m] > 0; }
@@ -383,7 +386,7 @@ namespace HardGraft.Game.Traffic
             foreach (int k in roadLanes[road])
             {
                 var lane = lanes[k];
-                float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - Margin, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + Margin;
+                float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - margin, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + margin;
                 a = Mathf.Max(a, 0); b = Mathf.Min(b, lane.length);
                 bool mine = lane.way > 0 ? l : r, theirs = lane.way > 0 ? r : l;
                 lane.narrows.Add(new Narrow { id = id, a = a, b = b, mySide = mine && !theirs, wideOnly = wideOnly });

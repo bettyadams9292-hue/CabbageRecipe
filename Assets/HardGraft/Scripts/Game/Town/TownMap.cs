@@ -13,7 +13,9 @@ namespace HardGraft.Game.TownPlan
         public TownData Data => d;
         public int Version => d.version;
         public IReadOnlyList<RoadNode> Nodes => nodes; public IReadOnlyList<RoadEdge> Roads => roads; public IReadOnlyList<Plot> Plots => plots; public IReadOnlyList<OpenLand> Open => open;
-        public IReadOnlyList<Lane> Lanes { get; } = Array.Empty<Lane>();
+        Lane[] lanes;
+        /// <summary>Worked out the first time anyone wants them.</summary>
+        public IReadOnlyList<Lane> Lanes => lanes ??= TownLanes.Build(d, roads);
         public IReadOnlyList<WalkNode> WalkNodes { get; } = Array.Empty<WalkNode>();
         public IReadOnlyList<WalkEdge> Walks { get; } = Array.Empty<WalkEdge>();
         public IReadOnlyList<Zone> Zones { get; } = Array.Empty<Zone>();

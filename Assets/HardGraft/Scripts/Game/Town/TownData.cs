@@ -125,8 +125,29 @@ namespace HardGraft.Game.TownPlan
 
         static float[] Along(Vector2[] p) { var a = new float[p.Length]; for (int i = 1; i < p.Length; i++) a[i] = a[i - 1] + (p[i] - p[i - 1]).magnitude; return a; }
 
+        /// <summary>
+        /// A road between two junctions runs along its street as drawn: where two junctions close together were made one,
+        /// the plan's own copy of the line leans over to meet it, up to a few metres off the tarmac.
+        /// </summary>
+        void OnStreet(Edge e)
+        {
+            var s = streets[e.street]; float a = Near(s, e.pts[0]), b = Near(s, e.pts[e.pts.Length - 1]);
+            if (Mathf.Abs(Mathf.Abs(b - a) - e.Length) > 2 + 0.2f * e.Length) return;   // a loop met twice: leave it be
+            var p = new List<Vector2> { At(s.pts, s.along, a, out _) };
+            if (a < b) { for (int i = 0; i < s.pts.Length; i++) if (s.along[i] > a + 0.05f && s.along[i] < b - 0.05f) p.Add(s.pts[i]); }
+            else for (int i = s.pts.Length - 1; i >= 0; i--) if (s.along[i] < a - 0.05f && s.along[i] > b + 0.05f) p.Add(s.pts[i]);
+            p.Add(At(s.pts, s.along, b, out _)); e.pts = p.ToArray(); e.along = Along(e.pts);
+        }
+        static float Near(Street s, Vector2 p)
+        {
+            float best = float.MaxValue, at = 0;
+            for (int i = 1; i < s.pts.Length; i++) { float r = SegDist(p, s.pts[i - 1], s.pts[i], out float t); if (r < best) { best = r; at = Mathf.Lerp(s.along[i - 1], s.along[i], Mathf.Clamp01(t)); } }
+            return at;
+        }
+
         void Prepare()
         {
+            foreach (var e in edges) OnStreet(e);
             foreach (var e in edges) { nodes[e.from].edges.Add(e.id); nodes[e.to].edges.Add(e.id); }
             openStart = new bool[streets.Length]; openEnd = new bool[streets.Length];
             for (int i = 0; i < streets.Length; i++) { openStart[i] = Joined(streets[i].pts[0], i); openEnd[i] = Joined(streets[i].pts[streets[i].pts.Length - 1], i); }

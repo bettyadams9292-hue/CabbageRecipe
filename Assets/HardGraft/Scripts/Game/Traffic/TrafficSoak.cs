@@ -20,14 +20,14 @@ namespace HardGraft.Game.Traffic
             public readonly List<string> notes = new List<string>();
         }
 
-        static Vector3[] Corners(Vector3 mid, Vector3 h, float w, float l)
+        internal static Vector3[] Corners(Vector3 mid, Vector3 h, float w, float l)
         {
             var r = new Vector3(h.z, 0, -h.x) * w / 2; h *= l / 2;
             return new[] { mid + h + r, mid + h - r, mid - h - r, mid - h + r };
         }
 
         /// <summary>Do two boxes on the ground overlap? (separating axes)</summary>
-        static bool Overlap(Vector3[] a, Vector3[] b)
+        internal static bool Overlap(Vector3[] a, Vector3[] b)
         {
             for (int k = 0; k < 4; k++)
             {

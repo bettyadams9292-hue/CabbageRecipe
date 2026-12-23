@@ -26,7 +26,7 @@ export function streetThings(net, ps, det) {
     if (!main && r() < 0.12) { const t = L * 0.5, side = 1; if (clear(t, 8) && !hit(s.i, side, t, 1)) { const q = at(t, side, half(s) - 0.45); things.push({ m: '7d29enn7', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
     if (main && L > 160) for (let t = 90; t < L - 50; t += 330) for (const side of [1, -1]) for (const j of [0, 10, 20, -14]) { const u = t + j + side * 22; if (!clear(u, 16) || hit(s.i, side, u, 2)) continue; const q = at(u, side, h + 0.5); stops.push({ street: s.i, side, s: u, at: q.p, yaw: yaw(mul(q.n, -1)) }); break; }
     // Cars at the kerb: most outside terraces, few where houses have drives, none on main roads.
-    if (s.cls !== 'Main') for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 8; t < L - 8; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 13) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
+    if (s.cls !== 'Main') for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 8; t < L - 8; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
   }
   return { lamps, signs, flat, things, parked, stops };
 }
