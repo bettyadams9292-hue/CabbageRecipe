@@ -1,0 +1,267 @@
+{
+ "id": "police_station",
+ "def": {
+  "id": "police_station",
+  "name": "Kirkgate Constabulary",
+  "district": "City Centre",
+  "theme": "shop",
+  "bounds": {
+   "minX": 0,
+   "maxX": 26,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 24.8,
+    "z": 0.4,
+    "facing": -1
+   },
+   {
+    "id": "cell",
+    "x": 6.5,
+    "z": 0.16999999999999987,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 25.6,
+    "z": 0.9,
+    "to": "city",
+    "toEntry": "police",
+    "label": "Out onto Market Square",
+    "custody": true,
+    "lockedText": "Locked. You’re not going anywhere till you’ve done your time."
+   }
+  ],
+  "walls": [
+   {
+    "minX": 4.88,
+    "maxX": 5.04,
+    "minZ": -1.54,
+    "maxZ": 1.88,
+    "visual": "none"
+   },
+   {
+    "minX": 7.960000000000001,
+    "maxX": 8.120000000000001,
+    "minZ": -1.54,
+    "maxZ": 1.88,
+    "visual": "none"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 26,
+    "label": "KIRKGATE CONSTABULARY",
+    "colour": "#16243f"
+   }
+  ],
+  "props": [
+   {
+    "kind": "decor",
+    "item": "policeHoldingCellDouble",
+    "x": 2.45,
+    "z": 0.3699999999999999,
+    "size": [
+     2.32,
+     1.91
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeHoldingCellSingle",
+    "x": 6.5,
+    "z": 0.3699999999999999,
+    "size": [
+     1.62,
+     1.91
+    ],
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "policeInterviewRoom",
+    "x": 10.4,
+    "z": 0.3999999999999999,
+    "size": [
+     2.02,
+     1.94
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeCustodyDesk",
+    "x": 14.2,
+    "z": -1.02,
+    "size": [
+     1.36,
+     0.52
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeFingerprintStation",
+    "x": 16.6,
+    "z": -1.1400000000000001,
+    "size": [
+     0.83,
+     0.4
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policePropertyStorage",
+    "x": 18.9,
+    "z": -1.1,
+    "size": [
+     1.22,
+     0.44
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeCustodyBench",
+    "x": 4.6,
+    "z": 4.9,
+    "size": [
+     1.45,
+     0.28
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeEvidenceTrolley",
+    "x": 9.2,
+    "z": 4.4,
+    "size": [
+     0.65,
+     0.38
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeStaffLockers",
+    "x": 0.47,
+    "z": 4.2,
+    "size": [
+     1.35,
+     0.35
+    ],
+    "rot": 3
+   },
+   {
+    "kind": "decor",
+    "item": "policeFilingCabinet",
+    "x": 13,
+    "z": 4.8,
+    "size": [
+     0.49,
+     0.36
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeChargeDesk",
+    "x": 21.6,
+    "z": -0.45,
+    "size": [
+     1.48,
+     0.61
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "policeNoticeboard",
+    "x": 23.95,
+    "z": -1.51,
+    "size": [
+     0.93,
+     0.07
+    ],
+    "solid": false,
+    "wallY": 0
+   },
+   {
+    "kind": "decor",
+    "item": "policeCorridorBench",
+    "x": 21.6,
+    "z": 4.9,
+    "size": [
+     1.25,
+     0.3
+    ]
+   },
+   {
+    "kind": "vending",
+    "x": 25.2,
+    "z": 4.8
+   }
+  ],
+  "stations": [
+   {
+    "id": "front_desk",
+    "x": 21.6,
+    "z": 0.75,
+    "label": "Front counter (your record, settle fines)",
+    "npc": {
+     "name": "Sgt Hollis",
+     "seed": 7713,
+     "body": "male",
+     "top": "shirt",
+     "topColour": "#f1f3f5",
+     "dz": -2.1
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 4,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 15266047,
+    "intensity": 10,
+    "range": 12.4
+   },
+   {
+    "x": 13,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 15266047,
+    "intensity": 10,
+    "range": 12.4
+   },
+   {
+    "x": 22.5,
+    "y": 2.8,
+    "z": 3.4000000000000004,
+    "colour": 15266047,
+    "intensity": 11.25,
+    "range": 12.4
+   }
+  ],
+  "objective": "Sort it out at the front counter, or go home",
+  "weather": "indoors",
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 26.3,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

@@ -1,0 +1,223 @@
+{
+ "id": "metro_deep_line",
+ "def": {
+  "id": "metro_deep_line",
+  "name": "Deep Line station",
+  "district": "Deep Line",
+  "theme": "metro",
+  "bounds": {
+   "minX": 0,
+   "maxX": 62,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "street",
+    "x": 2.8,
+    "z": -0.9,
+    "facing": 1
+   },
+   {
+    "id": "platform",
+    "x": 35.9,
+    "z": -1.2,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "metro_stairs",
+    "kind": "door",
+    "x": 1.9,
+    "z": -1.4,
+    "to": "underground",
+    "toEntry": "metro_deep_line",
+    "label": "Way out: up to the Deep Line"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "metro",
+    "x0": 0,
+    "x1": 62,
+    "label": "DEEP LINE"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 31.7,
+    "z": 1.35,
+    "solid": false
+   },
+   {
+    "kind": "bench",
+    "x": 44,
+    "z": 1.35,
+    "solid": false
+   }
+  ],
+  "pickups": [],
+  "containers": [],
+  "encounters": [],
+  "stations": [
+   {
+    "id": "metro_board",
+    "x": 34.8,
+    "z": -1,
+    "label": "Departures"
+   },
+   {
+    "id": "metro_train",
+    "x": 23.6,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 27,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 30.4,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 35.9,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 39.3,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 42.699999999999996,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 48.2,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 51.6,
+    "z": -1.25,
+    "label": "Board the train"
+   },
+   {
+    "id": "metro_train",
+    "x": 55,
+    "z": -1.25,
+    "label": "Board the train"
+   }
+  ],
+  "lights": [
+   {
+    "x": 4,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3.4,
+    "range": 8
+   },
+   {
+    "x": 10,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3.4,
+    "range": 8
+   },
+   {
+    "x": 16,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3.4,
+    "range": 8
+   },
+   {
+    "x": 22,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   },
+   {
+    "x": 28,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   },
+   {
+    "x": 34,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   },
+   {
+    "x": 40,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   },
+   {
+    "x": 46,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   },
+   {
+    "x": 52,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   },
+   {
+    "x": 58,
+    "y": 3,
+    "z": -0.4,
+    "colour": 15660031,
+    "intensity": 3,
+    "range": 8
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Deep Line station"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -1.649999976158142,
+   "z": -7.600000000745059
+  },
+  "max": {
+   "x": 63.5,
+   "y": 7.3,
+   "z": 5.600000095367431
+  }
+ }
+}

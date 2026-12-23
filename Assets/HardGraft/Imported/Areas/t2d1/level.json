@@ -1,0 +1,325 @@
+{
+ "id": "t2d1",
+ "def": {
+  "id": "t2d1",
+  "name": "Ashby Moor Street",
+  "district": "Ashby Moor",
+  "theme": "estate",
+  "bounds": {
+   "minX": 0,
+   "maxX": 96,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 94,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t1d4",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t1d4",
+    "toEntry": "right",
+    "label": "Saltmere Strip"
+   },
+   {
+    "id": "to_t2d2",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 96,
+    "z": 0,
+    "to": "t2d2",
+    "toEntry": "left",
+    "label": "Ashby Moor Works"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "terrace",
+    "x0": 0,
+    "x1": 18
+   },
+   {
+    "kind": "shop",
+    "x0": 18,
+    "x1": 29,
+    "label": "BELL’S FOOD COURT"
+   },
+   {
+    "kind": "terrace",
+    "x0": 29,
+    "x1": 47
+   },
+   {
+    "kind": "shop",
+    "x0": 47,
+    "x1": 57,
+    "label": "ROYAL BOOZE"
+   },
+   {
+    "kind": "shop",
+    "x0": 57,
+    "x1": 67,
+    "label": "FENWICK HARDWARE"
+   },
+   {
+    "kind": "terrace",
+    "x0": 67,
+    "x1": 85
+   },
+   {
+    "kind": "shop",
+    "x0": 85,
+    "x1": 96,
+    "label": "NOWAK OFF LICENCE"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 6.3,
+    "z": -1.56
+   },
+   {
+    "kind": "bin",
+    "x": 14.7,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 49.9,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 58.7,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 66.3,
+    "z": -1.64
+   },
+   {
+    "kind": "bike_rack",
+    "x": 73.9,
+    "z": -1.77
+   },
+   {
+    "kind": "bin",
+    "x": 81.2,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 87.5,
+    "z": -1.64
+   },
+   {
+    "kind": "car",
+    "x": 10.3,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 60.6,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 68.8,
+    "z": 1.73
+   },
+   {
+    "kind": "abandoned_car",
+    "x": 82.9,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 10,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 140,
+    "x": 46,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 16.5,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 60.5,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "fighter"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 74,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 35,
+    "lock": [
+     24,
+     46
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "tooled"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "hammer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "tooled"
+       },
+       {
+        "archetype": "docker"
+       },
+       {
+        "archetype": "casual",
+        "weapon": "pipe"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 410,
+     "xp": 700
+    },
+    "objective": "Fight your way along Ashby Moor Street"
+   },
+   {
+    "id": "side",
+    "triggerX": 68,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual",
+        "weapon": "wrench"
+       },
+       {
+        "archetype": "tooled"
+       },
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "tooled"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 280,
+     "xp": 440
+    },
+    "objective": "Fight your way along Ashby Moor Street"
+   }
+  ],
+  "lights": [
+   {
+    "x": 13,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 34,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 55,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 77,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 2,
+  "objective": "Head east through Ashby Moor"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 96,
+   "y": 6.949999809265137,
+   "z": 3.8370859622955322
+  }
+ }
+}

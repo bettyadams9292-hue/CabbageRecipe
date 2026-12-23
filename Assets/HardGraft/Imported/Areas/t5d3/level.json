@@ -1,0 +1,329 @@
+{
+ "id": "t5d3",
+ "def": {
+  "id": "t5d3",
+  "name": "Ironbridge Quay",
+  "district": "Ironbridge",
+  "theme": "docks",
+  "bounds": {
+   "minX": 0,
+   "maxX": 88,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 86,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t5d2",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t5d2",
+    "toEntry": "right",
+    "label": "Ironbridge Road"
+   },
+   {
+    "id": "to_t5d4",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 88,
+    "z": 0,
+    "to": "t5d4",
+    "toEntry": "left",
+    "label": "Ironbridge Yard"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "warehouse",
+    "x0": 0,
+    "x1": 13
+   },
+   {
+    "kind": "dock",
+    "x0": 13,
+    "x1": 31
+   },
+   {
+    "kind": "fence",
+    "x0": 31,
+    "x1": 40
+   },
+   {
+    "kind": "warehouse",
+    "x0": 40,
+    "x1": 55
+   },
+   {
+    "kind": "dock",
+    "x0": 55,
+    "x1": 69
+   },
+   {
+    "kind": "fence",
+    "x0": 69,
+    "x1": 76
+   },
+   {
+    "kind": "pub",
+    "x0": 76,
+    "x1": 88,
+    "label": "OKAFOR’S BAR"
+   }
+  ],
+  "props": [
+   {
+    "kind": "drum",
+    "x": 6.2,
+    "z": -1.62
+   },
+   {
+    "kind": "pallets",
+    "x": 13.1,
+    "z": -1.42
+   },
+   {
+    "kind": "bin",
+    "x": 19.2,
+    "z": -1.56
+   },
+   {
+    "kind": "pallets",
+    "x": 44.7,
+    "z": -1.42
+   },
+   {
+    "kind": "bin",
+    "x": 54.1,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 62.5,
+    "z": -1.64
+   },
+   {
+    "kind": "crates",
+    "x": 71.2,
+    "z": -1.42
+   },
+   {
+    "kind": "bin",
+    "x": 80.5,
+    "z": -1.56
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 13.6,
+    "z": 1.68
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 45.5,
+    "z": 1.68
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 57.9,
+    "z": 1.68
+   },
+   {
+    "kind": "crates",
+    "x": 69.4,
+    "z": 1.4
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 15,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 290,
+    "x": 40,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "crate",
+    "x": 20.5,
+    "z": -0.6,
+    "label": "Search the crate",
+    "loot": "crate"
+   },
+   {
+    "id": "search2",
+    "kind": "skip",
+    "x": 56.5,
+    "z": -0.6,
+    "label": "Search the skip",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "barrel",
+    "x": 68,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 32,
+    "lock": [
+     21,
+     43
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "tooled",
+        "weapon": "metal_bar"
+       },
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "grappler"
+       },
+       {
+        "archetype": "bruiser",
+        "weapon": "hammer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "docker"
+       },
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "gang_enforcer",
+        "weapon": "crowbar"
+       },
+       {
+        "archetype": "gang_enforcer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 730,
+     "xp": 1250
+    },
+    "objective": "Fight your way along Ironbridge Quay"
+   },
+   {
+    "id": "side",
+    "triggerX": 60,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser",
+        "weapon": "metal_bar"
+       },
+       {
+        "archetype": "tooled"
+       },
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "tooled"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 460,
+     "xp": 710
+    },
+    "objective": "Fight your way along Ironbridge Quay"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 32,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 57,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 77,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 5,
+  "objective": "Head east through Ironbridge"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -28.950000000000003
+  },
+  "max": {
+   "x": 100,
+   "y": 18.651193618774414,
+   "z": 12.800000190734863
+  }
+ }
+}

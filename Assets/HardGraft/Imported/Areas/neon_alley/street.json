@@ -1,0 +1,64 @@
+{
+ "id": "neon_alley",
+ "lane": true,
+ "kerb": null,
+ "farMouths": [],
+ "houses": [
+  {
+   "kind": "terrace",
+   "x0": 16,
+   "x1": 28
+  },
+  {
+   "kind": "terrace",
+   "x0": 44,
+   "x1": 58
+  }
+ ],
+ "farHouses": [
+  {
+   "kind": "terrace",
+   "x0": 16,
+   "x1": 28
+  },
+  {
+   "kind": "terrace",
+   "x0": 44,
+   "x1": 58
+  }
+ ],
+ "cutGroundBefore": -14,
+ "cutBuildingsBefore": -0.5,
+ "back": -2.1500000000000004,
+ "front": 2,
+ "x0": -16,
+ "x1": 74,
+ "ground": "lane",
+ "minX": 0,
+ "maxX": 58,
+ "mouths": [],
+ "near": {
+  "min": [
+   -12.086956977844238,
+   -0.5,
+   -10.109999656677246
+  ],
+  "max": [
+   74,
+   13,
+   2
+  ]
+ },
+ "far": {
+  "min": [
+   -16,
+   -0.5,
+   -10.149999618530273
+  ],
+  "max": [
+   58.29999997615814,
+   13,
+   0.5
+  ]
+ }
+}

@@ -1,0 +1,369 @@
+{
+ "id": "mall",
+ "def": {
+  "id": "mall",
+  "name": "Riverside Shopping Centre",
+  "district": "Riverside Centre",
+  "theme": "mall",
+  "bounds": {
+   "minX": 0,
+   "maxX": 92,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 90,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "metro_riverside",
+    "x": 12,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "jeweller",
+    "x": 34,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "from_neon_alley",
+    "x": 42,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "metro_riverside",
+    "kind": "door",
+    "x": 12,
+    "z": -1.5,
+    "to": "metro_riverside",
+    "toEntry": "street",
+    "label": "Down to Riverside station",
+    "requires": "boss_precinct",
+    "lockedText": "Shutters down. Riverside station opens once Dean Pryce has lost Kingsway."
+   },
+   {
+    "id": "jeweller_door",
+    "kind": "door",
+    "x": 34,
+    "z": -1.6,
+    "to": "jeweller",
+    "toEntry": "door",
+    "shop": "jeweller",
+    "label": "Into H. Sterling (jewellers)"
+   },
+   {
+    "id": "to_precinct",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "precinct",
+    "toEntry": "right",
+    "label": "Kingsway Precinct"
+   },
+   {
+    "id": "to_car_park",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 92,
+    "z": 0,
+    "to": "car_park",
+    "toEntry": "left",
+    "label": "No Chance Parking"
+   },
+   {
+    "id": "turn_neon_alley",
+    "kind": "door",
+    "junction": true,
+    "x": 42,
+    "z": -1.5,
+    "to": "neon_alley",
+    "toEntry": "left",
+    "label": "Turn into Neon Alley"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "mall",
+    "x0": 0,
+    "x1": 14,
+    "label": "SHORTS DIRECT"
+   },
+   {
+    "kind": "mall",
+    "x0": 14,
+    "x1": 28,
+    "label": "CURRUPTYS",
+    "colour": "#1f6fd8"
+   },
+   {
+    "kind": "mall",
+    "x0": 28,
+    "x1": 40,
+    "label": "H. STERLING",
+    "colour": "#c9a227"
+   },
+   {
+    "kind": "mall",
+    "x0": 40,
+    "x1": 56,
+    "label": "THE MUNCH BOX",
+    "colour": "#d84a1a"
+   },
+   {
+    "kind": "mall",
+    "x0": 56,
+    "x1": 70,
+    "label": "PRIMEARK",
+    "colour": "#101012"
+   },
+   {
+    "kind": "mall",
+    "x0": 70,
+    "x1": 92,
+    "label": "DEBTENHAMS",
+    "colour": "#2a3f7a"
+   }
+  ],
+  "props": [
+   {
+    "kind": "mall_planter",
+    "x": 7,
+    "z": 0.4
+   },
+   {
+    "kind": "escalator",
+    "x": 20,
+    "z": -0.95
+   },
+   {
+    "kind": "bench",
+    "x": 32,
+    "z": 1.5
+   },
+   {
+    "kind": "kiosk",
+    "x": 46,
+    "z": 0.9
+   },
+   {
+    "kind": "mall_planter",
+    "x": 60,
+    "z": 0.4
+   },
+   {
+    "kind": "vending",
+    "x": 66.25,
+    "z": -1.55
+   },
+   {
+    "kind": "atm",
+    "x": 74,
+    "z": -2.05,
+    "solid": false,
+    "label": "lloyds"
+   },
+   {
+    "kind": "escalator",
+    "x": 80,
+    "z": -0.95
+   }
+  ],
+  "pickups": [
+   {
+    "id": "meal",
+    "kind": "item",
+    "item": "meal_deal",
+    "x": 48,
+    "z": -0.8
+   },
+   {
+    "id": "water",
+    "kind": "item",
+    "item": "water",
+    "x": 66,
+    "z": -0.8
+   },
+   {
+    "id": "golf",
+    "kind": "item",
+    "item": "w_golf_club",
+    "x": 6,
+    "z": -1.2
+   },
+   {
+    "id": "mop",
+    "kind": "item",
+    "item": "w_mop",
+    "x": 54,
+    "z": 1.3
+   },
+   {
+    "id": "fountain_stash",
+    "kind": "secret",
+    "x": 7,
+    "z": 1,
+    "label": "Under the planter",
+    "reward": {
+     "items": [
+      "sunglasses_designer"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "sports",
+    "kind": "wardrobe",
+    "x": 9,
+    "z": -1.4,
+    "label": "Rummage through the sale bins",
+    "loot": "wardrobe_loot"
+   },
+   {
+    "id": "tech",
+    "kind": "crate",
+    "x": 24,
+    "z": -1.4,
+    "label": "Search the returns trolley",
+    "loot": "car"
+   },
+   {
+    "id": "kiosk",
+    "kind": "cupboard",
+    "x": 46,
+    "z": 0.15,
+    "label": "Search the coffee kiosk",
+    "loot": "cupboard"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "display",
+    "kind": "tv",
+    "x": 18,
+    "z": 1.3,
+    "hp": 1,
+    "drops": "monitor"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "security",
+    "triggerX": 34,
+    "lock": [
+     24,
+     50
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 70,
+     "xp": 240
+    },
+    "objective": "Get through the centre"
+   },
+   {
+    "id": "food_court",
+    "triggerX": 62,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 50,
+     "xp": 150
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 4.4,
+    "z": 0.2,
+    "colour": 16777215,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 40,
+    "y": 4.4,
+    "z": 0.2,
+    "colour": 16774368,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 70,
+    "y": 4.4,
+    "z": 0.2,
+    "colour": 16777215,
+    "intensity": 15,
+    "range": 14
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Through the centre to the car park"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 92,
+   "y": 6.949999809265137,
+   "z": 3.0250000953674316
+  }
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "id": "t2d1",
+ "lane": false,
+ "kerb": 0.45,
+ "farMouths": [],
+ "houses": [
+  {
+   "kind": "terrace",
+   "x0": 0,
+   "x1": 18
+  },
+  {
+   "kind": "terrace",
+   "x0": 29,
+   "x1": 47
+  },
+  {
+   "kind": "terrace",
+   "x0": 67,
+   "x1": 85
+  }
+ ],
+ "farHouses": [
+  {
+   "kind": "terrace",
+   "x0": 0,
+   "x1": 18
+  },
+  {
+   "kind": "terrace",
+   "x0": 29,
+   "x1": 47
+  },
+  {
+   "kind": "terrace",
+   "x0": 67,
+   "x1": 85
+  }
+ ],
+ "cutGroundBefore": null,
+ "cutBuildingsBefore": null,
+ "back": -2.55,
+ "front": 2.4,
+ "x0": 0,
+ "x1": 96,
+ "ground": "street",
+ "minX": 0,
+ "maxX": 96,
+ "mouths": [],
+ "near": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.550000190734863
+  ],
+  "max": [
+   96,
+   6.949999809265137,
+   3.8370859622955322
+  ]
+ },
+ "far": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.550000190734863
+  ],
+  "max": [
+   96,
+   6.949999809265137,
+   3.8370859622955322
+  ]
+ }
+}

@@ -1,0 +1,330 @@
+{
+ "id": "stadium",
+ "def": {
+  "id": "stadium",
+  "name": "Kirkgate Ground",
+  "district": "Kirkgate",
+  "theme": "stadium",
+  "bounds": {
+   "minX": 0,
+   "maxX": 90,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "right",
+    "x": 88,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "prop_f_kirkgate_58b",
+    "x": 79.5,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "from_terrace_walk",
+    "x": 30,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "prop_f_kirkgate_58b",
+    "kind": "door",
+    "x": 79.5,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "f_kirkgate_58b",
+    "label": "Flat B, 58 Kirkgate Street: two-bedroom flat for sale"
+   },
+   {
+    "id": "to_leisure",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 90,
+    "z": 0,
+    "to": "leisure",
+    "toEntry": "left",
+    "label": "Leisure Park"
+   },
+   {
+    "id": "turn_terrace_walk",
+    "kind": "door",
+    "junction": true,
+    "x": 30,
+    "z": -1.5,
+    "to": "terrace_walk",
+    "toEntry": "left",
+    "label": "Turn into Terrace Walk"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "stand",
+    "x0": 0,
+    "x1": 40,
+    "label": "KIRKGATE ROVERS F.C."
+   },
+   {
+    "kind": "shop",
+    "x0": 40,
+    "x1": 50,
+    "label": "FIRM DIRECT",
+    "colour": "#b3121b"
+   },
+   {
+    "kind": "stand",
+    "x0": 50,
+    "x1": 74,
+    "label": "EAST STAND"
+   },
+   {
+    "kind": "terrace",
+    "x0": 74,
+    "x1": 90
+   }
+  ],
+  "props": [
+   {
+    "kind": "turnstile",
+    "x": 10,
+    "z": -1.6
+   },
+   {
+    "kind": "turnstile",
+    "x": 12,
+    "z": -1.6
+   },
+   {
+    "kind": "kiosk",
+    "x": 22,
+    "z": -1.2
+   },
+   {
+    "kind": "barrier",
+    "x": 30,
+    "z": 1.6
+   },
+   {
+    "kind": "bollard_row",
+    "x": 46,
+    "z": 0.27
+   },
+   {
+    "kind": "turnstile",
+    "x": 58,
+    "z": -1.6
+   },
+   {
+    "kind": "turnstile",
+    "x": 60,
+    "z": -1.6
+   },
+   {
+    "kind": "bin",
+    "x": 66,
+    "z": -1.55
+   },
+   {
+    "kind": "barrier",
+    "x": 82,
+    "z": -1.6
+   }
+  ],
+  "pickups": [
+   {
+    "id": "pie",
+    "kind": "item",
+    "item": "pasty",
+    "x": 24,
+    "z": -0.2
+   },
+   {
+    "id": "flask",
+    "kind": "item",
+    "item": "flask_tea",
+    "x": 54,
+    "z": 0.9
+   },
+   {
+    "id": "pole",
+    "kind": "item",
+    "item": "w_pole",
+    "x": 36,
+    "z": 1.2
+   },
+   {
+    "id": "cone",
+    "kind": "item",
+    "item": "w_cone",
+    "x": 70,
+    "z": 1
+   },
+   {
+    "id": "ticket_stash",
+    "kind": "secret",
+    "x": 11,
+    "z": -1.15,
+    "label": "Dropped behind the turnstiles",
+    "reward": {
+     "items": [
+      "match_ticket",
+      "vintage_football"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "kiosk",
+    "kind": "till",
+    "x": 22,
+    "z": -0.45,
+    "label": "Search behind the burger kiosk",
+    "fixed": [
+     {
+      "id": "kebab",
+      "qty": 2
+     }
+    ],
+    "cash": 30
+   },
+   {
+    "id": "clubshop",
+    "kind": "wardrobe",
+    "x": 45,
+    "z": -1.4,
+    "label": "Rummage in the club shop rails",
+    "loot": "wardrobe_loot"
+   },
+   {
+    "id": "bin",
+    "kind": "bin",
+    "x": 66,
+    "z": -1,
+    "label": "Search the bin",
+    "loot": "bin"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "away_end",
+    "triggerX": 64,
+    "lock": [
+     52,
+     80
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "casual"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "runner"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 70,
+     "xp": 240
+    },
+    "objective": "The firm is waiting outside the East Stand"
+   },
+   {
+    "id": "top_boy",
+    "triggerX": 24,
+    "lock": [
+     6,
+     40
+    ],
+    "optional": false,
+    "boss": "football_firm",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Find the firm’s top boy by the main stand"
+   }
+  ],
+  "lights": [
+   {
+    "x": 14,
+    "y": 6,
+    "z": 0.3,
+    "colour": 15792383,
+    "intensity": 20,
+    "range": 18
+   },
+   {
+    "x": 45,
+    "y": 6,
+    "z": 0.3,
+    "colour": 15792383,
+    "intensity": 20,
+    "range": 18
+   },
+   {
+    "x": 76,
+    "y": 4.4,
+    "z": 0.4,
+    "colour": 16756832,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "objective": "Find the firm’s top boy"
+ },
+ "bounds": {
+  "min": {
+   "x": -16,
+   "y": -0.5,
+   "z": -14.550000190734863
+  },
+  "max": {
+   "x": 90,
+   "y": 17.059999465942383,
+   "z": 3.9225821495056152
+  }
+ }
+}

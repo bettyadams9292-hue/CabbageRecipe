@@ -1,0 +1,168 @@
+{
+ "id": "pub_room",
+ "def": {
+  "id": "pub_room",
+  "name": "Ray’s spare room",
+  "district": "High Street",
+  "theme": "pub",
+  "bounds": {
+   "minX": 0,
+   "maxX": 9,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "stairs",
+    "x": 1.6,
+    "z": -0.6,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "down_stairs",
+    "kind": "door",
+    "x": 1,
+    "z": -1.6,
+    "to": "pub",
+    "toEntry": "upstairs",
+    "label": "Down the stairs to the bar"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 9,
+    "label": "THE ROOM UPSTAIRS",
+    "colour": "#4a3a2e"
+   }
+  ],
+  "props": [
+   {
+    "kind": "furniture",
+    "item": "bed_double",
+    "x": 5.6,
+    "z": -0.95,
+    "size": [
+     0.8,
+     1
+    ],
+    "colour": "#6a2a24",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "bedside",
+    "x": 7.4,
+    "z": -1.4,
+    "size": [
+     0.27,
+     0.19
+    ],
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "armchair",
+    "x": 3.2,
+    "z": -1.45,
+    "size": [
+     0.45,
+     0.42
+    ],
+    "colour": "#4a3a2a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 5,
+    "z": 0.4,
+    "size": [
+     1.2,
+     0.7
+    ],
+    "colour": "#5a3a2a",
+    "solid": false
+   },
+   {
+    "kind": "furniture",
+    "item": "painting",
+    "x": 4.2,
+    "z": -2,
+    "size": [
+     0.5,
+     0.04
+    ],
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.8
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_light",
+    "x": 7.4,
+    "z": -2,
+    "size": [
+     0.12,
+     0.08
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 1.9
+   },
+   {
+    "kind": "tv",
+    "x": 8.4,
+    "z": 4.8
+   }
+  ],
+  "stations": [
+   {
+    "id": "pub_room",
+    "x": 5.6,
+    "z": 0.25,
+    "label": "Kip here tonight (£15, to Ray)"
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 3,
+    "y": 2.6,
+    "z": 1.8000000000000003,
+    "colour": 16763024,
+    "intensity": 7.5,
+    "range": 11.4
+   },
+   {
+    "x": 7,
+    "y": 2.6,
+    "z": 1.8000000000000003,
+    "colour": 16767136,
+    "intensity": 7.5,
+    "range": 11.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Ray’s spare room: a bed for the night, cash to Ray",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 9.300000190734863,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "id": "t3d4",
+ "def": {
+  "id": "t3d4",
+  "name": "Northgate Gate",
+  "district": "Northgate",
+  "theme": "hq",
+  "bounds": {
+   "minX": 0,
+   "maxX": 112,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 110,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t3d3",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t3d3",
+    "toEntry": "right",
+    "label": "Northgate Market Street"
+   },
+   {
+    "id": "to_t4d1",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 112,
+    "z": 0,
+    "to": "t4d1",
+    "toEntry": "left",
+    "label": "Kingsbarrow Gardens",
+    "requires": "boss_town3",
+    "lockedText": "Dr Imogen Vale holds the road out of Northgate. Beat The Planner first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "office",
+    "x0": 0,
+    "x1": 11,
+    "label": "MARLOWE HOUSE"
+   },
+   {
+    "kind": "fortress",
+    "x0": 11,
+    "x1": 26
+   },
+   {
+    "kind": "office",
+    "x0": 26,
+    "x1": 40
+   },
+   {
+    "kind": "fortress",
+    "x0": 40,
+    "x1": 56
+   },
+   {
+    "kind": "office",
+    "x0": 56,
+    "x1": 73
+   },
+   {
+    "kind": "fortress",
+    "x0": 73,
+    "x1": 94
+   },
+   {
+    "kind": "office",
+    "x0": 94,
+    "x1": 112
+   }
+  ],
+  "props": [
+   {
+    "kind": "planter",
+    "x": 6.45,
+    "z": -1.52
+   },
+   {
+    "kind": "bollard",
+    "x": 14.1,
+    "z": -1.8
+   },
+   {
+    "kind": "bin",
+    "x": 21,
+    "z": -1.56
+   },
+   {
+    "kind": "bin",
+    "x": 55.3,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 61.2,
+    "z": -1.52
+   },
+   {
+    "kind": "bench",
+    "x": 68.7,
+    "z": -1.64
+   },
+   {
+    "kind": "bollard",
+    "x": 77.4,
+    "z": -1.8
+   },
+   {
+    "kind": "bollard_row",
+    "x": 8.6,
+    "z": 1.7
+   },
+   {
+    "kind": "fountain",
+    "x": 17.7,
+    "z": 0.9
+   },
+   {
+    "kind": "bollard_row",
+    "x": 50.4,
+    "z": 1.7
+   },
+   {
+    "kind": "fountain",
+    "x": 62.2,
+    "z": 0.9
+   },
+   {
+    "kind": "car",
+    "x": 70.3,
+    "z": 1.3
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 12,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 225,
+    "x": 49,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 23.5,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 70,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "fighter"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 87,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 35,
+    "lock": [
+     24,
+     46
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "elite",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "elite",
+        "weapon": "torch"
+       },
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "boxer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 610,
+     "xp": 1000
+    },
+    "objective": "Fight your way along Northgate Gate"
+   },
+   {
+    "id": "boss",
+    "triggerX": 96,
+    "lock": [
+     84,
+     110
+    ],
+    "optional": false,
+    "boss": "town3",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Dr Imogen Vale runs Northgate from the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 32,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 54,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 79,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 101,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 3,
+  "objective": "Find Dr Imogen Vale"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -46.80546188354492
+  },
+  "max": {
+   "x": 134.62710571289062,
+   "y": 72.80938720703125,
+   "z": 12.800000190734863
+  }
+ }
+}

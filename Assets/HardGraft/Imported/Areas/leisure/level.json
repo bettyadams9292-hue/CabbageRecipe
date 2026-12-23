@@ -1,0 +1,389 @@
+{
+ "id": "leisure",
+ "def": {
+  "id": "leisure",
+  "name": "Leisure Park",
+  "district": "Leisure Park",
+  "theme": "leisure",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "dojo",
+    "x": 20,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "irontemple",
+    "x": 47.5,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "ashcombe",
+    "x": 4,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_h_parkside_6",
+    "x": 68.25,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "from_tanner_footpath",
+    "x": 73,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "dojo_door",
+    "kind": "door",
+    "x": 20,
+    "z": -1.6,
+    "to": "karate_dojo",
+    "toEntry": "door",
+    "label": "Into the leisure centre: Fists First"
+   },
+   {
+    "id": "irontemple_door",
+    "kind": "door",
+    "x": 47.5,
+    "z": -1.6,
+    "to": "gym_store",
+    "toEntry": "door",
+    "label": "Into PureGraft (gym equipment)"
+   },
+   {
+    "id": "ashcombe_gate",
+    "kind": "door",
+    "x": 4,
+    "z": -1.6,
+    "to": "ashcombe",
+    "toEntry": "gate",
+    "label": "Through the gates to Ashcombe Park (private road)"
+   },
+   {
+    "id": "prop_h_parkside_6",
+    "kind": "door",
+    "x": 68.25,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "h_parkside_6",
+    "label": "6 Parkside Avenue: detached house for sale"
+   },
+   {
+    "id": "to_stadium",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "stadium",
+    "toEntry": "right",
+    "label": "Kirkgate Ground",
+    "requires": "has_stadium_key",
+    "lockedText": "The stadium service gate is locked. Someone at the Old Market has a key."
+   },
+   {
+    "id": "to_residential",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "residential",
+    "toEntry": "left",
+    "label": "Hollins Estate"
+   },
+   {
+    "id": "turn_tanner_footpath",
+    "kind": "door",
+    "junction": true,
+    "x": 73,
+    "z": -1.5,
+    "to": "tanner_footpath",
+    "toEntry": "left",
+    "label": "Turn into Tanner Footpath"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "fence",
+    "x0": 0,
+    "x1": 12
+   },
+   {
+    "kind": "leisure",
+    "x0": 12,
+    "x1": 44,
+    "label": "KIRKGATE ACTIVE"
+   },
+   {
+    "kind": "shop",
+    "x0": 44,
+    "x1": 54,
+    "label": "PUREGRAFT",
+    "colour": "#9a1c1c"
+   },
+   {
+    "kind": "semi",
+    "x0": 54,
+    "x1": 80
+   }
+  ],
+  "props": [
+   {
+    "kind": "traffic_light",
+    "x": 8,
+    "z": -1.85
+   },
+   {
+    "kind": "bike_rack",
+    "x": 16,
+    "z": -1.7
+   },
+   {
+    "kind": "vending",
+    "x": 22,
+    "z": -1.55
+   },
+   {
+    "kind": "bench",
+    "x": 30,
+    "z": -1.65
+   },
+   {
+    "kind": "lamp_post",
+    "x": 36,
+    "z": -1.85
+   },
+   {
+    "kind": "bin",
+    "x": 40,
+    "z": -1.55
+   },
+   {
+    "kind": "car",
+    "x": 50,
+    "z": 1.73,
+    "colour": "#2f6fa8"
+   },
+   {
+    "kind": "planter",
+    "x": 60,
+    "z": -1.5
+   },
+   {
+    "kind": "bus",
+    "x": 70,
+    "z": 2.03
+   }
+  ],
+  "pickups": [
+   {
+    "id": "water",
+    "kind": "item",
+    "item": "water",
+    "x": 24,
+    "z": -0.8
+   },
+   {
+    "id": "protein",
+    "kind": "item",
+    "item": "protein_bar",
+    "x": 47,
+    "z": -0.9
+   },
+   {
+    "id": "umbrella",
+    "kind": "item",
+    "item": "w_umbrella",
+    "x": 32,
+    "z": 0.8
+   },
+   {
+    "id": "rake",
+    "kind": "item",
+    "item": "w_rake",
+    "x": 6,
+    "z": 0.8
+   },
+   {
+    "id": "pool_stash",
+    "kind": "secret",
+    "x": 13,
+    "z": -1.85,
+    "label": "Lost property box",
+    "reward": {
+     "cash": 25,
+     "items": [
+      "smartwatch",
+      "runners"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "lockers",
+    "kind": "locker",
+    "x": 28,
+    "z": -1,
+    "label": "Search the changing room lockers",
+    "loot": "locker"
+   },
+   {
+    "id": "gymlockers",
+    "kind": "locker",
+    "x": 49,
+    "z": -1,
+    "label": "Search the gym lockers",
+    "loot": "locker"
+   },
+   {
+    "id": "vending",
+    "kind": "cupboard",
+    "x": 22,
+    "z": -0.9,
+    "label": "Shake the vending machine",
+    "fixed": [
+     {
+      "id": "energy_drink",
+      "qty": 2
+     },
+     {
+      "id": "can_of_pop"
+     }
+    ]
+   },
+   {
+    "id": "bin",
+    "kind": "bin",
+    "x": 40,
+    "z": -1,
+    "label": "Search the bin",
+    "loot": "bin"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "carpark",
+    "triggerX": 46,
+    "lock": [
+     34,
+     58
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 60,
+     "xp": 200
+    },
+    "objective": "The gym regulars want a word"
+   },
+   {
+    "id": "fields",
+    "triggerX": 14,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "grappler"
+       },
+       {
+        "archetype": "kickboxer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 40,
+     "xp": 140
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 20,
+    "y": 4.6,
+    "z": 0.4,
+    "colour": 15267071,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 48,
+    "y": 4.6,
+    "z": 0.4,
+    "colour": 16767136,
+    "intensity": 14,
+    "range": 13
+   },
+   {
+    "x": 70,
+    "y": 4.6,
+    "z": 0.4,
+    "colour": 16756832,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "objective": "The football ground is through the gate to the west"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -7.935220718383789
+  },
+  "max": {
+   "x": 63.471866607666016,
+   "y": 4.400000095367432,
+   "z": 3.76822829246521
+  }
+ }
+}

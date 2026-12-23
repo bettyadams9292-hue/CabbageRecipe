@@ -1,0 +1,364 @@
+{
+ "id": "precinct",
+ "def": {
+  "id": "precinct",
+  "name": "Kingsway Precinct",
+  "district": "Kingsway",
+  "theme": "precinct",
+  "bounds": {
+   "minX": 0,
+   "maxX": 88,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "wrestling",
+    "x": 79,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 86,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "prop_f_kingsway_7",
+    "x": 25,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "from_coopers_yard",
+    "x": 41.5,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "wrestling_door",
+    "kind": "door",
+    "x": 79,
+    "z": -1.6,
+    "to": "wrestling_club",
+    "toEntry": "door",
+    "label": "Upstairs: Rough & Tumble"
+   },
+   {
+    "id": "prop_f_kingsway_7",
+    "kind": "door",
+    "x": 25,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "f_kingsway_7",
+    "label": "Flat 7, Kingsway Point: modern city flat for sale"
+   },
+   {
+    "id": "to_docks",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "docks",
+    "toEntry": "right",
+    "label": "Canal Docks"
+   },
+   {
+    "id": "to_mall",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 88,
+    "z": 0,
+    "to": "mall",
+    "toEntry": "left",
+    "label": "Riverside Shopping Centre"
+   },
+   {
+    "id": "turn_coopers_yard",
+    "kind": "door",
+    "junction": true,
+    "x": 41.5,
+    "z": -1.5,
+    "to": "coopers_yard",
+    "toEntry": "left",
+    "label": "Turn into Cooper’s Yard"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "precinct",
+    "x0": 0,
+    "x1": 16,
+    "label": "BOOZE & BARGAINS"
+   },
+   {
+    "kind": "precinct",
+    "x0": 16,
+    "x1": 30,
+    "label": "POUNDTOWN",
+    "colour": "#d81e1e"
+   },
+   {
+    "kind": "precinct",
+    "x0": 30,
+    "x1": 44,
+    "label": "DEBT365",
+    "colour": "#1f6a3a"
+   },
+   {
+    "kind": "precinct",
+    "x0": 44,
+    "x1": 56,
+    "label": "NAILED IT",
+    "colour": "#c060a0"
+   },
+   {
+    "kind": "precinct",
+    "x0": 56,
+    "x1": 70,
+    "label": "CLUCKIN’ HELL",
+    "colour": "#d84a1a"
+   },
+   {
+    "kind": "precinct",
+    "x0": 70,
+    "x1": 88,
+    "label": "ROUGH & TUMBLE",
+    "colour": "#1f2a44"
+   }
+  ],
+  "props": [
+   {
+    "kind": "mall_planter",
+    "x": 8,
+    "z": 1.2
+   },
+   {
+    "kind": "bench",
+    "x": 19.25,
+    "z": -1.65
+   },
+   {
+    "kind": "atm",
+    "x": 34,
+    "z": -2.05,
+    "solid": false,
+    "label": "califax"
+   },
+   {
+    "kind": "fountain",
+    "x": 44,
+    "z": 0.6
+   },
+   {
+    "kind": "bin",
+    "x": 51.5,
+    "z": -1.55
+   },
+   {
+    "kind": "kiosk",
+    "x": 62,
+    "z": 1
+   },
+   {
+    "kind": "bench",
+    "x": 74,
+    "z": -1.65
+   },
+   {
+    "kind": "mall_planter",
+    "x": 82,
+    "z": 1.2
+   }
+  ],
+  "pickups": [
+   {
+    "id": "chicken",
+    "kind": "item",
+    "item": "kebab",
+    "x": 58,
+    "z": -1
+   },
+   {
+    "id": "pop",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 18,
+    "z": -0.9
+   },
+   {
+    "id": "club",
+    "kind": "item",
+    "item": "w_club",
+    "x": 28,
+    "z": 1.2
+   },
+   {
+    "id": "fountain_coins",
+    "kind": "secret",
+    "x": 44,
+    "z": 1.85,
+    "label": "Coins in the fountain",
+    "reward": {
+     "cash": 45,
+     "items": [
+      "coin_rare"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "bin",
+    "kind": "bin",
+    "x": 52,
+    "z": -1,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "kiosk",
+    "kind": "till",
+    "x": 62,
+    "z": 0,
+    "label": "Search the phone-repair kiosk",
+    "fixed": [
+     {
+      "id": "phone_cheap",
+      "qty": 2
+     },
+     {
+      "id": "tablet"
+     }
+    ]
+   }
+  ],
+  "breakables": [
+   {
+    "id": "boxes",
+    "kind": "boxes",
+    "x": 76,
+    "z": 1.3,
+    "hp": 1,
+    "loot": "bin"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "shutters",
+    "triggerX": 30,
+    "lock": [
+     18,
+     44
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "hooded"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "baseball_bat"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 70,
+     "xp": 240
+    },
+    "objective": "Get through the precinct"
+   },
+   {
+    "id": "pryce",
+    "triggerX": 72,
+    "lock": [
+     58,
+     86
+    ],
+    "optional": false,
+    "boss": "precinct_enforcer",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Dean Pryce collects his money at the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 4,
+    "z": 0.4,
+    "colour": 16052440,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 40,
+    "y": 4,
+    "z": 0.4,
+    "colour": 16052440,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 70,
+    "y": 4,
+    "z": 0.4,
+    "colour": 16052440,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "objective": "Find Dean Pryce"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 88,
+   "y": 6.949999809265137,
+   "z": 3.0250000953674316
+  }
+ }
+}

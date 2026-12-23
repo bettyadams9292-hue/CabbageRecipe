@@ -1,0 +1,717 @@
+{
+ "id": "property",
+ "def": {
+  "id": "property",
+  "name": "9 Tanner Road",
+  "district": "Tanner Road Estate",
+  "theme": "home",
+  "bounds": {
+   "minX": 0,
+   "maxX": 25.400000000000002,
+   "minZ": -1.8,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "h_tanner_9",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "h_hollins_27",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "h_parkside_6",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "h_ashcombe_beeches",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "h_ashcombe_linden",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "f_lowry_3",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "f_hollins_41",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "f_fairclough_12",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "f_kirkgate_58b",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "f_kingsway_7",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "a_bonded_4",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "a_shaws_9",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "a_ashcombe_tower",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "a_belgrave_2",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "a_pinnacle_ph",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "m_wyvern_hall",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "m_ashcombe_manor",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "m_glasshouse",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "m_heathfield",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   },
+   {
+    "id": "m_kensington_lodge",
+    "x": 1.4,
+    "z": -0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "front_door",
+    "kind": "door",
+    "x": 0.9,
+    "z": -1.4,
+    "to": "estate",
+    "toEntry": "prop_h_tanner_9",
+    "label": "Go out (front door)"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "room",
+    "x0": 0,
+    "x1": 4.4,
+    "label": "Hallway",
+    "floor": "f_cream_carpet",
+    "wall": "w_magnolia"
+   },
+   {
+    "kind": "room",
+    "x0": 4.4,
+    "x1": 10.100000000000001,
+    "label": "Living room",
+    "floor": "f_oak",
+    "wall": "w_sage"
+   },
+   {
+    "kind": "room",
+    "x0": 10.100000000000001,
+    "x1": 14.3,
+    "label": "Kitchen",
+    "floor": "f_stone_tiles",
+    "wall": "w_tiles"
+   },
+   {
+    "kind": "room",
+    "x0": 14.3,
+    "x1": 17.400000000000002,
+    "label": "Bathroom",
+    "floor": "f_stone_tiles",
+    "wall": "w_tiles"
+   },
+   {
+    "kind": "room",
+    "x0": 17.400000000000002,
+    "x1": 21.400000000000002,
+    "label": "Bedroom",
+    "floor": "f_plum_carpet",
+    "wall": "w_slate_blue"
+   },
+   {
+    "kind": "room",
+    "x0": 21.400000000000002,
+    "x1": 25.400000000000002,
+    "label": "Bedroom",
+    "floor": "f_cream_carpet",
+    "wall": "w_magnolia"
+   }
+  ],
+  "walls": [
+   {
+    "minX": 4.300000000000001,
+    "maxX": 4.5,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 4.300000000000001,
+    "maxX": 4.5,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": 10.000000000000002,
+    "maxX": 10.200000000000001,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 10.000000000000002,
+    "maxX": 10.200000000000001,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": 14.200000000000001,
+    "maxX": 14.4,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 14.200000000000001,
+    "maxX": 14.4,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": 17.3,
+    "maxX": 17.500000000000004,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 17.3,
+    "maxX": 17.500000000000004,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": 21.3,
+    "maxX": 21.500000000000004,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 21.3,
+    "maxX": 21.500000000000004,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   }
+  ],
+  "props": [
+   {
+    "kind": "staircase",
+    "x": 3.1500000000000004,
+    "z": -1.75,
+    "size": [
+     1.1,
+     0.5
+    ],
+    "colour": "#c8a070"
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_clock",
+    "x": 1.7200000000000002,
+    "z": -2.25,
+    "size": [
+     0.22,
+     0.04
+    ],
+    "colour": "#7a2a2a",
+    "solid": false,
+    "wallY": 2.1
+   },
+   {
+    "kind": "furniture",
+    "item": "floor_lamp",
+    "x": 4.93,
+    "z": -2.1199999999999997,
+    "size": [
+     0.18,
+     0.18
+    ],
+    "colour": "#2a2a2e",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "sofa_3",
+    "x": 6.41,
+    "z": -1.8499999999999999,
+    "size": [
+     1.1,
+     0.45
+    ],
+    "colour": "#3a4a6a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "coffee_table",
+    "x": 8.260000000000002,
+    "z": -1.92,
+    "size": [
+     0.55,
+     0.38
+    ],
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "painting",
+    "x": 6.650000000000001,
+    "z": -2.25,
+    "size": [
+     0.5,
+     0.04
+    ],
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.75
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_round",
+    "x": 7.250000000000001,
+    "z": 3.4,
+    "size": [
+     0.8,
+     0.6
+    ],
+    "colour": "#7a2a2a",
+    "solid": false
+   },
+   {
+    "kind": "furniture",
+    "item": "coffee_table",
+    "x": 7.250000000000001,
+    "z": 3.4,
+    "colour": "#c8a070",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "armchair",
+    "x": 5.750000000000001,
+    "z": 3.4,
+    "size": [
+     0.45,
+     0.42
+    ],
+    "colour": "#3a4a6a",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "armchair",
+    "x": 8.75,
+    "z": 3.4,
+    "colour": "#3a4a6a",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "cooker",
+    "x": 10.850000000000001,
+    "z": -1.9499999999999997
+   },
+   {
+    "kind": "counter",
+    "x": 12.700000000000001,
+    "z": -1.9499999999999997
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_cupboards",
+    "x": 12.8,
+    "z": -2.25,
+    "size": [
+     0.7,
+     0.18
+    ],
+    "colour": "#c8a070",
+    "solid": false,
+    "wallY": 1.9
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_table",
+    "x": 12.200000000000001,
+    "z": 3.4,
+    "size": [
+     0.7,
+     0.31
+    ],
+    "colour": "#c8a070",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 11.750000000000002,
+    "z": 2.7,
+    "size": [
+     0.23,
+     0.26
+    ],
+    "colour": "#c8a070",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 11.750000000000002,
+    "z": 4.1,
+    "colour": "#c8a070",
+    "solid": true,
+    "rot": 2
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 12.65,
+    "z": 2.7,
+    "colour": "#c8a070",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 12.65,
+    "z": 4.1,
+    "colour": "#c8a070",
+    "solid": true,
+    "rot": 2
+   },
+   {
+    "kind": "bath",
+    "x": 15.5,
+    "z": -1.9
+   },
+   {
+    "kind": "toilet",
+    "x": 16.82,
+    "z": -1.95
+   },
+   {
+    "kind": "furniture",
+    "item": "bath_cabinet",
+    "x": 16.450000000000003,
+    "z": -2.25,
+    "size": [
+     0.32,
+     0.1
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 1.6
+   },
+   {
+    "kind": "furniture",
+    "item": "towel_rail",
+    "x": 15.250000000000002,
+    "z": -2.25,
+    "size": [
+     0.28,
+     0.06
+    ],
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.05
+   },
+   {
+    "kind": "furniture",
+    "item": "bed_double",
+    "x": 18.550000000000004,
+    "z": -1.2999999999999998,
+    "size": [
+     0.8,
+     1
+    ],
+    "colour": "#3a4a6a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "bedside",
+    "x": 19.820000000000004,
+    "z": -2.11,
+    "size": [
+     0.27,
+     0.19
+    ],
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "poster_frame",
+    "x": 20.000000000000004,
+    "z": -2.25,
+    "size": [
+     0.32,
+     0.03
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 1.7
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 19.400000000000002,
+    "z": 3,
+    "size": [
+     1.2,
+     0.7
+    ],
+    "colour": "#7a2a2a",
+    "solid": false
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 18.000000000000004,
+    "z": 4.8,
+    "size": [
+     0.25,
+     0.25
+    ],
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "bed_double",
+    "x": 22.550000000000004,
+    "z": -1.2999999999999998,
+    "colour": "#3a4a6a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "bedside",
+    "x": 23.820000000000004,
+    "z": -2.11,
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "poster_frame",
+    "x": 22.8,
+    "z": -2.25,
+    "colour": "#e8e4dc",
+    "solid": false,
+    "wallY": 1.7
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 23.400000000000002,
+    "z": 3,
+    "colour": "#7a2a2a",
+    "solid": false
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 22.000000000000004,
+    "z": 4.8,
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "f04_04",
+    "x": 13.55,
+    "z": 3.9,
+    "size": [
+     0.23,
+     0.26
+    ],
+    "rot": 1
+   },
+   {
+    "kind": "decor",
+    "item": "f06_12",
+    "x": 19.98,
+    "z": 2.6,
+    "size": [
+     0.55,
+     0.23
+    ],
+    "rot": 0
+   },
+   {
+    "kind": "decor",
+    "item": "f06_13",
+    "x": 19.400000000000002,
+    "z": 4.9,
+    "size": [
+     0.55,
+     0.23
+    ],
+    "rot": 0
+   },
+   {
+    "kind": "decor",
+    "item": "f02_22",
+    "x": 24.57,
+    "z": 2.6,
+    "size": [
+     0.71,
+     0.36
+    ],
+    "rot": 0
+   },
+   {
+    "kind": "decor",
+    "item": "f06_13",
+    "x": 23.400000000000002,
+    "z": 4.9,
+    "size": [
+     0.55,
+     0.23
+    ],
+    "rot": 0
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "stations": [
+   {
+    "id": "prop_info",
+    "x": 2.2,
+    "z": 0.3,
+    "label": "BROCHURE|Small terraced house, £38,000: details and buy"
+   }
+  ],
+  "lights": [
+   {
+    "x": 2.2,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16767136,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 7.250000000000001,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16767136,
+    "intensity": 11.25,
+    "range": 12.100000000000001
+   },
+   {
+    "x": 12.200000000000001,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16054015,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 15.850000000000001,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16054015,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 19.400000000000002,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16767136,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 23.400000000000002,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16767136,
+    "intensity": 11.25,
+    "range": 11.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Viewing: small terraced house, decent fit-out. The brochure's in the hall",
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.45
+  },
+  "max": {
+   "x": 25.700000762939453,
+   "y": 3.7100000381469727,
+   "z": 26.199999618530274
+  }
+ }
+}

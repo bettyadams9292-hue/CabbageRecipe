@@ -1,0 +1,301 @@
+{
+ "id": "t3d1",
+ "def": {
+  "id": "t3d1",
+  "name": "Northgate Estate",
+  "district": "Northgate",
+  "theme": "residential",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t2d4",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t2d4",
+    "toEntry": "right",
+    "label": "Ashby Moor Court"
+   },
+   {
+    "id": "to_t3d2",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "t3d2",
+    "toEntry": "left",
+    "label": "Northgate Precinct"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "tower",
+    "x0": 0,
+    "x1": 17
+   },
+   {
+    "kind": "shop",
+    "x0": 17,
+    "x1": 25,
+    "label": "SINGH BOOKMAKERS"
+   },
+   {
+    "kind": "tower",
+    "x0": 25,
+    "x1": 40
+   },
+   {
+    "kind": "garages",
+    "x0": 40,
+    "x1": 53
+   },
+   {
+    "kind": "tower",
+    "x0": 53,
+    "x1": 70
+   },
+   {
+    "kind": "garages",
+    "x0": 70,
+    "x1": 80
+   }
+  ],
+  "props": [
+   {
+    "kind": "dumpster",
+    "x": 6.3,
+    "z": -1.32
+   },
+   {
+    "kind": "bin",
+    "x": 43.3,
+    "z": -1.56
+   },
+   {
+    "kind": "dumpster",
+    "x": 51.6,
+    "z": -1.32
+   },
+   {
+    "kind": "bike_rack",
+    "x": 60.4,
+    "z": -1.77
+   },
+   {
+    "kind": "rubbish_bags",
+    "x": 67.3,
+    "z": -1.57
+   },
+   {
+    "kind": "bin",
+    "x": 73.9,
+    "z": -1.56
+   },
+   {
+    "kind": "car",
+    "x": 38,
+    "z": 1.73
+   },
+   {
+    "kind": "barrier",
+    "x": 52.1,
+    "z": 1.7
+   },
+   {
+    "kind": "car",
+    "x": 62.2,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 12,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 180,
+    "x": 34.5,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 16,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 55,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "fighter"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 59,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 24,
+    "lock": [
+     13,
+     35
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "security",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "runner"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "security",
+        "weapon": "torch"
+       },
+       {
+        "archetype": "boxer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 490,
+     "xp": 850
+    },
+    "objective": "Fight your way along Northgate Estate"
+   },
+   {
+    "id": "side",
+    "triggerX": 56,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "runner",
+        "weapon": "torch"
+       },
+       {
+        "archetype": "runner",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "runner"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 340,
+     "xp": 530
+    },
+    "objective": "Fight your way along Northgate Estate"
+   }
+  ],
+  "lights": [
+   {
+    "x": 13,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 34,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 59,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 3,
+  "objective": "Head east through Northgate"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -14.550000190734863
+  },
+  "max": {
+   "x": 80,
+   "y": 50.060001373291016,
+   "z": 3.9065165519714355
+  }
+ }
+}

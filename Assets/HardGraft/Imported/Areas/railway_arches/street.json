@@ -1,0 +1,42 @@
+{
+ "id": "railway_arches",
+ "lane": false,
+ "kerb": 2.4,
+ "farMouths": [],
+ "houses": [],
+ "farHouses": [],
+ "cutGroundBefore": -14,
+ "cutBuildingsBefore": -0.5,
+ "back": -2.55,
+ "front": 2.4,
+ "x0": -16,
+ "x1": 80,
+ "ground": "yard",
+ "minX": 0,
+ "maxX": 64,
+ "mouths": [],
+ "near": {
+  "min": [
+   -0.5,
+   -0.5,
+   -2.52
+  ],
+  "max": [
+   64.29999997615815,
+   2.5999999046325684,
+   0.5
+  ]
+ },
+ "far": {
+  "min": [
+   -0.5,
+   -0.5,
+   -2.52
+  ],
+  "max": [
+   64.29999997615815,
+   2.5999999046325684,
+   0.5
+  ]
+ }
+}

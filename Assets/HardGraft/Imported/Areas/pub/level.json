@@ -1,0 +1,1052 @@
+{
+ "id": "pub",
+ "def": {
+  "id": "pub",
+  "name": "Weatherspoons",
+  "district": "High Street",
+  "theme": "pub",
+  "bounds": {
+   "minX": 0,
+   "maxX": 37,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   },
+   {
+    "id": "cellar",
+    "x": 34.6,
+    "z": -0.7,
+    "facing": -1
+   },
+   {
+    "id": "upstairs",
+    "x": 18.7,
+    "z": -0.7,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "high_street",
+    "toEntry": "pub",
+    "label": "Back out to the High Street"
+   },
+   {
+    "id": "cellar_stairs",
+    "kind": "door",
+    "x": 35.2,
+    "z": -1.6,
+    "to": "pub_cellar",
+    "toEntry": "stairs",
+    "label": "Down the stairs to the cellar",
+    "rep": {
+     "district": "High Street",
+     "min": 40
+    },
+    "lockedText": "Staff only. Ray lets people he trusts down there: get yourself respected on the High Street."
+   },
+   {
+    "id": "upstairs_stairs",
+    "kind": "door",
+    "x": 18.7,
+    "z": -1.6,
+    "to": "pub_room",
+    "toEntry": "stairs",
+    "label": "Up the stairs (Ray’s spare room)",
+    "rep": {
+     "district": "High Street",
+     "min": 15
+    },
+    "lockedText": "Private. Ray only rents the room to people he knows: get your name known on the High Street."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 22,
+    "label": "WEATHERSPOONS",
+    "colour": "#3a1a12"
+   },
+   {
+    "kind": "interior",
+    "x0": 22,
+    "x1": 37,
+    "label": "THE FIRM — FIGHTERS FOR HIRE",
+    "colour": "#2a1410"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bar",
+    "x": 6.5,
+    "z": -0.6
+   },
+   {
+    "kind": "fruit_machine",
+    "x": 10.2,
+    "z": -1.35
+   },
+   {
+    "kind": "pool_table",
+    "x": 14.2,
+    "z": 0.45
+   },
+   {
+    "kind": "jukebox",
+    "x": 17.2,
+    "z": -1.35
+   },
+   {
+    "kind": "dj_booth",
+    "x": 20.6,
+    "z": -1.3
+   },
+   {
+    "kind": "pub_table",
+    "x": 3.4,
+    "z": 0.9
+   },
+   {
+    "kind": "pub_table",
+    "x": 20.2,
+    "z": 0.8
+   },
+   {
+    "kind": "pub_table",
+    "x": 26,
+    "z": 0.95
+   },
+   {
+    "kind": "pub_table",
+    "x": 30.4,
+    "z": 0.95
+   },
+   {
+    "kind": "pub_table",
+    "x": 34.8,
+    "z": 0.95
+   },
+   {
+    "kind": "furniture",
+    "item": "painting",
+    "x": 2.6,
+    "z": -2,
+    "size": [
+     0.5,
+     0.04
+    ],
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.8
+   },
+   {
+    "kind": "furniture",
+    "item": "poster_frame",
+    "x": 4,
+    "z": -2,
+    "size": [
+     0.32,
+     0.03
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 1.8
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_clock",
+    "x": 6.5,
+    "z": -2,
+    "size": [
+     0.22,
+     0.04
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 2.35
+   },
+   {
+    "kind": "furniture",
+    "item": "neon_sign",
+    "x": 14.2,
+    "z": -2,
+    "size": [
+     0.5,
+     0.04
+    ],
+    "colour": "#ffb030",
+    "solid": false,
+    "wallY": 2.2
+   },
+   {
+    "kind": "furniture",
+    "item": "canvas_art",
+    "x": 26,
+    "z": -2,
+    "size": [
+     0.45,
+     0.03
+    ],
+    "colour": "#d84a2a",
+    "solid": false,
+    "wallY": 1.9
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_light",
+    "x": 9,
+    "z": -2,
+    "size": [
+     0.12,
+     0.08
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 2.1
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_light",
+    "x": 24,
+    "z": -2,
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 2.1
+   },
+   {
+    "kind": "furniture",
+    "item": "trophy_cab",
+    "x": 28.2,
+    "z": -1.78,
+    "size": [
+     0.45,
+     0.22
+    ],
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "painting",
+    "x": 31.5,
+    "z": -2,
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.85
+   },
+   {
+    "kind": "furniture",
+    "item": "armchair",
+    "x": 33,
+    "z": -1.55,
+    "size": [
+     0.45,
+     0.42
+    ],
+    "colour": "#5a1a14",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 36.3,
+    "z": -1.85,
+    "size": [
+     0.25,
+     0.25
+    ],
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 30,
+    "z": 0.2,
+    "size": [
+     1.2,
+     0.7
+    ],
+    "colour": "#4a1a14",
+    "solid": false
+   },
+   {
+    "kind": "furniture",
+    "item": "armchair",
+    "x": 1.9,
+    "z": -1.55,
+    "colour": "#3a1a12",
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "f02_05",
+    "x": 6,
+    "z": 3.2,
+    "size": [
+     0.5,
+     0.5
+    ],
+    "colour": "#4a2e1a"
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 5.25,
+    "z": 3.2,
+    "size": [
+     0.23,
+     0.26
+    ],
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 6.75,
+    "z": 3.2,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "decor",
+    "item": "f02_05",
+    "x": 10.5,
+    "z": 4.4,
+    "size": [
+     0.5,
+     0.5
+    ],
+    "colour": "#4a2e1a"
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 9.75,
+    "z": 4.4,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 11.25,
+    "z": 4.4,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "decor",
+    "item": "f02_05",
+    "x": 15,
+    "z": 3,
+    "size": [
+     0.5,
+     0.5
+    ],
+    "colour": "#4a2e1a"
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 14.25,
+    "z": 3,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 15.75,
+    "z": 3,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "decor",
+    "item": "f02_05",
+    "x": 21.5,
+    "z": 3.8,
+    "size": [
+     0.5,
+     0.5
+    ],
+    "colour": "#4a2e1a"
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 20.75,
+    "z": 3.8,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 22.25,
+    "z": 3.8,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "decor",
+    "item": "f02_05",
+    "x": 26,
+    "z": 4.6,
+    "size": [
+     0.5,
+     0.5
+    ],
+    "colour": "#4a2e1a"
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 25.25,
+    "z": 4.6,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 26.75,
+    "z": 4.6,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "decor",
+    "item": "f02_05",
+    "x": 30.5,
+    "z": 3.2,
+    "size": [
+     0.5,
+     0.5
+    ],
+    "colour": "#4a2e1a"
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 29.75,
+    "z": 3.2,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 3
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 31.25,
+    "z": 3.2,
+    "colour": "#7a1414",
+    "solid": true,
+    "rot": 1
+   },
+   {
+    "kind": "fruit_machine",
+    "x": 35.6,
+    "z": 2.6
+   },
+   {
+    "kind": "jukebox",
+    "x": 35.6,
+    "z": 4.2
+   },
+   {
+    "kind": "decor",
+    "item": "chalkboardMenu",
+    "x": 2.4,
+    "z": 2.1,
+    "size": [
+     0.43,
+     0.22
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubBooth",
+    "x": 0.6,
+    "z": 2.9,
+    "size": [
+     0.77,
+     0.4
+    ],
+    "rot": 3
+   },
+   {
+    "kind": "decor",
+    "item": "pubBooth",
+    "x": 0.6,
+    "z": 4.6,
+    "size": [
+     0.77,
+     0.4
+    ],
+    "rot": 3
+   },
+   {
+    "kind": "decor",
+    "item": "highTable",
+    "x": 8.4,
+    "z": 5.1,
+    "size": [
+     0.43,
+     0.43
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 7.5600000000000005,
+    "z": 5.1,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 9.24,
+    "z": 5.1,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "highTable",
+    "x": 13,
+    "z": 5.1,
+    "size": [
+     0.43,
+     0.43
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 12.16,
+    "z": 5.1,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 13.84,
+    "z": 5.1,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 17.76,
+    "z": 5.2,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 19.44,
+    "z": 5.2,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "highTable",
+    "x": 23.8,
+    "z": 2.3,
+    "size": [
+     0.43,
+     0.43
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 22.96,
+    "z": 2.3,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 24.64,
+    "z": 2.3,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "highTable",
+    "x": 33,
+    "z": 5.1,
+    "size": [
+     0.43,
+     0.43
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubStool",
+    "x": 33.84,
+    "z": 5.1,
+    "size": [
+     0.31,
+     0.31
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "f03_27",
+    "x": 28.4,
+    "z": 2.1,
+    "size": [
+     0.57,
+     0.27
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pubDartboard",
+    "x": 15.9,
+    "z": -2,
+    "size": [
+     0.34,
+     0.09
+    ],
+    "wallY": 1.6,
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "wallClock",
+    "x": 12,
+    "z": -2,
+    "size": [
+     0.29,
+     0.05
+    ],
+    "wallY": 2.25,
+    "solid": false
+   }
+  ],
+  "stations": [
+   {
+    "id": "bar",
+    "x": 6.5,
+    "z": 0.2,
+    "label": "Order at the bar (Ray)",
+    "shop": "pub",
+    "npc": {
+     "name": "Ray",
+     "seed": 2210,
+     "body": "male",
+     "top": "tshirt",
+     "topColour": "#2b2e35",
+     "dz": -1.65
+    }
+   },
+   {
+    "id": "pub_fruit",
+    "x": 10.2,
+    "z": -0.55,
+    "label": "Play the fruit machine"
+   },
+   {
+    "id": "pub_pool",
+    "x": 14.2,
+    "z": 1.45,
+    "label": "Play pool (for a stake)"
+   },
+   {
+    "id": "pub_darts",
+    "x": 15.9,
+    "z": -0.6,
+    "label": "Play darts (for a stake)"
+   },
+   {
+    "id": "contact",
+    "x": 3.5,
+    "z": -0.6,
+    "tab": "terry",
+    "label": "Terry Walsh, fixer: jobs",
+    "npc": {
+     "name": "Terry Walsh",
+     "seed": 7301,
+     "body": "male",
+     "top": "shirt",
+     "topColour": "#3a3f4a",
+     "dz": -0.95
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 20.6,
+    "z": 4.75,
+    "label": "Shaz Patel, street fighter",
+    "tab": "shaz",
+    "npc": {
+     "name": "Shaz",
+     "seed": 9101,
+     "body": "female",
+     "top": "hoodie",
+     "topColour": "#7a1414",
+     "dx": 0.15,
+     "dz": -0.95,
+     "pose": "sit",
+     "facing": 1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 22.4,
+    "z": 4.75,
+    "label": "Danny Moran, boxing specialist",
+    "tab": "danny",
+    "npc": {
+     "name": "“Jabs”",
+     "seed": 9102,
+     "body": "male",
+     "top": "tshirt",
+     "topColour": "#1f2a44",
+     "dx": -0.15,
+     "dz": -0.95,
+     "pose": "sit",
+     "facing": -1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 23.4,
+    "z": 3.75,
+    "label": "Mia Chen, fast and agile fighter",
+    "tab": "mia",
+    "npc": {
+     "name": "Mia",
+     "seed": 9103,
+     "body": "female",
+     "top": "vest",
+     "topColour": "#e8e4dc",
+     "dx": 0,
+     "dz": -0.6,
+     "pose": "talk",
+     "facing": 1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 24.2,
+    "z": 3.75,
+    "label": "Leah Grant, defensive fighter",
+    "tab": "leah",
+    "npc": {
+     "name": "Leah",
+     "seed": 9104,
+     "body": "female",
+     "top": "tshirt",
+     "topColour": "#f0eee8",
+     "dx": 0,
+     "dz": -0.6,
+     "pose": "talk",
+     "facing": -1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 25.1,
+    "z": 5.5,
+    "label": "Jonno Price, wrestler",
+    "tab": "jonno",
+    "npc": {
+     "name": "Jonno",
+     "seed": 9105,
+     "body": "male",
+     "top": "vest",
+     "topColour": "#2a5a3a",
+     "dx": 0.15,
+     "dz": -0.9,
+     "pose": "sit",
+     "facing": 1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 26.9,
+    "z": 5.5,
+    "label": "Lee “Tank” Riley, heavyweight brawler",
+    "tab": "tank",
+    "npc": {
+     "name": "Tank",
+     "seed": 9106,
+     "body": "male",
+     "top": "puffer",
+     "topColour": "#1a1a1a",
+     "dx": -0.15,
+     "dz": -0.9,
+     "pose": "sit",
+     "facing": -1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 27.7,
+    "z": 3.7,
+    "label": "Reg Abbott, experienced street fighter",
+    "tab": "reg",
+    "npc": {
+     "name": "Old Reg",
+     "seed": 9107,
+     "body": "male",
+     "top": "coat",
+     "topColour": "#3a2a1a",
+     "dx": 0,
+     "dz": -0.6,
+     "pose": "talk",
+     "facing": 1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 28.7,
+    "z": 3.7,
+    "label": "Kayleigh Marsh, muay thai scrapper",
+    "tab": "kay",
+    "npc": {
+     "name": "Kay",
+     "seed": 9108,
+     "body": "female",
+     "top": "vest",
+     "topColour": "#a01818",
+     "dx": 0,
+     "dz": -0.6,
+     "pose": "talk",
+     "facing": -1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 29.6,
+    "z": 4.15,
+    "label": "Paddy Doyle, dirty street brawler",
+    "tab": "paddy",
+    "npc": {
+     "name": "Paddy",
+     "seed": 9109,
+     "body": "male",
+     "top": "hoodie",
+     "topColour": "#3a4a2a",
+     "dx": 0.15,
+     "dz": -0.95,
+     "pose": "sit",
+     "facing": 1
+    }
+   },
+   {
+    "id": "recruit",
+    "x": 31.4,
+    "z": 4.15,
+    "label": "Dean “Bats” Carter, weapons specialist",
+    "tab": "dean",
+    "npc": {
+     "name": "Bats",
+     "seed": 9110,
+     "body": "male",
+     "top": "puffer",
+     "topColour": "#22324a",
+     "dx": -0.15,
+     "dz": -0.95,
+     "pose": "sit",
+     "facing": -1
+    }
+   }
+  ],
+  "pickups": [
+   {
+    "id": "cue",
+    "kind": "item",
+    "item": "w_pool_cue",
+    "x": 12.4,
+    "z": -0.6
+   },
+   {
+    "id": "cue2",
+    "kind": "item",
+    "item": "w_pool_cue",
+    "x": 16.2,
+    "z": 1.15
+   }
+  ],
+  "containers": [
+   {
+    "id": "fruit",
+    "kind": "till",
+    "x": 10.2,
+    "z": -0.8,
+    "label": "Shake the fruit machine",
+    "fixed": [
+     {
+      "id": "coin_rare"
+     }
+    ],
+    "cash": 12
+   },
+   {
+    "id": "pub_till",
+    "kind": "till",
+    "x": 7.8,
+    "z": 0.2,
+    "label": "Empty the till",
+    "loot": "till",
+    "requires": "pub_robbable",
+    "lockedText": "Ray’s got one eye on the till."
+   }
+  ],
+  "breakables": [
+   {
+    "id": "chair1",
+    "kind": "chair",
+    "x": 2.4,
+    "z": 0.2,
+    "hp": 1,
+    "drops": "chair"
+   },
+   {
+    "id": "chair2",
+    "kind": "chair",
+    "x": 17.9,
+    "z": 0.95,
+    "hp": 1,
+    "drops": "chair"
+   },
+   {
+    "id": "table3",
+    "kind": "table",
+    "x": 8.6,
+    "z": 1,
+    "hp": 2,
+    "drops": "table_leg"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "lock_in",
+    "triggerX": 12,
+    "optional": true,
+    "chance": 0.3333333333333333,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "pool_cue"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 50,
+     "xp": 140
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16756832,
+    "intensity": 10,
+    "range": 12.4
+   },
+   {
+    "x": 14,
+    "y": 2.6,
+    "z": 2.5,
+    "colour": 16765072,
+    "intensity": 11.25,
+    "range": 12.4
+   },
+   {
+    "x": 20,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16756832,
+    "intensity": 8.75,
+    "range": 12.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "A pint, a game of pool, and the regulars looking for trouble",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 37.29999923706055,
+   "y": 3.444999933242798,
+   "z": 26.199999618530274
+  }
+ }
+}

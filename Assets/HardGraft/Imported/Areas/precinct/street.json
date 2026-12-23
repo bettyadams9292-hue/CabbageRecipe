@@ -1,0 +1,47 @@
+{
+ "id": "precinct",
+ "lane": false,
+ "kerb": 2.4,
+ "farMouths": [],
+ "houses": [],
+ "farHouses": [],
+ "cutGroundBefore": null,
+ "cutBuildingsBefore": null,
+ "back": -2.55,
+ "front": 2.4,
+ "x0": 0,
+ "x1": 88,
+ "ground": "plaza",
+ "minX": 0,
+ "maxX": 88,
+ "mouths": [
+  {
+   "x": 41.5,
+   "half": 8.85
+  }
+ ],
+ "near": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.550000190734863
+  ],
+  "max": [
+   88,
+   6.949999809265137,
+   3.0250000953674316
+  ]
+ },
+ "far": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.550000190734863
+  ],
+  "max": [
+   88,
+   6.949999809265137,
+   3.0250000953674316
+  ]
+ }
+}

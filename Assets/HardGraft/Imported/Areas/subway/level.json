@@ -1,0 +1,416 @@
+{
+ "id": "subway",
+ "def": {
+  "id": "subway",
+  "name": "Ring Road Subway",
+  "district": "The Subway",
+  "theme": "subway",
+  "bounds": {
+   "minX": 0,
+   "maxX": 72,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 70,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "estate",
+    "x": 66,
+    "z": -0.9,
+    "facing": -1
+   },
+   {
+    "id": "platform",
+    "x": 8,
+    "z": -0.9,
+    "facing": 1
+   },
+   {
+    "id": "metro_tanner_road",
+    "x": 8,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "from_railway_arches",
+    "x": 18.5,
+    "z": -0.9,
+    "facing": -1
+   },
+   {
+    "id": "from_chandlers_lane",
+    "x": 51.5,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "estate_stairs",
+    "kind": "door",
+    "x": 66,
+    "z": -1.5,
+    "to": "estate",
+    "toEntry": "subway",
+    "label": "Subway steps to the estate"
+   },
+   {
+    "id": "metro_tanner_road",
+    "kind": "door",
+    "x": 8,
+    "z": -1.5,
+    "to": "metro_tanner_road",
+    "toEntry": "street",
+    "label": "Down to Tanner Road station",
+    "requires": "boss_gaffer",
+    "lockedText": "Shutters down. Tanner Road station opens once the Gaffer’s off the High Street."
+   },
+   {
+    "id": "to_market",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "market",
+    "toEntry": "right",
+    "label": "Old Market"
+   },
+   {
+    "id": "to_city",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 72,
+    "z": 0,
+    "to": "city",
+    "toEntry": "left",
+    "label": "Market Square"
+   },
+   {
+    "id": "turn_railway_arches",
+    "kind": "door",
+    "junction": true,
+    "x": 18.5,
+    "z": -1.5,
+    "to": "railway_arches",
+    "toEntry": "right",
+    "label": "Turn into The Railway Arches"
+   },
+   {
+    "id": "turn_chandlers_lane",
+    "kind": "door",
+    "junction": true,
+    "x": 51.5,
+    "z": -1.5,
+    "to": "chandlers_lane",
+    "toEntry": "left",
+    "label": "Turn into Chandler’s Lane"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "subway",
+    "x0": 0,
+    "x1": 72
+   }
+  ],
+  "walls": [
+   {
+    "minX": 62,
+    "maxX": 72,
+    "minZ": -0.6,
+    "maxZ": -0.45
+   }
+  ],
+  "gates": [
+   {
+    "id": "stairs_gate",
+    "x": 62,
+    "z0": -1.7,
+    "z1": -0.45,
+    "openFlag": "shortcut_subway",
+    "label": "Stairs gate"
+   }
+  ],
+  "levers": [
+   {
+    "id": "gate_lever",
+    "x": 44,
+    "z": -1.2,
+    "sets": "shortcut_subway",
+    "label": "Pull the gate lever",
+    "doneText": "Shortcut open: the subway stairs now lead to the estate"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 4,
+    "z": -1.25
+   },
+   {
+    "kind": "trolley",
+    "x": 20,
+    "z": 0.09
+   },
+   {
+    "kind": "barrier",
+    "x": 30,
+    "z": -1.4
+   },
+   {
+    "kind": "cone",
+    "x": 36,
+    "z": 0.6
+   },
+   {
+    "kind": "bin",
+    "x": 52.75,
+    "z": -0.52
+   },
+   {
+    "kind": "crates",
+    "x": 64,
+    "z": -0.66
+   },
+   {
+    "kind": "security_post",
+    "item": "post_high",
+    "x": 13,
+    "z": -1.9,
+    "solid": false
+   },
+   {
+    "kind": "lamp_post",
+    "x": 16,
+    "z": 0.31
+   },
+   {
+    "kind": "bench",
+    "x": 24,
+    "z": -1.75
+   },
+   {
+    "kind": "drum",
+    "x": 27.4,
+    "z": -1.85
+   },
+   {
+    "kind": "kiosk",
+    "x": 34,
+    "z": -1.95,
+    "size": [
+     1,
+     0.5
+    ],
+    "label": "NEWS"
+   },
+   {
+    "kind": "lamp_post",
+    "x": 40,
+    "z": 0.31
+   },
+   {
+    "kind": "cardboard",
+    "x": 44,
+    "z": -1.8
+   },
+   {
+    "kind": "vending",
+    "x": 46.6,
+    "z": -1.85
+   },
+   {
+    "kind": "bike_rack",
+    "x": 56.5,
+    "z": -1.85
+   },
+   {
+    "kind": "security_post",
+    "item": "post_medium",
+    "x": 59,
+    "z": -1.9,
+    "solid": false
+   },
+   {
+    "kind": "sign_post",
+    "x": 61,
+    "z": 0.31
+   }
+  ],
+  "pickups": [
+   {
+    "id": "meal_deal",
+    "kind": "item",
+    "item": "meal_deal",
+    "x": 26,
+    "z": 0.4
+   },
+   {
+    "id": "busker_hat",
+    "kind": "cash",
+    "x": 12,
+    "z": -1,
+    "amount": 15
+   },
+   {
+    "id": "tile_stash",
+    "kind": "secret",
+    "x": 70,
+    "z": -1.3,
+    "label": "Behind a loose tile",
+    "reward": {
+     "items": [
+      "mouthguard",
+      "chain_silver"
+     ]
+    }
+   },
+   {
+    "id": "skateboard",
+    "kind": "item",
+    "item": "w_skateboard",
+    "x": 33,
+    "z": 0.9
+   }
+  ],
+  "containers": [
+   {
+    "id": "bin",
+    "kind": "bin",
+    "x": 4,
+    "z": -0.7,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "bin2",
+    "kind": "bin",
+    "x": 52,
+    "z": 0.7,
+    "label": "Search the bin",
+    "loot": "bin"
+   }
+  ],
+  "weather": "indoors",
+  "encounters": [
+   {
+    "id": "underpass",
+    "triggerX": 22,
+    "lock": [
+     12,
+     36
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "hothead"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "grappler"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bat"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 80,
+     "xp": 260
+    },
+    "objective": "Get through the underpass"
+   },
+   {
+    "id": "night_bus_lot",
+    "triggerX": 54,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 60,
+     "xp": 180
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 8,
+    "y": 2.8,
+    "z": -0.4,
+    "colour": 15269872,
+    "intensity": 8,
+    "range": 9
+   },
+   {
+    "x": 24,
+    "y": 2.8,
+    "z": -0.4,
+    "colour": 15269872,
+    "intensity": 8,
+    "range": 9
+   },
+   {
+    "x": 40,
+    "y": 2.8,
+    "z": -0.4,
+    "colour": 15269872,
+    "intensity": 8,
+    "range": 9
+   },
+   {
+    "x": 58,
+    "y": 2.8,
+    "z": -0.4,
+    "colour": 15269872,
+    "intensity": 8,
+    "range": 9
+   }
+  ],
+  "objective": "Through the subway to the City Centre"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -10.149999618530273
+  },
+  "max": {
+   "x": 72,
+   "y": 23.059999465942383,
+   "z": 3.926635503768921
+  }
+ }
+}

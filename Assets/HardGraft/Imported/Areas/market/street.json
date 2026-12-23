@@ -1,0 +1,52 @@
+{
+ "id": "market",
+ "lane": false,
+ "kerb": 2,
+ "farMouths": [
+  {
+   "x": 70.27165169460301,
+   "half": 7.5
+  }
+ ],
+ "houses": [],
+ "farHouses": [],
+ "cutGroundBefore": null,
+ "cutBuildingsBefore": null,
+ "back": -2.1500000000000004,
+ "front": 2,
+ "x0": 0,
+ "x1": 76,
+ "ground": "plaza",
+ "minX": 0,
+ "maxX": 76,
+ "mouths": [
+  {
+   "x": 5.731271497746766,
+   "half": 7.5
+  }
+ ],
+ "near": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.119999885559082
+  ],
+  "max": [
+   76,
+   13,
+   2.625
+  ]
+ },
+ "far": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.119999885559082
+  ],
+  "max": [
+   76,
+   13,
+   2.625
+  ]
+ }
+}

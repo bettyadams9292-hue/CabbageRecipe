@@ -1,0 +1,319 @@
+{
+ "id": "t2d4",
+ "def": {
+  "id": "t2d4",
+  "name": "Ashby Moor Court",
+  "district": "Ashby Moor",
+  "theme": "residential",
+  "bounds": {
+   "minX": 0,
+   "maxX": 108,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 106,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t2d3",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t2d3",
+    "toEntry": "right",
+    "label": "Ashby Moor Parade"
+   },
+   {
+    "id": "to_t3d1",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 108,
+    "z": 0,
+    "to": "t3d1",
+    "toEntry": "left",
+    "label": "Northgate Estate",
+    "requires": "boss_town2",
+    "lockedText": "Silas Crowther holds the road out of Ashby Moor. Beat The Millowner first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "tower",
+    "x0": 0,
+    "x1": 15
+   },
+   {
+    "kind": "fence",
+    "x0": 15,
+    "x1": 25
+   },
+   {
+    "kind": "tower",
+    "x0": 25,
+    "x1": 39
+   },
+   {
+    "kind": "fence",
+    "x0": 39,
+    "x1": 48
+   },
+   {
+    "kind": "tower",
+    "x0": 48,
+    "x1": 66
+   },
+   {
+    "kind": "fence",
+    "x0": 66,
+    "x1": 74
+   },
+   {
+    "kind": "tower",
+    "x0": 74,
+    "x1": 88
+   },
+   {
+    "kind": "shop",
+    "x0": 88,
+    "x1": 98
+   },
+   {
+    "kind": "garages",
+    "x0": 98,
+    "x1": 108
+   }
+  ],
+  "props": [
+   {
+    "kind": "dumpster",
+    "x": 7.5,
+    "z": -1.32
+   },
+   {
+    "kind": "bench",
+    "x": 14.5,
+    "z": -1.64
+   },
+   {
+    "kind": "bike_rack",
+    "x": 22.6,
+    "z": -1.77
+   },
+   {
+    "kind": "bench",
+    "x": 50,
+    "z": -1.64
+   },
+   {
+    "kind": "bike_rack",
+    "x": 57.1,
+    "z": -1.77
+   },
+   {
+    "kind": "rubbish_bags",
+    "x": 66.6,
+    "z": -1.57
+   },
+   {
+    "kind": "bin",
+    "x": 75.4,
+    "z": -1.56
+   },
+   {
+    "kind": "abandoned_car",
+    "x": 10.1,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 52,
+    "z": 1.73
+   },
+   {
+    "kind": "abandoned_car",
+    "x": 65.2,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 21,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 185,
+    "x": 56,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 16,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 72,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "fighter"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 85,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 37,
+    "lock": [
+     26,
+     48
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "tooled"
+       },
+       {
+        "archetype": "grappler",
+        "weapon": "hammer"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "hammer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "docker",
+        "weapon": "wrench"
+       },
+       {
+        "archetype": "grappler"
+       },
+       {
+        "archetype": "casual"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 530,
+     "xp": 850
+    },
+    "objective": "Fight your way along Ashby Moor Court"
+   },
+   {
+    "id": "boss",
+    "triggerX": 92,
+    "lock": [
+     80,
+     106
+    ],
+    "optional": false,
+    "boss": "town2",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Silas Crowther runs Ashby Moor from the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 13,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 37,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 63,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 84,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16756848,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 2,
+  "objective": "Find Silas Crowther"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.7190001010894775
+  },
+  "max": {
+   "x": 107.85000000298024,
+   "y": 4.400000095367432,
+   "z": 3.7570114135742188
+  }
+ }
+}

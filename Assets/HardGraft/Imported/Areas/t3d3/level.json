@@ -1,0 +1,378 @@
+{
+ "id": "t3d3",
+ "def": {
+  "id": "t3d3",
+  "name": "Northgate Market Street",
+  "district": "Northgate",
+  "theme": "high_street",
+  "bounds": {
+   "minX": 0,
+   "maxX": 100,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 98,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t3d2",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t3d2",
+    "toEntry": "right",
+    "label": "Northgate Precinct"
+   },
+   {
+    "id": "to_t3d4",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 100,
+    "z": 0,
+    "to": "t3d4",
+    "toEntry": "left",
+    "label": "Northgate Gate"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "shop",
+    "x0": 0,
+    "x1": 9,
+    "label": "BRIDGE TECH ZONE"
+   },
+   {
+    "kind": "shop",
+    "x0": 9,
+    "x1": 18,
+    "label": "ASHCROFT CARPET & FURNITURE"
+   },
+   {
+    "kind": "shop",
+    "x0": 18,
+    "x1": 27,
+    "label": "RED COFFEE"
+   },
+   {
+    "kind": "shop",
+    "x0": 27,
+    "x1": 37,
+    "label": "HARGREAVES PAWN & GOLD"
+   },
+   {
+    "kind": "shop",
+    "x0": 37,
+    "x1": 47,
+    "label": "BELL PHONE REPAIRS"
+   },
+   {
+    "kind": "shop",
+    "x0": 47,
+    "x1": 57,
+    "label": "ROYAL NAILS"
+   },
+   {
+    "kind": "shop",
+    "x0": 57,
+    "x1": 65,
+    "label": "ODELL OFF LICENCE"
+   },
+   {
+    "kind": "office",
+    "x0": 65,
+    "x1": 76,
+    "label": "HOLROYD HOUSE"
+   },
+   {
+    "kind": "showroom",
+    "x0": 76,
+    "x1": 85,
+    "label": "BELL MOTORS"
+   },
+   {
+    "kind": "shop",
+    "x0": 85,
+    "x1": 100,
+    "label": "MARLOWE HAIR & BEAUTY"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 4.7,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 11.5,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 17.5,
+    "z": -1.64
+   },
+   {
+    "kind": "planter",
+    "x": 21.1,
+    "z": -1.52
+   },
+   {
+    "kind": "bin",
+    "x": 52.4,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 57.9,
+    "z": -1.64
+   },
+   {
+    "kind": "planter",
+    "x": 65.5,
+    "z": -1.52
+   },
+   {
+    "kind": "bin",
+    "x": 71.75,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 78.3,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 86.3,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 92.45,
+    "z": -1.64
+   },
+   {
+    "kind": "car",
+    "x": 8.7,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 15.6,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 24.1,
+    "z": 1.73
+   },
+   {
+    "kind": "bus",
+    "x": 59.6,
+    "z": 2.03
+   },
+   {
+    "kind": "van",
+    "x": 73.4,
+    "z": 1.83
+   },
+   {
+    "kind": "car",
+    "x": 84.2,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 9,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 210,
+    "x": 44,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 17,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 68,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "fighter"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 79,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 38,
+    "lock": [
+     27,
+     49
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "bouncer",
+        "weapon": "baseball_bat"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 570,
+     "xp": 950
+    },
+    "objective": "Fight your way along Northgate Market Street"
+   },
+   {
+    "id": "side",
+    "triggerX": 71,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "boxer",
+        "weapon": "torch"
+       },
+       {
+        "archetype": "boxer",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "security",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "bouncer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 340,
+     "xp": 530
+    },
+    "objective": "Fight your way along Northgate Market Street"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 32,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 57,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 80,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 3,
+  "objective": "Head east through Northgate"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -48.24750518798828
+  },
+  "max": {
+   "x": 113.2671890258789,
+   "y": 61.624229431152344,
+   "z": 8.800000190734863
+  }
+ }
+}

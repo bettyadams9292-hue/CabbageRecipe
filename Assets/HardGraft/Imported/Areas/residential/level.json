@@ -1,0 +1,503 @@
+{
+ "id": "residential",
+ "def": {
+  "id": "residential",
+  "name": "Hollins Estate",
+  "district": "Hollins",
+  "theme": "residential",
+  "bounds": {
+   "minX": 0,
+   "maxX": 86,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 84,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "tattoo",
+    "x": 50.6,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_h_hollins_27",
+    "x": 56.7,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_f_hollins_41",
+    "x": 25.6,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_f_fairclough_12",
+    "x": 69,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "from_mill_lane",
+    "x": 60,
+    "z": -0.9,
+    "facing": 1
+   },
+   {
+    "id": "from_terrace_walk",
+    "x": 10,
+    "z": -0.9,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "tattoo_door",
+    "kind": "door",
+    "x": 50.6,
+    "z": -1.6,
+    "to": "tattoo_studio",
+    "toEntry": "door",
+    "label": "Into Ink & Iron (tattoos)"
+   },
+   {
+    "id": "prop_h_hollins_27",
+    "kind": "door",
+    "x": 56.7,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "h_hollins_27",
+    "label": "27 Hollins Road: semi-detached house for sale"
+   },
+   {
+    "id": "prop_f_hollins_41",
+    "kind": "door",
+    "x": 25.6,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "f_hollins_41",
+    "label": "Flat 41, Hollins House: budget flat for sale"
+   },
+   {
+    "id": "prop_f_fairclough_12",
+    "kind": "door",
+    "x": 69,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "f_fairclough_12",
+    "label": "Flat 12, Fairclough Court: one-bedroom flat for sale"
+   },
+   {
+    "id": "to_leisure",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "leisure",
+    "toEntry": "right",
+    "label": "Leisure Park"
+   },
+   {
+    "id": "to_estate",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 86,
+    "z": 0,
+    "to": "estate",
+    "toEntry": "left",
+    "label": "Tanner Road Estate"
+   },
+   {
+    "id": "turn_mill_lane",
+    "kind": "door",
+    "junction": true,
+    "x": 60,
+    "z": -1.5,
+    "to": "mill_lane",
+    "toEntry": "left",
+    "label": "Turn into Mill Lane"
+   },
+   {
+    "id": "turn_terrace_walk",
+    "kind": "door",
+    "junction": true,
+    "x": 10,
+    "z": -1.5,
+    "to": "terrace_walk",
+    "toEntry": "right",
+    "label": "Turn into Terrace Walk"
+   }
+  ],
+  "stations": [
+   {
+    "id": "cash_hatch",
+    "x": 37.5,
+    "z": -1.1,
+    "label": "Stash Converters pawn hatch (worst rates)"
+   },
+   {
+    "id": "contact",
+    "x": 47.6,
+    "z": -1,
+    "tab": "kez",
+    "label": "Kez, dealer: jobs",
+    "npc": {
+     "name": "Kez",
+     "seed": 7303,
+     "body": "male",
+     "top": "hoodie",
+     "topColour": "#1b1d22",
+     "dz": -0.65
+    }
+   }
+  ],
+  "facades": [
+   {
+    "kind": "semi",
+    "x0": 0,
+    "x1": 20
+   },
+   {
+    "kind": "tower",
+    "x0": 20,
+    "x1": 34,
+    "label": "HOLLINS HOUSE 1-64"
+   },
+   {
+    "kind": "shop",
+    "x0": 34,
+    "x1": 41,
+    "label": "STASH CONVERTERS",
+    "colour": "#6b2d82"
+   },
+   {
+    "kind": "garages",
+    "x0": 41,
+    "x1": 46
+   },
+   {
+    "kind": "shop",
+    "x0": 46,
+    "x1": 53,
+    "label": "INK & IRON TATTOO",
+    "colour": "#141418"
+   },
+   {
+    "kind": "semi",
+    "x0": 53,
+    "x1": 62
+   },
+   {
+    "kind": "tower",
+    "x0": 62,
+    "x1": 76,
+    "label": "FAIRCLOUGH COURT"
+   },
+   {
+    "kind": "terrace",
+    "x0": 76,
+    "x1": 86
+   }
+  ],
+  "props": [
+   {
+    "kind": "car",
+    "x": 8,
+    "z": 1.73,
+    "colour": "#4a4d55"
+   },
+   {
+    "kind": "bin",
+    "x": 15,
+    "z": -1.55
+   },
+   {
+    "kind": "bin",
+    "x": 15.8,
+    "z": -1.55,
+    "colour": "#2a3f7a"
+   },
+   {
+    "kind": "abandoned_car",
+    "x": 30,
+    "z": 1.73
+   },
+   {
+    "kind": "rubbish_bags",
+    "x": 42.5,
+    "z": -1.5
+   },
+   {
+    "kind": "trolley",
+    "x": 44,
+    "z": 0.09
+   },
+   {
+    "kind": "lamp_post",
+    "x": 49.5,
+    "z": -1.85
+   },
+   {
+    "kind": "bike_rack",
+    "x": 53.6,
+    "z": -1.7
+   },
+   {
+    "kind": "cardboard",
+    "x": 66,
+    "z": -0.51
+   },
+   {
+    "kind": "dumpster",
+    "x": 72,
+    "z": -1.3
+   },
+   {
+    "kind": "car",
+    "x": 80,
+    "z": 1.73,
+    "colour": "#7d1a1a"
+   }
+  ],
+  "pickups": [
+   {
+    "id": "crisps",
+    "kind": "item",
+    "item": "meal_deal",
+    "x": 12,
+    "z": -0.6
+   },
+   {
+    "id": "tenner",
+    "kind": "cash",
+    "x": 44,
+    "z": 0.6,
+    "amount": 10
+   },
+   {
+    "id": "hammer",
+    "kind": "item",
+    "item": "w_hammer",
+    "x": 58,
+    "z": 0.9
+   },
+   {
+    "id": "garden_fork",
+    "kind": "item",
+    "item": "w_garden_fork",
+    "x": 5,
+    "z": -1.2
+   },
+   {
+    "id": "stairwell_stash",
+    "kind": "secret",
+    "x": 27,
+    "z": -1.85,
+    "label": "Under the stairwell",
+    "reward": {
+     "cash": 35,
+     "items": [
+      "beanie",
+      "earring_silver"
+     ]
+    }
+   },
+   {
+    "id": "garage_stash",
+    "kind": "secret",
+    "x": 45.5,
+    "z": -1.85,
+    "label": "Inside an open garage",
+    "reward": {
+     "items": [
+      "rare_trainers_worn"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "bins",
+    "kind": "bin",
+    "x": 15.4,
+    "z": -1,
+    "label": "Search the wheelie bins",
+    "loot": "bin"
+   },
+   {
+    "id": "wreck",
+    "kind": "car",
+    "x": 30,
+    "z": 0.2,
+    "label": "Search the burnt-out car",
+    "loot": "car"
+   },
+   {
+    "id": "bags",
+    "kind": "bag",
+    "x": 42.5,
+    "z": -0.9,
+    "label": "Search the rubbish bags",
+    "loot": "bin"
+   },
+   {
+    "id": "dumpster",
+    "kind": "dumpster",
+    "x": 72,
+    "z": -0.55,
+    "label": "Search the dumpster",
+    "loot": "dumpster"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "boxes",
+    "kind": "boxes",
+    "x": 64,
+    "z": -1.4,
+    "hp": 1,
+    "loot": "bin"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "stairwell",
+    "triggerX": 64,
+    "lock": [
+     52,
+     80
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bottle"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 40,
+     "xp": 120
+    },
+    "objective": "Get past the Hollins lads"
+   },
+   {
+    "id": "garages",
+    "triggerX": 40,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 30,
+     "xp": 80
+    }
+   },
+   {
+    "id": "king",
+    "triggerX": 18,
+    "lock": [
+     4,
+     32
+    ],
+    "optional": false,
+    "boss": "estate_king",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Find the Estate King by Hollins House"
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16756832,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 40,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16756832,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 68,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16756832,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "objective": "Head west through Hollins"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -14.550000190734863
+  },
+  "max": {
+   "x": 86,
+   "y": 50.060001373291016,
+   "z": 3.8553640842437744
+  }
+ }
+}

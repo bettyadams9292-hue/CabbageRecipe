@@ -1,0 +1,199 @@
+{
+ "id": "pawn_shop",
+ "def": {
+  "id": "pawn_shop",
+  "name": "Cash Degenerator",
+  "district": "City Centre",
+  "theme": "pawn",
+  "bounds": {
+   "minX": 0,
+   "maxX": 14,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 12.6,
+    "z": 0.4,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 13.4,
+    "z": 0.9,
+    "to": "city",
+    "toEntry": "pawn",
+    "label": "Back out to Market Square"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 14,
+    "label": "CASH DEGENERATOR — WE BUY GOLD",
+    "colour": "#3a3428"
+   }
+  ],
+  "props": [
+   {
+    "kind": "display_cabinet",
+    "x": 2.3,
+    "z": -1.25
+   },
+   {
+    "kind": "display_cabinet",
+    "x": 4.2,
+    "z": -1.25
+   },
+   {
+    "kind": "glass_counter",
+    "x": 7.2,
+    "z": -0.6
+   },
+   {
+    "kind": "shop_shelf",
+    "x": 10.4,
+    "z": -1.4
+   },
+   {
+    "kind": "display_cabinet",
+    "x": 3.4,
+    "z": 1.05
+   },
+   {
+    "kind": "glass_counter",
+    "x": 5,
+    "z": 3
+   },
+   {
+    "kind": "display_cabinet",
+    "x": 9.4,
+    "z": 3.8
+   },
+   {
+    "kind": "shop_shelf",
+    "x": 12.2,
+    "z": 4.8,
+    "size": [
+     1,
+     0.3
+    ]
+   },
+   {
+    "kind": "tv",
+    "x": 2.6,
+    "z": 4.4
+   },
+   {
+    "kind": "decor",
+    "item": "f03_30",
+    "x": 1.6,
+    "z": 2.4,
+    "size": [
+     0.57,
+     0.27
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "arcadeCabinet",
+    "x": 12.8,
+    "z": 2.3,
+    "size": [
+     0.34,
+     0.42
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "f01_07",
+    "x": 6.8,
+    "z": 5,
+    "size": [
+     0.73,
+     0.26
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "poorSafe",
+    "x": 10.4,
+    "z": 2.3,
+    "size": [
+     0.45,
+     0.42
+    ]
+   }
+  ],
+  "containers": [
+   {
+    "id": "pawn_till",
+    "kind": "till",
+    "x": 8.4,
+    "z": 0.2,
+    "label": "Empty the till",
+    "loot": "till",
+    "requires": "pawn_robbable",
+    "lockedText": "Mr Kaur’s watching you like a hawk."
+   }
+  ],
+  "stations": [
+   {
+    "id": "pawn_counter",
+    "x": 7.2,
+    "z": 0.2,
+    "label": "Talk to Mr Kaur (pawnbroker)",
+    "shop": "pawn",
+    "npc": {
+     "name": "Mr Kaur",
+     "seed": 9031,
+     "body": "male",
+     "top": "coat",
+     "topColour": "#3a3d44",
+     "dz": -1.65
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 3,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16773320,
+    "intensity": 10,
+    "range": 12.4
+   },
+   {
+    "x": 9,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16773320,
+    "intensity": 10,
+    "range": 12.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Sell your valuables at the counter",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 14.300000190734863,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

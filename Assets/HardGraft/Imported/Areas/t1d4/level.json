@@ -1,0 +1,322 @@
+{
+ "id": "t1d4",
+ "def": {
+  "id": "t1d4",
+  "name": "Saltmere Strip",
+  "district": "Saltmere",
+  "theme": "nightlife",
+  "bounds": {
+   "minX": 0,
+   "maxX": 104,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 102,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t1d3",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t1d3",
+    "toEntry": "right",
+    "label": "Saltmere Quay"
+   },
+   {
+    "id": "to_t2d1",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 104,
+    "z": 0,
+    "to": "t2d1",
+    "toEntry": "left",
+    "label": "Ashby Moor Street",
+    "requires": "boss_town1",
+    "lockedText": "Morwenna Pike holds the road out of Saltmere. Beat The Harbourmaster first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "casino",
+    "x0": 0,
+    "x1": 15
+   },
+   {
+    "kind": "club",
+    "x0": 15,
+    "x1": 25,
+    "label": "CLUB EMBER"
+   },
+   {
+    "kind": "casino",
+    "x0": 25,
+    "x1": 40
+   },
+   {
+    "kind": "shop",
+    "x0": 40,
+    "x1": 48,
+    "label": "OKAFOR FRIED CHICKEN"
+   },
+   {
+    "kind": "club",
+    "x0": 48,
+    "x1": 57,
+    "label": "CLUB RUBY"
+   },
+   {
+    "kind": "pub",
+    "x0": 57,
+    "x1": 68,
+    "label": "BELL’S BAR"
+   },
+   {
+    "kind": "club",
+    "x0": 68,
+    "x1": 80
+   },
+   {
+    "kind": "club",
+    "x0": 80,
+    "x1": 90
+   },
+   {
+    "kind": "club",
+    "x0": 90,
+    "x1": 104
+   }
+  ],
+  "props": [
+   {
+    "kind": "barrier",
+    "x": 6.3,
+    "z": -1.77
+   },
+   {
+    "kind": "phonebox",
+    "x": 11.5,
+    "z": -1.99
+   },
+   {
+    "kind": "bin",
+    "x": 17.4,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 48,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 53.35,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 62.9,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 69,
+    "z": -1.56
+   },
+   {
+    "kind": "car",
+    "x": 10.5,
+    "z": 1.73
+   },
+   {
+    "kind": "van",
+    "x": 51.7,
+    "z": 1.83
+   },
+   {
+    "kind": "van",
+    "x": 65.5,
+    "z": 1.83
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 9,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 145,
+    "x": 48,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 20,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 65,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "street_mid"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 83,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 32,
+    "lock": [
+     21,
+     43
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "knifeman",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "hooded",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 450,
+     "xp": 700
+    },
+    "objective": "Fight your way along Saltmere Strip"
+   },
+   {
+    "id": "boss",
+    "triggerX": 88,
+    "lock": [
+     76,
+     102
+    ],
+    "optional": false,
+    "boss": "town1",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bouncer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Morwenna Pike runs Saltmere from the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 34,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 56,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 79,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16734920,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 1,
+  "objective": "Find Morwenna Pike"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -14.390000343322754
+  },
+  "max": {
+   "x": 104,
+   "y": 20.059999465942383,
+   "z": 3.8793182373046875
+  }
+ }
+}

@@ -1,0 +1,321 @@
+{
+ "id": "t3d2",
+ "def": {
+  "id": "t3d2",
+  "name": "Northgate Precinct",
+  "district": "Northgate",
+  "theme": "precinct",
+  "bounds": {
+   "minX": 0,
+   "maxX": 84,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 82,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t3d1",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t3d1",
+    "toEntry": "right",
+    "label": "Northgate Estate"
+   },
+   {
+    "id": "to_t3d3",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 84,
+    "z": 0,
+    "to": "t3d3",
+    "toEntry": "left",
+    "label": "Northgate Market Street"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "precinct",
+    "x0": 0,
+    "x1": 9,
+    "label": "SILVER POUND SHOP"
+   },
+   {
+    "kind": "precinct",
+    "x0": 9,
+    "x1": 18,
+    "label": "NEW NAILS"
+   },
+   {
+    "kind": "precinct",
+    "x0": 18,
+    "x1": 28,
+    "label": "FENWICK FASHION"
+   },
+   {
+    "kind": "mall",
+    "x0": 28,
+    "x1": 43
+   },
+   {
+    "kind": "precinct",
+    "x0": 43,
+    "x1": 51,
+    "label": "STAR BOOKIES"
+   },
+   {
+    "kind": "mall",
+    "x0": 51,
+    "x1": 69
+   },
+   {
+    "kind": "precinct",
+    "x0": 69,
+    "x1": 84,
+    "label": "HARGREAVES’S FOOD COURT"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 8.4,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 17.6,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 47.35,
+    "z": -1.52
+   },
+   {
+    "kind": "vending",
+    "x": 54.1,
+    "z": -1.57
+   },
+   {
+    "kind": "bench",
+    "x": 63.4,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 72.5,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 80.05,
+    "z": -1.52
+   },
+   {
+    "kind": "kiosk",
+    "x": 11.3,
+    "z": 1.1
+   },
+   {
+    "kind": "mall_planter",
+    "x": 57,
+    "z": 1.4
+   },
+   {
+    "kind": "mall_planter",
+    "x": 68.6,
+    "z": 1.4
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 14,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 195,
+    "x": 42,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 11.5,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 51.5,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "fighter"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 65,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 31,
+    "lock": [
+     20,
+     42
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "security",
+        "weapon": "torch"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "security",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "boxer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 530,
+     "xp": 900
+    },
+    "objective": "Fight your way along Northgate Precinct"
+   },
+   {
+    "id": "side",
+    "triggerX": 59,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "runner"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 340,
+     "xp": 530
+    },
+    "objective": "Fight your way along Northgate Precinct"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 34,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 56,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 77,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 15134975,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 3,
+  "objective": "Head east through Northgate"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -44.078941345214844
+  },
+  "max": {
+   "x": 97.61195373535156,
+   "y": 52.325740814208984,
+   "z": 12.800000190734863
+  }
+ }
+}

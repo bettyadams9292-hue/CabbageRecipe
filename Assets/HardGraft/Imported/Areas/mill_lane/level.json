@@ -1,0 +1,256 @@
+{
+ "id": "mill_lane",
+ "def": {
+  "id": "mill_lane",
+  "name": "Mill Lane",
+  "district": "Back Alleys",
+  "theme": "alleys",
+  "bounds": {
+   "minX": 0,
+   "maxX": 64,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 1.5,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 62.5,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_residential",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "residential",
+    "toEntry": "from_mill_lane",
+    "label": "Hollins Estate"
+   },
+   {
+    "id": "to_alleys",
+    "kind": "edge",
+    "side": "right",
+    "x": 64,
+    "z": 0,
+    "to": "alleys",
+    "toEntry": "from_mill_lane",
+    "label": "The Back Alleys",
+    "requires": "boss_gaffer",
+    "lockedText": "Gaffer’s lads are stood at the end of the lane. Deal with him first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "terrace",
+    "x0": 0,
+    "x1": 14,
+    "label": "back"
+   },
+   {
+    "kind": "garages",
+    "x0": 14,
+    "x1": 24
+   },
+   {
+    "kind": "hoarding",
+    "x0": 24,
+    "x1": 34
+   },
+   {
+    "kind": "terrace",
+    "x0": 34,
+    "x1": 50,
+    "label": "back"
+   },
+   {
+    "kind": "hoarding",
+    "x0": 50,
+    "x1": 56
+   },
+   {
+    "kind": "terrace",
+    "x0": 56,
+    "x1": 64,
+    "label": "back"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 5,
+    "z": -1.25
+   },
+   {
+    "kind": "bin",
+    "x": 5.8,
+    "z": -1.25,
+    "colour": "#2d5a2d"
+   },
+   {
+    "kind": "rubbish_bags",
+    "x": 12,
+    "z": -1.3
+   },
+   {
+    "kind": "pallets",
+    "x": 27,
+    "z": 1
+   },
+   {
+    "kind": "skip",
+    "x": 31,
+    "z": -1
+   },
+   {
+    "kind": "bin",
+    "x": 41,
+    "z": -1.25,
+    "colour": "#2a3f7a"
+   },
+   {
+    "kind": "cardboard",
+    "x": 47,
+    "z": -1.25
+   },
+   {
+    "kind": "drum",
+    "x": 53,
+    "z": -1.2
+   }
+  ],
+  "pickups": [
+   {
+    "id": "garage_tin",
+    "kind": "secret",
+    "x": 19,
+    "z": -1.5,
+    "label": "In the back of an open garage",
+    "reward": {
+     "cash": 45,
+     "items": [
+      "beanie"
+     ]
+    }
+   },
+   {
+    "id": "coins",
+    "kind": "cash",
+    "x": 37,
+    "z": 0.9,
+    "amount": 15
+   },
+   {
+    "id": "plank",
+    "kind": "item",
+    "item": "w_pipe",
+    "x": 58,
+    "z": 0.7
+   }
+  ],
+  "containers": [
+   {
+    "id": "bins",
+    "kind": "bin",
+    "x": 5.4,
+    "z": -0.6,
+    "label": "Search the wheelie bins",
+    "loot": "bin"
+   },
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 31,
+    "z": -0.1,
+    "label": "Search the skip",
+    "loot": "skip"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "boxes",
+    "kind": "boxes",
+    "x": 44,
+    "z": 1.1,
+    "hp": 1,
+    "loot": "bin"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "lane_lads",
+    "triggerX": 34,
+    "lock": [
+     24,
+     46
+    ],
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 30,
+     "xp": 90
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 8,
+    "y": 3.4,
+    "z": -0.6,
+    "colour": 16767392,
+    "intensity": 8,
+    "range": 10
+   },
+   {
+    "x": 32,
+    "y": 3.4,
+    "z": -0.6,
+    "colour": 16767392,
+    "intensity": 8,
+    "range": 10
+   },
+   {
+    "x": 56,
+    "y": 3.4,
+    "z": -0.6,
+    "colour": 10274047,
+    "intensity": 8,
+    "range": 10
+   }
+  ],
+  "weather": "clear",
+  "objective": "A back way from Hollins to the alleys"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -9.25
+  },
+  "max": {
+   "x": 64.29999997615815,
+   "y": 7.8195695877075195,
+   "z": 1.4170000553131104
+  }
+ }
+}

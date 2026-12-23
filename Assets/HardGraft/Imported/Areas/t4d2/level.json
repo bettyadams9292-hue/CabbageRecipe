@@ -1,0 +1,315 @@
+{
+ "id": "t4d2",
+ "def": {
+  "id": "t4d2",
+  "name": "Kingsbarrow Parade",
+  "district": "Kingsbarrow",
+  "theme": "high_street",
+  "bounds": {
+   "minX": 0,
+   "maxX": 76,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 74,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t4d1",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t4d1",
+    "toEntry": "right",
+    "label": "Kingsbarrow Gardens"
+   },
+   {
+    "id": "to_t4d3",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 76,
+    "z": 0,
+    "to": "t4d3",
+    "toEntry": "left",
+    "label": "Kingsbarrow Arcade"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "office",
+    "x0": 0,
+    "x1": 11,
+    "label": "BARLOW HOUSE"
+   },
+   {
+    "kind": "shop",
+    "x0": 11,
+    "x1": 20,
+    "label": "GOLDEN HEARTH & HOME"
+   },
+   {
+    "kind": "showroom",
+    "x0": 20,
+    "x1": 30,
+    "label": "GREAVES MOTO"
+   },
+   {
+    "kind": "office",
+    "x0": 30,
+    "x1": 40,
+    "label": "NOWAK & HARGREAVES SOLICITORS"
+   },
+   {
+    "kind": "shop",
+    "x0": 40,
+    "x1": 49,
+    "label": "BRIDGE BOOKIES"
+   },
+   {
+    "kind": "shop",
+    "x0": 49,
+    "x1": 59,
+    "label": "RED GREEN FINGERS"
+   },
+   {
+    "kind": "showroom",
+    "x0": 59,
+    "x1": 76,
+    "label": "LOMAX MOTO"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 9.3,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 39.2,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 44.9,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 50.1,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 57.55,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 63.5,
+    "z": -1.64
+   },
+   {
+    "kind": "planter",
+    "x": 71.6,
+    "z": -1.52
+   },
+   {
+    "kind": "bus",
+    "x": 41.6,
+    "z": 2.03
+   },
+   {
+    "kind": "car",
+    "x": 52.3,
+    "z": 1.73
+   },
+   {
+    "kind": "van",
+    "x": 59.7,
+    "z": 1.83
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 7,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 235,
+    "x": 35.5,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 17,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 49,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 64.5,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 24,
+    "lock": [
+     13,
+     35
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "kickboxer",
+        "weapon": "pool_cue"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "defender",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 610,
+     "xp": 1050
+    },
+    "objective": "Fight your way along Kingsbarrow Parade"
+   },
+   {
+    "id": "side",
+    "triggerX": 52,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "defender"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 400,
+     "xp": 620
+    },
+    "objective": "Fight your way along Kingsbarrow Parade"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 36,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 59,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 4,
+  "objective": "Head east through Kingsbarrow"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -28.950000000000003
+  },
+  "max": {
+   "x": 88,
+   "y": 18.373788833618164,
+   "z": 8.800000190734863
+  }
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "id": "t1d1",
+ "def": {
+  "id": "t1d1",
+  "name": "Saltmere Gardens",
+  "district": "Saltmere",
+  "theme": "residential",
+  "bounds": {
+   "minX": 0,
+   "maxX": 96,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 94,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_hq",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "hq",
+    "toEntry": "right",
+    "label": "Hale House"
+   },
+   {
+    "id": "to_t1d2",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 96,
+    "z": 0,
+    "to": "t1d2",
+    "toEntry": "left",
+    "label": "Saltmere Broadway"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "shop",
+    "x0": 0,
+    "x1": 10,
+    "label": "TREVOR GARDEN CENTRE"
+   },
+   {
+    "kind": "fence",
+    "x0": 10,
+    "x1": 17
+   },
+   {
+    "kind": "semi",
+    "x0": 17,
+    "x1": 31
+   },
+   {
+    "kind": "fence",
+    "x0": 31,
+    "x1": 38
+   },
+   {
+    "kind": "semi",
+    "x0": 38,
+    "x1": 50
+   },
+   {
+    "kind": "fence",
+    "x0": 50,
+    "x1": 59
+   },
+   {
+    "kind": "semi",
+    "x0": 59,
+    "x1": 72
+   },
+   {
+    "kind": "leisure",
+    "x0": 72,
+    "x1": 96
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 5.8,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 11.9,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 22.7,
+    "z": -1.56
+   },
+   {
+    "kind": "bin",
+    "x": 57.6,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 66.3,
+    "z": -1.64
+   },
+   {
+    "kind": "sign_post",
+    "x": 74.6,
+    "z": -1.84
+   },
+   {
+    "kind": "bench",
+    "x": 82,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 89.7,
+    "z": -1.56
+   },
+   {
+    "kind": "car",
+    "x": 10.2,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 19,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 52.6,
+    "z": 1.73
+   },
+   {
+    "kind": "van",
+    "x": 66.1,
+    "z": 1.83
+   },
+   {
+    "kind": "van",
+    "x": 83,
+    "z": 1.83
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 9,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 100,
+    "x": 44,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 14,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 60,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "street_mid"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 75,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 35,
+    "lock": [
+     24,
+     46
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "hooded",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "hooded"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 330,
+     "xp": 550
+    },
+    "objective": "Fight your way along Saltmere Gardens"
+   },
+   {
+    "id": "side",
+    "triggerX": 68,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "casual",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "casual",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "casual"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 220,
+     "xp": 350
+    },
+    "objective": "Fight your way along Saltmere Gardens"
+   }
+  ],
+  "lights": [
+   {
+    "x": 13,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 33,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 55,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 76,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 1,
+  "objective": "Head east through Saltmere"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.8299999237060547
+  },
+  "max": {
+   "x": 92.23782348632812,
+   "y": 4.400000095367432,
+   "z": 3.6471383571624756
+  }
+ }
+}

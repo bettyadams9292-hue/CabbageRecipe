@@ -1,0 +1,357 @@
+{
+ "id": "t4d3",
+ "def": {
+  "id": "t4d3",
+  "name": "Kingsbarrow Arcade",
+  "district": "Kingsbarrow",
+  "theme": "precinct",
+  "bounds": {
+   "minX": 0,
+   "maxX": 104,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 102,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t4d2",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t4d2",
+    "toEntry": "right",
+    "label": "Kingsbarrow Parade"
+   },
+   {
+    "id": "to_t4d4",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 104,
+    "z": 0,
+    "to": "t4d4",
+    "toEntry": "left",
+    "label": "Kingsbarrow Plaza"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "precinct",
+    "x0": 0,
+    "x1": 9,
+    "label": "BELL FASHION"
+   },
+   {
+    "kind": "office",
+    "x0": 9,
+    "x1": 21,
+    "label": "FENWICK & DUNNE SOLICITORS"
+   },
+   {
+    "kind": "mall",
+    "x0": 21,
+    "x1": 37
+   },
+   {
+    "kind": "precinct",
+    "x0": 37,
+    "x1": 46,
+    "label": "KHAN’S CAFE"
+   },
+   {
+    "kind": "precinct",
+    "x0": 46,
+    "x1": 54,
+    "label": "LUCKY TECH ZONE"
+   },
+   {
+    "kind": "mall",
+    "x0": 54,
+    "x1": 71
+   },
+   {
+    "kind": "precinct",
+    "x0": 71,
+    "x1": 80,
+    "label": "SILVER KEBAB HOUSE"
+   },
+   {
+    "kind": "mall",
+    "x0": 80,
+    "x1": 95
+   },
+   {
+    "kind": "precinct",
+    "x0": 95,
+    "x1": 104,
+    "label": "GREAVES’S STORES"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 4.8,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 13.9,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 20.4,
+    "z": -1.52
+   },
+   {
+    "kind": "bench",
+    "x": 54.2,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 62.5,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 70.7,
+    "z": -1.52
+   },
+   {
+    "kind": "bin",
+    "x": 79.2,
+    "z": -1.56
+   },
+   {
+    "kind": "vending",
+    "x": 87.9,
+    "z": -1.57
+   },
+   {
+    "kind": "bench",
+    "x": 92.9,
+    "z": -1.64
+   },
+   {
+    "kind": "mall_planter",
+    "x": 10.9,
+    "z": 1.4
+   },
+   {
+    "kind": "fountain",
+    "x": 20.4,
+    "z": 0.9
+   },
+   {
+    "kind": "bench",
+    "x": 53,
+    "z": 1.62
+   },
+   {
+    "kind": "mall_planter",
+    "x": 60.2,
+    "z": 1.4
+   },
+   {
+    "kind": "kiosk",
+    "x": 71.7,
+    "z": 1.1
+   },
+   {
+    "kind": "fountain",
+    "x": 86.1,
+    "z": 0.9
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 9,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 250,
+    "x": 51,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 16,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 67,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 79,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 38,
+    "lock": [
+     27,
+     49
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 650,
+     "xp": 1100
+    },
+    "objective": "Fight your way along Kingsbarrow Arcade"
+   },
+   {
+    "id": "side",
+    "triggerX": 66,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite",
+        "weapon": "pool_cue"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "kickboxer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 400,
+     "xp": 620
+    },
+    "objective": "Fight your way along Kingsbarrow Arcade"
+   }
+  ],
+  "lights": [
+   {
+    "x": 13,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 35,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 55,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 79,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 4,
+  "objective": "Head east through Kingsbarrow"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -28.950000000000003
+  },
+  "max": {
+   "x": 118.57789611816406,
+   "y": 23.059999465942383,
+   "z": 12.800000190734863
+  }
+ }
+}

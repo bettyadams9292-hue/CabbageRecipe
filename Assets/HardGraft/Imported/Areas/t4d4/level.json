@@ -1,0 +1,296 @@
+{
+ "id": "t4d4",
+ "def": {
+  "id": "t4d4",
+  "name": "Kingsbarrow Plaza",
+  "district": "Kingsbarrow",
+  "theme": "hq",
+  "bounds": {
+   "minX": 0,
+   "maxX": 100,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 98,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t4d3",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t4d3",
+    "toEntry": "right",
+    "label": "Kingsbarrow Arcade"
+   },
+   {
+    "id": "to_t5d1",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 100,
+    "z": 0,
+    "to": "t5d1",
+    "toEntry": "left",
+    "label": "Ironbridge Yard",
+    "requires": "boss_town4",
+    "lockedText": "Sir Edmund Lascelles holds the road out of Kingsbarrow. Beat The Chairman first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "office",
+    "x0": 0,
+    "x1": 9,
+    "label": "NOWAK HOUSE"
+   },
+   {
+    "kind": "fortress",
+    "x0": 9,
+    "x1": 29
+   },
+   {
+    "kind": "office",
+    "x0": 29,
+    "x1": 45
+   },
+   {
+    "kind": "fortress",
+    "x0": 45,
+    "x1": 65
+   },
+   {
+    "kind": "office",
+    "x0": 65,
+    "x1": 79
+   },
+   {
+    "kind": "fortress",
+    "x0": 79,
+    "x1": 100
+   }
+  ],
+  "props": [
+   {
+    "kind": "planter",
+    "x": 8.3,
+    "z": -1.52
+   },
+   {
+    "kind": "bench",
+    "x": 14.1,
+    "z": -1.64
+   },
+   {
+    "kind": "bollard",
+    "x": 44.8,
+    "z": -1.8
+   },
+   {
+    "kind": "bin",
+    "x": 53.8,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 61,
+    "z": -1.52
+   },
+   {
+    "kind": "bollard_row",
+    "x": 11.6,
+    "z": 1.7
+   },
+   {
+    "kind": "mall_planter",
+    "x": 56.6,
+    "z": 1.4
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 18,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 265,
+    "x": 46,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 20,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 66,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 76,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 31,
+    "lock": [
+     20,
+     42
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "elite",
+        "weapon": "pool_cue"
+       },
+       {
+        "archetype": "defender",
+        "weapon": "baseball_bat"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "elite",
+        "weapon": "baseball_bat"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 690,
+     "xp": 1150
+    },
+    "objective": "Fight your way along Kingsbarrow Plaza"
+   },
+   {
+    "id": "boss",
+    "triggerX": 84,
+    "lock": [
+     72,
+     98
+    ],
+    "optional": false,
+    "boss": "town4",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bouncer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Sir Edmund Lascelles runs Kingsbarrow from the far end"
+   }
+  ],
+  "lights": [
+   {
+    "x": 14,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 35,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 56,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 79,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 4,
+  "objective": "Find Sir Edmund Lascelles"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -28.950000000000003
+  },
+  "max": {
+   "x": 114.3015365600586,
+   "y": 18.559812545776367,
+   "z": 12.800000190734863
+  }
+ }
+}

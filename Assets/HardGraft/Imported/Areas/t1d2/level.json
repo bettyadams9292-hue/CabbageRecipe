@@ -1,0 +1,319 @@
+{
+ "id": "t1d2",
+ "def": {
+  "id": "t1d2",
+  "name": "Saltmere Broadway",
+  "district": "Saltmere",
+  "theme": "high_street",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t1d1",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t1d1",
+    "toEntry": "right",
+    "label": "Saltmere Gardens"
+   },
+   {
+    "id": "to_t1d3",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "t1d3",
+    "toEntry": "left",
+    "label": "Saltmere Quay"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "shop",
+    "x0": 0,
+    "x1": 10,
+    "label": "NORTHERN BOOZE"
+   },
+   {
+    "kind": "showroom",
+    "x0": 10,
+    "x1": 20,
+    "label": "MARLOWE MOTO"
+   },
+   {
+    "kind": "pub",
+    "x0": 20,
+    "x1": 31,
+    "label": "LOMAX’S BAR"
+   },
+   {
+    "kind": "shop",
+    "x0": 31,
+    "x1": 39,
+    "label": "ROSSI HARDWARE"
+   },
+   {
+    "kind": "showroom",
+    "x0": 39,
+    "x1": 50,
+    "label": "OKAFOR MOTORS"
+   },
+   {
+    "kind": "shop",
+    "x0": 50,
+    "x1": 59,
+    "label": "SINGH FRIED CHICKEN"
+   },
+   {
+    "kind": "pub",
+    "x0": 59,
+    "x1": 69,
+    "label": "THE BARLOW ARMS"
+   },
+   {
+    "kind": "shop",
+    "x0": 69,
+    "x1": 80,
+    "label": "SILVER GREEN FINGERS"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bench",
+    "x": 9.25,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 13.9,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 45.25,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 53.6,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 61.6,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 67.65,
+    "z": -1.56
+   },
+   {
+    "kind": "planter",
+    "x": 73.9,
+    "z": -1.52
+   },
+   {
+    "kind": "van",
+    "x": 13.9,
+    "z": 1.83
+   },
+   {
+    "kind": "van",
+    "x": 51.4,
+    "z": 1.83
+   },
+   {
+    "kind": "car",
+    "x": 63.8,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 72.1,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 11.5,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 115,
+    "x": 38,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 16,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 49,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "street_mid"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 60,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 32,
+    "lock": [
+     21,
+     43
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 370,
+     "xp": 600
+    },
+    "objective": "Fight your way along Saltmere Broadway"
+   },
+   {
+    "id": "side",
+    "triggerX": 57,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "brawler",
+        "weapon": "pool_cue"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 220,
+     "xp": 350
+    },
+    "objective": "Fight your way along Saltmere Broadway"
+   }
+  ],
+  "lights": [
+   {
+    "x": 11,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 37,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 61,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16769712,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 1,
+  "objective": "Head east through Saltmere"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 80,
+   "y": 6.949999809265137,
+   "z": 3.864589214324951
+  }
+ }
+}

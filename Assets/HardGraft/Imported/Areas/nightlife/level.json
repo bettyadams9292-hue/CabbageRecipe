@@ -1,0 +1,342 @@
+{
+ "id": "nightlife",
+ "def": {
+  "id": "nightlife",
+  "name": "The Neon Mile",
+  "district": "Neon Mile",
+  "theme": "nightlife",
+  "bounds": {
+   "minX": 0,
+   "maxX": 90,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "metro_neon_mile",
+    "x": 60,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 88,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "from_neon_alley",
+    "x": 78,
+    "z": -0.9,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "metro_neon_mile",
+    "kind": "door",
+    "x": 60,
+    "z": -1.5,
+    "to": "metro_neon_mile",
+    "toEntry": "street",
+    "label": "Down to Neon Mile station",
+    "requires": "boss_nightclub",
+    "lockedText": "Shutters down. Neon Mile station opens once Simone Achebe’s settled on the Neon Mile."
+   },
+   {
+    "id": "to_car_park",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "car_park",
+    "toEntry": "right",
+    "label": "No Chance Parking"
+   },
+   {
+    "id": "to_factory",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 90,
+    "z": 0,
+    "to": "factory",
+    "toEntry": "left",
+    "label": "Harrow & Lowe Works"
+   },
+   {
+    "id": "turn_neon_alley",
+    "kind": "door",
+    "junction": true,
+    "x": 78,
+    "z": -1.5,
+    "to": "neon_alley",
+    "toEntry": "right",
+    "label": "Turn into Neon Alley"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "club",
+    "x0": 0,
+    "x1": 18,
+    "label": "LAST ORDERS"
+   },
+   {
+    "kind": "shop",
+    "x0": 18,
+    "x1": 26,
+    "label": "DONER DYNASTY",
+    "colour": "#d84a1a"
+   },
+   {
+    "kind": "club",
+    "x0": 26,
+    "x1": 44,
+    "label": "BLACKOUT"
+   },
+   {
+    "kind": "shop",
+    "x0": 44,
+    "x1": 52,
+    "label": "BOOZE BROTHERS",
+    "colour": "#1f6a3a"
+   },
+   {
+    "kind": "club",
+    "x0": 52,
+    "x1": 90,
+    "label": "AFTER HOURS"
+   }
+  ],
+  "props": [
+   {
+    "kind": "barrier",
+    "x": 8.5,
+    "z": -1.6
+   },
+   {
+    "kind": "phonebox",
+    "x": 20,
+    "z": -1.99
+   },
+   {
+    "kind": "bin",
+    "x": 30,
+    "z": -1.55
+   },
+   {
+    "kind": "barrier",
+    "x": 36,
+    "z": 1.6
+   },
+   {
+    "kind": "cardboard",
+    "x": 48,
+    "z": -1.5
+   },
+   {
+    "kind": "car",
+    "x": 58,
+    "z": 1.73,
+    "colour": "#101012"
+   },
+   {
+    "kind": "barrier",
+    "x": 70,
+    "z": -1.6
+   }
+  ],
+  "pickups": [
+   {
+    "id": "kebab",
+    "kind": "item",
+    "item": "kebab",
+    "x": 22,
+    "z": -0.8
+   },
+   {
+    "id": "bottle",
+    "kind": "item",
+    "item": "w_bottle",
+    "x": 46,
+    "z": -0.8
+   },
+   {
+    "id": "bottle2",
+    "kind": "item",
+    "item": "w_bottle",
+    "x": 32,
+    "z": 1.2
+   },
+   {
+    "id": "cue",
+    "kind": "item",
+    "item": "w_pool_cue",
+    "x": 12,
+    "z": 0.9
+   },
+   {
+    "id": "vip_stash",
+    "kind": "secret",
+    "x": 89,
+    "z": -1.85,
+    "label": "Behind the VIP rope",
+    "reward": {
+     "items": [
+      "chain_gold",
+      "designer_hoodie"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "bin",
+    "kind": "bin",
+    "x": 30,
+    "z": -1,
+    "label": "Search the bin",
+    "loot": "bin"
+   },
+   {
+    "id": "offie",
+    "kind": "till",
+    "x": 48,
+    "z": -0.9,
+    "label": "Search the off-licence bins",
+    "fixed": [
+     {
+      "id": "can_of_pop",
+      "qty": 3
+     }
+    ]
+   },
+   {
+    "id": "car",
+    "kind": "car",
+    "x": 57.4,
+    "z": 0.25,
+    "label": "Search the car",
+    "loot": "car"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "kicking_out",
+    "triggerX": 30,
+    "lock": [
+     20,
+     46
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "casual"
+       },
+       {
+        "archetype": "brawler"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bottle"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 80,
+     "xp": 260
+    },
+    "objective": "Chucking-out time on the Mile"
+   },
+   {
+    "id": "simone",
+    "triggerX": 72,
+    "lock": [
+     58,
+     90
+    ],
+    "optional": false,
+    "boss": "nightclub_owner",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Simone Achebe owns After Hours. Go and see her."
+   }
+  ],
+  "lights": [
+   {
+    "x": 9,
+    "y": 4,
+    "z": 0.6,
+    "colour": 4251903,
+    "intensity": 16,
+    "range": 13
+   },
+   {
+    "x": 35,
+    "y": 4,
+    "z": 0.6,
+    "colour": 16728256,
+    "intensity": 16,
+    "range": 13
+   },
+   {
+    "x": 60,
+    "y": 4,
+    "z": 0.6,
+    "colour": 10514687,
+    "intensity": 16,
+    "range": 13
+   },
+   {
+    "x": 80,
+    "y": 4,
+    "z": 0.6,
+    "colour": 16728192,
+    "intensity": 16,
+    "range": 13
+   }
+  ],
+  "weather": "clear",
+  "objective": "Find the owner of After Hours"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -14.390000343322754
+  },
+  "max": {
+   "x": 90,
+   "y": 20.059999465942383,
+   "z": 3.518995523452759
+  }
+ }
+}

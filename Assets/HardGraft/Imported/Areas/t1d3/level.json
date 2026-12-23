@@ -1,0 +1,365 @@
+{
+ "id": "t1d3",
+ "def": {
+  "id": "t1d3",
+  "name": "Saltmere Quay",
+  "district": "Saltmere",
+  "theme": "docks",
+  "bounds": {
+   "minX": 0,
+   "maxX": 104,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 102,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t1d2",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t1d2",
+    "toEntry": "right",
+    "label": "Saltmere Broadway"
+   },
+   {
+    "id": "to_t1d4",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 104,
+    "z": 0,
+    "to": "t1d4",
+    "toEntry": "left",
+    "label": "Saltmere Strip"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "pub",
+    "x0": 0,
+    "x1": 10,
+    "label": "THE STAR LION"
+   },
+   {
+    "kind": "fence",
+    "x0": 10,
+    "x1": 17
+   },
+   {
+    "kind": "warehouse",
+    "x0": 17,
+    "x1": 32
+   },
+   {
+    "kind": "dock",
+    "x0": 32,
+    "x1": 52
+   },
+   {
+    "kind": "fence",
+    "x0": 52,
+    "x1": 59
+   },
+   {
+    "kind": "warehouse",
+    "x0": 59,
+    "x1": 73
+   },
+   {
+    "kind": "dock",
+    "x0": 73,
+    "x1": 88
+   },
+   {
+    "kind": "fence",
+    "x0": 88,
+    "x1": 95
+   },
+   {
+    "kind": "fence",
+    "x0": 95,
+    "x1": 104
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 8.7,
+    "z": -1.56
+   },
+   {
+    "kind": "pallets",
+    "x": 16.4,
+    "z": -1.42
+   },
+   {
+    "kind": "bin",
+    "x": 22.4,
+    "z": -1.56
+   },
+   {
+    "kind": "bin",
+    "x": 56.9,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 63.9,
+    "z": -1.64
+   },
+   {
+    "kind": "crates",
+    "x": 68.9,
+    "z": -1.42
+   },
+   {
+    "kind": "drum",
+    "x": 77.5,
+    "z": -1.62
+   },
+   {
+    "kind": "pallets",
+    "x": 83.3,
+    "z": -1.42
+   },
+   {
+    "kind": "bin",
+    "x": 89.8,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 97.9,
+    "z": -1.64
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 9,
+    "z": 1.68
+   },
+   {
+    "kind": "crates",
+    "x": 16.3,
+    "z": 1.4
+   },
+   {
+    "kind": "crates",
+    "x": 24.6,
+    "z": 1.4
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 56.1,
+    "z": 1.68
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 68.4,
+    "z": 1.68
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 82.1,
+    "z": 1.68
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 93.9,
+    "z": 1.68
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 10.5,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 130,
+    "x": 49,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "crate",
+    "x": 18,
+    "z": -0.6,
+    "label": "Search the crate",
+    "loot": "crate"
+   },
+   {
+    "id": "search2",
+    "kind": "skip",
+    "x": 67,
+    "z": -0.6,
+    "label": "Search the skip",
+    "loot": "street_mid"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "barrel",
+    "x": 83.5,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 39,
+    "lock": [
+     28,
+     50
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "boxer",
+        "weapon": "pool_cue"
+       },
+       {
+        "archetype": "boxer",
+        "weapon": "bottle"
+       },
+       {
+        "archetype": "hooded"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "knifeman"
+       },
+       {
+        "archetype": "casual",
+        "weapon": "pool_cue"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 410,
+     "xp": 650
+    },
+    "objective": "Fight your way along Saltmere Quay"
+   },
+   {
+    "id": "side",
+    "triggerX": 66,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "casual"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 220,
+     "xp": 350
+    },
+    "objective": "Fight your way along Saltmere Quay"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 33,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 56,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 78,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 100,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 12572927,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 1,
+  "objective": "Head east through Saltmere"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -9.71500015258789
+  },
+  "max": {
+   "x": 104,
+   "y": 3.200000047683716,
+   "z": 1.8300000429153442
+  }
+ }
+}

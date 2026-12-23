@@ -1,0 +1,307 @@
+{
+ "id": "jeweller",
+ "def": {
+  "id": "jeweller",
+  "name": "H. Sterling",
+  "district": "Riverside Centre",
+  "theme": "jeweller",
+  "bounds": {
+   "minX": 0,
+   "maxX": 18,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "mall",
+    "toEntry": "jeweller",
+    "label": "Back out to the shopping centre"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 18,
+    "label": "H. STERLING — FINE JEWELLERS SINCE 1962",
+    "colour": "#1c1c24"
+   }
+  ],
+  "props": [
+   {
+    "kind": "display_cabinet",
+    "x": 3.2,
+    "z": -1.3,
+    "label": "rings"
+   },
+   {
+    "kind": "glass_counter",
+    "x": 5.6,
+    "z": -0.55
+   },
+   {
+    "kind": "display_cabinet",
+    "x": 7.6,
+    "z": -1.3,
+    "label": "watches"
+   },
+   {
+    "kind": "jewel_bust",
+    "x": 9.6,
+    "z": -1.35
+   },
+   {
+    "kind": "jewel_bust",
+    "x": 10.3,
+    "z": -1.35,
+    "colour": "#2a1a2a"
+   },
+   {
+    "kind": "jewel_bust",
+    "x": 11,
+    "z": -1.35
+   },
+   {
+    "kind": "display_cabinet",
+    "x": 13,
+    "z": -1.3,
+    "label": "grills"
+   },
+   {
+    "kind": "shop_counter",
+    "x": 15.6,
+    "z": -0.6
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 17.4,
+    "z": -1.85,
+    "size": [
+     0.25,
+     0.25
+    ],
+    "colour": "#e8e4dc",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_light",
+    "x": 4.4,
+    "z": -2,
+    "size": [
+     0.12,
+     0.08
+    ],
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.95
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_light",
+    "x": 12,
+    "z": -2,
+    "colour": "#c9a227",
+    "solid": false,
+    "wallY": 1.95
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 9,
+    "z": 0.2,
+    "size": [
+     1.2,
+     0.7
+    ],
+    "colour": "#1f2a44",
+    "solid": false
+   },
+   {
+    "kind": "glass_counter",
+    "x": 4.8,
+    "z": 3,
+    "size": [
+     1,
+     0.4
+    ]
+   },
+   {
+    "kind": "glass_counter",
+    "x": 9,
+    "z": 3,
+    "size": [
+     1,
+     0.4
+    ]
+   },
+   {
+    "kind": "glass_counter",
+    "x": 13.2,
+    "z": 3,
+    "size": [
+     1,
+     0.4
+    ]
+   },
+   {
+    "kind": "jewel_bust",
+    "x": 9,
+    "z": 4.6
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 1.4,
+    "z": 4.8,
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 16.6,
+    "z": 4.8,
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "waitingSofa",
+    "x": 6.8,
+    "z": 5,
+    "size": [
+     0.88,
+     0.36
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "f05_22",
+    "x": 11.2,
+    "z": 5,
+    "size": [
+     1.14,
+     0.46
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "jeweller_case",
+    "x": 3.2,
+    "z": -0.65,
+    "label": "RINGS|Look at the rings",
+    "tab": "ring"
+   },
+   {
+    "id": "jeweller_case",
+    "x": 7.6,
+    "z": -0.65,
+    "label": "WATCHES|Look at the watches",
+    "tab": "watch"
+   },
+   {
+    "id": "jeweller_case",
+    "x": 10.3,
+    "z": -0.75,
+    "label": "NECKLACES|Look at the chains",
+    "tab": "necklace"
+   },
+   {
+    "id": "jeweller_case",
+    "x": 13,
+    "z": -0.65,
+    "label": "GRILLS|Look at the grills",
+    "tab": "grill"
+   },
+   {
+    "id": "jeweller_counter",
+    "x": 15.6,
+    "z": 0.2,
+    "label": "Talk to Marcus (buy, sell back)",
+    "npc": {
+     "name": "Marcus",
+     "seed": 9152,
+     "body": "male",
+     "top": "tshirt",
+     "topColour": "#101014",
+     "dz": -1.65
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 3.2,
+    "y": 2.6,
+    "z": 1.4000000000000001,
+    "colour": 16774368,
+    "intensity": 13.75,
+    "range": 10.4
+   },
+   {
+    "x": 7.6,
+    "y": 2.6,
+    "z": 1.4000000000000001,
+    "colour": 16774368,
+    "intensity": 13.75,
+    "range": 10.4
+   },
+   {
+    "x": 10.3,
+    "y": 2.6,
+    "z": 1.4000000000000001,
+    "colour": 16773336,
+    "intensity": 13.75,
+    "range": 10.4
+   },
+   {
+    "x": 13,
+    "y": 2.6,
+    "z": 1.4000000000000001,
+    "colour": 16774368,
+    "intensity": 13.75,
+    "range": 10.4
+   },
+   {
+    "x": 15.6,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16771272,
+    "intensity": 10,
+    "range": 11.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Browse the cases, buy at the counter. What you buy goes in your pockets",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 18.299999237060547,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

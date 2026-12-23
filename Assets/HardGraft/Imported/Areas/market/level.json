@@ -1,0 +1,320 @@
+{
+ "id": "market",
+ "def": {
+  "id": "market",
+  "name": "Old Market",
+  "district": "Old Market",
+  "theme": "market",
+  "bounds": {
+   "minX": 0,
+   "maxX": 76,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 74,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_ind_estate",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "ind_estate",
+    "toEntry": "right",
+    "label": "Brackley Trading Estate"
+   },
+   {
+    "id": "to_subway",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 76,
+    "z": 0,
+    "to": "subway",
+    "toEntry": "left",
+    "label": "Ring Road Subway"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "market",
+    "x0": 0,
+    "x1": 76,
+    "label": "OLD MARKET HALL 1887"
+   }
+  ],
+  "props": [
+   {
+    "kind": "market_stall",
+    "x": 8,
+    "z": -1
+   },
+   {
+    "kind": "market_stall",
+    "x": 16,
+    "z": 1
+   },
+   {
+    "kind": "market_stall",
+    "x": 24,
+    "z": -1
+   },
+   {
+    "kind": "cardboard",
+    "x": 30,
+    "z": 1.25
+   },
+   {
+    "kind": "market_stall",
+    "x": 38,
+    "z": -1
+   },
+   {
+    "kind": "market_stall",
+    "x": 46,
+    "z": 1
+   },
+   {
+    "kind": "rubbish_bags",
+    "x": 52,
+    "z": -1.25
+   },
+   {
+    "kind": "market_stall",
+    "x": 58,
+    "z": -1
+   },
+   {
+    "kind": "pillar",
+    "x": 66,
+    "z": 1.2
+   },
+   {
+    "kind": "pillar",
+    "x": 66,
+    "z": -1.2
+   }
+  ],
+  "pickups": [
+   {
+    "id": "pan",
+    "kind": "item",
+    "item": "w_frying_pan",
+    "x": 12,
+    "z": 0
+   },
+   {
+    "id": "mop",
+    "kind": "item",
+    "item": "w_mop",
+    "x": 34,
+    "z": 0.3
+   },
+   {
+    "id": "curry",
+    "kind": "item",
+    "item": "curry",
+    "x": 42,
+    "z": 0
+   },
+   {
+    "id": "antique_stash",
+    "kind": "secret",
+    "x": 61,
+    "z": -0.2,
+    "label": "Hidden in the antiques stall",
+    "reward": {
+     "items": [
+      "toby_jug",
+      "candlestick"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "stall1",
+    "kind": "drawers",
+    "x": 8,
+    "z": -0.2,
+    "label": "Search the jewellery stall",
+    "loot": "drawers"
+   },
+   {
+    "id": "stall2",
+    "kind": "cupboard",
+    "x": 16,
+    "z": 0.2,
+    "label": "Search the food stall",
+    "loot": "cupboard"
+   },
+   {
+    "id": "stall3",
+    "kind": "crate",
+    "x": 24,
+    "z": -0.2,
+    "label": "Search the electronics stall",
+    "loot": "car"
+   },
+   {
+    "id": "stall4",
+    "kind": "wardrobe",
+    "x": 38,
+    "z": -0.2,
+    "label": "Rummage through the clothes stall",
+    "loot": "wardrobe_loot"
+   },
+   {
+    "id": "bags",
+    "kind": "bag",
+    "x": 52,
+    "z": -0.6,
+    "label": "Search the rubbish",
+    "loot": "bin"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "crates",
+    "kind": "crate",
+    "x": 30,
+    "z": -1.25,
+    "hp": 2,
+    "drops": "plank",
+    "loot": "crate"
+   },
+   {
+    "id": "stalltable",
+    "kind": "table",
+    "x": 50,
+    "z": 1.25,
+    "hp": 2,
+    "drops": "table_leg"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "traders",
+    "triggerX": 28,
+    "lock": [
+     18,
+     44
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "brawler"
+       },
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "hammer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 60,
+     "xp": 200
+    },
+    "objective": "Get through the market"
+   },
+   {
+    "id": "maureen",
+    "triggerX": 60,
+    "lock": [
+     48,
+     76
+    ],
+    "optional": false,
+    "boss": "market_boss",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Maureen Doyle runs the market from the back"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 3.6,
+    "z": 0,
+    "colour": 16765072,
+    "intensity": 10,
+    "range": 10
+   },
+   {
+    "x": 30,
+    "y": 3.6,
+    "z": 0,
+    "colour": 16765072,
+    "intensity": 10,
+    "range": 10
+   },
+   {
+    "x": 50,
+    "y": 3.6,
+    "z": 0,
+    "colour": 16765072,
+    "intensity": 10,
+    "range": 10
+   },
+   {
+    "x": 68,
+    "y": 3.6,
+    "z": 0,
+    "colour": 16751200,
+    "intensity": 12,
+    "range": 11
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Find Maureen Doyle"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -10.119999885559082
+  },
+  "max": {
+   "x": 76,
+   "y": 13,
+   "z": 2.625
+  }
+ }
+}

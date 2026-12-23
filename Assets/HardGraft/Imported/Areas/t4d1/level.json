@@ -1,0 +1,290 @@
+{
+ "id": "t4d1",
+ "def": {
+  "id": "t4d1",
+  "name": "Kingsbarrow Gardens",
+  "district": "Kingsbarrow",
+  "theme": "residential",
+  "bounds": {
+   "minX": 0,
+   "maxX": 76,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 74,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_t3d4",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "t3d4",
+    "toEntry": "right",
+    "label": "Northgate Gate"
+   },
+   {
+    "id": "to_t4d2",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 76,
+    "z": 0,
+    "to": "t4d2",
+    "toEntry": "left",
+    "label": "Kingsbarrow Parade"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "fence",
+    "x0": 0,
+    "x1": 7
+   },
+   {
+    "kind": "leisure",
+    "x0": 7,
+    "x1": 28
+   },
+   {
+    "kind": "shop",
+    "x0": 28,
+    "x1": 37,
+    "label": "NORTHERN GREEN FINGERS"
+   },
+   {
+    "kind": "semi",
+    "x0": 37,
+    "x1": 47
+   },
+   {
+    "kind": "leisure",
+    "x0": 47,
+    "x1": 67
+   },
+   {
+    "kind": "fence",
+    "x0": 67,
+    "x1": 76
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 8.3,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 14.5,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 47.8,
+    "z": -1.56
+   },
+   {
+    "kind": "bench",
+    "x": 58.9,
+    "z": -1.64
+   },
+   {
+    "kind": "bin",
+    "x": 67.2,
+    "z": -1.56
+   },
+   {
+    "kind": "car",
+    "x": 9.1,
+    "z": 1.73
+   },
+   {
+    "kind": "car",
+    "x": 56.6,
+    "z": 1.73
+   }
+  ],
+  "pickups": [
+   {
+    "id": "snack",
+    "kind": "item",
+    "item": "kebab",
+    "x": 10.5,
+    "z": -0.9
+   },
+   {
+    "id": "stash",
+    "kind": "cash",
+    "amount": 220,
+    "x": 36,
+    "z": 0.4,
+    "once": true
+   }
+  ],
+  "containers": [
+   {
+    "id": "search1",
+    "kind": "bin",
+    "x": 12.5,
+    "z": -0.6,
+    "label": "Search the bin",
+    "loot": "street_mid"
+   },
+   {
+    "id": "search2",
+    "kind": "dumpster",
+    "x": 50.5,
+    "z": -0.6,
+    "label": "Search the bins",
+    "loot": "enforcer"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "smash",
+    "kind": "boxes",
+    "x": 60,
+    "z": 0.9,
+    "hp": 1,
+    "loot": "street_mid"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "main",
+    "triggerX": 29,
+    "lock": [
+     18,
+     40
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "security",
+        "weapon": "pool_cue"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "security"
+       },
+       {
+        "archetype": "kickboxer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 570,
+     "xp": 1000
+    },
+    "objective": "Fight your way along Kingsbarrow Gardens"
+   },
+   {
+    "id": "side",
+    "triggerX": 51,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer",
+        "weapon": "baseball_bat"
+       },
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "kickboxer",
+        "weapon": "pool_cue"
+       },
+       {
+        "archetype": "security"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 400,
+     "xp": 620
+    },
+    "objective": "Fight your way along Kingsbarrow Gardens"
+   }
+  ],
+  "lights": [
+   {
+    "x": 13,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 36,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   },
+   {
+    "x": 57,
+    "y": 4.2,
+    "z": 0.5,
+    "colour": 16773328,
+    "intensity": 13,
+    "range": 12
+   }
+  ],
+  "weather": "clear",
+  "threat": 4,
+  "objective": "Head east through Kingsbarrow"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -0.5,
+   "z": -28.950000000000003
+  },
+  "max": {
+   "x": 88,
+   "y": 17.06250762939453,
+   "z": 8.800000190734863
+  }
+ }
+}
