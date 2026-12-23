@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GrassRough
+  m_Shader: {fileID: 4800000, guid: d765799815f963a4e8eacbf73880dfa4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 58337fdb86e6a944b8dab5815f913417, type: 3}
+        m_Scale: {x: 0.4, y: 0.4}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 08c25f5c944bb73429649b3c9d17c068, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 108fccc8357bce5459e320b48e80de1c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SecondBump:
+        m_Texture: {fileID: 2800000, guid: be640d7413aeab1469b2008dc461b428, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SecondMap:
+        m_Texture: {fileID: 2800000, guid: 51b7812b65994d3419ee332a4041a63f, type: 3}
+        m_Scale: {x: 0.5, y: 0.5}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Break: 0.5
+    - _Smoothness: 0.04
+    - _Vary: 0.26
+    m_Colors:
+    - _BaseColor: {r: 0.89224744, g: 1.0707531, b: 0.88046956, a: 1}
+    - _Bumps: {r: 1, g: 1, b: 0, a: 0}
+    - _Cover: {r: 0.3, g: 0.3, b: 0.12, a: 9}
+    - _Rain: {r: 0.72, g: 0.2, b: 0, a: 0}
+    - _SecondColor: {r: 0.70708656, g: 0.75745815, b: 0.58793294, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GrassWorn
+  m_Shader: {fileID: 4800000, guid: d765799815f963a4e8eacbf73880dfa4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 406c00d6cbaeca844afb585b59721abc, type: 3}
+        m_Scale: {x: 0.5, y: 0.5}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 9553a5639d3bb854696eab5a31399c44, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 108fccc8357bce5459e320b48e80de1c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SecondBump:
+        m_Texture: {fileID: 2800000, guid: 3eccc57279b8dfe40bbee0306d3b817d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SecondMap:
+        m_Texture: {fileID: 2800000, guid: c22d4e62123c00248b330c6d4fcf555a, type: 3}
+        m_Scale: {x: 0.625, y: 0.625}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Break: 0.45
+    - _Smoothness: 0.05
+    - _Vary: 0.22
+    m_Colors:
+    - _BaseColor: {r: 1.087763, g: 1.4863161, b: 1.7566862, a: 1}
+    - _Bumps: {r: 1, g: 1, b: 0, a: 0}
+    - _Cover: {r: 0.22, g: 0.45, b: 0.12, a: 5}
+    - _Rain: {r: 0.62, g: 0.34, b: 0.1, a: 0}
+    - _SecondColor: {r: 0.894059, g: 0.89223915, b: 0.99337715, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

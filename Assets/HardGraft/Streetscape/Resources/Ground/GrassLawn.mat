@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GrassLawn
+  m_Shader: {fileID: 4800000, guid: d765799815f963a4e8eacbf73880dfa4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: ab35d7a285912e34881d9a6f88270a2e, type: 3}
+        m_Scale: {x: 0.7692308, y: 0.7692308}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 432da6d3141e0bb46b3c18286d955794, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 108fccc8357bce5459e320b48e80de1c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SecondBump:
+        m_Texture: {fileID: 2800000, guid: 432da6d3141e0bb46b3c18286d955794, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SecondMap:
+        m_Texture: {fileID: 2800000, guid: ab35d7a285912e34881d9a6f88270a2e, type: 3}
+        m_Scale: {x: 0.5, y: 0.5}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Break: 0.4
+    - _Smoothness: 0.05
+    - _Vary: 0.12
+    m_Colors:
+    - _BaseColor: {r: 0.5127198, g: 0.7905882, b: 0.5248075, a: 1}
+    - _Bumps: {r: 1, g: 1, b: 0, a: 0}
+    - _Cover: {r: 0.2, g: 0.3, b: 0.12, a: 5}
+    - _Rain: {r: 0.75, g: 0.22, b: 0, a: 0}
+    - _SecondColor: {r: 0.6514572, g: 0.84790415, b: 0.6447161, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

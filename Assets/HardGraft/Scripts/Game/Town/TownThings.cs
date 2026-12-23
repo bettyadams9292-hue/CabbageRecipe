@@ -60,6 +60,8 @@ namespace HardGraft.Game.TownPlan
                 ModelStock.Put(m, parent, at, yaw, new Vector3(wide, tall, 1), Color.white, ShadowCastingMode.On);
                 yield return null;
             }
+            TownExtras.Load(d); int e = 0;
+            foreach (int i in TownExtras.near.In(cell)) { var x = TownExtras.all[i]; ModelStock.Put(ModelStock.Get(x.id), parent, new Vector3(x.p.x, d.Carriageway(x.p) < 0 ? TownGround.RoadY : 0.015f, x.p.y), x.yaw, Vector3.one * x.s, Color.white, ShadowCastingMode.On); if ((++e & 3) == 0) yield return null; }
             foreach (int i in d.flatIn.In(cell)) { var q = d.flat[i]; var m = ModelStock.Get(d.names[q.m]); if (m != null) ModelStock.Put(m, parent, new Vector3(q.p.x, TownGround.RoadY - m.size.y + 0.012f, q.p.y), q.yaw, Vector3.one, Color.white, ShadowCastingMode.Off); }
             yield return null;
             foreach (int i in d.signsIn.In(cell))
@@ -72,20 +74,21 @@ namespace HardGraft.Game.TownPlan
             }
             foreach (int i in d.stopsIn.In(cell))
             {
-                var s = d.stops[i]; ModelStock.Put(ModelStock.Get("8h1nmzme"), parent, new Vector3(s.p.x, 0.02f, s.p.y), s.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
-                var m = s.shelter ? ModelStock.Get("539tpafp") : null; if (m != null) { var (p, _) = Shelter(d, s); ModelStock.Put(m, parent, new Vector3(p.x, 0.02f, p.y), s.yaw, new Vector3(1, 1, ShelterDeep / m.size.z), Color.white, ShadowCastingMode.On); }
+                var s = d.stops[i]; ModelStock.Put(ModelStock.Get("made.stop"), parent, new Vector3(s.p.x, 0.02f, s.p.y), s.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
+                var m = s.shelter ? ModelStock.Get(Slim(d, s) ? "made.shelter.slim" : "made.shelter") : null; if (m != null) { var (p, _) = Shelter(d, s); ModelStock.Put(m, parent, new Vector3(p.x, 0.02f, p.y), s.yaw, Vector3.one, Color.white, ShadowCastingMode.On); }
             }
             yield return null;
             foreach (int i in d.zebrasNear.In(cell))
                 foreach (var p in Beacons(d, d.zebras[i])) { if (!Cells.Owns(cell, new Vector3(p.x, 0, p.y))) continue; Beacon(parent, p); yield return null; }
         }
 
-        const float ShelterDeep = 1.35f;
+        /// <summary>A narrow pavement takes the shallow shelter, so there is room to pass.</summary>
+        internal static bool Slim(TownData d, in TownData.Stop s) => d.streets[s.street].fw < 2.4f;
         /// <summary>Where a stop's shelter stands: at the back of the pavement, just past the pole; and the way out from the road.</summary>
         public static (Vector2 at, Vector2 back) Shelter(TownData d, in TownData.Stop s)
         {
             float a = s.yaw * Mathf.Deg2Rad; var road = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var side = new Vector2(road.y, -road.x);
-            return (s.p - road * (d.streets[s.street].fw - 0.5f - ShelterDeep / 2 - 0.05f) + side * 2.6f, -road);
+            return (s.p - road * (d.streets[s.street].fw - 0.5f - (Slim(d, s) ? 0.95f : 1.30f) / 2 - 0.08f) + side * 3.0f, -road);
         }
         /// <summary>A crossing's two Belisha beacons, just behind the kerb on the side each driver comes from.</summary>
         public static Vector2[] Beacons(TownData d, in TownData.Zebra z) { var u = z.Along; var v = new Vector2(u.y, -u.x) * (d.streets[z.street].w / 2 + 0.45f); return new[] { z.p + v + u * 1.6f, z.p - v - u * 1.6f }; }
@@ -121,7 +124,7 @@ namespace HardGraft.Game.TownPlan
             var d = TownData.Load(); if (d == null) yield break;
             foreach (int i in d.lampsIn.In(cell))
             {
-                var l = d.lamps[i]; var m = ModelStock.Get(l.main ? "7kt11g9k" : "0t9uq23s"); if (m == null) continue; var (pole, reach) = Shape(m); float k = l.main ? 1.25f : 0.95f;
+                var l = d.lamps[i]; var m = ModelStock.Get(l.main ? "7kt11g9k" : "0t9uq23s"); if (m == null) continue; var (pole, reach) = Shape(m); float k = l.main ? 1.35f : 0.95f;
                 float yaw = Mathf.Atan2(l.over.x, l.over.y) * Mathf.Rad2Deg - reach; var at = new Vector3(l.p.x, 0.02f, l.p.y); var root = new GameObject("lamp"); root.transform.SetParent(parent, false); root.transform.position = at;
                 ModelStock.Put(m, root.transform, at - Quaternion.Euler(0, yaw, 0) * pole * k, yaw, Vector3.one * k, Color.white, ShadowCastingMode.On);
                 StreetLamp.Fit(root, at);
@@ -154,7 +157,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.gatesIn.In(cell)) { var g = d.gates[i]; if (g.h > 0) Box(parent, "gate", g.p, g.yaw, new Vector3(g.w, 1.8f, 0.1f)); }
             foreach (int i in d.lampsIn.In(cell)) Box(parent, "lamp", d.lamps[i].p, 0, new Vector3(0.2f, 4, 0.2f));
             foreach (int i in d.zebrasNear.In(cell)) foreach (var p in TownSmallThings.Beacons(d, d.zebras[i])) if (Cells.Owns(cell, new Vector3(p.x, 0, p.y))) Box(parent, "beacon", p, 0, new Vector3(0.12f, 2.6f, 0.12f));
-            foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; if (!s.shelter) continue; var (p, back) = TownSmallThings.Shelter(d, s); Box(parent, "shelter", p + back * 0.55f, s.yaw, new Vector3(3.6f, 2.5f, 0.15f)); }
+            foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; if (!s.shelter) { Box(parent, "stop pole", s.p, 0, new Vector3(0.12f, 2.9f, 0.12f)); continue; } var (p, back) = TownSmallThings.Shelter(d, s); bool slim = TownSmallThings.Slim(d, s); float w = slim ? 3.0f : 3.9f; Box(parent, "shelter", p + back * (slim ? 0.42f : 0.60f), s.yaw, new Vector3(w, 2.4f, 0.12f)); var along = new Vector2(-back.y, back.x); foreach (int k in new[] { -1, 1 }) Box(parent, "shelter end", p + along * (k * (w / 2 - 0.05f)) + back * (slim ? 0.2f : 0.12f), s.yaw, new Vector3(0.1f, 2.4f, slim ? 0.55f : 0.95f)); Box(parent, "stop pole", s.p, 0, new Vector3(0.12f, 2.9f, 0.12f)); }
             yield return null;
             foreach (int i in d.itemsIn.In(cell))
             {
@@ -162,6 +165,8 @@ namespace HardGraft.Game.TownPlan
                 var m = ModelStock.Get(d.names[q.m]); if (m == null || m.entry.role == "park.court") continue; bool tree = m.entry.role != null && m.entry.role.StartsWith("tree"); var s = m.size * q.s;
                 Box(parent, tree ? "trunk" : "thing", q.p, q.yaw, tree ? new Vector3(0.4f, 3, 0.4f) : new Vector3(s.x * 0.85f, s.y, s.z * 0.85f)); if ((++n & 7) == 0) yield return null;
             }
+            TownExtras.Load(d);
+            foreach (int i in TownExtras.near.In(cell)) { var x = TownExtras.all[i]; if (!x.solid) continue; var m = ModelStock.Get(x.id); if (m == null) continue; bool sign = x.id.StartsWith("made.sign"); Box(parent, x.id, x.p, x.yaw, sign ? new Vector3(0.1f, 2.4f, 0.1f) : m.size * (x.s * 0.92f), d.Carriageway(x.p) < 0 ? TownGround.RoadY : 0); if ((++n & 7) == 0) yield return null; }
             foreach (int i in d.carsIn.In(cell)) { var c = d.cars[i]; var m = TownCars.Model(c); if (m != null) Box(parent, "parked car", c.p, c.yaw, new Vector3(m.size.x * 0.95f, 1.4f, m.size.z * 0.97f)); }
             yield return null;
             // The water's edge, except where something crosses it.

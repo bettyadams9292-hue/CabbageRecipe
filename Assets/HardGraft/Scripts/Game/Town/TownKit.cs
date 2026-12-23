@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HardGraft.Game.TownPlan
+{
+    /// <summary>
+    /// British street furniture made here to real sizes, for what the model library lacks or has wrong: ids "made.…",
+    /// got through ModelStock like any other model (front to +Z, base at 0, metres). Sizes are in Docs/living-city/2-scale.md.
+    /// </summary>
+    public static class TownKit
+    {
+        static readonly Color Black = new Color(0.035f, 0.035f, 0.04f), Grey = new Color(0.20f, 0.22f, 0.23f), Galv = new Color(0.46f, 0.48f, 0.49f), White = new Color(0.86f, 0.86f, 0.83f), Red = new Color(0.62f, 0.06f, 0.05f), Yellow = new Color(0.80f, 0.55f, 0.05f);
+        static Material Iron => StreetKit.Colour(Black, 0.42f);
+        static Material Paint(Color c, float shine = 0.35f) => StreetKit.Colour(c, shine);
+        static Material Signs => TownMaterials.Get("Signs");
+        static Material Timber => TownMaterials.Get("Timber");
+
+        /// <summary>A picture on the sign sheet: four across, four up, from the bottom left.</summary>
+        public static Rect Cell(int col, int row) => new Rect(col * 0.25f + 0.002f, row * 0.25f + 0.002f, 0.246f, 0.246f);
+        public static readonly Rect Flag = Cell(0, 3), Times = Cell(1, 3), NoThrough = Cell(2, 3), Twenty = Cell(3, 3), NoBalls = Cell(0, 2), Cctv = Cell(1, 2), Private = Cell(2, 2), PosterA = Cell(3, 2), PosterB = Cell(0, 1), PosterC = Cell(1, 1), DogFoul = Cell(2, 1), Watch = Cell(3, 1), RoadClosed = Cell(0, 0), Arrow = Cell(1, 0);
+
+        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
+
+        public static ModelStock.Model Make(string id)
+        {
+            var p = new MeshPen(); p.Begin(Vector3.zero); string role = "made";
+            switch (id)
+            {
+                case "made.shelter": Shelter(p, 3.9f, 1.30f, false); role = "street.bus_shelter"; break;
+                case "made.shelter.slim": Shelter(p, 3.0f, 0.95f, true); role = "street.bus_shelter"; break;
+                case "made.stop": Stop(p); role = "street.bus_stop"; break;
+                case "made.bollard.iron": p.Lathe(Iron, Vector3.zero, 14, 0.105f, 0, 0.105f, 0.10f, 0.085f, 0.13f, 0.075f, 0.62f, 0.092f, 0.65f, 0.092f, 0.69f, 0.066f, 0.72f, 0.058f, 0.84f, 0.088f, 0.87f, 0.090f, 0.92f, 0.06f, 0.985f, 0, 1.0f); role = "prop.bollard"; break;
+                case "made.bollard.steel": { p.Lathe(Paint(Galv, 0.62f), Vector3.zero, 14, 0.057f, 0, 0.057f, 0.985f, 0.045f, 1.0f, 0, 1.0f); p.Lathe(Paint(White, 0.5f), Vector3.zero, 14, 0.0585f, 0.80f, 0.0585f, 0.90f); role = "prop.bollard"; break; }
+                case "made.bollard.concrete": p.Lathe(TownMaterials.Concrete, Vector3.zero, 10, 0.125f, 0, 0.115f, 0.82f, 0.09f, 0.88f, 0, 0.90f); role = "prop.bollard"; break;
+                case "made.bollard.verge": { p.Lathe(Iron, Vector3.zero, 12, 0.075f, 0, 0.07f, 0.94f, 0.05f, 0.99f, 0, 1.0f); p.Lathe(Paint(White, 0.5f), Vector3.zero, 12, 0.0735f, 0.72f, 0.073f, 0.86f); p.Box(Paint(Red, 0.7f), new Vector3(0, 0.75f, 0.074f), Vector3.right, 0.05f, 0.08f, 0.006f); role = "prop.bollard"; break; }
+                case "made.bollard.timber": { p.Box(Timber, Vector3.zero, Vector3.right, 0.15f, 0.86f, 0.15f, 0, true, false); Pyramid(p, Timber, 0.86f, 0.15f, 0.05f); role = "prop.bollard"; break; }
+                case "made.barrier": Barrier(p); role = "street.barrier"; break;
+                case "made.guardrail": Guard(p); role = "street.guardrail"; break;
+                case "made.kneerail": { foreach (float x in new[] { -0.9f, 0.9f }) p.Box(Timber, new Vector3(x, 0, 0), Vector3.right, 0.1f, 0.38f, 0.1f); p.Box(Timber, new Vector3(0, 0.36f, 0), Vector3.right, 2.0f, 0.09f, 0.09f); role = "street.kneerail"; break; }
+                case "made.grit": Grit(p); role = "street.grit_bin"; break;
+                case "made.sign.nothrough": Plate(p, NoThrough, 0.45f, 0.45f, 2.1f); role = "street.sign"; break;
+                case "made.sign.twenty": Plate(p, Twenty, 0.45f, 0.45f, 2.1f); role = "street.sign"; break;
+                case "made.sign.noballs": Plate(p, NoBalls, 0.60f, 0.42f, 1.5f); role = "street.sign"; break;
+                case "made.sign.cctv": Plate(p, Cctv, 0.30f, 0.30f, 2.1f); role = "street.sign"; break;
+                case "made.sign.private": Plate(p, Private, 0.60f, 0.45f, 1.5f); role = "street.sign"; break;
+                case "made.sign.dog": Plate(p, DogFoul, 0.30f, 0.30f, 1.6f); role = "street.sign"; break;
+                case "made.sign.watch": Plate(p, Watch, 0.30f, 0.30f, 2.1f); role = "street.sign"; break;
+                case "made.sign.closed": Plate(p, RoadClosed, 0.75f, 0.75f, 0.35f); role = "street.sign"; break;
+                case "made.boulder": Boulder(p); role = "street.boulder"; break;
+                default: Debug.LogWarning("[town] nothing made called " + id); return null;
+            }
+            return p.Stock(id, role);
+        }
+
+        static void Pyramid(MeshPen p, Material m, float y, float w, float h)
+        {
+            var top = new Vector3(0, y + h, 0); float k = w / 2; Vector3 a = new Vector3(-k, y, -k), b = new Vector3(k, y, -k), c = new Vector3(k, y, k), d = new Vector3(-k, y, k);
+            p.Face(m, a, b, top, top); p.Face(m, b, c, top, top); p.Face(m, c, d, top, top); p.Face(m, d, a, top, top);
+        }
+        /// <summary>A sheet picture facing +Z at (x, y..y+h, z), as someone in front of it reads it.</summary>
+        static void Picture(MeshPen p, Rect uv, float x, float y, float w, float h, float z, bool back = false)
+        {
+            float s = back ? -1 : 1; Vector3 a = new Vector3(x + s * w / 2, y, z), b = new Vector3(x - s * w / 2, y, z), up = Vector3.up * h;
+            p.Face(Signs, a, b, b + up, a + up, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
+        }
+        static void Plate(MeshPen p, Rect uv, float w, float h, float y)
+        {
+            p.Lathe(Paint(Galv, 0.5f), Vector3.zero, 10, 0.038f, 0, 0.038f, y + h, 0, y + h + 0.01f);
+            p.Box(Paint(Grey), new Vector3(0, y, 0.046f), Vector3.right, w, h, 0.008f); Picture(p, uv, 0, y, w, h, 0.0515f);
+        }
+        static void Stop(MeshPen p)
+        {
+            p.Lathe(Paint(Grey, 0.45f), Vector3.zero, 12, 0.075f, 0, 0.075f, 0.04f, 0.045f, 0.06f, 0.045f, 2.95f, 0, 2.97f);
+            // The flag stands out along the pavement, read by the driver and by whoever walks up; the timetable faces the pavement.
+            var c = Quaternion.Euler(0, 90, 0); p.Box(Paint(Grey), new Vector3(-0.29f, 2.42f, 0), Vector3.right, 0.46f, 0.50f, 0.03f);
+            Picture(p, Flag, -0.29f, 2.43f, 0.44f, 0.48f, 0.0165f); Picture(p, Flag, -0.29f, 2.43f, 0.44f, 0.48f, -0.0165f, true);
+            p.Box(Paint(Grey), new Vector3(0, 1.05f, -0.065f), Vector3.right, 0.34f, 0.50f, 0.04f); Picture(p, Times, 0, 1.08f, 0.29f, 0.44f, -0.0865f, true);
+        }
+        static void Shelter(MeshPen p, float w, float deep, bool slim)
+        {
+            const float high = 2.35f; var frame = Paint(new Color(0.055f, 0.075f, 0.085f), 0.5f); var glass = TownMaterials.Get("ClearGlass"); float zb = -deep / 2 + 0.05f, zf = deep / 2, x0 = w / 2 - 0.05f; int bays = slim ? 2 : 3;
+            for (int i = 0; i <= bays; i++) p.Box(frame, new Vector3(-x0 + 2 * x0 * i / bays, 0, zb), Vector3.right, 0.08f, high, 0.08f);
+            // The end panels stop short of the kerb side, so a wheelchair or a pram gets by.
+            float end = slim ? 0.55f : 0.95f;
+            foreach (int s in new[] { -1, 1 })
+            {
+                p.Box(frame, new Vector3(s * x0, 0, zb + end), Vector3.right, 0.06f, high, 0.06f);
+                foreach (float y in new[] { 0.18f, 2.02f }) p.Box(frame, new Vector3(s * x0, y, zb + end / 2), Vector3.forward, end, 0.05f, 0.04f);
+                if (s < 0 || slim) { p.Pane(glass, new Vector3(s * x0, 0.23f, zb), new Vector3(s * x0, 0.23f, zb + end), 1.79f); p.Pane(TownMaterials.Get("GlassMark"), new Vector3(s * x0, 1.42f, zb + 0.05f), new Vector3(s * x0, 1.42f, zb + end - 0.05f), 0.05f); }
+                else
+                {
+                    // One end carries the adverts.
+                    p.Box(frame, new Vector3(s * x0, 0.23f, zb + end / 2), Vector3.forward, end - 0.06f, 1.79f, 0.09f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector3 a = new Vector3(s * x0 + side * 0.047f, 0.32f, zb + end / 2 - side * 0.38f), b = a + new Vector3(0, 0, side * 0.76f), up = Vector3.up * 1.6f; var uv = side > 0 ? PosterA : PosterB;
+                        p.Face(Signs, a, b, b + up, a + up, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
+                    }
+                }
+            }
+            for (int i = 0; i < bays; i++)
+            {
+                float a = -x0 + 2 * x0 * i / bays + 0.04f, b = -x0 + 2 * x0 * (i + 1) / bays - 0.04f;
+                foreach (float y in new[] { 0.18f, 2.02f }) p.Box(frame, new Vector3((a + b) / 2, y, zb), Vector3.right, b - a, 0.05f, 0.04f);
+                p.Pane(glass, new Vector3(a, 0.23f, zb), new Vector3(b, 0.23f, zb), 1.79f); p.Pane(TownMaterials.Get("GlassMark"), new Vector3(a, 1.42f, zb + 0.002f), new Vector3(b, 1.42f, zb + 0.002f), 0.05f);
+            }
+            // The roof falls a little to the back, with a lit fascia along the road.
+            p.Box(frame, new Vector3(0, high, 0), Vector3.right, w, 0.07f, deep); p.Box(frame, new Vector3(0, high - 0.12f, zf - 0.02f), Vector3.right, w, 0.19f, 0.04f);
+            float tw = 0.5f; p.Box(Paint(White, 0.3f), new Vector3(0, high - 0.02f, 0), Vector3.right, w - 0.3f, 0.02f, 0.12f);
+            // The bench, 0.55 m up as they are, and the times on the back panel.
+            float bw = slim ? 1.3f : 2.3f; p.Box(Paint(Red, 0.4f), new Vector3(slim ? 0.2f : 0.3f, 0.52f, zb + 0.26f), Vector3.right, bw, 0.035f, 0.24f); foreach (int s in new[] { -1, 1 }) p.Box(frame, new Vector3((slim ? 0.2f : 0.3f) + s * bw * 0.4f, 0, zb + 0.26f), Vector3.right, 0.05f, 0.52f, 0.05f);
+            p.Box(frame, new Vector3(-x0 + 0.42f, 1.0f, zb + 0.03f), Vector3.right, tw + 0.04f, 0.80f, 0.03f); Picture(p, Times, -x0 + 0.42f, 1.03f, tw, 0.74f, zb + 0.0465f);
+        }
+        static void Barrier(MeshPen p)
+        {
+            // Red and white boards on two posts, as at the end of a stopped-up road.
+            foreach (int s in new[] { -1, 1 }) p.Box(Paint(Galv, 0.4f), new Vector3(s * 0.85f, 0, -0.04f), Vector3.right, 0.08f, 1.05f, 0.08f);
+            foreach (float y in new[] { 0.42f, 0.80f }) for (int i = 0; i < 8; i++) p.Box((i & 1) == 0 ? Paint(Red, 0.5f) : Paint(White, 0.5f), new Vector3(-1.05f + 0.3f * i, y, 0.015f), Vector3.right, 0.3f, 0.2f, 0.03f, 0, i == 0 || i == 7);
+        }
+        static void Guard(MeshPen p)
+        {
+            var m = Paint(Galv, 0.45f); foreach (int s in new[] { -1, 1 }) p.Box(m, new Vector3(s * 0.97f, 0, 0), Vector3.right, 0.05f, 1.05f, 0.05f);
+            p.Box(m, new Vector3(0, 1.0f, 0), Vector3.right, 1.9f, 0.05f, 0.04f); p.Box(m, new Vector3(0, 0.15f, 0), Vector3.right, 1.9f, 0.04f, 0.03f);
+            for (int i = 1; i < 18; i++) p.Box(m, new Vector3(-0.95f + i * 1.9f / 18, 0.19f, 0), Vector3.right, 0.014f, 0.81f, 0.014f, 0, true, false);
+        }
+        static void Grit(MeshPen p)
+        {
+            var m = Paint(Yellow, 0.4f); p.Box(m, Vector3.zero, Vector3.right, 0.98f, 0.52f, 0.62f);
+            Vector3 a = new Vector3(0.52f, 0.52f, 0.34f), b = new Vector3(-0.52f, 0.52f, 0.34f), c = new Vector3(-0.52f, 0.80f, -0.34f), d = new Vector3(0.52f, 0.80f, -0.34f), e = new Vector3(0, 0, 0);
+            p.Face(m, a, b, c, d); p.Face(m, new Vector3(-0.52f, 0.52f, -0.34f), new Vector3(0.52f, 0.52f, -0.34f), d, c); p.Face(m, new Vector3(0.52f, 0.52f, 0.34f), d, d, new Vector3(0.52f, 0.52f, 0.34f)); 
+            p.Face(m, new Vector3(0.52f, 0.52f, 0.34f), new Vector3(0.52f, 0.52f, -0.34f), d, d); p.Face(m, new Vector3(-0.52f, 0.52f, -0.34f), new Vector3(-0.52f, 0.52f, 0.34f), c, c);
+            p.Box(Iron, new Vector3(0, 0.50f, 0.345f), Vector3.right, 0.22f, 0.035f, 0.02f);
+        }
+        static void Boulder(MeshPen p) => p.Mound(TownMaterials.Get("Stone"), new Vector3(0, -0.08f, 0), 0, 0.55f, 0.42f, 0.62f, (k, c) => TownBuildings.Hash(k * 31 + c, 77) % 100 / 100f);
+    }
+}

@@ -17,7 +17,7 @@ namespace HardGraft.Game.TownPlan
         public static Material Get(string name)
         {
             if (made.TryGetValue(name, out var m) && m != null) return m;
-            m = System.Enum.TryParse(name, out GroundMaterials.Surface s) ? GroundMaterials.Get(s) : Resources.Load<Material>("Town/" + name);
+            m = System.Enum.TryParse(name, out GroundMaterials.Surface s) ? GroundMaterials.Get(s) : Resources.Load<Material>("Town/" + name) ?? Resources.Load<Material>("Ground/" + name);
             if (m == null) { Debug.LogWarning($"[town] no material \"{name}\": run Hard Graft/Town/Make materials"); m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name + " (missing)", hideFlags = HideFlags.DontSave }; }
             return made[name] = m;
         }
@@ -28,12 +28,12 @@ namespace HardGraft.Game.TownPlan
         /// <summary>A plot surface (Tools/Town/detail.mjs M).</summary>
         public static Material Surface(string m) => m switch
         {
-            "flags" => Flags, "concrete" => Concrete, "tarmac" => Tarmac, "gravel" => Get("Gravel"), "block" => Get("BlockPaving"), "soil" => Get("Soil"), "setts" => Setts, "patio" => Flags, "line" => Paint, _ => Grass,
+            "flags" => Flags, "concrete" => Concrete, "tarmac" => Tarmac, "gravel" => Get("Gravel"), "block" => Get("BlockPaving"), "soil" => Get("Soil"), "setts" => Setts, "patio" => Flags, "line" => Paint, "meadow" => Get("GrassRough"), _ => Get("GrassLawn"),
         };
         /// <summary>Open land (Tools/Town/ground.mjs KIND).</summary>
         public static Material Land(string kind) => kind switch
         {
-            "carpark" or "service" or "quay" => Tarmac, "yard" or "garages" or "game" => Concrete, "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
+            "carpark" => Tarmac, "service" or "quay" or "garages" => Get("TarmacOld"), "yard" or "game" => Concrete, "wood" or "dene" => Get("Woodland"), "field" or "common" or "railside" or "canalside" or "riverside" or "allotments" => Get("GrassRough"), "gap" or "pitch" => Get("GrassWorn"), "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
         };
     }
 }

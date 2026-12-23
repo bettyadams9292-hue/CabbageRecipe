@@ -26,6 +26,7 @@ namespace HardGraft.Game.TownPlan
         public static Model Get(string id)
         {
             if (models.TryGetValue(id, out var m)) return m;
+            if (id.StartsWith("made.")) return models[id] = TownKit.Make(id);
             if (id == "bramble" || id == "crop" || id.StartsWith("container.")) return models[id] = null;   // TownScrub and TownContainers draw these
             if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.prefab != null && !byId.ContainsKey(q.id)) byId[q.id] = q; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }

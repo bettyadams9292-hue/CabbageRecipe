@@ -81,10 +81,46 @@ namespace HardGraft.Game.TownPlan
             if (top) Face(m, d + h, c + h, b + h, a + h, u0, 0);
         }
 
+        /// <summary>Something turned on a lathe: pairs of radius and height from the foot up.</summary>
+        public void Lathe(Material m, Vector3 foot, int sides, params float[] rh)
+        {
+            var p = Of(m); int rings = rh.Length / 2;
+            for (int k = 0; k + 1 < rings; k++)
+            {
+                float r0 = rh[k * 2], h0 = rh[k * 2 + 1], r1 = rh[k * 2 + 2], h1 = rh[k * 2 + 3]; var fall = new Vector2(h1 - h0, r0 - r1).normalized; int b = p.v.Count;
+                for (int c = 0; c <= sides; c++)
+                {
+                    float a = c * Mathf.PI * 2 / sides, s = Mathf.Sin(a), o = Mathf.Cos(a); var n = new Vector3(s * fall.x, fall.y, o * fall.x); var t = new Vector4(o, 0, -s, -1);
+                    p.v.Add(foot + new Vector3(s * r0, h0, o * r0) - origin); p.v.Add(foot + new Vector3(s * r1, h1, o * r1) - origin); p.n.Add(n); p.n.Add(n); p.t.Add(t); p.t.Add(t); p.uv.Add(new Vector2(a * r0, h0)); p.uv.Add(new Vector2(a * r0, h1));
+                }
+                for (int c = 0; c < sides; c++) { int q = b + c * 2; p.i.Add(q); p.i.Add(q + 2); p.i.Add(q + 1); p.i.Add(q + 1); p.i.Add(q + 2); p.i.Add(q + 3); }
+            }
+        }
+        /// <summary>A sheet standing from a to b, seen from both sides (its material must not cull).</summary>
+        public void Pane(Material m, Vector3 a, Vector3 b, float high) => Face(m, a, b, b + Vector3.up * high, a + Vector3.up * high);
+
+        /// <summary>What was drawn, as a model for ModelStock.</summary>
+        public ModelStock.Model Stock(string id, string role)
+        {
+            var mesh = Mesh(id, out var mats); if (mesh == null) return null; mesh.hideFlags = HideFlags.DontSave; var b = mesh.bounds;
+            var m = new ModelStock.Model { id = id, size = b.size, entry = new HGAssetLibrary.Entry { id = id, name = id, role = role, size = b.size } };
+            m.parts.Add(new ModelStock.Part { mesh = mesh, mats = mats.ToArray(), at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return m;
+        }
+
         /// <summary>Make the object (null if nothing was drawn).</summary>
         public GameObject Finish(string name, Transform parent, ShadowCastingMode shadows, bool receive = true)
         {
-            int total = 0; var mats = new List<Material>();
+            var mesh = Mesh(name, out var mats); if (mesh == null) return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false); go.transform.position = origin;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = shadows; r.receiveShadows = receive;
+            go.AddComponent<OwnMesh>().mesh = mesh;
+            return go;
+        }
+        UnityEngine.Mesh Mesh(string name, out List<Material> mats)
+        {
+            int total = 0; mats = new List<Material>();
             foreach (var m in order) if (parts[m].i.Count > 0) { mats.Add(m); total += parts[m].v.Count; }
             if (total == 0) return null;
             var v = new List<Vector3>(total); var n = new List<Vector3>(total); var t = new List<Vector4>(total); var uv = new List<Vector2>(total);
@@ -94,12 +130,7 @@ namespace HardGraft.Game.TownPlan
             int at = 0; for (int k = 0; k < mats.Count; k++) { var p = parts[mats[k]]; mesh.SetTriangles(p.i, k, false, at); at += p.v.Count; }
             mesh.RecalculateBounds();
             mesh.UploadMeshData(true);
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false); go.transform.position = origin;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = shadows; r.receiveShadows = receive;
-            go.AddComponent<OwnMesh>().mesh = mesh;
-            return go;
+            return mesh;
         }
     }
 
