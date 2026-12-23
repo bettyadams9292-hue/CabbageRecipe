@@ -896,10 +896,9 @@ namespace HardGraft.Game
             float width = p.roadWidth > 0 ? p.roadWidth : WidthOf(p.cls);
             try
             {
-                StreetBuilder.Build(level, new StreetBuildSpec { far = false, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width }, near, library);
-                // A side street's cut is at its start; on the far side (x reversed) that end is at its far x, which the
-                // spec can't say ("before" only), so the far side of a side street is built whole.
-                StreetBuilder.Build(level, new StreetBuildSpec { far = true, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
+                StreetBuilder.Build(level, new StreetBuildSpec { far = false, tail = p.attachedTo != null ? 3 : 14, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width }, near, library);
+                // The far side counts x the other way: a side street is cut back from its main street at the same end.
+                StreetBuilder.Build(level, new StreetBuildSpec { far = true, tail = p.attachedTo != null ? 3 : 14, cutGroundBefore = p.minX + p.maxX - p.cutGroundBefore, cutBuildingsBefore = p.minX + p.maxX - p.cutBuildingsBefore, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
             }
             catch (System.Exception ex) { Debug.LogException(ex); }
             ClearOtherRoads(root, p);

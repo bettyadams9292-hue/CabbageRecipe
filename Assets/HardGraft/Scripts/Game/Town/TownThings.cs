@@ -131,7 +131,8 @@ namespace HardGraft.Game.TownPlan
             yield return null;
             foreach (int i in d.itemsIn.In(cell))
             {
-                var q = d.items[i]; var m = ModelStock.Get(d.names[q.m]); if (m == null || m.entry.role == "park.court") continue; bool tree = m.entry.role != null && m.entry.role.StartsWith("tree"); var s = m.size * q.s;
+                var q = d.items[i]; if (d.names[q.m].StartsWith("container.")) { Box(parent, "container", q.p, q.yaw, TownContainers.Size * q.s, q.s < 1 ? TownContainers.Size.y : 0); continue; }
+                var m = ModelStock.Get(d.names[q.m]); if (m == null || m.entry.role == "park.court") continue; bool tree = m.entry.role != null && m.entry.role.StartsWith("tree"); var s = m.size * q.s;
                 Box(parent, tree ? "trunk" : "thing", q.p, q.yaw, tree ? new Vector3(0.4f, 3, 0.4f) : new Vector3(s.x * 0.85f, s.y, s.z * 0.85f)); if ((++n & 7) == 0) yield return null;
             }
             foreach (int i in d.carsIn.In(cell)) { var c = d.cars[i]; var m = TownCars.Model(c); if (m != null) Box(parent, "parked car", c.p, c.yaw, new Vector3(m.size.x * 0.95f, 1.4f, m.size.z * 0.97f)); }

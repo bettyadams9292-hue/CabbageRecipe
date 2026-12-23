@@ -32,6 +32,11 @@ export function ground(net, ps, land, det) {
     c.name = named ? named[0] : null;
     for (const q of c.cells) g[q] = id(c.kind);
   }
+  // Only a band along the river is still quay; what's behind it went back to rough land long ago.
+  for (const c of patches.slice()) if (c.kind === 'quay') {
+    const bank = RIVER.slice(0, 11), keep = [], rough = []; for (const q of c.cells) { const p = P0(q); (nearestOn(bank, p).d < 46 + 5 * Math.sin(p[0] / 23) + 3 * Math.sin(p[0] / 9) ? keep : rough).push(q); }
+    if (rough.length < 500) continue; c.cells = keep; c.a = keep.length; const o = { id: patches.length + 1, cells: rough, a: rough.length, kind: 'common', name: 'Staithes Common', c: [0, 0], near: {} }; for (const q of rough) { g[q] = id('common'); lab[q] = o.id; o.c[0] += P0(q)[0] / rough.length; o.c[1] += P0(q)[1] / rough.length; } patches.push(o);
+  }
   // A park or ground reaches the pavement: the leftover strip round it is its own.
   const grown = new Uint8Array(g.length); { let q = []; for (let i = 0; i < g.length; i++) { const o = land.ownAt(P0(i)); if (o <= -100 && o > -300 && land.roadAt(P0(i)) > 0) { grown[i] = -99 - o; q.push(i); } } for (let n = 0; n < 16; n++) { const nx = []; for (const i of q) for (const m of [i - 1, i + 1, i - GW, i + GW]) if (m >= 0 && m < g.length && !grown[m] && free[m] && !(lab[m] && patches[lab[m] - 1].name)) { grown[m] = grown[i]; g[m] = id(OPEN[grown[i] - 1].k); if (!lab[m]) lab[m] = -1; nx.push(m); } q = nx; } }
   for (const c of patches) { c.cells = c.cells.filter((q) => !grown[q]); c.a = c.cells.length; }

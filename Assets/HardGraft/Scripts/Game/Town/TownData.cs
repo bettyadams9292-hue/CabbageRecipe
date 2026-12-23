@@ -159,7 +159,8 @@ namespace HardGraft.Game.TownPlan
                 if (lv == null || lv.bounds == null) continue;
                 var o = BrackWorld.ToWorld(p.origin[0], p.origin[1]); var u = new Vector2(p.u[0], -p.u[1]);
                 int at = LevelData.Strip != null ? LevelData.Strip.IndexOf(p.id) : -1;   // the scenery runs on past an end with no neighbour
-                float x0 = p.minX - (at > 0 ? 0 : 14), x1 = p.maxX + (at >= 0 && at < LevelData.Strip.Count - 1 ? 0 : 14);
+                bool low = p.cutGroundBefore < (p.minX + p.maxX) / 2; float tail = p.attachedTo != null ? 3 : 14;   // as StreetBuildSpec.tail
+                float x0 = p.minX - (at > 0 ? 0 : low ? 14 : tail), x1 = p.maxX + (at >= 0 && at < LevelData.Strip.Count - 1 ? 0 : p.cutGroundBefore != null && !low ? 14 : tail);
                 if (p.cutGroundBefore is float c) { if (c < (p.minX + p.maxX) / 2) x0 = Mathf.Max(x0, c); else x1 = Mathf.Min(x1, c); }
                 strips.Add(new Strip { a = new Vector2(o.x, o.z) + u * x0, u = u, length = x1 - x0, half = p.c - lv.bounds.minZ + 0.55f });
             }

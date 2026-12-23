@@ -18,6 +18,8 @@ namespace HardGraft.Game
         public float? cutGroundBefore, cutBuildingsBefore;
         /// <summary>Width of the carriageway this side faces (metres).</summary>
         public float roadWidth = 9f;
+        /// <summary>How far the scenery runs on past an open end that isn't cut (a side street's stops short of the road it comes out on).</summary>
+        public float tail = 14f;
     }
 
     /// <summary>
@@ -188,8 +190,9 @@ namespace HardGraft.Game
             back = s.minZ - 0.55f;
             front = s.maxZ + 0.4f;
             kerb = hasRoad ? LevelData.StreetConsts?.kerbZ ?? 0.45f : backLane ? float.NaN : front;
-            x0 = s.openLeft ? s.minX - Extent : s.minX;
-            x1 = s.openRight ? s.maxX + Extent : s.maxX;
+            float? cut = spec.cutGroundBefore; float mid = (s.minX + s.maxX) / 2;
+            x0 = s.openLeft ? s.minX - (cut < mid ? Extent : spec.tail) : s.minX;
+            x1 = s.openRight ? s.maxX + (cut >= mid ? Extent : spec.tail) : s.maxX;
         }
 
         // ---------------------------------------------------------------------------------------- frame
@@ -461,7 +464,10 @@ namespace HardGraft.Game
                 var p = s.props[i];
                 if (!KeepGround(p.x)) continue;
                 var half = LevelData.PropHalf(p);
-                float hx = half.x, hz = half.y;
+                float hx = half.x, hz = half.y; float pz = p.z;
+                // A car or van along the street parks at the kerb, on the road, not across the pavement.
+                if (hasRoad && Vehicles.Contains(p.kind) && p.kind != "forklift" && hx > hz) pz = Mathf.Max(pz, kerb + KerbDepth + 0.2f + hz);
+                float stand = hasRoad && pz - hz > kerb ? RoadY : 0;
                 // Street furniture standing out past the kerb: the pavement builds out round it (planStreet).
                 if (hasRoad && PavementProps.Contains(p.kind) && p.z + hz > kerb && p.solid != false)
                 {
@@ -504,7 +510,7 @@ namespace HardGraft.Game
                             fit = Mathf.Min(1f, Mathf.Min(chx * 2 * 1.15f / Mathf.Max(0.01f, mw), hz * 2 * 1.15f / Mathf.Max(0.01f, md)));
                             fit = Mathf.Max(vehicle ? 0.85f : 0.5f, fit);
                         }
-                        var go = StreetKit.Spawn(e, propsRoot, L(cx, p.z), rot, fit);
+                        var go = StreetKit.Spawn(e, propsRoot, L(cx, pz, stand), rot, fit);
                         if (go != null)
                         {
                             go.name = p.kind;
@@ -515,14 +521,14 @@ namespace HardGraft.Game
                     else
                     {
                         // Nothing in the library yet: a plain block the size of the game's box, so the street still reads.
-                        var go = Block(propsRoot, p.kind, new Vector3(cx, 0, -p.z), new Vector3(Mathf.Max(0.1f, chx * 2), vehicle ? 1.4f : 1f, Mathf.Max(0.1f, hz * 2)),
+                        var go = Block(propsRoot, p.kind, new Vector3(cx, stand, -pz), new Vector3(Mathf.Max(0.1f, chx * 2), vehicle ? 1.4f : 1f, Mathf.Max(0.1f, hz * 2)),
                             StreetKit.Colour(vehicle ? Hex("#5c6068") : Hex("#4a4f52")));
                         h = go.transform.localScale.y;
                     }
                     // Solid as the game's box (World.ts): unless the prop says it isn't.
                     if (p.solid != false && chx > 0.01f && hz > 0.01f)
-                        Box(propsRoot, p.kind + " solid", new Vector3(cx, 0, -p.z), new Vector3(chx * 2, Mathf.Clamp(h, 0.5f, 4f), hz * 2));
-                    if (p.z - hz < kerb) solidsOnPavement.Add(new Rect(cx - chx, p.z - hz, chx * 2, hz * 2));
+                        Box(propsRoot, p.kind + " solid", new Vector3(cx, 0, -pz), new Vector3(chx * 2, Mathf.Clamp(h, 0.5f, 4f), hz * 2));
+                    if (pz - hz < kerb) solidsOnPavement.Add(new Rect(cx - chx, pz - hz, chx * 2, hz * 2));
                 }
             }
         }

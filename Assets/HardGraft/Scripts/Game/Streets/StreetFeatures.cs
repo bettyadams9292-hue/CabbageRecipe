@@ -69,6 +69,8 @@ namespace HardGraft.Game
                 var at = L(c.x, Mathf.Min(c.z, kerb > 0 ? kerb - 0.4f : c.z));
                 var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":container:" + c.id), ContainerRoles(c.kind));
                 GameObject go;
+                // Big things (a skip) stand back against the buildings, with room to walk past at the kerb.
+                if (e != null && c.kind != "car" && kerb > 0 && e.size.x > 1.2f) at = L(c.x, Mathf.Max(back + e.size.z / 2 + 0.05f, Mathf.Min(c.z, kerb - 0.95f - e.size.z / 2)));
                 if (e != null && c.kind == "car" && kerb > 0)
                 {
                     // A parked car stands in the carriageway beside the kerb (about 0.25 m off the kerb face), on the

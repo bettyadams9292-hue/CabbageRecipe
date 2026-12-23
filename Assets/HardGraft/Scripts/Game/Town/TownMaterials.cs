@@ -33,7 +33,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Open land (Tools/Town/ground.mjs KIND).</summary>
         public static Material Land(string kind) => kind switch
         {
-            "carpark" or "service" => Tarmac, "yard" or "garages" or "quay" or "game" => Concrete, "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
+            "carpark" or "service" or "quay" => Tarmac, "yard" or "garages" or "game" => Concrete, "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
         };
     }
 }
