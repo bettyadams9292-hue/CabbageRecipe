@@ -69,10 +69,16 @@ Sim/ is shared by 1 (rules) and 5 (movement): 5 edits only movement, turning and
 
 ## Booking Play Mode
 
-One session plays at a time. Before entering play, write your department and the time to `Temp/hg-play.txt` (if it exists
-and is under 5 minutes old, wait); touch it every few minutes in a long run; delete it when you leave play. While it is
-there nobody else enters play, runs editor tests, takes screenshots or calls `AssetDatabase.Refresh()`, and
-`check.mjs --land` refuses. Script reloads during play have already ruined two measurements.
+One session uses Unity at a time: Play Mode, editor tests, screenshots, model re-imports and `AssetDatabase.Refresh()`.
+Use the tool, never the file `Temp/hg-play.txt` by hand:
+
+- `node Tools/book.mjs take 8 "baseline runs"` (your department's number). Exit 4 means someone else has it: wait.
+- `node Tools/book.mjs keep 8` at least every 3 minutes, and after every compile. A booking lapses 5 minutes after its
+  last refresh. If this fails, the booking is no longer yours: stop, and don't use the results.
+- `node Tools/book.mjs free 8` when you're out of play. It never removes someone else's booking.
+
+Code that books from inside Unity follows the same rules: check whose it is before writing or deleting. While Unity is
+booked `check.mjs --land` refuses. Script reloads and a deleted booking have already spoiled three measurements.
 
 ## Performance budget (60 fps on this PC's RTX 3050, 6 GB)
 
