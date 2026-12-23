@@ -78,6 +78,7 @@ Frames a second in the Unity editor, RTX 3050, 1920 x 1080. No standalone build 
 - **Five greens** are sealed in behind houses. They are planted as small woods, with no way in.
 - **Not photographed up close**: the security post and the bike stand.
 - **Seen and not fixed**: a doubled sign on one bank front, one bus shelter hard against a shopfront, wide zigzags at the zebras.
+- **Clothes**: cuffs and hems are ragged up close and some trouser stripes are blotchy. Pictures from before the speed work show the same.
 - **Not tested**: a fight in the road, saves carried over from before the rebuild, and a standalone build.
 - **Indoors**: the camera and the dark home room still have faults from before the rebuild.
 - **Game features not yet moved from the web game**: some phone apps, crew, training, tutorials, save slots, character creator, sound.
