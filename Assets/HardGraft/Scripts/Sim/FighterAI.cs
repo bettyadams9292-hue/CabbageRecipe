@@ -148,7 +148,7 @@ namespace HardGraft.Sim
             var dir = mv.Normalized(me.fwd);
             bool Clear(V2 d) => !arena.Blocked(me.pos.x + d.x * 0.3f, me.pos.z + d.z * 0.3f, K.BODY_RADIUS);
             if (Clear(dir) && detour == 0) return;
-            V2 Turn(V2 d, float a) { float c = (float)Math.Cos(a), s = (float)Math.Sin(a); return new V2(d.x * c + d.z * s, -d.x * s + d.z * c); }
+            V2 Turn(V2 d, float a) { float c = (float)JsMath.Cos(a), s = (float)JsMath.Sin(a); return new V2(d.x * c + d.z * s, -d.x * s + d.z * c); }
             if (detour == 0) detour = Clear(Turn(dir, 1.0f)) ? 1 : Clear(Turn(dir, -1.0f)) ? -1 : (me.id % 2 == 0 ? 1 : -1);
             else if (Clear(dir)) { detour = 0; return; }
             var go = Turn(dir, detour * 1.0f) * mv.Length;
@@ -469,9 +469,9 @@ namespace HardGraft.Sim
             {
                 mode = "engage";
                 float t = frame * (0.055f + skill * 0.05f) + bob;
-                if (a.grabChance >= 0.2f) lx = 0.12f + 0.18f * Math.Max(0, (float)Math.Sin(t));
-                else lx = (0.2f + skill * 0.15f) * (float)Math.Sin(t);
-                lz = (0.18f + (1 - skill) * 0.12f) * (float)Math.Sin(frame * 0.027f + bob * 1.7f);
+                if (a.grabChance >= 0.2f) lx = 0.12f + 0.18f * Math.Max(0, (float)JsMath.Sin(t));
+                else lx = (0.2f + skill * 0.15f) * (float)JsMath.Sin(t);
+                lz = (0.18f + (1 - skill) * 0.12f) * (float)JsMath.Sin(frame * 0.027f + bob * 1.7f);
             }
 
             // ---- attack ----
@@ -565,9 +565,9 @@ namespace HardGraft.Sim
                 slotAngle = far ? here + (float)Math.PI : here;
                 sideUntil = frame + 300 + (int)Math.Floor(rng.Next() * 240);
             }
-            float sway = 0.35f * (float)Math.Sin(frame * 0.018f + bob) + ((me.id % 3) - 1) * 0.5f;
+            float sway = 0.35f * (float)JsMath.Sin(frame * 0.018f + bob) + ((me.id % 3) - 1) * 0.5f;
             float want = slotAngle + sway;
-            var spot = new V2(foe.pos.x + (float)Math.Sin(want) * hover, foe.pos.z + (float)Math.Cos(want) * hover);
+            var spot = new V2(foe.pos.x + (float)JsMath.Sin(want) * hover, foe.pos.z + (float)JsMath.Cos(want) * hover);
             float gapAngle = Wrap(want - here);
             bool crossing = Math.Abs(gapAngle) > 1.0f && dist < hover + 0.4f;
 
@@ -588,7 +588,7 @@ namespace HardGraft.Sim
             {
                 var e = spot - new V2(me.pos.x, me.pos.z);
                 float el = e.Length;
-                worldMove = el > 0.35f ? e.Normalized(axis) * Math.Min(1, 0.45f + el * 0.4f) : axis * (0.32f * (float)Math.Sin(frame * 0.045f + bob * 2));
+                worldMove = el > 0.35f ? e.Normalized(axis) * Math.Min(1, 0.45f + el * 0.4f) : axis * (0.32f * (float)JsMath.Sin(frame * 0.045f + bob * 2));
             }
             lx = V2.Dot(worldMove, axis);
             lz = V2.Dot(worldMove, axis.Right);

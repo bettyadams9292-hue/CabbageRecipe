@@ -96,9 +96,8 @@ namespace HardGraft.Game.Player
                 for (int i = 0; i < 3; i++) course.Box("Bin" + i, new Vector3(0.9f, 0.55f, 2 + i * 0.7f), new Vector3(0.6f, 1.1f, 0.65f));
                 course.Box("Lamp", new Vector3(0.75f, 3f, -2f), new Vector3(0.18f, 6f, 0.18f), true);
                 course.Box("Car", new Vector3(2.1f, 0.75f, -7f), new Vector3(1.8f, 1.5f, 4.2f));
-                // A wall corner: a building's side along the path on the left, its front turning across behind.
-                course.Box("WallSide", new Vector3(-1.4f, 2.5f, -16f), new Vector3(0.3f, 5f, 10f));
-                course.Box("WallFront", new Vector3(-6.4f, 2.5f, -21f), new Vector3(10f, 5f, 0.3f));
+                // A wall corner: he walks down a building's side (on his left), then turns west round its corner along its back.
+                course.Box("Building", new Vector3(-6.4f, 2.5f, -15f), new Vector3(10f, 5f, 8f));   // east face x -1.4, south face z -19
                 // A narrow alley across the road further on: walls 2.5 m apart, running along x at z = 30.
                 course.Box("AlleyN", new Vector3(10, 2.5f, 31.4f), new Vector3(24, 5, 0.3f));
                 course.Box("AlleyS", new Vector3(10, 2.5f, 28.6f), new Vector3(24, 5, 0.3f));

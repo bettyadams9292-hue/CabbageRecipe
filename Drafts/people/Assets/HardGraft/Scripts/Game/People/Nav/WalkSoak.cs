@@ -76,7 +76,7 @@ namespace HardGraft.Game.People.Nav
         public sealed class Result
         {
             public float personMinutes; public int people, tarmac, offPavement, overlaps, carTouch, ranOut, inPost, stuck, pops, spins, slides, crossings, boarded, arrivals, reroutes, leastPeople = int.MaxValue;
-            public double meanMs, worstMs, p99Ms; public float walking, worstOverlap, worstOff, worstSlide, meanSpeed; public long garbage; public readonly List<string> notes = new List<string>();
+            public double meanMs, worstMs, p99Ms; public float walking, worstOverlap, worstOff, worstSlide, meanSpeed; public long garbage; public string slowest = ""; public float carWait, carsHeld; public readonly List<string> notes = new List<string>();
             public readonly Dictionary<Doing, float> time = new Dictionary<Doing, float>(); public float narrowest = 99; public int waitedAtKerb;
             public override string ToString()
             {
@@ -84,34 +84,53 @@ namespace HardGraft.Game.People.Nav
                 b.AppendLine($"{people} people came and went, at least {leastPeople} out, {personMinutes:F0} person-minutes; walking speed {meanSpeed:F2} m/s; {crossings} crossings (stood at the kerb {waitedAtKerb}), {arrivals} got there, {boarded} caught a bus, {reroutes} thought again");
                 b.AppendLine($"on tarmac away from a crossing {tarmac}, off the pavement {offPavement} (worst {worstOff:F2} m), overlaps {overlaps} (worst {worstOverlap:F2} m), into the road running from a fight {ranOut}, touched by a moving car {carTouch} (closest {narrowest:F2} m), in a post {inPost}, stuck {stuck}, slid {slides} (worst {worstSlide:F3} m a step), spun {spins}, popped in or out in view {pops}");
                 b.Append("time: "); foreach (var t in time) b.Append($"{t.Key} {t.Value / 60 / personMinutes * 100:F0}%  ");
-                b.AppendLine(); b.AppendLine($"{meanMs:F3} ms a step, 99% under {p99Ms:F2}, worst {worstMs:F2}; {garbage} bytes allocated by steps");
+                b.AppendLine(); b.AppendLine($"{meanMs:F3} ms a step, 99% under {p99Ms:F2}, worst {worstMs:F2} (slowest steps {slowest}); {garbage} bytes allocated by steps");
+                if (carWait > 0) b.AppendLine($"cars: longest standing {carWait:F0} s, {carsHeld:F0} car-seconds stopped for people");
                 foreach (var n in notes) b.AppendLine("  " + n);
                 return b.ToString();
             }
         }
 
-        public static Result Run(int seed, float minutes, int want, int hour, int carsWanted, bool scare, Action<int, WalkTown, Walkers, IEnumerable<Mover>> each = null)
+        /// <summary>The traffic in the run under way, for tools that want to ask why a car is standing.</summary>
+        public static TrafficSim Traffic { get; private set; }
+
+        public static Result Run(int seed, float minutes, int want, int hour, int carsWanted, bool scare, Action<int, WalkTown, Walkers, IEnumerable<Mover>> each = null, bool traffic = false)
         {
             var map = new WalkTown(); var graph = new WalkGraph(map); var field = new ListField(); var solid = new Solid(map.posts);
-            int ids = 1; var sim = new Walkers(graph, field, solid, seed, () => ++ids) { hour = hour, reach = 170 };
+            int ids = 1000000; var sim = new Walkers(graph, field, solid, seed, () => ++ids) { hour = hour, reach = 170 };
             var rnd = new System.Random(seed); var o = new Result();
             var cars = new List<Car>();
             var laneLen = new float[map.Lanes.Count]; for (int i = 0; i < laneLen.Length; i++) for (int k = 1; k < map.Lanes[i].path.Length; k++) laneLen[i] += (map.Lanes[i].path[k] - map.Lanes[i].path[k - 1]).magnitude;
-            for (int i = 0; i < carsWanted; i++) { var c = new Car { id = ++ids, bus = i % 9 == 0 }; if (c.bus) { c.length = 7.5f; c.width = 2.5f; } do c.lane = rnd.Next(map.Lanes.Count); while (map.Lanes[c.lane].road < 0); c.s = (float)rnd.NextDouble() * laneLen[c.lane]; c.v = 5; cars.Add(c); }
+            for (int i = 0; i < carsWanted && !traffic; i++) { var c = new Car { id = ++ids, bus = i % 9 == 0 }; if (c.bus) { c.length = 7.5f; c.width = 2.5f; } do c.lane = rnd.Next(map.Lanes.Count); while (map.Lanes[c.lane].road < 0); c.s = (float)rnd.NextDouble() * laneLen[c.lane]; c.v = 5; cars.Add(c); }
 
             var eye = new Vector3(0, 0, 40); solid.eye = eye;
+            // Dept 7's own drivers instead of the stand-ins: the same net, sizes and give-way rules as the game's.
+            TrafficSim real = null; var was = Movers.Field;
+            if (traffic)
+            {
+                Movers.Field = field; Traffic = real = new TrafficSim(new TrafficNet(map), VehicleLibrary.Load(), 64, (uint)seed);
+                for (int i = 0; i < 3000 && real.count < carsWanted; i++) { real.Populate(eye, carsWanted, 0, 420, null); real.Step(); real.Report(); }
+            }
+            void DriveAll()
+            {
+                if (real == null) { Drive(cars, map, laneLen, rnd, field); return; }
+                // Never put down in view, nor bearing down on someone already in the road (Populate itself only looks out for cars).
+                real.Populate(eye, carsWanted, 40, 420, p => { if (solid.Seen(p)) return false; foreach (var w in sim.all) if ((w.at - p).sqrMagnitude < 30 * 30 && w.Crossing) return false; return true; }); real.Step(); real.Report();
+                while (cars.Count < real.count) cars.Add(new Car()); if (cars.Count > real.count) cars.RemoveRange(real.count, cars.Count - real.count);
+                for (int i = 0; i < real.count; i++) { var c = real.cars[i]; var m = cars[i]; m.id = c.moverId; m.bus = c.bus; m.at = c.Middle; m.dir = c.Heading; m.v = c.v; m.length = c.length; m.width = c.m.size.x; o.carWait = Mathf.Max(o.carWait, c.waited); if (c.why == TrafficSim.ByPerson && c.v < 0.15f) o.carsHeld += Walkers.Dt; }
+            }
             var known = new HashSet<Walker>(); var bad = new Dictionary<(int, int), float>(); var touching = new HashSet<long>(); var last = new Dictionary<Walker, (Vector3 at, float yaw, float still, float s, int leg)>();
             var watch = new System.Diagnostics.Stopwatch(); var costs = new List<double>();
             int steps = Mathf.RoundToInt(minutes * 60 / Walkers.Dt); double speeds = 0; int speedN = 0; var kerbed = new HashSet<Walker>();
             var near = new Mover[8];
             bool Count(int kind, int id, ref int n, string what) { bool first = !bad.TryGetValue((kind, id), out float t) || sim.time - t > 2; bad[(kind, id)] = sim.time; if (first) { n++; if (o.notes.Count < 14) o.notes.Add($"{sim.time:F0}s {what}"); } return first; }
-            for (int i = 0; i < 40 * 30; i++) { Drive(cars, map, laneLen, rnd, field); if (sim.all.Count < want) sim.Populate(eye, want, hour, 170); sim.Step(eye); }
+            for (int i = 0; i < 40 * 30; i++) { DriveAll(); if (sim.all.Count < want) sim.Populate(eye, want, hour, 170); sim.Step(eye); }
             foreach (var w in sim.all) { known.Add(w); o.people++; }
             for (int step = 0; step < steps; step++)
             {
                 // Looking slowly about, from the middle.
                 float turn = step * Walkers.Dt * 0.15f; solid.look = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
-                Drive(cars, map, laneLen, rnd, field);
+                DriveAll();
                 var before = step % 15 == 0 ? new List<Walker>(sim.all) : null;
                 if (step % 15 == 0) sim.Populate(eye, want, hour, 170);
                 if (scare && step % (75 * 30) == 40 * 30 && sim.all.Count > 0) sim.Scare(sim.all[rnd.Next(sim.all.Count)].at + new Vector3(1, 0, 1), 18);
@@ -169,14 +188,14 @@ namespace HardGraft.Game.People.Nav
                     {
                         var d = w.at - c.at; if (d.sqrMagnitude > 64) continue;
                         float x = Mathf.Max(0, Mathf.Abs(d.x * c.dir.x + d.z * c.dir.z) - c.length / 2), z = Mathf.Max(0, Mathf.Abs(d.x * c.dir.z - d.z * c.dir.x) - c.width / 2), gap = Mathf.Sqrt(x * x + z * z) - Walkers.Body;
-                        if (c.v < 0.5f || !w.Crossing) continue;
-                        o.narrowest = Mathf.Min(o.narrowest, gap);
-                        if (gap < 0) Count(8, w.id, ref o.carTouch, $"{w.id} hit by {(c.bus ? "bus" : "car")} {c.id} doing {c.v:F1} m/s at {w.at:F1} (zebra {w.legs[w.leg].way.zebra}, waited {w.waited:F1})");
+                        if (c.v < 0.5f) continue;
+                        if (w.Crossing) o.narrowest = Mathf.Min(o.narrowest, gap);
+                        if (gap < 0) Count(8, w.id, ref o.carTouch, $"{w.id} hit by {(c.bus ? "bus" : "car")} {c.id} doing {c.v:F1} m/s at {w.at:F1} (zebra {w.leg < w.legs.Count && w.legs[w.leg].way.zebra}, waited {w.waited:F1}, {(w.Crossing ? "crossing" : "NOT crossing")})");
                     }
             }
             o.crossings = sim.crossings; o.reroutes = sim.reroutes; o.arrivals = sim.arrivals; o.meanSpeed = (float)(speeds / Math.Max(1, speedN));
-            foreach (var c in costs) o.meanMs += c / costs.Count; costs.Sort(); o.worstMs = costs[costs.Count - 1]; o.p99Ms = costs[(int)(costs.Count * 0.99)];
-            return o;
+            foreach (var c in costs) o.meanMs += c / costs.Count; var order = new List<int>(); for (int i = 0; i < costs.Count; i++) order.Add(i); order.Sort((x, y) => costs[y].CompareTo(costs[x])); for (int i = 0; i < 6 && i < order.Count; i++) o.slowest += (i > 0 ? ", " : "") + order[i] + ": " + costs[order[i]].ToString("F1"); costs.Sort(); o.worstMs = costs[costs.Count - 1]; o.p99Ms = costs[(int)(costs.Count * 0.99)];
+            Movers.Field = was; return o;
         }
 
         static readonly Mover[] ahead = new Mover[16];

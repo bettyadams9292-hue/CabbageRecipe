@@ -13,23 +13,43 @@ namespace HardGraft.Game.People
 {
     /// <summary>
     /// The Play Mode check of the people about, start to finish by itself: PeopleCheck.Run(folder) enters play, closes
-    /// the menu, looks at each street, writes report.txt and pictures to the folder, and leaves play. The save file is
-    /// put back as it was.
+    /// the menu, looks at each street, writes report.txt and pictures to the folder, and leaves play. It plays in the test save
+    /// folder, and says at the end whether the player's own files are as they were.
     /// </summary>
     public sealed class PeopleCheck : MonoBehaviour
     {
         const string Key = "HardGraft.PeopleCheck";
-        static string SaveFile => GameSession.SavePath;
+        /// <summary>The player's own files (saves, backups, settings), as one line to compare: name, size and contents.</summary>
+        static string OwnFiles()
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return string.Join(";", Directory.GetFiles(Application.persistentDataPath, "*.json*").OrderBy(x => x, StringComparer.Ordinal).Select(x => Path.GetFileName(x) + "=" + Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(x)))));
+        }
 
         public static string Run(string folder, string streets = "high_street,estate,city")
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed) return "busy";
             Directory.CreateDirectory(folder);
             File.Delete(Path.Combine(folder, "report.txt"));
-            SessionState.SetString(Key, folder + "|" + streets + "|" + (File.Exists(SaveFile) ? Convert.ToBase64String(File.ReadAllBytes(SaveFile)) : ""));
-            // Someone else's refresh would otherwise wipe the running game.
-            EditorApplication.LockReloadAssemblies();
-            EditorApplication.EnterPlaymode();
+            var own = OwnFiles();
+            // A new game in a folder of its own: the player's saves are never read or written (Core/SaveStore.cs).
+            // It throws if that folder can't be used: nothing is armed yet, so the next Play is the player's as usual.
+            Core.SaveStore.UseTestSaves("people");
+            bool locked = false;
+            try
+            {
+                SessionState.SetString(Key, folder + "|" + streets + "|" + own);
+                // Someone else's refresh would otherwise wipe the running game.
+                EditorApplication.LockReloadAssemblies(); locked = true;
+                EditorApplication.EnterPlaymode();
+            }
+            catch
+            {
+                SessionState.EraseString(Key);
+                if (locked) EditorApplication.UnlockReloadAssemblies();
+                Core.SaveStore.UseRealSaves();
+                throw;
+            }
             return "started";
         }
 
@@ -41,10 +61,10 @@ namespace HardGraft.Game.People
             SessionState.EraseString(Key);
             var p = s.Split('|');
             var c = new GameObject("PeopleCheck").AddComponent<PeopleCheck>();
-            c.folder = p[0]; c.streets = p[1].Split(','); c.save = p[2];
+            c.folder = p[0]; c.streets = p[1].Split(','); c.own = p[2];
         }
 
-        string folder, save;
+        string folder, own;
         string[] streets;
         readonly StringBuilder log = new StringBuilder();
         void Say(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "report.txt"), log.ToString()); }
@@ -58,6 +78,7 @@ namespace HardGraft.Game.People
             for (int i = 0; i < 10; i++) yield return null;
             var p = GameSystems.Get<Pedestrians>();
             if (p == null) { Say("never started"); Done(); yield break; }
+            if (Core.SaveStore.TestFolder == null) { Say("!! not in the test save folder: stopping"); Done(); yield break; }
             p.Ctx.areas.autoSave = false;
             Hud.Current.CloseAll();
             yield return null;
@@ -82,7 +103,7 @@ namespace HardGraft.Game.People
         {
             Application.logMessageReceived -= Trouble;
             EditorApplication.UnlockReloadAssemblies();
-            if (!string.IsNullOrEmpty(save)) File.WriteAllBytes(SaveFile, Convert.FromBase64String(save));
+            Say(OwnFiles() == own ? "the player's own files: unchanged" : "!! THE PLAYER'S OWN FILES CHANGED");
         }
 
         static double Now => Time.realtimeSinceStartupAsDouble * 1000;

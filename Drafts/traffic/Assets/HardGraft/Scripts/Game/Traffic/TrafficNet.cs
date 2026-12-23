@@ -25,9 +25,10 @@ namespace HardGraft.Game.Traffic
         /// Two ordinary cars can pass where this much is free: clearance to the parked car, a car, 0.35 between, a car,
         /// and the kerb. Up to TwoWide a pair passes only if it isn't wide (vans, the bus).
         /// </summary>
-        public const float TwoCars = ParkClear + 2 * HalfCar + 0.35f + 2 * HalfCar + KeepIn, TwoWide = 5.6f;
+        public const float TwoCars = ParkClear + 2 * HalfCar + 0.35f + 2 * HalfCar + KeepIn;
+        public const float TwoWide = 5.6f;
         /// <summary>Widths, mirrors and all, that add up to more than this can't pass in a stretch that's only TwoCars wide.</summary>
-        public const float WidePair = 4.3f;
+        public const float WidePair = 3.95f;
         /// <summary>How sharply the path swings out round something: metres sideways per metre.</summary>
         const float Swing = 0.16f, SwingNarrow = 0.22f;
         /// <summary>
@@ -35,7 +36,7 @@ namespace HardGraft.Game.Traffic
         /// takes 7 m more to straighten up. Out is counted from the tail. Stretches nearer together than Join are one:
         /// there's no room between for a car to stand clear of both.
         /// </summary>
-        const float Margin = 12, Out = 7.5f; public const float Join = 25;
+        const float Margin = 12, OnBend = 3, Out = 10f; public const float Join = Margin + OnBend + Out + 7;
         /// <summary>Keep in this many metres before someone coming the other way could start to swing out.</summary>
         const int Early = 7;
 
@@ -53,9 +54,13 @@ namespace HardGraft.Game.Traffic
             public float speed, tightest;
             public int[] next, prev;
             public Foul[] fouls = Array.Empty<Foul>();
+            /// <summary>Other ways out of the same lane: until ob along theirs, a car on one is in the way of mine.</summary>
+            public Foul[] forks = Array.Empty<Foul>();
             public Cross[] crossings = Array.Empty<Cross>();
             /// <summary>Degrees turned from start to end: + right.</summary>
             public float turn;
+            /// <summary>Round a turning head and back out: one car at a time.</summary>
+            public bool loop;
             /// <summary>On a road: +1 along its centre line, −1 against; and the lane's middle from the left-hand kerb.</summary>
             public int way; public float fromKerb;
             /// <summary>Along the road's centre line at each sample.</summary>
@@ -136,6 +141,7 @@ namespace HardGraft.Game.Traffic
             }
             o.dir[0] = Flat(p[1] - p[0], o.dir[0]); o.dir[o.n - 1] = Flat(p[p.Length - 1] - p[p.Length - 2], o.dir[o.n - 1]);
             for (int i = 1; i < o.n; i++) o.turn += Vector3.SignedAngle(o.dir[i - 1], o.dir[i], Vector3.up);
+            o.loop = o.node >= 0 && Vector3.Dot(o.dir[0], o.dir[o.n - 1]) < -0.9f;
             // Bends: the radius from the change of heading over three metres either side.
             float limit = Mathf.Max(2f, s.speed); o.tightest = 999;
             for (int i = 0; i < o.n; i++)
@@ -223,22 +229,26 @@ namespace HardGraft.Game.Traffic
         {
             var at = new Dictionary<int, List<int>>();
             foreach (var l in lanes) if (l.node >= 0) { if (!at.TryGetValue(l.node, out var g)) at[l.node] = g = new List<int>(); g.Add(l.id); }
-            var found = new List<Foul>();
+            var found = new List<Foul>(); var forks = new List<Foul>();
             foreach (var group in at.Values)
                 foreach (int i in group)
                 {
-                    found.Clear();
+                    found.Clear(); forks.Clear();
                     foreach (int j in group)
                     {
                         if (i == j) continue;
                         // Two ways out of one lane never meet head on: the one behind follows the one in front.
-                        if (SharesStart(i, j)) continue;
+                        if (SharesStart(i, j))
+                        {
+                            if (Meet(lanes[i], lanes[j], out float fa, out float fb, out float ga, out float gb)) forks.Add(new Foul { other = j, a = fa, b = fb, oa = ga, ob = gb });
+                            continue;
+                        }
                         if (!Meet(lanes[i], lanes[j], out float a, out float b, out float oa, out float ob)) continue;
                         bool yields = false;
                         if (src[i].yieldTo != null) foreach (int y in src[i].yieldTo) if (index.TryGetValue(y, out int k) && k == j) yields = true;
                         found.Add(new Foul { other = j, a = a, b = b, oa = oa, ob = ob, yields = yields });
                     }
-                    lanes[i].fouls = found.ToArray();
+                    lanes[i].fouls = found.ToArray(); lanes[i].forks = forks.ToArray();
                 }
         }
 
@@ -251,7 +261,7 @@ namespace HardGraft.Game.Traffic
         /// <summary>Do two paths come close enough for cars on them to touch, and over which stretch of each?</summary>
         static bool Meet(L x, L y, out float a, out float b, out float oa, out float ob)
         {
-            const float near = 2.35f;
+            const float near = 2.6f;
             a = oa = float.MaxValue; b = ob = -1;
             for (int i = 0; i < x.n; i++)
                 for (int j = 0; j < y.n; j++)
@@ -347,6 +357,8 @@ namespace HardGraft.Game.Traffic
                     for (int q = Mathf.Max(0, m - Early); q <= Mathf.Min(left.Length - 1, m + Early); q++) theirs = Mathf.Max(theirs, l.way > 0 ? right[q] : left[q]);
                     if (theirs > 0) want = Mathf.Min(want, Mathf.Max(mine > 0 ? mine + ParkClear + HalfCar : HalfCar + KeepIn, width - theirs - ParkClear - HalfCar));
                     if (!r.oneWay && theirs > 0 && mine <= 0) want = Mathf.Min(want, Mathf.Max(HalfCar + KeepIn, l.fromKerb - 0.55f));
+                    // Tight bends: cars sweep wider than they are, so each keeps to its own side.
+                    if (!r.oneWay && mine <= 0 && l.vmax[i] < l.speed - 0.3f) want = Mathf.Min(want, Mathf.Max(HalfCar + 0.15f, l.fromKerb - 0.25f));
                     l.off[i] = want - l.fromKerb;
                 }
                 // Out in good time and back gently.
@@ -388,6 +400,8 @@ namespace HardGraft.Game.Traffic
             {
                 var lane = lanes[k];
                 float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - Margin, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + Out;
+                // Cars sweep wider in a bend: wait further back.
+                if (lane.vmax[Mathf.Clamp((int)(a / lane.step), 0, lane.n - 1)] < lane.speed - 0.3f) a -= OnBend;
                 a = Mathf.Max(a, 0); b = Mathf.Min(b, lane.length);
                 bool mine = lane.way > 0 ? l : r, theirs = lane.way > 0 ? r : l;
                 lane.narrows.Add(new Narrow { id = id, a = a, b = b, mySide = mine && !theirs, wideOnly = wideOnly });

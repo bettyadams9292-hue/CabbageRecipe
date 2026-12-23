@@ -219,7 +219,11 @@ namespace HardGraft.Game
             // Looking up from low down: never below knee height over the ground he stands on.
             if (cam.y < feet.y + 0.5f) cam.y = feet.y + 0.5f;
             CameraPosition = cam;
-            CameraRotation = rot;
+            // Pulled in at all, aim progressively at his middle instead of past his shoulder, so head and feet both stay
+            // in the picture.
+            float squeeze = want > MIN_HEAD + 0.1f ? Mathf.Clamp01((want - armNow) / (want - MIN_HEAD)) : 0;
+            var chest = feet + Vector3.up * 0.95f;
+            CameraRotation = squeeze > 0 && (chest - cam).sqrMagnitude > 0.01f ? Quaternion.Slerp(rot, Quaternion.LookRotation(chest - cam), squeeze) : rot;
         }
 
         Vector3 Hand(Vector3 pivot, float side, float vArm) =>

@@ -559,12 +559,15 @@ namespace HardGraft.Game.People.Nav
                 float d = l.Project(q, s0, s1, out float s, out float off), half = Mathf.Max(0.02f, l.way.half - Edge);
                 // A crossing's ends are on the pavement: only its own line across counts there, not a bulge round it.
                 s = Mathf.Clamp(s, s0, s1);
-                var c = l.At(s, out _);
-                d = WalkGraph.Flat(q - c).magnitude;
-                float o = d - half;
+                var c = l.At(s, out var way);
+                // Waiting to cross: the line they stand behind is straight, or a crowd edges round it to the brink.
+                var p = q; float past = l.way.crossing && k != 2 && !(k == 0 && w.cleared) ? Mathf.Max(0, Vector3.Dot(WalkGraph.Flat(q - c), way)) : 0;
+                if (past > 0) p -= way * past;
+                d = WalkGraph.Flat(p - c).magnitude;
+                float o = Mathf.Max(d - half, past);
                 if (o >= over) continue;
                 over = o; on = i;
-                best = o <= 0 ? q : c + WalkGraph.Flat(q - c) * (half / d);
+                best = d <= half ? p : c + WalkGraph.Flat(p - c) * (half / d);
             }
             over = Mathf.Max(0, over);
             return best;

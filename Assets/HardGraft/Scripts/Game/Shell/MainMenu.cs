@@ -12,6 +12,10 @@ namespace HardGraft.Game.Shell
         public static string CharacterName = "";
         /// <summary>The main menu has been shown this run (it comes up once, when the game starts).</summary>
         public static bool MenuShown;
+
+        /// <summary>Play Mode can start without a script reload: the menu comes up at the start of every play.</summary>
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { MenuShown = false; CharacterName = ""; }
     }
 
     /// <summary>
@@ -106,6 +110,8 @@ namespace HardGraft.Game.Shell
         void NewGame()
         {
             Hud.Current?.CloseAll();
+            // Chosen on purpose: saving is on again (an unreadable old save is already copied to RescuedSaves).
+            GameSession.SaveBlocked = false;
             GameSession.NewGame();
             GameSystems.NewGame();
             var p = Ctx?.Player;

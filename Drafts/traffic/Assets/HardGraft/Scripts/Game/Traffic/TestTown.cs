@@ -69,7 +69,7 @@ namespace HardGraft.Game.Traffic
             Crossing(zebraRoad, 0.5f, true);
             foreach (var r in roads) if (r.cls == R && trims[r.id].x > 0) Crossing(r, 0.02f, false);
             for (int i = 0; i < 8; i++)
-                plots.Add(new Plot { id = i, road = 20, zone = "test", use = PlotUse.Semi, front = new Vector3(-30 + i * 8f, 0, 226 + 3.5f + 2), facing = Vector3.back, width = 8, depth = 28, setback = 6.5f, index = i, driveway = i % 3 != 2, seed = i });
+                plots.Add(new Plot { id = i, road = 20, zone = "test", use = PlotUse.Semi, front = new Vector3(-30 + i * 8f, 0, 226 + 3.5f + 2), facing = Vector3.back, width = 8, depth = 28, setback = 6.5f, index = i, driveway = i % 3 != 2, driveSide = i % 3 == 2 ? 0 : (i & 1) == 0 ? 1 : -1, seed = i });
             open.Add(new OpenLand { id = 0, name = "Test car park", zone = "test", kind = "car park", outline = new[] { new Vector3(122, 0, 14), new Vector3(166, 0, 14), new Vector3(166, 0, 47), new Vector3(122, 0, 47) } });
         }
 

@@ -13,12 +13,13 @@ static class Program
         float minutes = a.Length > 1 ? float.Parse(a[1]) : 10;
         int people = a.Length > 2 ? int.Parse(a[2]) : 60;
         int from = a.Length > 3 ? int.Parse(a[3]) : 0;      // other seeds: 100, 200...
+        bool traffic = a.Length > 4 && a[4] == "traffic";      // Dept 7's TrafficSim instead of stand-in cars
         int bad = 0;
         if (minutes > 0)
             foreach (var (seed, hour, cars, scare) in new[] { (1, 9, 24, false), (2, 13, 24, false), (3, 18, 40, true), (4, 22, 12, true) })
             {
-                var r = WalkSoak.Run(from + seed, minutes, people, hour, cars, scare);
-                Console.WriteLine($"seed {from + seed}, {hour}:00, {cars} cars{(scare ? ", a fight every 75 s" : "")}\n{r}");
+                var r = WalkSoak.Run(from + seed, minutes, people, hour, cars, scare, null, traffic);
+                Console.WriteLine($"seed {from + seed}, {hour}:00, {cars} cars{(scare ? ", a fight every 75 s" : "")}{(traffic ? ", TrafficSim" : "")}\n{r}");
                 bad += r.tarmac + r.offPavement + r.overlaps + r.carTouch + r.inPost + r.stuck + r.pops + r.spins + r.slides;
             }
         // A picture: the map from above, and where everyone went in two minutes.
@@ -31,7 +32,7 @@ static class Program
             if (step % 6 == 0) foreach (var w in sim.all) { if (!trails.TryGetValue(w, out var t)) trails[w] = t = new StringBuilder(); t.Append(N(w.at.x)).Append(',').Append(N(-w.at.z)).Append(' '); }
             if (step == 2 * 60 * 30 - 1)
                 foreach (var m in movers) trails[new Walker { id = -m.id, at = m.at, pace = m.kind == MoverKind.Car ? 2 : 0 }] = null;
-        });
+        }, traffic);
         string Line(UnityEngine.Vector3[] p) => string.Join(" ", p.Select(q => N(q.x) + "," + N(-q.z)));
         foreach (var r in town.Roads) svg.Append($"<polyline points='{Line(r.centre)}' fill='none' stroke='#8d8d92' stroke-width='{N(r.width)}'/>");
         foreach (var l in town.Lanes.Where(l => l.road < 0)) svg.Append($"<polyline points='{Line(l.path)}' fill='none' stroke='#8d8d92' stroke-width='3.4'/>");

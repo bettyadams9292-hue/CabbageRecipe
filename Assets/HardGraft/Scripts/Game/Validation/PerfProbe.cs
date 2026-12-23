@@ -81,6 +81,10 @@ namespace HardGraft.Game.Validation
             if (a == null) { Debug.LogError("[probe] no game in this scene"); return; }
             a.loadSave = false;
             a.autoSave = false;
+            // No fights: a ring would hold the player, and an enemy costs time. The levels get theirs back in OnDisable.
+            if (LevelData.Levels != null)
+                foreach (var l in LevelData.Levels.Values)
+                    if (l.encounters != null && l.encounters.Length > 0) { fights.Add((l, l.encounters)); l.encounters = Array.Empty<LevelData.Encounter>(); }
             Shell.ShellState.MenuShown = true;
             Running = true;
             var p = new GameObject("Performance probe").AddComponent<PerfProbe>();
@@ -88,8 +92,9 @@ namespace HardGraft.Game.Validation
             p.areas = a;
         }
 
+        static readonly List<(LevelData.Level level, LevelData.Encounter[] was)> fights = new List<(LevelData.Level, LevelData.Encounter[])>();
         void OnEnable() => Application.logMessageReceived += OnLog;
-        void OnDisable() { Application.logMessageReceived -= OnLog; if (Running) { Finished = true; Shell.ShellState.MenuShown = false; } Running = false; }
+        void OnDisable() { foreach (var (l, was) in fights) l.encounters = was; fights.Clear(); Application.logMessageReceived -= OnLog; if (Running) { Finished = true; Shell.ShellState.MenuShown = false; } Running = false; }
         void OnLog(string text, string stack, LogType type)
         {
             if (type == LogType.Log || type == LogType.Warning) return;
@@ -109,7 +114,7 @@ namespace HardGraft.Game.Validation
         ProfilerRecorder foreign;
         int disturbed, skip;
         readonly List<float> frames = new List<float>(20000);
-        void Clear() { frames.Clear(); disturbed = 0; skip = 0; foreach (var g in gauges) { g.sum = 0; g.max = 0; g.n = 0; } }
+        void Clear() { away = 0; ringed = 0; furthest = 0; frames.Clear(); disturbed = 0; skip = 0; foreach (var g in gauges) { g.sum = 0; g.max = 0; g.n = 0; } }
         void Sample()
         {
             if (foreign.Valid && foreign.LastValue > 1000000) skip = 3;
@@ -123,6 +128,38 @@ namespace HardGraft.Game.Validation
             }
         }
 
+        // ---- proof of what was measured
+        Transform streetsRoot, lotsRoot;
+        Vector3 camAt; Quaternion camTo;
+        int Enemies() { int n = 0; foreach (var a in world.Actors) if (a.brain != null) n++; return n; }
+        JObject Proof()
+        {
+            if (streetsRoot == null) streetsRoot = town.transform.Find("Streets");
+            if (lotsRoot == null) lotsRoot = town.transform.Find("Brack buildings");
+            var names = new List<string>();
+            foreach (Transform t in streetsRoot) names.Add(t.name);
+            names.Sort(StringComparer.Ordinal);
+            var p = world.Player.pos; var c = cam.transform.position;
+            return new JObject
+            {
+                ["clock"] = DateTime.Now.ToString("HH:mm:ss"), ["player"] = $"{p.x:0.0}, {p.z:0.0}", ["camera"] = $"{c.x:0.0}, {c.y:0.0}, {c.z:0.0}",
+                ["streets"] = string.Join(" ", names), ["plotsAndProps"] = lotsRoot.childCount, ["enemies"] = Enemies(), ["area"] = GameSession.Area,
+            };
+        }
+        /// <summary>A still view counts only if nothing moved, built, unloaded or attacked while it was timed.</summary>
+        void Check(JObject r, JObject from)
+        {
+            var to = Proof();
+            var why = new JArray();
+            if ((int)r["playerElsewhereFrames"] > 0) why.Add("the player was somewhere else in " + r["playerElsewhereFrames"] + " frames");
+            if ((cam.transform.position - camAt).magnitude > 0.05f || Quaternion.Angle(cam.transform.rotation, camTo) > 0.5f) why.Add("the camera moved");
+            if ((string)from["streets"] != (string)to["streets"]) why.Add("streets changed to " + to["streets"]);
+            if ((int)from["plotsAndProps"] != (int)to["plotsAndProps"]) why.Add($"plots and props went from {from["plotsAndProps"]} to {to["plotsAndProps"]}");
+            if ((int)to["enemies"] > 0 || (int)r["fightRingFrames"] > 0) why.Add("a fight was on");
+            if ((int)r["disturbedFramesLeftOut"] > 0) why.Add("editor commands ran");
+            r["proof"] = from; r["ended"] = to["clock"]; r["valid"] = why.Count == 0; r["whyNot"] = why;
+        }
+
         JObject Result(string name)
         {
             var s = new List<float>(frames); s.Sort();
@@ -134,6 +171,7 @@ namespace HardGraft.Game.Validation
                 ["name"] = name, ["frames"] = frames.Count, ["fps"] = Math.Round(frames.Count / Math.Max(1e-6, total / 1000), 1),
                 ["ms"] = Math.Round(total / Math.Max(1, frames.Count), 2), ["msMedian"] = Math.Round(At(0.5), 2), ["msP95"] = Math.Round(At(0.95), 2),
                 ["msP99"] = Math.Round(At(0.99), 2), ["msWorst"] = Math.Round(At(1), 1), ["disturbedFramesLeftOut"] = disturbed, ["over33ms"] = over33, ["over100ms"] = over100,
+                ["playerElsewhereFrames"] = away, ["playerFurthestOff"] = Math.Round(furthest), ["fightRingFrames"] = ringed, ["gameObjectsNow"] = FindObjectsByType<Transform>().Length,
             };
             foreach (var g in gauges) o[g.key] = g.n == 0 ? null : (JToken)Math.Round(g.sum / g.n, 2);
             return o;
@@ -161,6 +199,7 @@ namespace HardGraft.Game.Validation
             areas.Arrive("estate", "start", false);
 
             Watch("mainMs", ProfilerCategory.Internal, "CPU Main Thread Frame Time", 1e-6);
+            Watch("gameLoopMs", new ProfilerCategory("PlayerLoop"), "PlayerLoop", 1e-6);
             Watch("renderMs", ProfilerCategory.Internal, "CPU Render Thread Frame Time", 1e-6);
             Watch("gpuMs", ProfilerCategory.Render, "GPU Frame Time", 1e-6);
             Watch("drawCalls", ProfilerCategory.Render, "Draw Calls Count");
@@ -187,12 +226,18 @@ namespace HardGraft.Game.Validation
                 ["quality"] = QualitySettings.names[QualitySettings.GetQualityLevel()], ["lodBias"] = QualitySettings.lodBias, ["pipeline"] = GraphicsSettings.currentRenderPipeline != null ? GraphicsSettings.currentRenderPipeline.name : null,
                 ["bootSeconds"] = Math.Round(ready, 1), ["bootToSceneLoad"] = Math.Round(beforeScene, 1), ["bootSceneAndAwakes"] = Math.Round(afterScene - beforeScene, 1), ["bootStartsToPlayer"] = Math.Round(ready - afterScene, 1), ["disturbanceSeen"] = foreign.Valid, ["mapVersion"] = Town.Map != null ? Town.Map.Version : 0,
             };
+            results["markersWatched"] = causes.Count;
             var views = new JArray(); results["views"] = views;
-            for (int i = 0; i < Views.Length; i++)
+            int laps = (int?)order["laps"] ?? 0;
+            if (laps > 0) yield return Laps(results, laps);
+            for (int i = 0; i < (laps > 0 ? 0 : Views.Length); i++)
             {
                 var v = Views[i];
                 if (!Stand(v.street, v.x, v.height, v.yaw, v.pitch)) { views.Add(new JObject { ["name"] = v.name, ["missing"] = true }); continue; }
+                camAt = cam.transform.position; camTo = cam.transform.rotation;
                 yield return Settle();
+                if ((string)order["shots"] is string pics) { yield return new WaitForEndOfFrame(); Shot(Path.Combine(pics, $"view{i + 1}.png")); for (int f = 0; f < 5; f++) { Hold(); yield return null; } }
+                var proof = Proof();
                 Clear();
                 float until = Time.realtimeSinceStartup + 4;
                 var slow = new JArray();
@@ -202,18 +247,18 @@ namespace HardGraft.Game.Validation
                     yield return null;
                     int had = frames.Count;
                     Sample();
-                    if (frames.Count > had && frames[frames.Count - 1] > 200) slow.Add(Cause(Time.realtimeSinceStartup - until + 4));
+                    if (frames.Count > had && frames[frames.Count - 1] > 45 && slow.Count < 12) slow.Add(Cause(Time.realtimeSinceStartup - until + 4));
                 }
                 var done = Result(v.name);
+                Check(done, proof);
                 if (slow.Count > 0) done["slowFrames"] = slow;
                 done["arriveMsOver100"] = Math.Round(arriveMs); done["arriveWorstMs"] = Math.Round(arriveWorst);
                 views.Add(done);
                 if ((bool?)order["inventory"] == true) done["inView"] = Inventory();
-                if ((string)order["shots"] is string dir) Shot(Path.Combine(dir, $"view{i + 1}.png"));
                 if ((bool?)order["variants"] == true && (i == 0 || i == 2)) yield return Variants(done);
                 if (i == 0 || i == 3) if ((bool?)order["costs"] == true) { yield return Costs(results, v.name); }
             }
-            if ((bool?)order["walk"] != false) yield return Walk(results);
+            if (laps == 0 && (bool?)order["walk"] != false) yield return Walk(results);
             results["errors"] = errors;
             results["errorTexts"] = new JArray(errorTexts);
             var file = (string)order["out"];
@@ -245,17 +290,29 @@ namespace HardGraft.Game.Validation
 
         // What a slow frame was doing: the usual suspects, summed over the frame, those over 5 ms.
         readonly List<(string name, ProfilerRecorder r)> causes = new List<(string, ProfilerRecorder)>();
+        static readonly string[] Suspects =
+        {
+            "Update() [Invoke]", "Update() [Coroutine", "StaticBatchingUtility", "GC.Collect", "GarbageCollect", "WaitForLastPresentation", "WaitForPresent", "WaitForGfx", "WaitForTargetFPS", "WaitForRenderThread",
+            "CreateGPUProgram", "CreateGraphicsPipeline", "UploadMesh", "UploadTexture", "UniversalRenderTotal", "UpdatePreloading", "PlayerLoop", "BehaviourUpdate", "PhysX", "Physics.", "SceneCulling", "MakeResident", "Residency", "Evict",
+            "EditorLoop", "Application.Tick", "Instantiate", "Mesh.",
+        };
         void WatchCauses()
         {
-            void C(ProfilerCategory c, string n) => causes.Add((n, ProfilerRecorder.StartNew(c, n)));
-            foreach (var n in new[] { "BrackWorld.Update() [Invoke]", "TownFolk.Update() [Invoke]", "AreaRuntime.Update() [Invoke]", "FightWorld.Update() [Invoke]", "WorldStreaming.LateUpdate() [Invoke]", "StaticBatchingUtility.Combine" }) C(ProfilerCategory.Scripts, n);
-            C(ProfilerCategory.Memory, "GC.Collect");
-            foreach (var n in new[] { "GfxDeviceD3D12.WaitForLastPresentation", "Shader.CreateGPUProgram", "CreateGraphicsPipelineImpl", "Gfx.UploadMeshData", "Gfx.UploadTexture", "Inl_UniversalRenderTotal" }) C(ProfilerCategory.Render, n);
-            C(ProfilerCategory.Loading, "Loading.UpdatePreloading");
+            var all = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>();
+            Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(all);
+            foreach (var h in all)
+            {
+                if (causes.Count >= 250) break;
+                var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h);
+                if (d.UnitType != ProfilerMarkerDataUnit.TimeNanoseconds) continue;
+                foreach (var n in Suspects)
+                    if (d.Name.IndexOf(n, StringComparison.Ordinal) >= 0) { causes.Add((d.Name, ProfilerRecorder.StartNew(d.Category, d.Name))); break; }
+            }
         }
         JObject Cause(double t)
         {
             var o = new JObject { ["t"] = Math.Round(t, 1), ["ms"] = Math.Round(frames[frames.Count - 1]), ["x"] = Math.Round(stood.x), ["z"] = Math.Round(stood.z) };
+            foreach (var g in gauges) if (g.r.Valid && (g.key.EndsWith("Ms", StringComparison.Ordinal) || g.key == "gcKB" || g.key == "gfxMB" || g.key == "meshMB")) o[g.key] = Math.Round(g.r.LastValue * g.scale);
             foreach (var c in causes) if (c.r.Valid && c.r.LastValue > 5000000) o[c.name] = Math.Round(c.r.LastValue * 1e-6);
             return o;
         }
@@ -288,10 +345,16 @@ namespace HardGraft.Game.Validation
         }
 
         Vector3 stood;
+        int away, ringed; float furthest;
         void Hold()
         {
             var p = world.Player;
             if (p == null) return;
+            // Where the game had the player just now: if it isn't here, the town was built round somewhere else.
+            float off = new Vector2(p.pos.x - stood.x, p.pos.z - stood.z).magnitude;
+            if (off > 3) { away++; furthest = Mathf.Max(furthest, off); }
+            // A fight would hold the player in its ring, and the probe has to leave.
+            if (world.Arena.lockRadius > 0) { ringed++; world.Arena.lockRadius = 0; }
             p.pos.x = stood.x; p.pos.z = stood.z;
             p.vitals.Reset();
         }
@@ -310,22 +373,70 @@ namespace HardGraft.Game.Validation
         }
 
         float arriveMs, arriveWorst;
-        /// <summary>Wait for the streets to stream in and the frames to calm down: 1.5 s without one over 100 ms, and the cells near here built (40 s at most). Notes how long arriving held the game up.</summary>
+        /// <summary>Wait for the streets to stream in and the frames to calm down: 90 in a row under 100 ms, and the cells near here built (60 s at most). Frames, not seconds: a whole district can be built inside one frame. Notes how long arriving held the game up.</summary>
         IEnumerator Settle()
         {
-            float from = Time.realtimeSinceStartup, calm = from;
+            float from = Time.realtimeSinceStartup;
+            int calm = -1;      // the first frame's time belongs to before we got here
             arriveMs = arriveWorst = 0;
             while (true)
             {
                 Hold();
                 yield return null;
                 float ms = Time.unscaledDeltaTime * 1000;
-                if (ms > 100) { calm = Time.realtimeSinceStartup; arriveMs += ms; arriveWorst = Mathf.Max(arriveWorst, ms); }
-                float t = Time.realtimeSinceStartup - calm;
+                if (ms > 100 && calm >= 0) { calm = 0; arriveMs += ms; arriveWorst = Mathf.Max(arriveWorst, ms); }
+                else calm++;
                 var w = WorldStreaming.Instance;
                 bool waiting = w != null && w.Streamer != null && Town.Map != null && w.Streamer.Waiting > 0;
-                if ((t > 1.5f && !waiting) || Time.realtimeSinceStartup - from > 40) yield break;
+                if ((calm >= 90 && !waiting) || Time.realtimeSinceStartup - from > 60) yield break;
             }
+        }
+
+        /// <summary>
+        /// Memory: from the estate to the town centre and back, again and again, far enough that each unloads. After the first
+        /// lap nothing should grow. Meshes are listed by the start of their name, so a leak says whose it is.
+        /// </summary>
+        IEnumerator Laps(JObject results, int laps)
+        {
+            var rows = new JArray(); results["laps"] = rows;
+            Dictionary<string, (int n, long bytes)> first = null, last = null;
+            for (int lap = 0; lap <= laps; lap++)
+            {
+                double arrive = 0, worst = 0;
+                if (lap > 0) { Stand("nightlife", 20, 1.7f, 0, 2); yield return Settle(); arrive = arriveMs; worst = arriveWorst; }
+                Stand("estate", -6, 1.7f, 0, 2);
+                yield return Settle();
+                Clear();
+                for (int f = 0; f < 60; f++) { Hold(); yield return null; Sample(); }
+                last = Meshes(out int count, out long bytes);
+                first = lap == 1 ? last : first;
+                var r = Result("lap " + lap);
+                rows.Add(new JObject { ["lap"] = lap, ["meshObjects"] = count, ["meshObjectsMB"] = bytes / 1048576, ["meshMB"] = r["meshMB"], ["gfxMB"] = r["gfxMB"], ["memMB"] = r["memMB"], ["gameObjects"] = r["gameObjects"], ["msMedian"] = r["msMedian"], ["gpuMs"] = r["gpuMs"], ["townArriveWorstMs"] = Math.Round(worst), ["townArriveMs"] = Math.Round(arrive) });
+            }
+            var grew = new List<(string name, int n, long mb)>();
+            if (first != null) foreach (var kv in last) { first.TryGetValue(kv.Key, out var was); if (kv.Value.n != was.n) grew.Add((kv.Key, kv.Value.n - was.n, (kv.Value.bytes - was.bytes) / 1048576)); }
+            grew.Sort((a, b) => b.mb.CompareTo(a.mb));
+            var g = new JArray(); foreach (var x in grew) if (g.Count < 25) g.Add($"{x.n:+#;-#;0} meshes, {x.mb:+#;-#;0} MB  {x.name}");
+            results["grewSinceLap1"] = g;
+            yield return Resources.UnloadUnusedAssets();
+            Meshes(out int after, out long left);
+            results["afterUnloadUnused"] = new JObject { ["meshObjects"] = after, ["meshObjectsMB"] = left / 1048576 };
+        }
+
+        static Dictionary<string, (int n, long bytes)> Meshes(out int count, out long bytes)
+        {
+            var o = new Dictionary<string, (int, long)>();
+            count = 0; bytes = 0;
+            foreach (var m in Resources.FindObjectsOfTypeAll<Mesh>())
+            {
+                long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
+                count++; bytes += b;
+                int cut = 0; while (cut < m.name.Length && !char.IsDigit(m.name[cut]) && m.name[cut] != '-') cut++;
+                var k = m.name.Length == 0 ? "(no name)" : cut < 3 ? "(library model)" : m.name.Substring(0, cut).Trim();
+                o.TryGetValue(k, out var was);
+                o[k] = (was.Item1 + 1, was.Item2 + b);
+            }
+            return o;
         }
 
         IEnumerator Walk(JObject results)
@@ -348,8 +459,17 @@ namespace HardGraft.Game.Validation
             float t0 = Time.realtimeSinceStartup;
             int seg = 0; float into = 0, last = t0;
             var hitches = new JArray();
+            var trail = new JArray();
             while (true)
             {
+                // Every ten seconds, a picture and what's loaded; the frames that takes are left out.
+                if (Time.realtimeSinceStartup - t0 >= trail.Count * 10 && trail.Count < 6)
+                {
+                    yield return new WaitForEndOfFrame();
+                    if ((string)order["shots"] is string dir) Shot(Path.Combine(dir, $"walk{trail.Count}.png"));
+                    trail.Add(Proof());
+                    skip = 4;
+                }
                 float now = Time.realtimeSinceStartup, dt = now - last; last = now;
                 if (now - t0 > WalkSeconds) break;
                 into += dt * WalkSpeed;
@@ -367,6 +487,7 @@ namespace HardGraft.Game.Validation
             }
             var r = Result("60 s walk, estate to the market");
             r["hitches"] = hitches;
+            r["trail"] = trail;
             results["walk"] = r;
         }
 

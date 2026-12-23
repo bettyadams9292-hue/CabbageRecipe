@@ -50,6 +50,29 @@ size from the asset library, clean ground materials, and north-east England ligh
   and clutter on the "Props" layer.
 - Reimport of the library is booked once (Temp/hg-play.txt) after the trial on ten models.
 
+## 3. Streetscape layer (drafted, compiles; not yet landed or tested)
+- `Streetscape/StreetscapePlan.cs` (rules → items bucketed by 64 m cell, cached per map + version),
+  `StreetscapeLayer.cs` (IWorldLayer, Order 20, radius 220 m; yields every 0.4 ms; patches merged per surface per
+  cell, freed by `CellMesh`), `StreetscapeTestTown.cs` (hand-made test map; tests use `StreetscapeLayer.Override`).
+- Rules and sources:
+  - Lamps: residential 5–6 m columns ≈30 m apart one side, close 25 m (5 m), avenue 32 m both sides (7 m), main
+    36 m both sides staggered (8 m), shopping 30 m both sides; 0.5 m back from the kerb face, arm over the road.
+    (BS 5489-1:2020 lighting of roads; DfT Manual for Streets 2007 on clutter and setback.)
+  - Street name plates at junction corners, left going in, back of footway, sometimes a second on the other corner;
+    black capitals on white (BS 1376 / DfT Traffic Signs Manual ch. 1 practice).
+  - District board and a 20 mph terminal sign at each Zone.waysIn of a residential district (TSRGD 2016).
+  - Bus stops from KerbUse.BusStop: shelter at the back of a ≥2.7 m footway, pole, litter bin.
+  - Shopping streets: bins, benches (backs to traffic), cycle stands every 22 m alternating; postbox; phone box.
+  - Telegraph poles every 45 m at the back of the footway on older residential roads, the side without lamps.
+  - Footpath mouths: three bollards. Corners: occasional green cabinet, grit bin.
+  - Avenues only get street trees (residential roads must not read as boulevards: town-redesign directive §5).
+  - Gardens by plot use and upkeep (seed + district): terraces a low brick wall or railings and gate, two wheelie
+    bins, a walled back yard with washing line, sometimes a shed, a back gate onto the back lane; semis/detached a
+    hedge, wall or picket front, lawn, path, drive on alternate plots, rotary dryer, shed, tree, patio; let-go
+    houses broken fences, rubbish, scrap. Flats: grass and a bin store.
+  - Open land: greens/parks trees round the edge, benches, bins; play areas railed with swings, slide, seesaw,
+    roundabout, springers; allotments soil beds, sheds, water butts, chain-link; river banks trees and benches.
+
 ## Decisions
 - One scale per model; per-use size differences (main-road lamps) go through `HGAssetLibrary.Spawn(fit)`.
 - No pitch in the library contract: models modelled lying down are either used lying (litter) or unusable.

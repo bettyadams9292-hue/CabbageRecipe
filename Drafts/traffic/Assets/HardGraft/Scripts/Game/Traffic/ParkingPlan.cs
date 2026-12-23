@@ -41,7 +41,7 @@ namespace HardGraft.Game.Traffic
         public readonly List<int>[] byRoad;
         readonly VehicleLibrary lib;
 
-        const float MouthClear = 19f, PassingPlace = 28f;
+        const float MouthClear = 19f, PassingPlace = TrafficNet.Join + 1;
         const float JunctionClear = 10f, Pitch = 6f, WheelsUp = 0.62f, KerbGap = 0.18f, KerbHeight = 0.12f, RoadY = -0.12f;
         public const float BayWidth = 2.4f, BayLength = 4.8f, Aisle = 6f;
 
@@ -96,14 +96,15 @@ namespace HardGraft.Game.Traffic
             // to go out, and a passing place every 45 m or so. Without them two queues lock solid.
             float taken = (Any(ok[0]) ? reach : 0) + (Any(ok[1]) ? reach : 0);
             bool twoWay = r.width - taken >= TrafficNet.TwoCars;
-            if (!r.oneWay && !twoWay)
+            // (Vans and pickups take turns on wider streets too, so those need the clear mouths as well.)
+            if (!r.oneWay && r.width - taken < TrafficNet.TwoWide)
             {
                 foreach (var side in ok)
                 {
                     if (Clear(r.from) >= JunctionClear) Mark(side, 0, MouthClear, false);
                     if (Clear(r.to) >= JunctionClear) Mark(side, length - MouthClear, length + 1, false);
                     int runs = Mathf.Max(1, Mathf.RoundToInt((length - 2 * MouthClear) / 45));
-                    for (int g = 1; g < runs; g++) { float mid = MouthClear + (length - 2 * MouthClear) * g / runs; Mark(side, mid - PassingPlace / 2, mid + PassingPlace / 2, false); }
+                    for (int g = 1; g < runs && !twoWay; g++) { float mid = MouthClear + (length - 2 * MouthClear) * g / runs; Mark(side, mid - PassingPlace / 2, mid + PassingPlace / 2, false); }
                 }
             }
             for (int s = 0; s < 2; s++)
@@ -201,8 +202,10 @@ namespace HardGraft.Game.Traffic
             });
         }
 
-        /// <summary>Which side of a plot its drive is on, seen from the house looking out: −1 left, +1 right. Pairs of semis share a middle wall, so it's the outer side.</summary>
-        public static int DriveSide(Plot p) => (p.index & 1) == 0 ? 1 : -1;
+        /// <summary>Which side of a plot its drive is on, seen from the house looking out: −1 left, +1 right. The plan's own answer where it has one.</summary>
+        public static int DriveSide(Plot p) => p.driveSide != 0 ? p.driveSide : FallbackDriveSide(p);
+        /// <summary>Until the plan fills in Plot.driveSide: takes houses as pairs of semis in index order, drives on the outer sides.</summary>
+        static int FallbackDriveSide(Plot p) => (p.index & 1) == 0 ? 1 : -1;
 
         void CarPark(OpenLand o, List<Slot> all)
         {

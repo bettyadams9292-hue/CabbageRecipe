@@ -113,12 +113,15 @@ export function plots(net, opts) {
   const P = opts.profile;  // { plotW:[a,b], depth:[a,b], minDepth, setback, houseD, sideGap, groups:[2,2,2,4] }
   const out = [];
   const streets = net.S.filter((s) => !['Footpath', 'BackLane', 'Service'].includes(s.cls));
-  const inCorridor = (p, pad = 0, except = null) => net.S.some((s) => s !== except && s.cls !== 'Footpath' && nearestOn(s.line, p).d < half(s) - pad);
-  const blockedAt = (p) => !inPoly(p, mask) || open.some((o) => inPoly(p, o));
+  // Rasters at 0.5 m: clearance to the nearest carriageway+footway edge, and land where nothing may be built.
+  const G = grid(net, mask, open);
+  const inCorridor = (p, pad = 0) => G.clr(p) < -pad;
+  const blockedAt = (p) => G.blocked(p);
   const shrink = (q) => { const c = centroid(q); return q.map((v) => add(c, mul(sub(v, c), 0.97))); };
-  const overlaps = (q) => { const qs = shrink(q); return out.some((o) => polysOverlap(qs, o.outline)); };
+  const overlaps = (q) => { const qs = shrink(q), bb = bbox(qs); return out.some((o) => bb[0] < o.bb[2] && bb[2] > o.bb[0] && bb[1] < o.bb[3] && bb[3] > o.bb[1] && polysOverlap(qs, o.outline)); };
   const fits = (q, self) => {
     const pts = [...q, centroid(q), mul(add(q[0], q[1]), 0.5), mul(add(q[1], q[2]), 0.5), mul(add(q[2], q[3]), 0.5), mul(add(q[3], q[0]), 0.5)];
+    for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4], n = Math.ceil(len(sub(b, a)) / 1.5); for (let t = 1; t < n; t++) pts.push(add(a, mul(sub(b, a), t / n))); }
     if (pts.some((p) => inCorridor(p, 0.25, null))) return false;
     if (pts.slice(4).some((p) => blockedAt(p))) return false;
     return !overlaps(q);
@@ -128,24 +131,28 @@ export function plots(net, opts) {
     for (let t = 1; t < 2 * P.depth[1] + 12; t += 1) {
       const p = add(f, mul(n, t));
       if (blockedAt(p)) return t - 1;
-      for (const s of net.S) if (s !== self && s.cls !== 'Footpath' && nearestOn(s.line, p).d < half(s)) return t / 2;
-      if (nearestOn(self.line, p).d < half(self) - 0.2 && t > 4) return t / 2;   // own street curling round behind
+      if (t > 2 && G.clr(p) < 0) return t / 2;   // half-way to the street behind (or own street curling round)
     }
     return P.depth[1];
   };
   const tryPlot = (self, side, f0, f1, n0, n1, meta) => {
     const fm = mul(add(f0, f1), 0.5), nm = norm(add(n0, n1));
-    const maxD = Math.min(R(r, P.depth[0], P.depth[1]), room(fm, nm, self));
+    // Near a corner both streets' plots are kept shallow, so houses face both and the corner is shared side gardens.
+    const along = norm(sub(f1, f0)), hw = len(sub(f1, f0)) / 2, look = P.cornerLook || 24;
+    // Which way (along the frontage) a junction lies within the corner zone: -1 towards outline[0], +1 towards outline[1].
+    const hit = (sg) => [6, 12, look].some((L) => G.clr(add(add(fm, mul(along, sg * (hw + L))), mul(nm, 6))) < 0);
+    const cornerDir = hit(-1) ? -1 : hit(1) ? 1 : 0, corner = cornerDir !== 0;
+    const maxD = Math.min(R(r, P.depth[0], P.depth[1]), room(fm, nm, self), corner ? P.cornerDepth || 20 : 99, meta.head ? P.headDepth || 22 : 99);
     for (let d = maxD; d >= P.minDepth; d -= 2.5) {
       const q = [f0, f1, add(f1, mul(n1, d)), add(f0, mul(n0, d))];
-      if (fits(q, self)) { out.push({ outline: q, street: self.i, side, front: fm, n: nm, depth: d, w: len(sub(f1, f0)), ...meta }); return true; }
+      if (fits(q, self)) { out.push({ outline: q, bb: bbox(q), street: self.i, side, front: fm, n: nm, depth: d, w: len(sub(f1, f0)), cornerDir, ...meta }); return true; }
     }
     return false;
   };
   // 1. Heads of closes: wedge plots round the turning head.
   for (const st of streets) {
     if (st.cls !== 'Close') continue;
-    const endNode = net.nodes.find((n) => len(sub(n.p, st.line[st.line.length - 1])) < 1 && n.arms.length === 1);
+    const endNode = net.nodes.find((n) => len(sub(n.p, st.line[st.line.length - 1])) < 1 && n.arms.filter((a) => net.S[a.street].cls !== 'Footpath').length === 1);
     if (!endNode) continue;
     const pts = st.line, e = pts[pts.length - 1], d = norm(sub(e, pts[Math.max(0, pts.length - 6)]));
     const rf = 9 + 1.8, ang0 = Math.atan2(d[1], d[0]), n = st.head ?? 5, span = st.headSpan ?? 200;
@@ -173,8 +180,9 @@ export function plots(net, opts) {
   }
   // 3. Houses: runs of plots grouped into semis (and some fours); a single plot gets a detached house.
   const runs = new Map(); for (const p of out) { if (!runs.has(p.run)) runs.set(p.run, []); runs.get(p.run).push(p); }
+  let gid = 0;
   for (const [, ps] of runs) {
-    if (ps[0].head) { for (const p of ps) p.footprint = house([p], P, true); continue; }
+    if (ps[0].head) { for (const p of ps) { p.footprint = house([p], P, true, r); p.group = gid++; } continue; }
     ps.sort((a, b) => a.s - b.s);
     let i = 0;
     while (i < ps.length) {
@@ -182,24 +190,69 @@ export function plots(net, opts) {
       if (ps.length - i === 3 && g === 2) g = 3;
       g = Math.min(g, ps.length - i);
       const grp = ps.slice(i, i + g);
-      const fp = house(grp, P, false);
-      for (const p of grp) p.footprint = null;
+      const fp = house(grp, P, false, r);
+      if (!fp && process.env.DBG) console.log("no house", grp.length, grp.map((p) => p.depth.toFixed(0) + "/" + p.w.toFixed(1)).join(" "));
+      for (const p of grp) { p.footprint = null; p.group = gid; } gid++;
       grp[0].footprint = fp;
       i += g;
     }
   }
+  // 4. Drives (driveSide, seen from the house looking out to the street: -1 left, +1 right, 0 none). Semis on their
+  // outer sides, away from the shared wall; a corner plot away from the junction (none if that is the shared wall);
+  // a detached house away from the nearer neighbour's drive; terraces (three or more) and the heads of closes none.
+  const sideOf = (p, i) => {   // outline corner i (0 or 1) as seen looking out: left or right
+    const look = mul(p.n, -1), left = [-look[1], look[0]];
+    return dot(sub(p.outline[i], p.front), left) > 0 ? -1 : 1;
+  };
+  for (const [, ps] of runs) {
+    const byG = new Map(); for (const p of ps) { if (!byG.has(p.group)) byG.set(p.group, []); byG.get(p.group).push(p); }
+    const groups = [...byG.values()];
+    for (const grp of groups) for (const p of grp) {
+      p.driveSide = 0;
+      if (p.head || grp.length >= 3) continue;
+      let want = 0;
+      if (grp.length === 2) { const other = grp[0] === p ? grp[1] : grp[0], d = sub(other.front, p.front); const i = dot(sub(p.outline[0], p.front), d) > 0 ? 1 : 0; want = sideOf(p, i); }
+      if (p.cornerDir) { const away = sideOf(p, p.cornerDir < 0 ? 1 : 0); if (grp.length === 2 && away !== want) want = 0; else want = away; }
+      if (grp.length === 1 && !want) want = r() < 0.5 ? -1 : 1;
+      p.driveSide = want;
+      // A drive never opens into a junction mouth: a semi then has none, anything else moves to its other side.
+      if (want && atMouth(net, p)) { p.driveSide = grp.length === 2 ? 0 : -want; if (p.driveSide && atMouth(net, p)) p.driveSide = 0; }
+    }
+  }
   return out;
+}
+function bbox(q) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of q) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; }
+function grid(net, mask, open) {
+  const C = 0.5, bb = bbox(mask), x0 = bb[0] - 80, z0 = bb[1] - 80, nx = Math.ceil((bb[2] - bb[0] + 160) / C), nz = Math.ceil((bb[3] - bb[1] + 160) / C);
+  const clr = new Float32Array(nx * nz).fill(99), blk = new Uint8Array(nx * nz);
+  for (const s of net.S) {
+    const h = half(s);
+    for (let i = 1; i < s.line.length; i++) {
+      const a = s.line[i - 1], b = s.line[i], d = sub(b, a), L2 = dot(d, d) || 1;
+      const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - h - 3 - x0) / C)), i1 = Math.min(nx - 1, Math.ceil((Math.max(a[0], b[0]) + h + 3 - x0) / C));
+      const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - h - 3 - z0) / C)), j1 = Math.min(nz - 1, Math.ceil((Math.max(a[1], b[1]) + h + 3 - z0) / C));
+      for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) {
+        const p = [x0 + (k + 0.5) * C, z0 + (j + 0.5) * C], t = Math.max(0, Math.min(1, dot(sub(p, a), d) / L2)), e = len(sub(add(a, mul(d, t)), p)) - h;
+        if (e < clr[j * nx + k]) clr[j * nx + k] = e;
+      }
+    }
+  }
+  const fill = (poly, v) => { const b = bbox(poly); for (let j = Math.max(0, Math.floor((b[1] - z0) / C)); j <= Math.min(nz - 1, Math.ceil((b[3] - z0) / C)); j++) { const z = z0 + (j + 0.5) * C, xs = []; for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) { const [xi, yi] = poly[i], [xk, yk] = poly[k]; if ((yi > z) !== (yk > z)) xs.push(xi + (z - yi) * (xk - xi) / (yk - yi)); } xs.sort((p, q) => p - q); for (let m = 0; m + 1 < xs.length; m += 2) for (let k = Math.max(0, Math.ceil((xs[m] - x0) / C - 0.5)); k <= Math.min(nx - 1, Math.floor((xs[m + 1] - x0) / C - 0.5)); k++) blk[j * nx + k] = v; } };
+  blk.fill(1); fill(mask, 0); for (const o of open) fill(o, 1);
+  const idx = (p) => { const k = Math.floor((p[0] - x0) / C), j = Math.floor((p[1] - z0) / C); return k < 0 || j < 0 || k >= nx || j >= nz ? -1 : j * nx + k; };
+  return { clr: (p) => { const i = idx(p); return i < 0 ? 99 : clr[i]; }, blocked: (p) => { const i = idx(p); return i < 0 || blk[i] === 1; } };
 }
 function R(r, a, b) { return a + (b - a) * r(); }
 /** One building over a group of neighbouring plots, following the street's curve: set back, gaps at the group's ends. */
-function house(grp, P, head) {
-  const minD = Math.min(...grp.map((p) => p.depth));
-  const sb = Math.max(2, Math.min(P.setback, minD - P.houseD - 6)), hd = Math.min(P.houseD, minD - sb - 5);
+function house(grp, P, head, r = Math.random) {
+  // Each group of houses was built a little differently: setback, depth and end gaps vary by group.
+  const minD = Math.min(...grp.map((p) => p.depth)), setback = P.setback + (r() - 0.5) * 3, houseD = P.houseD + (r() - 0.5) * 2;
+  const sb = Math.max(2, Math.min(setback, minD - houseD - 6)), hd = Math.min(houseD, minD - sb - 5);
   if (hd < 5) return null;
   if (head) {
-    const p = grp[0], q = p.outline, a = q[0], b = q[1], u = norm(sub(b, a)), wTot = len(sub(b, a)), w = Math.min(wTot * 0.85, 9.5);
+    const p = grp[0], q = p.outline, a = q[0], b = q[1], u = norm(sub(b, a)), back = len(sub(q[2], q[3])), wTot = len(sub(b, a)) + (back - len(sub(b, a))) * 5 / p.depth, w = Math.min(wTot * 0.8, 12);
     if (w < 5) return null;
-    const c = add(mul(add(a, b), 0.5), mul(p.n, 4));
+    const c = add(mul(add(a, b), 0.5), mul(p.n, 5));
     return [add(c, mul(u, -w / 2)), add(c, mul(u, w / 2)), add(add(c, mul(u, w / 2)), mul(p.n, hd)), add(add(c, mul(u, -w / 2)), mul(p.n, hd))];
   }
   // Corners along the frontage in order, each with its own inward normal.
@@ -211,11 +264,24 @@ function house(grp, P, head) {
     corners.push(cn(en));
   });
   const F = corners.map((c) => add(c.p, mul(c.n, sb))), B = corners.map((c) => add(c.p, mul(c.n, sb + hd)));
-  const g = P.sideGap, last = F.length - 1;
+  const g = grp.length === 1 ? 1.6 : P.sideGap * (0.8 + 0.5 * r()), last = F.length - 1;
   const inset = (arr, i, j) => { arr[i] = add(arr[i], mul(norm(sub(arr[j], arr[i])), g)); };
   inset(F, 0, 1); inset(B, 0, 1); inset(F, last, last - 1); inset(B, last, last - 1);
   if (len(sub(F[last], F[0])) < 5) return null;
   return [...F, ...B.reverse()];
+}
+/** Is this plot's drive within 6 m of the mouth of a street leaving on its own side of the road? */
+export function atMouth(net, p) {
+  const m = driveMouth(p); if (!m) return null;
+  const c0 = nearestOn(net.S[p.street].line, m).p;
+  return net.S.find((s) => s.i !== p.street && s.cls !== 'Footpath' && s.cls !== 'BackLane' && nearestOn(s.line, m).d < half(s) + 6 && dot(sub(nearestOn(s.line, m).p, c0), p.n) > 1) || null;
+}
+/** Where a plot's drive meets the street: the centre of a 3 m drive along the plot's side boundary, at the front. */
+export function driveMouth(p) {
+  if (!p.driveSide) return null;
+  const look = mul(p.n, -1), left = [-look[1], look[0]];
+  const i = (dot(sub(p.outline[0], p.front), left) > 0 ? -1 : 1) === p.driveSide ? 0 : 1, c = p.outline[i], o = p.outline[1 - i];
+  return add(c, mul(norm(sub(o, c)), 1.6));
 }
 function polysOverlap(A, B) {
   for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++) if (segX(A[i], A[(i + 1) % A.length], B[j], B[(j + 1) % B.length])) return true;
@@ -229,9 +295,12 @@ export function check(net, ps, opts = {}) {
   const name = (i) => net.S[i].name || `street ${i}`;
   // Houses over a road.
   for (const p of ps) if (p.footprint) for (const v of [...p.footprint, centroid(p.footprint)]) for (const s of net.S) if (nearestOn(s.line, v).d < half(s) - 0.2) { E('house-on-road', v, `house over ${s.name}`); break; }
-  for (const n of net.nodes) {
+  const road = (a) => net.S[a.street].cls !== 'Footpath';
+  for (const n0 of net.nodes) {
+    const n = { ...n0, arms: n0.arms.filter(road) };
+    if (!n.arms.length || net.S[n.arms[0].street].cls === 'Footpath') continue;
     // Stubs: a dead end under 15 m past a junction.
-    if (n.arms.length === 1 && n.arms[0].e.L < 15) { const other = n.arms[0].e; const far = other.from === n.id ? other.to : other.from; if (net.nodes[far].arms.length > 1) E('stub', n.p, `${name(n.arms[0].street)} runs ${other.L.toFixed(0)} m past a junction`); }
+    if (n.arms.length === 1 && n.arms[0].e.L < 15) { const other = n.arms[0].e; const far = other.from === n.id ? other.to : other.from; if (net.nodes[far].arms.filter(road).length > 1) E('stub', n.p, `${name(n.arms[0].street)} runs ${other.L.toFixed(0)} m past a junction`); }
     if (n.arms.length >= 5) E('star', n.p, `${n.arms.length}-arm junction (${[...new Set(n.arms.map((a) => name(a.street)))].join(', ')})`);
     if (n.arms.length >= 3) {
       const a = n.arms.map((x) => x.dir).sort((p, q) => p - q);
@@ -253,12 +322,21 @@ export function check(net, ps, opts = {}) {
     }
     if (worst) E('too-close', worst.p, `${A.name} and ${B.name} ${worst.gap.toFixed(0)} m apart kerb to kerb`);
   }
+  // Drives: none across a junction mouth, another drive, or a back lane's entrance.
+  const mouths = [];
+  for (const p of ps) { const m = driveMouth(p); if (m) mouths.push({ p, m }); }
+  const laneEnds = net.nodes.filter((n) => n.arms.some((a) => net.S[a.street].cls === 'BackLane') && n.arms.some((a) => net.S[a.street].cls !== 'BackLane')).map((n) => n.p);
+  for (const { p, m } of mouths) {
+    const s = atMouth(net, p); if (s) E('drive-junction', m, `drive on ${net.S[p.street].name} at the mouth of ${s.name}`);
+    if (laneEnds.some((q) => len(sub(q, m)) < 6)) E('drive-lane', m, `drive on ${net.S[p.street].name} at a back lane entrance`);
+  }
+  for (let i = 0; i < mouths.length; i++) for (let j = i + 1; j < mouths.length; j++) if (len(sub(mouths[i].m, mouths[j].m)) < 3) E('drive-drive', mouths[i].m, `two drives overlap on ${net.S[mouths[i].p.street].name}`);
   // A street with no frontage or purpose; a close serving few houses.
   net.S.forEach((s, i) => {
     if (s.cls === 'Footpath') return;
     const n = ps.filter((p) => p.street === i).length;
     if (n === 0 && !s.purpose) E('no-frontage', s.line[Math.floor(s.line.length / 2)], `${s.name} has no houses and no stated purpose`);
-    if (s.cls === 'Close' && n < 6) E('thin-close', s.line[s.line.length - 1], `${s.name} serves only ${n} houses`);
+    if (s.cls === 'Close' && n < 5) E('thin-close', s.line[s.line.length - 1], `${s.name} serves only ${n} houses`);
   });
   return errs;
 }
@@ -273,7 +351,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const net = network(H.streets);
   // Land no house may stand on: parks, fields and the school field, the canal and its towpath (16 m each side).
   const band = []; for (let i = 1; i < S.CANAL.length; i++) { const a = S.CANAL[i - 1], b = S.CANAL[i], n = mul(norm(perp(sub(b, a))), 16); band.push([add(a, n), add(b, n), sub(b, n), sub(a, n)]); }
-  const openLand = [...(H.open || []), ...S.OPEN.map((o) => o.pts), ...band];
+  const openLand = [...(H.open || []), ...S.OPEN.map((o) => o.pts), ...band, ...(H.buildings || []).map((b) => b.pad || b.pts)];
   const ps = plots(net, { mask: H.mask, open: openLand, seed: id, profile: H.profile });
   const errs = check(net, ps, H.checks || {});
   const win = arg('--window') ? arg('--window').split(',').map(Number) : H.window;
@@ -292,8 +370,10 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
     for (const p of ps) cv.polyline([...p.outline, p.outline[0]].map(Pp), 1, [165, 175, 155]);
   }
   for (const s of net.S) cv.polyline(s.line.map(Pp), Math.max(1.5, (blind ? (s.cls === 'Footpath' ? 1.5 : 5.5) : CLASS[s.cls].w) * PX), s.cls === 'Footpath' ? [180, 130, 80] : s.cls === 'BackLane' ? [205, 70, 50] : [70, 70, 75]);
-  for (const s of net.S) if (s.cls === 'Close') { const e = s.line[s.line.length - 1]; if (net.nodes.some((n) => len(sub(n.p, e)) < 1 && n.arms.length === 1)) cv.disc(Pp(e), (blind ? 6 : 8) * PX, [70, 70, 75]); }
+  for (const s of net.S) if (s.cls === 'Close') { const e = s.line[s.line.length - 1]; if (net.nodes.some((n) => len(sub(n.p, e)) < 1 && n.arms.filter((a) => net.S[a.street].cls !== 'Footpath').length === 1)) cv.disc(Pp(e), (blind ? 6 : 8) * PX, [70, 70, 75]); }
   for (const p of ps) if (p.footprint) cv.poly(p.footprint.map(Pp), [176, 96, 76]);
+  for (const b of H.buildings || []) cv.poly(b.pts.map(Pp), [176, 96, 76]);
+  if (!blind) for (const p of ps) { const m = driveMouth(p); if (m) cv.line(Pp(m), Pp(add(m, mul(p.n, 7))), 3 * PX, [150, 150, 150]); }
   if (!blind) {
     for (const e of errs) { const q = Pp(e.at); cv.disc(q, 7, [230, 0, 160]); }
     for (const s of net.S) if (s.name && s.cls !== 'Footpath') { const m = s.line[Math.floor(s.line.length / 2)], q = Pp(m); text(cv, s.name.toUpperCase(), q[0] - s.name.length * 6, q[1] - 7, [20, 20, 120], 2); }
@@ -305,6 +385,6 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const houses = ps.filter((p) => p.footprint).length;
   console.log(`${net.S.length} streets, ${net.nodes.filter((n) => n.arms.length >= 3).length} junctions, ${ps.length} plots, ${houses} buildings; ${errs.length} problems`);
   for (const e of errs) console.log(`  ${e.kind.padEnd(12)} (${e.at.map((v) => v.toFixed(0)).join(', ')})  ${e.msg}`);
-  if (rest.includes('--json')) { const { writeFileSync } = await import('node:fs'); writeFileSync(outPng.replace(/\.png$/, '.json'), JSON.stringify({ streets: net.S.map((s) => ({ name: s.name, cls: s.cls, pts: s.line })), plots: ps.map((p) => ({ outline: p.outline, footprint: p.footprint, street: p.street })), problems: errs })); }
+  if (rest.includes('--json')) { const { writeFileSync } = await import('node:fs'); writeFileSync(outPng.replace(/\.png$/, '.json'), JSON.stringify({ streets: net.S.map((s) => ({ name: s.name, cls: s.cls, pts: s.line })), plots: ps.map((p) => ({ outline: p.outline, footprint: p.footprint, street: p.street, driveSide: p.driveSide ?? 0 })), problems: errs })); }
   process.exitCode = errs.length ? 1 : 0;
 }

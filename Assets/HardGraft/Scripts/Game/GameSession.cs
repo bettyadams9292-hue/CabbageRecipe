@@ -921,6 +921,9 @@ namespace HardGraft.Game
 
         // ---------------------------------------------------------------- new game, save, load
         /// <summary>A fresh save as the game's newSave: the tin holds your starting money, hand wraps on, two meal deals, the kitchen stocked, at home.</summary>
+        /// <summary>The kitchen has had its starter groceries (a new game, or an old save stocked once on loading).</summary>
+        public const string KITCHEN_STOCKED = "kitchen:stocked";
+
         public static void NewGame(PlayerCharacter character = null)
         {
             character = character ?? DefaultCharacter();
@@ -933,6 +936,7 @@ namespace HardGraft.Game
             WearNew("wraps");
             GiveItem("meal_deal", 2);
             StockKitchen(ItemData.StarterGroceries);
+            Flags.Add(KITCHEN_STOCKED);
             Notify();
         }
 
@@ -1076,8 +1080,10 @@ namespace HardGraft.Game
                 if (int.TryParse(new string(digits.TakeWhile(char.IsDigit).ToArray()), out var num) && num >= r.uidSeq) r.uidSeq = num + 1;
             }
             r.uidSeq = Math.Max(1, r.uidSeq);
-            // Saves from before the kitchen worked: the house comes stocked.
-            if (noKitchen)
+            // Saves from before the kitchen worked: the house comes stocked (Progress.ts sanitiseSave). The first port also
+            // wrote saves with an empty kitchen that had never been stocked: stocked once on loading, marked so it's once.
+            bool emptyKitchen = r.pantry.fridge.Count == 0 && r.pantry.cupboard.Count == 0;
+            if (noKitchen || (emptyKitchen && !(r.flags.TryGetValue(KITCHEN_STOCKED, out var ks) && ks)))
                 foreach (var g in ItemData.StarterGroceries)
                 {
                     var d = ItemData.Get(g.id);
@@ -1085,6 +1091,7 @@ namespace HardGraft.Game
                     PutInto(d.store == "fridge" ? r.pantry.fridge : r.pantry.cupboard, g.id, g.qty, () => "i" + (r.uidSeq++));
                     if (!r.discovered.Contains(g.id)) r.discovered.Add(g.id);
                 }
+            r.flags[KITCHEN_STOCKED] = true;
             return r;
         }
 

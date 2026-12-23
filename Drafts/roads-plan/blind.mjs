@@ -14,7 +14,7 @@ const H = (await import(`./hand/${id}.mjs`)).default;
 const net = network(H.streets);
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
 const band = []; for (let i = 1; i < S.CANAL.length; i++) { const a = S.CANAL[i - 1], b = S.CANAL[i], d = sub(b, a), l = Math.hypot(...d), n = [-d[1] / l * 16, d[0] / l * 16]; band.push([add(a, n), add(b, n), sub(b, n), sub(a, n)]); }
-const ps = plots(net, { mask: H.mask, open: [...(H.open || []), ...S.OPEN.map((o) => o.pts), ...band], seed: id, profile: H.profile });
+const ps = plots(net, { mask: H.mask, open: [...(H.open || []), ...S.OPEN.map((o) => o.pts), ...band, ...(H.buildings || []).map((x) => x.pad || x.pts)], seed: id, profile: H.profile });
 const ours = { ways: net.S.map((s) => ({ pts: s.line.map((p) => [p[0] - cx, p[1] - cz]), foot: s.cls === 'Footpath' })), blds: [...ps.filter((p) => p.footprint).map((p) => p.footprint), ...(H.buildings || []).map((b) => b.pts)].map((f) => f.map((p) => [p[0] - cx, p[1] - cz])) };
 function real(sid) {
   const sample = JSON.parse(readFileSync(SCR + 'samples.json')).find((s) => s.id === sid);
@@ -25,7 +25,7 @@ function real(sid) {
 }
 const panels = [{ k: 'ours', d: ours }, { k: sa, d: real(sa) }, { k: sb, d: real(sb) }];
 const r = rng(seed); for (let i = panels.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [panels[i], panels[j]] = [panels[j], panels[i]]; }
-const PX = 1.6, SQ = 500, G = 30, W = Math.round(3 * SQ * PX + 4 * G), Hh = Math.round(SQ * PX + 2 * G + 20);
+const PX = 1.6, SQ = Number(process.env.SQ || 500), G = 30, W = Math.round(3 * SQ * PX + 4 * G), Hh = Math.round(SQ * PX + 2 * G + 20);
 const cv = new Canvas(W, Hh, [255, 255, 255]);
 panels.forEach((pn, i) => {
   const ox = G + i * (SQ * PX + G), oy = G + 20;

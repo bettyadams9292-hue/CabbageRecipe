@@ -42,6 +42,7 @@ namespace HardGraft.Game.Core
         /// Mode by script. Call it just before EnterPlaymode. It holds across script reloads (a process environment
         /// variable) and switches itself off when that play session ends (or if no play starts within fifteen seconds),
         /// so pressing Play yourself always gets your own save. <paramref name="fresh"/> empties the test folder first.
+        /// Throws (and stays off) if the folder can't be made or written: a test must never fall back to the real saves.
         /// </summary>
         public static string UseTestSaves(string name = "test", bool fresh = true)
         {
@@ -51,12 +52,12 @@ namespace HardGraft.Game.Core
             var root = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.persistentDataPath, "TestSaves"));
             var dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, name));
             if (!dir.StartsWith(root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Test save folder must be inside TestSaves");
-            try
-            {
-                if (fresh && Directory.Exists(dir)) Directory.Delete(dir, true);
-                Directory.CreateDirectory(dir);
-            }
-            catch { }
+            // No folder, no test: fail loudly rather than fall back to the player's saves.
+            if (fresh && Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            var probe = System.IO.Path.Combine(dir, ".write-test");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
             Environment.SetEnvironmentVariable(ENV, dir);
             Environment.SetEnvironmentVariable(ENV_AT, DateTime.UtcNow.Ticks.ToString());
             return dir;

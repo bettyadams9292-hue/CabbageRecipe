@@ -50,7 +50,7 @@ namespace HardGraft.Game.Traffic
         /// The test town from a point in it. The ground is the test map's own shape at 25 cm, the cars are where they
         /// are; the houses are plain blocks to stand in for a street. Everything is destroyed afterwards.
         /// </summary>
-        public static void Street(string path, TestTown town, ParkingPlan parking, TrafficSim sim, VehicleLibrary lib, Vector3 eye, Vector3 look)
+        public static void Street(string path, TestTown town, ParkingPlan parking, TrafficSim sim, VehicleLibrary lib, Vector3 eye, Vector3 look, bool instanced = true, float dark = 0)
         {
             const int W = 1600, H = 900; const float Cell = 0.25f, Reach = 70;
             var made = new List<Object>();
@@ -106,20 +106,32 @@ namespace HardGraft.Game.Traffic
                         Show("block", cube, brick[(int)(a / 5) % 3], new Vector3(p.x, 3, p.z), new Vector3(ns ? 8 : 4.98f, 6, ns ? 4.98f : 8));
                     }
             }
+            // Drawn as the game draws them, or (instanced false) one object each, to compare.
+            var drawer = instanced ? new CarRenderer(lib) : null;
             void Put(VehicleModel m, uint seed, Vector3 at, Quaternion turn, float steer, Vector4 lamps)
             {
+                if (instanced)
+                {
+                    var c = TrafficScene.Dress(lib, lib.models.IndexOf(m), seed);
+                    c.at = at; c.turn = turn; c.steer = steer; c.lamps = lamps;
+                    drawer.Add(c);
+                    return;
+                }
                 if (Vector3.Distance(at, eye) > Reach) return;
                 var go = Car(m, seed, steer, lamps, 0);
                 go.transform.SetParent(root.transform, false); go.transform.SetPositionAndRotation(at, turn);
             }
+            cam.transform.position = eye; cam.transform.LookAt(look);
+            drawer?.Begin(cam, dark, Layer);
             foreach (var s in parking.slots) if (s.present) Put(lib.models[s.model], s.seed, s.at, s.facing * Quaternion.Euler(0, 0, s.lean), 0, Vector4.zero);
             for (int i = 0; i < sim.count; i++)
             {
                 var c = sim.cars[i];
-                Put(c.m, c.seed, c.Middle, Quaternion.LookRotation(c.Heading), c.steer, new Vector4(0, c.brake > 0.5f ? 5 : 0, c.leftSignal ? 1 : 0, c.rightSignal ? 1 : 0));
+                Put(c.m, c.seed, c.Middle, Quaternion.LookRotation(c.Heading), c.steer, TrafficSystem.Lamps(c, dark, true));
             }
-            cam.transform.position = eye; cam.transform.LookAt(look);
+            drawer?.End();
             cam.Render();
+            if (drawer != null) { Debug.Log($"[traffic] drew {drawer.Drawn} vehicles in {drawer.Calls} calls"); drawer.Dispose(); }
             var shot = new Texture2D(W, H, TextureFormat.RGB24, false);
             RenderTexture.active = cam.targetTexture; shot.ReadPixels(new Rect(0, 0, W, H), 0, 0); RenderTexture.active = null;
             shot.Apply();

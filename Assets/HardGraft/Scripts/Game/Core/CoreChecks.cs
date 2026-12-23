@@ -181,6 +181,59 @@ namespace HardGraft.Game.Core
             return string.Join("\n", o);
         }
 
+        /// <summary>
+        /// Load a save file (a copy, never the player's own) the way the game does, write it back out, and list every
+        /// field that differs between the two. Touches no file but the one it reads; the session is put back after.
+        /// </summary>
+        public static string CompareSave(string path)
+        {
+            var o = new List<string>();
+            var keep = GameSession.Data;
+            var keepFlags = new HashSet<string>(GameSession.Flags);
+            try
+            {
+                var text = System.IO.File.ReadAllText(path);
+                var before = Newtonsoft.Json.Linq.JObject.Parse(text);
+                var (save, why) = SaveStore.ParseImport(text);
+                if (save == null) return "NOT LOADED: " + why;
+                GameSession.FromSave(save);
+                var after = Newtonsoft.Json.Linq.JObject.Parse(GameSession.ToJson());
+                Diff("", before, after, o);
+                o.Insert(0, o.Count + " differences");
+            }
+            catch (Exception e) { o.Add("EXCEPTION " + e); }
+            finally
+            {
+                GameSession.Data = keep;
+                GameSession.Flags.Clear();
+                foreach (var f in keepFlags) GameSession.Flags.Add(f);
+            }
+            return string.Join("\n", o);
+        }
+
+        static void Diff(string at, Newtonsoft.Json.Linq.JToken a, Newtonsoft.Json.Linq.JToken b, List<string> o)
+        {
+            if (a is Newtonsoft.Json.Linq.JObject oa && b is Newtonsoft.Json.Linq.JObject ob)
+            {
+                foreach (var p in oa.Properties()) Diff(at + "." + p.Name, p.Value, ob[p.Name], o);
+                foreach (var p in ob.Properties()) if (oa[p.Name] == null && p.Value.Type != Newtonsoft.Json.Linq.JTokenType.Null) o.Add("added " + at + "." + p.Name + " = " + Short(p.Value));
+                return;
+            }
+            if (a is Newtonsoft.Json.Linq.JArray aa && b is Newtonsoft.Json.Linq.JArray ab && aa.Count == ab.Count)
+            {
+                for (int i = 0; i < aa.Count; i++) Diff(at + "[" + i + "]", aa[i], ab[i], o);
+                return;
+            }
+            bool nullA = a == null || a.Type == Newtonsoft.Json.Linq.JTokenType.Null, nullB = b == null || b.Type == Newtonsoft.Json.Linq.JTokenType.Null;
+            if (nullA && nullB) return;
+            if (!nullA && !nullB && (a.Type == Newtonsoft.Json.Linq.JTokenType.Float || a.Type == Newtonsoft.Json.Linq.JTokenType.Integer) && (b.Type == Newtonsoft.Json.Linq.JTokenType.Float || b.Type == Newtonsoft.Json.Linq.JTokenType.Integer) && Math.Abs((double)a - (double)b) < 1e-9) return;
+            if (!nullA && !nullB && Newtonsoft.Json.Linq.JToken.DeepEquals(a, b)) return;
+            if (!nullA && nullB && a.Type == Newtonsoft.Json.Linq.JTokenType.Boolean && !(bool)a) return; // false written as missing
+            o.Add((nullB ? "dropped " : "changed ") + at + ": " + Short(a) + (nullB ? "" : " -> " + Short(b)));
+        }
+
+        static string Short(Newtonsoft.Json.Linq.JToken t) { var s = t == null ? "null" : t.ToString(Newtonsoft.Json.Formatting.None); return s.Length > 160 ? s.Substring(0, 160) + "…" : s; }
+
         static double Dl(double c, int which)
         {
             var d = GameClock.daylightD(c);

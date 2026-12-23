@@ -66,6 +66,42 @@ logs the sim's fwd yaw against the drawn yaw.
 - Parity (`bash Tools/Parity/run.sh <scratch>`): doubles 5353/5360, floats 5118/5360, the same as before this work.
   The 7 double diffs (brain/boss) predate it.
 
+## Camera (2026-12-23)
+Problem seen in Play Mode: Cinemachine Avoid Obstacles treated bins and lamp posts on Default as walls, so walking back
+past them put the camera inside the head, or lost the player entirely.
+- **CameraRig solves the whole pose itself** (Third Person Follow is switched off at start and only read for its
+  numbers); the CinemachineCamera carries the pose. The rig owns yaw and pitch; it never steers movement.
+- **What counts as solid:** Counts(c) is walls, floors, ceilings and roofs. Excluded:
+  - the Props layer (slot 8, approved by the Director)
+  - thin things, at most 1 m across (posts, bins)
+  - low small things, under 1.9 m tall and under 6 m across (parked cars, benches)
+- **Search order:** this shoulder level; the other shoulder level; then lifting over him in steps of 12–64°. Backed
+  into a corner of a room (wall behind, ceiling above), it swings the rig yaw round him to the nearest clear side,
+  at 90°/s at most.
+- **Distances:** MIN_FRAME is 2.6 m (about 70% of a 55° picture for a 1.8 m man); MIN_HEAD is 1 m.
+- **Easing:** the arm comes in quickly and goes out slowly. The shoulder and lift ease. The pose actually drawn is
+  re-checked, and a cut is taken rather than show a wall. When pulled in, the camera aims progressively at his middle.
+- **Follow lag:** smoothing never trails more than 0.4 m.
+- **Tests:** "Hard Graft/Tests/Camera acceptance" (Game/Player/CameraAcceptance.cs) builds a course 6 km away and runs
+  it at 60 and 25 fps. Every frame it checks that head and feet are on screen, he fills at most 70% of the picture,
+  the camera stays at least 1 m from his head and outside walls, and his head isn't hidden.
+  - Course: open road (keeps 3.4 m+ while he walks and sprints towards it), back past bins / lamp / parked car, along
+    a wall and round its corner, a 2.5 m alley along and across, back to a wall with the camera turned all round,
+    and a small room with a ceiling.
+  - Result: all pass before the room scenarios were added. The room scenarios came after the in-game check showed a
+    ceiling problem (thin ceilings used to be ignored); they're in Drafts/player and still to be run.
+- **Known:**
+  - Looking across a 2.5 m alley gives a top-down view in which he is small (8% of the picture).
+  - The test's bins, lamp and car are on Default, which proves the size rule; Props makes it simpler once Depts 3 and
+    4 use it.
+
+## Combat parity
+- The 7 web/Unity diffs were 1-ulp seeds.
+- Boxer 5: the run speed was multiplied in a different order. My draft of Fighter.cs fixes it with the web game's
+  order and scalar ease/knock when the motion is on the line.
+- The other 6: .NET Math.Sin/Cos differs from V8. Dept 1 is adding JsMath (fdlibm port) for FighterAI. I'll then
+  switch V2.FromYaw to it.
+
 ## Status (stages)
 - Turn fix, tests, camera assist, Movers report: Implemented · Compiled · Tested (edit mode).
 - Play Mode check: waiting for a slot. Dept 8 (a413d31ecfb3408cc) will message when play mode is free. Don't run Unity

@@ -16,7 +16,15 @@
 | Trips: one Progress.tick per area change (was double-counted on doors), district entered, InHouse | Areas/AreaRuntime.cs | Compiled |
 | Player fighter from the save: attributes, styles, ranks, unlocks, all modifiers | GameSession.ApplyCharacter/ApplyModifiers, AreaRuntime.ApplyProgressToPlayer | Compiled |
 
+| One store for heat, muggings, record, police (CrimeProgress passes through to GameSession; old systems.crime folded in: higher heat, mugging times joined) | GameSession.cs, Crime/CrimeProgress.cs, CrimeSystem.cs | Tested (CrimeChecks.RunStore: every reader the same before/after save, after a trip; an old save merged) |
+| Save safety: test-save folder switch (SaveStore.UseTestSaves(name), plain names only, inside TestSaves, off when play ends or 15 s unused, throws if it can't write); unreadable save ≠ empty (SaveBlocked, RescuedSaves copy, no overwrite); statics reset at SubsystemRegistration (GameSession, Settings, HudModel); lists in saves replace defaults (styles.learned grew a "street" every load) | Core/SaveStore.cs, GameSession.cs, Core/Waiting.cs, UI/HudModel.cs | Compiled; proof run (SaveSafetyProof) pending its turn in Unity |
+| Waiting (fast-forward rules) and Settings | Core/Waiting.cs | Waiting tested (battery); Settings compiled |
+| Needs and injuries ticking, HUD need badges | Core/ConditionSystem.cs | Compiled |
+
 ## Tests and results
+- **Crime battery** (Tools/Parity/crime.mts vs Crime/CrimeChecks.Run): 239/239 identical.
+- **Money battery** (Tools/Export/checkMoney.mts vs Money/MoneyParity.Run): 2894/2894 identical (the TS script had set save.area without inHouse; fixed in the script).
+- **Combat parity** (Tools/Parity/run.sh): 5353/5360 identical at double precision. The 7: fighters exactly 0.6 apart, a 1-ulp position difference from Separate() using sqrt(ex²+ez²) where the web uses |dx| / hypot. Sent to Dept 5 (Sim movement is theirs) with the fix.
 - **Core battery**: `cd street-fight-uk && npx tsx <HardGraft>/Tools/Parity/core.mts . > expected.txt`; in Unity
   `HardGraft.Game.Core.CoreChecks.Run()` → actual.txt; diff. 22 Dec: 921 lines (clock ×15 readings, hours for every
   place at each, daylight, needs labels and a 12-step tick/eat run, injuries, overall condition grid, HitLedger, a new
@@ -36,6 +44,9 @@
 ## Problems / open
 - Crime systems landed but not play-tested.
 - needs/condition clocks, waiting, settings, gates & levers, kept boss loot, dropped/thrown weapon pick-up still missing.
+
+## Found kept twice (not yet merged)
+- Money's Wallet.S: bank, playTime (also incremented twice a frame), storage + storageCap, finance ledger/totals, shops, pawn figures, appearance — all also in GameSession.Data. Merge drafted (Wallet.State becomes a view, an old systems.money block folded in), waiting behind the save proof.
 
 ## Next
 1. Needs and condition clocks (Game.conditionClock, tickNeeds, HudModel.Needs), waiting (world/waiting.ts), settings.
