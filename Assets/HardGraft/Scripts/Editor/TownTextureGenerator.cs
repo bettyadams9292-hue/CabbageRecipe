@@ -65,8 +65,36 @@ namespace HardGraft.EditorTools
             Save("Glass", 64, 1f, 0f, 0.92f, 0, new Color(0.10f, 0.13f, 0.15f), Plain); Save("DarkIron", 64, 1f, 0f, 0.45f, 0, new Color(0.09f, 0.09f, 0.10f), Plain); Save("Steel", 64, 1f, 0f, 0.5f, 0, new Color(0.50f, 0.52f, 0.53f), Plain); Save("White", 64, 1f, 0f, 0.35f, 0, new Color(0.86f, 0.86f, 0.83f), Plain);
             Save("RoadPaint", 512, 1f, 1f, 0.2f, 0, Color.white, (float u, float v, int x, int y, out float h) => { float worn = S(0.55f, 0.78f, Fbm(u, v, 14, 5, 331)); h = 1 - worn; var c = Color.Lerp(new Color(0.80f, 0.80f, 0.76f), new Color(0.42f, 0.42f, 0.41f), worn * 0.8f); c.a = 1; return c; });
             Save("Water", 1024, 9f, 1.1f, 0.93f, 0, Color.white, (float u, float v, int x, int y, out float h) => { h = Fbm(u, v, 7, 5, 341); var c = Color.Lerp(new Color(0.13f, 0.18f, 0.17f), new Color(0.17f, 0.22f, 0.20f), Fbm(u, v, 3, 3, 343)); c.a = 1; return c; });
+            Wild();
             AssetDatabase.SaveAssets();
             Debug.Log("[town] materials made in " + TownMat);
+        }
+
+        /// <summary>Long grass (four tufts side by side) and brambles (four sprays of leaves).</summary>
+        [MenuItem("Hard Graft/Town/Make long grass and brambles")]
+        public static void Wild()
+        {
+            Directory.CreateDirectory(TownTex); Directory.CreateDirectory(TownMat);
+            Save("Tufts", 1024, 1f, 0f, 0.05f, 0.4f, Color.white, (float u, float v, int x, int y, out float h) =>
+            {
+                h = 0; int t = Mathf.Min(3, (int)(u * 4)); float lx = u * 4 - t; var c = new Color(0.27f, 0.31f, 0.13f, 0);
+                for (int b = 0; b < 30; b++)
+                {
+                    float a = Hash(b, t, 401), k = Hash(b, t, 403), l = Hash(b, t, 405), tall = 0.42f + 0.52f * Hash(b, t, 407); if (v > tall) continue;
+                    float f = v / tall, mid = 0.3f + a * 0.4f + (k - 0.5f) * 0.62f * f * f, wide = 0.017f * (1 - f * f) + 0.002f, e = Mathf.Abs(lx - Mathf.Clamp(mid, 0.03f, 0.97f)); if (e > wide) continue;
+                    var g = l < 0.24f ? new Color(0.55f, 0.48f, 0.27f) : Color.Lerp(new Color(0.22f, 0.29f, 0.10f), new Color(0.38f, 0.42f, 0.17f), l); c = g * (0.45f + 0.65f * f) * (1.05f - 0.3f * e / wide); c.a = 1;
+                }
+                return c;
+            });
+            Save("Bramble", 1024, 1f, 0f, 0.08f, 0.4f, Color.white, (float u, float v, int x, int y, out float h) =>
+            {
+                h = 0; int tx = u < 0.5f ? 0 : 1, ty = v < 0.5f ? 0 : 1; float lx = u * 2 - tx, ly = v * 2 - ty;
+                Cells(u, v, 44, 411, out float f1, out float f2, out int id); Cells(u, v, 64, 413, out float g1, out float g2, out int id2);
+                float edge = Mathf.Sqrt((lx - 0.5f) * (lx - 0.5f) * 4.4f + Mathf.Max(0, ly - 0.32f) * Mathf.Max(0, ly - 0.32f) * 2.6f) + (Fbm(u, v, 9, 3, 415) - 0.5f) * 0.75f;
+                bool near = f1 < 0.66f && edge < 0.92f, far = g1 < 0.7f && edge < 0.84f; float bright = near ? Mathf.Lerp(1f, 0.62f, f1 / 0.66f) : 0.42f, tone = Hash(near ? id : id2, 7, 417);
+                var c = tone > 0.97f ? new Color(0.36f, 0.30f, 0.14f) : Color.Lerp(new Color(0.15f, 0.23f, 0.09f), new Color(0.29f, 0.37f, 0.14f), tone); c *= bright * (0.7f + 0.6f * ly); if (ty == 1) c *= 1.25f; c.a = near || far ? 1 : 0; return c;
+            });
+            AssetDatabase.SaveAssets();
         }
 
         static Color Plain(float u, float v, int x, int y, out float h) { h = 0; return Color.white; }

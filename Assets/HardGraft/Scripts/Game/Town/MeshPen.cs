@@ -43,6 +43,25 @@ namespace HardGraft.Game.TownPlan
             p.uv.Add(ua); p.uv.Add(ub); p.uv.Add(uc); p.uv.Add(ud);
             p.i.Add(k); p.i.Add(k + 2); p.i.Add(k + 1); p.i.Add(k); p.i.Add(k + 3); p.i.Add(k + 2);
         }
+        /// <summary>A card of leaves or grass: lit as the ground under it is, whichever way it faces.</summary>
+        public void Card(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rect uv)
+        {
+            var p = Of(m); int k = p.v.Count; p.v.Add(a - origin); p.v.Add(b - origin); p.v.Add(c - origin); p.v.Add(d - origin);
+            for (int i = 0; i < 4; i++) { p.n.Add(Vector3.up); p.t.Add(East); }
+            p.uv.Add(new Vector2(uv.xMin, uv.yMin)); p.uv.Add(new Vector2(uv.xMax, uv.yMin)); p.uv.Add(new Vector2(uv.xMax, uv.yMax)); p.uv.Add(new Vector2(uv.xMin, uv.yMax));
+            p.i.Add(k); p.i.Add(k + 2); p.i.Add(k + 1); p.i.Add(k); p.i.Add(k + 3); p.i.Add(k + 2);
+        }
+        /// <summary>A rough mound of leaves: rings of points, ragged by <paramref name="rag"/>(ring, spoke), textured in metres.</summary>
+        public void Mound(Material m, Vector3 at, float yaw, float rx, float rz, float high, System.Func<int, int, float> rag)
+        {
+            const int spokes = 9, rings = 3; var p = Of(m); int b = p.v.Count; var turn = Quaternion.Euler(0, yaw, 0);
+            for (int k = 0; k <= rings; k++) for (int c = 0; c <= spokes; c++)
+            {
+                float a = c * Mathf.PI * 2 / spokes, up = k * Mathf.PI / 2 / rings, g = k == rings ? 1 : 0.72f + 0.5f * rag(k, c % spokes), flat = Mathf.Cos(up) * g; var o = new Vector3(Mathf.Cos(a) * rx * flat, high * Mathf.Sin(up) * (k == rings ? 0.9f : g) - (k == 0 ? 0.08f : 0), Mathf.Sin(a) * rz * flat);
+                p.v.Add(at + turn * o - origin); p.n.Add((turn * new Vector3(o.x / rx, 0.55f + o.y / high, o.z / rz)).normalized); p.t.Add(East); p.uv.Add(new Vector2(a * (rx + rz) / 2, up * high * 1.2f) + new Vector2(at.x, at.z));
+            }
+            for (int k = 0; k < rings; k++) for (int c = 0; c < spokes; c++) { int q = b + k * (spokes + 1) + c, w = q + spokes + 1; p.i.Add(q); p.i.Add(w); p.i.Add(w + 1); p.i.Add(q); p.i.Add(w + 1); p.i.Add(q + 1); }
+        }
         /// <summary>A face textured in metres: along its bottom from u0, up from v0.</summary>
         public void Face(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float u0 = 0, float v0 = 0)
         {

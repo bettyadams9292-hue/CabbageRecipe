@@ -117,7 +117,9 @@ namespace HardGraft.Game.TownPlan
             gx = r.ReadSingle(); gz = r.ReadSingle(); gw = r.ReadInt32(); gh = r.ReadInt32();
             land = new byte[gw * gh]; int at = 0;
             for (int k = r.ReadInt32(); k > 0; k--) { byte v = r.ReadByte(); for (int c = r.ReadUInt16(); c > 0; c--) land[at++] = v; }
-            if (at != land.Length || r.BaseStream.Position != r.BaseStream.Length) throw new Exception("town.bytes: doesn't end where it should");
+            wild = new byte[gw * gh]; int wa = 0;
+            for (int k = r.ReadInt32(); k > 0; k--) { byte v = r.ReadByte(); for (int c = r.ReadUInt16(); c > 0; c--) wild[wa++] = v; }
+            if (wa != wild.Length || at != land.Length || r.BaseStream.Position != r.BaseStream.Length) throw new Exception("town.bytes: doesn't end where it should");
             Prepare();
         }
 
@@ -165,6 +167,9 @@ namespace HardGraft.Game.TownPlan
 
         bool Joined(Vector2 p, int street) { foreach (var n in nodes) if ((n.p - p).sqrMagnitude < 25) foreach (int e in n.edges) if (edges[e].street != street) return true; return false; }
 
+        /// <summary>How overgrown a square metre is: 0 not at all, 1 a little, 2 rough, 3 left to itself. Never a road, path or garden.</summary>
+        byte[] wild;
+        public int WildAt(float x, float z) { int i = Mathf.FloorToInt(x - gx), j = Mathf.FloorToInt(z - gz); return i < 0 || j < 0 || i >= gw || j >= gh ? 0 : wild[j * gw + i]; }
         public int NameId(string id) => Array.IndexOf(names, id);
         public int KindAt(float x, float z) { int i = Mathf.FloorToInt(x - gx), j = Mathf.FloorToInt(z - gz); return i < 0 || j < 0 || i >= gw || j >= gh ? 1 : land[j * gw + i]; }
 

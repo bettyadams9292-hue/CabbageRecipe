@@ -27,7 +27,7 @@ export function ground(net, ps, land, det) {
     c.c = [x / n, z / n]; const N = (...k) => k.reduce((s, q) => s + (c.near[q] || 0), 0), shops = N('shops', 'highstreet', 'offices', 'game'), work = N('works', 'workshops'), homes = N('terrace', 'victorian', 'edwardian', 'pitrow', 'council', 'postwar', 'interwar', 'villa', 'modern');
     const named = BEHIND.find((b) => { const q = q0([b[2], b[3]]); if (q < 0) return false; for (let dx = -6; dx <= 6; dx += 2) for (let dz = -6; dz <= 6; dz += 2) if (lab[q + dx + dz * GW] === c.id) return true; return false; });
     c.kind = named ? named[1] : c.a > 26000 || edge / n > 0.12 || c.c[0] > 1296 ? 'field' : rail / n > 0.5 ? 'railside' : river / n > 0.6 ? 'riverside' : canal / n > 0.55 ? 'canalside' : burn / n > 0.6 ? 'dene' : c.touch !== undefined && ['park', 'common', 'cemetery', 'churchyard', 'school', 'carpark'].includes(OPEN[c.touch].k) && N('game') === 0 && c.a > 300 ? OPEN[c.touch].k
-      : c.a < 160 ? (road / n > 0.3 ? 'verge' : 'gap') : work > homes && work > shops ? 'yard' : shops > homes ? 'service' : road / n > 0.35 ? 'verge' : c.a > 2600 ? 'green' : 'wood';
+      : c.a < 160 ? (road / n > 0.3 ? 'verge' : 'gap') : work > homes && work > shops ? 'yard' : shops > homes ? (c.a > 700 ? 'green' : 'service') : road / n > 0.35 ? 'verge' : c.a > 2600 ? 'green' : 'wood';
     c.name = named ? named[0] : null;
     for (const q of c.cells) g[q] = id(c.kind);
   }
@@ -63,6 +63,6 @@ export function ground(net, ps, land, det) {
   const TREES = [I.big, I.tree1, I.tree2, I.tree2, I.big], pick = (a) => a[Math.floor(r() * a.length)];
   const DENS = { wood: [0.018, 5.5, 0.4], dene: [0.013, 6, 0.45], green: [0.0035, 11, 0.2], verge: [0.006, 9, 0.3], common: [0.0016, 9, 0.55], canalside: [0.004, 9, 0.5], riverside: [0.003, 9, 0.6], railside: [0.008, 5, 0.75], field: [0.00035, 14, 0.2], park: [0, 9, 0], churchyard: [0.005, 9, 0.25], cemetery: [0.0028, 12, 0.2] };
   for (let q = 0; q < g.length; q++) { const d = DENS[KIND[g[q]]]; if (!d || r() > d[0]) continue; const p = P0(q); if (!clear(p, 2.6)) continue; if (det.plotAt(add(p, [1.6, 0])) || det.plotAt(add(p, [-1.6, 0])) || det.plotAt(add(p, [0, 1.6])) || det.plotAt(add(p, [0, -1.6])) || ['water', 'rail'].includes(kindAt(add(p, [2, 0]))) || ['water', 'rail'].includes(kindAt(add(p, [-2, 0]))) || kindAt(add(p, [0, 2])) === 'water' || kindAt(add(p, [0, -2])) === 'water') continue;
-    if (r() < d[2]) put(I.shrub, p, 0.8 + r() * 0.9, 2.4); else { const m = pick(TREES), room = land.roadAt(p) > 6; put(room ? m : I.tree1, p, 0.75 + r() * 0.45, d[1]); } }
+    if (r() < d[2]) put(['wood', 'dene', 'railside', 'canalside', 'riverside', 'common', 'field'].includes(KIND[g[q]]) ? 'bramble' : I.shrub, p, 0.8 + r() * 0.9, 2.4); else { const m = pick(TREES), room = land.roadAt(p) > 6; put(room ? m : I.tree1, p, 0.75 + r() * 0.45, d[1]); } }
   return { g, under, grown, patches, edges, kindAt };
 }

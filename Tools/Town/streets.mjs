@@ -106,7 +106,7 @@ export default (J) => [
   S('Staithes Yard', 'BackLane', '-', [[-72, -462], [0, -468]]),
   S('Park View Garages', 'BackLane', '-', [[-335, 432], [-288, 420]]),
   // Footpaths to the land behind the houses.
-  ...[['Elsdon Allotments path', [[-560, 370], [-578, 290]]], ['Kielder Green path', [[-684, 542], [-722, 506], [-736, 434]]], ['Byron Green path', [[-761, 244], [-790, 290], [-852, 304]]],
+  ...[['Elsdon Allotments path', [[-560, 370], [-563, 340], [-552, 313]]], ['Kielder Green path', [[-684, 542], [-722, 506], [-736, 434]]], ['Byron Green path', [[-761, 244], [-790, 290], [-852, 304]]],
     ['Festival School path', [[440, 6], [440, 34]]], ['Ash Grove Allotments path', [[108, 440], [58, 424]]], ['Beech Green path', [[289, 371], [298, 440]]], ['Colliery Allotments path', [[1000, 460], [1002, 410]]],
     ['Canal Wharf path', [[161, -234], [104, -238]]], ['Staithes Allotments path', [[-126, -356], [-128, -420]]], ['Riverside Walk path', [[-600, -535], [-602, -562]]]].map(([n, pts]) => S(n, 'Footpath', '-', pts)),
   // ---------------------------------------------------------------- Dunc's Territory: council estate, 1950s-60s

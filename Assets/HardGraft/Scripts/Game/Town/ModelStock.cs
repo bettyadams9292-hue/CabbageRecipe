@@ -26,6 +26,7 @@ namespace HardGraft.Game.TownPlan
         public static Model Get(string id)
         {
             if (models.TryGetValue(id, out var m)) return m;
+            if (id == "bramble" || id == "crop") return models[id] = null;   // TownScrub draws these
             if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.prefab != null && !byId.ContainsKey(q.id)) byId[q.id] = q; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }
             m = new Model { id = id, entry = e, size = e.size };
@@ -38,6 +39,24 @@ namespace HardGraft.Game.TownPlan
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
             return models[id] = m;
+        }
+
+        /// <summary>A tree as it grows in open ground: without the ring of soil and edging it was modelled standing in.</summary>
+        public static Model Bare(string id)
+        {
+            if (id != "feci3pu0" && id != "ko64jaml" && id != "bg1ifblr") return Get(id);
+            string key = id + " bare"; if (models.TryGetValue(key, out var b)) return b;
+            var m = Get(id); if (m == null) return null; b = new Model { id = key, entry = m.entry, size = m.size };
+            foreach (var p in m.parts)
+            {
+                if (!p.mesh.isReadable) { b.parts.Add(p); continue; }
+                var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var ring = new bool[v.Length]; var low = new bool[v.Length];
+                for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < 0.22f; ring[i] = low[i] && q.x * q.x + q.z * q.z > 0.36f * 0.36f; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = key; mesh.hideFlags = HideFlags.DontSave;
+                for (int k = 0; k < mesh.subMeshCount; k++) { var t = p.mesh.GetTriangles(k); var keep = new List<int>(t.Length); for (int i = 0; i < t.Length; i += 3) { int a = t[i], c = t[i + 1], e = t[i + 2]; if (low[a] && low[c] && low[e] && (ring[a] || ring[c] || ring[e])) continue; keep.Add(a); keep.Add(c); keep.Add(e); } mesh.SetTriangles(keep, k); }
+                b.parts.Add(new Part { mesh = mesh, mats = p.mats, at = p.at - Vector3.up * 0.12f, turn = p.turn, scale = p.scale });
+            }
+            return models[key] = b;
         }
 
         public static Material Tint(Material m, Color c)

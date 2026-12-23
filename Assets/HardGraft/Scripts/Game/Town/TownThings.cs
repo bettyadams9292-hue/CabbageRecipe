@@ -20,10 +20,17 @@ namespace HardGraft.Game.TownPlan
             {
                 var q = d.items[i]; string id = d.names[q.m]; var m = ModelStock.Get(id); if (m == null || !Mine(m.size * q.s)) continue;
                 var tint = id == "bin.green" ? new Color(0.45f, 0.75f, 0.50f) : id == "bin.blue" ? new Color(0.45f, 0.60f, 1f) : Tone(m.entry.role, i);
+                if (m.entry.role != null && m.entry.role.StartsWith("tree") && !Paved(d, q.p)) m = ModelStock.Bare(id);
                 ModelStock.Put(m, parent, new Vector3(q.p.x, 0.01f, q.p.y), q.yaw, Vector3.one * q.s, tint, ShadowCastingMode.On);
                 if ((++n & 3) == 0) yield return null;
             }
             foreach (var step in More(d, cell, parent)) yield return step;
+        }
+        /// <summary>On a road's own pavement, where a tree keeps its edged pit.</summary>
+        static bool Paved(TownData d, Vector2 p)
+        {
+            foreach (int i in d.segsNear.In(Cells.At(new Vector3(p.x, 0, p.y)))) { ref var g = ref d.segs[i]; if (TownData.SegDist(p, g.a, g.b, out _) < d.streets[g.street].Half + 0.2f) return true; }
+            return false;
         }
         protected virtual IEnumerable More(TownData d, RectInt cell, Transform parent) { yield break; }
 

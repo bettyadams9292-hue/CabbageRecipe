@@ -140,11 +140,19 @@ namespace HardGraft.Game.TownPlan
             }
             if (Take(L)) Emit(TownMaterials.Setts, L);
             if (rest.n == 0) return;
-            if (Take(F)) Emit(TownMaterials.Flags, F);
+            if (Take(F)) Emit(Stony(d, cell, new Vector2(part.v[0].x, part.v[0].z)) ? TownMaterials.Surface("gravel") : TownMaterials.Flags, F);
             if (rest.n == 0) return;
             if (Take(W)) { Emit(TownMaterials.Water, W); }
             if (rest.n == 0) return;
             Open(d, i, j, s);
+        }
+
+        /// <summary>Is the nearest footpath the way into some allotments? Those are gravel like the track they join.</summary>
+        static bool Stony(TownData d, RectInt cell, Vector2 p)
+        {
+            float best = 1e9f; bool stony = false;
+            foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls != TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out _); if (e < best) { best = e; stony = s.name.Contains("Allotments"); } }
+            return stony;
         }
 
         bool Any(int f) { for (int k = 0; k < rest.n; k++) if (rest.v[k].Get(f) < 0) return true; return false; }

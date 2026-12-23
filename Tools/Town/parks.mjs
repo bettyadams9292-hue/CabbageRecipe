@@ -113,12 +113,34 @@ export function lay({ net, ps, land, D, G, S }) {
       if (p) for (const s of [-1, 1]) for (const z of [1]) { const k = p.at(s * 6, z * (p.d / 2 + 1.2)); if (o.din(k) > 1) item(Q.bench, k, yaw(mul(p.v, -1))); } clumps(o, Math.round(o.a / 2500), 0.4); furnish(o, { lamps: 0, benches: 0 });
     },
     allotments(o) {
-      const W = waysIn(o, 2, 45); if (!W.length) { const l = laneWay(o); if (l) W.push(l); } const a = o.ang, u = dir(a), v = left(u); for (const w of W) { open(w, 3.2); let t = 0; while (t < 160 && [-1.2, 0, 1.2].every((z) => o.din(add(add(w.p, mul(w.u, t + 0.5)), mul(left(w.u), z))) > 0.8)) t += 0.5; path(o, t > 0.5 ? [w.e, w.p, add(w.p, mul(w.u, t))] : [w.e, w.p], 2.6, 'gravel'); }
-      // Rows of plots either side of straight tracks.
-      const R = 60, bw = 6.2, bd = 13; let n = 0; const span = Math.max(o.box[2] - o.box[0], o.box[3] - o.box[1]);
-      for (let z = -span; z < span; z += bd * 2 + 6) { let run = null; for (let x = -span; x < span; x += 1.5) { const p = add(o.c, add(mul(u, x), mul(v, z))), ok = o.din(p) > 2 && land.laneAt(p) > 1.5; if (ok) { run = run || [p, p]; run[1] = p; } if ((!ok || x + 1.5 >= span) && run) { if (len(sub(run[1], run[0])) > 8) path(o, [run[0], run[1]], 2, 'gravel'); run = null; } }
-        for (const s of [1, -1]) for (let x = -span; x < span; x += bw + 0.9) { const c = add(o.c, add(mul(u, x), mul(v, z + s * (bd / 2 + 1.9)))), b = box(c, u, bw, bd); if (!fits(o, b, 1.6, 0)) continue; n++; claim(o, b, 0); const r = o.r, wild = r() < 0.12, at = (px, pz) => b.at(px, pz * s); if (!wild) for (let k = 0; k < 3; k++) { const z0 = -bd / 2 + 0.7 + k * 3; surf('soil', [at(-bw / 2 + 0.5, z0), at(bw / 2 - 0.5, z0), at(bw / 2 - 0.5, z0 + 2.3), at(-bw / 2 + 0.5, z0 + 2.3)]); if (r() < 0.75) for (let i = 0; i < 4; i++) if (r() < 0.6) item(I.shrub, at(-bw / 2 + 1.1 + i * 1.35, z0 + 1.1), r() * 360, 0.28 + r() * 0.3); }
-          if (r() < 0.82) item(r() < 0.5 ? I.shed : I.shed2, at((r() < 0.5 ? -1 : 1) * 1.5, bd / 2 - 1.5), yaw(mul(v, -s)) + (r() < 0.2 ? 90 : 0), 0.85); if (r() < 0.5) item(Q.butt, at(0.1, bd / 2 - 0.8), 0); if (wild) for (let i = 0; i < 5; i++) item(I.shrub, at((r() - 0.5) * 5, (r() - 0.6) * 9), r() * 360, 0.6 + r() * 0.6); if (r() < 0.35) bound('rail', 0.9, at(-bw / 2, -bd / 2), at(-bw / 2, bd / 2)); } }
+      // Let out a plot at a time over eighty years: rows that bend with the land, no two plots alike, grass paths trodden
+      // between them, and everything that isn't dug is rough grass, brambles and old fruit trees.
+      const r = o.r, W = waysIn(o, 2, 45); if (!W.length) { const l = laneWay(o); if (l) W.push(l); }
+      const a = o.ang + (r() - 0.5) * 14, u = dir(a), v = left(u), span = Math.max(o.box[2] - o.box[0], o.box[3] - o.box[1]), ph = r() * 6, amp = 3 + r() * 3;
+      const at = (x, z) => add(o.c, add(mul(u, x), mul(v, z + amp * Math.sin(x / 26 + ph + z / 60)))), free = (p, e) => o.din(p) > e && land.laneAt(p) > 1.5;
+      // The way in, and one stony track winding up the middle with a turning place by the hut.
+      let run = [], best = []; for (let x = -span; x <= span; x += 3) { if (free(at(x, 0), 4.5)) run.push(at(x, 0)); else { if (run.length > best.length) best = run; run = []; } } if (run.length > best.length) best = run;
+      if (best.length > 3) path(o, best, 2.6, 'gravel'); for (const w of W) { open(w, 3.2); if (best.length > 3) joinUp(o, w, best, 2.6, 'gravel'); else path(o, [w.e, w.p], 2.6, 'gravel'); }
+      const hut = find(o, 9, 7, { near: W[0] ? W[0].p : o.c, angles: [a, a + 90], edge: 2.5, gap: 0.4, tries: 900 }); if (hut) { surf('gravel', hut.q); claim(o, hut, 0.3); item(I.shed, hut.at(-2.2, 1.6), yaw(mul(hut.v, -1)), 1.15); item(Q.butt, hut.at(0.2, 2.4), 0); item(Q.picnic, hut.at(2.4, 1.2), r() * 40); item(Q.board, hut.at(3.6, -2.6), yaw(mul(hut.v, -1))); item(Q.pallets, hut.at(-3.6, -2), r() * 90); }
+      let n = 0; const beds = (P, w, d) => { // dug ground: beds of different lengths, some lying fallow, crops in broken rows
+        const across = r() < 0.7; let t = 0.5 + r() * 0.5; const L = across ? d : w, X = across ? w : d; while (t < L * (0.62 + r() * 0.12)) { const bw = 0.9 + r() * 1.9; if (t + bw > L - 0.4) break; const e0 = 0.35 + r() * 0.5, e1 = X - 0.35 - (r() < 0.3 ? r() * X * 0.4 : r() * 0.5), k = (x, y) => across ? P(x, y) : P(y, x); if (r() < 0.86) { const j = () => (r() - 0.5) * 0.22; surf('soil', [k(e0 + j(), t + j()), k(e1 + j(), t + j()), k(e1 + j(), t + bw + j()), k(e0 + j(), t + bw + j())]); if (r() < 0.72) for (let x = e0 + 0.5; x < e1 - 0.3; x += 0.75 + r() * 0.7) if (r() < 0.7) item('crop', k(x, t + bw / 2 + j()), r() * 360, 0.16 + r() * 0.3); } t += bw + 0.45 + r() * 0.5; } };
+      for (let z = -span + r() * 8, row = 0; z < span; row++) {
+        const deep = 10 + r() * 6; for (let x = -span + r() * 5; x < span;) {
+          const w = 4.6 + r() * 4.4, d = deep * (0.72 + r() * 0.28), m = at(x + w / 2, z + deep / 2), ta = norm(sub(at(x + w, z + deep / 2), at(x, z + deep / 2))), bx = box(m, dir(Math.atan2(ta[1], ta[0]) * 180 / Math.PI + (r() - 0.5) * 6), w, d);
+          if (!fits(o, bx, 2.4, 0.25)) { x += 1.2; continue; } x += w + 0.8 + r() * 0.9; if (r() < 0.1) continue;   // given up: gone back to grass
+          claim(o, bx, 0.15); n++; const f = row & 1 ? 1 : -1, P = (px, py) => bx.at(px - w / 2, f * (py - d / 2)), kind = r();
+          if (kind < 0.14) { for (let i = 0; i < 9; i++) item(r() < 0.12 ? I.tree1 : 'bramble', P(0.6 + r() * (w - 1.2), 0.6 + r() * (d - 1.2)), r() * 360, 0.35 + r() * 0.9); if (r() < 0.6) item(I.shed2, P(w / 2, d - 1.5), r() * 360, 0.85); }
+          else { if (kind < 0.26) { for (let i = 0; i < 3; i++) item(r() < 0.5 ? I.tree1 : I.maple, P(1.3 + r() * (w - 2.6), 1.5 + i * (d - 4) / 3), r() * 360, 0.34 + r() * 0.2); surf('soil', [P(0.4, 0.5), P(w * 0.5, 0.4), P(w * 0.48, 2.4), P(0.5, 2.5)]); } else beds(P, w, d);
+            const sx = r() < 0.5 ? 1.4 : w - 1.4; if (r() < 0.78) { item(r() < 0.4 ? I.shed : I.shed2, P(sx, d - 1.4), yaw(mul(bx.v, -f)) + (r() < 0.35 ? 90 : 0) + (r() - 0.5) * 12, 0.75 + r() * 0.15); if (r() < 0.6) item(Q.butt, P(sx > w / 2 ? sx - 1.7 : sx + 1.7, d - 0.7), 0); }
+            const oth = sx > w / 2 ? 1 : w - 1; if (r() < 0.18) item(I.picnic, P(oth, d - 1.6), r() * 90, 0.9); else if (r() < 0.25) item(['aq3yi1vb', 'e5ouoosj', 'temg16f7', 'f2kzmz5t'][Math.floor(r() * 4)], P(oth, d - 1), r() * 360, 0.85); if (r() < 0.3) item([I.pot, I.pot2][Math.floor(r() * 2)], P(oth, d - 2.6), 0); }
+          // What marks one plot from the next, where anything does.
+          const edge = r(); for (const sx of [0, w]) { const e = r(); if (e < 0.16) bound('hedge', 0.8 + r() * 0.4, P(sx, 0.2), P(sx, d * (0.5 + r() * 0.5))); else if (e < 0.34) bound('rail', 0.9, P(sx, 0), P(sx, d)); else if (e < 0.42) bound('chain', 1.0, P(sx, 0), P(sx, d)); } if (edge < 0.15) bound('picket', 0.8, P(0, 0), P(w * 0.6, 0));
+        }
+        z += deep + (row & 1 ? 3 + r() * 2.5 : 1.1 + r() * 0.8);
+      }
+      // Hedgerow and trees round the outside, thick in some places and gone in others, then brambles wherever's left.
+      for (const q of o.cells) { const p = o.P(q), d = o.din(p); if (d < 1 || d > 3.2 || r() > 0.2 || Math.sin(p[0] * 0.09 + ph) + Math.sin(p[1] * 0.07) < -0.9 || o.busy(p) || land.laneAt(p) < 1.2 || land.roadAt(p) < 1.6) continue; if (r() < 0.16) { item([I.tree1, I.tree2, I.maple][Math.floor(r() * 3)], p, r() * 360, 0.55 + r() * 0.45); blob(o, p, 1.9); } else { item('bramble', p, r() * 360, 0.8 + r() * 0.9); blob(o, p, 0.8); } }
+      for (let k = 0; k < o.a / 26; k++) { const p = o.P(o.cells[Math.floor(r() * o.cells.length)]); if (o.din(p) < 1.6 || !okSpot(o, p, 0.8)) continue; const big = r() < 0.14; item(big ? [I.tree1, I.tree2, I.conifer][Math.floor(r() * 3)] : 'bramble', p, r() * 360, big ? 0.6 + r() * 0.4 : 0.45 + r() * 0.9); blob(o, p, big ? 2 : 0.7); }
       o.note = `${n} allotments`;
     },
     cemetery(o, poly) {
@@ -174,7 +196,7 @@ export function lay({ net, ps, land, D, G, S }) {
     for (let k = 0; k < n; k++) {
       const p = o.P(c.cells[Math.floor(rr() * c.cells.length)]), d = o.din(p), lane = land.laneAt(p), rd = land.roadAt(p); if (o.busy(p) || lane < 0.6 || rd < 1.2) continue; const t = rr();
       if (t < (hard ? 0.7 : road ? 0.03 : lane < 5 ? 0.3 : d < 4 ? 0.09 : 0.03)) { if (rd > 5 && sp(p, 2.2)) { item(junk(rr), p, rr() * 360, 0.9 + rr() * 0.25); dumped++; } }
-      else if (t < 0.62) { if (sp(p, 1.7)) { item(I.shrub, p, rr() * 360, 0.6 + rr() * 1.1); filled++; } }
+      else if (t < 0.62) { if (sp(p, 1.4)) { item(rr() < 0.92 ? 'bramble' : I.shrub, p, rr() * 360, 0.6 + rr() * 1.1); filled++; } }
       else if (d > 1.6 && rd > 2.6 && sp(p, d > 3 ? 5 : 3.6)) { item([I.tree1, I.tree2, I.tree1, I.maple, I.conifer][Math.floor(rr() * 5)], p, rr() * 360, (d > 3 ? 0.8 : 0.5) + rr() * 0.35); filled++; }
     }
   }
@@ -187,6 +209,11 @@ export function lay({ net, ps, land, D, G, S }) {
   const inWay = (p, m) => (cell.get(`${Math.floor(p[0] / 16)},${Math.floor(p[1] / 16)}`) || []).some((c) => c.q ? Math.abs(dot(sub(p, c.c), c.u)) < c.w / 2 + m && Math.abs(dot(sub(p, c.c), c.v)) < c.d / 2 + m : segDist(p, c.a, c.b) < c.m + m);
   // A path's edge that clips the corner of a garden stops at the fence (anything further in still fails the check).
   D.surf = D.surf.filter((q) => { if (q.p !== -1) return true; const c = [(q.q[0][0] + q.q[2][0]) / 2, (q.q[0][1] + q.q[2][1]) / 2], o = D.plotAt(c); return !o || Math.min(...o.q.map((a, i) => segDist(c, a, o.q[(i + 1) % 4]))) > 0.8; });
+  // How overgrown every square metre is, for the long grass: never a road, a lane, a path or anyone's garden.
+  const wild = new Uint8Array(g.length), WILD = { wood: 3, dene: 3, railside: 3, riverside: 2, canalside: 2, common: 2, field: 2, allotments: 2, gap: 2, churchyard: 2, verge: 1, cemetery: 1 }, spare = new Set(), hard = new Uint8Array(g.length); for (const c of G.patches) if (!c.name && c.kind === 'green') for (const q of c.cells) spare.add(q);
+  for (const q of D.surf) if (q.p === -1 && !['meadow', 'grass'].includes(q.m)) { const b = bbox(q.q), area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); for (let z = Math.floor(b[1] - 0.6); z <= b[3] + 0.6; z++) for (let x = Math.floor(b[0] - 0.6); x <= b[2] + 0.6; x++) { const p = [x + 0.5, z + 0.5], i = cellAt(p); if (i < 0 || hard[i]) continue; const sg = area2(q.q[0], q.q[1], q.q[2]) > 0 ? 1 : -1; let inn = true; for (let k = 0; k < 4; k++) { const a = q.q[k], c = q.q[(k + 1) % 4], l = len(sub(c, a)); if (l > 0.01 && sg * area2(a, c, p) / l < -0.55) { inn = false; break; } } if (inn) hard[i] = 1; } }
+  for (let i = 0; i < g.length; i++) { const w = spare.has(i) ? 2 : WILD[KIND[g[i]]]; if (!w || hard[i]) continue; const p = [GX + (i % GW) + 0.5, GZ + Math.floor(i / GW) + 0.5]; if (KIND[g[i]] === 'field' && (p[0] < -1480 || p[1] > 860)) continue; if (land.roadAt(p) < 0.8 || land.laneAt(p) < 0.8 || D.plotAt(p)) continue; wild[i] = w; }
+  G.wild = wild;
   const was = D.items.length, left0 = D.items.filter((i) => i.p !== -1 || i.laid || !inWay(i.at, 0.8)); D.items.length = 0; for (const i of left0) D.items.push(i); report.push(`${was - D.items.length} trees and shrubs moved off paths and pitches`);
   return report;
 }

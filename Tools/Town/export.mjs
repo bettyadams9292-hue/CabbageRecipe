@@ -64,6 +64,7 @@ const body = new W(); { const w = body;
   w.l([...OPEN.map((o) => [o.n, o.k, o.pts]), ...BEHIND.filter((b) => !OPEN.some((o) => o.n === b[0])).map((b) => [b[0], b[1], [[b[2], b[3]]]])], ([n, k, pts]) => { w.s(n); w.u8(KIND.indexOf(k)); w.pts(pts); });
   // Land, run-length coded, south-west corner first.
   w.f(GX); w.f(GZ); w.i32(GW); w.i32(GH); let runs = []; for (let i = 0; i < G.under.length;) { let j = i; while (j < G.under.length && G.under[j] === G.under[i] && j - i < 65535) j++; runs.push([G.under[i], j - i]); i = j; } w.l(runs, ([k, n]) => { w.u8(k); w.u16(n); });
+  const wild = G.wild || new Uint8Array(G.under.length); runs = []; for (let i = 0; i < wild.length;) { let j = i; while (j < wild.length && wild[j] === wild[i] && j - i < 65535) j++; runs.push([wild[i], j - i]); i = j; } w.l(runs, ([k, n]) => { w.u8(k); w.u16(n); });
 }
 w.i32(0x48475431); w.i32(1); w.l(CLS, (v) => w.s(v)); w.l(PROFS, (v) => w.s(v)); w.l(MODELS, (v) => w.s(v)); w.l(B, (v) => w.s(v)); w.l(M, (v) => w.s(v)); w.l(KIND, (v) => w.s(v)); w.l(names, (v) => w.s(v));
 // The game's streets, in the form the world hands to gameplay (the old plan's sheet: x + 1600, 1000 - z).
