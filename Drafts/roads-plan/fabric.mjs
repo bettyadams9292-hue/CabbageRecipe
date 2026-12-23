@@ -87,30 +87,36 @@ function terraces(d, F, r, out, garden) {
 }
 
 /**
- * Interwar (stage 4): per field a road in from the old road that bends every 25–40 m (joined bends, never a ring), side
- * roads off it as Ts on alternate sides 80–135 m apart, a close or two into the deep backs, a wandering boundary road.
+ * Interwar (stage 4): per field, streets running roughly with the old road in gentle bends (an 8–18 m swing over
+ * 180–260 m: pieces of bends, never rings), 80–105 m apart (two rows of 30–40 m gardens back to back, A: blocks
+ * 160–200 × 80–135); cross streets every 140–200 m, staggered between rows so they meet as Ts (A: 0–9 % crossroads);
+ * a short close into about a third of the blocks (A: 60–72 ends /km²).
  */
 function interwar(d, F, r, out) {
-  for (const f of fields(d, F, r, 190, 320)) {
-    const o = centroid(f.pts), u = F.u, v = F.v;
+  for (const f of fields(d, F, r, 200, 340)) {
+    const ang = R(r, -10, 10), u = rot(F.u, ang), v = rot(F.v, ang), o = centroid(f.pts);
     const [a0, a1] = extent(f.pts, o, u), [b0, b1] = extent(f.pts, o, v);
-    const ctrl = [];
-    for (let k = 0; k <= 5; k++) { const b = b0 - 40 + (b1 - b0 + 80) * k / 5; ctrl.push(add(o, add(mul(u, (a0 + a1) / 2 + R(r, -0.2, 0.2) * (a1 - a0)), mul(v, b)))); }
-    const spine = curve(ctrl);
-    for (const l of clip(spine, f.pts, out.blocked)) out.roads.push({ pts: l, cls: 'Residential', kind: 'spine' });
-    let side = r() < 0.5 ? 1 : -1;
-    for (let b = b0 + R(r, 70, 110); b < b1 - 50; b += R(r, 80, 135)) {
-      side = -side;
-      const k = Math.min(spine.length - 1, Math.max(0, Math.round((b - b0 + 40) / (b1 - b0 + 80) * (spine.length - 1))));
-      const p0 = spine[k];
-      const reach = side > 0 ? a1 - dot(sub(p0, o), u) : dot(sub(p0, o), u) - a0;
-      const close = r() < 0.3;
-      const L = close ? R(r, 45, 75) : reach + 40;
-      const mid = add(p0, add(mul(u, side * L * 0.5), mul(v, R(r, -20, 20))));
-      const end = add(p0, add(mul(u, side * L), mul(v, R(r, -35, 35))));
-      for (const l of clip(curve([p0, mid, end]), f.pts, out.blocked)) out.roads.push({ pts: l, cls: close ? 'Close' : 'Residential', close, kind: 'side' });
+    const rows = [];
+    for (let b = b0 + R(r, 40, 55); b < b1 - 20; b += R(r, 80, 105)) rows.push({ b, A: R(r, 3, 9), lam: R(r, 320, 480), ph: R(r, 0, 6.28) });
+    const at = (row, a) => add(o, add(mul(u, a), mul(v, row.b + row.A * Math.sin(a / row.lam * 6.28 + row.ph))));
+    for (const row of rows) {
+      const pts = []; for (let a = a0 - 40; a <= a1 + 40; a += 15) pts.push(at(row, a));
+      for (const l of clip(pts, f.pts, [...out.blocked, ...(out.oldBands || [])])) out.roads.push({ pts: l, cls: 'Residential', kind: 'row' });
     }
-    if (f.edge && r() < 0.6) { const e = f.edge, along = perp(e.n); for (const l of clip(curve([add(e.o, mul(along, -900)), add(e.o, mul(e.n, R(r, -25, 25))), add(e.o, mul(along, 900))]), d.pts, out.blocked)) out.roads.push({ pts: l, cls: 'Residential', kind: 'boundary' }); }
+    for (let i = 0; i + 1 < rows.length; i++) {
+      for (let a = a0 + R(r, 60, 120); a < a1 - 40; a += R(r, 140, 200)) {
+        const p = at(rows[i], a), q = at(rows[i + 1], a + R(r, -20, 20)), m = add(mul(add(p, q), 0.5), mul(u, R(r, -10, 10)));
+        for (const l of clip(curve([p, m, q]), f.pts, out.blocked)) out.roads.push({ pts: l, cls: 'Residential', kind: 'cross' });
+        // A close into the block beside this cross street, from the row below, now and then.
+        for (let c = 0; c < 2; c++) if (r() < 0.45) {
+          const ca = a + R(r, 45, 70) * (c ? 1 : -1), from = c ? rows[i + 1] : rows[i], to = c ? rows[i] : rows[i + 1], c0 = at(from, ca), dirv = norm(sub(at(to, ca), c0));
+          const c1 = add(c0, mul(dirv, R(r, 30, 42)));
+          if (inPoly(c0, f.pts) && inPoly(c1, f.pts) && !out.blocked.some((bk) => inPoly(c1, bk))) out.roads.push({ pts: densify([c0, c1], 6), cls: 'Close', close: true });
+        }
+      }
+    }
+    // Rows reach the old road or the field edge; a street along the field boundary now and then joins them up.
+    if (f.edge && r() < 0.6) { const e = f.edge, along = perp(e.n); for (const l of clip(curve([add(e.o, mul(along, -900)), add(e.o, mul(e.n, R(r, -20, 20))), add(e.o, mul(along, 900))]), d.pts, out.blocked)) out.roads.push({ pts: l, cls: 'Residential', kind: 'boundary' }); }
   }
 }
 
@@ -160,9 +166,9 @@ export const PATTERNS = { terraces: (d, F, r, o) => terraces(d, F, r, o, false),
 /** Lay one district's streets; blocked: polygons streets keep out of (parks, water, the game streets' land). */
 export function layDistrict(d, oldRoads, pattern, blocked = []) {
   const r = rng(d.id), F = frontage(d, oldRoads);
-  const out = { roads: [], open: [], blocked };
+  const out = { roads: [], open: [], blocked, oldBands: oldRoads.flatMap((rd) => { const b = []; for (let i = 1; i < rd.pts.length; i++) { const a = rd.pts[i - 1], c = rd.pts[i], dd = norm(sub(c, a)), n = mul(perp(dd), 9); b.push([add(a, n), add(c, n), sub(c, n), sub(a, n)]); } return b; }) };
   PATTERNS[pattern](d, F, r, out);
-  delete out.blocked;
+  delete out.blocked; delete out.oldBands;
   return out;
 }
 

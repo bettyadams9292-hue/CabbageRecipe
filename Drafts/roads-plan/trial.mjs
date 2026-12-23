@@ -77,17 +77,23 @@ if (outJson) writeFileSync(outJson, JSON.stringify({ id, pattern, mine: strip(mi
 const PX = 1.6, SQ = 500, W = Math.round(SQ * PX * 2 + 90), H = Math.round(SQ * PX + 140);
 const cv = new Canvas(W, H, [255, 255, 255]);
 function panel(ox, oy, centre, draw) {
+  // Clip drawing to the panel.
+  const base = cv.set.bind(cv), x1c = ox + SQ * PX, y1c = oy + SQ * PX;
+  cv.set = (x, y, c, a) => { if (x >= ox && x < x1c && y >= oy && y < y1c) base(x, y, c, a); };
   const P = (p) => [ox + (p[0] - centre[0] + SQ / 2) * PX, oy + (centre[1] - p[1] + SQ / 2) * PX];
   cv.poly([[ox, oy], [ox + SQ * PX, oy], [ox + SQ * PX, oy + SQ * PX], [ox, oy + SQ * PX]], [244, 241, 232]);
   draw(P);
-  // mask outside
-  cv.poly([[ox - 40, oy - 60], [ox + SQ * PX + 40, oy - 60], [ox + SQ * PX + 40, oy], [ox - 40, oy]], [255, 255, 255]);
-  cv.poly([[ox - 40, oy + SQ * PX], [ox + SQ * PX + 40, oy + SQ * PX], [ox + SQ * PX + 40, oy + SQ * PX + 70], [ox - 40, oy + SQ * PX + 70]], [255, 255, 255]);
-  cv.poly([[ox - 40, oy], [ox, oy], [ox, oy + SQ * PX], [ox - 40, oy + SQ * PX]], [255, 255, 255]);
-  cv.poly([[ox + SQ * PX, oy], [ox + SQ * PX + 40, oy], [ox + SQ * PX + 40, oy + SQ * PX], [ox + SQ * PX, oy + SQ * PX]], [255, 255, 255]);
+  cv.set = base;
+  if (false) {
+  const x1 = ox + SQ * PX, y1 = oy + SQ * PX, gap = 15;
+  cv.poly([[ox - gap, 0], [x1 + gap, 0], [x1 + gap, oy], [ox - gap, oy]], [255, 255, 255]);
+  cv.poly([[ox - gap, y1], [x1 + gap, y1], [x1 + gap, H], [ox - gap, H]], [255, 255, 255]);
+  cv.poly([[ox - gap, oy], [ox, oy], [ox, y1], [ox - gap, y1]], [255, 255, 255]);
+  cv.poly([[x1, oy], [x1 + gap, oy], [x1 + gap, y1], [x1, y1]], [255, 255, 255]);
+  }
 }
 const W_ = { Main: 9, Avenue: 7, Residential: prof.carriageway, Close: 4.8, Shopping: 6.5, Service: 6, BackLane: 3.2, Footpath: 1.5 };
-panel(30, 50, c, (P) => {
+const drawOurs = () => panel(30, 50, c, (P) => {
   cv.poly(d.pts.map(P), [236, 226, 210]);
   for (const o of [...S.OPEN, ...local.open]) cv.poly(o.pts.map(P), [170, 205, 150]);
   for (const p of plots) cv.poly(p.outline.map(P), [222, 234, 206]);
@@ -97,7 +103,7 @@ panel(30, 50, c, (P) => {
   for (const e of graph.edges) cv.polyline(e.pts.map(P), Math.max(1.2, (W_[e.cls] || 5) * PX), e.cls === 'BackLane' ? [205, 70, 50] : e.cls === 'Footpath' ? [180, 130, 80] : [70, 70, 75]);
 });
 const bld = (() => { try { return JSON.parse(readFileSync(SCR + 'bld_' + sampleId + '.json')).elements; } catch { return []; } })();
-panel(60 + SQ * PX, 50, [0, 0], (P) => {
+const drawReal = () => panel(60 + SQ * PX, 50, [0, 0], (P) => {
   const k2x = 111320 * Math.cos(sample.lat * Math.PI / 180);
   const Q = (g) => P([(g.lon - sample.lon) * k2x, (g.lat - sample.lat) * kz]);
   for (const b of bld) if (b.geometry) cv.poly(b.geometry.map(Q), [176, 96, 76]);
@@ -107,6 +113,7 @@ panel(60 + SQ * PX, 50, [0, 0], (P) => {
     cv.polyline(w.pts.map((p) => P(p)), wd * PX, col);
   }
 });
+drawReal(); drawOurs();
 text(cv, `BRACK ${d.name.toUpperCase()} (TRIAL, ${pattern.toUpperCase()})`, 30, 14, [0, 0, 0], 3);
 text(cv, `REAL SAMPLE ${sampleId} ${sample.type.toUpperCase()} (${sample.place.toUpperCase()})`, 60 + SQ * PX, 14, [0, 0, 0], 3);
 for (const ox of [30, 60 + SQ * PX]) { cv.line([ox, 50 + SQ * PX + 16], [ox + 100 * PX, 50 + SQ * PX + 16], 4, [0, 0, 0]); text(cv, '100 M', ox + 100 * PX + 8, 50 + SQ * PX + 10, [0, 0, 0], 2); }

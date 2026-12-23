@@ -11,12 +11,16 @@ plans). Gate: no town map data landed and no 3D town work until the user approve
 - A: real samples measured from OSM — 2-roads/A-samples.md, A-samples.png, A-measures.json; tools
   Drafts/roads-archive/tools (measure.mjs, osmmap.mjs, samples.json). Raw OSM cache in session scratchpad/osm.
 - B: 2-roads/B-rules.md.
-- C step 1: 2-roads/C-structure_v2.png + C-structure.md (Drafts/roads-plan/structure.mjs). Sent for review.
+- C step 1: structure v3 accepted as base; v4 (C-structure_v4.png) applies the seven review fixes; C-structure.md
+  districts section redone against plan_v1.png.
+- C trial streets (not landed, drawings only): 2-roads/C-trials.md, trial_saltmere.png, trial_crown.png (+ .json),
+  tools Drafts/roads-plan/{fabric.mjs, trial.mjs, measure.mjs}. Sent for review.
 
 ## Parked (do not land)
 - v1 ring/grid plan and its generators: rejected (Drafts/roads-archive/rejected-ring-plan, v1-parked).
 - RoadMap (ITownMap/ITownFabric) C# drafts: Drafts/roads-archive/v1-parked/Roads — reusable once a plan is approved.
 
 ## Next
-C stages 2–6 (streets per district by B rules), plots and footprints for the detail views; D drawings (master ≥ 3000 px
-with every layer, three detail views); E measurements of the plan beside the real samples + section 9 answers.
+After review of the trials: remaining districts by B rules; D drawings (master ≥ 3000 px with every layer, three
+detail views); E measurements of the plan beside the real samples + section 9 answers. Gate: nothing in 3D until
+the user approves the plan.
