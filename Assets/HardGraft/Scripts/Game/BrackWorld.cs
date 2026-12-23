@@ -98,13 +98,16 @@ namespace HardGraft.Game
         public void Build()
         {
             if (data != null) return;
-            if (brackJson == null) brackJson = Resources.Load<TextAsset>("World/brack");
             if (library == null) library = HGAssetLibrary.Load();
+            if (!BuildTown())
+            {
+            if (brackJson == null) brackJson = Resources.Load<TextAsset>("World/brack");
             data = JsonConvert.DeserializeObject<Data>(brackJson.text);
             foreach (var p in data.placements) placementOf[p.id] = p;
             PrepareStock();
             BuildGround();
             IndexLots();
+            }
             if (playerStart != null && StreetPoint(spawnStreet, spawnX, spawnZ, out var at, out var east))
             {
                 playerStart.SetPositionAndRotation(at, east);
@@ -328,6 +331,7 @@ namespace HardGraft.Game
         /// <summary>Is this point (sheet coords) on a carriageway or a roundabout (with a margin)?</summary>
         bool OnCarriageway(Vector2 q, float margin)
         {
+            if (plan != null) return plan.Carriageway(new Vector2(q.x - Centre.x, Centre.y - q.y)) < margin;
             if (roadBins.TryGetValue((Mathf.FloorToInt(q.x / Bin), Mathf.FloorToInt(q.y / Bin)), out var l))
                 foreach (var (a, b, half) in l) if (SegDist2(q, a, b) < half + margin) return true;
             foreach (var rb in data.roundabouts)
@@ -924,7 +928,7 @@ namespace HardGraft.Game
                         if (!loose && group.name != "buildings" && group.name != "features") continue;
                         foreach (Transform t in group)
                         {
-                            if (!Middle(t, out var c) || !CrossesOther(new Vector2(c.x + Centre.x, Centre.y - c.z), w, e)) continue;
+                            if (!Middle(t, out var c) || !(plan != null ? CrossesOtherPlan(c, p) : CrossesOther(new Vector2(c.x + Centre.x, Centre.y - c.z), w, e))) continue;
                             if (loose) gone.Add(t.gameObject); else kept.Add(t.name);
                         }
                     }
@@ -971,10 +975,12 @@ namespace HardGraft.Game
         public Vector2 PlanSize => new Vector2(data.w, data.h);
         public IEnumerable<(float width, IEnumerable<Vector3> pts)> PlanRoads()
         {
+            if (plan != null) { foreach (var s in PlanStreets()) yield return s; yield break; }
             foreach (var r in data.roads) yield return (Carriage(r.cls), System.Linq.Enumerable.Select(r.pts, q => ToWorld(q)));
         }
         public IEnumerable<(string kind, IEnumerable<Vector3> poly)> PlanShapes()
         {
+            if (plan != null) { foreach (var s in PlanLand()) yield return s; yield break; }
             foreach (var k in data.parks) yield return ("park", System.Linq.Enumerable.Select(k.poly, q => ToWorld(q)));
             if (data.riverPoly != null) yield return ("river", System.Linq.Enumerable.Select(data.riverPoly, q => ToWorld(q)));
         }

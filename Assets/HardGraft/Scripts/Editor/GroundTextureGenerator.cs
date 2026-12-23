@@ -12,7 +12,7 @@ namespace HardGraft.EditorTools
     /// repairs, cracks, stains, wear) in URP Lit's detail slot, tiled at an unrelated 29–41 m so repeats don't line up.
     /// Every material expects UV0 in world metres (see <see cref="GroundMaterials"/>). Deterministic: same output every run.
     /// </summary>
-    public static class GroundTextureGenerator
+    public static partial class GroundTextureGenerator
     {
         const string TexDir = "Assets/HardGraft/Streetscape/Ground/Textures";
         const string MatDir = "Assets/HardGraft/Streetscape/Resources/Ground";

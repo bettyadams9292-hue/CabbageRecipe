@@ -1,0 +1,41 @@
+# model, door x (from the middle, out of its front +x), step height, and if set by hand: plate x y width height
+1wziw98c -1.65 0.3 -1.65 2.21 0.17 0.15
+dfcrutfw -1.63 0.3
+k6ilm3yo 1.73 0
+tyeutkk8 -1.61 0.85
+o7qvar85 1.81 0
+qfn6cfjv 1.48 0
+ja6te2kh -1.08 0
+ypf7j95o 1.3 0
+4yptulcz -4.71 0
+4yptulcz -1.21 0
+4yptulcz 2.37 0
+4yptulcz 6.07 0
+q5992fok -1.17 0
+q5992fok 1.17 0
+u3y87se0 -1.08 0
+u3y87se0 1.12 0
+ji1y3hr1 -1.49 0
+103qu7uv -1.96 0
+38edw8ne 0 0
+wp616slp -0.53 0
+kkm2fgkl 0 0
+rx8tv15v 1.69 0 2.85 2.71 0.37 0.38
+1g4et8iu 0 0 0 2.8 0.2 0.15
+1qjlcx68 1.97 0
+21xr9lyi 2.03 0
+4byg2qcs -0.99 0 -2.02 2.4 0.2 0.15
+lj3vm7lz 0.07 0 0.07 2.35 0.2 0.15
+uy0rfqr3 1.25 0 1.25 2.56 0.2 0.15
+ye9tf391 0 0 0 2.8 0.2 0.15
+vfkgffjv -0.35 0
+ghdoa2as -8.24 0
+ghdoa2as -5 0
+ghdoa2as -1.7 0
+ghdoa2as 1.7 0
+ghdoa2as 5.06 0
+ghdoa2as 8.26 0
+ny9fcu0w 0.28 0
+22j4dcdp -3.29 0
+rl5wrk3s -1.3 0
+xxjwcyov 0 0

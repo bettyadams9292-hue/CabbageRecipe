@@ -60,7 +60,7 @@ export function plots(net) {
     const F = (s) => { const q = atS(st.line, st.cs, s), n = mul(left(q.d), side); return { p: add(q.p, mul(n, off)), n }; };
     // How deep a plot can run from here: to a lane, half-way to the street behind, or to land that's taken.
     const room = (f, n) => { let t = 1; for (; t < pr.rear; t += 0.5) { const p = add(f, mul(n, t)); if (land.ownAt(p) !== 0 || land.laneAt(p) < 0.05) break; const q = land.roadAt(p); if (t > 4 && q < t - 0.6 && land.roadAt(add(p, n)) < q - 0.6) break; if (q < 0.1 && t > 1) break; } return t - 0.5; };
-    const setOf = (id, v) => H[id].own ? 0.2 : v; let style = pick(r, pr.of), set = R(r, pr.set[0], pr.set[1]), row = 0, s = 0.5, lastEnd = -9;
+    const setOf = (id, v) => H[id].own ? 0.2 : v; let style = pick(r, pr.of), set = R(r, pr.set[0], pr.set[1]), row = 0, s = 0.5, lastEnd = -9, lastAlt = ''; const share = pr.alt ? R(rng(st.name + ':share'), 0.3, 0.65) : 0;
     const okAt = (q) => land.free(add(add(q.p, mul(q.n, 0.6)), mul(left(q.n), -side * 0.45)));
     while (s < L - 4) {
       // What to build next: list of { id, w: plot width, hx: house centre from the plot's start, hw }.
@@ -72,7 +72,8 @@ export function plots(net) {
       for (; maxN >= 1 && tries < 14; maxN--, tries++) {
         units = [];
         const corner = pr.corner && nearStart && r() < pr.corner && maxN > 3;
-        if (pr.kind === 'pair') { const h = H[style = pick(r, pr.of)]; units.push({ id: style, w: h.W + 2 * pr.gap, hx: h.W / 2 + pr.gap, pair: 1 }); }
+        if (pr.alt && r() < share) { const [id, n2] = pick(r, pr.alt.filter((x) => x[0] !== lastAlt)), h = H[style = id], near = n2 > 1 ? pr.gap : 1.2, g = r() < 0.5; for (let k = 0; k < n2; k++) { const l = k ? 0 : n2 > 1 || g ? pr.gap : near, e = k < n2 - 1 ? 0 : n2 > 1 || !g ? pr.gap : near; units.push({ id, w: h.W + l + e, hx: h.W / 2 + l, driveAt: n2 > 1 ? k : g ? 0 : 1 }); } }
+        else if (pr.kind === 'pair') { const h = H[style = pick(r, pr.of)]; units.push({ id: style, w: h.W + 2 * pr.gap, hx: h.W / 2 + pr.gap, pair: 1 }); }
         else if (pr.kind === 'single') { style = pick(r, pr.of.filter((x) => x !== style || pr.of.length === 1)); const h = H[style], g = r() < 0.5; units.push({ id: style, w: h.W + pr.gap + pr.near, hx: h.W / 2 + (g ? pr.gap : pr.near), driveAt: g ? 0 : 1 }); }
         else {
           const e = pr.end || 0;
@@ -121,7 +122,7 @@ export function plots(net) {
           } else out.push({ ...base, id: out.length + 1, s: s + acc + q.w / 2, q: quads[k], driveAt: q.driveAt, depth: D[k] });
           acc += q.w;
         });
-        quads.forEach((q, k) => land.fill(q, out.length, true));
+        quads.forEach((q, k) => land.fill(q, out.length, true)); lastAlt = units[0].id;
         s += run + (pr.kind === 'row' || pr.kind === 'mix' ? (pr.yard ? 1.3 : 0.05) : 0.02); built = true; lastEnd = s; break;
       }
       if (!built) s += 0.75;

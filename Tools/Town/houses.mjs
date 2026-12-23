@@ -24,7 +24,8 @@ export const P = {
   pitrow: { kind: 'row', n: [7, 12], of: ['qfn6cfjv', 'o7qvar85'], set: [2.2, 3.2], rear: 26, front: 'picket', side: ['fence', 1.6], back: ['wall', 1.8], yard: 1, corner: 0.15, bins: 1 },
   council: { kind: 'row', n: [2, 4], of: ['ja6te2kh', 'ja6te2kh', 'ypf7j95o'], set: [5, 6], rear: 27, front: 'hedge', side: ['fence', 1.6], back: ['fence', 1.8], end: 1.5, bins: 1 },
   postwar: { kind: 'row', n: [3, 6], of: ['ja6te2kh', 'ja6te2kh', 'ja6te2kh', '4yptulcz', 'ypf7j95o'], set: [4.5, 7], rear: 26, front: 'open', side: ['fence', 1.7], back: ['fence', 1.8], end: 1.5, bins: 1 },
-  interwar: { kind: 'pair', of: ['q5992fok', 'u3y87se0'], set: [6, 7.6], rear: 30, front: 'mixed', side: ['fence', 1.7], back: ['fence', 1.8], gap: 2.9, drive: 8, bins: 1 },
+  // alt: what else stands on such a street: [model, joined how many]; each street has its own share of them.
+  interwar: { kind: 'pair', of: ['q5992fok', 'u3y87se0'], alt: [['ji1y3hr1', 1], ['ji1y3hr1', 1], ['k6ilm3yo', 2], ['ja6te2kh', 2], ['103qu7uv', 1], ['wp616slp', 1]], set: [6, 7.6], rear: 30, front: 'mixed', side: ['fence', 1.7], back: ['fence', 1.8], gap: 2.9, drive: 8, bins: 1 },
   villa: { kind: 'single', of: ['rx8tv15v', '103qu7uv', 'kkm2fgkl', '38edw8ne', 'wp616slp'], set: [7, 9], rear: 34, front: 'villa', side: ['wall', 1.8], back: ['wall', 1.9], gap: 3.2, near: 1.8, drive: 9, bins: 1 },
   modern: { kind: 'single', of: ['ji1y3hr1', '103qu7uv', 'wp616slp', 'ji1y3hr1'], set: [5.4, 6.4], rear: 26, front: 'open', side: ['fence', 1.8], back: ['fence', 1.8], gap: 3.0, near: 1.0, drive: 10, bins: 1 },
   shops: { kind: 'mix', n: [4, 8], of: ['1qjlcx68', '21xr9lyi', '4byg2qcs', 'lj3vm7lz', 'uy0rfqr3', '1g4et8iu', 'ye9tf391'], set: [0, 0], rear: 26, front: 'none', side: ['wall', 1.9], back: ['wall', 2.1], yard: 1, pub: 0.18 },

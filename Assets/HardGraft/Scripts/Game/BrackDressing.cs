@@ -24,6 +24,7 @@ namespace HardGraft.Game
         {
             var outLines = new List<List<Vector3>>();
             if (data == null) return outLines;
+            if (plan != null) return PlanPavements(near, radius);
             float r2 = radius * radius;
             foreach (var r in data.roads)
             {
