@@ -946,7 +946,7 @@ namespace HardGraft.Game
             return c;
         }
 
-        static readonly JsonSerializerSettings Json = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore, MissingMemberHandling = MissingMemberHandling.Ignore };
+        static readonly JsonSerializerSettings Json = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore, MissingMemberHandling = MissingMemberHandling.Ignore, ObjectCreationHandling = ObjectCreationHandling.Replace };
 
         public static SaveData ToSave()
         {
@@ -986,6 +986,7 @@ namespace HardGraft.Game
             r.moves = (r.moves ?? new List<string>()).Where(m => ItemData.MoveUnlocks.ContainsKey(m)).Distinct().ToList();
             r.styles = r.styles ?? new SaveData.Styles();
             r.styles.learned = r.styles.learned ?? new List<string>();
+            r.styles.learned = r.styles.learned.Where(x => x != null).Distinct().ToList();
             if (!r.styles.learned.Contains("street")) r.styles.learned.Insert(0, "street");
             if (!r.styles.learned.Contains(r.styles.primary)) r.styles.primary = "street";
             if (r.styles.secondary != null && (!r.styles.learned.Contains(r.styles.secondary) || r.styles.secondary == r.styles.primary)) r.styles.secondary = null;
@@ -1088,8 +1089,15 @@ namespace HardGraft.Game
         }
 
         /// <summary>Write the save to the slot in use (with its backup and snapshot).</summary>
+        /// <summary>
+        /// True when the save couldn't be read: nothing is written until the game is loaded properly or a new game is
+        /// chosen on purpose, so a read failure never turns into a new game saved over the player's.
+        /// </summary>
+        public static bool SaveBlocked;
+
         public static void Save()
         {
+            if (SaveBlocked) { Debug.LogWarning("[save] not saved: the save couldn't be read when the game started (a copy is in RescuedSaves)."); return; }
             try { SaveStore.Write(ToSave()); }
             catch (Exception e) { Debug.LogWarning("[save] couldn't write: " + e.Message); }
         }
@@ -1097,15 +1105,40 @@ namespace HardGraft.Game
         /// <summary>Load the slot in use (its backup or snapshot if the main one's damaged); false (and nothing changed) if empty.</summary>
         public static bool Load()
         {
+            SaveBlocked = false;
             try
             {
                 var r = SaveStore.Load();
-                if (r == null) return false;
+                if (r == null)
+                {
+                    // Files there but unreadable: not the same as no save. Keep them safe and don't write over them.
+                    if (SaveStore.lastLoadUnreadable) Blocked(null);
+                    return false;
+                }
                 FromSave(r.save);
                 if (r.recovered) Toast("Your last save was damaged: carried on from the " + (r.from ?? "backup") + ".", "warn");
                 return true;
             }
-            catch (Exception e) { Debug.LogWarning("[save] couldn't read: " + e.Message); return false; }
+            catch (Exception e) { Blocked(e); return false; }
+        }
+
+        static void Blocked(Exception e)
+        {
+            SaveBlocked = true;
+            var where = SaveStore.Rescue();
+            Debug.LogError("[save] couldn't read the save" + (e != null ? ": " + e : "") + ". Saving is off this session; a copy is in " + where);
+            Toast("Your save couldn't be loaded. It hasn't been touched: a copy is kept, and this session won't save over it.", "warn");
+        }
+
+        /// <summary>Play Mode can start without a script reload: nothing from the last play carries into the next.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Data = new SaveData();
+            Flags.Clear();
+            Locked = false; InHouse = false; SaveBlocked = false;
+            AreaName = ""; District = ""; Objective = ""; Prompt = "";
+            Changed = null; Toasted = null; Notified = null; StationUsed = null;
         }
 
         /// <summary>Where a saved game picks up (progress/resume.ts safeResume): a missing arrival spot becomes the area's first.</summary>
@@ -1118,7 +1151,7 @@ namespace HardGraft.Game
         }
 
         /// <summary>The first port's single save file (read once into slot 1 if that's empty).</summary>
-        public static string SavePath => Path.Combine(Application.persistentDataPath, "hardgraft_save.json");
+        public static string SavePath => Path.Combine(SaveStore.Dir, "hardgraft_save.json");
         public static bool HasSave => SaveStore.Load() != null;
         public static void DeleteSave() => SaveStore.Clear();
     }

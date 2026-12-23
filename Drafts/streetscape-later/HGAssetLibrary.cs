@@ -125,7 +125,26 @@ namespace HardGraft.Game
             var model = Instantiate(e.prefab, norm, false);
             model.name = "model";
             CullBySize(e, holder, fit);
+            if (IsProp(e.role)) SetLayer(holder.transform, PropsLayer);
             return holder;
+        }
+
+        /// <summary>The "Props" layer (street furniture, trees, vehicles, clutter: the camera passes them and they cull sooner), or Default.</summary>
+        public static int PropsLayer { get { int l = LayerMask.NameToLayer("Props"); return l >= 0 ? l : 0; } }
+
+        /// <summary>Street furniture, trees, vehicles and small clutter; not buildings, building parts, walls, fences, gates or hedges.</summary>
+        public static bool IsProp(string role)
+        {
+            if (string.IsNullOrEmpty(role)) return false;
+            return role.StartsWith("prop.") || role.StartsWith("street.") || role.StartsWith("litter.") || role.StartsWith("security.")
+                || role.StartsWith("tree.") || role.StartsWith("vehicle.") || role.StartsWith("planter.") || role.StartsWith("garden.")
+                || role == "shrub" || role == "park.flagpole";
+        }
+
+        static void SetLayer(Transform t, int layer)
+        {
+            t.gameObject.layer = layer;
+            for (int i = 0; i < t.childCount; i++) SetLayer(t.GetChild(i), layer);
         }
 
         /// <summary>Turn off the draw distance by size (tests, close-up pictures).</summary>

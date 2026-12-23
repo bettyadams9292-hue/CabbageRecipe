@@ -30,8 +30,12 @@ namespace HardGraft.Game.Traffic
         public const float WidePair = 4.3f;
         /// <summary>How sharply the path swings out round something: metres sideways per metre.</summary>
         const float Swing = 0.16f, SwingNarrow = 0.22f;
-        /// <summary>Single file starts and ends this far beyond the parked cars; ones nearer together than Join are one stretch.</summary>
-        const float Margin = 6, Join = 19;
+        /// <summary>
+        /// Wait this far short of the parked cars: whoever comes out holds their line until their tail is past (5 m) and
+        /// takes 7 m more to straighten up. Out is counted from the tail. Stretches nearer together than Join are one:
+        /// there's no room between for a car to stand clear of both.
+        /// </summary>
+        const float Margin = 12, Out = 7.5f; public const float Join = 25;
         /// <summary>Keep in this many metres before someone coming the other way could start to swing out.</summary>
         const int Early = 7;
 
@@ -383,7 +387,7 @@ namespace HardGraft.Game.Traffic
             foreach (int k in roadLanes[road])
             {
                 var lane = lanes[k];
-                float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - Margin, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + Margin;
+                float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - Margin, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + Out;
                 a = Mathf.Max(a, 0); b = Mathf.Min(b, lane.length);
                 bool mine = lane.way > 0 ? l : r, theirs = lane.way > 0 ? r : l;
                 lane.narrows.Add(new Narrow { id = id, a = a, b = b, mySide = mine && !theirs, wideOnly = wideOnly });

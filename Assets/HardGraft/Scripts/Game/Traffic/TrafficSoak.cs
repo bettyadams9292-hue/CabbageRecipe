@@ -52,7 +52,8 @@ namespace HardGraft.Game.Traffic
 
         sealed class Walker { public int id; public Vector3 from, to; public float t, length; public bool zebra; }
 
-        public static Result Run(uint seed, float minutes, int want, int hour, bool people, string picture = null)
+        /// <summary>street: also an eye-level picture from here, looking at there.</summary>
+        public static Result Run(uint seed, float minutes, int want, int hour, bool people, string picture = null, string street = null, Vector3 eye = default, Vector3 look = default)
         {
             var town = new TestTown(); var lib = VehicleLibrary.Load();
             var net = new TrafficNet(town); var parking = new ParkingPlan(town, lib);
@@ -64,6 +65,7 @@ namespace HardGraft.Game.Traffic
             try { Go(sim, net, town, parking, lib, seed, minutes, want, people, o); }
             finally { Movers.Field = was; }
             if (picture != null) Draw(picture, town, net, parking, sim, lib);
+            if (street != null) TrafficPreview.Street(street, town, parking, sim, lib, eye, look);
             return o;
         }
 
@@ -98,7 +100,7 @@ namespace HardGraft.Game.Traffic
                     o.carTime += TrafficSim.Dt; o.metres += c.v * TrafficSim.Dt; if (c.v < 0.15f) o.stoppedTime += TrafficSim.Dt;
                     if (c.acc < -4 && c.v > 1) { if (hard.Add(c.moverId)) o.hardStops++; } else if (c.acc > -1) hard.Remove(c.moverId);
                     if (c.waited > o.worstWait) o.worstWait = c.waited;
-                    if (c.waited > 60 && c.waited - TrafficSim.Dt <= 60) { o.longWaits++; Note(o, $"{sim.time:F0}s waited 60 s, why {c.why}, block {c.block}, at {c.front:F0}, lane {c.route[0]} -> {(c.routeN > 1 ? c.route[1] : -1)} -> {(c.routeN > 2 ? c.route[2] : -1)}, narrow {c.narrow}/{c.narrowWait}"); }
+                    if (c.waited > 60 && c.waited - TrafficSim.Dt <= 60) { o.longWaits++; Note(o, $"{sim.time:F0}s waited 60 s, why {c.why}, block {c.block}, {c.m.name} at {c.front:F0}, lane {c.route[0]} -> {(c.routeN > 1 ? c.route[1] : -1)} -> {(c.routeN > 2 ? c.route[2] : -1)}, narrow {c.narrow}/{c.narrowWait}"); }
                     // Crossing a give-way line: how long did it wait, and did it make anyone with priority brake?
                     lane0.TryGetValue(c.moverId, out int prev);
                     int now = c.route[0] + 1;

@@ -44,6 +44,7 @@ namespace HardGraft.Game.People.Nav
         public int haltLeg; public Doing haltAs; public bool halted;
         public Walker mate;
 
+        public float calmed = -99;
         public float wantYaw, wantSpeed, slow, stuck, stillS, age, boardIn = -1, change;
         public int think;
         public uint taste;
@@ -65,7 +66,7 @@ namespace HardGraft.Game.People.Nav
         public const float Dt = 1f / 30f;
         /// <summary>Half a person's width, and how far their middle keeps from a pavement's edge.</summary>
         public const float Body = 0.24f, Edge = 0.28f;
-        const float Accel = 1.6f, Turn = 2.6f, Before = 0.35f;
+        const float Accel = 1.6f, Turn = 2.6f, Before = 0.35f, Nudge = 0.022f;
 
         public readonly WalkGraph graph;
         readonly IMoverField field;
@@ -74,6 +75,7 @@ namespace HardGraft.Game.People.Nav
         readonly System.Random rnd;
         readonly Mover[] near = new Mover[24], cars = new Mover[24];
         readonly Func<int> newId;
+        readonly List<Leg> plan = new List<Leg>(32);
         public float time;
         public int reroutes, giveUps, gaps, arrivals, crossings;
         int nextId;
@@ -112,7 +114,7 @@ namespace HardGraft.Game.People.Nav
                     r -= Pull((PlaceKind)k, hour);
                     if (r > 0) continue;
                     var p = l[rnd.Next(l.Count)];
-                    if (p == not || p.kind == PlaceKind.BusStop && p.queue >= 6 || WalkGraph.Flat(p.on.At(p.s, out _) - from).magnitude > reach) break;
+                    if (p == not || p.kind == PlaceKind.BusStop && p.queue >= 5 || WalkGraph.Flat(p.on.At(p.s, out _) - from).magnitude > reach) break;
                     return p;
                 }
             }
@@ -206,9 +208,18 @@ namespace HardGraft.Game.People.Nav
 
         bool Go(Walker w, Way way, float s, Place to)
         {
-            if (!graph.Route(way, s, to.on, to.s, w.legs, w.taste)) return false;
+            if (!graph.Route(way, s, to.on, to.s, plan, w.taste)) return false;
+            w.legs.Clear(); w.legs.AddRange(plan);
             if (to.path != null) w.legs.Add(new Leg { way = to.path, from = 0, to = to.path.len });
             w.to = to; w.leg = 0; w.s = w.legs[0].from; w.cleared = false; w.looked = w.waited = 0; w.haltS = -1; w.halted = false; w.doing = Doing.Walk; w.stuck = 0;
+            // Whoever they're out with comes too, from where each of them is.
+            if (w.withMe > 0)
+                foreach (var o in all)
+                {
+                    if (o.lead != w) continue;
+                    var ol = o.legs[o.leg];
+                    if (ol.way.crossing || ol.way.door || !Go(o, ol.way, ol.Along(o.s), to)) { o.lead = null; w.withMe--; o.lane = Lane(); }
+                }
             return true;
         }
 
@@ -245,8 +256,9 @@ namespace HardGraft.Game.People.Nav
                     float v = Mathf.Min(d, 80) - own * 0.3f + 20 * Vector3.Dot(WalkGraph.Flat(q - w.at).normalized, WalkGraph.Flat(w.at - from).normalized);
                     if (best == null || v > score) { best = p; score = v; }
                 }
-                if (best != null && graph.Route(l.way, l.Along(w.s), best.on, best.s, w.legs, w.taste, from))
+                if (best != null && graph.Route(l.way, l.Along(w.s), best.on, best.s, plan, w.taste, from))
                 {
+                    w.legs.Clear(); w.legs.AddRange(plan);
                     if (best.path != null) w.legs.Add(new Leg { way = best.path, from = 0, to = best.path.len });
                     w.to = best; w.leg = 0; w.s = w.legs[0].from; w.cleared = false; w.stuck = 0;
                 }
@@ -282,7 +294,7 @@ namespace HardGraft.Game.People.Nav
 
         void Decide(Walker w)
         {
-            if (w.fleeing && time > w.change) w.fleeing = false;
+            if (w.fleeing && time > w.change) { w.fleeing = false; w.calmed = time; }
             var l = w.legs[w.leg];
             bool lastLeg = w.leg == w.legs.Count - 1;
 
@@ -311,11 +323,13 @@ namespace HardGraft.Game.People.Nav
                 return;
             }
 
+            // In at the door, whoever they came with a step behind.
+            if (lastLeg && l.way.door && l.to - w.s < 0.35f) { foreach (var o in all) if (o.lead == w) o.lead = null; Leave(w, "door"); return; }
             // There.
             if (lastLeg && w.haltS < 0 && w.lead == null)
             {
                 float left = l.to - w.s;
-                if (l.way.door) { if (left < 0.35f) { foreach (var o in all) if (o.lead == w) o.lead = null; Leave(w, "door"); } }
+                if (l.way.door) { }
                 else if (w.to.kind == PlaceKind.Edge) { if (left < 0.4f) Leave(w, "edge"); }
                 else if (w.to.kind == PlaceKind.BusStop && left < 6) Halt(w, l.to - w.to.queue++ * 0.75f, -l.Wall * (l.way.half - Edge - 0.02f), 420 + R * 200, Doing.Queue);
                 else if (left < 1.5f && !GoOn(w, hour, reach)) Halt(w, l.to, 0, 10, Doing.Phone);
@@ -342,10 +356,10 @@ namespace HardGraft.Game.People.Nav
                     {
                         if (o == w || o.halted || o.haltS >= 0 || o.lead != null || o.withMe > 0 || o.fleeing || o.legs[o.leg].way != l.way || o.legs[o.leg].back == l.back) continue;
                         var ol = o.legs[o.leg];
-                        float gap = l.way.len - ol.s * 1 - w.s;     // both measured their own way along the same pavement
-                        if (gap < 4 || gap > 8 || ol.s > ol.to - 5) continue;
+                        float gap = l.way.len - o.s * 1 - w.s;     // both measured their own way along the same pavement
+                        if (gap < 4 || gap > 8 || o.s > ol.to - 5) continue;
                         float t = 25 + R * 40;
-                        Halt(w, w.s + gap / 2 - 0.42f, side, t, Doing.Chat); Halt(o, ol.s + gap / 2 - 0.42f, ol.Wall * (ol.way.half - Edge), t, Doing.Chat);
+                        Halt(w, w.s + gap / 2 - 0.42f, side, t, Doing.Chat); Halt(o, o.s + gap / 2 - 0.42f, ol.Wall * (ol.way.half - Edge), t, Doing.Chat);
                         if (w.haltS >= 0 && o.haltS >= 0) { w.mate = o; o.mate = w; } else w.haltS = o.haltS = -1;
                         break;
                     }
@@ -369,8 +383,11 @@ namespace HardGraft.Game.People.Nav
             if (what != Doing.Queue)
             {
                 if (world.Blocked(q, Body)) return;
-                int n = field.Near(q, 1.1f, near);
-                for (int i = 0; i < n; i++) if (near[i].id != w.mover && near[i].velocity.sqrMagnitude < 0.1f) return;
+                // Room left to get by: nobody else stood near, across the pavement or beside, and not where people queue or cross.
+                int n = field.Near(q, 2.4f, near);
+                for (int i = 0; i < n; i++) if (near[i].id != w.mover && near[i].kind != MoverKind.Car && near[i].velocity.sqrMagnitude < 0.1f) return;
+                if (l.Wall != 0 && (s < l.from + 1.5f && w.leg > 0 && w.legs[w.leg - 1].way.crossing || s > l.to - 2 && w.leg + 1 < w.legs.Count)) return;
+                foreach (var stop in graph.byKind[(int)PlaceKind.BusStop]) if (stop.on == l.way && Mathf.Abs(stop.s - l.Along(s)) < 8) return;
             }
             w.haltS = s; w.haltOff = off; w.haltFor = seconds; w.haltAs = what; w.haltLeg = w.leg; w.halted = false; w.boardIn = -1;
         }
@@ -413,7 +430,13 @@ namespace HardGraft.Game.People.Nav
             bool held = false;
             if (cross >= 0 && !(l.way.crossing && w.cleared) && toKerb < 5)
             {
-                if (l.way.crossing && toKerb < 0.45f) Look(w, w.legs[cross]);
+                if (l.way.crossing && toKerb < 0.45f)
+                {
+                    var to0 = w.to;
+                    Look(w, w.legs[cross]);
+                    // Given up on this road and going somewhere else: a new route, thought about next step.
+                    if (w.to != to0) { w.wantSpeed = 0; w.think = 0; return; }
+                }
                 if (!w.cleared) { held = true; top = Mathf.Min(top, Mathf.Sqrt(Mathf.Max(0, 2 * 0.9f * (toKerb + 0.02f)))); }
             }
             w.doing = held && toKerb < 0.45f ? Doing.Kerb : Doing.Walk;
@@ -433,21 +456,23 @@ namespace HardGraft.Game.People.Nav
             int n = field.Near(w.at, 5.5f, near);
             float best = float.MaxValue, bestYaw = pref, bestSpeed = 0;
             bool solid = world.Blocked(w.at + new Vector3(Mathf.Sin(pref), 0, Mathf.Cos(pref)) * 0.7f, Body + 0.1f) || world.Blocked(w.at + new Vector3(Mathf.Sin(pref), 0, Mathf.Cos(pref)) * 1.4f, Body + 0.1f) || w.slow > 0;
+            // Squeezed up against something already: any way that isn't further into it will do.
+            float girth = world.Blocked(w.at, Body + 0.03f) ? Body - 0.05f : Body + 0.03f;
             for (int a = 0; a < Fan.Length; a++)
             {
                 float yaw = pref + Fan[a], sx = Mathf.Sin(yaw), sz = Mathf.Cos(yaw);
                 float shape = Mathf.Abs(Fan[a]) * 0.55f + (Fan[a] > 0 ? 0.03f : 0) + Mathf.Abs(Wrap(yaw - w.wantYaw)) * 0.12f;
                 if (solid && shape < best)
                 {
-                    if (world.Blocked(w.at + new Vector3(sx, 0, sz) * 0.45f, Body + 0.03f)) shape += 6;
-                    else if (world.Blocked(w.at + new Vector3(sx, 0, sz) * 0.95f, Body + 0.03f)) shape += 1.2f;
-                    else if (world.Blocked(w.at + new Vector3(sx, 0, sz) * 1.5f, Body + 0.03f)) shape += 0.4f;
+                    if (world.Blocked(w.at + new Vector3(sx, 0, sz) * 0.45f, girth)) shape += 6;
+                    else if (world.Blocked(w.at + new Vector3(sx, 0, sz) * 0.95f, girth)) shape += 1.2f;
+                    else if (world.Blocked(w.at + new Vector3(sx, 0, sz) * 1.5f, girth)) shape += 0.4f;
                 }
                 for (int v = 0; v < Speeds.Length; v++)
                 {
                     if (v == 2 && a > 0) continue;
                     float sp = top * Speeds[v], cost = shape + (1 - Speeds[v]) * 0.85f;
-                    if (v == 2) cost = 0.95f;
+                    if (v == 2) cost = 0.95f + w.stuck * 0.6f + (w.Crossing ? 1.5f : 0);
                     if (cost >= best) continue;
                     float vx = sx * sp, vz = sz * sp;
                     if (sp > 0.05f)
@@ -463,7 +488,7 @@ namespace HardGraft.Game.People.Nav
                         bool car = near[i].kind == MoverKind.Car;
                         if (car && near[i].velocity.sqrMagnitude < 0.05f && !w.Crossing) continue;      // parked: off the pavement anyway
                         bool own = w.lead != null && (near[i].id == w.lead.mover) || w.withMe > 0 && Mine(w, near[i].id);
-                        float r = near[i].radius + Body + (own ? 0 : 0.1f);
+                        float r = near[i].radius + Body + (own ? 0 : w.stuck > 0.7f ? 0.01f : 0.1f);
                         float px = near[i].at.x - w.at.x, pz = near[i].at.z - w.at.z, rx = vx - near[i].velocity.x, rz = vz - near[i].velocity.z;
                         float c = px * px + pz * pz - r * r, b = px * rx + pz * rz;
                         if (c < 0) { if (b > 0) cost += 3; continue; }
@@ -489,8 +514,11 @@ namespace HardGraft.Game.People.Nav
             var o = w.lead;
             var gap = WalkGraph.Flat(o.at - w.at);
             if (gap.magnitude > 12) { w.lead = null; o.withMe--; w.lane = Lane(); return top; }
+            // A doorway takes one at a time: whoever's nearer it goes in, nobody waits for who they're blocking.
+            if (l.way.door) return top;
             // Only while they're on the same stretch: round a corner or over a road each goes their own way along it.
-            if (o.leg != w.leg || l.way.crossing || o.legs[o.leg].way != l.way) return Mathf.Clamp(o.speed + (gap.magnitude - 1.2f) * 0.6f, 0, o.pace * 1.25f + 0.1f);
+            if (w.Crossing) return top;
+            if (l.way.crossing || o.legs[o.leg].way != l.way || o.legs[o.leg].back != l.back) return Mathf.Clamp(o.speed + (gap.magnitude - 1.2f) * 0.6f, 0, o.pace * 1.25f + 0.1f);
             float ahead = o.s - w.s;
             bool room = l.way.half > 0.85f && w.side == 1 && o.withMe == 1;
             if (room)
@@ -641,8 +669,20 @@ namespace HardGraft.Game.People.Nav
                 // Walking into them: stop pushing.
                 if (dx * Mathf.Sin(w.yaw) + dz * Mathf.Cos(w.yaw) < 0) w.speed = Mathf.Min(w.speed, 0.25f);
             }
-            if (world.Blocked(q, Body - 0.06f)) { if (!world.Blocked(w.at, Body - 0.06f)) q = w.at; w.speed = Mathf.Min(w.speed, 0.15f); w.slow = 1.5f; }
-            q = Inside(w, q, out float over, out _);
+            if (world.Blocked(q, Body - 0.06f)) 
+            {
+                // Up against a post: edge round it, on the side with more pavement.
+                w.legs[w.leg].At(w.s, out var d);
+                var aside = new Vector3(d.z, 0, -d.x) * (w.off > 0 ? -0.018f : 0.018f);
+                if (!world.Blocked(w.at, Body - 0.06f)) q = world.Blocked(w.at + aside, Body - 0.06f) ? w.at : w.at + aside;
+                else q += aside;
+                w.speed = Mathf.Min(w.speed, 0.15f); w.slow = 1.5f;
+            }
+            // Back inside the pavement: eased, never a jump, and all of a step's nudges together too small to see.
+            q = Inside(w, q, out _, out _);
+            var step = w.at + w.Fwd * (w.speed * Dt); var nudge = WalkGraph.Flat(q - step); float far = nudge.magnitude;
+            if (far > Nudge) q = step + nudge * (Nudge / far);
+            if (world.Blocked(q, Body - 0.1f) && !world.Blocked(w.at, Body - 0.1f)) q = w.at;
             q.y = 0;
             w.at = q;
             w.slow -= Dt;
@@ -650,10 +690,12 @@ namespace HardGraft.Game.People.Nav
             Track(w);
 
             // Getting nowhere though they'd like to.
-            if (w.halted || w.doing == Doing.Kerb || w.lead != null) { w.stuck = 0; w.stillS = w.s; return; }
+            if (w.halted || w.doing == Doing.Kerb || w.lead != null && (w.lead.halted || w.lead.doing == Doing.Kerb)) { w.stuck = 0; w.stillS = w.s; return; }
             if (Mathf.Abs(w.s - w.stillS) > 0.4f) { w.stuck = 0; w.stillS = w.s; return; }
             w.stuck += Dt;
             if (w.stuck > 2.5f && w.stuck - Dt <= 2.5f) { w.lane = -Mathf.Sign(w.lane == 0 ? 1 : w.lane) * (0.2f + R * 0.5f); if (w.haltS >= 0 && w.haltAs != Doing.Queue) { w.haltS = -1; } }
+            // Whoever they were with isn't moving either: on by themselves.
+            if (w.stuck > 5 && w.lead != null) { w.lead.withMe--; w.lead = null; w.lane = Lane(); }
             if (w.stuck > 7) { w.stuck = 0; reroutes++; GoOn(w, hour, reach); }
         }
 

@@ -514,11 +514,27 @@ namespace HardGraft.EditorTools
 
         void OnPostprocessModel(GameObject root)
         {
-            if (!Ours(assetPath) || !Listed(assetPath)) return;
-            int dropped = 0;
-            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
-                if (mf.sharedMesh != null) dropped += MeshScraps.Strip(mf.sharedMesh);
-            if (dropped > 0) Debug.Log($"[library] {Path.GetFileName(assetPath)}: removed {dropped} floating scraps");
+            if (!Ours(assetPath)) return;
+            if (Listed(assetPath))
+            {
+                int dropped = 0;
+                foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh != null) dropped += MeshScraps.Strip(mf.sharedMesh);
+                if (dropped > 0) Debug.Log($"[library] {Path.GetFileName(assetPath)}: removed {dropped} floating scraps");
+            }
+            // Levels of detail (Docs/ARCHITECTURE.md performance budget: every model over 2,000 triangles).
+            int cap = MeshDetail.CapFor(assetPath);
+            var meshes = new List<Mesh>();
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && !meshes.Contains(mf.sharedMesh)) meshes.Add(mf.sharedMesh);
+            foreach (var sk in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (sk.sharedMesh != null) meshes.Remove(sk.sharedMesh);
+            int total = 0;
+            foreach (var m in meshes) total += MeshDetail.Triangles(m);
+            foreach (var m in meshes)
+            {
+                // A multi-mesh model shares its cap among its meshes by their size.
+                int share = cap <= 0 || total <= 0 ? cap : Mathf.Max(300, (int)((long)cap * MeshDetail.Triangles(m) / total));
+                MeshDetail.Apply(m, share);
+            }
         }
 
         void OnPreprocessTexture()
@@ -654,6 +670,116 @@ namespace HardGraft.EditorTools
             }
             m.RecalculateBounds();
             return drop.Count;
+        }
+    }
+
+    /// <summary>
+    /// Levels of detail for library meshes. Over the category's cap, a mesh is first simplified (Unity's
+    /// MeshLodUtility) and the level just under the cap becomes its new base, unused vertices dropped; then anything
+    /// still over 2,000 triangles gets a Mesh LOD chain, which the renderer picks from by screen size.
+    /// </summary>
+    static class MeshDetail
+    {
+        /// <summary>A per-model cap from a list (lines "sloyd_id triangles why"), or -1.</summary>
+        static int Listed(string path, string list)
+        {
+            if (!File.Exists(list)) return -1;
+            var folder = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
+            foreach (var raw in File.ReadAllLines(list))
+            {
+                var f = raw.Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (f.Length < 2 || f[0].StartsWith("#")) continue;
+                if (folder.StartsWith(f[0] + "_", StringComparison.Ordinal) && int.TryParse(f[1], out int cap)) return cap;
+            }
+            return -1;
+        }
+
+        /// <summary>Most triangles a model's full-detail mesh may have, by what it is (0: no cap, LODs only).</summary>
+        public static int CapFor(string path)
+        {
+            int own = Listed(path, "Tools/Assets/detail.txt");
+            if (own >= 0) return own;
+            if (path.Contains("/03_ENVIRONMENTS/Buildings/") || path.Contains("/01_CHARACTERS/")) return 0;
+            if (path.Contains("/02_VEHICLES/")) return 0;   // full detail kept: Dept 7 cuts wheels from it (LOD chain only)
+            if (path.Contains("/08_NATURE/") || path.Contains("/Parks_Gardens_Playgrounds/")) return 12000;
+            if (path.Contains("/Building_Parts/") || path.Contains("/Street_Furniture/") || path.Contains("/Fences_Gates/")) return 6000;
+            if (path.Contains("/Food_") || path.Contains("/Drinks_") || path.Contains("/Jewellery_")) return 2000;
+            return 4000;
+        }
+
+        public static int Triangles(Mesh m)
+        {
+            int t = 0;
+            for (int s = 0; s < m.subMeshCount; s++)
+                t += m.lodCount > 1 ? (int)m.GetLod(s, 0).indexCount / 3 : (int)m.GetIndexCount(s) / 3;
+            return t;
+        }
+
+        static int TrianglesAt(Mesh m, int lod)
+        {
+            int t = 0;
+            for (int s = 0; s < m.subMeshCount; s++) t += (int)m.GetLod(s, lod).indexCount / 3;
+            return t;
+        }
+
+        public static void Apply(Mesh m, int cap)
+        {
+            if (m == null || m.vertexCount == 0) return;
+            int tris = Triangles(m);
+            if (cap > 0 && tris > cap)
+            {
+                UnityEditor.MeshLodUtility.GenerateMeshLods(m, 16);
+                int pick = m.lodCount - 1;
+                for (int l = 0; l < m.lodCount; l++) if (TrianglesAt(m, l) <= cap) { pick = l; break; }
+                var subs = new List<int>[m.subMeshCount];
+                for (int s = 0; s < subs.Length; s++) subs[s] = new List<int>(m.GetIndices(s, pick, true));
+                Rebuild(m, subs);
+            }
+            if (Triangles(m) > 2000) UnityEditor.MeshLodUtility.GenerateMeshLods(m, 8);
+            m.RecalculateBounds();
+        }
+
+        /// <summary>The mesh again with only these triangles and the vertices they use.</summary>
+        static void Rebuild(Mesh m, List<int>[] subs)
+        {
+            var pos = new List<Vector3>(); m.GetVertices(pos);
+            var nrm = new List<Vector3>(); m.GetNormals(nrm);
+            var tan = new List<Vector4>(); m.GetTangents(tan);
+            var col = new List<Color>(); m.GetColors(col);
+            var uv0 = new List<Vector2>(); m.GetUVs(0, uv0);
+            var uv1 = new List<Vector2>(); m.GetUVs(1, uv1);
+            var map = new int[pos.Count];
+            for (int i = 0; i < map.Length; i++) map[i] = -1;
+            var p2 = new List<Vector3>(); var n2 = new List<Vector3>(); var t2 = new List<Vector4>(); var c2 = new List<Color>();
+            var u0 = new List<Vector2>(); var u1 = new List<Vector2>();
+            foreach (var list in subs)
+                for (int i = 0; i < list.Count; i++)
+                {
+                    int v = list[i];
+                    if (map[v] < 0)
+                    {
+                        map[v] = p2.Count;
+                        p2.Add(pos[v]);
+                        if (nrm.Count == pos.Count) n2.Add(nrm[v]);
+                        if (tan.Count == pos.Count) t2.Add(tan[v]);
+                        if (col.Count == pos.Count) c2.Add(col[v]);
+                        if (uv0.Count == pos.Count) u0.Add(uv0[v]);
+                        if (uv1.Count == pos.Count) u1.Add(uv1[v]);
+                    }
+                    list[i] = map[v];
+                }
+            string name = m.name;
+            m.Clear();
+            m.name = name;
+            m.indexFormat = p2.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            m.SetVertices(p2);
+            if (n2.Count == p2.Count) m.SetNormals(n2);
+            if (t2.Count == p2.Count) m.SetTangents(t2);
+            if (c2.Count == p2.Count) m.SetColors(c2);
+            if (u0.Count == p2.Count) m.SetUVs(0, u0);
+            if (u1.Count == p2.Count) m.SetUVs(1, u1);
+            m.subMeshCount = subs.Length;
+            for (int s = 0; s < subs.Length; s++) m.SetTriangles(subs[s], s, false);
         }
     }
 }

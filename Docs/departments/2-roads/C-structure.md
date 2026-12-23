@@ -42,7 +42,7 @@ Kept as in plan_v1: river along the south; Kirkgate west/south-west with its par
 Street beside Kirkgate**; Hollins north-west (now east of the burn only); Home Estate north; Saltmere Road north of the
 High Street; Back Alleys, Industrial Quarter, Old Market south of the High Street; City Centre east of the High Street
 (now running down across the railway to street 11); Canal Docks on the quay; Kingsway, Riverside Centre, Multi-storey
-south of the railway; Neon Mile; **Abandoned Factory north of the railway** (with riverside works below it); Deep Line
+south of the railway; Neon Mile; **Abandoned Factory north of the railway** (street 17 and the land round it; the old riverside works south of the railway are now their own district, Quay Works); Deep Line
 and Dunc's Territory east; Hale House north-east; Crown Heights north; Ironbridge Fields north-east.
 Changes, one sentence each for the user:
 - **Canal** added (new to plan_v1): the game has Canal Side Works, Canal Docks and a towpath, so the canal runs from

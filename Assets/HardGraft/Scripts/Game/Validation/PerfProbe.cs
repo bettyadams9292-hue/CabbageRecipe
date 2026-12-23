@@ -89,7 +89,7 @@ namespace HardGraft.Game.Validation
         }
 
         void OnEnable() => Application.logMessageReceived += OnLog;
-        void OnDisable() { Application.logMessageReceived -= OnLog; if (Running) Finished = true; Running = false; }
+        void OnDisable() { Application.logMessageReceived -= OnLog; if (Running) { Finished = true; Shell.ShellState.MenuShown = false; } Running = false; }
         void OnLog(string text, string stack, LogType type)
         {
             if (type == LogType.Log || type == LogType.Warning) return;
@@ -206,6 +206,7 @@ namespace HardGraft.Game.Validation
                 }
                 var done = Result(v.name);
                 if (slow.Count > 0) done["slowFrames"] = slow;
+                done["arriveMsOver100"] = Math.Round(arriveMs); done["arriveWorstMs"] = Math.Round(arriveWorst);
                 views.Add(done);
                 if ((bool?)order["inventory"] == true) done["inView"] = Inventory();
                 if ((string)order["shots"] is string dir) Shot(Path.Combine(dir, $"view{i + 1}.png"));
@@ -308,18 +309,22 @@ namespace HardGraft.Game.Validation
             return true;
         }
 
-        /// <summary>Wait for the streets to stream in and the frame time to calm down: 1.5 s, and the cells near here built (30 s at most).</summary>
+        float arriveMs, arriveWorst;
+        /// <summary>Wait for the streets to stream in and the frames to calm down: 1.5 s without one over 100 ms, and the cells near here built (40 s at most). Notes how long arriving held the game up.</summary>
         IEnumerator Settle()
         {
-            float from = Time.realtimeSinceStartup;
+            float from = Time.realtimeSinceStartup, calm = from;
+            arriveMs = arriveWorst = 0;
             while (true)
             {
                 Hold();
                 yield return null;
-                float t = Time.realtimeSinceStartup - from;
+                float ms = Time.unscaledDeltaTime * 1000;
+                if (ms > 100) { calm = Time.realtimeSinceStartup; arriveMs += ms; arriveWorst = Mathf.Max(arriveWorst, ms); }
+                float t = Time.realtimeSinceStartup - calm;
                 var w = WorldStreaming.Instance;
                 bool waiting = w != null && w.Streamer != null && Town.Map != null && w.Streamer.Waiting > 0;
-                if ((t > 1.5f && !waiting) || t > 30) yield break;
+                if ((t > 1.5f && !waiting) || Time.realtimeSinceStartup - from > 40) yield break;
             }
         }
 
@@ -366,6 +371,7 @@ namespace HardGraft.Game.Validation
         }
 
         /// <summary>What the camera has in its view, by model: how many and how many triangles (before occlusion; shadows and the depth pass draw many of them again).</summary>
+        static readonly List<Material> mats = new List<Material>();
         JObject Inventory()
         {
             var planes = GeometryUtility.CalculateFrustumPlanes(cam);
@@ -378,7 +384,11 @@ namespace HardGraft.Game.Validation
                 var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
                 if (m == null) continue;
                 long t = 0;
-                for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+                // Static batching swaps in one big shared mesh: only this object's own part of it counts.
+                r.GetSharedMaterials(mats);
+                int first = r is MeshRenderer mr && r.isPartOfStaticBatch ? mr.subMeshStartIndex : 0;
+                int last = r.isPartOfStaticBatch ? Mathf.Min(m.subMeshCount, first + mats.Count) : m.subMeshCount;
+                for (int i = first; i < last; i++) t += m.GetIndexCount(i) / 3;
                 // A library model's holder has the catalogue name.
                 var name = m.name;
                 for (var p = r.transform; p != null; p = p.parent) if (p.name == "normalised" && p.parent != null) { name = p.parent.name; break; }

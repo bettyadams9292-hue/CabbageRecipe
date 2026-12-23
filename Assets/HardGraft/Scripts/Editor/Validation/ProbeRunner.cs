@@ -20,6 +20,18 @@ namespace HardGraft.EditorTools.Validation
         const string TrialKey = "HardGraft.ProbePipeline", WasKey = "HardGraft.ProbePipelineWas";
         /// <summary>Who has Play Mode (Docs/ARCHITECTURE.md, "Booking Play Mode").</summary>
         const string Booking = "Temp/hg-play.txt";
+        const string SavesKey = "HardGraft.ProbeSaves", OutKey = "HardGraft.ProbeOut";
+
+        /// <summary>The player's save folder, file by file with its contents' hash: a run must leave it exactly as it was.</summary>
+        static string Saves()
+        {
+            var s = new System.Text.StringBuilder();
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var files = Directory.GetFiles(Application.persistentDataPath, "*.json*");
+            Array.Sort(files, StringComparer.Ordinal);
+            foreach (var f in files) s.Append(Path.GetFileName(f)).Append(' ').Append(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(f)))).Append('\n');
+            return s.ToString();
+        }
         const double GiveUp = 360;
         static bool locked;
 
@@ -41,6 +53,8 @@ namespace HardGraft.EditorTools.Validation
             File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots, inventory, variants }));
             File.WriteAllText(Booking, $"8 tech, {DateTime.Now:HH:mm}, measuring: {label}");
             SessionState.SetString(TrialKey, pipeline ?? "");
+            SessionState.SetString(SavesKey, Saves());
+            SessionState.SetString(OutKey, outFile);
             SessionState.SetFloat(Key, (float)(EditorApplication.timeSinceStartup + GiveUp));
             EditorApplication.update -= Watch;
             EditorApplication.update += Watch;
@@ -58,6 +72,15 @@ namespace HardGraft.EditorTools.Validation
 
         static void Changed(PlayModeStateChange to)
         {
+            if (to == PlayModeStateChange.EnteredEditMode && SessionState.GetString(OutKey, "") is { Length: > 0 } wrote)
+            {
+                bool same = SessionState.GetString(SavesKey, "") == Saves();
+                SessionState.EraseString(OutKey);
+                SessionState.EraseString(SavesKey);
+                if (!same) Debug.LogError("[probe] the player's save folder CHANGED during the run: " + Application.persistentDataPath);
+                else Debug.Log("[probe] the player's save folder is unchanged");
+                File.WriteAllText(wrote + ".saves.txt", same ? "unchanged" : "CHANGED");
+            }
             if (SessionState.GetFloat(Key, 0) <= 0) return;
             if (to == PlayModeStateChange.EnteredPlayMode && !locked)
             {

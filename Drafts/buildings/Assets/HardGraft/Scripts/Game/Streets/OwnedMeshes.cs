@@ -12,13 +12,14 @@ namespace HardGraft.Game
     public sealed class OwnedMeshes : MonoBehaviour
     {
         [SerializeField] List<Mesh> meshes = new List<Mesh>();
+        readonly HashSet<Mesh> held = new HashSet<Mesh>();
 
         static readonly List<OwnedMeshes> all = new List<OwnedMeshes>();
         static readonly List<List<Mesh>> lists = new List<List<Mesh>>();
 
         public void Add(Mesh m)
         {
-            if (m == null || meshes.Contains(m)) return;
+            if (m == null || !held.Add(m)) return;
             if (meshes.Count == 0) { all.Add(this); lists.Add(meshes); }
             meshes.Add(m);
         }
@@ -35,6 +36,7 @@ namespace HardGraft.Game
             int i = all.IndexOf(this);
             if (i >= 0) { all.RemoveAt(i); lists.RemoveAt(i); }
             Free(meshes);
+            held.Clear();
         }
 
         /// <summary>Free the meshes of owners destroyed without an OnDestroy (never active).</summary>

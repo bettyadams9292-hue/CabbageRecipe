@@ -58,5 +58,9 @@ namespace HardGraft.Game
         public static event Action<string> Action;
         internal static void Raise(string a) => Action?.Invoke(a);
         public static bool HasHandler => Action != null;
+
+        /// <summary>Play Mode can start without a script reload: last play's listeners don't stay attached.</summary>
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Action = null; Boss = null; Prompt = ""; Submission = null; }
     }
 }

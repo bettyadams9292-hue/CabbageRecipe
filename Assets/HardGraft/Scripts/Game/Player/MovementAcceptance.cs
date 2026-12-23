@@ -309,12 +309,19 @@ namespace HardGraft.Game.Player
             }
             finally
             {
-                InputSystem.RemoveDevice(kb);
-                InputSystem.RemoveDevice(pad);
-                oldKb?.MakeCurrent();
-                oldPad?.MakeCurrent();
+                // Take the virtual devices out however the run ended, and hand "current" back to real ones (or none):
+                // a removed device left current is what made the game query HG_TestPad afterwards.
+                if (kb.added) InputSystem.RemoveDevice(kb);
+                if (pad.added) InputSystem.RemoveDevice(pad);
+                if (oldKb != null && oldKb.added) oldKb.MakeCurrent();
+                if (oldPad != null && oldPad.added) oldPad.MakeCurrent();
                 PlayerInput.RestoreCurrent(oldCurrent);
             }
+            int left = 0;
+            foreach (var d in InputSystem.devices) if (d.name.StartsWith("HG_Test")) left++;
+            bool clean = left == 0;   // (Gamepad.current may still name a removed pad: PlayerInput ignores devices not added)
+            all &= clean;
+            sb.AppendLine($"{(clean ? "PASS" : "FAIL")}  test devices removed afterwards ({left} left)");
             sb.Insert(0, all ? "MOVEMENT ACCEPTANCE: ALL PASS\n" : "MOVEMENT ACCEPTANCE: FAILURES\n");
             report = sb.ToString();
             return all;

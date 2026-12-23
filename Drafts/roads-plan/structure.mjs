@@ -115,8 +115,9 @@ export const DISTRICTS = [
   { id: 'riverside', name: 'Riverside Centre', era: 'LateTwentieth', pts: [[232, -341], [345, -344], [360, -450], [380, -522], [300, -518], [285, -450], [290, -380]] },
   { id: 'multistorey', name: 'Multi-storey', era: 'LateTwentieth', pts: [[345, -344], [425, -345], [432, -372], [470, -430], [470, -522], [380, -522], [360, -450]] },
   { id: 'neon', name: 'Neon Mile', era: 'Victorian', pts: [[425, -140], [480, -142], [478, -255], [470, -345], [480, -425], [470, -430], [432, -372], [425, -345]] },
-  { id: 'factory', name: 'Abandoned Factory', era: 'Victorian', pts: [[480, -142], [548, -140], [548, -345], [1170, -335], [1160, -520], [985, -535], [700, -530], [560, -505], [470, -522], [470, -430], [480, -425], [470, -345], [478, -255]] },
-  { id: 'deepline', name: 'Deep Line', era: 'PostWar', pts: [[548, -140], [700, -150], [1000, -132], [1170, -140], [1170, -335], [548, -345]] },
+  { id: 'factory', name: 'Abandoned Factory', era: 'Victorian', pts: [[480, -142], [548, -140], [548, -255], [760, -255], [760, -340], [470, -345], [478, -255]] },
+  { id: 'quayworks', name: 'Quay Works', era: 'Victorian', pts: [[470, -345], [760, -340], [1170, -335], [1160, -520], [985, -535], [700, -530], [560, -505], [470, -522], [470, -430], [480, -425]] },
+  { id: 'deepline', name: 'Deep Line', era: 'PostWar', pts: [[548, -140], [700, -150], [1000, -132], [1170, -140], [1170, -335], [760, -340], [760, -255], [548, -255]] },
   { id: 'duncs', name: 'Dunc’s Territory', era: 'PostWar', pts: [[300, -128], [425, -140], [548, -140], [700, -150], [900, -142], [900, 40], [800, 120], [740, 200], [660, 120], [600, 30], [580, -45], [500, -30], [430, -40], [300, 120]] },
   { id: 'pit', name: 'The Pit', era: 'Victorian', pts: [[900, -142], [1170, -140], [1160, 250], [900, 300], [820, 300], [740, 200], [800, 120], [900, 40]] },
   { id: 'hale', name: 'Hale House', era: 'Historic', pts: [[300, 120], [250, 180], [350, 300], [600, 470], [700, 420], [820, 300], [740, 200], [660, 120], [600, 30], [580, -45], [500, -30], [430, -40]] },
@@ -164,9 +165,9 @@ export function legendAndScale(f, items, title) {
   cv.poly([[nx, y - 40], [nx - 14, y + 10], [nx, y], [nx + 14, y + 10]], [20, 20, 20]); text(cv, 'N', nx - 6, y - 62, [0, 0, 0], 3);
   text(cv, title, nx + 60, y - 30, [0, 0, 0], 3);
   // Legend, bottom right.
-  let lx = W - 1240, ly = H - 170;
+  let lx = W - 1300, ly = H - 170;
   items.forEach(([label, col, kind], i) => {
-    const cx = lx + Math.floor(i / 6) * 330, cy = ly + (i % 6) * 26;
+    const cx = lx + [0, 470, 820][Math.floor(i / 6)], cy = ly + (i % 6) * 26;
     if (kind === 'line') cv.line([cx, cy + 7], [cx + 40, cy + 7], 5, col); else { const bg = [246, 243, 236], a = 0.45, c = col.map((v, k) => Math.round(bg[k] * (1 - a) + v * a)); cv.poly([[cx, cy], [cx + 40, cy], [cx + 40, cy + 16], [cx, cy + 16]], kind === 'solid' ? col : c); }
     text(cv, label, cx + 50, cy + 1, [0, 0, 0], 2);
   });
@@ -220,7 +221,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   for (const [name, at] of EXITS) L.push({ s: name, at: P([Math.max(-1380, Math.min(1180, at[0])), Math.max(-600, Math.min(800, at[1]))]), scale: 2, col: [80, 60, 40] });
   L.push({ s: 'FERRY', at: P([-150, -560]), scale: 2, col: [40, 80, 120] });
   labels(f, L);
-  legendAndScale(f, [['Old through-road', [60, 50, 45], 'line'], ['Later main road', [30, 30, 30], 'line'], ['Railway', [110, 40, 40], 'line'], ['Game street (in order)', [210, 20, 20], 'line'], ['River, canal, burn', [150, 190, 215], 'solid'], ['Park, pitch, cemetery', [150, 200, 130], 'solid'], ['Fields at the edge', [214, 222, 186], 'solid'], ['Metro (underground) and entrance', [30, 80, 200], 'line'], ['Canal bridge', [250, 250, 250], 'solid'], ['Historic', ERA_COL.Historic], ['Victorian', ERA_COL.Victorian], ['Edwardian', ERA_COL.Edwardian], ['Interwar', ERA_COL.Interwar], ['Post-war', ERA_COL.PostWar], ['Late 20th c.', ERA_COL.LateTwentieth], ['Contemporary', ERA_COL.Contemporary]], 'BRACK - STRUCTURE V3 - TOWN 2.4 X 1.3 KM');
+  legendAndScale(f, [['Old through-road', [60, 50, 45], 'line'], ['Later main road', [30, 30, 30], 'line'], ['Railway', [110, 40, 40], 'line'], ['Game street (in order)', [210, 20, 20], 'line'], ['River, canal, burn', [150, 190, 215], 'solid'], ['Park, pitch, cemetery', [150, 200, 130], 'solid'], ['Fields at the edge', [214, 222, 186], 'solid'], ['Metro, underground', [30, 80, 200], 'line'], ['Canal bridge', [250, 250, 250], 'solid'], ['Historic', ERA_COL.Historic], ['Victorian', ERA_COL.Victorian], ['Edwardian', ERA_COL.Edwardian], ['Interwar', ERA_COL.Interwar], ['Post-war', ERA_COL.PostWar], ['Late 20th c.', ERA_COL.LateTwentieth], ['Contemporary', ERA_COL.Contemporary]], 'BRACK - STRUCTURE V4 - TOWN 2.4 X 1.3 KM');
   cv.save(process.argv[2]);
   console.log(run.filter((r) => r.id).map((r, i) => `${i + 1} ${r.id} ${r.from.map(Math.round)} -> ${r.to.map(Math.round)}`).join('\n'));
 }

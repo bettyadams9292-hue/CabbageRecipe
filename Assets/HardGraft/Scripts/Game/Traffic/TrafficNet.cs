@@ -334,6 +334,8 @@ namespace HardGraft.Game.Traffic
                 {
                     int m = Mathf.Clamp(Mathf.RoundToInt(l.along[i]), 0, left.Length - 1);
                     float mine = l.way > 0 ? left[m] : right[m], theirs = l.way > 0 ? right[m] : left[m];
+                    // Still beside it until the tail is past: the front may not pull in before then.
+                    for (int q = -5; q <= 1; q++) { int j = Mathf.Clamp(m + q * l.way, 0, left.Length - 1); mine = Mathf.Max(mine, l.way > 0 ? left[j] : right[j]); }
                     float want = l.fromKerb;
                     if (mine > 0) want = Mathf.Max(want, mine + ParkClear + HalfCar);
                     // Room for whoever is coming round the cars on their side: keep in.

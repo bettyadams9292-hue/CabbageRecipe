@@ -19,10 +19,14 @@ namespace HardGraft.Game.People
     public sealed class PeopleCheck : MonoBehaviour
     {
         const string Key = "HardGraft.PeopleCheck";
+        /// <summary>Set once a check can be pointed at the test save folder.</summary>
+        static readonly bool OwnSaves = false;
         static string SaveFile => GameSession.SavePath;
 
         public static string Run(string folder, string streets = "high_street,estate,city")
         {
+            // It would play on, and could write, the player's own save (sfuk.save.v3*): not until checks have a save folder of their own.
+            if (!OwnSaves) return "not run: needs the test save folder (Department 1)";
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed) return "busy";
             Directory.CreateDirectory(folder);
             File.Delete(Path.Combine(folder, "report.txt"));

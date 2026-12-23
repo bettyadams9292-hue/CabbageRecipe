@@ -143,7 +143,11 @@ namespace HardGraft.Game.Core
 
         static Settings value;
         public static event Action<Settings> Changed;
-        static string Path => System.IO.Path.Combine(Application.persistentDataPath, "sfuk.settings.v1.json");
+
+        /// <summary>Play Mode can start without a script reload: read the player's settings afresh each play.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { value = null; Changed = null; }
+        static string Path => System.IO.Path.Combine(SaveStore.Dir, "sfuk.settings.v1.json");
 
         /// <summary>The settings now (read once).</summary>
         public static Settings Get()

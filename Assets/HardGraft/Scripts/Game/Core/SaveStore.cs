@@ -31,8 +31,66 @@ namespace HardGraft.Game.Core
         /// <summary>Why the last write failed: storage | invalid, or null.</summary>
         public static string lastError;
 
+        // ---------------------------------------------------------------- test saves
+        const string ENV = "HG_TEST_SAVES", ENV_AT = "HG_TEST_SAVES_AT";
+        /// <summary>How long an armed switch waits for its play session: a Play pressed later is the player's own.</summary>
+        const double ARM_SECONDS = 15;
+
+        /// <summary>
+        /// Send every save file (slots, sums, backups, snapshots, settings, the first port's file) to a folder of its own
+        /// (persistentDataPath/TestSaves/<paramref name="name"/>) instead of the player's, for a test that enters Play
+        /// Mode by script. Call it just before EnterPlaymode. It holds across script reloads (a process environment
+        /// variable) and switches itself off when that play session ends (or if no play starts within fifteen seconds),
+        /// so pressing Play yourself always gets your own save. <paramref name="fresh"/> empties the test folder first.
+        /// </summary>
+        public static string UseTestSaves(string name = "test", bool fresh = true)
+        {
+            if (string.IsNullOrEmpty(name)) name = "test";
+            // Only a plain name, and only ever a folder inside TestSaves: never anything that could reach the player's own.
+            foreach (var ch in name) if (!(char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')) throw new ArgumentException("Test save folder names are letters, digits, - and _ only: " + name);
+            var root = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.persistentDataPath, "TestSaves"));
+            var dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, name));
+            if (!dir.StartsWith(root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Test save folder must be inside TestSaves");
+            try
+            {
+                if (fresh && Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(dir);
+            }
+            catch { }
+            Environment.SetEnvironmentVariable(ENV, dir);
+            Environment.SetEnvironmentVariable(ENV_AT, DateTime.UtcNow.Ticks.ToString());
+            return dir;
+        }
+
+        /// <summary>Back to the player's own saves.</summary>
+        public static void UseRealSaves()
+        {
+            Environment.SetEnvironmentVariable(ENV, null);
+            Environment.SetEnvironmentVariable(ENV_AT, null);
+        }
+
+        /// <summary>The test folder in use, or null when saves go to the player's own folder.</summary>
+        public static string TestFolder => Environment.GetEnvironmentVariable(ENV);
+
+        /// <summary>Where every save file goes now.</summary>
+        public static string Dir => TestFolder ?? Application.persistentDataPath;
+
+#if UNITY_EDITOR
+        [UnityEditor.InitializeOnLoadMethod]
+        static void WatchPlayMode()
+        {
+            UnityEditor.EditorApplication.playModeStateChanged += s =>
+            {
+                if (s == UnityEditor.PlayModeStateChange.EnteredEditMode) UseRealSaves();
+                // Armed but never used: a Play pressed long after is the player's own.
+                if (s == UnityEditor.PlayModeStateChange.ExitingEditMode && TestFolder != null
+                    && long.TryParse(Environment.GetEnvironmentVariable(ENV_AT), out var at) && (DateTime.UtcNow - new DateTime(at, DateTimeKind.Utc)).TotalSeconds > ARM_SECONDS)
+                    UseRealSaves();
+            };
+        }
+#endif
+
         // ---------------------------------------------------------------- the key-value store (files)
-        static string Dir => Application.persistentDataPath;
         static string PathOf(string key) => System.IO.Path.Combine(Dir, key + ".json");
         static string Get(string key) { try { var p = PathOf(key); return File.Exists(p) ? File.ReadAllText(p) : null; } catch { return null; } }
         static void Put(string key, string v) => File.WriteAllText(PathOf(key), v);
@@ -55,7 +113,9 @@ namespace HardGraft.Game.Core
             set { try { Put(SLOT_KEY, value.ToString()); } catch { } }
         }
 
-        static readonly JsonSerializerSettings Json = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore, MissingMemberHandling = MissingMemberHandling.Ignore, Error = (s, e) => e.ErrorContext.Handled = true };
+        // Replace: a list or dictionary read from the save replaces the default, never adds to it (styles.learned grew
+        // a "street" each load when the default list was reused).
+        static readonly JsonSerializerSettings Json = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore, MissingMemberHandling = MissingMemberHandling.Ignore, ObjectCreationHandling = ObjectCreationHandling.Replace, Error = (s, e) => e.ErrorContext.Handled = true };
 
         public sealed class LoadResult { public SaveData save; public bool recovered; public string from; }
 
@@ -63,13 +123,14 @@ namespace HardGraft.Game.Core
         public static LoadResult Load(int slot = 0)
         {
             if (slot == 0) slot = Slot;
+            lastLoadUnreadable = false;
             var main = Read(MAIN(slot));
             if (main != null) return new LoadResult { save = main };
             var backup = Read(BACKUP(slot));
             if (backup != null) return new LoadResult { save = backup, recovered = true, from = "backup" };
             var snap = Read(SNAP(slot));
             if (snap != null) return new LoadResult { save = snap, recovered = true, from = "snapshot" };
-            if (slot != 1) return null;
+            if (slot != 1) { NoteUnreadable(slot); return null; }
             try
             {
                 var legacy = GameSession.SavePath;
@@ -82,7 +143,36 @@ namespace HardGraft.Game.Core
                 }
             }
             catch { }
+            NoteUnreadable(slot);
             return null;
+        }
+
+        /// <summary>
+        /// The slot had files but none could be read (not the same as empty): set when Load returns null for that reason.
+        /// The game then mustn't save over them; <see cref="Rescue"/> keeps a copy.
+        /// </summary>
+        public static bool lastLoadUnreadable;
+
+        static void NoteUnreadable(int slot)
+        {
+            lastLoadUnreadable = Get(MAIN(slot)) != null || Get(BACKUP(slot)) != null || Get(SNAP(slot)) != null || (slot == 1 && File.Exists(GameSession.SavePath));
+        }
+
+        /// <summary>Copy a slot's files (and the first port's file) to RescuedSaves/&lt;time&gt; beside them. Returns the folder.</summary>
+        public static string Rescue(int slot = 0)
+        {
+            if (slot == 0) slot = Slot;
+            var dir = System.IO.Path.Combine(Dir, "RescuedSaves", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            try
+            {
+                Directory.CreateDirectory(dir);
+                foreach (var k in new[] { MAIN(slot), BACKUP(slot), SNAP(slot) })
+                    foreach (var key in new[] { k, SUM(k) })
+                        if (File.Exists(PathOf(key))) File.Copy(PathOf(key), System.IO.Path.Combine(dir, key + ".json"), true);
+                if (slot == 1 && File.Exists(GameSession.SavePath)) File.Copy(GameSession.SavePath, System.IO.Path.Combine(dir, "hardgraft_save.json"), true);
+            }
+            catch { }
+            return dir;
         }
 
         /// <summary>Write a slot. Refuses, and keeps what's there, if the save doesn't check out.</summary>

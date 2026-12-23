@@ -38,6 +38,18 @@ size from the asset library, clean ground materials, and north-east England ligh
 - Checked: test street rendered at eye level, across the kerb, and from 40 m, dry and wet (scratchpad
   `streetscape/ground_*.png`). Wet here is only a smoothness/darkening test; the real wet look comes with weather (4).
 
+## Performance: levels of detail (in progress)
+- Importer `MeshDetail` (OnPostprocessModel): a mesh over its cap is simplified with `UnityEditor.MeshLodUtility`
+  and the level just under the cap becomes its base (unused vertices dropped); then anything over 2,000 triangles
+  gets a Mesh LOD chain (8 levels) picked by the renderer by screen size. Caps: buildings, characters and vehicles
+  none (vehicles: Dept 7 cuts wheels from the full mesh); nature and parks 12k; building parts, street furniture and
+  fences 6k; food, drinks and jewellery 2k; other props 4k. Per-model caps in `Tools/Assets/detail.txt`.
+- `Tools/Assets/strip.txt` + `MeshScraps`: floating scraps removed on import (House i8oy5h58; Dept 3 uses it for flats).
+- Planned (draft in `Drafts/streetscape-later`): `HGAssetLibrary.Spawn` culls small things by size (1 m ≈ 70 m,
+  litter 25 m, max 250 m; buildings, trees, lamps, poles, vehicles never) and puts street furniture, trees, vehicles
+  and clutter on the "Props" layer.
+- Reimport of the library is booked once (Temp/hg-play.txt) after the trial on ten models.
+
 ## Decisions
 - One scale per model; per-use size differences (main-road lamps) go through `HGAssetLibrary.Spawn(fit)`.
 - No pitch in the library contract: models modelled lying down are either used lying (litter) or unusable.

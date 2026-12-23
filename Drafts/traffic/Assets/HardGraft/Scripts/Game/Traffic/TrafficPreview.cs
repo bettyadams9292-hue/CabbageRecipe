@@ -52,7 +52,7 @@ namespace HardGraft.Game.Traffic
         /// </summary>
         public static void Street(string path, TestTown town, ParkingPlan parking, TrafficSim sim, VehicleLibrary lib, Vector3 eye, Vector3 look)
         {
-            const int W = 1600, H = 900; const float Cell = 0.25f, Reach = 95;
+            const int W = 1600, H = 900; const float Cell = 0.25f, Reach = 70;
             var made = new List<Object>();
             var cam = Camera(made, W, H);
             cam.farClipPlane = 250; cam.nearClipPlane = 0.1f; cam.fieldOfView = 55; cam.backgroundColor = new Color(.70f, .76f, .82f);

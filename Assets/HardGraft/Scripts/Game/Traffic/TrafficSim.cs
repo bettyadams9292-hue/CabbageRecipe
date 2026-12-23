@@ -431,6 +431,7 @@ namespace HardGraft.Game.Traffic
                 if (standing && o.narrowWait == n.id && o.waited > 9 && o.waited > c.waited + 1) return false;      // their turn
                 if (n.mySide && !standing && to / Mathf.Max(o.v, 1) < 3.5f && c.waited < 20) return false;
             }
+            if (n.wideOnly) return true;                    // ordinary traffic runs both ways here: a queue beyond is no reason to wait
             // Room to come out at the far end, and to stand there clear of it with whoever is already waiting at the junction.
             float queue = 0;
             for (int e = heads[l.id]; e >= 0; e = entries[e].next)
@@ -585,7 +586,8 @@ namespace HardGraft.Game.Traffic
             var p = net.At(c.route[0], c.s, out var dir);
             float wb = c.m.Wheelbase;
             float bend = Vector3.SignedAngle(Ahead(c, -1.5f), Ahead(c, 2f), Vector3.up) * Mathf.Deg2Rad / 3.5f;     // + right
-            float want = net.Off(l, c.s) + Mathf.Clamp(-0.38f * wb * wb * bend, -0.55f, 0.55f);
+            float round = net.Off(l, c.s), wide = Mathf.Max(0, c.m.size.x / 2 - TrafficNet.HalfCar);
+            float want = round + wide * Mathf.Clamp01(round * 2) + Mathf.Clamp(-0.38f * wb * wb * bend, -0.35f, 0.35f);
             c.off = fresh ? want : Mathf.MoveTowards(c.off, want, c.v * 0.3f * Dt);
             var front = p + new Vector3(dir.z, 0, -dir.x) * c.off;
             if (fresh) c.rear = front - dir * wb;
