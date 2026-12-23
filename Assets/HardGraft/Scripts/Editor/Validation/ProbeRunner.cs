@@ -59,7 +59,7 @@ namespace HardGraft.EditorTools.Validation
         }
 
         /// <summary>Start a run; its results are written to <paramref name="outFile"/>. Returns why it can't, or null. With <paramref name="hold"/> the booking is kept afterwards, for another run.</summary>
-        public static string Run(string outFile, string label, bool walk = true, bool costs = true, string shots = null, bool inventory = false, bool variants = false, string pipeline = null, int laps = 0, bool hold = false)
+        public static string Run(string outFile, string label, bool walk = true, bool costs = true, string shots = null, bool inventory = false, bool variants = false, string pipeline = null, int laps = 0, bool hold = false, bool fight = false)
         {
             if (pipeline != null && AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(pipeline) == null) return "no pipeline at " + pipeline;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "play mode is on";
@@ -69,7 +69,7 @@ namespace HardGraft.EditorTools.Validation
             // Whatever the game saves goes to a folder of its own; it switches back by itself when play ends.
             try { SaveStore.UseTestSaves("probe"); } catch (Exception e) { SaveStore.UseRealSaves(); if (!hold) Book("free 8", out _); return "no test save folder: " + e.Message; }
             Directory.CreateDirectory("Temp");
-            File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots, inventory, variants, laps }));
+            File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots, inventory, variants, laps, fight }));
             SessionState.SetBool(HoldKey, hold);
             nextKeep = 0;
             SessionState.SetString(TrialKey, pipeline ?? "");

@@ -42,6 +42,7 @@ namespace HardGraft.Game
             if (level == null || level.bounds == null || holder == null) return null;
             spec ??= new StreetBuildSpec();
             LevelData.Load();
+            OwnedMeshes.Sweep();
             var side = StreetSide.From(level, spec.far);
             var b = new SideBuilder(side, spec, holder, lib);
             return b.Run();
@@ -242,8 +243,28 @@ namespace HardGraft.Game
             var g = flat.Emit(root.transform, "ground");
             if (g != null) g.transform.SetAsFirstSibling();
             StreetKit.MakeStatic(root);
-            if (Application.isPlaying) StaticBatchingUtility.Combine(root);
+            PropsLayer();
+            // No static batching: it copied every library model's vertices for each street (5 GB of graphics memory).
+            // Library models keep their shared meshes and materials, so the SRP batcher (or the GPU Resident Drawer)
+            // draws copies together. The meshes made here for this street are destroyed with it.
+            var owned = root.AddComponent<OwnedMeshes>();
+            if (g != null) foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) owned.Add(mf.sharedMesh);
             return root;
+        }
+
+        /// <summary>
+        /// Street furniture on the "Props" layer (lamps, trees, bins, skips, bollards, lanterns, awnings, cars, what you
+        /// can search), so the camera doesn't jam against it; buildings and walls stay on Default.
+        /// </summary>
+        void PropsLayer()
+        {
+            int layer = LayerMask.NameToLayer("Props");
+            if (layer < 0) return;
+            foreach (var t in propsRoot.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+            if (features != null)
+                foreach (Transform c in features)
+                    if (c.name.StartsWith("container") || c.name == "market stall" || c.name == "lockers")
+                        foreach (var t in c.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
         }
 
         Transform Child(string name)
@@ -1020,7 +1041,7 @@ namespace HardGraft.Game
                 {
                     if (!awningRng.Chance(0.75f) || aw == null || !KeepBuilding(u.cx)) continue;
                     float span = u.w * 0.82f;
-                    var go = StreetKit.Spawn(aw, furniture, new Vector3(u.cx, Mathf.Max(2.3f, fasciaY - 0.35f - aw.size.y), -back - aw.size.z / 2 - 0.05f), ToRoad, 1f);
+                    var go = StreetKit.Spawn(aw, propsRoot, new Vector3(u.cx, Mathf.Max(2.3f, fasciaY - 0.35f - aw.size.y), -back - aw.size.z / 2 - 0.05f), ToRoad, 1f);
                     if (go != null)
                     {
                         go.transform.localScale = new Vector3(span / Mathf.Max(0.5f, aw.size.x), 1, 1);
@@ -1207,14 +1228,14 @@ namespace HardGraft.Game
                 // Its arm out over the road (the library's lamps look down +Z with their heads).
                 if (lamp != null)
                 {
-                    var go = StreetKit.Spawn(lamp, furniture, L(lx, z), ToRoad, 1f);
+                    var go = StreetKit.Spawn(lamp, propsRoot, L(lx, z), ToRoad, 1f);
                     if (go != null) go.name = "street lamp";
                 }
                 else
                 {
-                    Block(furniture, "street lamp", L(lx, z), new Vector3(0.16f, 6.3f, 0.16f), StreetKit.Colour(Hex("#3a3e42"), 0.4f));
+                    Block(propsRoot, "street lamp", L(lx, z), new Vector3(0.16f, 6.3f, 0.16f), StreetKit.Colour(Hex("#3a3e42"), 0.4f));
                 }
-                Box(furniture, "lamp solid", L(lx, z), new Vector3(0.2f, 3f, 0.2f));
+                Box(propsRoot, "lamp solid", L(lx, z), new Vector3(0.2f, 3f, 0.2f));
             }
         }
 
@@ -1262,9 +1283,9 @@ namespace HardGraft.Game
                 if (stock.Count > 0)
                 {
                     var t = stock[(int)(rng.U() % (uint)stock.Count)];
-                    StreetKit.Spawn(t, furniture, L(x, z), Quaternion.Euler(0, rng.Next() * 360, 0), 0.9f + rng.Next() * 0.2f);
+                    StreetKit.Spawn(t, propsRoot, L(x, z), Quaternion.Euler(0, rng.Next() * 360, 0), 0.9f + rng.Next() * 0.2f);
                 }
-                Box(furniture, "tree solid", L(x, z), new Vector3(0.35f, 3f, 0.35f));
+                Box(propsRoot, "tree solid", L(x, z), new Vector3(0.35f, 3f, 0.35f));
             }
         }
 

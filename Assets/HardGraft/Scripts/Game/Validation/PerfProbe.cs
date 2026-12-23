@@ -82,7 +82,7 @@ namespace HardGraft.Game.Validation
             a.loadSave = false;
             a.autoSave = false;
             // No fights: a ring would hold the player, and an enemy costs time. The levels get theirs back in OnDisable.
-            if (LevelData.Levels != null)
+            if (LevelData.Levels != null && (bool?)o["fight"] != true)
                 foreach (var l in LevelData.Levels.Values)
                     if (l.encounters != null && l.encounters.Length > 0) { fights.Add((l, l.encounters)); l.encounters = Array.Empty<LevelData.Encounter>(); }
             Shell.ShellState.MenuShown = true;
@@ -229,8 +229,10 @@ namespace HardGraft.Game.Validation
             results["markersWatched"] = causes.Count;
             var views = new JArray(); results["views"] = views;
             int laps = (int?)order["laps"] ?? 0;
+            bool fight = (bool?)order["fight"] == true;
             if (laps > 0) yield return Laps(results, laps);
-            for (int i = 0; i < (laps > 0 ? 0 : Views.Length); i++)
+            if (fight) yield return Fight(results);
+            for (int i = 0; i < (laps > 0 || fight ? 0 : Views.Length); i++)
             {
                 var v = Views[i];
                 if (!Stand(v.street, v.x, v.height, v.yaw, v.pitch)) { views.Add(new JObject { ["name"] = v.name, ["missing"] = true }); continue; }
@@ -258,7 +260,7 @@ namespace HardGraft.Game.Validation
                 if ((bool?)order["variants"] == true && (i == 0 || i == 2)) yield return Variants(done);
                 if (i == 0 || i == 3) if ((bool?)order["costs"] == true) { yield return Costs(results, v.name); }
             }
-            if (laps == 0 && (bool?)order["walk"] != false) yield return Walk(results);
+            if (laps == 0 && !fight && (bool?)order["walk"] != false) yield return Walk(results);
             results["errors"] = errors;
             results["errorTexts"] = new JArray(errorTexts);
             var file = (string)order["out"];
@@ -346,7 +348,7 @@ namespace HardGraft.Game.Validation
 
         Vector3 stood;
         int away, ringed; float furthest;
-        void Hold()
+        void Hold(bool openRing = true)
         {
             var p = world.Player;
             if (p == null) return;
@@ -354,7 +356,7 @@ namespace HardGraft.Game.Validation
             float off = new Vector2(p.pos.x - stood.x, p.pos.z - stood.z).magnitude;
             if (off > 3) { away++; furthest = Mathf.Max(furthest, off); }
             // A fight would hold the player in its ring, and the probe has to leave.
-            if (world.Arena.lockRadius > 0) { ringed++; world.Arena.lockRadius = 0; }
+            if (openRing && world.Arena.lockRadius > 0) { ringed++; world.Arena.lockRadius = 0; }
             p.pos.x = stood.x; p.pos.z = stood.z;
             p.vitals.Reset();
         }
@@ -421,6 +423,41 @@ namespace HardGraft.Game.Validation
             yield return Resources.UnloadUnusedAssets();
             Meshes(out int after, out long left);
             results["afterUnloadUnused"] = new JObject { ["meshObjects"] = after, ["meshObjectsMB"] = left / 1048576 };
+        }
+
+        /// <summary>
+        /// The estate's own fight as a player meets it: across its line, then left alone in the ring for 40 s with the game's own
+        /// camera, never losing health. Every frame over 45 ms is listed with what it was doing.
+        /// </summary>
+        IEnumerator Fight(JObject results)
+        {
+            float line = float.NaN;
+            var lv = LevelData.Get("estate");
+            if (lv != null && lv.encounters != null) foreach (var e in lv.encounters) { line = e.triggerX; break; }
+            if (float.IsNaN(line)) { results["fight"] = new JObject { ["missing"] = "no encounter on the estate" }; yield break; }
+            Stand("estate", line - 4, 1.7f, 0, 2);
+            yield return Settle();
+            town.StreetPoint("estate", line + 1, 5, out var to, out _);
+            var from = stood;
+            brain.enabled = true;
+            for (int f = 0; f < 60 && world.Arena.lockRadius <= 0 && Enemies() == 0; f++) { stood = Vector3.Lerp(from, to, (f + 1) / 40f); Hold(false); yield return null; }
+            var proof = Proof();
+            Clear();
+            var slow = new JArray();
+            int most = 0; float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 40)
+            {
+                world.Player.vitals.Reset();
+                yield return null;
+                most = Mathf.Max(most, Enemies());
+                int had = frames.Count;
+                Sample();
+                if (frames.Count > had && frames[frames.Count - 1] > 45 && slow.Count < 60) slow.Add(Cause(Time.realtimeSinceStartup - t0));
+            }
+            var r = Result("a fight on the estate, 40 s");
+            r["proof"] = proof; r["ended"] = Proof(); r["mostEnemies"] = most; r["ring"] = Math.Round(world.Arena.lockRadius, 1); r["slowFrames"] = slow;
+            results["fight"] = r;
+            brain.enabled = false;
         }
 
         static Dictionary<string, (int n, long bytes)> Meshes(out int count, out long bytes)
@@ -550,9 +587,30 @@ namespace HardGraft.Game.Validation
             var idx = new int[sum.Length]; for (int i = 0; i < idx.Length; i++) idx[i] = i;
             Array.Sort(idx, (a, b) => sum[b].CompareTo(sum[a]));
             var top = new JArray();
-            for (int i = 0; i < Mathf.Min(60, idx.Length); i++) top.Add(Math.Round(sum[idx[i]] / N, 3) + "  " + rs[idx[i]].name);
+            var phases = new JArray();      // every step of the frame, so what the list above misses shows up
+            foreach (var i in idx)
+            {
+                var n = rs[i].name; double ms = sum[i] / N;
+                if (ms > 1000) continue;    // not a time, whatever it says
+                if (top.Count < 60) top.Add(Math.Round(ms, 3) + "  " + n);
+                int cut = n.IndexOf('/') + 1;
+                foreach (var p in new[] { "Initialization.", "EarlyUpdate.", "FixedUpdate.", "PreUpdate.", "Update.", "PreLateUpdate.", "PostLateUpdate." })
+                    if (string.CompareOrdinal(n, cut, p, 0, p.Length) == 0) { if (ms > 0.02) phases.Add(Math.Round(ms, 3) + "  " + n.Substring(cut)); break; }
+            }
+            int skins = 0, seen = 0, bones = 0, always = 0;
+            foreach (var r in FindObjectsByType<SkinnedMeshRenderer>())
+            {
+                if (!r.enabled) continue;
+                skins++; bones += r.bones.Length;
+                if (r.isVisible) seen++;
+                if (r.updateWhenOffscreen) always++;
+            }
             if (results["costs"] == null) results["costs"] = new JObject();
             results["costs"][name] = top;
+            if (results["phases"] == null) results["phases"] = new JObject();
+            results["phases"][name] = phases;
+            if (results["skinning"] == null) results["skinning"] = new JObject();
+            results["skinning"][name] = new JObject { ["people"] = FindObjectsByType<HumanRigView>().Length, ["skinnedMeshes"] = skins, ["visible"] = seen, ["bones"] = bones, ["updatedOffscreen"] = always };
         }
     }
 }

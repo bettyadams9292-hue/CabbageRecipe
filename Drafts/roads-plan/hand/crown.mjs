@@ -21,7 +21,7 @@ export default {
     // A: west of Crown Lane, set out square to Station Road: streets north from Crown Lane to Leazes Road, the estate's
     // edge road along the farm; short rows between them, staggered from one block to the next.
     { name: 'Oak Road', cls: 'Residential', from: 'Crown Lane', to: 'Leazes Road', pts: [[-150, 360], [-148, 450], [-152, 560], [-150, 665]] },
-    { name: 'Lime Road', cls: 'Residential', from: 'Crown Lane', to: 'Leazes Road', pts: [[-60, 405], [-58, 500], [-62, 600], [-60, 669]] },
+    { name: 'Lime Road', cls: 'Residential', from: 'Crown Lane', to: 'Leazes Road', pts: [[-40, 415], [-56, 500], [-62, 600], [-60, 669]] },
     { name: 'Elm Avenue', cls: 'Residential', from: 'Crown Lane', to: 'Leazes Road', pts: [[45, 469], [35, 540], [30, 610], [32, 675]] },
     { name: 'Cherry Road', cls: 'Residential', from: 'Crown Lane', to: 'Leazes Road', pts: [[128, 533], [122, 600], [122, 682]] },
     { name: 'Hawthorn Road', cls: 'Residential', from: 'Station Road', to: 'Oak Road', pts: [[-237, 450], [-149, 452]] },
