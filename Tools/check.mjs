@@ -58,9 +58,13 @@ const compile = (name) => new Promise((done) => {
   execFile(`${data}/dotnet.exe`, [`${data}/sdk/${sdk}/Roslyn/bincore/csc.dll`, '-noconfig', '@' + file], { maxBuffer: 1 << 26 }, (e, so, se) =>
     done({ ok: !e, errors: (so + se).split(/\r?\n/).filter((l) => / error /.test(l) || (e && /^error/.test(l))) }));
 });
-let ok = true;
+let ok = true, rebuilt = false;
 try {
   for (const name of ['Sim', 'Anim', 'Game', 'Editor']) {
+    // Sim and Anim as Unity last built them, when nothing in them has changed since.
+    const built = `Library/ScriptAssemblies/HardGraft.${name}.dll`;
+    if ((name === 'Sim' || (name === 'Anim' && !rebuilt)) && existsSync(built) && sources(name).every((p) => p.startsWith('Assets/') && statSync(p).mtimeMs < statSync(built).mtimeMs)) { copyFileSync(built, join(out, `HardGraft.${name}.dll`)); console.log(`${name}: unchanged`); continue; }
+    rebuilt = true;
     const r = await compile(name);
     console.log(`${name}: ${r.ok ? 'ok' : r.errors.length + ' errors'}`);
     if (!r.ok) { ok = false; console.log([...new Set(r.errors)].slice(0, 40).join('\n') || 'compiler failed to run'); break; }

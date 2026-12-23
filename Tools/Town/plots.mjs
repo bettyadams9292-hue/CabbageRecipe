@@ -3,7 +3,7 @@
 import { shrink, add, sub, mul, dot, len, norm, left, lerp, rng, inPoly, bbox, atS, cumul, centroid, ribbon, lineDist } from './geo.mjs';
 import { RIVER, CANAL, RAIL, BURN, corridor } from './skeleton.mjs';
 import { OPEN, BEHIND } from './streets.mjs';
-import { half } from './network.mjs';
+import { half, HEAD_R } from './network.mjs';
 import { H, P } from './houses.mjs';
 
 const C = 0.5, X0 = -1520, Z0 = -700, NX = 5900, NZ = 3200;
@@ -20,6 +20,9 @@ export class Land {
         for (let j = j0; j <= j1; j++) { const pz = Z0 + (j + 0.5) * C; for (let k = i0; k <= i1; k++) { const px = X0 + (k + 0.5) * C; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = a[0] + dx * t - px, ez = a[1] + dz * t - pz, d2 = ex * ex + ez * ez, q = j * NX + k, m = f[q] + h; if (d2 < m * m) f[q] = Math.sqrt(d2) - h; } }
       }
     }
+    // Turning heads: the circle and the pavement round it.
+    for (const n of net.nodes) if (n.kind === 'TurningHead') { const st = net.S[n.arms[0].street], h = HEAD_R + st.fw, R = h + 20, [cx, cz] = n.p;
+      for (let j = Math.max(0, Math.floor((cz - R - Z0) / C)); j <= Math.min(NZ - 1, Math.ceil((cz + R - Z0) / C)); j++) for (let k = Math.max(0, Math.floor((cx - R - X0) / C)); k <= Math.min(NX - 1, Math.ceil((cx + R - X0) / C)); k++) { const d = Math.hypot(X0 + (k + 0.5) * C - cx, Z0 + (j + 0.5) * C - cz) - h, q = j * NX + k; if (d < this.road[q]) this.road[q] = d; } }
     // Land that isn't for plots (negative: why).
     this.fill(RIVER, -1); this.fill(ribbon(CANAL, 20), -2); this.fill(ribbon(RAIL, 16), -3); this.fill(ribbon(BURN, 12), -4);
     OPEN.forEach((o, i) => this.fill(o.pts, -100 - i)); net.game.streets.forEach((g, i) => this.fill(corridor(g, 0.6), -300 - i));
