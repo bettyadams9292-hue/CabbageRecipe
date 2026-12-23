@@ -77,7 +77,7 @@ Use the tool, never the file `Temp/hg-play.txt` by hand:
   last refresh. If this fails, the booking is no longer yours: stop, and don't use the results.
 - `node Tools/book.mjs free 8` when you're out of play. It never removes someone else's booking.
 
-When the reason starts with "measuring", nobody runs heavy work outside Unity either (soaks, renders, big scripts): it
+When the reason starts with "measuring", or Department 8 holds the booking at all, nobody runs heavy work outside Unity either (soaks, renders, big scripts): it
 slows the machine and spoils the frame times. Check with `node Tools/book.mjs who`.
 
 Code that books from inside Unity follows the same rules: check whose it is before writing or deleting. While Unity is
