@@ -236,6 +236,7 @@ namespace HardGraft.Game
             features ??= Child("features");
             Props();
             Frontage();
+            Backs();
             Features();
             Lamps();
             Trees();

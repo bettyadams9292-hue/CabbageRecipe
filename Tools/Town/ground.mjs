@@ -1,6 +1,6 @@
 // The land that isn't road or plot: what each metre of it is, what stands on it, and what it's fenced with.
 import { add, sub, mul, dot, len, norm, left, lerp, rng, atS, cumul, segDist, inPoly, bbox, area, densify, nearestOn } from './geo.mjs';
-import { RIVER, CANAL, RAIL, BURN } from './skeleton.mjs';
+import { RIVER, CANAL, RAIL, BURN, corridor } from './skeleton.mjs';
 import { OPEN, BEHIND } from './streets.mjs';
 import { half } from './network.mjs';
 import { H, P } from './houses.mjs';
@@ -12,7 +12,8 @@ export const GX = -1520, GZ = -700, GW = 2950, GH = 1600;
 
 export function ground(net, ps, land, det) {
   const g = new Uint8Array(GW * GH), free = new Uint8Array(GW * GH), P0 = (q) => [GX + (q % GW) + 0.5, GZ + Math.floor(q / GW) + 0.5], q0 = (p) => { const i = Math.floor(p[0] - GX), j = Math.floor(p[1] - GZ); return i < 0 || j < 0 || i >= GW || j >= GH ? -1 : j * GW + i; };
-  for (let q = 0; q < g.length; q++) { const p = P0(q), o = land.ownAt(p); if (o === -1 || o === -2 || o === -4) g[q] = id('water'); else if (o === -3) g[q] = id('rail'); else if (o <= -300) g[q] = id('game'); else if (o <= -100) g[q] = id(OPEN[-100 - o].k); else if (o === 0 && land.roadAt(p) > 0 && land.laneAt(p) > 0) free[q] = 1; }
+  const yards = net.game.streets.map((s) => corridor(s, -0.7));   // the ragged edge of this lies under the yard walls (StreetBacks.cs)
+  for (let q = 0; q < g.length; q++) { const p = P0(q), o = land.ownAt(p); if (o === -1 || o === -2 || o === -4) g[q] = id('water'); else if (o === -3) g[q] = id('rail'); else if (o <= -300) { if (inPoly(p, yards[-300 - o])) g[q] = id('game'); else free[q] = 1; } else if (o <= -100) g[q] = id(OPEN[-100 - o].k); else if (o === 0 && land.roadAt(p) > 0 && land.laneAt(p) > 0) free[q] = 1; }
   // Canal and burn: open land either side of the water, not water the width of the band.
   const bank = (pts, w, k) => { const s = cumul(pts); for (let q = 0; q < g.length; q++) if (g[q] === id('water')) { const p = P0(q); if (land.ownAt(p) === (pts === CANAL ? -2 : -4) && nearestOn(pts, p).d > w) g[q] = id(k); } }; bank(CANAL, 5, 'canalside'); bank(BURN, 2.2, 'dene');
   // Patches, joined only where they're at least 3 m wide.

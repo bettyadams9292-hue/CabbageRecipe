@@ -382,7 +382,7 @@ namespace HardGraft.Game.Validation
                 float end = Time.realtimeSinceStartup + 6;
                 while (Time.realtimeSinceStartup < end)
                 {
-                    yield return Frames(4);
+                    yield return Secs(0.1f);   // by time: at 200 frames a second nobody gets 5 cm in four frames
                     foreach (var c in peds.civilians)
                     {
                         if (c.view == null || !c.view.isActiveAndEnabled) continue;
@@ -398,7 +398,7 @@ namespace HardGraft.Game.Validation
                     }
                 }
                 float Pct(List<float> l, float q) => l.Count == 0 ? -1 : l.OrderBy(x => x).ElementAt((int)((l.Count - 1) * q));
-                Say($"{street}: {peds.civilians.Count} people, {offs.Count} samples of someone walking");
+                Say($"{street}: {1 / Mathf.Max(0.0001f, Time.smoothDeltaTime):0} fps, {peds.civilians.Count} people, {offs.Count} samples of someone walking");
                 Say($"  the object's front against its travel: middle {Pct(offs, .5f):0} deg, 95% under {Pct(offs, .95f):0}");
                 Say($"  the BODY's front (hips) against its travel: middle {Pct(bodyOffs, .5f):0} deg, 95% under {Pct(bodyOffs, .95f):0}");
                 foreach (var g in worst.GroupBy(w => w.who).OrderByDescending(g => g.Count()).Take(6)) Say($"  {g.Count()} x {g.Key}, about {g.Average(w => w.off):0} deg");
@@ -418,7 +418,7 @@ namespace HardGraft.Game.Validation
                     bool shot = false;
                     for (int n = 0; n < 12; n++)
                     {
-                        yield return Frames(6);
+                        yield return Secs(0.1f);
                         for (int i = 0; i < sent.Count; i++)
                         {
                             var (c, was) = sent[i]; if (c.view == null || c.crossTo == null) continue;
