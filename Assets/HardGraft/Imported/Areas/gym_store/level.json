@@ -1,0 +1,387 @@
+{
+ "id": "gym_store",
+ "def": {
+  "id": "gym_store",
+  "name": "PureGraft Fitness",
+  "district": "Leisure Park",
+  "theme": "gym_store",
+  "bounds": {
+   "minX": 0,
+   "maxX": 22,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "leisure",
+    "toEntry": "irontemple",
+    "label": "Back out to Leisure Park"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 22,
+    "label": "PUREGRAFT — HOME GYM EQUIPMENT",
+    "colour": "#2a2c30"
+   }
+  ],
+  "props": [
+   {
+    "kind": "gym_kit",
+    "item": "dumbbells",
+    "x": 3,
+    "z": -1.85,
+    "size": [
+     0.65,
+     0.3
+    ],
+    "solid": true,
+    "plinth": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "barbell",
+    "x": 5.2,
+    "z": -1.75,
+    "size": [
+     0.75,
+     0.4
+    ],
+    "solid": true,
+    "plinth": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "treadmill",
+    "x": 7.9,
+    "z": -1.7,
+    "size": [
+     0.9,
+     0.4
+    ],
+    "solid": true,
+    "plinth": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "exercise_bike",
+    "x": 10.3,
+    "z": -1.8,
+    "size": [
+     0.6,
+     0.3
+    ],
+    "solid": true,
+    "plinth": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "bag",
+    "x": 12.2,
+    "z": -1.55,
+    "size": [
+     0.3,
+     0.3
+    ],
+    "solid": true,
+    "plinth": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "mat",
+    "x": 14.6,
+    "z": -1.3,
+    "size": [
+     0.75,
+     0.8
+    ],
+    "solid": false,
+    "plinth": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "speed_ball",
+    "x": 16.3,
+    "z": -2,
+    "size": [
+     0.3,
+     0.2
+    ],
+    "solid": false,
+    "plinth": true
+   },
+   {
+    "kind": "shop_counter",
+    "x": 19.2,
+    "z": -0.6
+   },
+   {
+    "kind": "gym_prop",
+    "item": "plate_stack",
+    "x": 4,
+    "z": -2.15,
+    "size": [
+     0.2,
+     0.2
+    ],
+    "solid": false
+   },
+   {
+    "kind": "gym_prop",
+    "item": "plate_stack_b",
+    "x": 6.45,
+    "z": -2.15,
+    "size": [
+     0.2,
+     0.2
+    ],
+    "solid": false
+   },
+   {
+    "kind": "gym_prop",
+    "item": "dumbbell_medium",
+    "x": 13.3,
+    "z": -2.2,
+    "size": [
+     0.16,
+     0.16
+    ],
+    "solid": false
+   },
+   {
+    "kind": "gym_prop",
+    "item": "incline_bench",
+    "x": 17.55,
+    "z": -1.9,
+    "size": [
+     0.45,
+     0.22
+    ],
+    "solid": true
+   },
+   {
+    "kind": "gym_kit",
+    "x": 4,
+    "z": 3,
+    "item": "treadmill"
+   },
+   {
+    "kind": "gym_kit",
+    "x": 7,
+    "z": 3,
+    "item": "treadmill"
+   },
+   {
+    "kind": "gym_kit",
+    "x": 10,
+    "z": 3.2,
+    "item": "exercise_bike"
+   },
+   {
+    "kind": "gym_kit",
+    "x": 13.5,
+    "z": 4.4,
+    "item": "dumbbells"
+   },
+   {
+    "kind": "gym_kit",
+    "x": 17,
+    "z": 3.2,
+    "item": "bag"
+   },
+   {
+    "kind": "gym_kit",
+    "x": 19.6,
+    "z": 4.2,
+    "item": "mat",
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "gymMirror",
+    "x": 9,
+    "z": -2,
+    "size": [
+     1.06,
+     0.07
+    ],
+    "wallY": 0,
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "olympicBar20kg",
+    "x": 6,
+    "z": 4.9,
+    "size": [
+     1.1,
+     0.05
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "safeSmall",
+    "x": 18.4,
+    "z": 2.1,
+    "size": [
+     0.28,
+     0.26
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "safeMedium",
+    "x": 19.6,
+    "z": 2.3,
+    "size": [
+     0.43,
+     0.4
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "squatRack",
+    "x": 3.4,
+    "z": 4.3,
+    "size": [
+     1.02,
+     0.65
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "dumbbellRack",
+    "x": 11.5,
+    "z": 4.9,
+    "size": [
+     0.95,
+     0.3
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "gym_counter",
+    "x": 3,
+    "z": -1,
+    "label": "Dumbbell rack: strength",
+    "tab": "dumbbells"
+   },
+   {
+    "id": "gym_counter",
+    "x": 5.2,
+    "z": -0.9,
+    "label": "Barbell & squat rack: strength",
+    "tab": "barbell"
+   },
+   {
+    "id": "gym_counter",
+    "x": 7.9,
+    "z": -0.9,
+    "label": "Treadmill: stamina",
+    "tab": "treadmill"
+   },
+   {
+    "id": "gym_counter",
+    "x": 10.3,
+    "z": -1,
+    "label": "Exercise bike: conditioning",
+    "tab": "exercise_bike"
+   },
+   {
+    "id": "gym_counter",
+    "x": 12.2,
+    "z": -0.85,
+    "label": "Heavy bag: punch power",
+    "tab": "bag"
+   },
+   {
+    "id": "gym_counter",
+    "x": 14.6,
+    "z": 0.3,
+    "label": "Training mat: agility",
+    "tab": "mat"
+   },
+   {
+    "id": "gym_counter",
+    "x": 16.3,
+    "z": -1,
+    "label": "Speed ball: technique",
+    "tab": "speed_ball"
+   },
+   {
+    "id": "gym_counter",
+    "x": 19.2,
+    "z": 0.2,
+    "label": "Talk to Sam (all equipment)",
+    "tab": "dumbbells",
+    "npc": {
+     "name": "Sam",
+     "seed": 4471,
+     "body": "male",
+     "top": "vest",
+     "topColour": "#9a1c1c",
+     "dz": -1.65
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 4,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16054527,
+    "intensity": 12.5,
+    "range": 13.4
+   },
+   {
+    "x": 11,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16054527,
+    "intensity": 12.5,
+    "range": 13.4
+   },
+   {
+    "x": 18,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16774368,
+    "intensity": 10,
+    "range": 12.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Kit out the home gym. Everything’s delivered and set up for you.",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3952205766340438
+  },
+  "max": {
+   "x": 22.299999237060547,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

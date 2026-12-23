@@ -1,0 +1,284 @@
+{
+ "id": "barber_shop",
+ "def": {
+  "id": "barber_shop",
+  "name": "Peaky Barbers",
+  "district": "High Street",
+  "theme": "shop",
+  "bounds": {
+   "minX": 0,
+   "maxX": 14,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "high_street",
+    "toEntry": "barber",
+    "label": "Back out to the High Street"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 14,
+    "label": "PEAKY BARBERS — WALK-INS WELCOME",
+    "colour": "#f2efe8"
+   }
+  ],
+  "props": [
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 1.9,
+    "z": -1.85,
+    "size": [
+     0.25,
+     0.25
+    ],
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "barber_station",
+    "x": 4.4,
+    "z": -1.42
+   },
+   {
+    "kind": "barber_chair",
+    "x": 4.4,
+    "z": -0.9
+   },
+   {
+    "kind": "barber_station",
+    "x": 7.4,
+    "z": -1.42
+   },
+   {
+    "kind": "barber_chair",
+    "x": 7.4,
+    "z": -0.9
+   },
+   {
+    "kind": "barber_station",
+    "x": 10.4,
+    "z": -1.42
+   },
+   {
+    "kind": "barber_chair",
+    "x": 10.4,
+    "z": -0.9
+   },
+   {
+    "kind": "basin",
+    "x": 12.6,
+    "z": -1.35
+   },
+   {
+    "kind": "shop_shelf",
+    "x": 13.5,
+    "z": -1.4,
+    "size": [
+     0.6,
+     0.25
+    ]
+   },
+   {
+    "kind": "furniture",
+    "item": "poster_frame",
+    "x": 5.9,
+    "z": -2,
+    "size": [
+     0.32,
+     0.03
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 1.95
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_clock",
+    "x": 8.9,
+    "z": -2,
+    "size": [
+     0.22,
+     0.04
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 2.35
+   },
+   {
+    "kind": "furniture",
+    "item": "poster_frame",
+    "x": 11.9,
+    "z": -2,
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 1.95
+   },
+   {
+    "kind": "furniture",
+    "item": "rug_long",
+    "x": 7.4,
+    "z": 0,
+    "size": [
+     1.2,
+     0.7
+    ],
+    "colour": "#1b1d22",
+    "solid": false
+   },
+   {
+    "kind": "shop_counter",
+    "x": 3,
+    "z": 4.6,
+    "size": [
+     0.9,
+     0.4
+    ]
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 13.2,
+    "z": 4.8,
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "gymMirror",
+    "x": 4.4,
+    "z": -2,
+    "size": [
+     1.06,
+     0.07
+    ],
+    "wallY": 0.55,
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "gymMirror",
+    "x": 7.4,
+    "z": -2,
+    "size": [
+     1.06,
+     0.07
+    ],
+    "wallY": 0.55,
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "gymMirror",
+    "x": 10.4,
+    "z": -2,
+    "size": [
+     1.06,
+     0.07
+    ],
+    "wallY": 0.55,
+    "solid": false
+   },
+   {
+    "kind": "decor",
+    "item": "waitingSofa",
+    "x": 7.6,
+    "z": 5,
+    "size": [
+     0.88,
+     0.36
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "chalkboardMenu",
+    "x": 1.6,
+    "z": 2.4,
+    "size": [
+     0.43,
+     0.22
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "barber_chair",
+    "x": 8.2,
+    "z": 0.1,
+    "label": "Get a cut (Vinny, the barber)",
+    "npc": {
+     "name": "Vinny",
+     "seed": 7340,
+     "body": "male",
+     "top": "tshirt",
+     "topColour": "#1b1d22",
+     "skinTone": "#b07752",
+     "hair": "afro",
+     "hairColour": "#0e0b09",
+     "dz": -0.95
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 4.4,
+    "y": 2.7,
+    "z": 1.4000000000000001,
+    "colour": 16775408,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 7.4,
+    "y": 2.7,
+    "z": 1.4000000000000001,
+    "colour": 16775408,
+    "intensity": 11.25,
+    "range": 11.4
+   },
+   {
+    "x": 10.4,
+    "y": 2.7,
+    "z": 1.4000000000000001,
+    "colour": 16775408,
+    "intensity": 11.25,
+    "range": 11.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Sit in Vinny’s chair: haircuts, beards, colour",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 14.300000190734863,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

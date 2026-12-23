@@ -1,0 +1,277 @@
+{
+ "id": "casino",
+ "def": {
+  "id": "casino",
+  "name": "The Grand Gamble",
+  "district": "City Centre",
+  "theme": "casino",
+  "bounds": {
+   "minX": 0,
+   "maxX": 26,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "city",
+    "toEntry": "casino",
+    "label": "Back out to Market Square"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 26,
+    "label": "THE GRAND GAMBLE",
+    "colour": "#3a0e14"
+   }
+  ],
+  "props": [
+   {
+    "kind": "casino_cage",
+    "x": 4,
+    "z": -0.6
+   },
+   {
+    "kind": "prize_podium",
+    "x": 9.4,
+    "z": -1
+   },
+   {
+    "kind": "slot_machine",
+    "x": 13.4,
+    "z": -1.75
+   },
+   {
+    "kind": "slot_machine",
+    "x": 14.3,
+    "z": -1.75
+   },
+   {
+    "kind": "slot_machine",
+    "x": 15.2,
+    "z": -1.75
+   },
+   {
+    "kind": "slot_machine",
+    "x": 16.1,
+    "z": -1.75
+   },
+   {
+    "kind": "roulette_table",
+    "x": 19.2,
+    "z": -0.45
+   },
+   {
+    "kind": "blackjack_table",
+    "x": 23.2,
+    "z": -0.45
+   },
+   {
+    "kind": "roulette_table",
+    "x": 5.5,
+    "z": 3.2
+   },
+   {
+    "kind": "blackjack_table",
+    "x": 11.5,
+    "z": 3.4
+   },
+   {
+    "kind": "blackjack_table",
+    "x": 16.8,
+    "z": 3
+   },
+   {
+    "kind": "slot_machine",
+    "x": 20.6,
+    "z": 4.8
+   },
+   {
+    "kind": "slot_machine",
+    "x": 21.5,
+    "z": 4.8
+   },
+   {
+    "kind": "slot_machine",
+    "x": 22.4,
+    "z": 4.8
+   },
+   {
+    "kind": "slot_machine",
+    "x": 23.3,
+    "z": 4.8
+   },
+   {
+    "kind": "slot_machine",
+    "x": 24.2,
+    "z": 4.8
+   },
+   {
+    "kind": "slot_machine",
+    "x": 20.6,
+    "z": 2.4,
+    "rot": 2
+   },
+   {
+    "kind": "slot_machine",
+    "x": 21.5,
+    "z": 2.4,
+    "rot": 2
+   },
+   {
+    "kind": "slot_machine",
+    "x": 22.4,
+    "z": 2.4,
+    "rot": 2
+   },
+   {
+    "kind": "slot_machine",
+    "x": 23.3,
+    "z": 2.4,
+    "rot": 2
+   },
+   {
+    "kind": "slot_machine",
+    "x": 24.2,
+    "z": 2.4,
+    "rot": 2
+   },
+   {
+    "kind": "decor",
+    "item": "pottedTree",
+    "x": 1.2,
+    "z": 2.4,
+    "size": [
+     0.47,
+     0.54
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "f05_12",
+    "x": 8.4,
+    "z": 5,
+    "size": [
+     1.14,
+     0.46
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "casino_cashier",
+    "x": 4,
+    "z": 0.2,
+    "label": "Cashier (Vee): prize draw and the motor competition",
+    "npc": {
+     "name": "Vee",
+     "seed": 8812,
+     "body": "female",
+     "top": "coat",
+     "topColour": "#1a1a1a",
+     "dz": -1.65
+    }
+   },
+   {
+    "id": "casino_slots",
+    "x": 14.75,
+    "z": -0.9,
+    "label": "Play the slots"
+   },
+   {
+    "id": "casino_roulette",
+    "x": 19.2,
+    "z": 0.55,
+    "label": "Roulette table",
+    "npc": {
+     "name": "Marco",
+     "seed": 6604,
+     "body": "male",
+     "top": "coat",
+     "topColour": "#1a1a1a",
+     "dz": -2
+    }
+   },
+   {
+    "id": "casino_blackjack",
+    "x": 23.2,
+    "z": 0.55,
+    "label": "Blackjack table",
+    "npc": {
+     "name": "Jade",
+     "seed": 4417,
+     "body": "female",
+     "top": "coat",
+     "topColour": "#1a1a1a",
+     "dz": -2
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 4,
+    "y": 2.8,
+    "z": 2,
+    "colour": 16760944,
+    "intensity": 11.25,
+    "range": 13.4
+   },
+   {
+    "x": 10,
+    "y": 2.8,
+    "z": 2,
+    "colour": 16769184,
+    "intensity": 12.5,
+    "range": 13.4
+   },
+   {
+    "x": 15,
+    "y": 2.6,
+    "z": 1.6,
+    "colour": 16730784,
+    "intensity": 7.5,
+    "range": 10.4
+   },
+   {
+    "x": 21,
+    "y": 2.8,
+    "z": 2,
+    "colour": 16760944,
+    "intensity": 11.25,
+    "range": 13.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Slots, roulette, blackjack, and a motor on the podium. Play responsibly: it’s only game money.",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -3.2560380488748586
+  },
+  "max": {
+   "x": 26.299999237060547,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

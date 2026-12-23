@@ -1,0 +1,416 @@
+{
+ "id": "docks",
+ "def": {
+  "id": "docks",
+  "name": "Canal Docks",
+  "district": "Canal Docks",
+  "theme": "docks",
+  "bounds": {
+   "minX": 0,
+   "maxX": 96,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 94,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "metro_canal_docks",
+    "x": 35,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_a_bonded_4",
+    "x": 9.95,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_a_shaws_9",
+    "x": 67,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "from_canal_towpath",
+    "x": 43,
+    "z": -0.9,
+    "facing": -1
+   },
+   {
+    "id": "from_chandlers_lane",
+    "x": 24.4,
+    "z": -0.9,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "metro_canal_docks",
+    "kind": "door",
+    "x": 35,
+    "z": -1.5,
+    "to": "metro_canal_docks",
+    "toEntry": "street",
+    "label": "Down to Canal Docks station",
+    "requires": "boss_docks",
+    "lockedText": "Shutters down. Canal Docks station opens once Big Lenny’s down at the Canal Docks."
+   },
+   {
+    "id": "prop_a_bonded_4",
+    "kind": "door",
+    "x": 9.95,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "a_bonded_4",
+    "label": "Apartment 4, Bonded Wharf: luxury apartment for sale"
+   },
+   {
+    "id": "prop_a_shaws_9",
+    "kind": "door",
+    "x": 67,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "a_shaws_9",
+    "label": "Apartment 9, Shaw’s Wharf: modern designer apartment for sale"
+   },
+   {
+    "id": "to_city",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "city",
+    "toEntry": "right",
+    "label": "Market Square"
+   },
+   {
+    "id": "to_precinct",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 96,
+    "z": 0,
+    "to": "precinct",
+    "toEntry": "left",
+    "label": "Kingsway Precinct"
+   },
+   {
+    "id": "turn_canal_towpath",
+    "kind": "door",
+    "junction": true,
+    "x": 43,
+    "z": -1.5,
+    "to": "canal_towpath",
+    "toEntry": "right",
+    "label": "Turn into The Canal Towpath"
+   },
+   {
+    "id": "turn_chandlers_lane",
+    "kind": "door",
+    "junction": true,
+    "x": 24.4,
+    "z": -1.5,
+    "to": "chandlers_lane",
+    "toEntry": "right",
+    "label": "Turn into Chandler’s Lane"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "dock",
+    "x0": 0,
+    "x1": 26,
+    "label": "BONDED WAREHOUSE No.3"
+   },
+   {
+    "kind": "containers",
+    "x0": 26,
+    "x1": 46
+   },
+   {
+    "kind": "dock",
+    "x0": 46,
+    "x1": 70,
+    "label": "SHIP HAPPENS"
+   },
+   {
+    "kind": "containers",
+    "x0": 70,
+    "x1": 96
+   }
+  ],
+  "props": [
+   {
+    "kind": "bollard_dock",
+    "x": 6,
+    "z": 1.7
+   },
+   {
+    "kind": "container",
+    "x": 16,
+    "z": -0.75,
+    "turned": false
+   },
+   {
+    "kind": "pallets",
+    "x": 26,
+    "z": 1.3
+   },
+   {
+    "kind": "forklift",
+    "x": 32.4,
+    "z": -1.2
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 42,
+    "z": 1.7
+   },
+   {
+    "kind": "drum",
+    "x": 50,
+    "z": -1.6
+   },
+   {
+    "kind": "drum",
+    "x": 50.7,
+    "z": -1.4
+   },
+   {
+    "kind": "crane_leg",
+    "x": 60,
+    "z": -1.4
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 70,
+    "z": 1.7
+   },
+   {
+    "kind": "container",
+    "x": 84,
+    "z": -0.75
+   }
+  ],
+  "pickups": [
+   {
+    "id": "hook_bar",
+    "kind": "item",
+    "item": "w_crowbar",
+    "x": 22,
+    "z": 1.2
+   },
+   {
+    "id": "tea",
+    "kind": "item",
+    "item": "flask_tea",
+    "x": 44,
+    "z": -1.2
+   },
+   {
+    "id": "plank",
+    "kind": "item",
+    "item": "w_plank",
+    "x": 66,
+    "z": 1.1
+   },
+   {
+    "id": "first_aid",
+    "kind": "item",
+    "item": "first_aid",
+    "x": 76,
+    "z": -1.4
+   },
+   {
+    "id": "container_stash",
+    "kind": "secret",
+    "x": 19.5,
+    "z": 0.75,
+    "label": "Inside a cracked-open container",
+    "reward": {
+     "items": [
+      "console",
+      "headphones"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "container",
+    "kind": "crate",
+    "x": 12,
+    "z": 0.65,
+    "label": "Search the open container",
+    "loot": "crate"
+   },
+   {
+    "id": "office",
+    "kind": "drawers",
+    "x": 56,
+    "z": -1.4,
+    "label": "Search the dock office desk",
+    "loot": "drawers"
+   },
+   {
+    "id": "container2",
+    "kind": "crate",
+    "x": 88,
+    "z": 0.65,
+    "label": "Search the container",
+    "loot": "crate"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "crates1",
+    "kind": "crate",
+    "x": 28,
+    "z": -1.5,
+    "hp": 2,
+    "drops": "plank",
+    "loot": "crate"
+   },
+   {
+    "id": "barrel",
+    "kind": "barrel",
+    "x": 74,
+    "z": 1.3,
+    "hp": 1,
+    "loot": "crate"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "quay",
+    "triggerX": 32,
+    "lock": [
+     22,
+     48
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "docker"
+       },
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "docker",
+        "weapon": "chain"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "metal_bar"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 70,
+     "xp": 240
+    },
+    "objective": "Get along the quay"
+   },
+   {
+    "id": "lenny",
+    "triggerX": 78,
+    "lock": [
+     66,
+     94
+    ],
+    "optional": false,
+    "boss": "dock_bruiser",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Big Lenny runs the docks from the far quay"
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 6,
+    "z": 0.2,
+    "colour": 16760944,
+    "intensity": 18,
+    "range": 16
+   },
+   {
+    "x": 26,
+    "y": 4.2,
+    "z": 0.4,
+    "colour": 14215423,
+    "intensity": 10,
+    "range": 11
+   },
+   {
+    "x": 40,
+    "y": 6,
+    "z": 0.2,
+    "colour": 16760944,
+    "intensity": 18,
+    "range": 16
+   },
+   {
+    "x": 56,
+    "y": 4.2,
+    "z": 0.4,
+    "colour": 14215423,
+    "intensity": 10,
+    "range": 11
+   },
+   {
+    "x": 70,
+    "y": 6,
+    "z": 0.2,
+    "colour": 16760944,
+    "intensity": 18,
+    "range": 16
+   }
+  ],
+  "weather": "clear",
+  "objective": "Take the docks off Big Lenny"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 96,
+   "y": 20.059999465942383,
+   "z": 3.0250000953674316
+  }
+ }
+}

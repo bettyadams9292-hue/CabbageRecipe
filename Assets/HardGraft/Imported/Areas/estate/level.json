@@ -1,0 +1,442 @@
+{
+ "id": "estate",
+ "def": {
+  "id": "estate",
+  "name": "Tanner Road Estate",
+  "district": "Home Estate",
+  "theme": "estate",
+  "bounds": {
+   "minX": -12,
+   "maxX": 56,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "boxing",
+    "x": 50,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "home",
+    "x": -6,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "left",
+    "x": -10,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 54,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "subway",
+    "x": 33.9,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "prop_h_tanner_9",
+    "x": 8.1,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_f_lowry_3",
+    "x": 25,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "from_tanner_footpath",
+    "x": 3,
+    "z": -0.9,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "boxing_door",
+    "kind": "door",
+    "x": 50,
+    "z": -1.6,
+    "to": "boxing_gym",
+    "toEntry": "door",
+    "label": "Into Punch & Crunch"
+   },
+   {
+    "id": "home_door",
+    "kind": "door",
+    "x": -6,
+    "z": -1.6,
+    "to": "home",
+    "toEntry": "door",
+    "label": "Go home"
+   },
+   {
+    "id": "subway_steps",
+    "kind": "door",
+    "x": 33.9,
+    "z": -1.6,
+    "to": "subway",
+    "toEntry": "estate",
+    "label": "Subway steps",
+    "requires": "shortcut_subway",
+    "lockedText": "The subway gate’s chained from the other side"
+   },
+   {
+    "id": "prop_h_tanner_9",
+    "kind": "door",
+    "x": 8.1,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "h_tanner_9",
+    "label": "9 Tanner Road: small terraced house for sale"
+   },
+   {
+    "id": "prop_f_lowry_3",
+    "kind": "door",
+    "x": 25,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "f_lowry_3",
+    "label": "Flat 3, Lowry House: studio flat for sale"
+   },
+   {
+    "id": "to_residential",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": -12,
+    "z": 0,
+    "to": "residential",
+    "toEntry": "right",
+    "label": "Hollins Estate"
+   },
+   {
+    "id": "to_high_street",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 56,
+    "z": 0,
+    "to": "high_street",
+    "toEntry": "left",
+    "label": "The High Street"
+   },
+   {
+    "id": "turn_tanner_footpath",
+    "kind": "door",
+    "junction": true,
+    "x": 3,
+    "z": -1.5,
+    "to": "tanner_footpath",
+    "toEntry": "right",
+    "label": "Turn into Tanner Footpath"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "house_front",
+    "x0": -12,
+    "x1": 0,
+    "label": "14"
+   },
+   {
+    "kind": "terrace",
+    "x0": 0,
+    "x1": 18
+   },
+   {
+    "kind": "tower",
+    "x0": 18,
+    "x1": 32
+   },
+   {
+    "kind": "garages",
+    "x0": 32,
+    "x1": 44
+   },
+   {
+    "kind": "gym_front",
+    "x0": 44,
+    "x1": 56,
+    "label": "PUNCH & CRUNCH",
+    "colour": "#7a1414"
+   }
+  ],
+  "walls": [
+   {
+    "minX": -5.2,
+    "maxX": -0.2,
+    "minZ": -2.4,
+    "maxZ": -1.67,
+    "visual": "none"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": -2.6,
+    "z": -1.2
+   },
+   {
+    "kind": "bin",
+    "x": -1.8,
+    "z": -1.2,
+    "colour": "#2d5a2d"
+   },
+   {
+    "kind": "car",
+    "x": 6,
+    "z": 1.73
+   },
+   {
+    "kind": "bench",
+    "x": 14,
+    "z": -1.6
+   },
+   {
+    "kind": "trolley",
+    "x": 22,
+    "z": 0.09
+   },
+   {
+    "kind": "skip",
+    "x": 28,
+    "z": -1.2
+   },
+   {
+    "kind": "bollard",
+    "x": 36.4,
+    "z": 0.27
+   },
+   {
+    "kind": "bollard",
+    "x": 37.6,
+    "z": 0.27
+   },
+   {
+    "kind": "cone",
+    "x": 42,
+    "z": 0.4
+   },
+   {
+    "kind": "car",
+    "x": 48,
+    "z": 1.73,
+    "colour": "#7a1f1f"
+   }
+  ],
+  "pickups": [
+   {
+    "id": "tenner",
+    "kind": "cash",
+    "x": 28,
+    "z": 0.5,
+    "amount": 10
+   },
+   {
+    "id": "chips",
+    "kind": "item",
+    "item": "chips",
+    "x": 15,
+    "z": -1
+   },
+   {
+    "id": "bottle",
+    "kind": "item",
+    "item": "w_bottle",
+    "x": 24,
+    "z": -0.6
+   },
+   {
+    "id": "cone",
+    "kind": "item",
+    "item": "w_cone",
+    "x": 41,
+    "z": 1.1
+   },
+   {
+    "id": "brick",
+    "kind": "item",
+    "item": "w_brick",
+    "x": 31,
+    "z": -0.4
+   },
+   {
+    "id": "garages_stash",
+    "kind": "secret",
+    "x": 37.9,
+    "z": -1.8,
+    "label": "Behind the garages",
+    "reward": {
+     "cash": 40,
+     "items": [
+      "cap_black"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "bins",
+    "kind": "bin",
+    "x": -2.2,
+    "z": -0.55,
+    "label": "Search the wheelie bins",
+    "loot": "bin"
+   },
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 28,
+    "z": -0.25,
+    "label": "Search the skip",
+    "loot": "skip"
+   },
+   {
+    "id": "car",
+    "kind": "car",
+    "x": 6,
+    "z": 0.3,
+    "label": "Search the parked car",
+    "loot": "car"
+   },
+   {
+    "id": "lockup",
+    "kind": "locker",
+    "x": 42,
+    "z": -1.45,
+    "label": "Open the lock-up",
+    "fixed": [
+     {
+      "id": "w_crowbar"
+     },
+     {
+      "id": "console"
+     },
+     {
+      "id": "cash_bundle"
+     }
+    ],
+    "requires": "has_lockup_key",
+    "lockedText": "Padlocked. Somebody on Hollins has the key."
+   }
+  ],
+  "breakables": [
+   {
+    "id": "crates1",
+    "kind": "crate",
+    "x": 20,
+    "z": -1.5,
+    "hp": 2,
+    "drops": "plank",
+    "loot": "crate"
+   }
+  ],
+  "weather": "clear",
+  "encounters": [
+   {
+    "id": "lads",
+    "triggerX": 18,
+    "lock": [
+     10,
+     34
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "hothead"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 30,
+     "xp": 80
+    },
+    "objective": "Get past the estate lads"
+   },
+   {
+    "id": "garage_crew",
+    "triggerX": 40,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 20,
+     "xp": 60
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 4,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16756832,
+    "intensity": 14,
+    "range": 12
+   },
+   {
+    "x": 24,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16756832,
+    "intensity": 14,
+    "range": 12
+   },
+   {
+    "x": 44,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16756832,
+    "intensity": 14,
+    "range": 12
+   }
+  ],
+  "objective": "Head east to the High Street"
+ },
+ "bounds": {
+  "min": {
+   "x": -12,
+   "y": -3.200000047683716,
+   "z": -14.520000457763672
+  },
+  "max": {
+   "x": 56.73057174682617,
+   "y": 41.060001373291016,
+   "z": 3.5084164142608643
+  }
+ }
+}

@@ -1,0 +1,415 @@
+{
+ "id": "ashcombe",
+ "def": {
+  "id": "ashcombe",
+  "name": "Ashcombe Park",
+  "district": "Ashcombe Park",
+  "theme": "ashcombe",
+  "bounds": {
+   "minX": 0,
+   "maxX": 196,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "gate",
+    "x": 3,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "prop_h_ashcombe_beeches",
+    "x": 21,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_h_ashcombe_linden",
+    "x": 82,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_a_ashcombe_tower",
+    "x": 36,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_a_belgrave_2",
+    "x": 52,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_a_pinnacle_ph",
+    "x": 98,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_m_wyvern_hall",
+    "x": 66,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_m_ashcombe_manor",
+    "x": 116,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_m_glasshouse",
+    "x": 136,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_m_heathfield",
+    "x": 156,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "prop_m_kensington_lodge",
+    "x": 176,
+    "z": -1,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_leisure",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "leisure",
+    "toEntry": "ashcombe",
+    "label": "Leisure Park"
+   },
+   {
+    "id": "prop_h_ashcombe_beeches",
+    "kind": "door",
+    "x": 21,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "h_ashcombe_beeches",
+    "label": "The Beeches, 4 Ashcombe Rise: large family house for sale"
+   },
+   {
+    "id": "prop_h_ashcombe_linden",
+    "kind": "door",
+    "x": 82,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "h_ashcombe_linden",
+    "label": "Linden House, 11 Ashcombe Rise: luxury modern house for sale"
+   },
+   {
+    "id": "prop_a_ashcombe_tower",
+    "kind": "door",
+    "x": 36,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "a_ashcombe_tower",
+    "label": "Apartment 1806, Ashcombe Tower: high-rise apartment for sale"
+   },
+   {
+    "id": "prop_a_belgrave_2",
+    "kind": "door",
+    "x": 52,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "a_belgrave_2",
+    "label": "Apartment 2, Belgrave Mansions: large multi-bedroom apartment for sale"
+   },
+   {
+    "id": "prop_a_pinnacle_ph",
+    "kind": "door",
+    "x": 98,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "a_pinnacle_ph",
+    "label": "The Penthouse, The Pinnacle: penthouse apartment for sale"
+   },
+   {
+    "id": "prop_m_wyvern_hall",
+    "kind": "door",
+    "x": 66,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "m_wyvern_hall",
+    "label": "Wyvern Hall: gated mansion for sale"
+   },
+   {
+    "id": "prop_m_ashcombe_manor",
+    "kind": "door",
+    "x": 116,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "m_ashcombe_manor",
+    "label": "Ashcombe Manor: traditional luxury estate for sale"
+   },
+   {
+    "id": "prop_m_glasshouse",
+    "kind": "door",
+    "x": 136,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "m_glasshouse",
+    "label": "The Glasshouse: modern architectural mansion for sale"
+   },
+   {
+    "id": "prop_m_heathfield",
+    "kind": "door",
+    "x": 156,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "m_heathfield",
+    "label": "Heathfield House: mansion with large gardens for sale"
+   },
+   {
+    "id": "prop_m_kensington_lodge",
+    "kind": "door",
+    "x": 176,
+    "z": -1.6,
+    "to": "property",
+    "toEntry": "m_kensington_lodge",
+    "label": "Kensington Lodge: large luxury mansion for sale"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "fence",
+    "x0": 0,
+    "x1": 12
+   },
+   {
+    "kind": "semi",
+    "x0": 12,
+    "x1": 30
+   },
+   {
+    "kind": "office",
+    "x0": 30,
+    "x1": 44,
+    "label": "ASHCOMBE TOWER"
+   },
+   {
+    "kind": "tower",
+    "x0": 44,
+    "x1": 58,
+    "label": "BELGRAVE MANSIONS"
+   },
+   {
+    "kind": "mansion",
+    "x0": 58,
+    "x1": 74,
+    "label": "WYVERN HALL",
+    "flags": [
+     "brick"
+    ]
+   },
+   {
+    "kind": "showroom",
+    "x0": 74,
+    "x1": 90
+   },
+   {
+    "kind": "office",
+    "x0": 90,
+    "x1": 106,
+    "label": "THE PINNACLE"
+   },
+   {
+    "kind": "mansion",
+    "x0": 106,
+    "x1": 126,
+    "label": "ASHCOMBE MANOR",
+    "flags": [
+     "georgian"
+    ]
+   },
+   {
+    "kind": "mansion",
+    "x0": 126,
+    "x1": 146,
+    "label": "THE GLASSHOUSE",
+    "flags": [
+     "modern"
+    ]
+   },
+   {
+    "kind": "mansion",
+    "x0": 146,
+    "x1": 166,
+    "label": "HEATHFIELD HOUSE",
+    "flags": [
+     "stone"
+    ]
+   },
+   {
+    "kind": "mansion",
+    "x0": 166,
+    "x1": 186,
+    "label": "KENSINGTON LODGE",
+    "flags": [
+     "georgian"
+    ]
+   },
+   {
+    "kind": "fence",
+    "x0": 186,
+    "x1": 196
+   }
+  ],
+  "props": [
+   {
+    "kind": "security_post",
+    "x": 8,
+    "z": -1.85,
+    "item": "post_high"
+   },
+   {
+    "kind": "barrier",
+    "x": 10.5,
+    "z": 1.4
+   },
+   {
+    "kind": "car",
+    "x": 26,
+    "z": 1.4,
+    "colour": "#1a1a1a"
+   },
+   {
+    "kind": "planter",
+    "x": 33,
+    "z": -1.55
+   },
+   {
+    "kind": "lamp_post",
+    "x": 46,
+    "z": -1.85
+   },
+   {
+    "kind": "car",
+    "x": 62,
+    "z": 1.4,
+    "colour": "#e8e4dc"
+   },
+   {
+    "kind": "planter",
+    "x": 77.5,
+    "z": -1.55
+   },
+   {
+    "kind": "lamp_post",
+    "x": 92,
+    "z": -1.85
+   },
+   {
+    "kind": "car",
+    "x": 101,
+    "z": 1.4,
+    "colour": "#2a3a5a"
+   },
+   {
+    "kind": "bench",
+    "x": 110,
+    "z": 1.55
+   },
+   {
+    "kind": "lamp_post",
+    "x": 128,
+    "z": -1.85
+   },
+   {
+    "kind": "car",
+    "x": 141,
+    "z": 1.4,
+    "colour": "#7a1414"
+   },
+   {
+    "kind": "security_post",
+    "x": 149,
+    "z": -1.85,
+    "item": "post_medium"
+   },
+   {
+    "kind": "lamp_post",
+    "x": 168,
+    "z": -1.85
+   },
+   {
+    "kind": "car",
+    "x": 181,
+    "z": 1.4,
+    "colour": "#c9a227"
+   },
+   {
+    "kind": "planter",
+    "x": 190,
+    "z": -1.55
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 20,
+    "y": 4,
+    "z": 0,
+    "colour": 16769712,
+    "intensity": 14,
+    "range": 16
+   },
+   {
+    "x": 66,
+    "y": 4,
+    "z": 0,
+    "colour": 16769712,
+    "intensity": 14,
+    "range": 16
+   },
+   {
+    "x": 116,
+    "y": 4,
+    "z": 0,
+    "colour": 16769712,
+    "intensity": 14,
+    "range": 16
+   },
+   {
+    "x": 156,
+    "y": 4,
+    "z": 0,
+    "colour": 16769712,
+    "intensity": 14,
+    "range": 16
+   }
+  ],
+  "weather": "clear",
+  "objective": "Private road. The big houses are for sale through Wrongmove: have a look round"
+ },
+ "bounds": {
+  "min": {
+   "x": -16,
+   "y": -0.5,
+   "z": -13.949999809265137
+  },
+  "max": {
+   "x": 212.59399390220642,
+   "y": 23.000038623809814,
+   "z": 16.4
+  }
+ }
+}

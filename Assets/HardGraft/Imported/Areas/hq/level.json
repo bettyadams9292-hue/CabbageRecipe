@@ -1,0 +1,292 @@
+{
+ "id": "hq",
+ "def": {
+  "id": "hq",
+  "name": "Hale House",
+  "district": "Hale House",
+  "theme": "hq",
+  "bounds": {
+   "minX": 0,
+   "maxX": 96,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 94,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_territory",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "territory",
+    "toEntry": "right",
+    "label": "The Pit"
+   },
+   {
+    "id": "to_t1d1",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 96,
+    "z": 0,
+    "to": "t1d1",
+    "toEntry": "left",
+    "label": "Saltmere Gardens",
+    "requires": "boss_final",
+    "lockedText": "The road east is Hale’s. Nobody leaves town while he runs it."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "fortress",
+    "x0": 0,
+    "x1": 32,
+    "label": "HALE HOLDINGS"
+   },
+   {
+    "kind": "fortress",
+    "x0": 32,
+    "x1": 64
+   },
+   {
+    "kind": "fortress",
+    "x0": 64,
+    "x1": 96,
+    "label": "PRIVATE"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bollard_row",
+    "x": 8,
+    "z": 1.75
+   },
+   {
+    "kind": "car",
+    "x": 18,
+    "z": 1.35,
+    "colour": "#101012"
+   },
+   {
+    "kind": "planter",
+    "x": 28,
+    "z": -1.5
+   },
+   {
+    "kind": "pillar",
+    "x": 40,
+    "z": -1.5
+   },
+   {
+    "kind": "fountain",
+    "x": 52,
+    "z": 0.4
+   },
+   {
+    "kind": "pillar",
+    "x": 64,
+    "z": -1.5
+   },
+   {
+    "kind": "car",
+    "x": 74,
+    "z": 1.35,
+    "colour": "#e8e6e1"
+   }
+  ],
+  "pickups": [
+   {
+    "id": "aid",
+    "kind": "item",
+    "item": "first_aid",
+    "x": 34,
+    "z": -0.8
+   },
+   {
+    "id": "fry",
+    "kind": "item",
+    "item": "fry_up",
+    "x": 60,
+    "z": -1
+   },
+   {
+    "id": "golf",
+    "kind": "item",
+    "item": "w_golf_club",
+    "x": 24,
+    "z": 0.9
+   },
+   {
+    "id": "vault",
+    "kind": "secret",
+    "x": 95,
+    "z": -1.85,
+    "label": "Hale’s private vault",
+    "reward": {
+     "cash": 500,
+     "items": [
+      "programme_1966",
+      "bag_holdall"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "car",
+    "kind": "car",
+    "x": 18,
+    "z": 0.25,
+    "label": "Search the Range Rover",
+    "loot": "car"
+   },
+   {
+    "id": "office",
+    "kind": "drawers",
+    "x": 46,
+    "z": -1.2,
+    "label": "Search the security desk",
+    "loot": "drawers"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "gate",
+    "triggerX": 22,
+    "lock": [
+     10,
+     36
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bouncer"
+       },
+       {
+        "archetype": "gang_enforcer"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 150,
+     "xp": 450
+    },
+    "objective": "Break through the gate"
+   },
+   {
+    "id": "courtyard",
+    "triggerX": 54,
+    "lock": [
+     42,
+     66
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "rival"
+       },
+       {
+        "archetype": "gang_enforcer"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 150,
+     "xp": 450
+    },
+    "objective": "Across the courtyard"
+   },
+   {
+    "id": "hale",
+    "triggerX": 80,
+    "lock": [
+     68,
+     96
+    ],
+    "optional": false,
+    "boss": "the_boss",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Victor Hale. End it."
+   }
+  ],
+  "lights": [
+   {
+    "x": 14,
+    "y": 4.6,
+    "z": 0.4,
+    "colour": 16773328,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 48,
+    "y": 4.6,
+    "z": 0.4,
+    "colour": 16773328,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 82,
+    "y": 4.6,
+    "z": 0.4,
+    "colour": 16732208,
+    "intensity": 18,
+    "range": 16
+   }
+  ],
+  "weather": "clear",
+  "objective": "Find Victor Hale"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.0499999994039535
+  },
+  "max": {
+   "x": 95.85000000298024,
+   "y": 1.050000001490116,
+   "z": 1.899999976158142
+  }
+ }
+}

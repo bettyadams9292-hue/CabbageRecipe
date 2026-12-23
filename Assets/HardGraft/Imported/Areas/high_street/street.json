@@ -1,0 +1,42 @@
+{
+ "id": "high_street",
+ "lane": false,
+ "kerb": 0.45,
+ "farMouths": [],
+ "houses": [],
+ "farHouses": [],
+ "cutGroundBefore": null,
+ "cutBuildingsBefore": null,
+ "back": -2.55,
+ "front": 2.4,
+ "x0": 0,
+ "x1": 92,
+ "ground": "street",
+ "minX": 0,
+ "maxX": 92,
+ "mouths": [],
+ "near": {
+  "min": [
+   -0.5,
+   -3.200000047683716,
+   -10.550000190734863
+  ],
+  "max": [
+   92,
+   13,
+   3.7761223316192627
+  ]
+ },
+ "far": {
+  "min": [
+   -0.5,
+   -0.5,
+   -10.550000190734863
+  ],
+  "max": [
+   92,
+   6.949999809265137,
+   3.7761223316192627
+  ]
+ }
+}

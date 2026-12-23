@@ -1,0 +1,195 @@
+{
+ "id": "harrow_cut",
+ "def": {
+  "id": "harrow_cut",
+  "name": "Harrow Cut",
+  "district": "The Pit",
+  "theme": "territory",
+  "facades": [
+   {
+    "kind": "ruin",
+    "x0": 0,
+    "x1": 22
+   },
+   {
+    "kind": "hoarding",
+    "x0": 22,
+    "x1": 32
+   },
+   {
+    "kind": "ruin",
+    "x0": 32,
+    "x1": 50
+   },
+   {
+    "kind": "garages",
+    "x0": 50,
+    "x1": 62
+   }
+  ],
+  "props": [
+   {
+    "kind": "scrap",
+    "x": 8,
+    "z": -1.4
+   },
+   {
+    "kind": "abandoned_car",
+    "x": 20,
+    "z": 1.3
+   },
+   {
+    "kind": "drum",
+    "x": 36,
+    "z": -1.5
+   },
+   {
+    "kind": "skip",
+    "x": 46,
+    "z": -1
+   }
+  ],
+  "pickups": [
+   {
+    "id": "foremans_office",
+    "kind": "secret",
+    "x": 28,
+    "z": -1.85,
+    "label": "In the foreman’s old office",
+    "reward": {
+     "cash": 110,
+     "items": [
+      "w_crowbar"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "wreck",
+    "kind": "car",
+    "x": 20,
+    "z": 0.2,
+    "label": "Search the burnt-out car",
+    "loot": "car"
+   },
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 46,
+    "z": -0.1,
+    "label": "Search the skip",
+    "loot": "skip"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "duncs_lads",
+    "triggerX": 34,
+    "lock": [
+     24,
+     48
+    ],
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "gang_enforcer"
+       },
+       {
+        "archetype": "bruiser"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "tooled",
+        "weapon": "bottle"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 80,
+     "xp": 220
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 7,
+    "range": 11
+   },
+   {
+    "x": 40,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 7,
+    "range": 11
+   }
+  ],
+  "objective": "Through the dead works to the Pit",
+  "bounds": {
+   "minX": 0,
+   "maxX": 62,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 1.5,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 60.5,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_factory",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "factory",
+    "toEntry": "from_harrow_cut",
+    "label": "Harrow & Lowe Works"
+   },
+   {
+    "id": "to_territory",
+    "kind": "edge",
+    "side": "right",
+    "x": 62,
+    "z": 0,
+    "to": "territory",
+    "toEntry": "from_harrow_cut",
+    "label": "The Pit"
+   }
+  ],
+  "weather": "clear"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.52
+  },
+  "max": {
+   "x": 62.29999997615814,
+   "y": 2.5999999046325684,
+   "z": 0.5
+  }
+ }
+}

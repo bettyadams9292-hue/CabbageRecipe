@@ -1,0 +1,312 @@
+{
+ "id": "grow_shop",
+ "def": {
+  "id": "grow_shop",
+  "name": "B&THC Hydroponics",
+  "district": "Trading Estate",
+  "theme": "grow_shop",
+  "bounds": {
+   "minX": 0,
+   "maxX": 20,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "ind_estate",
+    "toEntry": "grow",
+    "label": "Back out to the trading estate"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 20,
+    "label": "B&THC — HYDROPONICS · LIGHTING · VENTILATION",
+    "colour": "#e8ece4"
+   }
+  ],
+  "props": [
+   {
+    "kind": "grow_shelf",
+    "x": 3,
+    "z": -1.85,
+    "label": "room"
+   },
+   {
+    "kind": "grow_shelf",
+    "x": 5.6,
+    "z": -1.85,
+    "label": "environment"
+   },
+   {
+    "kind": "equipment",
+    "item": "tent_d",
+    "x": 8.7,
+    "z": -1.55,
+    "size": [
+     1,
+     0.5
+    ],
+    "solid": true,
+    "plinth": true,
+    "label": "ok|0|on"
+   },
+   {
+    "kind": "equipment",
+    "item": "led_array",
+    "x": 11.1,
+    "z": -1.75,
+    "size": [
+     0.6,
+     0.3
+    ],
+    "solid": true,
+    "plinth": true,
+    "label": "ok|0|on"
+   },
+   {
+    "kind": "equipment",
+    "item": "air_handler",
+    "x": 12.9,
+    "z": -1.65,
+    "size": [
+     0.6,
+     0.4
+    ],
+    "solid": true,
+    "plinth": true,
+    "label": "ok|0|on"
+   },
+   {
+    "kind": "equipment",
+    "item": "monitors",
+    "x": 14.9,
+    "z": -1.8,
+    "size": [
+     0.6,
+     0.3
+    ],
+    "solid": true,
+    "plinth": true,
+    "label": "ok|0|on"
+   },
+   {
+    "kind": "equipment",
+    "item": "cctv",
+    "x": 14.9,
+    "z": -2,
+    "size": [
+     0.16,
+     0.14
+    ],
+    "solid": false,
+    "wallY": 2.35,
+    "plinth": false,
+    "label": "ok|0|on"
+   },
+   {
+    "kind": "equipment",
+    "item": "control",
+    "x": 10,
+    "z": -2,
+    "size": [
+     0.35,
+     0.08
+    ],
+    "solid": false,
+    "wallY": 1.5,
+    "plinth": false,
+    "label": "ok|0|on"
+   },
+   {
+    "kind": "shop_counter",
+    "x": 17.6,
+    "z": -0.6
+   },
+   {
+    "kind": "hydro_prop",
+    "item": "vertical_tower",
+    "x": 7.15,
+    "z": -1.8,
+    "size": [
+     0.4,
+     0.4
+    ]
+   },
+   {
+    "kind": "hydro_prop",
+    "item": "cannabis_plant",
+    "x": 10.1,
+    "z": -1.9,
+    "size": [
+     0.3,
+     0.3
+    ]
+   },
+   {
+    "kind": "hydro_prop",
+    "item": "dwc_bucket",
+    "x": 15.9,
+    "z": -2,
+    "size": [
+     0.25,
+     0.25
+    ]
+   },
+   {
+    "kind": "grow_shelf",
+    "x": 6,
+    "z": 3.6
+   },
+   {
+    "kind": "grow_shelf",
+    "x": 9,
+    "z": 3.6
+   },
+   {
+    "kind": "shop_shelf",
+    "x": 13.5,
+    "z": 4.6,
+    "size": [
+     1.2,
+     0.3
+    ]
+   },
+   {
+    "kind": "crates",
+    "x": 17,
+    "z": 4.4
+   },
+   {
+    "kind": "decor",
+    "item": "f01_18",
+    "x": 1.6,
+    "z": 2.4,
+    "size": [
+     0.59,
+     0.22
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "cardboardBox",
+    "x": 2.4,
+    "z": 5,
+    "size": [
+     0.33,
+     0.28
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "grow_display",
+    "x": 3,
+    "z": -1.1,
+    "label": "Browse shelving and storage",
+    "tab": "room"
+   },
+   {
+    "id": "grow_display",
+    "x": 5.6,
+    "z": -1.1,
+    "label": "Browse grow lights",
+    "tab": "lights"
+   },
+   {
+    "id": "grow_display",
+    "x": 8.7,
+    "z": -0.55,
+    "label": "Look at the grow tents",
+    "tab": "tents"
+   },
+   {
+    "id": "grow_display",
+    "x": 12,
+    "z": -0.85,
+    "label": "Look at fans, filters and air con",
+    "tab": "air"
+   },
+   {
+    "id": "grow_display",
+    "x": 14.9,
+    "z": -1.1,
+    "label": "Browse security",
+    "tab": "security"
+   },
+   {
+    "id": "grow_counter",
+    "x": 17.6,
+    "z": 0.2,
+    "label": "Talk to Kez (checkout, upgrades, basement works)",
+    "tab": "upgrades",
+    "npc": {
+     "name": "Kez",
+     "seed": 6120,
+     "body": "female",
+     "top": "hoodie",
+     "topColour": "#2a8a3a",
+     "dz": -1.65
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 4,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 15794160,
+    "intensity": 11.25,
+    "range": 13.4
+   },
+   {
+    "x": 10,
+    "y": 2.6,
+    "z": 1.4000000000000001,
+    "colour": 14201087,
+    "intensity": 7.5,
+    "range": 10.4
+   },
+   {
+    "x": 16,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 15794160,
+    "intensity": 11.25,
+    "range": 13.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Kit out the basement. Everything you buy goes into basement storage.",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 20.299999237060547,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

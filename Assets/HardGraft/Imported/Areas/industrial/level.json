@@ -1,0 +1,385 @@
+{
+ "id": "industrial",
+ "def": {
+  "id": "industrial",
+  "name": "Canal Side Works",
+  "district": "Industrial Quarter",
+  "theme": "industrial",
+  "bounds": {
+   "minX": 0,
+   "maxX": 92,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 90,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "towpath",
+    "x": 61,
+    "z": -0.8,
+    "facing": 1
+   },
+   {
+    "id": "club",
+    "x": 84,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "from_canal_towpath",
+    "x": 30,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "club_door",
+    "kind": "door",
+    "x": 84,
+    "z": -1.6,
+    "to": "fight_club",
+    "toEntry": "door",
+    "label": "Down to the Scrap Yard (fight club)",
+    "requires": "boss_sully",
+    "lockedText": "A bouncer on the cellar door: “Members only. Sully says who’s a member.”"
+   },
+   {
+    "id": "to_alleys",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "alleys",
+    "toEntry": "right",
+    "label": "The Back Alleys"
+   },
+   {
+    "id": "to_ind_estate",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 92,
+    "z": 0,
+    "to": "ind_estate",
+    "toEntry": "left",
+    "label": "Brackley Trading Estate",
+    "requires": "boss_sully",
+    "lockedText": "Sully’s gym runs this yard. Beat him first."
+   },
+   {
+    "id": "turn_canal_towpath",
+    "kind": "door",
+    "junction": true,
+    "x": 30,
+    "z": -1.5,
+    "to": "canal_towpath",
+    "toEntry": "left",
+    "label": "Turn into The Canal Towpath"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "warehouse",
+    "x0": 0,
+    "x1": 22,
+    "label": "BODGIT & SONS"
+   },
+   {
+    "kind": "fence",
+    "x0": 22,
+    "x1": 32
+   },
+   {
+    "kind": "warehouse",
+    "x0": 32,
+    "x1": 56,
+    "label": "UNIT 7"
+   },
+   {
+    "kind": "garages",
+    "x0": 56,
+    "x1": 66
+   },
+   {
+    "kind": "warehouse",
+    "x0": 66,
+    "x1": 92,
+    "label": "HARD KNOCKS"
+   }
+  ],
+  "props": [
+   {
+    "kind": "pallets",
+    "x": 7,
+    "z": -1.4
+   },
+   {
+    "kind": "drum",
+    "x": 14,
+    "z": 1.3
+   },
+   {
+    "kind": "drum",
+    "x": 14.7,
+    "z": 1.5
+   },
+   {
+    "kind": "scrap",
+    "x": 26,
+    "z": -1.1
+   },
+   {
+    "kind": "security_post",
+    "item": "post_short",
+    "x": 23.2,
+    "z": -1.9
+   },
+   {
+    "kind": "van",
+    "x": 40,
+    "z": 1,
+    "colour": "#d8d8d0"
+   },
+   {
+    "kind": "crates",
+    "x": 50,
+    "z": -1.4
+   },
+   {
+    "kind": "crates",
+    "x": 51,
+    "z": -1.4
+   },
+   {
+    "kind": "barrier",
+    "x": 60,
+    "z": 1.6
+   },
+   {
+    "kind": "pallets",
+    "x": 72,
+    "z": -1.4
+   },
+   {
+    "kind": "skip",
+    "x": 86.25,
+    "z": -1.2
+   }
+  ],
+  "pickups": [
+   {
+    "id": "pipe",
+    "kind": "item",
+    "item": "w_wrench",
+    "x": 20,
+    "z": 0.2
+   },
+   {
+    "id": "butty",
+    "kind": "item",
+    "item": "bacon_butty",
+    "x": 46,
+    "z": -0.6
+   },
+   {
+    "id": "scrap_stash",
+    "kind": "secret",
+    "x": 26,
+    "z": -0.1,
+    "label": "In the scrap pile",
+    "reward": {
+     "items": [
+      "steel_toecaps"
+     ],
+     "cash": 30
+    }
+   },
+   {
+    "id": "wages",
+    "kind": "cash",
+    "x": 64,
+    "z": 1.4,
+    "amount": 25
+   },
+   {
+    "id": "shovel",
+    "kind": "item",
+    "item": "w_shovel",
+    "x": 74,
+    "z": 0.9
+   }
+  ],
+  "containers": [
+   {
+    "id": "van",
+    "kind": "car",
+    "x": 40,
+    "z": -0.15,
+    "label": "Search the van",
+    "loot": "car"
+   },
+   {
+    "id": "crates",
+    "kind": "crate",
+    "x": 50.5,
+    "z": -0.7,
+    "label": "Search the crates",
+    "loot": "crate"
+   },
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 86,
+    "z": -0.35,
+    "label": "Search the skip",
+    "loot": "skip"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "pallets",
+    "kind": "pallet",
+    "x": 33,
+    "z": 1.2,
+    "hp": 2,
+    "drops": "plank"
+   }
+  ],
+  "weather": "clear",
+  "encounters": [
+   {
+    "id": "yard",
+    "triggerX": 30,
+    "lock": [
+     20,
+     46
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "pipe"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 70,
+     "xp": 220
+    },
+    "objective": "Get across the yard"
+   },
+   {
+    "id": "loading_bay",
+    "triggerX": 58,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "defender"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 50,
+     "xp": 150
+    }
+   },
+   {
+    "id": "sully",
+    "triggerX": 78,
+    "lock": [
+     68,
+     92
+    ],
+    "optional": false,
+    "boss": "sully",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Find Sully at his boxing gym"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 5,
+    "z": 0.4,
+    "colour": 13696992,
+    "intensity": 14,
+    "range": 14
+   },
+   {
+    "x": 40,
+    "y": 5,
+    "z": 0.4,
+    "colour": 13696992,
+    "intensity": 14,
+    "range": 14
+   },
+   {
+    "x": 80,
+    "y": 5,
+    "z": 0.4,
+    "colour": 16765088,
+    "intensity": 16,
+    "range": 14
+   }
+  ],
+  "objective": "Find Sully Kane’s gym"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 92,
+   "y": 20.059999465942383,
+   "z": 3.0250000953674316
+  }
+ }
+}

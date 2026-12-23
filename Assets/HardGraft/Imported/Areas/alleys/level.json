@@ -1,0 +1,396 @@
+{
+ "id": "alleys",
+ "def": {
+  "id": "alleys",
+  "name": "The Back Alleys",
+  "district": "Back Alleys",
+  "theme": "alleys",
+  "bounds": {
+   "minX": 0,
+   "maxX": 72,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 70,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "market",
+    "x": 46,
+    "z": -0.8,
+    "facing": 1
+   },
+   {
+    "id": "from_mill_lane",
+    "x": 52,
+    "z": -0.9,
+    "facing": -1
+   },
+   {
+    "id": "from_gasworks_road",
+    "x": 33,
+    "z": -0.9,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_high_street",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "high_street",
+    "toEntry": "right",
+    "label": "The High Street"
+   },
+   {
+    "id": "to_industrial",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 72,
+    "z": 0,
+    "to": "industrial",
+    "toEntry": "left",
+    "label": "Canal Side Works"
+   },
+   {
+    "id": "turn_mill_lane",
+    "kind": "door",
+    "junction": true,
+    "x": 52,
+    "z": -1.5,
+    "to": "mill_lane",
+    "toEntry": "right",
+    "label": "Turn into Mill Lane"
+   },
+   {
+    "id": "turn_gasworks_road",
+    "kind": "door",
+    "junction": true,
+    "x": 33,
+    "z": -1.5,
+    "to": "gasworks_road",
+    "toEntry": "left",
+    "label": "Turn into Gasworks Road"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "fence",
+    "x0": 0,
+    "x1": 16
+   },
+   {
+    "kind": "terrace",
+    "x0": 16,
+    "x1": 30,
+    "label": "back"
+   },
+   {
+    "kind": "hoarding",
+    "x0": 30,
+    "x1": 44
+   },
+   {
+    "kind": "fence",
+    "x0": 44,
+    "x1": 58
+   },
+   {
+    "kind": "terrace",
+    "x0": 58,
+    "x1": 72,
+    "label": "back"
+   }
+  ],
+  "stations": [
+   {
+    "id": "contact",
+    "x": 10.2,
+    "z": -0.7,
+    "tab": "nails",
+    "label": "Nails, enforcer: jobs",
+    "npc": {
+     "name": "Nails",
+     "seed": 7305,
+     "body": "male",
+     "top": "bomber",
+     "topColour": "#202a1e",
+     "dz": -0.6
+    }
+   },
+   {
+    "id": "contact",
+    "x": 64.8,
+    "z": -0.7,
+    "tab": "del",
+    "label": "Dodgy Del, market trader: jobs",
+    "npc": {
+     "name": "Dodgy Del",
+     "seed": 7304,
+     "body": "male",
+     "top": "gilet",
+     "topColour": "#2d4a2a",
+     "dz": -0.6
+    }
+   }
+  ],
+  "props": [
+   {
+    "kind": "bin",
+    "x": 6,
+    "z": -1.2
+   },
+   {
+    "kind": "bin",
+    "x": 6.8,
+    "z": -1.2
+   },
+   {
+    "kind": "pallets",
+    "x": 12,
+    "z": 1
+   },
+   {
+    "kind": "skip",
+    "x": 22,
+    "z": -0.9
+   },
+   {
+    "kind": "crates",
+    "x": 33,
+    "z": 0.9
+   },
+   {
+    "kind": "drum",
+    "x": 39,
+    "z": -1.2
+   },
+   {
+    "kind": "drum",
+    "x": 39.7,
+    "z": -1
+   },
+   {
+    "kind": "bin",
+    "x": 50,
+    "z": 1.2
+   },
+   {
+    "kind": "pallets",
+    "x": 62,
+    "z": -1
+   }
+  ],
+  "pickups": [
+   {
+    "id": "pipe",
+    "kind": "item",
+    "item": "w_pipe",
+    "x": 16,
+    "z": -0.6
+   },
+   {
+    "id": "pasty",
+    "kind": "item",
+    "item": "pasty",
+    "x": 45,
+    "z": 0.6
+   },
+   {
+    "id": "skip_stash",
+    "kind": "secret",
+    "x": 22,
+    "z": 0.1,
+    "label": "Under the skip",
+    "reward": {
+     "cash": 50,
+     "items": [
+      "bomber_jacket"
+     ]
+    }
+   },
+   {
+    "id": "coins",
+    "kind": "cash",
+    "x": 58,
+    "z": -1.2,
+    "amount": 20
+   },
+   {
+    "id": "chain",
+    "kind": "item",
+    "item": "w_chain",
+    "x": 66,
+    "z": 0.6
+   },
+   {
+    "id": "broom",
+    "kind": "item",
+    "item": "w_broom",
+    "x": 9,
+    "z": 0.8
+   }
+  ],
+  "containers": [
+   {
+    "id": "bins",
+    "kind": "bin",
+    "x": 6.4,
+    "z": -0.55,
+    "label": "Search the bins",
+    "loot": "bin"
+   },
+   {
+    "id": "skip",
+    "kind": "skip",
+    "x": 22,
+    "z": -0.05,
+    "label": "Search the skip",
+    "loot": "skip"
+   },
+   {
+    "id": "bin2",
+    "kind": "bin",
+    "x": 50,
+    "z": 0.55,
+    "label": "Search the bin",
+    "loot": "bin"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "pallets1",
+    "kind": "pallet",
+    "x": 28,
+    "z": 1.1,
+    "hp": 2,
+    "drops": "plank"
+   },
+   {
+    "id": "boxes1",
+    "kind": "boxes",
+    "x": 55,
+    "z": -1.2,
+    "hp": 1,
+    "loot": "dumpster"
+   }
+  ],
+  "weather": "clear",
+  "encounters": [
+   {
+    "id": "ambush",
+    "triggerX": 26,
+    "lock": [
+     16,
+     40
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hothead"
+       },
+       {
+        "archetype": "hothead"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "tooled",
+        "weapon": "pipe"
+       },
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 50,
+     "xp": 160
+    },
+    "objective": "Get through the alleys"
+   },
+   {
+    "id": "dealers",
+    "triggerX": 54,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 40,
+     "xp": 110
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 3.4,
+    "z": -0.6,
+    "colour": 16769184,
+    "intensity": 9,
+    "range": 10
+   },
+   {
+    "x": 34,
+    "y": 3.4,
+    "z": -0.6,
+    "colour": 9486591,
+    "intensity": 9,
+    "range": 10
+   },
+   {
+    "x": 58,
+    "y": 3.4,
+    "z": -0.6,
+    "colour": 16769184,
+    "intensity": 9,
+    "range": 10
+   }
+  ],
+  "objective": "Cut through to the Industrial Quarter"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.319000005722046
+  },
+  "max": {
+   "x": 62.52799987792969,
+   "y": 2.059000015258789,
+   "z": 1.58577299118042
+  }
+ }
+}

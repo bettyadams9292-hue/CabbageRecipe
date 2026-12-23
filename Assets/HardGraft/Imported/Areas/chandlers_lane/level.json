@@ -1,0 +1,199 @@
+{
+ "id": "chandlers_lane",
+ "def": {
+  "id": "chandlers_lane",
+  "name": "Chandler’s Lane",
+  "district": "Canal Docks",
+  "theme": "docks",
+  "facades": [
+   {
+    "kind": "terrace",
+    "x0": 0,
+    "x1": 14,
+    "label": "back"
+   },
+   {
+    "kind": "shop",
+    "x0": 14,
+    "x1": 22,
+    "label": "J. ROPER CHANDLERS",
+    "colour": "#1f3a4a"
+   },
+   {
+    "kind": "warehouse",
+    "x0": 22,
+    "x1": 40
+   },
+   {
+    "kind": "dock",
+    "x0": 40,
+    "x1": 60
+   }
+  ],
+  "props": [
+   {
+    "kind": "crates",
+    "x": 10,
+    "z": -1.3
+   },
+   {
+    "kind": "bench",
+    "x": 28,
+    "z": -1.4
+   },
+   {
+    "kind": "bollard_dock",
+    "x": 46,
+    "z": 1.3
+   },
+   {
+    "kind": "drum",
+    "x": 52,
+    "z": -1.3
+   }
+  ],
+  "pickups": [
+   {
+    "id": "net_loft",
+    "kind": "secret",
+    "x": 36,
+    "z": -1.85,
+    "label": "Up in the old net loft",
+    "reward": {
+     "cash": 75,
+     "items": [
+      "first_aid"
+     ]
+    }
+   },
+   {
+    "id": "hook",
+    "kind": "item",
+    "item": "w_crowbar",
+    "x": 56,
+    "z": 0.7
+   }
+  ],
+  "containers": [
+   {
+    "id": "crates",
+    "kind": "crate",
+    "x": 10,
+    "z": -0.6,
+    "label": "Search the crates",
+    "loot": "crate"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "lennys_lookouts",
+    "triggerX": 30,
+    "lock": [
+     22,
+     42
+    ],
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "docker"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 45,
+     "xp": 120
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 8,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 30,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 52,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 9,
+    "range": 11
+   }
+  ],
+  "objective": "Down to the water from the underpass",
+  "bounds": {
+   "minX": 0,
+   "maxX": 60,
+   "minZ": -1.6,
+   "maxZ": 1.6
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 1.5,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 58.5,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_subway",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "subway",
+    "toEntry": "from_chandlers_lane",
+    "label": "Ring Road Subway"
+   },
+   {
+    "id": "to_docks",
+    "kind": "edge",
+    "side": "right",
+    "x": 60,
+    "z": 0,
+    "to": "docks",
+    "toEntry": "from_chandlers_lane",
+    "label": "Canal Docks",
+    "requires": "boss_ratcatcher",
+    "lockedText": "The Ratcatcher’s crew have the bottom of the lane. Not yet."
+   }
+  ],
+  "weather": "clear"
+ },
+ "bounds": {
+  "min": {
+   "x": -16,
+   "y": -0.5,
+   "z": -10.149999618530273
+  },
+  "max": {
+   "x": 76,
+   "y": 20.059999465942383,
+   "z": 2
+  }
+ }
+}

@@ -1,0 +1,521 @@
+{
+ "id": "city",
+ "def": {
+  "id": "city",
+  "name": "Market Square",
+  "district": "City Centre",
+  "theme": "city",
+  "bounds": {
+   "minX": 0,
+   "maxX": 92,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 90,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "pawn",
+    "x": 67,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "police",
+    "x": 25.5,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "casino",
+    "x": 54,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "precinct",
+    "x": 3,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "neon",
+    "x": 38,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "metro_market_square",
+    "x": 40,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "agent",
+    "x": 9,
+    "z": -1,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "pawn_door",
+    "kind": "door",
+    "x": 67,
+    "z": -1.6,
+    "to": "pawn_shop",
+    "toEntry": "door",
+    "shop": "pawn",
+    "label": "Into Cash Degenerator"
+   },
+   {
+    "id": "police_door",
+    "kind": "door",
+    "x": 25.5,
+    "z": -1.6,
+    "to": "police_station",
+    "toEntry": "door",
+    "label": "Into Kirkgate Constabulary"
+   },
+   {
+    "id": "casino_door",
+    "kind": "door",
+    "x": 54,
+    "z": -1.6,
+    "to": "casino",
+    "toEntry": "door",
+    "label": "Into the Grand Gamble"
+   },
+   {
+    "id": "metro_market_square",
+    "kind": "door",
+    "x": 40,
+    "z": -1.5,
+    "to": "metro_market_square",
+    "toEntry": "street",
+    "label": "Down to Market Square station",
+    "requires": "boss_ratcatcher",
+    "lockedText": "Shutters down. Market Square station opens once the Ratcatcher’s beaten in the City Centre."
+   },
+   {
+    "id": "agent_door",
+    "kind": "door",
+    "x": 9,
+    "z": -1.6,
+    "to": "estate_agent",
+    "toEntry": "door",
+    "label": "Into Wrongmove (estate agents)"
+   },
+   {
+    "id": "to_subway",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "subway",
+    "toEntry": "right",
+    "label": "Ring Road Subway"
+   },
+   {
+    "id": "to_docks",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 92,
+    "z": 0,
+    "to": "docks",
+    "toEntry": "left",
+    "label": "Canal Docks",
+    "requires": "boss_ratcatcher",
+    "lockedText": "The Ratcatcher’s crew won’t let you past"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "office",
+    "x0": 0,
+    "x1": 4,
+    "label": "MERIDIAN FINANCIAL"
+   },
+   {
+    "kind": "shop",
+    "x0": 4,
+    "x1": 11,
+    "label": "WRONGMOVE"
+   },
+   {
+    "kind": "office",
+    "x0": 11,
+    "x1": 18,
+    "label": "LLOYD’S THC"
+   },
+   {
+    "kind": "office",
+    "x0": 18,
+    "x1": 30,
+    "label": "KIRKGATE CONSTABULARY",
+    "colour": "#16243f"
+   },
+   {
+    "kind": "club",
+    "x0": 30,
+    "x1": 46,
+    "label": "AFTER HOURS"
+   },
+   {
+    "kind": "casino",
+    "x0": 46,
+    "x1": 62,
+    "label": "THE GRAND GAMBLE"
+   },
+   {
+    "kind": "shop",
+    "x0": 62,
+    "x1": 72,
+    "label": "CASH DEGENERATOR",
+    "colour": "#c9a227"
+   },
+   {
+    "kind": "club",
+    "x0": 72,
+    "x1": 92,
+    "label": "THE RAT & CROWN"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bollard",
+    "x": 6,
+    "z": 0.27
+   },
+   {
+    "kind": "bollard",
+    "x": 7.5,
+    "z": 0.27
+   },
+   {
+    "kind": "busstop",
+    "x": 13.5,
+    "z": -1.55
+   },
+   {
+    "kind": "planter",
+    "x": 24,
+    "z": -1.5
+   },
+   {
+    "kind": "barrier",
+    "x": 38,
+    "z": 1.6
+   },
+   {
+    "kind": "car",
+    "x": 52,
+    "z": 1.73,
+    "colour": "#111111"
+   },
+   {
+    "kind": "bench",
+    "x": 60,
+    "z": -1.65
+   },
+   {
+    "kind": "phonebox",
+    "x": 70,
+    "z": -1.99
+   },
+   {
+    "kind": "barrier",
+    "x": 82,
+    "z": -1.6
+   },
+   {
+    "kind": "bike_rack",
+    "x": 18.6,
+    "z": -1.98
+   },
+   {
+    "kind": "bin",
+    "x": 29,
+    "z": -1.98
+   },
+   {
+    "kind": "vending",
+    "x": 34.2,
+    "z": -1.98
+   },
+   {
+    "kind": "security_post",
+    "item": "post_high",
+    "x": 47,
+    "z": -1.95,
+    "solid": false
+   },
+   {
+    "kind": "bin",
+    "x": 62,
+    "z": -1.98
+   },
+   {
+    "kind": "bank_front",
+    "x": 14.5,
+    "z": -2.05,
+    "solid": false,
+    "label": "lloyds",
+    "size": [
+     3.5,
+     0.2
+    ]
+   },
+   {
+    "kind": "atm",
+    "x": 20,
+    "z": -2.05,
+    "solid": false,
+    "label": "lloyds"
+   },
+   {
+    "kind": "security_post",
+    "item": "post_medium",
+    "x": 74.5,
+    "z": -1.95,
+    "solid": false
+   },
+   {
+    "kind": "bin",
+    "x": 88,
+    "z": -1.98
+   },
+   {
+    "kind": "bench",
+    "x": 27.25,
+    "z": -1.98
+   },
+   {
+    "kind": "bench",
+    "x": 86.5,
+    "z": -1.98
+   },
+   {
+    "kind": "traffic_light",
+    "x": 1.5,
+    "z": 0.31
+   },
+   {
+    "kind": "sign_post",
+    "x": 90.5,
+    "z": 0.31
+   }
+  ],
+  "pickups": [
+   {
+    "id": "sausage_roll",
+    "kind": "item",
+    "item": "sausage_roll",
+    "x": 22,
+    "z": -0.8
+   },
+   {
+    "id": "dropped_wallet",
+    "kind": "cash",
+    "x": 44,
+    "z": 1.5,
+    "amount": 40
+   },
+   {
+    "id": "bat",
+    "kind": "item",
+    "item": "w_bat",
+    "x": 56,
+    "z": -0.6
+   },
+   {
+    "id": "club_stash",
+    "kind": "secret",
+    "x": 31,
+    "z": -1.8,
+    "label": "Club bins",
+    "reward": {
+     "items": [
+      "leather_jacket",
+      "tracksuit_top"
+     ]
+    }
+   },
+   {
+    "id": "curry",
+    "kind": "item",
+    "item": "curry",
+    "x": 64,
+    "z": 0.8
+   },
+   {
+    "id": "golf",
+    "kind": "item",
+    "item": "w_golf_club",
+    "x": 77,
+    "z": 1
+   }
+  ],
+  "containers": [
+   {
+    "id": "car",
+    "kind": "car",
+    "x": 52,
+    "z": 0.2,
+    "label": "Search the parked car",
+    "loot": "car"
+   },
+   {
+    "id": "clubbins",
+    "kind": "dumpster",
+    "x": 44,
+    "z": -1.3,
+    "label": "Search the club bins",
+    "loot": "dumpster"
+   }
+  ],
+  "weather": "clear",
+  "encounters": [
+   {
+    "id": "square",
+    "triggerX": 32,
+    "lock": [
+     20,
+     46
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "boxer"
+       },
+       {
+        "archetype": "hothead"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "kickboxer"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bat"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 100,
+     "xp": 320
+    },
+    "objective": "Get across the square"
+   },
+   {
+    "id": "doormen",
+    "triggerX": 62,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "defender"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 70,
+     "xp": 200
+    }
+   },
+   {
+    "id": "ratcatcher",
+    "triggerX": 80,
+    "lock": [
+     70,
+     92
+    ],
+    "optional": false,
+    "boss": "ratcatcher",
+    "waves": [
+     {
+      "enemies": []
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Find the Ratcatcher at the Rat & Crown"
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 4.6,
+    "z": 0.6,
+    "colour": 16773328,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 38,
+    "y": 4.6,
+    "z": 0.6,
+    "colour": 16740544,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 64,
+    "y": 4.6,
+    "z": 0.6,
+    "colour": 16773328,
+    "intensity": 15,
+    "range": 14
+   },
+   {
+    "x": 82,
+    "y": 4.6,
+    "z": 0.6,
+    "colour": 10514687,
+    "intensity": 16,
+    "range": 14
+   }
+  ],
+  "objective": "Find the Ratcatcher"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -14.390000343322754
+  },
+  "max": {
+   "x": 92,
+   "y": 20.059999465942383,
+   "z": 3.8333427906036377
+  }
+ }
+}

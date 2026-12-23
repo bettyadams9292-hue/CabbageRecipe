@@ -1,0 +1,674 @@
+{
+ "id": "home",
+ "def": {
+  "id": "home",
+  "name": "Home",
+  "district": "14 Tanner Road",
+  "theme": "home",
+  "bounds": {
+   "minX": -26,
+   "maxX": 22,
+   "minZ": -1.8,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "start",
+    "x": -16,
+    "z": 0.4,
+    "facing": 1
+   },
+   {
+    "id": "door",
+    "x": -8,
+    "z": -0.6,
+    "facing": 1
+   },
+   {
+    "id": "basement",
+    "x": 21,
+    "z": 0.25,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "front_door",
+    "kind": "door",
+    "x": -8,
+    "z": -1.4,
+    "to": "estate",
+    "toEntry": "home",
+    "label": "Go out (front door)"
+   },
+   {
+    "id": "basement_stairs",
+    "kind": "door",
+    "x": 21,
+    "z": -0.3,
+    "to": "basement",
+    "toEntry": "stairs",
+    "label": "Down the stairs to the basement"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "room",
+    "x0": -26,
+    "x1": -20,
+    "label": "Bathroom",
+    "colour": "#e8e2cc",
+    "floor": "f_stone_tiles",
+    "wall": "w_tiles",
+    "windowX": -24.6
+   },
+   {
+    "kind": "room",
+    "x0": -20,
+    "x1": -13,
+    "label": "Bedroom",
+    "colour": "#6d7a8c",
+    "floor": "f_plum_carpet",
+    "wall": "w_slate_blue",
+    "windowX": -18.4
+   },
+   {
+    "kind": "room",
+    "x0": -13,
+    "x1": -4,
+    "label": "Living room",
+    "colour": "#8c7a5e",
+    "floor": "f_red_carpet",
+    "wall": "w_stone",
+    "windowX": -10.2
+   },
+   {
+    "kind": "room",
+    "x0": -4,
+    "x1": 2,
+    "label": "Kitchen",
+    "colour": "#c9c2a8",
+    "floor": "f_stone_tiles",
+    "wall": "w_tiles",
+    "windowX": -0.8
+   },
+   {
+    "kind": "room",
+    "x0": 2,
+    "x1": 12,
+    "label": "Gym",
+    "colour": "#5d6660"
+   },
+   {
+    "kind": "room",
+    "x0": 12,
+    "x1": 22,
+    "label": "Garage",
+    "colour": "#6a6a6a"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bath",
+    "x": -24.9,
+    "z": -1.9
+   },
+   {
+    "kind": "toilet",
+    "x": -23.2,
+    "z": -2
+   },
+   {
+    "kind": "basin",
+    "x": -22.1,
+    "z": -2.05
+   },
+   {
+    "kind": "wardrobe",
+    "x": -15.4,
+    "z": -1.45
+   },
+   {
+    "kind": "desk",
+    "x": -13.9,
+    "z": -1.45
+   },
+   {
+    "kind": "furniture",
+    "item": "bedside",
+    "x": -17.3,
+    "z": -2.08,
+    "size": [
+     0.25,
+     0.22
+    ],
+    "colour": "#8a5a32"
+   },
+   {
+    "kind": "table",
+    "x": -6.6,
+    "z": -1.9
+   },
+   {
+    "kind": "computer_desk",
+    "x": -5,
+    "z": -1.95,
+    "size": [
+     0.6,
+     0.32
+    ]
+   },
+   {
+    "kind": "counter",
+    "x": -1.2,
+    "z": -1.45
+   },
+   {
+    "kind": "cooker",
+    "x": -3.2,
+    "z": -1.45
+   },
+   {
+    "kind": "fridge",
+    "x": 1.3,
+    "z": -1.45
+   },
+   {
+    "kind": "coach_board",
+    "x": 2.45,
+    "z": -2.2,
+    "size": [
+     0.4,
+     0.06
+    ],
+    "solid": false
+   },
+   {
+    "kind": "workbench",
+    "x": 18.75,
+    "z": -1.4
+   },
+   {
+    "kind": "chest",
+    "x": 16.75,
+    "z": -1.76,
+    "item": "safeSmall",
+    "scale": 1,
+    "size": [
+     0.28,
+     0.26
+    ]
+   },
+   {
+    "kind": "tyre_stack",
+    "x": 21.4,
+    "z": 4.9
+   },
+   {
+    "kind": "stairwell",
+    "x": 21,
+    "z": -1.45,
+    "size": [
+     0.85,
+     0.9
+    ]
+   },
+   {
+    "kind": "gym_kit",
+    "item": "dumbbells",
+    "x": 3.45,
+    "z": -1.85,
+    "size": [
+     0.65,
+     0.3
+    ],
+    "solid": true
+   },
+   {
+    "kind": "gym_kit",
+    "item": "bag",
+    "x": 10.9,
+    "z": -1.55,
+    "size": [
+     0.3,
+     0.3
+    ],
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "bed_double",
+    "colour": "#3a4a6a",
+    "x": -18.4,
+    "z": -1.3,
+    "rot": 0,
+    "size": [
+     0.8,
+     1
+    ],
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "sofa_3",
+    "colour": "#4a5a3a",
+    "x": -12.38,
+    "z": -1.2,
+    "rot": 3,
+    "size": [
+     1.1,
+     0.45
+    ],
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "coffee_table",
+    "colour": "#8a5a32",
+    "x": -10.95,
+    "z": -1.2,
+    "rot": 1,
+    "size": [
+     0.55,
+     0.38
+    ],
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "tv_43",
+    "colour": "#1a1a1a",
+    "x": -9.7,
+    "z": -1.2,
+    "rot": 1,
+    "size": [
+     0.55,
+     0.2
+    ],
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "f01_18",
+    "x": 12.44,
+    "z": 2.6,
+    "size": [
+     0.59,
+     0.22
+    ],
+    "rot": 3
+   },
+   {
+    "kind": "decor",
+    "item": "storageRack",
+    "x": 12.649999999999999,
+    "z": 4.4,
+    "size": [
+     1.11,
+     0.43
+    ],
+    "rot": 3
+   },
+   {
+    "kind": "decor",
+    "item": "cardboardBox",
+    "x": 14.450000000000001,
+    "z": 5.1,
+    "size": [
+     0.33,
+     0.28
+    ],
+    "rot": 0
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "weather": "indoors",
+  "lights": [
+   {
+    "x": -23,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16054015,
+    "intensity": 10,
+    "range": 11.4
+   },
+   {
+    "x": -16.5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16767136,
+    "intensity": 11.25,
+    "range": 13.4
+   },
+   {
+    "x": -8.5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16765072,
+    "intensity": 12.5,
+    "range": 14.4
+   },
+   {
+    "x": -1,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 16054015,
+    "intensity": 12.5,
+    "range": 12.4
+   },
+   {
+    "x": 4.5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 15266047,
+    "intensity": 12.5,
+    "range": 12.4
+   },
+   {
+    "x": 9.5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 15266047,
+    "intensity": 12.5,
+    "range": 12.4
+   },
+   {
+    "x": 14.5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 14214399,
+    "intensity": 11.25,
+    "range": 12.4
+   },
+   {
+    "x": 21,
+    "y": 2.4,
+    "z": 1.2000000000000002,
+    "colour": 16773328,
+    "intensity": 8.75,
+    "range": 9.4
+   },
+   {
+    "x": 18.5,
+    "y": 2.6,
+    "z": 1.9000000000000001,
+    "colour": 14214399,
+    "intensity": 10,
+    "range": 11.4
+   }
+  ],
+  "objective": "Head out the front door when you’re ready",
+  "walls": [
+   {
+    "minX": -20.1,
+    "maxX": -19.9,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": -20.1,
+    "maxX": -19.9,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": -13.1,
+    "maxX": -12.9,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": -13.1,
+    "maxX": -12.9,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": -4.1,
+    "maxX": -3.9,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": -4.1,
+    "maxX": -3.9,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": 1.9,
+    "maxX": 2.1,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 1.9,
+    "maxX": 2.1,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   },
+   {
+    "minX": 11.9,
+    "maxX": 12.1,
+    "minZ": -2.4,
+    "maxZ": 0.1
+   },
+   {
+    "minX": 11.9,
+    "maxX": 12.1,
+    "minZ": 1.4,
+    "maxZ": 6.1000000000000005
+   }
+  ],
+  "stations": [
+   {
+    "id": "wardrobe",
+    "x": -15.4,
+    "z": -0.8,
+    "label": "Wardrobe: change your look"
+   },
+   {
+    "id": "mirror",
+    "x": -16.9,
+    "z": -1.15,
+    "label": "Mirror: check yourself"
+   },
+   {
+    "id": "contacts",
+    "x": -6.6,
+    "z": -1.2,
+    "label": "Phone: ring a cab or your contacts"
+   },
+   {
+    "id": "computer",
+    "x": -5,
+    "z": -1.25,
+    "label": "Computer: shop for furniture, arrange the house, decorate"
+   },
+   {
+    "id": "tin",
+    "x": -13.9,
+    "z": -0.9,
+    "label": "Biscuit tin: your savings"
+   },
+   {
+    "id": "kitchen",
+    "x": -1.2,
+    "z": -0.85,
+    "label": "WORKTOP|Prepare food"
+   },
+   {
+    "id": "gym",
+    "x": 2.45,
+    "z": -1.2,
+    "label": "Coach’s board: training plan, moves and styles"
+   },
+   {
+    "id": "garage",
+    "x": 18.75,
+    "z": -0.75,
+    "label": "Workbench: repair, craft and upgrade weapons"
+   },
+   {
+    "id": "storage",
+    "x": 16.75,
+    "z": -0.9,
+    "label": "Stash: your safe"
+   },
+   {
+    "id": "bike_rack",
+    "x": 13.75,
+    "z": 0.75,
+    "label": "Bike store: take a bike out or put one away"
+   },
+   {
+    "id": "cooker",
+    "x": -3.2,
+    "z": -0.85,
+    "label": "COOKER|Cook food"
+   },
+   {
+    "id": "cupboard",
+    "x": -2.05,
+    "z": -0.85,
+    "label": "CUPBOARDS|Open cupboards"
+   },
+   {
+    "id": "sink",
+    "x": -0.45,
+    "z": -0.85,
+    "label": "SINK|Wash hands"
+   },
+   {
+    "id": "fridge",
+    "x": 1.3,
+    "z": -0.85,
+    "label": "FRIDGE|Open fridge"
+   },
+   {
+    "id": "shower",
+    "x": -24.9,
+    "z": -0.95,
+    "label": "SHOWER|Take shower"
+   },
+   {
+    "id": "toilet",
+    "x": -23.2,
+    "z": -1,
+    "label": "TOILET|Use toilet"
+   },
+   {
+    "id": "basin",
+    "x": -22.1,
+    "z": -1.05,
+    "label": "BATHROOM SINK|Wash and brush teeth"
+   },
+   {
+    "id": "bed",
+    "x": -19.45,
+    "z": -1,
+    "label": "BED|Sleep or rest"
+   },
+   {
+    "id": "tv",
+    "x": -10.25,
+    "z": -1.2,
+    "label": "TV|Watch telly"
+   },
+   {
+    "id": "sofa",
+    "x": -12.38,
+    "z": 0.75,
+    "label": "Kensal 3-seat sofa: catch up and save"
+   },
+   {
+    "id": "train",
+    "x": 3.45,
+    "z": -1,
+    "label": "Dumbbell rack: train strength",
+    "tab": "dumbbells"
+   },
+   {
+    "id": "train",
+    "x": 5,
+    "z": -0.9000000000000001,
+    "label": "Space for a barbell & squat rack (PureGraft, Leisure Park)",
+    "tab": "barbell"
+   },
+   {
+    "id": "train",
+    "x": 6.9,
+    "z": -0.8499999999999999,
+    "label": "Space for a treadmill (PureGraft, Leisure Park)",
+    "tab": "treadmill"
+   },
+   {
+    "id": "train",
+    "x": 8.65,
+    "z": -1,
+    "label": "Space for an exercise bike (PureGraft, Leisure Park)",
+    "tab": "exercise_bike"
+   },
+   {
+    "id": "train",
+    "x": 9.75,
+    "z": -1,
+    "label": "Space for a speed ball platform (PureGraft, Leisure Park)",
+    "tab": "speed_ball"
+   },
+   {
+    "id": "train",
+    "x": 10.9,
+    "z": -0.8,
+    "label": "Heavy punch bag: train punch power",
+    "tab": "bag"
+   },
+   {
+    "id": "train",
+    "x": 10.4,
+    "z": 0.55,
+    "label": "Space for a training mat (PureGraft, Leisure Park)",
+    "tab": "mat"
+   },
+   {
+    "id": "sparring",
+    "x": 11.55,
+    "z": 0.55,
+    "label": "Spar with Mo (practice: he won’t really hurt you)"
+   }
+  ],
+  "containers": [
+   {
+    "id": "bedside",
+    "kind": "drawers",
+    "x": -17.3,
+    "z": -1.6,
+    "label": "Search the bedside drawers",
+    "fixed": [
+     {
+      "id": "coin_silver",
+      "qty": 2
+     },
+     {
+      "id": "plasters",
+      "qty": 2
+     }
+    ]
+   }
+  ],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -26.299999237060547,
+   "y": -1.5,
+   "z": -2.41
+  },
+  "max": {
+   "x": 22.299999237060547,
+   "y": 3.244999885559082,
+   "z": 26.199999618530274
+  }
+ }
+}

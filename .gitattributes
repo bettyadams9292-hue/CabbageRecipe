@@ -1,0 +1,2 @@
+# Over GitHub's 100 MB limit for an ordinary file
+/Assets/HardGraft/External/Houses/houses1.fbx filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,54 @@
+{
+ "id": "chandlers_lane",
+ "lane": true,
+ "kerb": null,
+ "farMouths": [],
+ "houses": [
+  {
+   "kind": "terrace",
+   "x0": 0,
+   "x1": 14
+  }
+ ],
+ "farHouses": [
+  {
+   "kind": "terrace",
+   "x0": 0,
+   "x1": 14
+  }
+ ],
+ "cutGroundBefore": -14,
+ "cutBuildingsBefore": -0.5,
+ "back": -2.1500000000000004,
+ "front": 2,
+ "x0": -16,
+ "x1": 76,
+ "ground": "lane",
+ "minX": 0,
+ "maxX": 60,
+ "mouths": [],
+ "near": {
+  "min": [
+   -16,
+   -0.5,
+   -10.149999618530273
+  ],
+  "max": [
+   76,
+   20.059999465942383,
+   2
+  ]
+ },
+ "far": {
+  "min": [
+   -16,
+   -0.5,
+   -10.149999618530273
+  ],
+  "max": [
+   60.29999997615814,
+   20.059999465942383,
+   1.4500000476837158
+  ]
+ }
+}

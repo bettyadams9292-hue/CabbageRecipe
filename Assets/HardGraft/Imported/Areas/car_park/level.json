@@ -1,0 +1,324 @@
+{
+ "id": "car_park",
+ "def": {
+  "id": "car_park",
+  "name": "No Chance Parking",
+  "district": "Multi-storey",
+  "theme": "car_park",
+  "bounds": {
+   "minX": 0,
+   "maxX": 80,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "roof_stairs",
+    "x": 76.4,
+    "z": -0.8,
+    "facing": -1
+   },
+   {
+    "id": "right",
+    "x": 78,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "from_coopers_yard",
+    "x": 17,
+    "z": -0.9,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "roof_stairs",
+    "kind": "door",
+    "x": 77.2,
+    "z": -1.6,
+    "to": "car_park_roof",
+    "toEntry": "stairs",
+    "label": "Up the stairs to the roof"
+   },
+   {
+    "id": "to_mall",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "mall",
+    "toEntry": "right",
+    "label": "Riverside Shopping Centre"
+   },
+   {
+    "id": "to_nightlife",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 80,
+    "z": 0,
+    "to": "nightlife",
+    "toEntry": "left",
+    "label": "The Neon Mile",
+    "requires": "has_vip_pass",
+    "lockedText": "The doormen want to see a VIP pass. Whoever runs the precinct hands them out."
+   },
+   {
+    "id": "turn_coopers_yard",
+    "kind": "door",
+    "junction": true,
+    "x": 17,
+    "z": -1.5,
+    "to": "coopers_yard",
+    "toEntry": "right",
+    "label": "Turn into Cooper’s Yard"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "car_park",
+    "x0": 0,
+    "x1": 80,
+    "label": "LEVEL 3"
+   }
+  ],
+  "props": [
+   {
+    "kind": "pillar",
+    "x": 10,
+    "z": -1.5
+   },
+   {
+    "kind": "car",
+    "x": 16,
+    "z": 1.35,
+    "colour": "#e8e6e1"
+   },
+   {
+    "kind": "pillar",
+    "x": 24,
+    "z": -1.5
+   },
+   {
+    "kind": "abandoned_car",
+    "x": 32,
+    "z": -1
+   },
+   {
+    "kind": "pillar",
+    "x": 38,
+    "z": -1.5
+   },
+   {
+    "kind": "car",
+    "x": 46,
+    "z": 1.35,
+    "colour": "#1b1d22"
+   },
+   {
+    "kind": "pillar",
+    "x": 52,
+    "z": -1.5
+   },
+   {
+    "kind": "car",
+    "x": 60,
+    "z": 1.35,
+    "colour": "#7d1a1a"
+   },
+   {
+    "kind": "pillar",
+    "x": 66,
+    "z": -1.5
+   },
+   {
+    "kind": "trolley",
+    "x": 72,
+    "z": 0.9
+   }
+  ],
+  "pickups": [
+   {
+    "id": "skate",
+    "kind": "item",
+    "item": "w_skateboard",
+    "x": 20,
+    "z": 0.6
+   },
+   {
+    "id": "torch",
+    "kind": "item",
+    "item": "w_torch",
+    "x": 42,
+    "z": -1
+   },
+   {
+    "id": "energy",
+    "kind": "item",
+    "item": "energy_drink",
+    "x": 56,
+    "z": -1
+   },
+   {
+    "id": "boot_stash",
+    "kind": "secret",
+    "x": 76,
+    "z": -1.85,
+    "label": "Taped behind the pay machine",
+    "reward": {
+     "cash": 120,
+     "items": [
+      "bag_rucksack"
+     ]
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "car1",
+    "kind": "car",
+    "x": 16,
+    "z": 0.25,
+    "label": "Search the car",
+    "loot": "car"
+   },
+   {
+    "id": "wreck",
+    "kind": "car",
+    "x": 32,
+    "z": 0.1,
+    "label": "Search the abandoned car",
+    "loot": "car"
+   },
+   {
+    "id": "car2",
+    "kind": "car",
+    "x": 46,
+    "z": 0.25,
+    "label": "Search the car",
+    "loot": "car"
+   },
+   {
+    "id": "car3",
+    "kind": "car",
+    "x": 60,
+    "z": 0.25,
+    "label": "Search the car",
+    "loot": "car"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "level3",
+    "triggerX": 36,
+    "lock": [
+     26,
+     50
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "hooded"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "crowbar"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "gang_enforcer"
+       },
+       {
+        "archetype": "knifeman"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 90,
+     "xp": 280
+    },
+    "objective": "Someone’s running a chop shop up here"
+   },
+   {
+    "id": "roof",
+    "triggerX": 66,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "elite"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 80,
+     "xp": 200
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 3.2,
+    "z": -0.2,
+    "colour": 15269864,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 34,
+    "y": 3.2,
+    "z": -0.2,
+    "colour": 15269864,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 56,
+    "y": 3.2,
+    "z": -0.2,
+    "colour": 15269864,
+    "intensity": 9,
+    "range": 11
+   },
+   {
+    "x": 74,
+    "y": 3.2,
+    "z": -0.2,
+    "colour": 15269864,
+    "intensity": 9,
+    "range": 11
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Clear out the chop shop"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -14.550000190734863
+  },
+  "max": {
+   "x": 80,
+   "y": 17.059999465942383,
+   "z": 3.0250000953674316
+  }
+ }
+}

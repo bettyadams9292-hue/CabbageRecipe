@@ -1,0 +1,139 @@
+{
+ "id": "basement",
+ "def": {
+  "id": "basement",
+  "name": "The Basement",
+  "district": "14 Tanner Road",
+  "theme": "basement",
+  "bounds": {
+   "minX": 0,
+   "maxX": 14,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "stairs",
+    "x": 2,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "upstairs",
+    "kind": "door",
+    "x": 0.9,
+    "z": -0.35,
+    "to": "home",
+    "toEntry": "basement",
+    "label": "Back up the stairs"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "basement",
+    "x0": 0,
+    "x1": 14,
+    "label": "BASIC BASEMENT",
+    "flags": [
+     "tier0"
+    ]
+   }
+  ],
+  "props": [
+   {
+    "kind": "basement_stairs",
+    "x": 0.75,
+    "z": -1.4,
+    "size": [
+     0.75,
+     0.75
+    ]
+   },
+   {
+    "kind": "terminal_desk",
+    "x": 3,
+    "z": -1.8,
+    "size": [
+     0.7,
+     0.32
+    ]
+   },
+   {
+    "kind": "junk",
+    "x": 8.6,
+    "z": -1.5,
+    "size": [
+     0.9,
+     0.55
+    ],
+    "label": "boxes"
+   },
+   {
+    "kind": "junk",
+    "x": 10.8,
+    "z": -1.6,
+    "size": [
+     0.8,
+     0.45
+    ],
+    "label": "mattress"
+   },
+   {
+    "kind": "junk",
+    "x": 12.7,
+    "z": -1.45,
+    "size": [
+     0.6,
+     0.6
+    ],
+    "label": "tins"
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "weather": "indoors",
+  "lights": [
+   {
+    "x": 4,
+    "y": 2.4,
+    "z": 1.8000000000000003,
+    "colour": 16763008,
+    "intensity": 5,
+    "range": 12.4
+   },
+   {
+    "x": 10,
+    "y": 2.4,
+    "z": 1.8000000000000003,
+    "colour": 16763008,
+    "intensity": 3.125,
+    "range": 10.4
+   }
+  ],
+  "objective": "Your basement. The terminal by the stairs runs the business.",
+  "stations": [
+   {
+    "id": "terminal",
+    "x": 3,
+    "z": -1.1,
+    "label": "Business terminal: manage the operation"
+   }
+  ],
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3499999761581423
+  },
+  "max": {
+   "x": 14.300000190734863,
+   "y": 3.799999976158142,
+   "z": 26.199999618530274
+  }
+ }
+}

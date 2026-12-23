@@ -1,0 +1,505 @@
+{
+ "id": "high_street",
+ "def": {
+  "id": "high_street",
+  "name": "The High Street",
+  "district": "High Street",
+  "theme": "high_street",
+  "bounds": {
+   "minX": 0,
+   "maxX": 92,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 2,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 90,
+    "z": 0,
+    "facing": -1
+   },
+   {
+    "id": "pub",
+    "x": 30.5,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "clothes",
+    "x": 49,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "furniture",
+    "x": 58,
+    "z": -1,
+    "facing": 1
+   },
+   {
+    "id": "barber",
+    "x": 71,
+    "z": -1,
+    "facing": -1
+   },
+   {
+    "id": "metro_high_street",
+    "x": 40,
+    "z": -1,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "pub_door",
+    "kind": "door",
+    "x": 30.5,
+    "z": -1.6,
+    "to": "pub",
+    "toEntry": "door",
+    "shop": "pub",
+    "label": "Into Weatherspoons"
+   },
+   {
+    "id": "threads_door",
+    "kind": "door",
+    "x": 49,
+    "z": -1.6,
+    "to": "clothes_shop",
+    "toEntry": "door",
+    "shop": "threads",
+    "label": "Into JD Streets (clothes shop)"
+   },
+   {
+    "id": "furniture_door",
+    "kind": "door",
+    "x": 58,
+    "z": -1.6,
+    "to": "furniture_shop",
+    "toEntry": "door",
+    "label": "Into Sofa So Good (furniture)"
+   },
+   {
+    "id": "barber_door",
+    "kind": "door",
+    "x": 71,
+    "z": -1.6,
+    "to": "barber_shop",
+    "toEntry": "door",
+    "label": "Into Peaky Barbers (barber)"
+   },
+   {
+    "id": "metro_high_street",
+    "kind": "door",
+    "x": 40,
+    "z": -1.5,
+    "to": "metro_high_street",
+    "toEntry": "street",
+    "label": "Down to High Street station",
+    "requires": "boss_gaffer",
+    "lockedText": "Shutters down. High Street station opens once the Gaffer’s off the High Street."
+   },
+   {
+    "id": "to_estate",
+    "kind": "edge",
+    "side": "left",
+    "seam": true,
+    "x": 0,
+    "z": 0,
+    "to": "estate",
+    "toEntry": "right",
+    "label": "Tanner Road Estate"
+   },
+   {
+    "id": "to_alleys",
+    "kind": "edge",
+    "side": "right",
+    "seam": true,
+    "x": 92,
+    "z": 0,
+    "to": "alleys",
+    "toEntry": "left",
+    "label": "The Back Alleys",
+    "requires": "boss_gaffer",
+    "lockedText": "Gaffer’s lads block the way. Deal with him first."
+   }
+  ],
+  "facades": [
+   {
+    "kind": "shop",
+    "x0": 0,
+    "x1": 10,
+    "label": "LADSBROKE"
+   },
+   {
+    "kind": "shop",
+    "x0": 10,
+    "x1": 20,
+    "label": "THE CODFATHER",
+    "colour": "#1f4f8a"
+   },
+   {
+    "kind": "pub",
+    "x0": 20,
+    "x1": 34,
+    "label": "WEATHERSPOONS"
+   },
+   {
+    "kind": "shop",
+    "x0": 34,
+    "x1": 44,
+    "label": "PUFF & CONNECT",
+    "colour": "#6b2d82"
+   },
+   {
+    "kind": "shop",
+    "x0": 44,
+    "x1": 54,
+    "label": "JD STREETS",
+    "colour": "#101012"
+   },
+   {
+    "kind": "showroom",
+    "x0": 54,
+    "x1": 62,
+    "label": "SOFA SO GOOD",
+    "colour": "#2a4a3a"
+   },
+   {
+    "kind": "shop",
+    "x0": 62,
+    "x1": 68,
+    "label": "ABRA KEBABRA",
+    "colour": "#9a2a1a"
+   },
+   {
+    "kind": "shop",
+    "x0": 68,
+    "x1": 74,
+    "label": "PEAKY BARBERS",
+    "colour": "#1f2a44"
+   },
+   {
+    "kind": "office",
+    "x0": 74,
+    "x1": 80,
+    "label": "CALIFAX"
+   },
+   {
+    "kind": "pub",
+    "x0": 80,
+    "x1": 92,
+    "label": "THE DODGY ARMS",
+    "colour": "#2a1a12"
+   }
+  ],
+  "stations": [
+   {
+    "id": "contact",
+    "x": 4.2,
+    "z": -1,
+    "tab": "bev",
+    "label": "Bev Okafor, money lender: jobs",
+    "npc": {
+     "name": "Bev Okafor",
+     "seed": 7302,
+     "body": "female",
+     "top": "leather",
+     "topColour": "#5a1a2a",
+     "dz": -0.65
+    }
+   }
+  ],
+  "props": [
+   {
+    "kind": "busstop",
+    "x": 10,
+    "z": -1.55
+   },
+   {
+    "kind": "phonebox",
+    "x": 18.75,
+    "z": -1.99
+   },
+   {
+    "kind": "postbox",
+    "x": 33,
+    "z": -1.6
+   },
+   {
+    "kind": "bin",
+    "x": 42.6,
+    "z": -1.6
+   },
+   {
+    "kind": "bench",
+    "x": 50.75,
+    "z": -1.65
+   },
+   {
+    "kind": "van",
+    "x": 58,
+    "z": 1.83
+   },
+   {
+    "kind": "planter",
+    "x": 64.75,
+    "z": -1.5
+   },
+   {
+    "kind": "barber_pole",
+    "x": 69.6,
+    "z": -1.88,
+    "solid": false
+   },
+   {
+    "kind": "barrier",
+    "x": 71,
+    "z": 1.6
+   },
+   {
+    "kind": "crates",
+    "x": 84,
+    "z": -1.5
+   },
+   {
+    "kind": "bank_front",
+    "x": 77,
+    "z": -2.05,
+    "solid": false,
+    "label": "califax"
+   },
+   {
+    "kind": "atm",
+    "x": 79.75,
+    "z": -2.05,
+    "solid": false,
+    "label": "califax"
+   }
+  ],
+  "pickups": [
+   {
+    "id": "pop",
+    "kind": "item",
+    "item": "can_of_pop",
+    "x": 24,
+    "z": -1.1
+   },
+   {
+    "id": "kebab",
+    "kind": "item",
+    "item": "kebab",
+    "x": 64,
+    "z": -1
+   },
+   {
+    "id": "change",
+    "kind": "cash",
+    "x": 47,
+    "z": 0.8,
+    "amount": 15
+   },
+   {
+    "id": "phonebox_stash",
+    "kind": "secret",
+    "x": 18.8,
+    "z": -0.7,
+    "label": "Taped in the phone box",
+    "reward": {
+     "cash": 60,
+     "items": [
+      "watch_silver"
+     ]
+    }
+   },
+   {
+    "id": "bat",
+    "kind": "item",
+    "item": "w_baseball_bat",
+    "x": 55,
+    "z": -0.9
+   },
+   {
+    "id": "umbrella",
+    "kind": "item",
+    "item": "w_umbrella",
+    "x": 9.5,
+    "z": -0.9
+   },
+   {
+    "id": "sign",
+    "kind": "item",
+    "item": "w_road_sign",
+    "x": 73,
+    "z": 1.2
+   }
+  ],
+  "containers": [
+   {
+    "id": "bin1",
+    "kind": "bin",
+    "x": 42.6,
+    "z": -1,
+    "label": "Search the litter bin",
+    "loot": "bin"
+   },
+   {
+    "id": "van",
+    "kind": "car",
+    "x": 58,
+    "z": 0,
+    "label": "Search the van",
+    "loot": "car"
+   },
+   {
+    "id": "crates",
+    "kind": "crate",
+    "x": 84,
+    "z": -0.85,
+    "label": "Search the beer crates",
+    "loot": "crate"
+   }
+  ],
+  "weather": "clear",
+  "encounters": [
+   {
+    "id": "pub_door",
+    "triggerX": 28,
+    "lock": [
+     18,
+     42
+    ],
+    "optional": false,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "thug"
+       },
+       {
+        "archetype": "hothead"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     },
+     {
+      "enemies": [
+       {
+        "archetype": "bruiser"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "bottle"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 50,
+     "xp": 150
+    },
+    "objective": "Get past Weatherspoons"
+   },
+   {
+    "id": "kebab_queue",
+    "triggerX": 60,
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "defender"
+       },
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 30,
+     "xp": 90
+    }
+   },
+   {
+    "id": "gaffer",
+    "triggerX": 80,
+    "lock": [
+     70,
+     92
+    ],
+    "optional": false,
+    "boss": "gaffer",
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "thug"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 0,
+     "xp": 0
+    },
+    "objective": "Find the Gaffer at his pub"
+   }
+  ],
+  "lights": [
+   {
+    "x": 12,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16760944,
+    "intensity": 14,
+    "range": 13
+   },
+   {
+    "x": 34,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16760944,
+    "intensity": 14,
+    "range": 13
+   },
+   {
+    "x": 56,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16760944,
+    "intensity": 14,
+    "range": 13
+   },
+   {
+    "x": 80,
+    "y": 4.2,
+    "z": 0.6,
+    "colour": 16744528,
+    "intensity": 16,
+    "range": 14
+   }
+  ],
+  "objective": "Find the Gaffer at the end of the High Street"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -3.200000047683716,
+   "z": -10.550000190734863
+  },
+  "max": {
+   "x": 92,
+   "y": 13,
+   "z": 3.7761223316192627
+  }
+ }
+}

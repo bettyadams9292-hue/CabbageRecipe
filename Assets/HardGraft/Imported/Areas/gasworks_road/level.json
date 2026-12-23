@@ -1,0 +1,231 @@
+{
+ "id": "gasworks_road",
+ "def": {
+  "id": "gasworks_road",
+  "name": "Gasworks Road",
+  "district": "Industrial Quarter",
+  "theme": "industrial",
+  "facades": [
+   {
+    "kind": "warehouse",
+    "x0": 0,
+    "x1": 20,
+    "label": "NORTHERN GAS"
+   },
+   {
+    "kind": "fence",
+    "x0": 20,
+    "x1": 30
+   },
+   {
+    "kind": "warehouse",
+    "x0": 30,
+    "x1": 50
+   },
+   {
+    "kind": "garages",
+    "x0": 50,
+    "x1": 60
+   },
+   {
+    "kind": "warehouse",
+    "x0": 60,
+    "x1": 72
+   }
+  ],
+  "props": [
+   {
+    "kind": "pallets",
+    "x": 8,
+    "z": -1.5
+   },
+   {
+    "kind": "drum",
+    "x": 24,
+    "z": -1.6
+   },
+   {
+    "kind": "drum",
+    "x": 24.7,
+    "z": -1.5
+   },
+   {
+    "kind": "van",
+    "x": 40,
+    "z": 1.3
+   },
+   {
+    "kind": "scrap",
+    "x": 56,
+    "z": -1.4
+   },
+   {
+    "kind": "forklift",
+    "x": 66,
+    "z": -1.3
+   }
+  ],
+  "pickups": [
+   {
+    "id": "meter_cupboard",
+    "kind": "secret",
+    "x": 27,
+    "z": -1.85,
+    "label": "Inside a meter cupboard",
+    "reward": {
+     "cash": 70,
+     "items": [
+      "w_wrench"
+     ]
+    }
+   },
+   {
+    "id": "wrench",
+    "kind": "item",
+    "item": "w_wrench",
+    "x": 46,
+    "z": 0.4
+   }
+  ],
+  "containers": [
+   {
+    "id": "van",
+    "kind": "car",
+    "x": 40,
+    "z": 0.2,
+    "label": "Search the works van",
+    "loot": "car"
+   },
+   {
+    "id": "crates",
+    "kind": "crate",
+    "x": 9,
+    "z": -0.8,
+    "label": "Search the pallets",
+    "loot": "crate"
+   }
+  ],
+  "breakables": [
+   {
+    "id": "crates",
+    "kind": "crate",
+    "x": 62,
+    "z": -1.3,
+    "hp": 2,
+    "loot": "crate"
+   }
+  ],
+  "encounters": [
+   {
+    "id": "night_shift",
+    "triggerX": 34,
+    "lock": [
+     24,
+     48
+    ],
+    "optional": true,
+    "waves": [
+     {
+      "enemies": [
+       {
+        "archetype": "docker"
+       },
+       {
+        "archetype": "tooled",
+        "weapon": "pipe"
+       }
+      ]
+     }
+    ],
+    "reward": {
+     "cash": 45,
+     "xp": 130
+    }
+   }
+  ],
+  "lights": [
+   {
+    "x": 10,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 10,
+    "range": 11
+   },
+   {
+    "x": 36,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 10,
+    "range": 11
+   },
+   {
+    "x": 62,
+    "y": 3.6,
+    "z": -0.6,
+    "colour": 16756832,
+    "intensity": 10,
+    "range": 11
+   }
+  ],
+  "objective": "The service road from the alleys to the trading estate",
+  "bounds": {
+   "minX": 0,
+   "maxX": 72,
+   "minZ": -2,
+   "maxZ": 2
+  },
+  "entries": [
+   {
+    "id": "left",
+    "x": 1.5,
+    "z": 0,
+    "facing": 1
+   },
+   {
+    "id": "right",
+    "x": 70.5,
+    "z": 0,
+    "facing": -1
+   }
+  ],
+  "exits": [
+   {
+    "id": "to_alleys",
+    "kind": "edge",
+    "side": "left",
+    "x": 0,
+    "z": 0,
+    "to": "alleys",
+    "toEntry": "from_gasworks_road",
+    "label": "The Back Alleys"
+   },
+   {
+    "id": "to_ind_estate",
+    "kind": "edge",
+    "side": "right",
+    "x": 72,
+    "z": 0,
+    "to": "ind_estate",
+    "toEntry": "from_gasworks_road",
+    "label": "Brackley Trading Estate",
+    "requires": "boss_sully",
+    "lockedText": "Sully’s lads have the gate on the trading estate. Beat him first."
+   }
+  ],
+  "weather": "clear"
+ },
+ "bounds": {
+  "min": {
+   "x": -0.5,
+   "y": -0.5,
+   "z": -2.7674999237060547
+  },
+  "max": {
+   "x": 72.29999997615815,
+   "y": 2.5999999046325684,
+   "z": 0.5
+  }
+ }
+}

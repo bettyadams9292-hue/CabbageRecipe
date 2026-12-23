@@ -1,0 +1,358 @@
+{
+ "id": "bike_shop",
+ "def": {
+  "id": "bike_shop",
+  "name": "Halfrauds",
+  "district": "Trading Estate",
+  "theme": "bike_shop",
+  "bounds": {
+   "minX": 0,
+   "maxX": 20,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "ind_estate",
+    "toEntry": "bikes",
+    "label": "Back out to the trading estate"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 20,
+    "label": "HALFRAUDS — BIKES · SCOOTERS · MOTOS",
+    "colour": "#2a2c30"
+   }
+  ],
+  "props": [
+   {
+    "kind": "bike_stand",
+    "x": 3,
+    "z": -1.25
+   },
+   {
+    "kind": "vehicle",
+    "item": "b23_mini_e_mx",
+    "x": 3,
+    "z": -1.25,
+    "colour": "#3a9a3a",
+    "size": [
+     0.95,
+     0.3
+    ],
+    "plinth": false,
+    "solid": false
+   },
+   {
+    "kind": "bike_stand",
+    "x": 5.1,
+    "z": -1.25
+   },
+   {
+    "kind": "vehicle",
+    "item": "b24_petrol_mx",
+    "x": 5.1,
+    "z": -1.25,
+    "colour": "#1f4fa8",
+    "size": [
+     0.95,
+     0.3
+    ],
+    "plinth": false,
+    "solid": false
+   },
+   {
+    "kind": "bike_stand",
+    "x": 7.2,
+    "z": -1.25
+   },
+   {
+    "kind": "vehicle",
+    "item": "b25_supermoto",
+    "x": 7.2,
+    "z": -1.25,
+    "colour": "#e8e4dc",
+    "size": [
+     0.95,
+     0.3
+    ],
+    "plinth": false,
+    "solid": false
+   },
+   {
+    "kind": "bike_stand",
+    "x": 9.3,
+    "z": -1.25
+   },
+   {
+    "kind": "vehicle",
+    "item": "b26_sportbike",
+    "x": 9.3,
+    "z": -1.25,
+    "colour": "#c82a2a",
+    "size": [
+     0.95,
+     0.3
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "bike_stand",
+    "x": 11.4,
+    "z": -1.25
+   },
+   {
+    "kind": "vehicle",
+    "item": "b27_cruiser",
+    "x": 11.4,
+    "z": -1.25,
+    "colour": "#1a1a1a",
+    "size": [
+     0.95,
+     0.3
+    ],
+    "plinth": false,
+    "solid": false
+   },
+   {
+    "kind": "tyre_stack",
+    "x": 13.1,
+    "z": -1.75
+   },
+   {
+    "kind": "workbench",
+    "x": 14.9,
+    "z": -1.7
+   },
+   {
+    "kind": "shop_counter",
+    "x": 17.6,
+    "z": -0.6
+   },
+   {
+    "kind": "vehicle",
+    "item": "b07_road_racer",
+    "x": 2.6,
+    "z": 3.6,
+    "colour": "",
+    "size": [
+     0.85,
+     0.25
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b10_mtb_hardtail",
+    "x": 4.35,
+    "z": 3.6,
+    "colour": "",
+    "size": [
+     0.85,
+     0.25
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b12_bmx",
+    "x": 6.1,
+    "z": 3.6,
+    "colour": "",
+    "size": [
+     0.85,
+     0.25
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b05_city_stepthrough",
+    "x": 7.85,
+    "z": 3.6,
+    "colour": "",
+    "size": [
+     0.85,
+     0.25
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b17_city_ebike",
+    "x": 9.6,
+    "z": 3.6,
+    "colour": "",
+    "size": [
+     0.85,
+     0.25
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b20_e_mtb",
+    "x": 11.35,
+    "z": 3.6,
+    "colour": "",
+    "size": [
+     0.85,
+     0.25
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b29_standup_escooter",
+    "x": 13.2,
+    "z": 4.6,
+    "colour": "",
+    "size": [
+     0.55,
+     0.2
+    ],
+    "plinth": false,
+    "solid": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b30_seated_escooter",
+    "x": 14.4,
+    "z": 4.6,
+    "colour": "",
+    "size": [
+     0.75,
+     0.25
+    ],
+    "plinth": false,
+    "solid": false
+   },
+   {
+    "kind": "vehicle",
+    "item": "b28_delivery_moped",
+    "x": 15.9,
+    "z": 4.6,
+    "colour": "",
+    "size": [
+     0.9,
+     0.3
+    ],
+    "plinth": false
+   },
+   {
+    "kind": "tyre_stack",
+    "x": 13,
+    "z": 3
+   },
+   {
+    "kind": "tyre_stack",
+    "x": 13.9,
+    "z": 3.2
+   },
+   {
+    "kind": "shop_shelf",
+    "x": 17.6,
+    "z": 4.8,
+    "size": [
+     1.2,
+     0.3
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "f01_18",
+    "x": 1.6,
+    "z": 2.4,
+    "size": [
+     0.59,
+     0.22
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "cardboardBox",
+    "x": 15.6,
+    "z": 2.4,
+    "size": [
+     0.33,
+     0.28
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "bike_counter",
+    "x": 17.6,
+    "z": 0.2,
+    "label": "Talk to Deano (bikes)",
+    "npc": {
+     "name": "Deano",
+     "seed": 5519,
+     "body": "male",
+     "top": "hoodie",
+     "topColour": "#e86a10",
+     "dz": -1.65
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 4,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16773336,
+    "intensity": 11.25,
+    "range": 13.4
+   },
+   {
+    "x": 11,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16773336,
+    "intensity": 11.25,
+    "range": 13.4
+   },
+   {
+    "x": 17,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 15266047,
+    "intensity": 10,
+    "range": 12.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Pick a bike. It’ll be waiting in your garage.",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 20.299999237060547,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}

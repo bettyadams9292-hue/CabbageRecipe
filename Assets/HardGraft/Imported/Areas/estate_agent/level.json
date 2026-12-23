@@ -1,0 +1,309 @@
+{
+ "id": "estate_agent",
+ "def": {
+  "id": "estate_agent",
+  "name": "Wrongmove",
+  "district": "City Centre",
+  "theme": "estate_agent",
+  "bounds": {
+   "minX": 0,
+   "maxX": 14,
+   "minZ": -1.6,
+   "maxZ": 5.800000000000001
+  },
+  "entries": [
+   {
+    "id": "door",
+    "x": 1.4,
+    "z": 0.4,
+    "facing": 1
+   }
+  ],
+  "exits": [
+   {
+    "id": "out",
+    "kind": "door",
+    "x": 0.6,
+    "z": 0.9,
+    "to": "city",
+    "toEntry": "agent",
+    "label": "Back out to Market Square"
+   }
+  ],
+  "facades": [
+   {
+    "kind": "interior",
+    "x0": 0,
+    "x1": 14,
+    "label": "WRONGMOVE — SALES · LETTINGS · MANAGEMENT",
+    "colour": "#e8e4dc"
+   }
+  ],
+  "props": [
+   {
+    "kind": "agent_window",
+    "x": 3.1,
+    "z": -1.85
+   },
+   {
+    "kind": "agent_board",
+    "x": 5.25,
+    "z": -1.95,
+    "label": "FOR SALE",
+    "solid": false
+   },
+   {
+    "kind": "agent_board",
+    "x": 6.05,
+    "z": -1.95,
+    "label": "SOLD",
+    "solid": false
+   },
+   {
+    "kind": "furniture",
+    "item": "canvas_art",
+    "x": 11.8,
+    "z": -2,
+    "size": [
+     0.45,
+     0.03
+    ],
+    "colour": "#2a6aa8",
+    "solid": false,
+    "wallY": 1.75
+   },
+   {
+    "kind": "computer_desk",
+    "x": 7,
+    "z": -0.5,
+    "size": [
+     0.7,
+     0.35
+    ]
+   },
+   {
+    "kind": "computer_desk",
+    "x": 10.4,
+    "z": -0.5,
+    "size": [
+     0.7,
+     0.35
+    ]
+   },
+   {
+    "kind": "furniture",
+    "item": "armchair",
+    "x": 5,
+    "z": -1.7,
+    "size": [
+     0.45,
+     0.42
+    ],
+    "colour": "#3a4a6a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 12.6,
+    "z": -1.85,
+    "size": [
+     0.25,
+     0.25
+    ],
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "bookcase",
+    "x": 13.2,
+    "z": -1.95,
+    "size": [
+     0.45,
+     0.18
+    ],
+    "colour": "#e8e4dc",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "wall_clock",
+    "x": 8.7,
+    "z": -2,
+    "size": [
+     0.22,
+     0.04
+    ],
+    "colour": "#2a2a2e",
+    "solid": false,
+    "wallY": 2.1
+   },
+   {
+    "kind": "computer_desk",
+    "x": 4,
+    "z": 3.2
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 4,
+    "z": 3.9,
+    "size": [
+     0.23,
+     0.26
+    ],
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "computer_desk",
+    "x": 8,
+    "z": 3.2
+   },
+   {
+    "kind": "furniture",
+    "item": "dining_chair",
+    "x": 8,
+    "z": 3.9,
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "sofa_2",
+    "x": 11.6,
+    "z": 4.4,
+    "size": [
+     0.8,
+     0.42
+    ],
+    "colour": "#4a5a3a",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "coffee_table",
+    "x": 11.6,
+    "z": 3.5,
+    "size": [
+     0.55,
+     0.38
+    ],
+    "colour": "#8a5a32",
+    "solid": true
+   },
+   {
+    "kind": "furniture",
+    "item": "plant_tall",
+    "x": 1.2,
+    "z": 4.8,
+    "colour": "#c8b89a",
+    "solid": true
+   },
+   {
+    "kind": "decor",
+    "item": "f03_22",
+    "x": 12.7,
+    "z": 2.1,
+    "size": [
+     0.57,
+     0.27
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "pottedTree",
+    "x": 13.4,
+    "z": 5,
+    "size": [
+     0.47,
+     0.54
+    ]
+   },
+   {
+    "kind": "decor",
+    "item": "f01_21",
+    "x": 1.6,
+    "z": 2.6,
+    "size": [
+     0.49,
+     0.13
+    ]
+   }
+  ],
+  "stations": [
+   {
+    "id": "agent_window",
+    "x": 3.1,
+    "z": -1,
+    "label": "LISTINGS|Browse property for sale"
+   },
+   {
+    "id": "agent_desk",
+    "x": 7,
+    "z": 0.25,
+    "label": "Talk to Fiona (buy, sell, let, your portfolio)",
+    "npc": {
+     "name": "Fiona",
+     "seed": 6203,
+     "body": "female",
+     "top": "tshirt",
+     "topColour": "#1f2a44",
+     "dz": -1.6
+    }
+   },
+   {
+    "id": "agent_desk",
+    "x": 10.4,
+    "z": 0.25,
+    "label": "Talk to Raj (lettings and your tenants)",
+    "tab": "rentals",
+    "npc": {
+     "name": "Raj",
+     "seed": 3318,
+     "body": "male",
+     "top": "tshirt",
+     "topColour": "#e8e4dc",
+     "dz": -1.6
+    }
+   }
+  ],
+  "pickups": [],
+  "encounters": [],
+  "lights": [
+   {
+    "x": 3.5,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16774376,
+    "intensity": 11.25,
+    "range": 12.4
+   },
+   {
+    "x": 9.5,
+    "y": 2.8,
+    "z": 1.8000000000000003,
+    "colour": 16774376,
+    "intensity": 11.25,
+    "range": 12.4
+   }
+  ],
+  "weather": "indoors",
+  "objective": "Buy, sell and let property. Your whole portfolio is at the desk",
+  "walls": [],
+  "deep": true
+ },
+ "bounds": {
+  "min": {
+   "x": -0.30000001192092896,
+   "y": -0.3000000059604645,
+   "z": -2.3100000000000005
+  },
+  "max": {
+   "x": 14.300000190734863,
+   "y": 3.4450000000000003,
+   "z": 26.199999618530274
+  }
+ }
+}
