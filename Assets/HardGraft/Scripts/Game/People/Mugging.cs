@@ -54,12 +54,12 @@ namespace HardGraft.Game.People
             var rng = w.Dice;
             var me = Ctx.PlayerPos;
             bool male = !c.look.Female;
-            int streak = GameSession.MugStreak();
+            int streak = crime.P.mugStreak();
             var (items, cash) = MugRules.mugHaul(() => rng.Next(), valuablesOf(c.look.accessories, c.look.chainColour), streak);
             cash = PeopleData.Round(cash * w.mugCashMult);
             // An addict's got nothing worth having.
             if (c.brain.kind == "addict") { items = new List<string>(); cash = Math.Min(cash, StreetFolk.ADDICT_WALLET_MAX); }
-            GameSession.NoteMugging();
+            crime.P.noteMugging();
             // What they're seen wearing makes them likelier to fight, whatever they'd actually hand over.
             double worth = valuablesOf(c.look.accessories, c.look.chainColour).Sum(Value) + cash;
             bool resisted = rng.Next() < Math.Max(0.05, Math.Min(0.9, MugRules.mugResistChance(c.brain.temper, male, worth, GameSession.Level) + StreetFolk.resistShift(c.brain.kind)));

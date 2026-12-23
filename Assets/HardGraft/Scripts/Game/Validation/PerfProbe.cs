@@ -99,10 +99,15 @@ namespace HardGraft.Game.Validation
         readonly List<Gauge> gauges = new List<Gauge>();
         void Watch(string key, ProfilerCategory c, string stat, double scale = 1) => gauges.Add(new Gauge { key = key, scale = scale, r = ProfilerRecorder.StartNew(c, stat) });
 
+        // Other sessions' editor commands run between frames of ours: frames with one in, and the two after, don't count.
+        ProfilerRecorder foreign;
+        int disturbed, skip;
         readonly List<float> frames = new List<float>(20000);
-        void Clear() { frames.Clear(); foreach (var g in gauges) { g.sum = 0; g.max = 0; g.n = 0; } }
+        void Clear() { frames.Clear(); disturbed = 0; skip = 0; foreach (var g in gauges) { g.sum = 0; g.max = 0; g.n = 0; } }
         void Sample()
         {
+            if (foreign.Valid && foreign.LastValue > 1000000) skip = 3;
+            if (skip > 0) { skip--; disturbed++; return; }
             frames.Add(Time.unscaledDeltaTime * 1000f);
             foreach (var g in gauges)
             {
@@ -122,7 +127,7 @@ namespace HardGraft.Game.Validation
             {
                 ["name"] = name, ["frames"] = frames.Count, ["fps"] = Math.Round(frames.Count / Math.Max(1e-6, total / 1000), 1),
                 ["ms"] = Math.Round(total / Math.Max(1, frames.Count), 2), ["msMedian"] = Math.Round(At(0.5), 2), ["msP95"] = Math.Round(At(0.95), 2),
-                ["msP99"] = Math.Round(At(0.99), 2), ["msWorst"] = Math.Round(At(1), 1), ["over33ms"] = over33, ["over100ms"] = over100,
+                ["msP99"] = Math.Round(At(0.99), 2), ["msWorst"] = Math.Round(At(1), 1), ["disturbedFramesLeftOut"] = disturbed, ["over33ms"] = over33, ["over100ms"] = over100,
             };
             foreach (var g in gauges) o[g.key] = g.n == 0 ? null : (JToken)Math.Round(g.sum / g.n, 2);
             return o;
@@ -161,13 +166,15 @@ namespace HardGraft.Game.Validation
             Watch("textureMB", ProfilerCategory.Memory, "Texture Memory", 1.0 / 1048576);
             Watch("meshMB", ProfilerCategory.Memory, "Mesh Memory", 1.0 / 1048576);
             Watch("gameObjects", ProfilerCategory.Memory, "Game Object Count");
+            foreign = new ProfilerRecorder(new ProfilerCategory("Other"), "EditorApplication.update: Unity.AI.MCP.Editor.Bridge.ProcessCommands", 1, ProfilerRecorderOptions.Default);
+            foreign.Start();
             // Is the machine ours? Compare runs only when their settings lines match.
             var results = new JObject
             {
                 ["label"] = order["label"], ["at"] = DateTime.Now.ToString("s"), ["editor"] = Application.isEditor, ["unity"] = Application.unityVersion,
                 ["screen"] = Screen.width + "x" + Screen.height, ["gpu"] = SystemInfo.graphicsDeviceName, ["api"] = SystemInfo.graphicsDeviceType.ToString(),
                 ["quality"] = QualitySettings.names[QualitySettings.GetQualityLevel()], ["lodBias"] = QualitySettings.lodBias, ["pipeline"] = GraphicsSettings.currentRenderPipeline != null ? GraphicsSettings.currentRenderPipeline.name : null,
-                ["bootSeconds"] = Math.Round(ready, 1), ["mapVersion"] = Town.Map != null ? Town.Map.Version : 0,
+                ["bootSeconds"] = Math.Round(ready, 1), ["disturbanceSeen"] = foreign.Valid, ["mapVersion"] = Town.Map != null ? Town.Map.Version : 0,
             };
             var views = new JArray(); results["views"] = views;
             for (int i = 0; i < Views.Length; i++)
@@ -178,7 +185,9 @@ namespace HardGraft.Game.Validation
                 Clear();
                 float until = Time.realtimeSinceStartup + 4;
                 while (Time.realtimeSinceStartup < until) { Hold(); yield return null; Sample(); }
-                views.Add(Result(v.name));
+                var done = Result(v.name);
+                views.Add(done);
+                if ((bool?)order["inventory"] == true) done["inView"] = Inventory();
                 if ((string)order["shots"] is string dir) { Directory.CreateDirectory(dir); ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"view{i + 1}.png")); yield return null; yield return null; }
                 if (i == 0 || i == 3) if ((bool?)order["costs"] == true) { yield return Costs(results, v.name); }
             }
@@ -189,6 +198,7 @@ namespace HardGraft.Game.Validation
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
             File.WriteAllText(file, results.ToString());
             foreach (var g in gauges) g.r.Dispose();
+            foreign.Dispose();
             Debug.Log("[probe] written: " + file);
             brain.enabled = true;
             if ((bool?)order["quit"] == true) Application.Quit();
@@ -265,12 +275,41 @@ namespace HardGraft.Game.Validation
                 cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, look, 1 - Mathf.Exp(-3 * dt));
                 cam.transform.position = stood + Vector3.up * 2.2f - cam.transform.forward * 3f;
                 yield return null;
+                int had = frames.Count;
                 Sample();
-                if (frames[frames.Count - 1] > 50 && hitches.Count < 40) hitches.Add(new JObject { ["t"] = Math.Round(now - t0, 1), ["ms"] = Math.Round(frames[frames.Count - 1]), ["x"] = Math.Round(stood.x), ["z"] = Math.Round(stood.z) });
+                if (frames.Count > had && frames[frames.Count - 1] > 50 && hitches.Count < 40) hitches.Add(new JObject { ["t"] = Math.Round(now - t0, 1), ["ms"] = Math.Round(frames[frames.Count - 1]), ["x"] = Math.Round(stood.x), ["z"] = Math.Round(stood.z) });
             }
             var r = Result("60 s walk, estate to the market");
             r["hitches"] = hitches;
             results["walk"] = r;
+        }
+
+        /// <summary>What the camera has in its view, by model: how many and how many triangles (before occlusion; shadows and the depth pass draw many of them again).</summary>
+        JObject Inventory()
+        {
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            var by = new Dictionary<string, (int n, long tris, int each)>();
+            long all = 0; int seen = 0, total = 0;
+            foreach (var r in FindObjectsByType<Renderer>())
+            {
+                total++;
+                if (!r.enabled || !r.isVisible || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
+                var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
+                if (m == null) continue;
+                long t = 0;
+                for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+                // A library model's holder has the catalogue name.
+                var name = m.name;
+                for (var p = r.transform; p != null; p = p.parent) if (p.name == "normalised" && p.parent != null) { name = p.parent.name; break; }
+                by.TryGetValue(name, out var o);
+                by[name] = (o.n + 1, o.tris + t, Mathf.Max(o.each, (int)t));
+                all += t; seen++;
+            }
+            var list = new List<KeyValuePair<string, (int n, long tris, int each)>>(by);
+            list.Sort((a, b) => b.Value.tris.CompareTo(a.Value.tris));
+            var top = new JArray();
+            for (int i = 0; i < Mathf.Min(25, list.Count); i++) top.Add($"{list[i].Value.tris / 1000}k  {list[i].Value.n} x  largest {list[i].Value.each / 1000f:0.0}k  {list[i].Key}");
+            return new JObject { ["renderers"] = total, ["seen"] = seen, ["trisK"] = all / 1000, ["meshObjects"] = Resources.FindObjectsOfTypeAll<Mesh>().Length, ["materials"] = Resources.FindObjectsOfTypeAll<Material>().Length, ["top"] = top };
         }
 
         /// <summary>Every timed marker on the main thread, for 90 frames: the dearest 60. Slows the game while it runs, so never during the timings.</summary>

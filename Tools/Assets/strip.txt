@@ -1,3 +1,2 @@
 # Models whose floating scraps the importer removes (AssetLibraryImporter MeshScraps): sloyd id, then why.
 i8oy5h58 House: a small dark scrap floats beside the left gable
-ykis2hnx BrickTenementBuilding: two dozen scraps scattered round the base

@@ -15,7 +15,7 @@ namespace HardGraft.Game.Traffic
     {
         public sealed class Result
         {
-            public int collisions, parkedHits, conflicts, peopleHit, hardStops, giveWays, pushedIn, crossed, longWaits, zebraYields;
+            public int collisions, parkedHits, conflicts, peopleHit, walkedInto, hardStops, giveWays, pushedIn, crossed, longWaits, zebraYields;
             public double carTime, offRoad, wrongSide, worstWait, waitSum, stoppedTime, metres, minCars = 999, meanMs, worstMs; public long garbage;
             public readonly List<string> notes = new List<string>();
         }
@@ -87,7 +87,7 @@ namespace HardGraft.Game.Traffic
                     o.carTime += TrafficSim.Dt; o.metres += c.v * TrafficSim.Dt; if (c.v < 0.15f) o.stoppedTime += TrafficSim.Dt;
                     if (c.acc < -4 && c.v > 1) { if (hard.Add(c.moverId)) o.hardStops++; } else if (c.acc > -1) hard.Remove(c.moverId);
                     if (c.waited > o.worstWait) o.worstWait = c.waited;
-                    if (c.waited > 60 && c.waited - TrafficSim.Dt <= 60) { o.longWaits++; Note(o, $"{sim.time:F0}s waited 60 s, why {c.why}, at {c.front}, lane {c.route[0]} node {net.lanes[c.route[0]].node}, narrow {c.narrow}/{c.narrowWait}"); }
+                    if (c.waited > 60 && c.waited - TrafficSim.Dt <= 60) { o.longWaits++; Note(o, $"{sim.time:F0}s waited 60 s, why {c.why}, block {c.block}, at {c.front:F0}, lane {c.route[0]} -> {(c.routeN > 1 ? c.route[1] : -1)} -> {(c.routeN > 2 ? c.route[2] : -1)}, narrow {c.narrow}/{c.narrowWait}"); }
                     // Crossing a give-way line: how long did it wait, and did it make anyone with priority brake?
                     lane0.TryGetValue(c.moverId, out int prev);
                     int now = c.route[0] + 1;
@@ -149,13 +149,13 @@ namespace HardGraft.Game.Traffic
                         var p = w.from + (w.to - w.from).normalized * w.t;
                         if ((p - c.front).sqrMagnitude > 60) continue;
                         var d = p - c.Middle; float along = Mathf.Abs(Vector3.Dot(d, h)), across = Mathf.Abs(d.x * h.z - d.z * h.x);
-                        if (c.v > 0.3f && along < c.length / 2 + 0.2f && across < c.m.size.x / 2 + 0.2f && hit.Add(Key(c.moverId, w.id))) { o.peopleHit++; Note(o, $"{sim.time:F0}s reached a walker at {p:F0} v{c.v:F1} acc{c.acc:F1} zebra {w.zebra}"); }
+                        if (c.v > 0.3f && along < c.length / 2 + 0.2f && across < c.m.size.x / 2 + 0.2f && hit.Add(Key(c.moverId, w.id))) { if (Vector3.Dot(d, h) < c.length / 2 - 0.4f) { o.walkedInto++; continue; } o.peopleHit++; Note(o, $"{sim.time:F0}s reached a walker at {p:F0} v{c.v:F1} acc{c.acc:F1} zebra {w.zebra}"); }
                     }
                 }
             }
         }
 
-        static void Note(Result o, string s) { if (o.notes.Count < 14) o.notes.Add(s); }
+        static void Note(Result o, string s) { bool wait = s.Contains("waited"); int n = 0; foreach (var x in o.notes) if (x.Contains("waited") == wait) n++; if (n < 9) o.notes.Add(s); }
         static long Key(int a, int b) => a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
 
         /// <summary>Two cars in stretches of junction where their paths foul each other, at once.</summary>
@@ -192,7 +192,7 @@ namespace HardGraft.Game.Traffic
         {
             var s = new StringBuilder();
             s.AppendLine($"cars at least {r.minCars}, {r.carTime / 60:F0} car-minutes, {r.metres / 1000:F1} km, mean {r.metres / r.carTime / TrafficNet.Mph:F1} mph, standing {100 * r.stoppedTime / r.carTime:F0}%");
-            s.AppendLine($"collisions {r.collisions}, parked cars touched {r.parkedHits}, junction conflicts {r.conflicts}, people reached {r.peopleHit}");
+            s.AppendLine($"collisions {r.collisions}, parked cars touched {r.parkedHits}, junction conflicts {r.conflicts}, people reached {r.peopleHit} (another {r.walkedInto} walked into a car's side)");
             s.AppendLine($"off the carriageway {r.offRoad:F1} s ({100 * r.offRoad / r.carTime:F2}%), wrong side {r.wrongSide:F1} s ({100 * r.wrongSide / r.carTime:F2}%)");
             s.AppendLine($"give-way lines crossed {r.crossed}, had to wait {r.giveWays} (mean {r.waitSum / System.Math.Max(1, r.giveWays):F1} s), made priority traffic brake hard {r.pushedIn}; hard stops {r.hardStops}");
             s.AppendLine($"longest wait {r.worstWait:F0} s, waits over a minute {r.longWaits}; step {r.meanMs:F3} ms mean, {r.worstMs:F2} worst; heap growth {r.garbage / 1024} KB");

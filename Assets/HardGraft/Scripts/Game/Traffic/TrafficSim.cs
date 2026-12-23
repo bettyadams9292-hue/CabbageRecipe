@@ -45,6 +45,8 @@ namespace HardGraft.Game.Traffic
             public float dwell; public int stopLane = -1;
             public float zebraWait;
             public int why;
+            /// <summary>For the tests, what kept it at a junction line: 1 someone in it, 2 someone let in, 3 giving way, 4 people, 5 no room beyond, 6 single file beyond.</summary>
+            public int block;
             public bool leftSignal, rightSignal;
             public float brake;
             public Vector3 Heading => (front - rear).normalized;
@@ -282,7 +284,8 @@ namespace HardGraft.Game.Traffic
                 {
                     var n = l.narrows[i];
                     float d = n.a - me - 1f;
-                    if (n.a <= me || n.id == c.narrow || d > look || d > gap) continue;
+                    // A little past the start still counts: nobody slides in without leave.
+                    if (me > n.a + 2 || n.id == c.narrow || d > look || d > gap) continue;
                     if (d < v * v / (2 * Comfort) + v * 1.2f + 6 && LetNarrow(c, l, n)) { c.narrow = n.id; continue; }
                     Hold(c, d, ByNarrow, ref worst);
                     c.narrowWait = n.id; held = true;
@@ -337,40 +340,41 @@ namespace HardGraft.Game.Traffic
         bool LetInto(Car c, int k, float line)
         {
             var t = net.lanes[c.route[k]];
+            c.block = 0;
             bool patient = c.waited > 30;                   // the watchdog: after half a minute, go once it's physically clear
             float top = Mathf.Min(t.vmax[0], t.vmax[t.n / 2]) + 1;
             for (int i = 0; i < t.fouls.Length; i++)
             {
                 var f = t.fouls[i];
                 for (int e = heads[f.other]; e >= 0; e = entries[e].next)
-                    if (entries[e].car != c && entries[e].rear < f.ob + 0.8f && entries[e].front > -0.2f) return false;
+                    if (entries[e].car != c && entries[e].rear < f.ob + 0.8f && entries[e].front > -0.2f) { c.block = 1; return false; }
                 for (int e = coming[f.other]; e >= 0; e = comings[e].next)
                 {
                     var o = comings[e].car;
                     if (o == c) continue;
-                    if (comings[e].let) return false;
+                    if (comings[e].let) { c.block = 2; return false; }
                     if (!f.yields || patient) continue;
                     // Give way, but not to someone standing waiting for something themselves.
                     if (o.v < 0.4f && o.waited > 0.7f && (o.why != ByLine || c.waited > o.waited || c.waited > 5)) continue;
                     float speed = net.lanes[o.route[0]].speed;
                     float arrive = Travel(o.v, comings[e].dist + f.oa, speed), gone = Travel(o.v, comings[e].dist + f.ob + o.length, speed * 0.8f);
                     float clear = Travel(c.v, line + f.b + c.length + 0.5f, top), reach = Travel(c.v, line + f.a, top);
-                    if (arrive < Mathf.Max(clear + 1f, CriticalGap) && gone + 0.7f > reach) return false;
+                    if (arrive < Mathf.Max(clear + 1f, CriticalGap) && gone + 0.7f > reach) { c.block = 3; return false; }
                 }
             }
-            for (int i = 0; i < t.crossings.Length; i++) if (CrossingBusy(c, t, t.crossings[i])) return false;
+            for (int i = 0; i < t.crossings.Length; i++) if (CrossingBusy(c, t, t.crossings[i])) { c.block = 4; return false; }
             if (k + 1 >= c.routeN) return true;
             // Room to get right out of the far side (rule 174), and past any single-file stretch that starts there.
             float need = c.length + 1.2f, room = float.MaxValue;
             var x = net.lanes[c.route[k + 1]];
             for (int e = heads[x.id]; e >= 0; e = entries[e].next)
                 if (entries[e].car != c) room = Mathf.Min(room, entries[e].rear + entries[e].car.v * entries[e].car.v / 4f);
-            if (room - reserved[x.id] < need) return false;
-            for (int i = 0; i < x.crossings.Length; i++) if (x.crossings[i].a < need && CrossingBusy(c, x, x.crossings[i])) return false;
+            if (room - reserved[x.id] < need) { c.block = 5; return false; }
+            for (int i = 0; i < x.crossings.Length; i++) if (x.crossings[i].a < need && CrossingBusy(c, x, x.crossings[i])) { c.block = 4; return false; }
             for (int i = 0; i < x.narrows.Count; i++)
             {
                 if (x.narrows[i].a > need + 1 || x.narrows[i].id == c.narrow) continue;
-                if (!LetNarrow(c, x, x.narrows[i])) { c.narrowWait = x.narrows[i].id; return false; }
+                if (!LetNarrow(c, x, x.narrows[i])) { c.narrowWait = x.narrows[i].id; c.block = 6; return false; }
                 c.narrow = x.narrows[i].id;
                 break;
             }
@@ -402,7 +406,7 @@ namespace HardGraft.Game.Traffic
             for (int i = 0; i < count; i++)
             {
                 var o = cars[i];
-                if (o == c) continue;
+                if (o == c || n.wideOnly && o.m.size.x + c.m.size.x < TrafficNet.WidePair) continue;
                 float at = -(o.s + o.nose), to = float.MaxValue;
                 for (int k = -1; k < o.routeN && k < 5; k++)
                 {

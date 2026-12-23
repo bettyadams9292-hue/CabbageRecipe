@@ -116,7 +116,7 @@ namespace HardGraft.Game.People
             int before = Ctx(p).world.Actors.Count;
             var got = p.Mugs.mug(victim);
             for (int i = 0; i < 90; i++) p.Tick(1 / 60f);
-            Say("  mugged a " + victim.brain.temper + " " + victim.brain.kind + ": " + (got == null ? "no" : got.Value.resisted ? "fights (team " + victim.f.team + ")" : "handed over £" + got.Value.cash + " and " + got.Value.items.Count + " things, now " + victim.brain.activity) + "; actors " + before + " to " + Ctx(p).world.Actors.Count + ", police heat " + GameSession.HeatIn().police + ", street " + GameSession.HeatIn().street);
+            Say("  mugged a " + victim.brain.temper + " " + victim.brain.kind + ": " + (got == null ? "no" : got.Value.resisted ? "fights (team " + victim.f.team + ")" : "handed over £" + got.Value.cash + " and " + got.Value.items.Count + " things, now " + victim.brain.activity) + "; actors " + before + " to " + Ctx(p).world.Actors.Count + ", police heat " + PeopleGlue.HeatHere.police + ", street " + PeopleGlue.HeatHere.street);
         }
         static GameContext Ctx(Pedestrians p) => p.Ctx;
 

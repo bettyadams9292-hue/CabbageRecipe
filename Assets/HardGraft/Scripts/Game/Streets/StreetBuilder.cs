@@ -284,6 +284,12 @@ namespace HardGraft.Game
 
         static Color Hex(string h) => StreetKit.Hex(h, Color.white);
 
+        /// <summary>
+        /// Where the paving starts: a little behind the building line, under the buildings' feet, so a building whose
+        /// wall stands back from its model's front (a porch, steps, a bay) never shows a gap at its foot.
+        /// </summary>
+        float PaveBack => back - 1.2f;
+
         /// <summary>A library slab's material for generated ground (washed with a tint), or a plain colour; its tile size.</summary>
         static Material GroundMat(HGAssetLibrary.Entry e, Color tint, Color fallback, ref float tile)
         {
@@ -328,7 +334,7 @@ namespace HardGraft.Game
                 foreach (var (a, b, road) in cuts)
                 {
                     float ca = Mathf.Max(a, x0), cb = Mathf.Min(b, x1);
-                    if (ca > at) { Slab(paveMat, paveTile, at, ca, back, kerb); KerbRun(at, ca, kerb); Yellows(at, ca, kerb); }
+                    if (ca > at) { Slab(paveMat, paveTile, at, ca, PaveBack, kerb); KerbRun(at, ca, kerb); Yellows(at, ca, kerb); }
                     if (road)
                     {
                         // The kerb returning along each side of the side road, from the main kerb back to the building line.
@@ -337,28 +343,28 @@ namespace HardGraft.Game
                     }
                     else
                     {
-                        Slab(paveMat, paveTile, ca, cb, back, kerb);
+                        Slab(paveMat, paveTile, ca, cb, PaveBack, kerb);
                         KerbRun(ca, cb, kerb, true);
                     }
                     at = Mathf.Max(at, cb);
                 }
-                if (at < x1) { Slab(paveMat, paveTile, at, x1, back, kerb); KerbRun(at, x1, kerb); Yellows(at, x1, kerb); }
+                if (at < x1) { Slab(paveMat, paveTile, at, x1, PaveBack, kerb); KerbRun(at, x1, kerb); Yellows(at, x1, kerb); }
                 return;
             }
             if (backLane)
             {
                 // A back lane: setts from wall to the lane's middle (the far side lays the rest), no kerb, no road.
-                Slab(settsMat, settsTile, x0, x1, back, 0f);
+                Slab(settsMat, settsTile, x0, x1, PaveBack, 0f);
                 return;
             }
-            if (ground == "plaza") Slab(plazaMat, plazaTile, x0, x1, back, front);
-            else if (ground == "lane") Slab(settsMat, settsTile, x0, x1, back, front);
+            if (ground == "plaza") Slab(plazaMat, plazaTile, x0, x1, PaveBack, front);
+            else if (ground == "lane") Slab(settsMat, settsTile, x0, x1, PaveBack, front);
             else if (ground == "quay")
             {
-                Slab(yardMat, yardTile, x0, x1, back, front - 0.4f);
+                Slab(yardMat, yardTile, x0, x1, PaveBack, front - 0.4f);
                 Slab(StreetKit.Colour(Hex("#6b5a44"), 0.1f), 0.25f, x0, x1, front - 0.4f, front);
             }
-            else Slab(yardMat, yardTile, x0, x1, back, front);
+            else Slab(yardMat, yardTile, x0, x1, PaveBack, front);
             KerbRun(x0, x1, front);
             Yellows(x0, x1, front);
         }
@@ -716,6 +722,8 @@ namespace HardGraft.Game
                 flip.localScale = new Vector3(-1, 1, 1);
                 n.SetParent(flip, false);
             }
+            // Loose fragments of a model's mesh floating off it (bad exports) are taken off.
+            HardGraft.Game.Buildings.MeshIslands.Clean(go);
             StreetKit.ApplyTint(go, tint);
             var bc = go.AddComponent<BoxCollider>();
             bc.center = new Vector3(0, e.size.y / 2, 0);
@@ -758,7 +766,7 @@ namespace HardGraft.Game
                 }
                 else Block(buildings, "shutter", new Vector3(sx, 0, -back - 0.05f), new Vector3(Mathf.Min(4.5f, w - 3f), 4.2f, 0.1f), StreetKit.Colour(Hex("#9aa0a4"), 0.4f));
                 // The personnel door: a shed has none of its own, so a door set into the cladding.
-                foreach (float d in doors) if (d > a0 && d < a1 && KeepBuilding(d)) { DoorPart(d); DoorCue(new Cue { x = d, side = d < sx ? -1f : 1f, w = 1.25f, top = 2.25f }); }
+                foreach (float d in doors) if (d > a0 && d < a1 && KeepBuilding(d)) { DoorPart(d, "door", true); DoorCue(new Cue { x = d, side = d < sx ? -1f : 1f, w = 1.25f, top = 2.25f }); }
             }
         }
 
@@ -793,7 +801,7 @@ namespace HardGraft.Game
                 // The stair core: brick, a storey taller than the decks, the door at its foot.
                 Block(buildings, "stair core", new Vector3(d, 0, z0 + 2.4f), new Vector3(4.2f, (levels + 1) * storey, 4.8f), StreetKit.Colour(Hex("#8a4a38"), 0.1f));
                 ShopSigns.Board(signs, "STAIRS", Hex("#1d4ea8"), Color.white, new Vector3(d, 2.75f, -back - 0.06f), 1.1f, 0.3f, 0.04f);
-                DoorPart(d);
+                DoorPart(d, "door", true);
                 DoorCue(new Cue { x = d, side = 1f, w = 1.25f, top = 2.25f });
             }
         }
@@ -1037,7 +1045,7 @@ namespace HardGraft.Game
         /// <summary>A family house with its front door where the game's door is; garage or hedge either side.</summary>
         void House(LevelData.Facade f, List<float> doors, StreetRng r)
         {
-            var homes = StreetKit.Buildings(lib, SolidRoles("house_front"));
+            var homes = StreetStock(StreetKit.Buildings(lib, SolidRoles("house_front")));
             var e = homes.Count > 0 ? homes[(int)(StreetRng.Hash(s.id + ":home") % (uint)homes.Count)] : null;
             float doorX = doors.Count > 0 ? doors[0] : (f.x0 + f.x1) / 2;
             float w = e != null ? Mathf.Max(1f, e.size.x) : 8f;
@@ -1049,7 +1057,7 @@ namespace HardGraft.Game
             if (e != null) PlaceUnit(new Unit { e = e, cx = hx, w = w, mirror = mirror }, Hex("#f2e2d0"));
             else PlainBlock(hx - w / 2, hx + w / 2, 8.5f, Hex("#c8b8a0"));
             if (doors.Count > 0 && fit == null) PlaceUnmet(new List<float> { doorX }, new List<Unit>());
-            if (fit != null) DoorCue(new Cue { x = doorX, side = doorX >= hx ? 1f : -1f, w = fit.Value.door.w * fit.Value.kx, top = fit.Value.door.y + fit.Value.door.h });
+            // The house's own front door is the way in: nothing added on it.
             foreach (var (a, b) in new[] { (f.x0, hx - w / 2), (hx + w / 2, f.x1) })
             {
                 if (b - a < 0.4f) continue;

@@ -26,13 +26,13 @@ namespace HardGraft.EditorTools.Validation
         }
 
         /// <summary>Start a run; its results are written to <paramref name="outFile"/>. Returns why it can't, or null.</summary>
-        public static string Run(string outFile, string label, bool walk = true, bool costs = true, string shots = null)
+        public static string Run(string outFile, string label, bool walk = true, bool costs = true, string shots = null, bool inventory = false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "play mode is on";
             if (EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed) return "scripts are compiling or broken";
             if (!EditorSceneManager.GetActiveScene().path.EndsWith("/Brack.unity", StringComparison.Ordinal)) return "the open scene isn't Brack";
             Directory.CreateDirectory("Temp");
-            File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots }));
+            File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots, inventory }));
             SessionState.SetFloat(Key, (float)(EditorApplication.timeSinceStartup + GiveUp));
             EditorApplication.update -= Watch;
             EditorApplication.update += Watch;

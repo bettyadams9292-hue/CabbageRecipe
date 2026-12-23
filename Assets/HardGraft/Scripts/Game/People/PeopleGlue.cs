@@ -25,6 +25,14 @@ namespace HardGraft.Game.People
         static void Reset() { AddictOffer = null; SellDeal = null; RepMoved = null; }
 
         public static bool Busy => Crime.CrimeSystem.DuelOn() || Crime.CrimeSystem.RidingNow();
+        static Crime.CrimeProgress Progress => GameSystems.Get<Crime.CrimeSystem>()?.P;
+        /// <summary>The district's heat as the police system has it.</summary>
+        public static DistrictHeat HeatHere => Progress?.heatIn() ?? GameSession.HeatIn();
+        public static void StreetHeat(int n)
+        {
+            var p = Progress;
+            if (p != null) p.addHeatOf(new Crime.HeatChange { street = n }); else GameSession.AddHeatOf(new DistrictHeat { street = n });
+        }
         public static string PlayerName => GameSession.Character?.name ?? "You";
 
         /// <summary>save.tutorial.essentialDone: until then everyone about is ordinary. True when no tutorial has said otherwise.</summary>

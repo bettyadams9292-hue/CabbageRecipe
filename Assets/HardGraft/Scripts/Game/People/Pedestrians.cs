@@ -250,7 +250,7 @@ namespace HardGraft.Game.People
             bool calm = !active && !GameSession.Locked && !Fighting;
             Gather(sim);
 
-            bool known = GameSession.HeatIn().street >= PeopleGlue.KNOWN_FACE_HEAT;
+            bool known = PeopleGlue.HeatHere.street >= PeopleGlue.KNOWN_FACE_HEAT;
             if (known && !knownSaid && civilians.Count > 0)
             {
                 knownSaid = true;
@@ -854,7 +854,7 @@ namespace HardGraft.Game.People
         {
             var c = addictTalking;
             if (c == null || !GameSession.Pay(amount, "cash")) return false;
-            GameSession.AddHeatOf(new DistrictHeat { street = StreetFolk.GIFT_STREET_HEAT });
+            PeopleGlue.StreetHeat(StreetFolk.GIFT_STREET_HEAT);
             PeopleGlue.AddRep(Reputation.REP["gave"]);
             addictLeaves(c, StreetFolk.Lines("ADDICT_THANKS"));
             return true;

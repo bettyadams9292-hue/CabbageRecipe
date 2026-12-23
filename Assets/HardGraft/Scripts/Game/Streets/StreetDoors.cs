@@ -13,6 +13,19 @@ namespace HardGraft.Game
     {
         static float Natural(HGAssetLibrary.Entry e) => Mathf.Max(1f, e.size.x);
 
+        /// <summary>
+        /// Models kept off the streets: BrickTenementBuilding (ykis2hnx), whose front doors are open holes the player
+        /// walks into, not doors.
+        /// </summary>
+        static readonly string[] NotOnStreets = { "ykis2hnx" };
+
+        static IReadOnlyList<HGAssetLibrary.Entry> StreetStock(IReadOnlyList<HGAssetLibrary.Entry> stock)
+        {
+            var ok = new List<HGAssetLibrary.Entry>();
+            foreach (var e in stock) if (System.Array.IndexOf(NotOnStreets, e.id) < 0) ok.Add(e);
+            return ok;
+        }
+
         /// <summary>Where a unit's door stands along the street from the unit's centre (turned to the road, maybe mirrored, at scale kx).</summary>
         static float DoorOffset(DoorTable.Door d, bool mirror, float kx) => (mirror ? 1f : -1f) * d.x * kx;
 
@@ -109,7 +122,7 @@ namespace HardGraft.Game
                 units.AddRange(Fill(stock, cursor, left - (left - cursor > 0.05f ? spacing : 0f), same, spacing, r, null, row));
                 units.Add(new Unit { e = f.e, cx = f.cx, w = f.w, mirror = f.mirror });
                 // The lantern goes on the side of the door away from the middle of its house (where the windows are).
-                cues.Add(new Cue { x = x, side = x >= f.cx ? 1f : -1f, w = f.door.w * f.kx, top = f.door.y + f.door.h });
+                // The building's own door is the way in, as in the game: nothing added on it.
                 cursor = f.cx + f.w / 2 + spacing;
             }
             units.AddRange(Fill(stock, cursor, b, same, spacing, r, null, row));
@@ -127,7 +140,7 @@ namespace HardGraft.Game
             List<Cue> bestCues = null;
             foreach (var role in SolidRoles(kind))
             {
-                var stock = StreetKit.Buildings(lib, role);
+                var stock = StreetStock(StreetKit.Buildings(lib, role));
                 if (stock.Count == 0) continue;
                 var um = new List<float>();
                 var cs = new List<Cue>();
@@ -164,14 +177,16 @@ namespace HardGraft.Game
         }
 
         /// <summary>A door part for a building with no door of its own, set into its wall: never a holed one.</summary>
-        void DoorPart(float x, string name = "door")
+        void DoorPart(float x, string name = "door", bool steel = false)
         {
             if (!KeepBuilding(x)) return;
             HGAssetLibrary.Entry part = null;
             var pool = new List<HGAssetLibrary.Entry>();
-            foreach (var role in new[] { "part.front_door", "part.door" })
-                foreach (var e in StreetKit.Stock(lib, role))
-                    if (!DoorTable.Holed(e) && e.size.z <= 0.45f) pool.Add(e);
+            // Frameless doors only (part.door): the front-door parts carry their own frame, and inside ours they read
+            // as a door within a door.
+            foreach (var e in StreetKit.Stock(lib, "part.door"))
+                if (!DoorTable.Holed(e) && e.size.z <= 0.45f && (!steel || e.name.StartsWith("SteelDoor"))) pool.Add(e);
+            if (pool.Count == 0 && steel) foreach (var e in StreetKit.Stock(lib, "part.door")) if (!DoorTable.Holed(e) && e.size.z <= 0.45f) pool.Add(e);
             if (pool.Count > 0) part = pool[(int)(StreetRng.Hash(s.id + ":door:" + Mathf.RoundToInt(x * 10)) % (uint)pool.Count)];
             float wall = -back;
             // A dark reveal behind it, so whatever the wall has there doesn't show round its edges.

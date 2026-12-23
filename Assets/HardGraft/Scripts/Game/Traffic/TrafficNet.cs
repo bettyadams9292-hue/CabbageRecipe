@@ -19,8 +19,15 @@ namespace HardGraft.Game.Traffic
         const float BrakeEarly = 1.5f;
         /// <summary>Half a car with its mirrors, and what drivers leave between them and a parked car.</summary>
         public const float HalfCar = 0.95f, ParkClear = 0.35f;
-        /// <summary>Two cars can pass where this much is free between parked cars.</summary>
-        const float TwoCars = 4.3f;
+        /// <summary>From the far kerb to an ordinary car's side when it keeps in for someone coming past parked cars.</summary>
+        const float KeepIn = 0.25f;
+        /// <summary>
+        /// Two ordinary cars can pass where this much is free: clearance to the parked car, a car, 0.35 between, a car,
+        /// and the kerb. Up to TwoWide a pair passes only if it isn't wide (vans, the bus).
+        /// </summary>
+        const float TwoCars = ParkClear + 2 * HalfCar + 0.35f + 2 * HalfCar + KeepIn, TwoWide = 5.6f;
+        /// <summary>Widths, mirrors and all, that add up to more than this can't pass in a stretch that's only TwoCars wide.</summary>
+        public const float WidePair = 4.3f;
         /// <summary>How sharply the path swings out round something: metres sideways per metre.</summary>
         const float Swing = 0.16f;
 
@@ -50,7 +57,7 @@ namespace HardGraft.Game.Traffic
             public List<Narrow> narrows = new List<Narrow>();
         }
         public struct Bus { public float s; }
-        public struct Narrow { public int id; public float a, b; public bool mySide; }
+        public struct Narrow { public int id; public float a, b; public bool mySide, wideOnly; }
 
         public readonly ITownMap map;
         public readonly L[] lanes;
@@ -324,8 +331,8 @@ namespace HardGraft.Game.Traffic
                     float want = l.fromKerb;
                     if (mine > 0) want = Mathf.Max(want, mine + ParkClear + HalfCar);
                     // Room for whoever is coming round the cars on their side: keep in.
-                    if (theirs > 0) want = Mathf.Min(want, Mathf.Max(mine > 0 ? mine + ParkClear + HalfCar : HalfCar + 0.4f, width - theirs - ParkClear - HalfCar));
-                    if (!r.oneWay && theirs > 0 && mine <= 0) want = Mathf.Min(want, Mathf.Max(HalfCar + 0.4f, l.fromKerb - 0.4f));
+                    if (theirs > 0) want = Mathf.Min(want, Mathf.Max(mine > 0 ? mine + ParkClear + HalfCar : HalfCar + KeepIn, width - theirs - ParkClear - HalfCar));
+                    if (!r.oneWay && theirs > 0 && mine <= 0) want = Mathf.Min(want, Mathf.Max(HalfCar + KeepIn, l.fromKerb - 0.55f));
                     l.off[i] = want - l.fromKerb;
                 }
                 // Out in good time and back gently.
@@ -333,13 +340,16 @@ namespace HardGraft.Game.Traffic
             }
             if (r.oneWay) return;
             // Single file where two can't pass. Joined up unless there's room between for a car to wait clear of both.
-            int len = left.Length, from = -1, to = -1;
-            for (int m = 0; m <= len; m++)
+            int len = left.Length, from = -1, to = -1; bool any = false;
+            for (int m = 0; m < len; m++)
             {
-                bool tight = m < len && (left[m] > 0 || right[m] > 0) && width - left[m] - right[m] < TwoCars;
-                if (tight) { if (from >= 0 && m - to > 32) { AddNarrow(road, from, to, left, right); from = -1; } if (from < 0) from = m; to = m; }
+                float free = width - left[m] - right[m];
+                if (left[m] <= 0 && right[m] <= 0 || free >= TwoWide) continue;
+                if (from >= 0 && m - to > 32) { AddNarrow(road, from, to, left, right, !any); from = -1; any = false; }
+                if (from < 0) from = m;
+                to = m; any |= free < TwoCars;
             }
-            if (from >= 0) AddNarrow(road, from, to, left, right);
+            if (from >= 0) AddNarrow(road, from, to, left, right, !any);
         }
 
         static void Ease(L l)
@@ -355,7 +365,7 @@ namespace HardGraft.Game.Traffic
             }
         }
 
-        void AddNarrow(int road, int from, int to, float[] left, float[] right)
+        void AddNarrow(int road, int from, int to, float[] left, float[] right, bool wideOnly)
         {
             bool l = false, r = false;
             for (int m = from; m <= to; m++) { l |= left[m] > 0; r |= right[m] > 0; }
@@ -366,7 +376,7 @@ namespace HardGraft.Game.Traffic
                 float a = SampleAt(lane, lane.way > 0 ? from : to) * lane.step - 7, b = SampleAt(lane, lane.way > 0 ? to : from) * lane.step + 7;
                 a = Mathf.Max(a, 0); b = Mathf.Min(b, lane.length);
                 bool mine = lane.way > 0 ? l : r, theirs = lane.way > 0 ? r : l;
-                lane.narrows.Add(new Narrow { id = id, a = a, b = b, mySide = mine && !theirs });
+                lane.narrows.Add(new Narrow { id = id, a = a, b = b, mySide = mine && !theirs, wideOnly = wideOnly });
                 if (lane.way < 0) lane.narrows.Sort((x, y) => x.a.CompareTo(y.a));
             }
         }
