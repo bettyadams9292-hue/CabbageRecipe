@@ -24,7 +24,7 @@ export function polysOverlap(A, B) {
 /** Pull a polygon in towards its middle (for overlap tests that allow touching). */
 export function shrink(q, k = 0.98) { const c = centroid(q); return q.map((v) => add(c, mul(sub(v, c), k))); }
 export function cumul(pts) { const s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + len(sub(pts[i], pts[i - 1]))); return s; }
-export function atS(pts, cs, s) { s = Math.max(0, Math.min(cs[cs.length - 1], s)); let i = 1; while (i < cs.length - 1 && cs[i] < s) i++; const t = (s - cs[i - 1]) / ((cs[i] - cs[i - 1]) || 1); return { p: lerp(pts[i - 1], pts[i], t), d: norm(sub(pts[i], pts[i - 1])) }; }
+export function atS(pts, cs, s) { s = Math.max(0, Math.min(cs[cs.length - 1], s)); let i = 1, hi = cs.length - 1; while (i < hi) { const m = (i + hi) >> 1; if (cs[m] < s) i = m + 1; else hi = m; } const t = (s - cs[i - 1]) / ((cs[i] - cs[i - 1]) || 1); return { p: lerp(pts[i - 1], pts[i], t), d: norm(sub(pts[i], pts[i - 1])) }; }
 export function nearestOn(pts, p) { let best = { d: Infinity, p: null, s: 0 }, acc = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], d = sub(b, a), l = len(d), t = Math.max(0, Math.min(1, dot(sub(p, a), d) / (l * l || 1))), q = add(a, mul(d, t)), dd = len(sub(q, p)); if (dd < best.d) best = { d: dd, p: q, s: acc + t * l, dir: norm(d) }; acc += l; } return best; }
 /** Round a hand-drawn line's corners (radius r) and step it evenly. */
 export function fillet(pts, r = 14, step = 2) {

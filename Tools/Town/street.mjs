@@ -1,0 +1,32 @@
+// What a street has on it: lamps, names, drains, covers, post boxes, bins, stops and parked cars, by its class.
+import { add, sub, mul, len, left, lerp, rng, atS } from './geo.mjs';
+import { half } from './network.mjs';
+import { P } from './houses.mjs';
+export function streetThings(net, ps, det) {
+  const lamps = [], signs = [], flat = [], things = [], parked = [], stops = [], yaw = (d) => Math.atan2(d[0], d[1]) * 180 / Math.PI;
+  const doors = new Map(), hit = (s, side, t, m) => (doors.get(`${s}:${side}`) || []).some(([a, b]) => t > a - m && t < b + m);
+  for (const p of ps) if (p.drive) { const k = `${p.street}:${p.side}`; if (!doors.has(k)) doors.set(k, []); const W = len(sub(p.q[1], p.q[0])), a = p.s - W / 2 + (p.side > 0 ? p.drive[0] : p.drive[0]); doors.get(k).push([a, a + p.drive[1] - p.drive[0]]); }
+  const prof = new Map(); for (const p of ps) { const k = `${p.street}:${p.side}`; prof.set(k, p.prof); }
+  for (const s of net.S) {
+    if (s.cls === 'Game' || s.cls === 'Footpath') continue; const L = s.cs[s.cs.length - 1], r = rng('street ' + s.name), h = s.w / 2, main = s.cls === 'Main' || s.cls === 'Avenue';
+    // Places on this street where another road opens.
+    const mouths = net.nodes.filter((n) => n.arms.some((a) => a.street === s.i) && (n.arms.length > 2 || n.kind === 'TurningHead')).map((n) => { let b = 0, bd = 1e9; for (let t = 0; t <= L; t += 1) { const d = len(sub(atS(s.line, s.cs, t).p, n.p)); if (d < bd) { bd = d; b = t; } } return b; });
+    const clear = (t, m) => t > 2 && t < L - 2 && !mouths.some((x) => Math.abs(x - t) < m), at = (t, side, off) => { const q = atS(s.line, s.cs, t), n = mul(left(q.d), side); return { p: add(q.p, mul(n, off)), n, d: q.d }; };
+    if (s.cls === 'BackLane') { for (let t = 14; t < L - 6; t += 38) { const q = at(t, 1, 0.9); if (clear(t, 5)) flat.push({ m: 'dcgppbwi', at: q.p, yaw: yaw(q.d) }); } continue; }
+    // Lamps at the back of the kerb: one side on narrow streets, both in turn on main ones.
+    let k = 0; for (let t = 9; t < L - 4; t += main ? 27 : 31, k++) for (const j of [0, 2, -2, 4, -4]) { const side = main ? (k & 1 ? 1 : -1) : s.i & 1 ? 1 : -1; if (!clear(t + j, 8) || hit(s.i, side, t + j, 0.8)) continue; const q = at(t + j, side, h + 0.45); lamps.push({ at: q.p, over: mul(q.n, -1), main }); break; }
+    for (let t = 6; t < L - 4; t += 36) for (const side of [1, -1]) if (clear(t, 7)) { const q = at(t, side, h - 0.24); flat.push({ m: '3a8aav1l', at: q.p, yaw: yaw(q.d) }); }
+    for (let t = 20; t < L - 8; t += 55) if (clear(t, 6)) { const q = at(t, r() < 0.5 ? 1 : -1, 0.9); flat.push({ m: 'dcgppbwi', at: q.p, yaw: r() * 360 }); }
+    // Its name, where you turn into it.
+    for (const e of [0, 1]) { const n = net.nodes.find((q) => len(sub(q.p, e ? s.line[s.line.length - 1] : s.line[0])) < 5); if (!n || n.arms.length < 3) continue; const other = Math.max(...n.arms.filter((a) => a.street !== s.i).map((a) => half(net.S[a.street])), 4), t = e ? L - other - 3.4 : other + 3.4; if (t < 3 || t > L - 3) continue; const side = e ? 1 : -1, q = at(t, side, half(s) - 0.18); signs.push({ name: s.name, at: q.p, yaw: yaw(mul(q.n, -1)) }); }
+    const shops = [1, -1].some((d) => ['shops', 'highstreet'].includes(prof.get(`${s.i}:${d}`)));
+    for (let t = 24 + r() * 20; t < L - 10; t += shops ? 34 : 210) { const side = r() < 0.5 ? 1 : -1; if (clear(t, 8) && !hit(s.i, side, t, 1)) { const q = at(t, side, h + 0.5); things.push({ m: r() < 0.5 ? '8xtsc6yc' : '5fpixb58', at: q.p, yaw: yaw(mul(q.n, -1)) }); if (shops && r() < 0.5 && s.fw > 2.1) { const b = at(t + 2.2, side, h + 0.75); things.push({ m: 'v61xpxen', at: b.p, yaw: yaw(b.n) }); } } }
+    if (r() < (shops ? 0.8 : 0.22) && L > 80) { const t = L * (0.35 + 0.3 * r()), side = r() < 0.5 ? 1 : -1; if (clear(t, 9) && !hit(s.i, side, t, 1.5)) { const q = at(t, side, h + 0.5); things.push({ m: 'postbox', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
+    if (r() < 0.55 && L > 60) { const t = 15 + r() * (L - 30), side = r() < 0.5 ? 1 : -1; if (clear(t, 8) && !hit(s.i, side, t, 1)) { const q = at(t, side, half(s) - 0.3); things.push({ m: 'lh7fs168', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
+    if (!main && r() < 0.12) { const t = L * 0.5, side = 1; if (clear(t, 8) && !hit(s.i, side, t, 1)) { const q = at(t, side, half(s) - 0.45); things.push({ m: '7d29enn7', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
+    if (main && L > 160) for (let t = 90; t < L - 50; t += 330) for (const side of [1, -1]) for (const j of [0, 10, 20, -14]) { const u = t + j + side * 22; if (!clear(u, 16) || hit(s.i, side, u, 2)) continue; const q = at(u, side, h + 0.5); stops.push({ street: s.i, side, s: u, at: q.p, yaw: yaw(mul(q.n, -1)) }); break; }
+    // Cars at the kerb: most outside terraces, few where houses have drives, none on main roads.
+    if (s.cls !== 'Main') for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 8; t < L - 8; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 13) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
+  }
+  return { lamps, signs, flat, things, parked, stops };
+}
