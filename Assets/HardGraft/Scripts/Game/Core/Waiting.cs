@@ -140,6 +140,9 @@ namespace HardGraft.Game.Core
         /// <summary>easy | normal | hard (story mode)</summary>
         public string difficulty = "normal";
         public bool tutorialHints = true;
+        /// <summary>3D only: how fast the mouse turns the camera (1 = as made), and looking up and down swapped.</summary>
+        public double lookSpeed = 1;
+        public bool invertLook;
 
         static Settings value;
         public static event Action<Settings> Changed;

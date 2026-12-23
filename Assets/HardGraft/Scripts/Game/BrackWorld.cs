@@ -351,8 +351,9 @@ namespace HardGraft.Game
             vergeMat = parkMat;
             yardMat = GroundMaterials.Get(GroundMaterials.Surface.Concrete) ?? Flat(new Color(0.5f, 0.5f, 0.48f), "Brack yard");
             hardMat = yardMat;
-            groundMat = Flat(new Color(0.45f, 0.44f, 0.41f), "Brack ground");
-            foreach (var layer in new[] { "road", "pavement", "kerb", "park", "verge", "lawn", "yard", "hard" }) tileOf[layer] = 1f;
+            // The land between things: it was one flat grey sheet to the horizon. Rough grass, as leftover land is.
+            groundMat = parkMat;
+            foreach (var layer in new[] { "ground", "road", "pavement", "kerb", "park", "verge", "lawn", "yard", "hard" }) tileOf[layer] = 1f;
             waterMat = Flat(new Color32(0x3e, 0x5a, 0x66, 0xff), "Brack water", 0.85f);
             markingMat = Flat(new Color32(0xee, 0xec, 0xe4, 0xff), "Brack road marking", 0.3f);
 
@@ -775,6 +776,7 @@ namespace HardGraft.Game
             var rot = Quaternion.FromToRotation(arm, overRoad);
             var go = HGAssetLibrary.Spawn(e, lotRoot, at - rot * pole, rot);
             go.name = "lamp";
+            global::HardGraft.Game.StreetLamp.Fit(go, lotRoot.TransformPoint(at));
             var col = go.AddComponent<BoxCollider>();
             col.center = pole + Vector3.up * 1.5f;
             col.size = new Vector3(0.25f, 3f, 0.25f);
@@ -896,13 +898,86 @@ namespace HardGraft.Game
                 StreetBuilder.Build(level, new StreetBuildSpec { far = true, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
             }
             catch (System.Exception ex) { Debug.LogException(ex); }
+            ClearOtherRoads(root, p);
             return root;
         }
+
+        /// <summary>What still stands on a road crossing a street, by street: buildings and things you use, which only moving the street can put right.</summary>
+        public readonly Dictionary<string, List<string>> onRoads = new Dictionary<string, List<string>>();
+        /// <summary>How many loose things (bollards, bins, parked cars, shelters, lamps…) were taken off crossing roads, by street.</summary>
+        public readonly Dictionary<string, int> cleared = new Dictionary<string, int>();
+
+        /// <summary>
+        /// A street's furniture is laid from the web game's own plan, which knows nothing of the town's side roads: take
+        /// away what lands on another road's carriageway. Buildings, banks, cash machines and the like are left (the game
+        /// uses them where they are) and noted in onRoads.
+        /// </summary>
+        void ClearOtherRoads(GameObject root, Placement p)
+        {
+            var w = new Vector2(p.west[0], p.west[1]); var e = new Vector2(p.east[0], p.east[1]);
+            var gone = new List<GameObject>(); var kept = new List<string>();
+            foreach (Transform holder in root.transform)
+                foreach (Transform side in holder)
+                    foreach (Transform group in side)
+                    {
+                        bool loose = group.name == "props" || group.name == "furniture";
+                        if (!loose && group.name != "buildings" && group.name != "features") continue;
+                        foreach (Transform t in group)
+                        {
+                            if (!Middle(t, out var c) || !CrossesOther(new Vector2(c.x + Centre.x, Centre.y - c.z), w, e)) continue;
+                            if (loose) gone.Add(t.gameObject); else kept.Add(t.name);
+                        }
+                    }
+            foreach (var g in gone) { g.SetActive(false); Kill(g); }
+            cleared[p.id] = gone.Count;
+            onRoads[p.id] = kept;
+        }
+
+        static bool Middle(Transform t, out Vector3 at)
+        {
+            at = t.position;
+            var rs = t.GetComponentsInChildren<Renderer>();
+            if (rs.Length > 0) { var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); at = b.center; return true; }
+            // An invisible solid: it goes with what it stands for.
+            var bc = t.GetComponent<BoxCollider>();
+            if (bc != null) { at = t.TransformPoint(bc.center); return true; }
+            return false;
+        }
+
+        /// <summary>The nearest clear standing room off the road to `at` (itself if it's fine): nobody arrives in the traffic.</summary>
+        public Vector3 OffRoad(Vector3 at)
+        {
+            Physics.SyncTransforms();
+            bool Good(Vector3 q) => !OnCarriageway(new Vector2(q.x + Centre.x, Centre.y - q.z), 0.4f) && !Physics.CheckCapsule(q + Vector3.up * 0.6f, q + Vector3.up * 1.5f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
+            if (!OnCarriageway(new Vector2(at.x + Centre.x, Centre.y - at.z), 0)) return at;
+            for (float r = 0.5f; r < 16; r += 0.5f)
+                for (int i = 0; i < 24; i++)
+                {
+                    var q = at + Quaternion.Euler(0, i * 15, 0) * Vector3.forward * r;
+                    if (Good(q)) return q;
+                }
+            return at;
+        }
+
+        /// <summary>Is this spot in the world on a road?</summary>
+        public bool IsRoad(Vector3 at) => OnCarriageway(new Vector2(at.x + Centre.x, Centre.y - at.z), 0);
 
         /// <summary>Let go of something streamed out (straight away when the editor is previewing the town).</summary>
         static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
 
         public IEnumerable<Placement> Placements => data.placements;
+
+        // For the map screen: the plan in world metres.
+        public Vector2 PlanSize => new Vector2(data.w, data.h);
+        public IEnumerable<(float width, IEnumerable<Vector3> pts)> PlanRoads()
+        {
+            foreach (var r in data.roads) yield return (Carriage(r.cls), System.Linq.Enumerable.Select(r.pts, q => ToWorld(q)));
+        }
+        public IEnumerable<(string kind, IEnumerable<Vector3> poly)> PlanShapes()
+        {
+            foreach (var k in data.parks) yield return ("park", System.Linq.Enumerable.Select(k.poly, q => ToWorld(q)));
+            if (data.riverPoly != null) yield return ("river", System.Linq.Enumerable.Select(data.riverPoly, q => ToWorld(q)));
+        }
 
         /// <summary>The ids of the streets laid on the town, in the order they were laid.</summary>
         public static List<string> PlacementIds(TextAsset json)

@@ -136,6 +136,8 @@ namespace HardGraft.Game.Areas
 
         /// <summary>The id of the area you're in (a street or an interior), for tests and tools.</summary>
         public string CurrentArea => here != null ? here.frame.id : null;
+        /// <summary>A street's frame, whether you're on it or not (null if it isn't one).</summary>
+        public AreaFrame StreetFrame(string id) => streets.TryGetValue(id, out var f) ? f : null;
         public bool InInterior => interior != null;
 
         // ---------------------------------------------------------------- start-up
@@ -182,8 +184,6 @@ namespace HardGraft.Game.Areas
                 ApplyProgressToPlayer();
             }
             Arrive(area, entry, false);
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
         }
 
         void OnDestroy()
@@ -309,9 +309,6 @@ namespace HardGraft.Game.Areas
             if (paused && !wasPaused) PlayerInput.Current?.Flush();
             wasPaused = paused;
             if (paused) { pendingUse = false; return; }
-            // Back in play with nothing open: a click takes the mouse back for the camera.
-            var mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             Tick();
             if (pendingUse) { pendingUse = false; Use(); }
         }

@@ -15,6 +15,8 @@ namespace HardGraft.Game.UI
         internal Action changed, close;
         /// <summary>What Back does (closes the screen if it isn't set).</summary>
         public Action Back;
+        /// <summary>The menu key that opened it: pressed again, it closes (P puts the phone away).</summary>
+        public MenuAction? Key;
         /// <summary>The part that scrolls to keep the chosen item in view.</summary>
         public ScrollView Scroll;
 

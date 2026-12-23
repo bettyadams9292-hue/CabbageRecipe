@@ -1,5 +1,7 @@
 # Project dashboard (kept by the Project Director)
 
+**RECOVERY (23 December 2026) replaces the department work below, which is stopped.** Faults, causes and results: [recovery/FAULTS.md](recovery/FAULTS.md). Who owns what: [recovery/DEPENDENCIES.md](recovery/DEPENDENCIES.md). The table below is how things stood before it.
+
 Stages: Implemented · Compiled · Tested · Verified in Play Mode · Visually inspected · Integrated.
 
 | # | Department | State now | Next acceptance test |

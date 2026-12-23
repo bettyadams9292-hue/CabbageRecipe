@@ -273,8 +273,10 @@ namespace HardGraft.Game.People
 
             foreach (var c in civilians)
             {
-                c.prevAt = c.at;
+                // Crossing a road, Cross has already moved them and kept where they were. Setting it again here made
+                // them look stood still: they slid over sideways, not turning or walking.
                 if (c.crossTo != null) continue;
+                c.prevAt = c.at;
                 c.b.Step(K.DT);
                 Settle(c, p, at);
                 c.at = c.way.World(c.b.x, c.b.z);

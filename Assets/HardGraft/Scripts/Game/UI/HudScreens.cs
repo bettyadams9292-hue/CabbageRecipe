@@ -6,7 +6,6 @@ using HardGraft.Sim;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Cursor = UnityEngine.Cursor;
 
 namespace HardGraft.Game
 {
@@ -34,6 +33,9 @@ namespace HardGraft.Game
             public int focus;
             public Action back;
             public ScrollView scroll;
+            public MenuAction? key;
+            /// <summary>The frame it came up: the press that opened it isn't also a press in it.</summary>
+            public int opened = -1;
         }
         readonly List<Screen> stack = new List<Screen>();
         bool screenOpen;
@@ -46,7 +48,7 @@ namespace HardGraft.Game
         /// </summary>
         public void Open(GameScreen g)
         {
-            var s = new Screen { el = g.root, back = g.Back ?? Pop, scroll = g.Scroll };
+            var s = new Screen { el = g.root, back = g.Back ?? Pop, scroll = g.Scroll, key = g.Key };
             g.root.AddToClassList("screen");
             g.changed = () =>
             {
@@ -64,7 +66,9 @@ namespace HardGraft.Game
         {
             if (!built) Build();
             if (stack.Count > 0) stack[stack.Count - 1].el.style.display = DisplayStyle.None;
+            s.opened = Time.frameCount;
             stack.Add(s);
+            Core.ControlMode.MenuOpen = true;
             screensEl.Add(s.el);
             screensEl.pickingMode = PickingMode.Position;
             if (!screenOpen)
@@ -90,14 +94,13 @@ namespace HardGraft.Game
         {
             foreach (var s in stack) s.el.RemoveFromHierarchy();
             stack.Clear();
+            Core.ControlMode.MenuOpen = false;
             if (!screenOpen) return;
             screenOpen = false;
             screensEl.pickingMode = PickingMode.Ignore;
             if (Application.isPlaying)
             {
                 Time.timeScale = savedTimeScale <= 0 ? 1 : savedTimeScale;
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
             }
         }
 
@@ -106,7 +109,8 @@ namespace HardGraft.Game
             if (s.items.Count == 0) return;
             s.focus = (i + s.items.Count) % s.items.Count;
             for (int k = 0; k < s.items.Count; k++) s.items[k].EnableInClassList("focused", k == s.focus);
-            s.scroll?.ScrollTo(s.items[s.focus]);
+            // Only what's in the scrolling part (a page's Back button is under it: asking for that threw).
+            if (s.scroll != null && s.scroll.contentContainer.Contains(s.items[s.focus])) s.scroll.ScrollTo(s.items[s.focus]);
         }
 
         void Item(Screen s, VisualElement el, Action go)
@@ -139,9 +143,9 @@ namespace HardGraft.Game
                 }
                 return;
             }
-            // The mouse stays free while a screen is up (SliceDirector re-locks it on a click).
-            if (Application.isPlaying) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             var s = stack[stack.Count - 1];
+            if (s.opened == Time.frameCount) return;
+            if (s.key.HasValue && Menu(s.key.Value)) { CloseAll(); return; }
             if (esc || pausePressed && s.back == (Action)CloseAll) { (s.back ?? Pop)(); return; }
             bool up = input != null ? Menu(MenuAction.Up) : kb != null && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) || pad != null && pad.dpad.up.wasPressedThisFrame;
             bool down = input != null ? Menu(MenuAction.Down) : kb != null && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) || pad != null && pad.dpad.down.wasPressedThisFrame;
@@ -369,6 +373,7 @@ namespace HardGraft.Game
                 new[] { "Phone: messages, map, cabs, bank, crew, jobs, home, GraftWiki (out of a fight)", "P", "Right-stick click", "Phone button" },
                 new[] { "Map", "M (or Tab outside a fight)", "Phone \u2192 Map", "Phone \u2192 Map" },
                 new[] { "Jump", "C", "Left stick click", "JUMP" },
+                new[] { "Free the mouse for the buttons on screen", "Hold Left Alt", "\u2014", "Just tap" },
                 new[] { "Pause", "Esc", "Start", "\u275a\u275a" },
                 new[] { "Pockets and bag (story)", "B", "\u2014", "Bag button" },
                 new[] { "Pussy out of a fight (drops some of your cash)", "X", "\u2014", "PUSSY OUT" },

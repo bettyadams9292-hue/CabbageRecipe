@@ -32,6 +32,13 @@ namespace HardGraft.Game.Look
         /// <summary>Materials already fixed (shared by every instance of the same imported person), and their result.</summary>
         static readonly Dictionary<(Material, Color), Material> done = new Dictionary<(Material, Color), Material>();
 
+        /// <summary>
+        /// Play Mode can start without a script reload, and Unity destroys what the last play made: these would hand back
+        /// destroyed materials, and hair, hands and shoes came out magenta on the second play.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { means.Clear(); dyedTex.Clear(); irisTex.Clear(); done.Clear(); }
+
         public const string DefaultEye = "#5a3a22";
 
         static Material Bake

@@ -729,3 +729,8 @@
     color: var(--sign-white);
     text-shadow: 0 2px 0 rgb(0, 0, 0);
 }
+
+/* The HUD's own buttons under a mouse: pointed at, pressed. */
+.hud-btn, .hb-slot { transition-property: scale; transition-duration: 0.08s; }
+.hud-btn:hover, .hb-slot:hover { scale: 1.08 1.08; }
+.hud-btn:active, .hb-slot:active { scale: 0.94 0.94; }

@@ -1,4 +1,5 @@
 using System;
+using HardGraft.Game.Core;
 using System.Collections.Generic;
 using HardGraft.Sim;
 using UnityEngine;
@@ -67,6 +68,7 @@ namespace HardGraft.Game
         /// <summary>Mouse: degrees per pixel. Pad: degrees per second at full tilt.</summary>
         public float mouseSensitivity = 0.12f, padYawSpeed = 180f, padPitchSpeed = 120f;
         public bool invertY;
+        bool Inverted => invertY != Settings.Get().invertLook;
         /// <summary>Rumble on the pad (settings.vibration).</summary>
         public bool vibration = true;
         /// <summary>Pressed this render frame: shoulder swap (middle mouse). Not in the web game (it had no shoulder).</summary>
@@ -96,6 +98,7 @@ namespace HardGraft.Game
         float repeatAt;
 
         float rumbleUntil = -1;
+        bool blockStale, specialStale;
 
         // Press edges: the Input System's wasPressedThisFrame, or held now and not at the last poll (so a press is
         // never missed when polls and input updates don't line up, and scripted tests can drive it).
@@ -179,6 +182,7 @@ namespace HardGraft.Game
 
         void QueueUse()
         {
+            if (ControlMode.MenuOpen) return;
             use = true;
             UsePressed = true;
             OnUse?.Invoke();
@@ -186,6 +190,7 @@ namespace HardGraft.Game
 
         void QueueHotbar(int slot)
         {
+            if (ControlMode.MenuOpen) return;
             hotbarQueue.Add(slot);
             OnHotbar?.Invoke(slot);
         }
@@ -230,15 +235,17 @@ namespace HardGraft.Game
             ShoulderSwapPressed = false;
             Array.Clear(menuThisFrame, 0, menuThisFrame.Length);
             pollId++;
+            ControlMode.Tick(kb);
 
             if (kb != null) PollKeyboard(kb);
             if (mouse != null)
             {
-                if (Cursor.lockState == CursorLockMode.Locked)
+                if (ControlMode.Look)
                 {
                     var d = mouse.delta.ReadValue();
-                    LookX += d.x * mouseSensitivity;
-                    LookY += d.y * mouseSensitivity * (invertY ? -1 : 1);
+                    float speed = mouseSensitivity * (float)Settings.Get().lookSpeed;
+                    LookX += d.x * speed;
+                    LookY += d.y * speed * (Inverted ? -1 : 1);
                     if (d.sqrMagnitude > 0) LastDevice = InputSource.Keyboard;
                 }
                 if (Down(mouse.middleButton)) ShoulderSwapPressed = true;
@@ -255,7 +262,17 @@ namespace HardGraft.Game
                 rumbleUntil = -1;
                 pad?.SetMotorSpeeds(0, 0);
             }
-            MoveHeld = RawMove(out _, out _).sqrMagnitude > 0.01f;
+            MoveHeld = RawMove(out bool block, out bool special).sqrMagnitude > 0.01f;
+            // What's pressed in a menu stays in the menu: nothing is kept to go off when it closes, and a key still
+            // down from it (Space on Resume) doesn't count until it's let go.
+            if (ControlMode.MenuOpen)
+            {
+                Flush();
+                LookX = LookY = 0;
+                runKey = -1; pushedSince = -1;
+                blockStale = block; specialStale = special;
+            }
+            else { blockStale &= block; specialStale &= special; }
             EndPoll();
         }
 
@@ -380,7 +397,7 @@ namespace HardGraft.Game
 
             var rs = Deadzone(pad.rightStick.ReadValue());
             LookX += rs.x * padYawSpeed * Time.unscaledDeltaTime;
-            LookY += rs.y * padPitchSpeed * Time.unscaledDeltaTime * (invertY ? -1 : 1);
+            LookY += rs.y * padPitchSpeed * Time.unscaledDeltaTime * (Inverted ? -1 : 1);
 
             if (anyPress || ls != Vector2.zero || rs != Vector2.zero) LastDevice = InputSource.Gamepad;
         }
@@ -431,8 +448,8 @@ namespace HardGraft.Game
             {
                 MoveX = world.x,
                 MoveZ = world.z,
-                Block = block,
-                Special = special,
+                Block = block && !blockStale,
+                Special = special && !specialStale,
                 Run = (runKey >= 0 && move.magnitude > 0.5f) || pushedOut,
                 Lp = lp, Hp = hp, Lk = lk, Hk = hk, Jump = jump, Dodge = dodge, Grab = grab, Swap = swap, Use = use,
             };
@@ -448,7 +465,7 @@ namespace HardGraft.Game
         public void Rumble(float strong, float weak, float ms)
         {
             var pad = Live(Gamepad.current);
-            if (!vibration || pad == null || LastDevice != InputSource.Gamepad) return;
+            if (!vibration || !Settings.Get().vibration || pad == null || LastDevice != InputSource.Gamepad) return;
             pad.SetMotorSpeeds(Mathf.Min(1, strong), Mathf.Min(1, weak));
             rumbleUntil = Time.unscaledTime + ms / 1000f;
         }

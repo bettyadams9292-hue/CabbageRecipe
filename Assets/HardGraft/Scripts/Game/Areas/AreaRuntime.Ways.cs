@@ -194,6 +194,8 @@ namespace HardGraft.Game.Areas
             if (isStreet)
             {
                 town.Stream(at, true);
+                var clear = town.OffRoad(at);
+                if (clear != at) Teleport(clear, yaw);
                 here = null;
                 UpdateWhere();
                 if (here == null || here.frame.id != area) SetHere(Activate(streets[area]));

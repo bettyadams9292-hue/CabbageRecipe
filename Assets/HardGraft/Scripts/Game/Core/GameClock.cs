@@ -251,6 +251,11 @@ namespace HardGraft.Game.Core
         float dayIntensity = -1;
         Color dayColour, dayAmbient, daySky, dayEquator, dayGround;
         Quaternion dayRotation;
+        // What rooms have always been lit by: the street's sky light went up to the web's level, theirs didn't need to.
+        static readonly Color RoomSky = new Color(0.55f, 0.62f, 0.72f), RoomSide = new Color(0.45f, 0.45f, 0.45f), RoomGround = new Color(0.2f, 0.19f, 0.18f);
+        Material sky;
+        float skyExposure;
+        Color dayFog;
 
         public override int Order => -90;
 
@@ -266,6 +271,15 @@ namespace HardGraft.Game.Core
             daySky = RenderSettings.ambientSkyColor;
             dayEquator = RenderSettings.ambientEquatorColor;
             dayGround = RenderSettings.ambientGroundColor;
+            dayFog = RenderSettings.fogColor;
+            RenderSettings.sun = sun;
+            // A copy of the sky, so that the hour can dim it without touching the project's own.
+            if (RenderSettings.skybox != null)
+            {
+                sky = new Material(RenderSettings.skybox) { name = "sky (this play)" };
+                skyExposure = sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : 1;
+                RenderSettings.skybox = sky;
+            }
             Apply();
         }
 
@@ -279,19 +293,32 @@ namespace HardGraft.Game.Core
             var moon = new Color(0.55f, 0.62f, 0.85f);
             var col = Color.Lerp(dayColour, warm, d.golden * 0.8f);
             sun.color = Color.Lerp(moon, col, d.sun);
-            sun.intensity = Mathf.Lerp(dayIntensity * 0.12f, dayIntensity, d.sun);
+            // The web's night is about 0.4 of its day (LevelView.setDaylight), not black: you can see to fight.
+            sun.intensity = Mathf.Lerp(dayIntensity * 0.3f, dayIntensity, d.sun);
             // The sun's height follows the day: low at dawn and dusk, high at midday; the moon stands in at night.
             float m = GameClock.minuteOfDay(GameSession.Clock);
             float dayT = Mathf.InverseLerp(6 * 60, 19 * 60, m);
             float height = d.sun > 0.01f ? Mathf.Lerp(8f, 50f, Mathf.Sin(dayT * Mathf.PI)) : 35f;
             var e = dayRotation.eulerAngles;
             sun.transform.rotation = Quaternion.Euler(height, e.y + (dayT - 0.5f) * 60f, 0);
-            float amb = Mathf.Lerp(0.22f, 1f, d.sun);
-            var nightTint = new Color(0.45f, 0.5f, 0.7f);
-            RenderSettings.ambientLight = Color.Lerp(dayAmbient * nightTint, dayAmbient, d.sun) * Mathf.Lerp(amb, 1, d.sun);
-            RenderSettings.ambientSkyColor = Color.Lerp(daySky * nightTint * 0.25f, daySky, d.sun);
-            RenderSettings.ambientEquatorColor = Color.Lerp(dayEquator * nightTint * 0.25f, dayEquator, d.sun);
-            RenderSettings.ambientGroundColor = Color.Lerp(dayGround * 0.25f, dayGround, d.sun);
+            // Rooms have their own light whatever the hour (as in the web game).
+            bool room = Ctx?.areas != null && Ctx.areas.InInterior;
+            float day = d.sun;
+            var nightTint = new Color(0.58f, 0.6f, 0.72f);
+            RenderSettings.ambientLight = Color.Lerp(dayAmbient * nightTint, dayAmbient, day);
+            RenderSettings.ambientSkyColor = Color.Lerp(daySky * nightTint, daySky, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(dayEquator * nightTint, dayEquator, day);
+            RenderSettings.ambientGroundColor = Color.Lerp(dayGround * 0.7f, dayGround, day);
+            if (room)
+            {
+                RenderSettings.ambientSkyColor = RoomSky;
+                RenderSettings.ambientEquatorColor = RoomSide;
+                RenderSettings.ambientGroundColor = RoomGround;
+            }
+            RenderSettings.fogColor = Color.Lerp(Color.Lerp(new Color(0.07f, 0.08f, 0.13f), dayFog, d.sun), new Color(0.75f, 0.56f, 0.48f), d.golden * 0.35f * (1 - d.sun * 0.5f));
+            if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", skyExposure * Mathf.Lerp(0.1f, 1f, d.sun));
+            global::HardGraft.Game.StreetLamp.Tick(Ctx != null ? Ctx.PlayerPos : Vector3.zero, room ? 0 : d.lamps);
+            global::HardGraft.Game.BlockFront.Windows(d.windows);
         }
     }
 }

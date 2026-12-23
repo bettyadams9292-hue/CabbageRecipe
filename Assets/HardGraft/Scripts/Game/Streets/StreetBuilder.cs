@@ -249,6 +249,7 @@ namespace HardGraft.Game
             // draws copies together. The meshes made here for this street are destroyed with it.
             var owned = root.AddComponent<OwnedMeshes>();
             if (g != null) foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) owned.Add(mf.sharedMesh);
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && mf.sharedMesh.name == "block front") owned.Add(mf.sharedMesh);
             return root;
         }
 
@@ -767,7 +768,7 @@ namespace HardGraft.Game
                 float h = 7f + r.Next() * 1.5f;
                 var c = Hex(r.Pick(clad));
                 // The bay, a touch narrower so the joints between units read.
-                PlainBlock(a0 + 0.15f, a1 - 0.15f, h, c, 14f);
+                PlainBlock(a0 + 0.15f, a1 - 0.15f, h, c, 14f, true);
                 // A darker band of brick at the foot.
                 // A darker band of brick at the foot, broken where a door is.
                 var cut = new List<float> { a0 + 0.15f };
@@ -856,9 +857,11 @@ namespace HardGraft.Game
         }
 
         /// <summary>No model at all: a plain block of building, so the street is never open.</summary>
-        void PlainBlock(float a, float b, float height, Color c, float depth = 8f)
+        void PlainBlock(float a, float b, float height, Color c, float depth = 8f, bool clad = false)
         {
             if (b - a < 0.3f) return;
+            // Somewhere people live or work gets brick and windows; a clad shed is plain.
+            if (!clad) { BlockFront.Build(buildings, new Vector3((a + b) / 2, 0, -back + depth / 2), new Vector3(b - a, height, depth), c); return; }
             var go = Block(buildings, "building", new Vector3((a + b) / 2, 0, -back + depth / 2), new Vector3(b - a, height, depth), StreetKit.Colour(c, 0.1f));
             go.AddComponent<BoxCollider>();
         }
@@ -1229,7 +1232,7 @@ namespace HardGraft.Game
                 if (lamp != null)
                 {
                     var go = StreetKit.Spawn(lamp, propsRoot, L(lx, z), ToRoad, 1f);
-                    if (go != null) go.name = "street lamp";
+                    if (go != null) { go.name = "street lamp"; StreetLamp.Fit(go, propsRoot.TransformPoint(L(lx, z))); }
                 }
                 else
                 {
