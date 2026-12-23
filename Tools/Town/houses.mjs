@@ -20,7 +20,7 @@ export const H = {
 export const P = {
   terrace: { kind: 'row', n: [6, 11], of: ['o7qvar85', 'qfn6cfjv', 'dfcrutfw', '1wziw98c', 'k6ilm3yo'], set: [0.15, 1.4], rear: 13.5, front: 'dwarf', side: ['wall', 1.8], back: ['wall', 2.0], yard: 1, corner: 0.4, bins: 1 },
   victorian: { kind: 'row', n: [5, 9], of: ['k6ilm3yo', 'dfcrutfw', '1wziw98c', 'o7qvar85', 'tyeutkk8'], set: [2.6, 3.6], rear: 16, front: 'lowwall', side: ['wall', 1.8], back: ['wall', 2.0], yard: 1, corner: 0.35, bins: 1 },
-  edwardian: { kind: 'row', n: [3, 6], of: ['tyeutkk8', 'k6ilm3yo', '1wziw98c'], set: [3.4, 4.6], rear: 18.5, front: 'lowwall', side: ['wall', 1.8], back: ['fence', 1.8], corner: 0.15, bins: 1 },
+  edwardian: { kind: 'row', n: [3, 6], of: ['tyeutkk8', 'k6ilm3yo', '1wziw98c'], set: [3.4, 4.6], rear: 15, front: 'lowwall', side: ['wall', 1.8], back: ['fence', 1.8], corner: 0.15, bins: 1 },
   pitrow: { kind: 'row', n: [7, 12], of: ['qfn6cfjv', 'o7qvar85'], set: [2.2, 3.2], rear: 16.5, front: 'picket', side: ['fence', 1.6], back: ['wall', 1.8], yard: 1, corner: 0.15, bins: 1 },
   council: { kind: 'row', n: [2, 4], of: ['ja6te2kh', 'ja6te2kh', 'ypf7j95o'], set: [5, 6], rear: 20.5, front: 'hedge', side: ['fence', 1.6], back: ['fence', 1.8], end: 1.5, bins: 1 },
   postwar: { kind: 'row', n: [3, 6], of: ['ja6te2kh', 'ja6te2kh', 'ja6te2kh', '4yptulcz', 'ypf7j95o'], set: [4.5, 7], rear: 21, front: 'open', side: ['fence', 1.7], back: ['fence', 1.8], end: 1.5, bins: 1 },
@@ -29,8 +29,8 @@ export const P = {
   villa: { kind: 'single', of: ['rx8tv15v', '103qu7uv', 'kkm2fgkl', '38edw8ne', 'wp616slp'], set: [7, 9], rear: 27, front: 'villa', side: ['wall', 1.8], back: ['wall', 1.9], gap: 3.2, near: 1.8, drive: 9, bins: 1 },
   modern: { kind: 'single', of: ['ji1y3hr1', '103qu7uv', 'wp616slp', 'ji1y3hr1'], set: [5.4, 6.4], rear: 23, front: 'open', side: ['fence', 1.8], back: ['fence', 1.8], gap: 3.0, near: 1.0, drive: 10, bins: 1 },
   shops: { kind: 'mix', n: [4, 8], of: ['1qjlcx68', '21xr9lyi', '4byg2qcs', 'lj3vm7lz', 'uy0rfqr3', '1g4et8iu', 'ye9tf391'], set: [0, 0], rear: 14, front: 'none', side: ['wall', 1.9], back: ['wall', 2.1], yard: 1, pub: 0.18 },
-  highstreet: { kind: 'mix', n: [5, 10], of: ['1g4et8iu', 'ye9tf391', '1qjlcx68', '21xr9lyi', 'lj3vm7lz', '4byg2qcs', 'uy0rfqr3', 'xxjwcyov'], set: [0, 0], rear: 17, front: 'none', side: ['wall', 1.9], back: ['wall', 2.1], yard: 1, pub: 0.2 },
-  offices: { kind: 'mix', n: [2, 4], of: ['rl5wrk3s', 'xxjwcyov', 'xxjwcyov', 'ye9tf391'], set: [0.4, 2], rear: 25, front: 'none', side: ['wall', 1.6], back: ['wall', 1.9], yard: 1 },
+  highstreet: { kind: 'mix', n: [5, 10], of: ['1g4et8iu', 'ye9tf391', '1qjlcx68', '21xr9lyi', 'lj3vm7lz', '4byg2qcs', 'uy0rfqr3', 'xxjwcyov'], set: [0, 0], rear: 14, front: 'none', side: ['wall', 1.9], back: ['wall', 2.1], yard: 1, pub: 0.2 },
+  offices: { kind: 'mix', n: [2, 4], of: ['rl5wrk3s', 'xxjwcyov', 'xxjwcyov', 'ye9tf391'], set: [0.4, 2], rear: 20, front: 'none', side: ['wall', 1.6], back: ['wall', 1.9], yard: 1 },
   workshops: { kind: 'single', of: ['unit'], set: [3.5, 5], rear: 24, front: 'palisade', side: ['wall', 2.2], back: ['wall', 2.2], gap: 3.6, near: 0.6, drive: 10, yard: 1 },
   works: { kind: 'single', of: ['shed'], set: [9, 12], rear: 38, front: 'palisade', side: ['palisade', 2.4], back: ['palisade', 2.4], gap: 5, near: 2.5, drive: 10 },
 };
