@@ -20,6 +20,8 @@ namespace HardGraft.Game
         public float roadWidth = 9f;
         /// <summary>How far the scenery runs on past an open end that isn't cut (a side street's stops short of the road it comes out on).</summary>
         public float tail = 14f;
+        /// <summary>The town lays a road along this side's kerb, whatever the level calls its ground (yards, quays): cars park on it.</summary>
+        public bool kerbside;
     }
 
     /// <summary>
@@ -383,16 +385,35 @@ namespace HardGraft.Game
                 Slab(settsMat, settsTile, x0, x1, PaveBack, 0f);
                 return;
             }
-            if (ground == "plaza") Slab(plazaMat, plazaTile, x0, x1, PaveBack, front);
-            else if (ground == "lane") Slab(settsMat, settsTile, x0, x1, PaveBack, front);
+            // The yard, quay or square runs to the kerb, open where a side road comes in.
+            var roads = new List<Vector2>();
+            foreach (var m in Mouths()) if (!LaneMouth(m)) roads.Add(m);
+            roads.Sort((p, q) => p.x.CompareTo(q.x));
+            float from = x0;
+            foreach (var m in roads)
+            {
+                float ca = Mathf.Max(m.x - m.y, x0), cb = Mathf.Min(m.x + m.y, x1);
+                if (ca > from) Paved(from, ca);
+                KerbReturn(ca, front, +1);
+                KerbReturn(cb, front, -1);
+                from = Mathf.Max(from, cb);
+            }
+            if (from < x1) Paved(from, x1);
+        }
+
+        /// <summary>A stretch of a street with no pavement of its own: its ground right up to the kerb.</summary>
+        void Paved(float a, float b)
+        {
+            if (ground == "plaza") Slab(plazaMat, plazaTile, a, b, PaveBack, front);
+            else if (ground == "lane") Slab(settsMat, settsTile, a, b, PaveBack, front);
             else if (ground == "quay")
             {
-                Slab(yardMat, yardTile, x0, x1, PaveBack, front - 0.4f);
-                Slab(StreetKit.Colour(Hex("#6b5a44"), 0.1f), 0.25f, x0, x1, front - 0.4f, front);
+                Slab(yardMat, yardTile, a, b, PaveBack, front - 0.4f);
+                Slab(StreetKit.Colour(Hex("#6b5a44"), 0.1f), 0.25f, a, b, front - 0.4f, front);
             }
-            else Slab(yardMat, yardTile, x0, x1, PaveBack, front);
-            KerbRun(x0, x1, front);
-            Yellows(x0, x1, front);
+            else Slab(yardMat, yardTile, a, b, PaveBack, front);
+            KerbRun(a, b, front);
+            Yellows(a, b, front);
         }
 
         /// <summary>A kerb running back from the main kerb line to the building line along the edge of a side road at <paramref name="x"/>; <paramref name="into"/> +1 if the road is to its right.</summary>
@@ -406,6 +427,7 @@ namespace HardGraft.Game
         /// <summary>Is this mouth a back lane or footpath (crossed on a dropped kerb), not a side road?</summary>
         bool LaneMouth(Vector2 m)
         {
+            if (m.y > 5) return false;   // wide enough for a road with its own pavements, whatever the level calls it
             foreach (var e in s.exits)
             {
                 if (e.kind != "door" || !e.junction || Mathf.Abs(e.x - m.x) > m.y + 0.5f) continue;
@@ -464,10 +486,17 @@ namespace HardGraft.Game
                 var p = s.props[i];
                 if (!KeepGround(p.x)) continue;
                 var half = LevelData.PropHalf(p);
-                float hx = half.x, hz = half.y; float pz = p.z;
+                float hx = half.x, hz = half.y; float pz = p.z; int quarterMore = 0; bool parking = hasRoad || spec.kerbside && kerb > 0;
+                // One standing nose-in across the whole pavement is turned to park along the kerb like the rest.
+                if (parking && Vehicles.Contains(p.kind) && p.kind != "forklift" && hz > hx) { (hx, hz) = (hz, hx); quarterMore = 1; }
                 // A car or van along the street parks at the kerb, on the road, not across the pavement.
-                if (hasRoad && Vehicles.Contains(p.kind) && p.kind != "forklift" && hx > hz) pz = Mathf.Max(pz, kerb + KerbDepth + 0.2f + hz);
-                float stand = hasRoad && pz - hz > kerb ? RoadY : 0;
+                if (parking && Vehicles.Contains(p.kind) && p.kind != "forklift" && hx > hz) pz = Mathf.Max(pz, kerb + KerbDepth + 0.2f + hz);
+                // Nor across a side road: along to the nearer side of its mouth, clear of the corner.
+                float px = p.x;
+                if (parking && Vehicles.Contains(p.kind) && p.kind != "forklift")
+                    foreach (var m in Mouths())
+                        if (!LaneMouth(m) && Mathf.Abs(px - m.x) < m.y + hx + 1) px = m.x + (px < m.x ? -1 : 1) * (m.y + hx + 1);
+                float stand = parking && pz - hz > kerb ? RoadY : 0;
                 // Street furniture standing out past the kerb: the pavement builds out round it (planStreet).
                 if (hasRoad && PavementProps.Contains(p.kind) && p.z + hz > kerb && p.solid != false)
                 {
@@ -488,7 +517,7 @@ namespace HardGraft.Game
                 }
                 int copies = p.kind == "bollard_row" ? 4 : 1;
                 var e = StreetKit.First(lib, StreetRng.Hash(s.id + ":prop:" + i + ":" + p.kind), PropRoles(p.kind));
-                int quarter = (p.turned ? 1 : 0) + p.rot;
+                int quarter = (p.turned ? 1 : 0) + p.rot + quarterMore;
                 bool vehicle = Vehicles.Contains(p.kind);
                 // Game turn θ (three.js, about +y) → local yaw 180 − θ; library vehicles face +Z (nose first), so a car
                 // that runs along the street is turned a quarter more, as the game turns its kit cars.
@@ -496,7 +525,7 @@ namespace HardGraft.Game
                 var rot = Quaternion.Euler(0, 180f - theta, 0);
                 for (int c = 0; c < copies; c++)
                 {
-                    float cx = copies == 1 ? p.x : p.x - hx + (c + 0.5f) * hx * 2 / copies;
+                    float cx = copies == 1 ? px : p.x - hx + (c + 0.5f) * hx * 2 / copies;
                     float chx = hx / copies;
                     float h = 1.2f;
                     if (e != null)
@@ -569,9 +598,11 @@ namespace HardGraft.Game
             var first = facades[0];
             var last = facades[facades.Count - 1];
             // Carry the end buildings on past an open end, so the street never stops in a gap.
-            if (first.x0 > x0 + 0.05f) run.Add(new LevelData.Facade { kind = first.kind, x0 = x0, x1 = first.x0, colour = first.colour, label = first.label == "back" ? "back" : null });
+            // (A side street's short end gets none: it would stand on the road it comes out on.)
+            float over = spec.tail < Extent ? spec.tail + 0.5f : 0.05f;
+            if (first.x0 > x0 + over) run.Add(new LevelData.Facade { kind = first.kind, x0 = x0, x1 = first.x0, colour = first.colour, label = first.label == "back" ? "back" : null });
             run.AddRange(facades);
-            if (last.x1 < x1 - 0.05f) run.Add(new LevelData.Facade { kind = last.kind, x0 = last.x1, x1 = x1, colour = last.colour, label = last.label == "back" ? "back" : null });
+            if (last.x1 < x1 - over) run.Add(new LevelData.Facade { kind = last.kind, x0 = last.x1, x1 = x1, colour = last.colour, label = last.label == "back" ? "back" : null });
 
             var gaps = new List<Vector2>();
             foreach (var m in Mouths()) gaps.Add(new Vector2(m.x - m.y, m.x + m.y));

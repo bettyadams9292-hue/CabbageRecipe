@@ -81,7 +81,7 @@ export default (J) => [
   S('Smelter Street', 'Residential', 'workshops', [[-146, -196], [-142, -354]]),
   S('Staithes Road', 'Residential', 'works', [J.ind_estate.ja, [-72, -460], [-62, -570]]),
   S('Basin Street', 'Residential', 'workshops', [[-8, -88], [-2, -160], J.canal_towpath.jb]),
-  S('Gasworks Cut', 'Residential', '-', [J.canal_towpath.jb, J.gasworks_road.ja]),
+  S('Gasworks Cut', 'Residential', '-', [J.canal_towpath.jb, [26, -249], [19, -257.5], J.gasworks_road.ja]),
   // ---------------------------------------------------------------- City Centre
   S('Market Lane', 'Residential', 'shops', [[150, -103], [162, -230], J.subway.ja]),
   S('Corporation Street', 'Avenue', 'offices', [J.subway.ja, [290, -374], J.neon_alley.jb, [500, -362], J.factory.ja]),

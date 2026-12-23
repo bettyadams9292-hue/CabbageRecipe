@@ -896,9 +896,9 @@ namespace HardGraft.Game
             float width = p.roadWidth > 0 ? p.roadWidth : WidthOf(p.cls);
             try
             {
-                StreetBuilder.Build(level, new StreetBuildSpec { far = false, tail = p.attachedTo != null ? 3 : 14, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width }, near, library);
+                StreetBuilder.Build(level, new StreetBuildSpec { far = false, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width }, near, library);
                 // The far side counts x the other way: a side street is cut back from its main street at the same end.
-                StreetBuilder.Build(level, new StreetBuildSpec { far = true, tail = p.attachedTo != null ? 3 : 14, cutGroundBefore = p.minX + p.maxX - p.cutGroundBefore, cutBuildingsBefore = p.minX + p.maxX - p.cutBuildingsBefore, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
+                StreetBuilder.Build(level, new StreetBuildSpec { far = true, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, cutGroundBefore = p.minX + p.maxX - p.cutGroundBefore, cutBuildingsBefore = p.minX + p.maxX - p.cutBuildingsBefore, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
             }
             catch (System.Exception ex) { Debug.LogException(ex); }
             ClearOtherRoads(root, p);
@@ -928,7 +928,7 @@ namespace HardGraft.Game
                         foreach (Transform t in group)
                         {
                             if (!Middle(t, out var c) || !(plan != null ? CrossesOtherPlan(c, p) : CrossesOther(new Vector2(c.x + Centre.x, Centre.y - c.z), w, e))) continue;
-                            if (loose) gone.Add(t.gameObject); else kept.Add(t.name);
+                            if (loose) gone.Add(t.gameObject); else kept.Add(t.name + " at " + Mathf.RoundToInt(c.x) + "," + Mathf.RoundToInt(c.z));
                         }
                     }
             foreach (var g in gone) { g.SetActive(false); Kill(g); }
