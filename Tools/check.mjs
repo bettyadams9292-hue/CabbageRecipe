@@ -26,6 +26,12 @@ const data = `C:/Program Files/Unity/Hub/Editor/${v}/Editor/Data/DotNetSdk`;
 const sdk = readdirSync(`${data}/sdk`).find((d) => existsSync(`${data}/sdk/${d}/Roslyn/bincore/csc.dll`));
 const out = mkdtempSync(join(tmpdir(), 'hgcheck-'));
 
+// Play Mode is booked (Docs/ARCHITECTURE.md): landing now would reload scripts under someone's test.
+const booking = 'Temp/hg-play.txt';
+if (land && existsSync(booking) && Date.now() - statSync(booking).mtimeMs < 5 * 60e3) {
+  console.error('Play Mode is booked by ' + readFileSync(booking, 'utf8').trim() + ': land when it is released (or 5 minutes old)');
+  process.exit(4);
+}
 // One landing at a time: checking and copying must not interleave with another department's.
 const lock = 'Drafts/.landing';
 if (land) {

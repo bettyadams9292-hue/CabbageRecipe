@@ -67,6 +67,19 @@ Edit-mode pictures: `WorldStreaming.BuildAround(point, within)` then `ClearPrevi
 | 8 | Tech, streaming, validation | World/ except the contracts, Validation/ (new), Editor/Validation, quality settings (via the Director) |
 Sim/ is shared by 1 (rules) and 5 (movement): 5 edits only movement, turning and separation; tell each other first.
 
+## Booking Play Mode
+
+One session plays at a time. Before entering play, write your department and the time to `Temp/hg-play.txt` (if it exists
+and is under 5 minutes old, wait); touch it every few minutes in a long run; delete it when you leave play. While it is
+there nobody else enters play, runs editor tests, takes screenshots or calls `AssetDatabase.Refresh()`, and
+`check.mjs --land` refuses. Script reloads during play have already ruined two measurements.
+
+## Performance budget (60 fps on this PC's RTX 3050, 6 GB)
+
+16.7 ms a frame in all: GPU 12, main thread 10, all scripts 4. At most 5 million triangles and 2,500 draw calls in view,
+3 GB of graphics memory. Every model over 2,000 triangles needs levels of detail; anything that makes a mesh at runtime
+destroys it when its street or cell unloads.
+
 ## Working method
 1. **Draft, check, land.** Write new and changed files under `Drafts/<name>/`, mirroring the project
    (`Drafts/roads/Assets/HardGraft/Scripts/Game/Roads/RoadMap.cs`). `node Tools/check.mjs <name>` compiles the whole
