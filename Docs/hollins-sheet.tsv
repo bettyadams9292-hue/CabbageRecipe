@@ -1,0 +1,196 @@
+1	Hollins Estate: full district asset list (29 Nov 2026)
+2	Everything needed to build Hollins as a real place: buildings, street, estate clutter, play area, vehicles, home interiors, the two shops, pickups, the lock-up and the people. Status: done in Sloyd / to generate / build in code / character track.
+3	Section	Asset name	Asset description	Reference	Polycount (k)	Status
+4	1 Buildings	Council tower block (Hollins House 1-64)		facade tower x20-34	20	done in Sloyd
+5	1 Buildings	Fairclough Court slab block		facade tower x62-76	20	done in Sloyd
+6	1 Buildings	Deck-access flats		estate block / Harrow Cut	20	done in Sloyd
+7	1 Buildings	Estate shop parade		shop units x34-53	20	done in Sloyd
+8	1 Buildings	Pebble-dash semi pair		facade semi x0-20, x53-62	20	done in Sloyd
+9	1 Buildings	By-law terrace		facade terrace x76-86	20	done in Sloyd
+10	1 Buildings	End-of-terrace house		end of the terrace row	20	done in Sloyd
+11	1 Buildings	Bay-fronted terrace		terrace variety	20	done in Sloyd
+12	1 Buildings	Terrace with attic dormers		terrace variety	20	done in Sloyd
+13	1 Buildings	Lock-up garage row		facade garages x41-46	20	done in Sloyd
+14	1 Buildings	Ink & Iron tattoo shopfront		shop x46-53	20	done in Sloyd
+15	1 Buildings	Stash Converters pawn front	End unit of the shop parade with a code-drawn purple fascia, roller shutter and armoured hatch.	shop x34-41, pawn hatch station	0	build in code
+16	1 Buildings	Estate stairwell and bin store	One single 1960s council-block stair tower and ground-floor bin store: grey concrete, a glass-block stair window running up three floors, a steel communal door with intercom panel, and beside it a bin store with louvred steel doors, one hanging open showing two large grey bins.	Hollins House stairwell stash (x27)	20	to generate
+17	1 Buildings	Tower block entrance lobby	One single ground-floor entrance of a council tower block: a recessed concrete porch with a flat canopy, a steel-framed glazed security door, an intercom panel with buttons, a row of metal letterboxes visible through the glass, a wall-mounted light, graffiti tags.	towers' street level	20	to generate
+18	1 Buildings	Maisonette block (2-storey council flats)	One single 2-storey council maisonette block about 16 m wide in brown brick with white uPVC windows, four front doors at ground level and an open external concrete stair to the upper flats, a shallow pitched tiled roof, small front gardens behind low brick walls.	variety between the towers	20	to generate
+19	1 Buildings	Boarded-up council house	One single 2-storey 1950s council semi-detached house, empty and boarded up: grey steel security screens over every window and the front door, overgrown front garden, a fly-tipped mattress against the wall, faded render.	rough-estate dressing	20	to generate
+20	2 Building parts	Satellite dish	One single small grey satellite TV dish on a wall bracket with its arm and LNB, slightly dirty.	towers and houses	3	to generate
+21	2 Building parts	TV aerial	One single old rooftop TV aerial on a short pole with a chimney lashing bracket, bent elements.	roofs	3	to generate
+22	2 Building parts	uPVC front door (council)	One single white uPVC front door in its frame with a half-glazed obscure panel, chrome letterbox, handle and house number plate with no number, slightly grubby.	houses	5	to generate
+23	2 Building parts	Composite front door (red)	One single dark red composite front door in a white uPVC frame with a small glazed panel, chrome letterbox and handle.	houses	5	to generate
+24	2 Building parts	Steel communal security door	One single heavy grey steel communal entrance door with a small wired-glass panel, push bar, magnetic lock box and intercom panel beside it, scuffed and tagged.	flats	5	to generate
+25	2 Building parts	Steel security window screen	One single perforated grey steel security screen bolted over a house window, as used on empty council houses.	boarded-up house	3	to generate
+26	2 Building parts	Plastic guttering and downpipe	One straight run of black plastic house guttering 2 m long with a downpipe running down the wall to a drain shoe.	houses	3	to generate
+27	2 Building parts	Burglar alarm box	One single wall-mounted white house burglar alarm box with a blue flashing light strip, no logo.	houses	3	to generate
+28	2 Building parts	Wall bulkhead light	One single round outdoor bulkhead wall light with a cage guard, as on council stairwells.	stairwells, garages	3	to generate
+29	2 Building parts	Gas meter box	One single white plastic external gas meter box on a house wall at ground level with its little door.	houses	3	to generate
+30	2 Building parts	Electric meter cupboard	One single cream plastic external electricity meter cupboard on a wall, door slightly open.	houses	3	to generate
+31	2 Building parts	Washing line on poles	One single back-garden washing line strung between two metal T-poles with a few clothes pegged on it.	garden backs	3	to generate
+32	2 Building parts	Rotary washing line	One single folding rotary clothes airer on its pole in a garden, half open, with a towel hung on it.	gardens	5	to generate
+33	2 Building parts	Balcony clutter set	One small collection of things left on a council flat balcony: a plastic chair, a bike, a drying rack and a potted plant.	tower balconies	5	to generate
+34	2 Building parts	Glass-block stair window	One single tall panel of glass blocks in a concrete frame, as on a 1960s stairwell.	stairwell	3	to generate
+35	3 Street and ground	Wheelie bin (black)			0	done in Sloyd
+36	3 Street and ground	Wheelie bin (green)			0	done in Sloyd
+37	3 Street and ground	Commercial 1100L bin			0	done in Sloyd
+38	3 Street and ground	Rubbish bags pile			0	done in Sloyd
+39	3 Street and ground	Galvanised dustbin			0	done in Sloyd
+40	3 Street and ground	Cardboard boxes			0	done in Sloyd
+41	3 Street and ground	Flattened cardboard pile			0	done in Sloyd
+42	3 Street and ground	Shopping trolley			0	done in Sloyd
+43	3 Street and ground	Sheffield cycle stand			0	done in Sloyd
+44	3 Street and ground	Road drain grate			0	done in Sloyd
+45	3 Street and ground	Chain-link fence run			0	done in Sloyd
+46	3 Street and ground	Palisade fence run			0	done in Sloyd
+47	3 Street and ground	Street tree with tree grille			0	done in Sloyd
+48	3 Street and ground	CCTV post			0	done in Sloyd
+49	3 Street and ground	Electrical feeder pillar			0	done in Sloyd
+50	3 Street and ground	Litter bin			0	done in Sloyd
+51	3 Street and ground	Estate street light			0	done in Sloyd
+52	3 Street and ground	Kerb run with dropped kerb	Half-battered kerb 125x255 mm, 913 mm units, droppers		0	build in code
+53	3 Street and ground	Manhole cover	600x600 two-triangle footway cover		0	build in code
+54	3 Street and ground	Street name plate	White plate, 12.5 mm black border, black posts		0	build in code
+55	3 Street and ground	Road and pavement surfaces	Tarmac, paving slabs, double yellow lines: library textures		0	build in code
+56	3 Street and ground	Wheelie bin (blue recycling)	One single blue 240 litre plastic wheelie bin for recycling with its lid shut, a few scuffs, no text.	houses	5	to generate
+57	3 Street and ground	Wheelie bin (brown garden waste)	One single brown 240 litre plastic wheelie bin, lid slightly open, no text.	houses	5	to generate
+58	3 Street and ground	Bus stop with shelter	One single British bus shelter: a steel frame with glass side panels, one panel smashed, a flat roof, a narrow perch seat, and a bus stop flag on a pole beside it with a blank timetable case.	estate road	20	to generate
+59	3 Street and ground	Pillar postbox	One single red British pillar postbox, cylindrical cast iron with a domed cap and posting slot, no royal cipher or text.	estate road	5	to generate
+60	3 Street and ground	Red telephone kiosk (disused)	One single red British K6 telephone kiosk, disused, some panes cracked, peeling paint, no text.	by the parade	10	to generate
+61	3 Street and ground	Concrete bollard	One single short round precast concrete bollard about 0.9 m tall, chipped and stained.	pavement	3	to generate
+62	3 Street and ground	Black steel bollard	One single black steel street bollard with a gold band, about 1 m tall.	pavement	3	to generate
+63	3 Street and ground	Estate bench	One single council park bench: two concrete ends and green-painted timber slats, graffiti carved into the wood.	green, play area	5	to generate
+64	3 Street and ground	Dog waste bin	One single small red dog-waste bin on a post, no text.	green	3	to generate
+65	3 Street and ground	Grit bin	One single yellow plastic road grit bin with a hinged lid, no text.	estate road	3	to generate
+66	3 Street and ground	Speed hump	One single tarmac speed hump across a road lane with white triangle markings painted on it.	estate road	5	to generate
+67	3 Street and ground	Road sign on post (no entry / 20 mph)	One single British round red-ringed road sign on a grey metal post, with a blank white centre so the game can add the symbol.	estate road	3	to generate
+68	3 Street and ground	Telegraph pole	One single wooden telegraph pole about 8 m tall with a cross bracket and phone wires hanging off it.	terrace end	5	to generate
+69	3 Street and ground	Grass verge with mud	One single strip of scruffy grass verge about 4 m long with worn mud patches and tyre tracks.	between road and pavement	5	to generate
+70	3 Street and ground	Privet hedge run	One straight run of overgrown privet hedge about 3 m long and 1.2 m tall.	front gardens	5	to generate
+71	3 Street and ground	Low brick front wall with gate	One single low brick garden front wall about 4 m long with brick piers and a small black metal gate.	front gardens	5	to generate
+72	3 Street and ground	Close-board timber fence (damaged)	One run of brown close-board timber garden fence 3 m long with two boards missing and a leaning post.	garden backs	5	to generate
+73	3 Street and ground	Concrete planter (estate)	One single square precast concrete planter with dead shrubs and litter in it.	estate square	5	to generate
+74	3 Street and ground	Puddle and pothole patch	One single patch of broken tarmac with a pothole and a shallow puddle, as a decal mesh.	road	3	to generate
+75	4 Estate life and clutter	Fly-tipped mattress	One single dumped double mattress lying bent against a wall, stained and torn.	rough-estate dressing	5	to generate
+76	4 Estate life and clutter	Fly-tipped sofa	One single old brown fabric three-seater sofa dumped on the pavement, a cushion missing, wet and stained.	rough-estate dressing	10	to generate
+77	4 Estate life and clutter	Dumped fridge	One single old white fridge dumped on its side on the pavement, door hanging off.	rough-estate dressing	5	to generate
+78	4 Estate life and clutter	Builder's skip (full)	One single yellow steel builder's skip full of rubble, timber and a broken chair.	estate road	10	to generate
+79	4 Estate life and clutter	Abandoned kids' BMX	One single kids' BMX bike lying on its side, scratched paint, flat tyre.	pavement	5	to generate
+80	4 Estate life and clutter	Kids' scooter	One single kids' two-wheel kick scooter lying on the ground.	pavement	3	to generate
+81	4 Estate life and clutter	Football	One single scuffed white and black football.	green	3	to generate
+82	4 Estate life and clutter	Crushed drink cans	A small scatter of four crushed fizzy drink and lager cans, no brand text.	everywhere	3	to generate
+83	4 Estate life and clutter	Takeaway box and chips	One single open polystyrene takeaway box with a few chips left in it.	pavement	3	to generate
+84	4 Estate life and clutter	Broken glass scatter	A small scatter of broken green and brown bottle glass on the ground, as a decal mesh.	pavement	3	to generate
+85	4 Estate life and clutter	Cigarette butt scatter	A small scatter of cigarette butts and an empty cigarette packet with no text.	pavement	3	to generate
+86	4 Estate life and clutter	Traffic cone (stolen)	One single orange traffic cone with reflective bands, scuffed.	pavement	3	to generate
+87	4 Estate life and clutter	Pallet	One single worn wooden pallet.	garage area	3	to generate
+88	4 Estate life and clutter	Car tyre pile	One single pile of four old car tyres.	garage area	5	to generate
+89	4 Estate life and clutter	Graffiti wall panel	One single section of brick wall 3 m wide covered in spray-paint tags and a throw-up piece, no readable words.	garages, stairwell	5	to generate
+90	4 Estate life and clutter	Torn poster layers	One single patch of torn, layered paper posters pasted on a wall, no readable text.	walls	3	to generate
+91	5 Play area and green	Ball court cage (MUGA)	One single small fenced games court: green steel weldmesh fence panels 3 m tall around a tarmac pitch with small football goals with basketball hoops built into each end.	estate green	20	to generate
+92	5 Play area and green	Swings frame	One single steel playground swing frame with two flat seats on chains, painted green, rubber safety surface below.	play area	10	to generate
+93	5 Play area and green	Playground slide	One single small playground slide with steps and a steel chute, painted red and green.	play area	10	to generate
+94	5 Play area and green	Playground springer	One single playground spring rider shaped like a motorbike on a big coil spring.	play area	5	to generate
+95	5 Play area and green	Roundabout	One single small playground roundabout with a metal platform and handrails.	play area	5	to generate
+96	5 Play area and green	Rubber safety surface tile	One single square of green rubber playground safety surface.	play area	3	to generate
+97	5 Play area and green	Play area fence and gate	One run of low green-painted metal playground railings with a self-closing gate.	play area	5	to generate
+98	6 Vehicles	Parked hatchback			0	done in Sloyd
+99	6 Vehicles	Parked white van			0	done in Sloyd
+100	6 Vehicles	Burnt-out car			0	done in Sloyd
+101	6 Vehicles	Old estate car	One single parked old silver estate car about 4.6 m long, dented, one hubcap missing, UK plates with no readable text.	estate road	20	to generate
+102	6 Vehicles	Boy racer hatchback	One single small black hatchback with a body kit, lowered, tinted windows and big alloy wheels, UK plates with no readable text.	estate road	20	to generate
+103	6 Vehicles	Moped (delivery)	One single small 125cc moped scooter with a top box on the back, scuffed.	by the parade	10	to generate
+104	6 Vehicles	Car on bricks (wheels stolen)	One single old hatchback with its wheels stolen, resting on stacks of bricks, windows smashed.	garage area	20	to generate
+105	7 Home: kitchen	Freestanding gas cooker	One single freestanding white gas cooker about 60 cm wide: four burners with pan supports on top, a grill compartment and an oven door with a glass window, control knobs on the front.	homes seen through windows and any home you enter	10	to generate
+106	7 Home: kitchen	Fridge-freezer	One single tall white fridge-freezer about 1.8 m tall, fridge on top and freezer below, a few magnets on the door, no text.	homes seen through windows and any home you enter	5	to generate
+107	7 Home: kitchen	Washing machine	One single white front-loading washing machine with a round door and a control dial, no text.	homes seen through windows and any home you enter	5	to generate
+108	7 Home: kitchen	Kitchen base unit with worktop	One single 60 cm kitchen base cupboard in cream doors with a laminate wood-effect worktop and chrome handles.	homes seen through windows and any home you enter	5	to generate
+109	7 Home: kitchen	Kitchen wall unit	One single 60 cm kitchen wall cupboard in cream doors with chrome handles.	homes seen through windows and any home you enter	5	to generate
+110	7 Home: kitchen	Kitchen sink unit	One single kitchen base unit with an inset stainless steel sink and drainer, a mixer tap, dirty dishes on the drainer.	homes seen through windows and any home you enter	10	to generate
+111	7 Home: kitchen	Cooker extractor hood	One single stainless steel chimney cooker hood.	homes seen through windows and any home you enter	3	to generate
+112	7 Home: kitchen	Microwave	One single white microwave oven with a glass door, no text.	homes seen through windows and any home you enter	3	to generate
+113	7 Home: kitchen	Kettle and toaster	One white plastic electric kettle beside a two-slice chrome toaster.	homes seen through windows and any home you enter	3	to generate
+114	7 Home: kitchen	Wall-mounted combi boiler	One single white wall-mounted gas combi boiler with its pipes running down underneath.	homes seen through windows and any home you enter	5	to generate
+115	7 Home: kitchen	Kitchen table and two chairs	One small square pine kitchen table with two pine chairs.	homes seen through windows and any home you enter	10	to generate
+116	7 Home: kitchen	Kitchen pedal bin	One single stainless steel kitchen pedal bin.	homes seen through windows and any home you enter	3	to generate
+117	7 Home: kitchen	Ironing board and iron	One folded-out ironing board with a flowery cover and a steam iron on it.	homes seen through windows and any home you enter	3	to generate
+118	7 Home: kitchen	Clothes airer	One single folding metal clothes airer with towels and t-shirts drying on it.	homes seen through windows and any home you enter	3	to generate
+119	7 Home: kitchen	Mop and bucket	One red plastic mop bucket with a mop in it.	homes seen through windows and any home you enter	3	to generate
+120	8 Home: living room	Grey fabric corner sofa	One single grey fabric L-shaped corner sofa with scatter cushions, a bit saggy.	homes	10	to generate
+121	8 Home: living room	Leather recliner armchair	One single brown leather recliner armchair, worn on the arms.	homes	10	to generate
+122	8 Home: living room	Large flat-screen TV on stand	One single 55-inch flat-screen TV on a black glass TV stand, screen off, no logos.	homes	5	to generate
+123	8 Home: living room	TV unit with games console	One single low black TV unit with a games console, two controllers and a soundbar on it, no logos.	homes	5	to generate
+124	8 Home: living room	Coffee table with clutter	One single wood-effect coffee table with remote controls, a mug, an ashtray and takeaway menus with no text on it.	homes	5	to generate
+125	8 Home: living room	Electric fire and surround	One single wall-mounted electric fire with a fake flame window set in a cream marble-effect surround and hearth.	homes	10	to generate
+126	8 Home: living room	Floor lamp	One single tall floor lamp with a fabric shade.	homes	3	to generate
+127	8 Home: living room	Living room rug	One single rectangular grey and cream patterned rug, a bit stained.	homes	3	to generate
+128	8 Home: living room	Bookcase with clutter	One single white flat-pack bookcase with a few books, DVDs, photo frames and ornaments, no readable text.	homes	5	to generate
+129	8 Home: living room	Radiator	One single white double-panel steel radiator with a valve at each end.	homes	3	to generate
+130	8 Home: living room	Curtains on a pole	One pair of heavy grey curtains on a chrome curtain pole, half drawn.	homes	3	to generate
+131	8 Home: living room	Houseplant in pot	One single leafy houseplant in a white ceramic pot.	homes	3	to generate
+132	8 Home: living room	Wall mirror	One single round wall mirror with a thin silver frame.	homes	3	to generate
+133	9 Home: bedroom	Double bed (made)	One single double bed with a grey upholstered headboard, a duvet in a grey and white cover, two pillows, slightly messy.	homes	10	to generate
+134	9 Home: bedroom	Single bed (teenager)	One single single bed with a dark blue duvet, unmade, a hoodie thrown on it.	homes	10	to generate
+135	9 Home: bedroom	Bunk beds (kids)	One single set of white metal bunk beds with a ladder and kids' duvets.	homes	10	to generate
+136	9 Home: bedroom	Double wardrobe	One single white double-door flat-pack wardrobe with a mirror on one door.	homes	5	to generate
+137	9 Home: bedroom	Chest of drawers	One single white chest of four drawers with clutter on top: a jewellery box, deodorant and a phone charger, no text.	homes	5	to generate
+138	9 Home: bedroom	Bedside table with lamp	One single small white bedside table with a lamp and a phone on it.	homes	3	to generate
+139	9 Home: bedroom	Dressing table with mirror	One single white dressing table with a tri-fold mirror and make-up on it.	homes	5	to generate
+140	9 Home: bedroom	Laundry basket	One single grey plastic laundry basket with clothes spilling out.	homes	3	to generate
+141	9 Home: bedroom	Gaming chair and desk	One single black and red gaming chair at a small black computer desk with a monitor, keyboard and headset, no logos.	homes	10	to generate
+142	9 Home: bedroom	Clothes on the floor pile	One single pile of discarded clothes: jeans, a hoodie and trainers on the floor.	homes	3	to generate
+143	10 Home: bathroom	Bath with shower and screen	One single white acrylic bath with a chrome mixer shower over it and a glass bath screen.	homes	10	to generate
+144	10 Home: bathroom	Toilet	One single white close-coupled toilet with the seat up.	homes	5	to generate
+145	10 Home: bathroom	Pedestal basin	One single white pedestal wash basin with two chrome taps.	homes	5	to generate
+146	10 Home: bathroom	Mirror cabinet	One single white bathroom mirror cabinet.	homes	3	to generate
+147	10 Home: bathroom	Heated towel rail	One single chrome ladder towel rail with a towel on it.	homes	3	to generate
+148	10 Home: bathroom	Bath mat and toiletries	One bath mat with shampoo bottles and a sponge, no text.	homes	3	to generate
+149	11 Home: hallway	Coat hooks with coats	One single row of wall coat hooks with two coats and a bag hanging on it.	homes	3	to generate
+150	11 Home: hallway	Shoe pile and rack	One small shoe rack with trainers and work boots on and around it.	homes	3	to generate
+151	11 Home: hallway	Stair carpet and banister	One single straight flight of house stairs with a grey carpet runner and a white painted banister.	homes	10	to generate
+152	11 Home: hallway	Letters on the doormat	One single doormat with a few envelopes and leaflets on it, no readable text.	homes	3	to generate
+153	12 Ink & Iron interior	Tattoo bed			0	done in Sloyd
+154	12 Ink & Iron interior	Tattoo artist workstation			0	done in Sloyd
+155	12 Ink & Iron interior	Tattoo flash wall			0	done in Sloyd
+156	12 Ink & Iron interior	Studio reception counter			0	done in Sloyd
+157	12 Ink & Iron interior	Waiting sofa (Chesterfield)			0	done in Sloyd
+158	12 Ink & Iron interior	Studio display shelf			0	done in Sloyd
+159	12 Ink & Iron interior	Tattoo studio room shell	Walls, floor and ceiling from the texture library		0	build in code
+160	12 Ink & Iron interior	Tall potted plant	One single tall potted fiddle-leaf fig in a black pot.	studio corner	3	to generate
+161	13 Stash Converters	Glass jewellery counter			0	done in Sloyd
+162	13 Stash Converters	Pawn shop display cabinet			0	done in Sloyd
+163	13 Stash Converters	Second-hand flat-screen TV			0	done in Sloyd
+164	13 Stash Converters	Boombox	One single old silver portable stereo boombox with two speakers and a cassette deck, no logos.	window stock	3	to generate
+165	13 Stash Converters	Wall clock	One single round wall clock with a black frame, plain numbers.	window stock	3	to generate
+166	13 Stash Converters	Second-hand guitar	One single acoustic guitar with a worn finish.	window stock	5	to generate
+167	13 Stash Converters	Power tools pile	One small pile of second-hand cordless power tools: a drill, an angle grinder and a battery, no logos.	window stock	5	to generate
+168	14 Pickups and loot	Claw hammer			0	done in Sloyd
+169	14 Pickups and loot	Garden fork			0	done in Sloyd
+170	14 Pickups and loot	Glass bottle			0	done in Sloyd
+171	14 Pickups and loot	Kitchen knife			0	done in Sloyd
+172	14 Pickups and loot	Sandwich pack	Triangular wedge pack	meal deal pickup	0	build in code
+173	14 Pickups and loot	£10 note	Flat textured card	cash pickup	0	build in code
+174	14 Pickups and loot	Bag of crisps	One single bag of crisps, generic foil packaging with no text.	meal deal / loot	3	to generate
+175	14 Pickups and loot	Bottle of fizzy drink	One single 500 ml plastic bottle of orange fizzy drink, no label text.	meal deal / loot	3	to generate
+176	14 Pickups and loot	Wallet	One single brown leather bifold wallet.	mugging loot	3	to generate
+177	14 Pickups and loot	Smartphone (cracked)	One single smartphone with a cracked screen in a black case, no logo.	mugging loot	3	to generate
+178	14 Pickups and loot	Beanie hat (on the ground)	One single black knitted beanie hat lying on the ground.	stairwell stash	3	to generate
+179	14 Pickups and loot	Silver hoop earring	One single silver hoop earring.	stairwell stash	3	to generate
+180	14 Pickups and loot	Worn rare trainers	One single pair of worn white retro basketball trainers, no logos.	garage stash	5	to generate
+181	14 Pickups and loot	Cash bundle	One single rolled bundle of banknotes held with an elastic band, no readable text.	lock-up loot	3	to generate
+182	14 Pickups and loot	Crowbar	One single steel crowbar about 60 cm long, red paint worn off.	lock-up loot	3	to generate
+183	14 Pickups and loot	Games console (loot)	One single black games console with a controller, no logos.	lock-up loot	3	to generate
+184	15 Estate King's lock-up	Up-and-over garage door (open)	One single faded green steel up-and-over garage door, dented.	lock-up garage	5	to generate
+185	15 Estate King's lock-up	Lock-up clutter shelving	One single grey steel shelving unit in a garage piled with boxes, paint tins and old tools, no text.	lock-up garage	5	to generate
+186	15 Estate King's lock-up	Old armchair in the lock-up	One single tatty brown armchair.	lock-up garage	5	to generate
+187	15 Estate King's lock-up	Stolen goods pile	One pile of boxed flat-screen TVs, phones and trainers boxes, no text.	lock-up garage	5	to generate
+188	16 Characters (character track)	Estate King (boss)	Rigged character: see the character test		0	character track (paused)
+189	16 Characters (character track)	Kez (contact)	Rigged character: see the character test		0	character track (paused)
+190	16 Characters (character track)	Shaz (tattooist)	Rigged character: see the character test		0	character track (paused)
+191	16 Characters (character track)	Hollins lads: hooded	Rigged character: see the character test		0	character track (paused)
+192	16 Characters (character track)	Hollins lads: thug	Rigged character: see the character test		0	character track (paused)
+193	16 Characters (character track)	Hollins lads: runner	Rigged character: see the character test		0	character track (paused)
+194	16 Characters (character track)	Hollins lads: tooled	Rigged character: see the character test		0	character track (paused)
+195	16 Characters (character track)	Hollins lads: knifeman	Rigged character: see the character test		0	character track (paused)
+196	16 Characters (character track)	Passers-by set	Rigged character: see the character test		0	character track (paused)
