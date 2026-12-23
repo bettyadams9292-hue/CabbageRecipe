@@ -466,7 +466,10 @@ namespace HardGraft.Game.People
                     b.z -= nz * push;
                 }
             b.x = Math.Max(c.way.MinX, Math.Min(c.way.MaxX, b.x));
-            b.z = Math.Max(c.way.MinZ, Math.Min(c.way.MaxZ, b.z));
+            // A bench stands beside the path: they step off to it and back on, never jumping.
+            double z = Math.Max(c.way.MinZ, Math.Min(c.way.MaxZ, b.z));
+            if (c.way is LineWay && z != b.z) z = c.brain.standAt != null && c.brain.activity == "sit" ? b.z : b.z + Math.Max(-0.03, Math.Min(0.03, z - b.z));
+            b.z = z;
             if (c.Sitting || (c.at - me).sqrMagnitude > 45 * 45) return;
             if (!c.way.Blocked(b.x, b.z, K.BODY_RADIUS)) return;
             var w = c.way.World(b.x, b.z);

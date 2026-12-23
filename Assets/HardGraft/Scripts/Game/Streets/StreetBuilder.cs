@@ -539,13 +539,17 @@ namespace HardGraft.Game
                             fit = Mathf.Min(1f, Mathf.Min(chx * 2 * 1.15f / Mathf.Max(0.01f, mw), hz * 2 * 1.15f / Mathf.Max(0.01f, md)));
                             fit = Mathf.Max(vehicle ? 0.85f : 0.5f, fit);
                         }
-                        var go = StreetKit.Spawn(e, propsRoot, L(cx, pz, stand), rot, fit);
+                        // Bollards and shelters come from the same kit as the rest of the town, at their real size.
+                        string kit = p.kind == "busstop" ? (hz > 0.55f ? "made.shelter" : "made.shelter.slim") : p.kind == "bollard_dock" ? "made.bollard.concrete" : p.kind is "bollard" or "bollard_row" ? "made.bollard.iron" : null;
+                        var made = kit == null ? null : TownPlan.ModelStock.Get(kit);
+                        if (made != null) { TownPlan.ModelStock.Put(made, propsRoot, propsRoot.TransformPoint(L(cx, pz, stand)), (propsRoot.rotation * rot).eulerAngles.y, Vector3.one, Color.white, UnityEngine.Rendering.ShadowCastingMode.On); h = made.size.y > 0.1f ? made.size.y : 1; }
+                        var go = made != null ? null : StreetKit.Spawn(e, propsRoot, L(cx, pz, stand), rot, fit);
                         if (go != null)
                         {
                             go.name = p.kind;
                             if (!string.IsNullOrEmpty(p.colour) && p.kind != "car" && p.kind != "van") StreetKit.ApplyTint(go, StreetKit.Hex(p.colour, Color.white));
                         }
-                        h = e.size.y * fit;
+                        if (made == null) h = e.size.y * fit;
                     }
                     else if (DrawnProps.Build(propsRoot, p.kind, new Vector3(cx, stand, -pz), Mathf.Max(0.1f, chx * 2), Mathf.Max(0.1f, hz * 2), StreetRng.Hash(s.id + ":drawn:" + i), out float drawn) != null) h = drawn;
                     else

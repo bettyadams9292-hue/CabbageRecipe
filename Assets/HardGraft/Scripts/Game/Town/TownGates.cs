@@ -138,6 +138,9 @@ namespace HardGraft.Game.TownPlan
         static void Again() { var d = TownData.Load(); if (d == null) return; foreach (var g in TownGates.live) foreach (var l in g.Value) if (l != null && g.Key < d.gates.Length) l.Set(TownGates.Open(d, g.Key), true); }
 
         static readonly string[] Knock = { "No answer.", "Nobody in.", "A curtain moves. Nobody comes.", "\"Not today, thank you.\"", "A dog goes off its head. Nobody comes.", "\"We've got one, ta.\"", "Telly's on. They're ignoring you." };
+        static readonly string[] InBin = { "Chip wrappers. Nothing worth having.", "Stinks. Lid back down.", "Full to the top.", "Empty cans and a wet newspaper.", "Collected this morning.", "Nothing in there for you." };
+        /// <summary>What you can put your hand to, what it does, and half its width and depth.</summary>
+        static (string, string, float, float) Thing(string id) => id switch { "8xtsc6yc" or "5fpixb58" => ("Litter bin", "Look in", 0.28f, 0.28f), "bin.green" or "bin.blue" => ("Wheelie bin", "Lift the lid", 0.29f, 0.36f), "bin.trade" => ("Trade bin", "Lift the lid", 0.7f, 0.5f), "postbox" => ("Postbox", "Read the plate", 0.25f, 0.25f), "dkktgfjd" => ("Garage", "Try the door", 4.6f, 1.5f), _ => (null, null, 0, 0) };
         float knocked = -99;
         public override void Tick(float dt) { if (Ctx != null) GateLeaf.You = Ctx.PlayerPos; }
 
@@ -152,6 +155,14 @@ namespace HardGraft.Game.TownPlan
                 {
                     var g = d.gates[i]; float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i), bolted = !open && TownGates.Bolted(d, i) && TownExtras.InPlot(d, p) < 0; int n = i;
                     yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = "Gate", verb = open ? "Shut it" : "Open it", locked = bolted, use = () => { if (bolted) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast("Bolted on the other side", "warn"); } else TownGates.Toggle(d, n); } };
+                }
+                foreach (int i in d.itemsIn.In(cell))
+                {
+                    var t = d.items[i]; if ((t.p - p).sqrMagnitude > 36) continue; var (what, verb, wide, deep) = Thing(d.names[t.m]); if (what == null) continue;
+                    // How far off its sides you are.
+                    var l = Quaternion.Euler(0, -t.yaw, 0) * new Vector3(p.x - t.p.x, 0, p.y - t.p.y); float ax = Mathf.Max(0, Mathf.Abs(l.x) - wide), az = Mathf.Max(0, Mathf.Abs(l.z) - deep); if (ax * ax + az * az > 0.8f || what == "Garage" && l.z < deep) continue;
+                    var side = Quaternion.Euler(0, t.yaw, 0) * new Vector3(Mathf.Clamp(l.x, -wide, wide), 0, Mathf.Clamp(l.z, -deep, deep)); var at = new Vector3(t.p.x, 0, t.p.y) + side; int n = i;
+                    yield return new WorldInteraction { at = at, range = 1.0f, what = what, verb = verb, use = () => { if (Time.time - knocked < 1.2f) return; knocked = Time.time; StreetSounds.Play(what == "Postbox" ? "knock" : "rattle", at + Vector3.up, what == "Garage" ? 0.7f : 0.35f); GameSession.Toast(what == "Garage" ? "Locked" : what == "Postbox" ? "Last collection 17:30. Saturdays 11:45." : InBin[(n + (int)(Time.time / 60)) % InBin.Length], "info"); } };
                 }
                 foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; if ((s.p - p).sqrMagnitude > 1.7f) continue; string street = d.streets[s.street].name; yield return new WorldInteraction { at = new Vector3(s.p.x, 0, s.p.y), range = 1.3f, what = "Bus stop", verb = "Read the times", use = () => GameSession.Toast(Times(street, s.p), "info") }; }
             }

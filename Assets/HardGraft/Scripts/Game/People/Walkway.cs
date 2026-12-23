@@ -139,6 +139,13 @@ namespace HardGraft.Game.People
                 var r = TownPlan.BusStops.ToRoad(d, s); var travel = new Vector2(-r.y, r.x); var look = (r * 0.8f - travel * 0.6f).normalized;   // out over the road, the way it'll come
                 for (int i = 0; i < 4; i++) { var q = s.p - travel * (0.75f + 0.72f * i) - r * (0.32f + 0.12f * (i % 2)); o.Add(new TownSpot { kind = "queue", at = new Vector3(q.x, 0, q.y), look = new Vector3(look.x, 0, look.y) }); }
             }
+            // Benches: they sit on the seat, facing the way it does.
+            for (int cx = Mathf.FloorToInt((c.x - reach) / HardGraft.Game.World.Cells.Size); cx <= Mathf.FloorToInt((c.x + reach) / HardGraft.Game.World.Cells.Size); cx++) for (int cz = Mathf.FloorToInt((c.y - reach) / HardGraft.Game.World.Cells.Size); cz <= Mathf.FloorToInt((c.y + reach) / HardGraft.Game.World.Cells.Size); cz++)
+                foreach (int i in d.itemsIn.In(new RectInt(cx * HardGraft.Game.World.Cells.Size, cz * HardGraft.Game.World.Cells.Size, HardGraft.Game.World.Cells.Size, HardGraft.Game.World.Cells.Size)))
+                {
+                    var b = d.items[i]; if (!(d.names[b.m] is "v61xpxen" or "zgd1clbw") || (b.p - c).sqrMagnitude > reach * reach) continue;
+                    var look = Quaternion.Euler(0, b.yaw, 0) * Vector3.forward; o.Add(new TownSpot { kind = "sit", at = new Vector3(b.p.x, 0, b.p.y) + look * 0.15f, look = look });
+                }
             foreach (var p in d.plots)
             {
                 if ((p.house - c).sqrMagnitude > reach * reach || !(d.profs[p.prof] is "shops" or "highstreet") || !TownPlan.TownNumbers.Places().TryGetValue(d.models[p.model], out var doors)) continue;
@@ -184,8 +191,9 @@ namespace HardGraft.Game.People
             var lo = pts[0]; var hi = pts[0]; foreach (var p in pts) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
             foreach (var s in spots)
             {
-                if (s.kind == "queue" || s.at.x < lo.x - 2.5f || s.at.x > hi.x + 2.5f || s.at.z < lo.z - 2.5f || s.at.z > hi.z + 2.5f) continue;
+                if (s.kind == "queue" || s.at.x < lo.x - 3.5f || s.at.x > hi.x + 3.5f || s.at.z < lo.z - 3.5f || s.at.z > hi.z + 3.5f) continue;
                 var l = Local(s.at);
+                if (s.kind == "sit") { if (l.x > MinX + 0.5 && l.x < MaxX - 0.5 && Mathf.Abs(l.y) < 3.2f && (World(l.x, l.y) - s.at).sqrMagnitude < 0.25f) hotspots.Add(new Hotspot { kind = "sit", x = l.x, z = l.y, slots = 1, lookX = s.look.x, lookZ = s.look.z }); continue; }
                 if (l.x < MinX + 1 || l.x > MaxX - 1 || Mathf.Abs(l.y) > 2.2f || (World(l.x, l.y) - s.at).sqrMagnitude > 0.25f) continue;
                 double z = Math.Max(-0.8, Math.Min(0.75, l.y));
                 if (s.kind == "door") { doors.Add((l.x, z)); continue; }

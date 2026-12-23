@@ -73,6 +73,21 @@ namespace HardGraft.Game
                     }
                 }
             }
+            // And the paths through the parks.
+            foreach (var p in plan.paths)
+            {
+                List<Vector3> cur = null;
+                for (int i = 1; i < p.pts.Length; i++)
+                {
+                    if (TownData.SegDist(c, p.pts[i - 1], p.pts[i], out _) > radius) { cur = null; continue; }
+                    int n = Mathf.Max(1, Mathf.CeilToInt((p.pts[i] - p.pts[i - 1]).magnitude / Step));
+                    for (int k = cur == null ? 0 : 1; k <= n; k++)
+                    {
+                        var q = Vector2.Lerp(p.pts[i - 1], p.pts[i], k / (float)n); if (plan.Carriageway(q) < 0.35f) { cur = null; continue; }
+                        if (cur == null) { cur = new List<Vector3>(); all.Add(cur); } cur.Add(new Vector3(q.x, 0, q.y));
+                    }
+                }
+            }
             all.RemoveAll(l => l.Count < 2);
             return all;
         }

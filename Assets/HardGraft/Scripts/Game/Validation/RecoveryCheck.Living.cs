@@ -80,6 +80,20 @@ namespace HardGraft.Game.Validation
             Check("people wait for the bus", most > 0, most + " at once"); Say($"  window shoppers at once {browse}, seen heading into shops {shop > 0}; got on {peds.Boarded - on}, got off {peds.Alighted - off}, tenths of a second with a bus in {buses}, people about {peds.civilians.Count}");
             if (sent) Check("the bus stops and they get on", peds.Boarded > on, $"on {peds.Boarded - on}, off {peds.Alighted - off}"); else Say("  no bus could be sent");
             Check("nobody walks sideways", moved == 0 || sideways < moved * 0.03f, $"{sideways} of {moved}");
+            // ---- a park: people on its paths and benches
+            var benches = d.items.Where(x => (d.names[x.m] is "v61xpxen" or "zgd1clbw") && d.paths.Any(k => { for (int i = 1; i < k.pts.Length; i++) if (TownData.SegDist(x.p, k.pts[i - 1], k.pts[i], out _) < 3) return true; return false; })).ToList(); Say($"  {d.paths.Length} paths, {benches.Count} benches beside them");
+            var bench = benches.OrderByDescending(x => benches.Count(y => (y.p - x.p).sqrMagnitude < 60 * 60)).First(); var face = Quaternion.Euler(0, bench.yaw, 0) * Vector3.forward; var fw = new Vector2(face.x, face.z);
+            Stand(bench.p + fw * 30, -fw); yield return Settled(); int onPath = 0, sat = 0; Vector3 seat = default, seatLook = default; float until = Time.realtimeSinceStartup + 25;
+            bool OnPath(Vector3 a) { var v = new Vector2(a.x, a.z); foreach (var k in d.paths) for (int i = 1; i < k.pts.Length; i++) if (TownData.SegDist(v, k.pts[i - 1], k.pts[i], out _) < 1.6f) return true; return false; }
+            while (Time.realtimeSinceStartup < until) { onPath = Mathf.Max(onPath, peds.civilians.Count(c => OnPath(c.at))); var s = peds.civilians.Where(c => c.Sitting).ToList(); if (s.Count > 0) { seat = s[0].at; seatLook = new Vector3(s[0].f.fwd.x, 0, s[0].f.fwd.z); } sat = Mathf.Max(sat, s.Count); yield return Secs(0.5f); }
+            if (sat > 0) Shoot("park-bench", seat + seatLook * 3.2f + Vector3.Cross(Vector3.up, seatLook) * 1.6f + Vector3.up * 1.5f, seat + Vector3.up * 0.7f); yield return Picture("park");
+            Check("people walk in the park", onPath > 0, onPath + " at once"); Check("and sit on the benches", sat > 0, sat + " at once");
+            // ---- things you can put your hand to
+            foreach (var (id, word) in new[] { ("8xtsc6yc", "Litter bin"), ("postbox", "Postbox"), ("dkktgfjd", "Garage"), ("bin.trade", "Trade bin") })
+            {
+                bool seen = false; foreach (var x in d.items.Where(x => d.names[x.m] == id).Take(4)) { var z = Quaternion.Euler(0, x.yaw, 0) * Vector3.forward; var zz = new Vector2(z.x, z.z); Stand(x.p + zz * (id == "dkktgfjd" ? 2.2f : 1.05f), -zz); yield return Settled(); if (seen = HudModel.Prompt.Contains(word)) break; }
+                Check(word + " can be used", seen, HudModel.Prompt.Replace('\u0001', ' '));
+            }
         }
     }
 }

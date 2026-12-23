@@ -39,7 +39,41 @@ namespace HardGraft.Game.TownPlan
                 var x = norm * Matrix4x4.TRS(root.localPosition, root.localRotation, root.localScale) * root.worldToLocalMatrix * r.transform.localToWorldMatrix;
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
+            if (id == Office) Porch(m);
             return models[id] = m;
+        }
+
+        const string Office = "rl5wrk3s";
+        /// <summary>The office block's entrance came out of the modeller melted: the wall behind it is kept and a plain step and canopy stand there instead.</summary>
+        static void Porch(Model m)
+        {
+            float half = m.size.x / 2, wall = -99;
+            foreach (var p in m.parts) { if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); foreach (var v in p.mesh.vertices) { var q = x.MultiplyPoint3x4(v); if (Mathf.Abs(q.x) > half * 0.62f && q.y > 1.2f && q.y < m.size.y - 1.2f) wall = Mathf.Max(wall, q.z); } }
+            if (wall < 0) return;
+            foreach (var p in m.parts)
+            {
+                var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var off = new bool[v.Length]; for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); off[i] = q.z > wall + 0.28f && q.y < m.size.y * 0.62f; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = Office + " cut"; mesh.hideFlags = HideFlags.DontSave;
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) if (off[t[i]] || off[t[i + 1]] || off[t[i + 2]]) t[i + 1] = t[i + 2] = t[i];
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                p.mesh = mesh;
+            }
+            // Under the glazed bay (measured off the model), and as wide as the gap.
+            const float mid = -0.9f, wide = 4.6f; float top = m.size.y * 0.55f;
+            var pen = new MeshPen(); pen.Begin(Vector3.zero); var stone = TownMaterials.Get("Concrete"); var steel = TownMaterials.Get("DarkIron"); var glass = Tint(TownMaterials.Get("White"), new Color(0.10f, 0.17f, 0.21f));
+            Vector3 At(float x, float y, float z) => new Vector3(x, y, z);
+            pen.Box(glass, At(mid, 0.15f, wall + 0.24f), Vector3.right, wide, top - 0.15f, 0.12f);
+            // Two leaves in the middle, a light each side, a rail over the doors.
+            foreach (float x in new[] { -wide / 2 + 0.04f, -0.95f, 0, 0.95f, wide / 2 - 0.04f }) pen.Box(steel, At(mid + x, 0.15f, wall + 0.31f), Vector3.right, 0.08f, top - 0.15f, 0.07f);
+            foreach (float y in new[] { 0.15f, 2.2f, top - 0.1f }) pen.Box(steel, At(mid, y, wall + 0.31f), Vector3.right, wide, 0.09f, 0.07f); foreach (int s in new[] { -1, 1 }) pen.Box(stone, At(mid + s * 0.13f, 0.95f, wall + 0.38f), Vector3.right, 0.035f, 0.45f, 0.05f);
+            pen.Box(stone, At(mid, 0, wall + 0.8f), Vector3.right, wide + 0.3f, 0.15f, 1.7f); pen.Box(stone, At(mid, top - 0.08f, wall + 0.78f), Vector3.right, wide + 0.5f, 0.34f, 1.75f);
+            foreach (int s in new[] { -1, 1 }) pen.Box(steel, At(mid + s * (wide / 2 - 0.05f), 0.15f, wall + 1.45f), Vector3.right, 0.11f, top - 0.23f, 0.11f);
+            // A brick planter each side, over what's left of the melted base.
+            foreach (var (x, w) in new[] { (3.2f, 3.4f), (-4.6f, 2.6f) }) { pen.Box(TownMaterials.Get("BrickRed"), At(x, 0, wall + 0.3f), Vector3.right, w, 0.72f, 0.62f); pen.Box(stone, At(x, 0.72f, wall + 0.3f), Vector3.right, w + 0.08f, 0.06f, 0.7f); }
+            m.parts.AddRange(pen.Stock(Office + " porch", "building").parts);
         }
 
         /// <summary>A tree as it grows in open ground: without the ring of soil and edging it was modelled standing in.</summary>

@@ -29,6 +29,8 @@ namespace HardGraft.Game.TownPlan
         public struct Surf { public byte m, top; public Vector2 a, b, c, d; }
         public struct Bound { public byte kind; public float h; public Vector2 a, b; public int plot; }
         public struct Gate { public ushort m; public Vector2 p; public float yaw, w, h; }
+        /// <summary>A path through a park, a churchyard or along the water.</summary>
+        public struct Path { public float w; public Vector2[] pts; }
         public struct Item { public ushort m; public Vector2 p; public float yaw, s; }
         public struct Car { public Vector2 p; public float yaw; public ushort k; public bool drive, van; }
         public struct Lamp { public Vector2 p, over; public bool main; }
@@ -41,6 +43,7 @@ namespace HardGraft.Game.TownPlan
 
         public string[] profs, models, boundKinds, surfaces, kinds, names;
         public Street[] streets; public Junction[] nodes; public Edge[] edges; public Plot[] plots;
+        public Path[] paths;
         public Surf[] surfs; public Bound[] bounds; public Gate[] gates; public Item[] items; public Car[] cars; public Lamp[] lamps; public Sign[] signs; public Item[] flat; public Stop[] stops; public Drop[] drops; public Zebra[] zebras;
         public Vector2[] river, canal, burn, rail; public Land[] open;
         public BrackWorld.Placement[] placements;
@@ -122,6 +125,7 @@ namespace HardGraft.Game.TownPlan
             for (int k = r.ReadInt32(); k > 0; k--) { byte v = r.ReadByte(); for (int c = r.ReadUInt16(); c > 0; c--) land[at++] = v; }
             wild = new byte[gw * gh]; int wa = 0;
             for (int k = r.ReadInt32(); k > 0; k--) { byte v = r.ReadByte(); for (int c = r.ReadUInt16(); c > 0; c--) wild[wa++] = v; }
+            paths = L(() => new Path { w = r.ReadSingle(), pts = L(P) });
             if (wa != wild.Length || at != land.Length || r.BaseStream.Position != r.BaseStream.Length) throw new Exception("town.bytes: doesn't end where it should");
             Prepare();
         }

@@ -56,7 +56,7 @@ export function lay({ net, ps, land, D, G, S }) {
   const furnish = (o, { lamps = 28, benches = 38, trees = 0 }) => {
     for (const q of o.paths) {
       if (lamps) along(q.pts, lamps, 6, (p, u, k) => { const n = mul(left(u), k & 1 ? 1 : -1), a = add(p, mul(n, q.w / 2 + 0.95)); if (okSpot(o, a, 0.1)) { lamp(a, mul(n, -1)); o.take(a); } });
-      if (benches) along(q.pts, benches, 15, (p, u, k) => { const n = mul(left(u), k & 1 ? -1 : 1), a = add(p, mul(n, q.w / 2 + 1.1)); if (!okSpot(o, a, 0.9)) return; item(k % 4 === 3 ? Q.bench2 : Q.bench, a, yaw(mul(n, -1))); o.take(a); const b = add(a, mul(u, 1.7)); if (k % 2 === 0 && okSpot(o, b, 0.2)) { item(k % 3 ? Q.bin : Q.dog, b, yaw(mul(n, -1))); o.take(b); } });
+      if (benches) along(q.pts, benches, 15, (p, u, k) => { const n = mul(left(u), k & 1 ? -1 : 1), a = add(p, mul(n, q.w / 2 + 1.25)); if (!okSpot(o, a, 0.35)) return; item(k % 4 === 3 ? Q.bench2 : Q.bench, a, yaw(mul(n, -1))); o.take(a); const b = add(a, mul(u, 1.7)); if (k % 2 === 0 && okSpot(o, b, 0.2)) { item(k % 3 ? Q.bin : Q.dog, b, yaw(mul(n, -1))); o.take(b); } });
       if (trees) along(q.pts, trees, 9, (p, u, k) => { for (const sd of [1, -1]) { if (o.r() < 0.25) continue; const a = add(add(p, mul(left(u), sd * (q.w / 2 + 3.2 + o.r()))), mul(u, o.r() * 3)); if (okSpot(o, a, 1.4)) { item(o.r() < 0.55 ? I.tree2 : I.tree1, a, o.r() * 360, 0.85 + o.r() * 0.35); blob(o, a, 2); } } });
     }
   };
@@ -272,6 +272,8 @@ export function lay({ net, ps, land, D, G, S }) {
   for (const q of D.surf) if (q.p === -1 && !['meadow', 'grass'].includes(q.m)) { const b = bbox(q.q), area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); for (let z = Math.floor(b[1] - 0.6); z <= b[3] + 0.6; z++) for (let x = Math.floor(b[0] - 0.6); x <= b[2] + 0.6; x++) { const p = [x + 0.5, z + 0.5], i = cellAt(p); if (i < 0 || hard[i]) continue; const sg = area2(q.q[0], q.q[1], q.q[2]) > 0 ? 1 : -1; let inn = true; for (let k = 0; k < 4; k++) { const a = q.q[k], c = q.q[(k + 1) % 4], l = len(sub(c, a)); if (l > 0.01 && sg * area2(a, c, p) / l < -0.55) { inn = false; break; } } if (inn) hard[i] = 1; } }
   for (let i = 0; i < g.length; i++) { const w = spare.has(i) ? 2 : WILD[KIND[g[i]]]; if (!w || hard[i]) continue; const p = [GX + (i % GW) + 0.5, GZ + Math.floor(i / GW) + 0.5]; if (KIND[g[i]] === 'field' && (p[0] < -1480 || p[1] > 860)) continue; if (land.roadAt(p) < 0.8 || land.laneAt(p) < 0.8 || D.plotAt(p)) continue; wild[i] = w; }
   G.wild = wild;
+  // The paths people stroll on.
+  D.paths = all.filter(([o]) => ['park', 'green', 'common', 'cemetery', 'churchyard', 'quay', 'riverside', 'canalside', 'dene', 'wood', 'allotments', 'school', 'square'].includes(o.kind)).flatMap(([o]) => o.paths).filter((q) => q.w >= 1.6 && q.pts.length > 1);
   const was = D.items.length, left0 = D.items.filter((i) => i.p !== -1 || i.laid || !inWay(i.at, 0.8)); D.items.length = 0; for (const i of left0) D.items.push(i); report.push(`${was - D.items.length} trees and shrubs moved off paths and pitches`);
   return report;
 }
