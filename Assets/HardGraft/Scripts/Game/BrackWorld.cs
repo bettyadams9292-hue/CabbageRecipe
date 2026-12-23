@@ -951,8 +951,16 @@ namespace HardGraft.Game
         public Vector3 OffRoad(Vector3 at)
         {
             Physics.SyncTransforms();
-            bool Good(Vector3 q) => !OnCarriageway(new Vector2(q.x + Centre.x, Centre.y - q.z), 0.4f) && !Physics.CheckCapsule(q + Vector3.up * 0.6f, q + Vector3.up * 1.5f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
-            if (!OnCarriageway(new Vector2(at.x + Centre.x, Centre.y - at.z), 0)) return at;
+            // Room to stand: nothing solid but people (you among them).
+            bool Room(Vector3 q, float r)
+            {
+                foreach (var c in Physics.OverlapCapsule(q + Vector3.up * 0.6f, q + Vector3.up * 1.5f, r, ~0, QueryTriggerInteraction.Ignore))
+                    if (c.GetComponentInParent<HumanRigView>() == null) return false;
+                return true;
+            }
+            bool Good(Vector3 q) => !OnCarriageway(new Vector2(q.x + Centre.x, Centre.y - q.z), 0.4f) && Room(q, 0.4f);
+            // Off the road is no good if it's inside a wall or a shelter: you'd be pushed out of it, into the road as likely as not.
+            if (!OnCarriageway(new Vector2(at.x + Centre.x, Centre.y - at.z), 0) && Room(at, 0.28f)) return at;
             for (float r = 0.5f; r < 16; r += 0.5f)
                 for (int i = 0; i < 24; i++)
                 {

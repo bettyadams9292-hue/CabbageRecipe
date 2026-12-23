@@ -17,6 +17,12 @@ namespace HardGraft.Game.World
         /// <summary>Hurry until everything this near is built.</summary>
         public float nearby = 96f;
 
+        /// <summary>Arriving: how far round you is built before you see it, and the longest that may hold the picture.</summary>
+        public float arriveWithin = 40f, arriveGround = 160f, arriveMs = 1500f;
+        /// <summary>How long the last arrival held the picture (ms).</summary>
+        public double LastArrival { get; private set; }
+        Vector3 last = new Vector3(float.NaN, 0, 0);
+
         public static WorldStreaming Instance { get; private set; }
         public CellStreamer Streamer { get; private set; }
         FightWorld world;
@@ -37,7 +43,7 @@ namespace HardGraft.Game.World
 
         void Awake() => Instance = this;
         void OnDestroy() { Town.Changed -= Rebuild; if (Instance == this) Instance = null; }
-        void Rebuild() => Streamer?.Clear();
+        void Rebuild() { Streamer?.Clear(); last.x = float.NaN; }
 
         /// <summary>Where the player is, or will start.</summary>
         bool Focus(out Vector3 at)
@@ -53,10 +59,26 @@ namespace HardGraft.Game.World
             return true;
         }
 
+        /// <summary>
+        /// Is this somewhere new? Then build what's round it now. Called before you're put down there too (AreaRuntime.Arrive),
+        /// so that the spot can be chosen with the walls and railings already standing.
+        /// </summary>
+        public bool Arrived(Vector3 at)
+        {
+            if (Streamer == null || Town.Map == null) return false;
+            bool jumped = float.IsNaN(last.x) || (at - last).sqrMagnitude > 30 * 30;
+            last = at;
+            if (!jumped || Streamer.Ready(at, arriveWithin)) return false;
+            LastArrival = Streamer.Catch(at, arriveWithin, arriveMs, arriveGround);
+            return true;
+        }
+
         void LateUpdate()
         {
             if (Streamer == null || Town.Map == null || !Focus(out var at)) return;
             if (cam == null && Camera.main != null) cam = Camera.main.transform;
+            // Turned up somewhere else: the street has to be there when the picture is, not a second later.
+            if (Arrived(at)) return;
             Streamer.Step(at, cam != null ? cam.forward : Vector3.zero, Streamer.Ready(at, nearby) ? budgetMs : hurryMs);
         }
 

@@ -194,6 +194,7 @@ namespace HardGraft.Game.Areas
             if (isStreet)
             {
                 town.Stream(at, true);
+                if (World.WorldStreaming.Instance != null) World.WorldStreaming.Instance.Arrived(at);
                 var clear = town.OffRoad(at);
                 if (clear != at) Teleport(clear, yaw);
                 here = null;

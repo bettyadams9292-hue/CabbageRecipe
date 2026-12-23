@@ -70,7 +70,32 @@ namespace HardGraft.Game.TownPlan
                 foreach (int k in new[] { -1, 1 }) { var post = GameObject.CreatePrimitive(PrimitiveType.Cube); Kill(post.GetComponent<Collider>()); post.transform.SetParent(root, false); post.transform.localPosition = new Vector3(k * w * 0.36f, 0.36f, 0.035f); post.transform.localScale = new Vector3(0.05f, 0.76f, 0.04f); post.GetComponent<MeshRenderer>().sharedMaterial = TownMaterials.Get("DarkIron"); }
                 yield return null;
             }
-            foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; ModelStock.Put(ModelStock.Get("8h1nmzme"), parent, new Vector3(s.p.x, 0.02f, s.p.y), s.yaw, Vector3.one, Color.white, ShadowCastingMode.On); }
+            foreach (int i in d.stopsIn.In(cell))
+            {
+                var s = d.stops[i]; ModelStock.Put(ModelStock.Get("8h1nmzme"), parent, new Vector3(s.p.x, 0.02f, s.p.y), s.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
+                var m = s.shelter ? ModelStock.Get("539tpafp") : null; if (m != null) { var (p, _) = Shelter(d, s); ModelStock.Put(m, parent, new Vector3(p.x, 0.02f, p.y), s.yaw, new Vector3(1, 1, ShelterDeep / m.size.z), Color.white, ShadowCastingMode.On); }
+            }
+            yield return null;
+            foreach (int i in d.zebrasNear.In(cell))
+                foreach (var p in Beacons(d, d.zebras[i])) { if (!Cells.Owns(cell, new Vector3(p.x, 0, p.y))) continue; Beacon(parent, p); yield return null; }
+        }
+
+        const float ShelterDeep = 1.35f;
+        /// <summary>Where a stop's shelter stands: at the back of the pavement, just past the pole; and the way out from the road.</summary>
+        public static (Vector2 at, Vector2 back) Shelter(TownData d, in TownData.Stop s)
+        {
+            float a = s.yaw * Mathf.Deg2Rad; var road = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var side = new Vector2(road.y, -road.x);
+            return (s.p - road * (d.streets[s.street].fw - 0.5f - ShelterDeep / 2 - 0.05f) + side * 2.6f, -road);
+        }
+        /// <summary>A crossing's two Belisha beacons, just behind the kerb on the side each driver comes from.</summary>
+        public static Vector2[] Beacons(TownData d, in TownData.Zebra z) { var u = z.Along; var v = new Vector2(u.y, -u.x) * (d.streets[z.street].w / 2 + 0.45f); return new[] { z.p + v + u * 1.6f, z.p - v - u * 1.6f }; }
+        static void Beacon(Transform parent, Vector2 p)
+        {
+            var root = new GameObject("belisha beacon").transform; root.SetParent(parent, false); root.position = new Vector3(p.x, 0.02f, p.y);
+            void Bit(PrimitiveType t, float y, Vector3 size, Color c, float shine) { var g = GameObject.CreatePrimitive(t); Kill(g.GetComponent<Collider>()); g.transform.SetParent(root, false); g.transform.localPosition = new Vector3(0, y, 0); g.transform.localScale = size; g.GetComponent<MeshRenderer>().sharedMaterial = StreetKit.Colour(c, shine); }
+            const int bands = 7; const float band = 0.34f;
+            for (int i = 0; i < bands; i++) Bit(PrimitiveType.Cylinder, band * (i + 0.5f), new Vector3(0.09f, band / 2, 0.09f), (i & 1) == 0 ? new Color(0.04f, 0.04f, 0.04f) : new Color(0.9f, 0.9f, 0.88f), 0.4f);
+            Bit(PrimitiveType.Sphere, bands * band + 0.14f, Vector3.one * 0.31f, new Color(1f, 0.55f, 0.05f), 0.8f);
         }
         static void Kill(Object o) { if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o); }
     }
@@ -128,6 +153,8 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.boundsIn.In(cell)) { var b = d.bounds[i]; string k = d.boundKinds[b.kind]; if (k == "goal") { Box(parent, k, b.a, 0, new Vector3(0.12f, b.h, 0.12f)); Box(parent, k, b.b, 0, new Vector3(0.12f, b.h, 0.12f)); continue; } Along(parent, k, b.a, b.b, Mathf.Max(1, b.h), k == "hedge" ? 0.6f : k is "wall" or "lowwall" or "stone" or "villa" or "parapet" ? 0.25f : 0.1f); if ((++n & 7) == 0) yield return null; }
             foreach (int i in d.gatesIn.In(cell)) { var g = d.gates[i]; if (g.h > 0) Box(parent, "gate", g.p, g.yaw, new Vector3(g.w, 1.8f, 0.1f)); }
             foreach (int i in d.lampsIn.In(cell)) Box(parent, "lamp", d.lamps[i].p, 0, new Vector3(0.2f, 4, 0.2f));
+            foreach (int i in d.zebrasNear.In(cell)) foreach (var p in TownSmallThings.Beacons(d, d.zebras[i])) if (Cells.Owns(cell, new Vector3(p.x, 0, p.y))) Box(parent, "beacon", p, 0, new Vector3(0.12f, 2.6f, 0.12f));
+            foreach (int i in d.stopsIn.In(cell)) { var s = d.stops[i]; if (!s.shelter) continue; var (p, back) = TownSmallThings.Shelter(d, s); Box(parent, "shelter", p + back * 0.55f, s.yaw, new Vector3(3.6f, 2.5f, 0.15f)); }
             yield return null;
             foreach (int i in d.itemsIn.In(cell))
             {

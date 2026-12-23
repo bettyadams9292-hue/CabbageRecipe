@@ -379,9 +379,16 @@ namespace HardGraft.Game.Validation
                 var last = new Dictionary<int, Vector3>();
                 var offs = new List<float>(); var bodyOffs = new List<float>(); var worst = new List<(float off, string who)>();
                 var strides = new List<float>();
-                float end = Time.realtimeSinceStartup + 6;
+                float end = Time.realtimeSinceStartup + 6, turn = 0;
                 while (Time.realtimeSinceStartup < end)
                 {
+                    // Only people on the screen are posed, so keep looking where the most walkers are.
+                    if (Time.realtimeSinceStartup > turn)
+                    {
+                        turn = Time.realtimeSinceStartup + 1.5f; var you = ctx.PlayerPos; float Way(People.Ped q) => Mathf.Atan2(q.at.x - you.x, q.at.z - you.z) * Mathf.Rad2Deg;
+                        var going = peds.civilians.Where(q => q.f.state == "walk").ToList();
+                        if (going.Count > 0) rig.yaw = going.Select(Way).OrderByDescending(y => going.Count(q => Mathf.Abs(Mathf.DeltaAngle(Way(q), y)) < 25)).First();
+                    }
                     yield return Secs(0.1f);   // by time: at 200 frames a second nobody gets 5 cm in four frames
                     foreach (var c in peds.civilians)
                     {
@@ -405,31 +412,38 @@ namespace HardGraft.Game.Validation
                 Check(street + ": people face the way they walk", bodyOffs.Count > 10 && Pct(bodyOffs, .95f) < 30, bodyOffs.Count + " samples");
                 // Crossing the road, made to happen: walkers sent to a spot on somebody else's pavement across the way.
                 {
-                    var sent = new List<(People.Ped c, Vector3 was)>(); var cross = new List<float>(); int still = 0;
-                    foreach (var c in peds.civilians.Where(q => q.crossTo == null && q.view != null).ToList())
+                    var sent = new List<(People.Ped c, Vector3 was)>(); var cross = new List<float>(); int still = 0; string why = "";
+                    // Nobody behind the camera is posed (Pedestrians.Draw), so look where the most of them are and send those.
+                    var eye = ctx.PlayerPos; float To(People.Ped q) => Mathf.Atan2(q.at.x - eye.x, q.at.z - eye.z) * Mathf.Rad2Deg;
+                    var can = peds.civilians.Where(q => q.crossTo == null && q.view != null).ToList();
+                    float look = can.Count == 0 ? rig.yaw : can.Select(To).OrderByDescending(y => can.Count(q => Mathf.Abs(Mathf.DeltaAngle(To(q), y)) < 25)).First();
+                    rig.yaw = look; yield return Frames(3); Say($"  looking {look:0} for walkers, camera at {(Camera.main != null ? Camera.main.transform.eulerAngles.y : -1):0}, {can.Count(q => Mathf.Abs(Mathf.DeltaAngle(To(q), look)) < 25)} of {can.Count} there");
+                    foreach (var c in can.OrderBy(q => Mathf.Abs(Mathf.DeltaAngle(To(q), look)) < 25 ? 0 : 1).ThenBy(q => (q.at - eye).sqrMagnitude))
                     {
                         if (sent.Count == 6) break;
                         var o = peds.civilians.FirstOrDefault(q => q.way != c.way && Vector3.Distance(q.at, c.at) > 14 && Vector3.Distance(q.at, c.at) < 60);
                         if (o == null) continue;
                         c.brain.release(); c.crossTo = o.way; c.crossX = o.b.x; c.crossZ = o.b.z; c.crossDir = 1; sent.Add((c, c.view.transform.position));
                     }
-                    yield return Secs(0.7f);   // time to turn round
+                    for (float until = Time.time + 0.7f; Time.time < until;) { if (sent.Count > 0) rig.yaw = To(sent[0].c); yield return null; }   // time to turn round, watched
                     for (int i = 0; i < sent.Count; i++) sent[i] = (sent[i].c, sent[i].c.view.transform.position);
                     bool shot = false;
                     for (int n = 0; n < 12; n++)
                     {
+                        if (sent.Count > 0) rig.yaw = To(sent.OrderBy(q => (q.c.at - ctx.PlayerPos).sqrMagnitude).First().c);
                         yield return Secs(0.1f);
                         for (int i = 0; i < sent.Count; i++)
                         {
-                            var (c, was) = sent[i]; if (c.view == null || c.crossTo == null) continue;
-                            var now = c.view.transform.position; var d = now - was; d.y = 0; sent[i] = (c, now);
+                            var (c, was) = sent[i]; if (n == 5) why += $" [{(c.view == null ? "no body" : !c.view.isActiveAndEnabled ? "body off" : "body")}, {(c.crossTo == null ? "done" : "crossing")}, {(c.at - ctx.PlayerPos).magnitude:0} m from you, moved {(c.view == null ? 0 : (c.view.transform.position - was).magnitude):0.00}, {(peds.civilians.Contains(c) ? "" : "gone")} {c.f.state}]"; if (c.view == null || c.crossTo == null) continue;
+                            var now = c.view.transform.position; var to = c.crossTo == null ? Vector3.zero : c.crossTo.World(c.crossX, c.crossZ) - c.at; var d = now - was; d.y = 0; sent[i] = (c, now);
                             if (d.magnitude < 0.03f) continue;
                             cross.Add(Vector3.Angle(d, Body(c.view)));
+                            if (cross[cross.Count - 1] > 30) Say($"    {cross[cross.Count - 1]:0} deg: {(c.crossTo == null ? "over, on the pavement" : "crossing")}, {(c.at - ctx.PlayerPos).magnitude:0} m off, {(to.magnitude):0.0} m to go, moved {d.magnitude:0.00}");
                             if (c.f.state != "walk" && c.f.state != "run") still++;
                             if (!shot && n > 4) { shot = true; var m = now + Vector3.up; Shoot("people-" + street + "-crossing", m + Vector3.Cross(d.normalized, Vector3.up) * 3.4f, m, 40); }
                         }
                     }
-                    Check(street + ": people crossing a road face the way they go, and walk", cross.Count > 10 && Pct(cross, .95f) < 30 && still == 0, sent.Count + " sent over, " + cross.Count + " samples, middle " + Pct(cross, .5f).ToString("0") + " deg, 95% under " + Pct(cross, .95f).ToString("0") + ", " + still + " sliding");
+                    Check(street + ": people crossing a road face the way they go, and walk", cross.Count > 10 && Pct(cross, .95f) < 30 && still == 0, (cross.Count > 10 ? "" : why + " ") + sent.Count + " sent over, " + cross.Count + " samples, middle " + Pct(cross, .5f).ToString("0") + " deg, 95% under " + Pct(cross, .95f).ToString("0") + ", " + still + " sliding");
                 }
                 int took = 0;
                 foreach (var w in peds.civilians.Where(c => c.f.state == "walk" && c.crossTo == null).OrderBy(c => (c.at - ctx.PlayerPos).sqrMagnitude).Take(6).ToList())

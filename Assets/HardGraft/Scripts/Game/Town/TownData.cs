@@ -33,13 +33,15 @@ namespace HardGraft.Game.TownPlan
         public struct Car { public Vector2 p; public float yaw; public ushort k; public bool drive, van; }
         public struct Lamp { public Vector2 p, over; public bool main; }
         public struct Sign { public string name; public Vector2 p; public float yaw; }
-        public struct Stop { public int street; public Vector2 p; public float yaw; }
+        public struct Stop { public int street; public Vector2 p; public float yaw; public bool shelter; }
+        /// <summary>A zebra crossing: its middle, and which way the road runs there.</summary>
+        public struct Zebra { public int street; public Vector2 p; public float yaw; public Vector2 Along => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); }
         public struct Drop { public Vector2 p; public float w; }
         public sealed class Land { public string name; public int kind; public Vector2[] pts; }
 
         public string[] profs, models, boundKinds, surfaces, kinds, names;
         public Street[] streets; public Junction[] nodes; public Edge[] edges; public Plot[] plots;
-        public Surf[] surfs; public Bound[] bounds; public Gate[] gates; public Item[] items; public Car[] cars; public Lamp[] lamps; public Sign[] signs; public Item[] flat; public Stop[] stops; public Drop[] drops;
+        public Surf[] surfs; public Bound[] bounds; public Gate[] gates; public Item[] items; public Car[] cars; public Lamp[] lamps; public Sign[] signs; public Item[] flat; public Stop[] stops; public Drop[] drops; public Zebra[] zebras;
         public Vector2[] river, canal, burn, rail; public Land[] open;
         public BrackWorld.Placement[] placements;
         public float gx, gz; public int gw, gh; public byte[] land;
@@ -68,7 +70,7 @@ namespace HardGraft.Game.TownPlan
             public void Add(int i, Vector2 lo, Vector2 hi) { for (int x = C(lo.x); x <= C(hi.x); x++) for (int z = C(lo.y); z <= C(hi.y); z++) AddCell(i, x, z); }
             public List<int> In(RectInt cell) => cells.TryGetValue(Key(C(cell.xMin + 1), C(cell.yMin + 1)), out var l) ? l : none;
         }
-        public readonly Index segsNear = new Index(), plotsIn = new Index(), surfsIn = new Index(), boundsIn = new Index(), gatesIn = new Index(), itemsIn = new Index(), carsIn = new Index(), lampsIn = new Index(), signsIn = new Index(), flatIn = new Index(), stopsIn = new Index(), dropsNear = new Index(), nodesIn = new Index(), nodesNear = new Index();
+        public readonly Index zebrasNear = new Index(), segsNear = new Index(), plotsIn = new Index(), surfsIn = new Index(), boundsIn = new Index(), gatesIn = new Index(), itemsIn = new Index(), carsIn = new Index(), lampsIn = new Index(), signsIn = new Index(), flatIn = new Index(), stopsIn = new Index(), dropsNear = new Index(), nodesIn = new Index(), nodesNear = new Index();
         /// <summary>How far outside a cell a street still shapes its ground.</summary>
         public const float Reach = 16f;
 
@@ -110,8 +112,9 @@ namespace HardGraft.Game.TownPlan
             lamps = L(() => new Lamp { p = P(), over = P(), main = r.ReadByte() == 1 });
             signs = L(() => new Sign { name = S(), p = P(), yaw = r.ReadSingle() });
             flat = L(() => new Item { m = r.ReadUInt16(), p = P(), yaw = r.ReadSingle(), s = 1 });
-            stops = L(() => new Stop { street = r.ReadUInt16(), p = P(), yaw = r.ReadSingle() });
+            stops = L(() => new Stop { street = r.ReadUInt16(), p = P(), yaw = r.ReadSingle(), shelter = r.ReadByte() == 1 });
             drops = L(() => new Drop { p = P(), w = r.ReadSingle() });
+            zebras = L(() => new Zebra { street = r.ReadUInt16(), p = P(), yaw = r.ReadSingle() });
             river = L(P); canal = L(P); burn = L(P); rail = L(P);
             open = L(() => new Land { name = S(), kind = r.ReadByte(), pts = L(P) });
             gx = r.ReadSingle(); gz = r.ReadSingle(); gw = r.ReadInt32(); gh = r.ReadInt32();
@@ -171,6 +174,7 @@ namespace HardGraft.Game.TownPlan
             for (int i = 0; i < signs.Length; i++) signsIn.Add(i, signs[i].p);
             for (int i = 0; i < flat.Length; i++) flatIn.Add(i, flat[i].p);
             for (int i = 0; i < stops.Length; i++) stopsIn.Add(i, stops[i].p);
+            for (int i = 0; i < zebras.Length; i++) zebrasNear.Add(i, zebras[i].p - Vector2.one * 14, zebras[i].p + Vector2.one * 14);
             for (int i = 0; i < drops.Length; i++) dropsNear.Add(i, drops[i].p - Vector2.one * 7, drops[i].p + Vector2.one * 7);
             for (int i = 0; i < nodes.Length; i++) { nodesIn.Add(i, nodes[i].p); nodesNear.Add(i, nodes[i].p - m, nodes[i].p + m); }
             // What each game street paves itself: its own length, 14 m more past an open end, wall to wall.

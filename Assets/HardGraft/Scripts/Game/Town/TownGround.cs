@@ -305,10 +305,25 @@ namespace HardGraft.Game.TownPlan
                 {
                     float left = Mathf.Min(t - a0, a1 - t); bool hazard = left < 24 && (d.nodes[t - a0 < a1 - t ? e.from : e.to].edges.Count > 2);
                     float mark = hazard ? 4 : 2, gap = hazard ? 2 : 4;
-                    if (main || (hazard && left < 13)) { var p = TownData.At(e.pts, e.along, t, out _); var q = TownData.At(e.pts, e.along, Mathf.Min(a1 - 0.6f, t + mark), out _); if ((q - p).sqrMagnitude > 0.5f) Line(cell, p, q, 0.1f); }
+                    if ((main || (hazard && left < 13)) && !ByZebra(d, cell, TownData.At(e.pts, e.along, t + mark / 2, out _))) { var p = TownData.At(e.pts, e.along, t, out _); var q = TownData.At(e.pts, e.along, Mathf.Min(a1 - 0.6f, t + mark), out _); if ((q - p).sqrMagnitude > 0.5f) Line(cell, p, q, 0.1f); }
                     t += mark + gap;
                 }
                 GiveWay(d, cell, e, true); GiveWay(d, cell, e, false);
+            }
+            foreach (int i in d.zebrasNear.In(cell)) Zebra(d, cell, d.zebras[i]);
+        }
+        static bool ByZebra(TownData d, RectInt cell, Vector2 p) { foreach (int i in d.zebrasNear.In(cell)) if ((d.zebras[i].p - p).sqrMagnitude < 11 * 11) return true; return false; }
+        /// <summary>Black and white across the road, the give-way dashes before it, and the zig-zags where nobody may stop or overtake.</summary>
+        void Zebra(TownData d, RectInt cell, in TownData.Zebra z)
+        {
+            Vector2 u = z.Along, v = new Vector2(u.y, -u.x); float w = d.streets[z.street].w / 2; const float deep = 1.2f;
+            int n = Mathf.Max(3, Mathf.RoundToInt((2 * w - 0.5f) / 1.1f)); float step = (2 * w - 0.5f) / n;
+            for (int i = 0; i < n; i++) { var c = z.p + v * (-w + 0.25f + step * (i + 0.5f)); Line(cell, c - u * deep, c + u * deep, step * 0.52f); }
+            foreach (int way in new[] { -1, 1 })
+            {
+                for (float x = -w + 0.3f; x + 0.5f < w; x += 0.8f) { var a = z.p + u * (way * (deep + 1.1f)) + v * x; Line(cell, a, a + v * 0.5f, 0.15f); }
+                foreach (float x in new[] { -w + 0.55f, 0, w - 0.55f })
+                    for (int k = 0; k < 4; k++) { float s = deep + 1.6f + k * 2, o = (k & 1) == 0 ? 0.16f : -0.16f; Line(cell, z.p + u * (way * s) + v * (x + o), z.p + u * (way * (s + 1.85f)) + v * (x - o), 0.1f); }
             }
         }
 

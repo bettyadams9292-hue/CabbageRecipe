@@ -36,6 +36,11 @@ export function build() {
     const x = segX(S[i].line[a - 1], S[i].line[a], S[j].line[b - 1], S[j].line[b]); if (!x) continue; const n = at(x.p);
     cuts[i].push({ s: S[i].cs[a - 1] + x.t * (S[i].cs[a] - S[i].cs[a - 1]), n }); cuts[j].push({ s: S[j].cs[b - 1] + x.u * (S[j].cs[b] - S[j].cs[b - 1]), n });
   }
+  // Two streets that both bend exactly where they cross meet there too (their pieces only touch at the ends).
+  for (let i = 0; i < S.length; i++) for (let j = 0; j < S.length; j++) if (i !== j && !apart(bb[i], bb[j])) for (let a = 1; a + 1 < S[i].line.length; a++) {
+    const p = S[i].line[a], q = nearestOn(S[j].line, p), T = S[j].cs[S[j].cs.length - 1]; if (q.d > 0.5 || q.s < 1 || q.s > T - 1) continue;
+    const n = at(p); cuts[i].push({ s: S[i].cs[a], n }); cuts[j].push({ s: q.s, n });
+  }
   S.forEach((a, ai) => { for (const c of cuts[ai].slice(0, 2)) S.forEach((b, bi) => { if (bi === ai) return; const n = nearestOn(b.line, nodes[c.n].p), T = b.cs[b.cs.length - 1]; if (n.d < 5 && n.s > 1 && n.s < T - 1) cuts[bi].push({ s: n.s, n: c.n }); }); });
   const edges = [];
   S.forEach((a, ai) => {

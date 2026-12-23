@@ -3,7 +3,7 @@ import { add, sub, mul, len, left, lerp, rng, atS } from './geo.mjs';
 import { half } from './network.mjs';
 import { P } from './houses.mjs';
 export function streetThings(net, ps, det) {
-  const lamps = [], signs = [], flat = [], things = [], parked = [], stops = [], yaw = (d) => Math.atan2(d[0], d[1]) * 180 / Math.PI;
+  const lamps = [], signs = [], flat = [], things = [], parked = [], stops = [], zebras = [], yaw = (d) => Math.atan2(d[0], d[1]) * 180 / Math.PI;
   const doors = new Map(), hit = (s, side, t, m) => (doors.get(`${s}:${side}`) || []).some(([a, b]) => t > a - m && t < b + m);
   for (const p of ps) if (p.drive) { const k = `${p.street}:${p.side}`; if (!doors.has(k)) doors.set(k, []); const W = len(sub(p.q[1], p.q[0])), a = p.s - W / 2 + (p.side > 0 ? p.drive[0] : p.drive[0]); doors.get(k).push([a, a + p.drive[1] - p.drive[0]]); }
   const prof = new Map(); for (const p of ps) { const k = `${p.street}:${p.side}`; prof.set(k, p.prof); }
@@ -24,9 +24,26 @@ export function streetThings(net, ps, det) {
     if (r() < (shops ? 0.8 : 0.22) && L > 80) { const t = L * (0.35 + 0.3 * r()), side = r() < 0.5 ? 1 : -1; if (clear(t, 9) && !hit(s.i, side, t, 1.5)) { const q = at(t, side, h + 0.5); things.push({ m: 'postbox', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
     if (r() < 0.55 && L > 60) { const t = 15 + r() * (L - 30), side = r() < 0.5 ? 1 : -1; if (clear(t, 8) && !hit(s.i, side, t, 1)) { const q = at(t, side, half(s) - 0.3); things.push({ m: 'lh7fs168', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
     if (!main && r() < 0.12) { const t = L * 0.5, side = 1; if (clear(t, 8) && !hit(s.i, side, t, 1)) { const q = at(t, side, half(s) - 0.45); things.push({ m: '7d29enn7', at: q.p, yaw: yaw(mul(q.n, -1)) }); } }
-    if (main && L > 160) for (let t = 90; t < L - 50; t += 330) for (const side of [1, -1]) for (const j of [0, 10, 20, -14]) { const u = t + j + side * 22; if (!clear(u, 16) || hit(s.i, side, u, 2)) continue; const q = at(u, side, h + 0.5); stops.push({ street: s.i, side, s: u, at: q.p, yaw: yaw(mul(q.n, -1)) }); break; }
+    if (main && L > 160) for (let t = 90; t < L - 50; t += 330) for (const side of [1, -1]) for (const j of [0, 10, 20, -14]) { const u = t + j + side * 22; if (!clear(u, 16) || hit(s.i, side, u, 2)) continue; const q = at(u, side, h + 0.5); const own = ps.filter((p) => p.street === s.i && p.side === side && Math.abs(p.s - u - 2.4) < len(sub(p.q[1], p.q[0])) / 2 + 2.2); stops.push({ street: s.i, side, s: u, shelter: s.fw > 2.5 && own.every((p) => p.set >= 2) && !det.gates.some((g) => len(sub(g.at, [q.p[0] + q.n[0] * (s.fw - 0.5) - q.n[1] * 2.6, q.p[1] + q.n[1] * (s.fw - 0.5) + q.n[0] * 2.6])) < 2.8) ? 1 : 0, at: q.p, yaw: yaw(mul(q.n, -1)) }); break; }
+    // Zebra crossings on the busy roads: closer together by the shops, clear of junctions, stops and drives.
+    if (main && L > 120) for (let t = shops ? 60 : 90; t < L - 40; t += shops ? 150 : 300) for (const j of [0, 8, -8, 16, -16, 24, -24, 34]) {
+      const u = t + j; if (ps.filter((p) => p.street === s.i && Math.abs(p.s - u) < 45).length < 4) continue;   // only where people live or shop
+      if (!clear(u, 22) || hit(s.i, 1, u, 2) || hit(s.i, -1, u, 2) || stops.some((b) => b.street === s.i && Math.abs(b.s - u) < 20) || zebras.some((z) => z.street === s.i && Math.abs(z.s - u) < 90)) continue;
+      const q = atS(s.line, s.cs, u), bend = atS(s.line, s.cs, Math.min(L, u + 12)).d; if (q.d[0] * bend[0] + q.d[1] * bend[1] < 0.97) continue;
+      const ends = [1, -1].map((k) => at(u, k, h + 0.4).p); if (lamps.some((l) => ends.some((e) => len(sub(l.at, e)) < 2.2))) continue;
+      for (let i = things.length - 1; i >= 0; i--) if (ends.some((e) => len(sub(things[i].at, e)) < 2.6)) things.splice(i, 1);
+      for (let i = flat.length - 1; i >= 0; i--) if (len(sub(flat[i].at, q.p)) < h + 1 && Math.abs((flat[i].at[0] - q.p[0]) * q.d[0] + (flat[i].at[1] - q.p[1]) * q.d[1]) < 1.8) flat.splice(i, 1);
+      zebras.push({ street: s.i, s: u, at: q.p, yaw: yaw(q.d), ends }); break;
+    }
+    // Trees in the pavement of a shopping street, in turn along each side.
+    if (s.cls === 'Main' && shops) { let k = s.i; for (let t = 22; t < L - 14; t += 19) { const side = k++ & 1 ? 1 : -1, q = at(t, side, h + 0.75);
+      if (!clear(t, 11) || hit(s.i, side, t, 1.5) || [...lamps, ...things, ...signs].some((o) => len(sub(o.at, q.p)) < 3) || stops.some((b) => b.street === s.i && b.side === side && Math.abs(b.s - t) < 9) || zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 9)) continue;
+      things.push({ m: ['feci3pu0', 'ko64jaml', 'bg1ifblr'][Math.floor(r() * 3)], at: q.p, yaw: r() * 360, s: 0.62 + 0.12 * r() }); } }
+    // Room to swing out and back: more by a wide junction, and none left standing on a bend.
+    const wide = net.nodes.filter((n) => n.arms.some((a) => a.street === s.i) && (n.arms.length > 2 || n.kind === 'TurningHead')).map((n) => ({ p: n.p, m: 20 + Math.max(0, ...n.arms.filter((a) => a.street !== s.i).map((a) => net.S[a.street].w / 2 - 2.75)) * 1.5 + 3 }));
+    const room = (t) => { const q = atS(s.line, s.cs, t).p; return !wide.some((n) => len(sub(q, n.p)) < n.m); }, straight = (t) => { const a = atS(s.line, s.cs, Math.max(0, t - 9)).d, b = atS(s.line, s.cs, Math.min(L, t + 9)).d; return a[0] * b[0] + a[1] * b[1] > 0.94; };
     // Cars at the kerb: most outside terraces, few where houses have drives, none on main roads.
-    if (s.cls !== 'Main') for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 8; t < L - 8; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
+    if (s.cls !== 'Main') for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 8; t < L - 8; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 14) && room(t) && straight(t) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
   }
-  return { lamps, signs, flat, things, parked, stops };
+  return { lamps, signs, flat, things, parked, stops, zebras };
 }

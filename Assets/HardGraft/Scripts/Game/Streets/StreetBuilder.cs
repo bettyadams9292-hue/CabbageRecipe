@@ -547,6 +547,7 @@ namespace HardGraft.Game
                         }
                         h = e.size.y * fit;
                     }
+                    else if (DrawnProps.Build(propsRoot, p.kind, new Vector3(cx, stand, -pz), Mathf.Max(0.1f, chx * 2), Mathf.Max(0.1f, hz * 2), StreetRng.Hash(s.id + ":drawn:" + i), out float drawn) != null) h = drawn;
                     else
                     {
                         // Nothing in the library yet: a plain block the size of the game's box, so the street still reads.
@@ -806,14 +807,19 @@ namespace HardGraft.Game
                 float h = 7f + r.Next() * 1.5f;
                 var c = Hex(r.Pick(clad));
                 // The bay, a touch narrower so the joints between units read.
-                PlainBlock(a0 + 0.15f, a1 - 0.15f, h, c, 14f, true);
+                Shed(a0 + 0.15f, a1 - 0.15f, h, c, 14f);
                 // A darker band of brick at the foot.
                 // A darker band of brick at the foot, broken where a door is.
                 var cut = new List<float> { a0 + 0.15f };
                 foreach (float d in doors) if (d > a0 && d < a1) { cut.Add(d - 0.75f); cut.Add(d + 0.75f); }
                 cut.Add(a1 - 0.15f);
                 for (int k = 0; k + 1 < cut.Count; k += 2)
-                    if (cut[k + 1] - cut[k] > 0.1f) Block(buildings, "plinth", new Vector3((cut[k] + cut[k + 1]) / 2, 0, -back - 0.03f), new Vector3(cut[k + 1] - cut[k], 1.2f, 0.08f), StreetKit.Colour(Hex("#6a4a3c"), 0.1f));
+                    if (cut[k + 1] - cut[k] > 0.1f)
+                    {
+                        var foot = new TownPlan.MeshPen(); foot.Begin(Vector3.zero);
+                        foot.Box(TownPlan.TownMaterials.Get("BrickSoot"), new Vector3((cut[k] + cut[k + 1]) / 2, 0, -back - 0.03f), Vector3.right, cut[k + 1] - cut[k], 1.2f, 0.08f);
+                        var fo = foot.Finish("plinth", buildings, UnityEngine.Rendering.ShadowCastingMode.Off); if (fo != null) fo.transform.localPosition = Vector3.zero;
+                    }
                 float sx = (a0 + a1) / 2;
                 // The game's door is the personnel door; the shutter stands beside it.
                 foreach (float d in doors) if (d > a0 && d < a1) sx = Mathf.Clamp(d + (d < (a0 + a1) / 2 ? 3f : -3f), a0 + 2.4f, a1 - 2.4f);
@@ -894,14 +900,41 @@ namespace HardGraft.Game
             bc.size = new Vector3(span, 2.6f, 5.4f);
         }
 
-        /// <summary>No model at all: a plain block of building, so the street is never open.</summary>
-        void PlainBlock(float a, float b, float height, Color c, float depth = 8f, bool clad = false)
+        /// <summary>A steel shed end on to the street: profiled sheeting textured in metres, a low pitched roof over it, gutters and downpipes.</summary>
+        void Shed(float a, float b, float eave, Color c, float depth)
         {
             if (b - a < 0.3f) return;
-            // Somewhere people live or work gets brick and windows; a clad shed is plain.
-            if (!clad) { BlockFront.Build(buildings, new Vector3((a + b) / 2, 0, -back + depth / 2), new Vector3(b - a, height, depth), c); return; }
-            var go = Block(buildings, "building", new Vector3((a + b) / 2, 0, -back + depth / 2), new Vector3(b - a, height, depth), StreetKit.Colour(c, 0.1f));
-            go.AddComponent<BoxCollider>();
+            var pen = new TownPlan.MeshPen(); pen.Begin(Vector3.zero);
+            // The sheeting is pale itself, so the colour is lifted before it's multiplied in.
+            Color.RGBToHSV(c, out float hue, out float sat, out float val);
+            var sheet = TownPlan.ModelStock.Tint(TownPlan.TownMaterials.Get("Cladding"), Color.HSVToRGB(hue, Mathf.Min(0.45f, sat * 2.2f), Mathf.Clamp(val * 1.45f, 0.55f, 0.95f)));
+            var roof = TownPlan.ModelStock.Tint(TownPlan.TownMaterials.Get("Cladding"), new Color(0.62f, 0.64f, 0.66f));
+            var trim = TownPlan.ModelStock.Tint(TownPlan.TownMaterials.Get("White"), new Color(0.32f, 0.35f, 0.38f));
+            float z0 = -back, z1 = z0 + depth, mid = (a + b) / 2, ridge = eave + (b - a) * 0.11f; const float over = 0.12f;
+            Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
+            void Gable(Vector3 l, Vector3 r, float z) { float w = b - a; pen.Face(sheet, l, r, P(r.x, eave, z), P(l.x, eave, z), Vector2.zero, new Vector2(w, 0), new Vector2(w, eave), new Vector2(0, eave)); pen.Face(sheet, P(l.x, eave, z), P(r.x, eave, z), P(mid, ridge, z), P(mid, ridge, z), new Vector2(0, eave), new Vector2(w, eave), new Vector2(w / 2, ridge), new Vector2(w / 2, ridge)); }
+            Gable(P(a, 0, z0), P(b, 0, z0), z0); Gable(P(b, 0, z1), P(a, 0, z1), z1);
+            pen.Face(sheet, P(b, 0, z0), P(b, 0, z1), P(b, eave, z1), P(b, eave, z0), 0f, 0f); pen.Face(sheet, P(a, 0, z1), P(a, 0, z0), P(a, eave, z0), P(a, eave, z1), 0f, 0f);
+            pen.Face(roof, P(b, eave + 0.02f, z0 - over), P(b, eave + 0.02f, z1 + over), P(mid, ridge + 0.05f, z1 + over), P(mid, ridge + 0.05f, z0 - over), 0f, 0f);
+            pen.Face(roof, P(a, eave + 0.02f, z1 + over), P(a, eave + 0.02f, z0 - over), P(mid, ridge + 0.05f, z0 - over), P(mid, ridge + 0.05f, z1 + over), 0f, 0f);
+            // The verge along the gable, and a downpipe at each corner.
+            foreach (int s in new[] { -1, 1 })
+            {
+                float e = s < 0 ? a : b; var lo = P(e, eave - 0.2f, z0 - over); var hi = P(mid, ridge - 0.17f, z0 - over); var up = Vector3.up * 0.26f;
+                if (s < 0) pen.Face(trim, lo, hi, hi + up, lo + up, 0f, 0f); else pen.Face(trim, hi, lo, lo + up, hi + up, 0f, 0f);
+                pen.Box(trim, P(e - s * 0.2f, 0, z0 - 0.06f), Vector3.right, 0.11f, eave - 0.05f, 0.11f);
+            }
+            var go = pen.Finish("shed", buildings, UnityEngine.Rendering.ShadowCastingMode.On); if (go == null) return;
+            go.transform.localPosition = Vector3.zero;
+            var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(mid, eave / 2, (z0 + z1) / 2); bc.size = new Vector3(b - a, eave, depth);
+        }
+
+        /// <summary>No model at all: a plain block of building, so the street is never open.</summary>
+        void PlainBlock(float a, float b, float height, Color c, float depth = 8f)
+        {
+            if (b - a < 0.3f) return;
+            // Somewhere people live or work gets brick and windows.
+            BlockFront.Build(buildings, new Vector3((a + b) / 2, 0, -back + depth / 2), new Vector3(b - a, height, depth), c);
         }
 
         Color TintFor(StreetRng r, string kind)

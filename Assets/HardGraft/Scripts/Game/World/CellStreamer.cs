@@ -157,6 +157,24 @@ namespace HardGraft.Game.World
             while (current != null || Next(at, Vector3.zero, within)) if (!Advance() && ++guard > 1000000) { Debug.LogError("[stream] a layer never finishes: " + layers[current.layer].Name); break; }
         }
 
+        /// <summary>
+        /// You've just turned up somewhere (travel, waking up, the start): build what's within <paramref name="within"/> of you
+        /// before the next picture, or as much as <paramref name="ms"/> allows. The tidying up waits. Returns the time it took.
+        /// </summary>
+        public double Catch(Vector3 at, float within, double ms, float ground = 0)
+        {
+            watch.Restart();
+            Scan(at);
+            while (watch.Elapsed.TotalMilliseconds < ms)
+            {
+                // Something still building further off is finished first; there's only ever one.
+                // The ground goes further out than what stands on it: a street of grass shows from a long way off.
+                if (current == null && !Next(at, Vector3.zero, within) && !Next(at, Vector3.zero, ground, 0)) break;
+                Advance();
+            }
+            return LastMs = watch.Elapsed.TotalMilliseconds;
+        }
+
         /// <summary>Let go of everything (the map changed).</summary>
         public void Clear()
         {
@@ -201,7 +219,7 @@ namespace HardGraft.Game.World
 
         bool Far(Job j, Vector3 at) => Cells.Distance(j.cell, at) > layers[j.layer].Radius + Hysteresis;
 
-        bool Next(Vector3 at, Vector3 view, float within = float.PositiveInfinity)
+        bool Next(Vector3 at, Vector3 view, float within = float.PositiveInfinity, int upTo = int.MaxValue)
         {
             int best = -1;
             float bestCost = float.PositiveInfinity;
@@ -209,7 +227,7 @@ namespace HardGraft.Game.World
             {
                 var j = pending[i];
                 float d = Cells.Distance(j.cell, at);
-                if (d > within) continue;
+                if (d > within || layers[j.layer].Order > upTo) continue;
                 float cost = d;
                 if (d > Cells.Size)
                 {

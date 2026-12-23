@@ -9,7 +9,7 @@ export const M = ['grass', 'flags', 'concrete', 'tarmac', 'gravel', 'block', 'so
 const I = { shed: 'bwgnb53a', shed2: 'ylw717hs', dryer: '8n233142', dryer2: 'mdoiyo5x', bbq: 'psbvrtdq', bbq2: 'lziel00k', swing: 'ty54wk9o', picnic: 'm7t9zavy', shrub: 'lfdzx988', tree1: 'feci3pu0', tree2: 'ko64jaml', maple: 'bg1ifblr', conifer: '7xugzd2h', conifer2: 'obsg2cc3', big: 'zafblut8', pot: 'rxcjf5it', pot2: 'gvcxikxb', olive: '6vxohej3', pergola: 'v7gkrdxs', dustbin: 'hdig1uy1',
   gGarden: 'kzxy3mgg', gIron: 'qjcf5s36', gSide: 'en1eynqt', gYard: 'com85t0r', gRed: 'e7gqrxjn', gWorks: 'vp2xcc5u' };
 export { I };
-const LOW = { lowwall: 0.75, hedge: 1.15, picket: 0.9, dwarf: 1.0, villa: 1.25, palisade: 2.1, wall: 1.8, fence: 1.7 };
+const LOW = { lowwall: 0.75, hedge: 1.15, picket: 0.9, dwarf: 1.0, villa: 1.0, palisade: 2.1, wall: 1.8, fence: 1.7 };
 
 /** A boundary run cut back to the parts that stand where they may. */
 export function trim(bounds, clear) {
@@ -28,7 +28,7 @@ export function detail(net, ps, land) {
   land.ownPlot = new Int32Array(land.own.length); { const keep = land.own; land.own = land.ownPlot; ps.forEach((p, i) => { p.i = i; land.fill(p.q, i + 1, true); }); land.own = keep; }
   const plotAt = (x) => { const k = land.own; land.own = land.ownPlot; const v = land.ownAt(x); land.own = k; return v > 0 ? ps[v - 1] : null; };
   const lines = new Map(), key = (p) => `${Math.round(p[0] / 0.6)},${Math.round(p[1] / 0.6)}`;
-  const taken = (f, d) => { const [a, b] = key(f).split(',').map(Number); for (let x = a - 1; x <= a + 1; x++) for (let z = b - 1; z <= b + 1; z++) for (const l of lines.get(`${x},${z}`) || []) if (len(sub(l.f, f)) < 0.35 && dot(l.d, d) > 0.985) return l; return null; };
+  const taken = (f, d) => { const [a, b] = key(f).split(',').map(Number); for (let x = a - 1; x <= a + 1; x++) for (let z = b - 1; z <= b + 1; z++) for (const l of lines.get(`${x},${z}`) || []) if (len(sub(l.f, f)) < 0.95 && dot(l.d, d) > 0.975) return l; return null; };
   const bound = (kind, h, a, b, p) => { if (len(sub(b, a)) > 0.15) bounds.push({ kind, h, a, b, p: p.i }); };
   const yaw = (d) => Math.atan2(d[0], d[1]) * 180 / Math.PI;
 
@@ -85,7 +85,7 @@ export function detail(net, ps, land) {
       const k = key(f); if (!lines.has(k)) lines.set(k, []); lines.get(k).push({ f, d, D });
       const party = !outer, from = party ? hb : commercial ? hb : frontAt + 0.1, own = p.front !== 'none' ? p.front : null, inset = 0.0;
       const F = (z) => add(add(f, mul(d, z)), mul(u, inset * -sgn));
-      if (own && p.set > 1) bound(own === 'lowhedge' ? 'lowwall' : own === 'villa' ? 'wall' : own, own === 'villa' ? 1.4 : LOW[own === 'lowhedge' ? 'lowwall' : own], F(0.12), F(Math.max(0.2, from)), p);
+      if (own && p.set > 1) bound(own === 'lowhedge' ? 'lowwall' : own === 'villa' ? 'wall' : own, own === 'villa' ? 1.05 : LOW[own === 'lowhedge' ? 'lowwall' : own], F(0.12), F(Math.max(0.2, from)), p);
       bound(sk, sh, F(from), F(D), p);
     }
     // ---- back boundary

@@ -58,8 +58,9 @@ const body = new W(); { const w = body;
   w.l(S.lamps, (l) => { w.p(l.at); w.p(l.over); w.u8(l.main ? 1 : 0); });
   w.l(S.signs, (s) => { w.s(s.name); w.p(s.at); w.f(s.yaw); });
   w.l(S.flat, (f) => { w.u16(nameId(f.m)); w.p(f.at); w.f(f.yaw); });
-  w.l(S.stops, (s) => { w.u16(s.street); w.p(s.at); w.f(s.yaw); });
-  w.l(D.drops, (d) => { w.p(d.p); w.f(d.w); });
+  w.l(S.stops, (s) => { w.u16(s.street); w.p(s.at); w.f(s.yaw); w.u8(s.shelter); });
+  w.l([...D.drops, ...S.zebras.flatMap((z) => z.ends.map((e) => ({ p: e, w: 2.6 })))], (d) => { w.p(d.p); w.f(d.w); });
+  w.l(S.zebras, (z) => { w.u16(z.street); w.p(z.at); w.f(z.yaw); });
   w.pts(RIVER); w.pts(CANAL); w.pts(BURN); w.pts(RAIL);
   w.l([...OPEN.map((o) => [o.n, o.k, o.pts]), ...BEHIND.filter((b) => !OPEN.some((o) => o.n === b[0])).map((b) => [b[0], b[1], [[b[2], b[3]]]])], ([n, k, pts]) => { w.s(n); w.u8(KIND.indexOf(k)); w.pts(pts); });
   // Land, run-length coded, south-west corner first.

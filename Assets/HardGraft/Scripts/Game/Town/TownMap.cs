@@ -17,7 +17,20 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Worked out the first time anyone wants them.</summary>
         public IReadOnlyList<Lane> Lanes => lanes ??= TownLanes.Build(d, roads);
         public IReadOnlyList<WalkNode> WalkNodes { get; } = Array.Empty<WalkNode>();
-        public IReadOnlyList<WalkEdge> Walks { get; } = Array.Empty<WalkEdge>();
+        public IReadOnlyList<WalkEdge> Walks => walks ??= Crossings();
+        WalkEdge[] walks;
+        /// <summary>The zebra crossings, kerb to kerb, for cars to stop at.</summary>
+        WalkEdge[] Crossings()
+        {
+            var o = new WalkEdge[d.zebras.Length];
+            for (int i = 0; i < o.Length; i++)
+            {
+                var z = d.zebras[i]; var u = z.Along; var v = new Vector2(u.y, -u.x) * (d.streets[z.street].w / 2); int road = -1; float near = float.MaxValue;
+                foreach (var e in d.edges) if (e.street == z.street) for (int k = 1; k < e.pts.Length; k++) { float r = TownData.SegDist(z.p, e.pts[k - 1], e.pts[k], out _); if (r < near) { near = r; road = e.id; } }
+                o[i] = new WalkEdge { id = i, a = -1, b = -1, road = road, path = new[] { V(z.p - v), V(z.p + v) }, width = 2.4f, crossing = true, zebra = true };
+            }
+            return o;
+        }
         public IReadOnlyList<Zone> Zones { get; } = Array.Empty<Zone>();
         static Vector3 V(Vector2 p) => new Vector3(p.x, 0, p.y);
         static Vector3[] Vs(Vector2[] p) => Array.ConvertAll(p, V);

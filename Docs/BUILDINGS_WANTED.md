@@ -392,6 +392,9 @@ About 2,200 cars are parked round the town. Each one here also helps the traffic
 | 242 | BinLorry | 2.5 x 3.4 x 9.5 | British council bin lorry | White cab, dark green body, plain sides |
 | 243 | Caravan | 2.2 x 2.6 x 6.0 | Touring caravan on its stand | Cream panels, brown stripe |
 | 244 | MobilityScooter | 0.65 x 1.2 x 1.3 | Mobility scooter with a basket | Dark red plastic, black seat |
+| 245 | Forklift | 1.15 x 2.1 x 3.2 | Counterbalance forklift truck with an open cab and lowered forks | Yellow body, black mast, worn paint |
+| 246 | VendingMachine | 0.9 x 1.83 x 0.8 | Glass-fronted snack vending machine | Dark red cabinet, black trim, coloured packets behind glass |
+| 247 | SecurityHut | 2.0 x 2.45 x 2.0 | Small security gatehouse hut with windows on every side and a flat roof | Pale grey panels, blue trim, scuffed |
 
 ## Not needed
 

@@ -28,29 +28,7 @@ namespace HardGraft.Game.Traffic
         }
 
         /// <summary>Metres past the tarmac: roads, turning heads, and the rounded corner between two roads.</summary>
-        static float Out(TownData d, Vector2 p)
-        {
-            float best = d.Carriageway(p); if (best <= 0) return best;
-            foreach (int i in d.nodesNear.In(Cells.At(new Vector3(p.x, 0, p.y))))
-            {
-                var n = d.nodes[i]; float r = (n.p - p).magnitude;
-                if (n.kind == TownData.Node.TurningHead) best = Mathf.Min(best, r - TownGround.HeadR);
-                else if (n.edges.Count > 1 && r < 12) best = Mathf.Min(best, Corner(d, n, p));
-            }
-            return best;
-        }
-        static float Corner(TownData d, TownData.Junction n, Vector2 p)
-        {
-            float a = 99, b = 99;   // near two roads at once: inside the fillet
-            foreach (int e in n.edges)
-            {
-                var s = d.streets[d.edges[e].street]; if (s.cls == TownData.Cls.Footpath) continue; var q = d.edges[e].pts; bool from = d.edges[e].from == n.id;
-                float r = TownData.SegDist(p, from ? q[0] : q[q.Length - 1], from ? q[1] : q[q.Length - 2], out _) - s.w / 2; if (r < a) { b = a; a = r; } else if (r < b) b = r;
-            }
-            float f = TownGround.Fillet; if (a >= f || b >= f || a <= 0) return a;
-            float mid = new Vector2(f - a, f - b).magnitude; return mid >= f ? 0 : Mathf.Min(a, f - mid);   // the kerb is a quarter circle f from both
-        }
-
+        static float Out(TownData d, Vector2 p) => TownLanes.Out(d, p);
         static string Where(TrafficNet net, TrafficSim.Car c) => $"L{c.route[0]}{(net.lanes[c.route[0]].node >= 0 ? "t" : "")}/{net.lanes[c.route[0]].length:F0} n{c.narrow}";
         public static string Run(Vector3 centre, float minutes, int want, uint seed)
         {
