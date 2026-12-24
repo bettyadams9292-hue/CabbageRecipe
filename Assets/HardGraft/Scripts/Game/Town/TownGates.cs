@@ -55,11 +55,23 @@ namespace HardGraft.Game.TownPlan
         static ModelStock.Model Leaf(string kind, float w, float h)
         {
             w = Mathf.Round(w * 20) / 20; h = Mathf.Round(h * 20) / 20; string key = $"{kind} {w:0.00} {h:0.00}"; if (models.TryGetValue(key, out var m) && m != null) return m;
-            var p = new MeshPen(); p.Begin(Vector3.zero); var right = Vector3.right; var wood = TownMaterials.Get(kind == "dark" ? "BoardsDark" : kind == "painted" ? "White" : "Boards"); var iron = TownMaterials.Get("DarkIron"); Vector3 At(float x, float y, float z = 0) => new Vector3(x, y, z);
-            if (kind == "iron")
+            var p = new MeshPen(); p.Begin(Vector3.zero); var right = Vector3.right; var wood = TownMaterials.Get(kind is "dark" or "slat" ? "BoardsDark" : kind == "painted" ? "White" : "Boards"); var iron = TownMaterials.Get(kind == "yard" ? "Steel" : "DarkIron"); Vector3 At(float x, float y, float z = 0) => new Vector3(x, y, z);
+            if (kind is "iron" or "yard")
             {
                 foreach (float x in new[] { 0.02f, w - 0.02f }) p.Box(iron, At(x, 0.06f), right, 0.04f, h - 0.06f, 0.035f); foreach (float y in new[] { 0.08f, 0.45f, h - 0.16f }) p.Box(iron, At(w / 2, y), right, w - 0.04f, 0.035f, 0.02f);
                 int n = Mathf.Max(3, Mathf.RoundToInt(w / 0.115f)); for (int i = 1; i < n; i++) { float x = w * i / n, arch = Mathf.Sin(Mathf.PI * i / n) * 0.10f; p.Box(iron, At(x, 0.08f), right, 0.014f, h - 0.10f + arch, 0.014f); }
+            }
+            else if (kind == "bars")
+            {
+                // Flat topped, with short bars between the long ones up to the middle rail, as on older brick streets.
+                foreach (float x in new[] { 0.02f, w - 0.02f }) p.Box(iron, At(x, 0.06f), right, 0.045f, h - 0.02f, 0.04f); foreach (float y in new[] { 0.08f, h * 0.5f, h - 0.10f }) p.Box(iron, At(w / 2, y), right, w - 0.04f, 0.03f, 0.02f);
+                int n = Mathf.Max(4, Mathf.RoundToInt(w / 0.11f)); for (int i = 1; i < n; i++) p.Box(iron, At(w * i / n, 0.08f), right, 0.014f, h - 0.10f, 0.014f); for (int i = 0; i < n; i++) p.Box(iron, At(w * (i + 0.5f) / n, 0.08f), right, 0.012f, h * 0.5f, 0.012f);
+            }
+            else if (kind == "slat" || kind == "framed")
+            {
+                // Newer gates: boards laid flat with a gap between, or upright boards in a steel frame.
+                if (kind == "slat") { int n = Mathf.Max(5, Mathf.RoundToInt((h - 0.08f) / 0.115f)); float step = (h - 0.08f) / n; for (int i = 0; i < n; i++) p.Box(wood, At(w / 2, 0.06f + i * step, 0.012f), right, w - 0.02f, step - 0.018f, 0.02f, 0, true, true, i * 0.17f); foreach (float x in new[] { 0.06f, w - 0.06f }) p.Box(wood, At(x, 0.06f, -0.014f), right, 0.08f, h - 0.08f, 0.03f); }
+                else { p.Box(wood, At(w / 2, 0.10f, 0.004f), right, w - 0.07f, h - 0.16f, 0.02f); foreach (float x in new[] { 0.02f, w - 0.02f }) p.Box(iron, At(x, 0.06f), right, 0.04f, h - 0.06f, 0.04f); foreach (float y in new[] { 0.06f, h * 0.5f, h - 0.04f }) p.Box(iron, At(w / 2, y), right, w - 0.04f, 0.04f, 0.036f); }
             }
             else if (h < 1.3f)
             {
@@ -72,7 +84,7 @@ namespace HardGraft.Game.TownPlan
                 p.Box(wood, At(w / 2, 0.06f), right, w, h - 0.06f, 0.022f); foreach (float y in new[] { 0.22f, h * 0.5f, h - 0.30f }) p.Box(wood, At(w / 2, y, -0.027f), right, w, 0.10f, 0.03f, 0, true, true, 0.4f);
                 Brace(p, wood, At(0.05f, 0.32f, -0.027f), At(w - 0.05f, h * 0.5f, -0.027f)); Brace(p, wood, At(0.05f, h * 0.5f + 0.10f, -0.027f), At(w - 0.05f, h - 0.30f, -0.027f));
             }
-            if (kind != "iron") foreach (float y in new[] { h < 1.3f ? 0.225f : 0.255f, h - (h < 1.3f ? 0.275f : 0.265f) }) p.Box(iron, At(w * 0.21f, y, h < 1.3f ? 0.027f : 0.016f), right, w * 0.40f, 0.035f, 0.008f);
+            if (kind is not ("iron" or "yard" or "bars" or "framed")) foreach (float y in new[] { h < 1.3f ? 0.225f : 0.255f, h - (h < 1.3f ? 0.275f : 0.265f) }) p.Box(iron, At(w * 0.21f, y, h < 1.3f ? 0.027f : 0.016f), right, w * 0.40f, 0.035f, 0.008f);
             p.Box(iron, At(w - 0.09f, h * 0.55f, 0.03f), right, 0.10f, 0.02f, 0.03f);
             return models[key] = p.Stock(key, "gate");
         }
@@ -81,15 +93,20 @@ namespace HardGraft.Game.TownPlan
             var d = (b - a).normalized; var n = new Vector3(-d.y, d.x, 0) * 0.04f; foreach (int s in new[] { 1, -1 }) { var z = Vector3.forward * (0.014f * s); if (s > 0) p.Face(m, b - n + z, a - n + z, a + n + z, b + n + z); else p.Face(m, a - n + z, b - n + z, b + n + z, a + n + z); }
         }
 
+        /// <summary>The sort of house it belongs to ("" for a park's).</summary>
+        static string Prof(TownData d, in TownData.Gate g) { var f = Front(g) * 0.7f; int k = TownExtras.InPlot(d, g.p - f); if (k < 0) k = TownExtras.InPlot(d, g.p + f); return k < 0 ? "" : d.profs[d.plots[k].prof]; }
+
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             var d = TownData.Load(); if (d == null) yield break; int n = 0;
             foreach (int i in d.gatesIn.In(cell))
             {
                 var g = d.gates[i]; string was = d.names[g.m]; bool iron = was is "qjcf5s36" or "vp2xcc5u", tall = g.h > 0 || iron, two = g.w > 1.8f; uint h = TownBuildings.Hash(i, 305);
-                string kind = iron ? "iron" : h % 10 < 3 ? "dark" : !tall && h % 10 < 5 ? "painted" : "wood"; float high = iron ? (g.w > 2 ? 1.7f : 1.25f) : tall ? g.h : 1.0f, post = tall && !iron ? 0.09f : 0.08f;
+                string prof = Prof(d, g); bool newer = prof is "modern" or "postwar" or "council";
+                // As high as the wall or fence it closes, never more: front gates come to the waist, side and yard gates to the top of the fence, and only parks and works have tall iron.
+                string kind = iron ? (was == "vp2xcc5u" ? "yard" : h % 10 < 5 ? "iron" : "bars") : newer && h % 10 < (tall ? 3 : 4) ? (tall && h % 10 < 1 ? "framed" : "slat") : h % 10 < 5 ? "dark" : !tall && h % 10 < 7 ? "painted" : "wood"; float high = iron ? (was == "vp2xcc5u" ? 2.0f : Park(d, i) ? 1.7f : two ? 1.15f : 1.1f) : tall ? g.h : 1.0f, post = tall && !iron ? 0.09f : 0.08f;
                 var root = new GameObject("gate").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(g.p.x, 0.02f, g.p.y), Quaternion.Euler(0, g.yaw, 0));
-                float leafW = (two ? g.w / 2 : g.w) - post - 0.02f; if (leafW < 0.4f) leafW = 0.4f; var mat = iron ? TownMaterials.Get("DarkIron") : TownMaterials.Get(kind == "dark" ? "BoardsDark" : kind == "painted" ? "White" : "Timber"); float inward = Inward(d, g); var list = new List<GateLeaf>(2);
+                float leafW = (two ? g.w / 2 : g.w) - post - 0.02f; if (leafW < 0.4f) leafW = 0.4f; var mat = iron ? TownMaterials.Get(kind == "yard" ? "Steel" : "DarkIron") : TownMaterials.Get(kind is "dark" or "slat" ? "BoardsDark" : kind == "painted" ? "White" : "Timber"); float inward = Inward(d, g); var list = new List<GateLeaf>(2);
                 foreach (int s in new[] { -1, 1 })
                 {
                     ModelStock.Put(Post(mat, post, high + 0.08f), parent, root.TransformPoint(new Vector3(s * (g.w / 2 - post / 2), 0, 0)), g.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
@@ -199,8 +216,8 @@ namespace HardGraft.Game.TownPlan
         }
         public static AudioClip Get(string name)
         {
-            if (clips.TryGetValue(name, out var c) && c != null) return c; const int hz = 22050; var rnd = new System.Random(name.Length * 77 + name[0]); float len = name.StartsWith("gate") ? 0.95f : name == "knock" ? 0.75f : 0.5f; var v = new float[(int)(hz * len)];
-            void Hit(float t0, float loud, float dead, params float[] tones) { int a = (int)(t0 * hz); float low = 0; for (int i = a; i < v.Length; i++) { float t = (i - a) / (float)hz, e = Mathf.Exp(-t * dead), s = 0; foreach (var f in tones) s += Mathf.Sin(t * f * 6.2832f); low += ((float)rnd.NextDouble() * 2 - 1 - low) * 0.35f; v[i] += loud * e * (s / tones.Length * 0.7f + low * Mathf.Exp(-t * dead * 3)); } }
+            if (clips.TryGetValue(name, out var c) && c != null) return c; const int hz = 22050; var rnd = new System.Random(name.Length * 77 + name[0]); float len = name.StartsWith("gate") || name is "screech" or "horn-long" ? 0.95f : name == "knock" ? 0.75f : 0.5f; var v = new float[(int)(hz * len)]; float low = 0;
+            void Hit(float t0, float loud, float dead, params float[] tones) { int a = (int)(t0 * hz); float hiss = 0; for (int i = a; i < v.Length; i++) { float t = (i - a) / (float)hz, e = Mathf.Exp(-t * dead), s = 0; foreach (var f in tones) s += Mathf.Sin(t * f * 6.2832f); hiss += ((float)rnd.NextDouble() * 2 - 1 - hiss) * 0.35f; v[i] += loud * e * (s / tones.Length * 0.7f + hiss * Mathf.Exp(-t * dead * 3)); } }
             if (name.StartsWith("gate"))
             {
                 bool iron = name.EndsWith("iron"); Hit(0, 0.5f, 45, iron ? 2100 : 420, iron ? 3170 : 910);
@@ -208,6 +225,10 @@ namespace HardGraft.Game.TownPlan
                 double ph = 0; for (int i = (int)(0.08f * hz); i < (int)(0.72f * hz); i++) { float t = i / (float)hz; float f = (iron ? 720 : 480) + 120 * Mathf.Sin(t * 9) + 60 * Mathf.Sin(t * 31); ph += f / hz; float saw = (float)(ph - System.Math.Floor(ph)) * 2 - 1; v[i] += saw * 0.07f * Mathf.Clamp01(Mathf.Sin(t * 47) + 0.35f) * Mathf.Sin((t - 0.08f) / 0.64f * Mathf.PI); }
                 Hit(0.76f, 0.6f, iron ? 18 : 38, iron ? 1300 : 190, iron ? 2550 : 330);
             }
+            else if (name.StartsWith("horn")) { float on = name == "horn" ? 0.28f : 0.8f; for (int i = 0; i < v.Length; i++) { float t = i / (float)hz, e = Mathf.Clamp01(t * 60) * Mathf.Clamp01((on - t) * 40); float a = Mathf.Repeat(t * 415, 1) * 2 - 1, b = Mathf.Repeat(t * 523, 1) * 2 - 1; low = low + (a + b - low) * 0.30f; v[i] = low * 0.33f * e; } }
+            else if (name == "screech") { float n1 = 0, ph = 0; for (int i = 0; i < v.Length; i++) { float t = i / (float)hz, e = Mathf.Clamp01(t * 30) * Mathf.Exp(-t * 3.2f); ph += (980 - 260 * t + 90 * Mathf.Sin(t * 83)) / hz; n1 += ((float)rnd.NextDouble() * 2 - 1 - n1) * 0.5f; v[i] = (Mathf.Sin(ph * 6.2832f) * 0.3f + n1 * 0.55f) * e; } }
+            else if (name == "thud") { Hit(0, 0.95f, 16, 62, 95); Hit(0.05f, 0.4f, 28, 180, 260); }
+            else if (name == "scuff") { Hit(0, 0.5f, 24, 120, 210); Hit(0.12f, 0.3f, 30, 160, 240); }
             else if (name == "knock") foreach (float t in new[] { 0f, 0.19f, 0.36f }) Hit(t, 0.8f, 42, 165, 285, 520);
             else foreach (float t in new[] { 0f, 0.09f, 0.21f }) Hit(t, 0.45f, 30, 880, 1430, 2210);
             for (int i = 0; i < v.Length; i++) v[i] = Mathf.Clamp(v[i], -0.95f, 0.95f); c = AudioClip.Create(name, v.Length, 1, hz, false); c.SetData(v, 0); return clips[name] = c;

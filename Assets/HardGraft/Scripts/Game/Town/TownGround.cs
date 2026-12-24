@@ -52,7 +52,9 @@ namespace HardGraft.Game.TownPlan
             if (!water) pen.Ground(TownMaterials.Tarmac, new Vector2(cell.xMin, cell.yMin), new Vector2(cell.xMax, cell.yMin), new Vector2(cell.xMax, cell.yMax), new Vector2(cell.xMin, cell.yMax), RoadY - 0.05f);
             // Gardens, yards, drives and paths.
             int k = 0;
-            foreach (int s in d.surfsIn.In(cell)) { var q = d.surfs[s]; pen.Ground(TownMaterials.Surface(d.surfaces[q.m]), q.a, q.b, q.c, q.d, (q.top == 0 ? PlotY : TopY + (q.top - 1) * 0.008f) + q.m * 0.0006f); if ((++k & 31) == 0) yield return null; }
+            foreach (int s in d.surfsIn.In(cell)) { var q = d.surfs[s]; string what = d.surfaces[q.m]; float y = (q.top == 0 ? PlotY : TopY + (q.top - 1) * 0.008f) + q.m * 0.0006f;
+                // Slabs, blocks and setts are laid square to the house, not to the compass.
+                if (what is "flags" or "block" or "patio" or "setts" && (q.b - q.a).sqrMagnitude > 0.01f) pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y, q.a, (q.b - q.a).normalized); else pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y); if ((++k & 31) == 0) yield return null; }
             yield return null;
             Markings(d, cell);
             yield return null;
@@ -155,11 +157,13 @@ namespace HardGraft.Game.TownPlan
             return stony;
         }
 
+        /// <summary>Which way the courses run in the pavement just asked about: along its street, from the back of the kerb.</summary>
+        Vector2 laid, laidFrom;
         /// <summary>What the piece of pavement just cut is laid with: as its nearest street's is.</summary>
         Material Footway(TownData d, RectInt cell)
         {
-            var p = Vector2.zero; for (int k = 0; k < part.n; k++) p += new Vector2(part.v[k].x, part.v[k].z); p /= part.n; float best = 1e9f; int street = -1;
-            foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out _) - s.w / 2; if (e < best - 0.01f) { best = e; street = g.street; } }
+            var p = Vector2.zero; for (int k = 0; k < part.n; k++) p += new Vector2(part.v[k].x, part.v[k].z); p /= part.n; float best = 1e9f; int street = -1; laid = Vector2.zero;
+            foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out _) - s.w / 2; if (e < best - 0.01f) { best = e; street = g.street; laid = (g.b - g.a).normalized; laidFrom = g.a - laid * g.at + new Vector2(-laid.y, laid.x) * (s.w / 2 + 0.125f); } }
             return street < 0 || d.streets[street].cls == TownData.Cls.Game ? TownMaterials.Flags : TownMaterials.Get(TownDistrict.Footway(d, street));
         }
 
@@ -240,7 +244,7 @@ namespace HardGraft.Game.TownPlan
         {
             int n = part.n; if (n < 3) return;
             for (int k = 0; k < n; k++) pts[k] = new Vector3(part.v[k].x, Height(f, part.v[k]), part.v[k].z);
-            pen.Ground(m, pts, n);
+            if (f == P && laid != Vector2.zero) pen.Ground(m, pts, n, laidFrom, laid); else pen.Ground(m, pts, n);
             if (f == K)
             {
                 // The kerb's face, down to the road.

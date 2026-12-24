@@ -1,8 +1,8 @@
 // The buildings the town may use (Docs/world/2-assets.md): W across the front, D deep, doors x from the middle (right as
-// the model faces you out of its front, +x), own: brings its own little front wall. And what each kind of street is built of.
+// the model faces you out of its front, +x), own: brings its own little front wall, gap: the opening in it (middle, width, how far back from the front). And what each kind of street is built of.
 export const H = {
-  '1wziw98c': { W: 5.25, D: 6.3, d: [-1.65], own: 1, y: 0.3 }, dfcrutfw: { W: 5.25, D: 6.3, d: [-1.63], own: 1, y: 0.3 }, k6ilm3yo: { W: 5.26, D: 5.5, d: [1.73] },
-  tyeutkk8: { W: 5.34, D: 6.9, d: [-1.61], own: 1, y: 0.85 }, o7qvar85: { W: 5.84, D: 6.3, d: [1.81] }, qfn6cfjv: { W: 4.91, D: 5.9, d: [1.48] },
+  '1wziw98c': { W: 5.25, D: 6.3, d: [-1.65], own: 1, y: 0.3, gap: [-1.7, 0.98, 0.12] }, dfcrutfw: { W: 5.25, D: 6.3, d: [-1.63], own: 1, y: 0.3, gap: [-1.7, 0.98, 0.12] }, k6ilm3yo: { W: 5.26, D: 5.5, d: [1.73] },
+  tyeutkk8: { W: 5.34, D: 6.9, d: [-1.61], own: 1, y: 0.85, gap: [-1.8, 0.8, 0.12] }, o7qvar85: { W: 5.84, D: 6.3, d: [1.81] }, qfn6cfjv: { W: 4.91, D: 5.9, d: [1.48] },
   ja6te2kh: { W: 5.68, D: 5.7, d: [-1.08] }, ypf7j95o: { W: 5.47, D: 5.5, d: [1.3] }, '4yptulcz': { W: 14.74, D: 5.9, d: [-4.71, -1.21, 2.37, 6.07], flats: 1 },
   q5992fok: { W: 13.2, D: 9, d: [-1.17, 1.17], pair: 1 }, u3y87se0: { W: 13.2, D: 9, d: [-1.08, 1.12], pair: 1 },
   ji1y3hr1: { W: 6.42, D: 6.2, d: [-1.49] }, '103qu7uv': { W: 6.59, D: 9.4, d: [-1.96] }, '38edw8ne': { W: 6.74, D: 6.1, d: [0] }, wp616slp: { W: 6.91, D: 5, d: [-0.53] }, kkm2fgkl: { W: 7.53, D: 4.3, d: [0] }, rx8tv15v: { W: 8.27, D: 5.6, d: [1.69] },

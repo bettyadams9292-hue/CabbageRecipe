@@ -32,6 +32,12 @@ export function detail(net, ps, land) {
   const bound = (kind, h, a, b, p) => { if (len(sub(b, a)) > 0.15) bounds.push({ kind, h, a, b, p: p.i }); };
   const yaw = (d) => Math.atan2(d[0], d[1]) * 180 / Math.PI;
 
+  // Gates added after the first plan are kept at the end, so every gate before them has the number it always had (saves use it).
+  const late = [];
+  /** How many in ten of the drives behind a wall or hedge have gates across them. */
+  const DRIVE_GATES = { villa: 0.7, edwardian: 0.4, interwar: 0.4, council: 0.25, postwar: 0.25 };
+  /** Iron goes with railings, villa walls and older brick; timber with hedges, pickets and the estates. */
+  const frontGate = (p, kind) => kind === 'villa' || ['victorian', 'edwardian', 'terrace'].includes(p.prof) && p.r2 < 0.7 || ['interwar', 'council'].includes(p.prof) && p.r2 < 0.35 ? I.gIron : I.gGarden;
   // A pair or row decides its fronts together, so neighbours' boundaries agree where they meet.
   const front = (p) => {
     const pr = P[p.prof], h = H[p.model]; if (h.own || p.set < 0.8) return 'none';
@@ -75,9 +81,12 @@ export function detail(net, ps, land) {
     if (p.front !== 'none') {
       const kind = p.front === 'lowhedge' ? 'lowwall' : p.front, hh = LOW[kind], e0 = 0.0; let z = 0.12, x = e0; for (let t = 0; t <= W; t += 0.5) z = Math.max(z, 0.12 + Math.max(0, 0.05 - land.roadAt(at(t, 0))));
       const run = (a, b) => { if (b - a > 0.25) { bound(kind, hh, at(a, z), at(b, z), p); if (p.front === 'lowhedge') bound('hedge', 1.3, at(a, z + 0.45), at(b, z + 0.45), p); } };
-      for (const [a, b, what] of openings) { run(x, a); x = b; const c = at((a + b) / 2, z); if (what === 'gate' && kind !== 'hedge' ? p.r1 < 0.85 : what === 'gate' && p.r1 < 0.5) gates.push({ m: kind === 'villa' ? I.gIron : I.gGarden, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); if (what === 'works') gates.push({ m: I.gWorks, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); }
+      for (const [a, b, what] of openings) { run(x, a); x = b; const c = at((a + b) / 2, z); if (what === 'gate') { const g = { m: frontGate(p, kind), at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }; (kind !== 'hedge' ? p.r1 < 0.85 : p.r1 < 0.5) ? gates.push(g) : late.push(g); }
+        if (what === 'drive' && p.r2 < (DRIVE_GATES[p.prof] || 0) && p.set >= 4.4) { p.gated = true; late.push({ m: kind === 'villa' || p.r1 < 0.6 ? I.gIron : I.gGarden, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); } if (what === 'works') gates.push({ m: I.gWorks, at: c, yaw: yaw(p.h.face), w: b - a, h: 0, p: p.i }); }
       run(x, W);
     }
+    // ---- a house that brings its own front wall leaves an opening in it with no gate: hang one there
+    if (h.own && h.gap && !commercial) { const [x, w, back] = h.gap, c = add(add(p.h.front, mul(p.h.right, x)), mul(n, back)); late.push({ m: p.r2 < 0.8 ? I.gIron : I.gGarden, at: c, yaw: yaw(p.h.face), w, h: 0, p: p.i }); }
     // ---- side boundaries, one per shared line
     const [sk, sh] = pr.side; p.gate = null;
     for (const [f, d, D, outer, gap, sgn] of [[f0, d0, D0, p.first && p.half !== 1, gap0, -1], [f1, d1, D1, p.last && p.half !== 0, gap1, 1]]) {
@@ -105,7 +114,7 @@ export function detail(net, ps, land) {
       const [d, X] = x0 === 0 ? [d0, 0] : [d1, W], e = X + dot(d, u) * z / dot(d, n); if (x0 === 0 ? e < -0.25 : e > W + 0.25) bound('fence', 1.7, at(X, z), at(e, z), p);
     }
     // ---- a car on the drive
-    if (drive && !works && r() < 0.62) { const z = Math.min(p.set + 2.4, Math.max(2.9, p.set - 0.4)), c = at((drive[0] + drive[1]) / 2, z); cars.push({ at: c, yaw: yaw(r() < 0.75 ? n : mul(n, -1)), k: Math.floor(r() * 997) }); }
+    if (drive && !works && r() < 0.62) { const z = Math.max(p.gated ? 3.9 : 0, Math.min(p.set + 2.4, Math.max(2.9, p.set - 0.4))), c = at((drive[0] + drive[1]) / 2, z); cars.push({ at: c, yaw: yaw(r() < 0.75 ? n : mul(n, -1)), k: Math.floor(r() * 997) }); }
     if (commercial) {
       if (shop && !h.parade) { const c = at(W * 0.5, Math.min(hb + 1.0, (hb + Math.min(D0, D1)) / 2)); if (Math.min(D0, D1) - hb > 2) items.push({ m: 'bin.trade', at: at(W * (0.25 + 0.5 * p.r1), hb + 0.8), yaw: yaw(n), p: p.i }); if (Math.min(D0, D1) - hb > 7 && r() < 0.5) cars.push({ at: at(W / 2, Math.min(D0, D1) - 3.2), yaw: yaw(n), k: Math.floor(r() * 997), van: r() < 0.5 }); }
       if (works) { for (let k = 0; k < 2; k++) if (r() < 0.7 && p.set > 6) cars.push({ at: at(k ? W - 2 : 2, 3.6), yaw: yaw(n), k: Math.floor(r() * 997), van: r() < 0.45 }); }
@@ -144,5 +153,6 @@ export function detail(net, ps, land) {
   // Nothing stands on a road or pavement: runs that stray over one are cut back to the plot side of it.
   const inside = (o, p) => Math.min(...o.q.map((v, i) => { const u = sub(o.q[(i + 1) % 4], v); return Math.abs((p[0] - v[0]) * u[1] - (p[1] - v[1]) * u[0]) / (len(u) || 1); }));
   const cut = trim(bounds, (q, b) => { if (land.roadAt(q) <= -0.12 || land.laneAt(q) <= -0.2) return false; const o = plotAt(q); return !o || o.i === b.p || inside(o, q) < 0.6; });
+  gates.push(...late);
   return { bounds: cut, gates, items, surf, cars, drops, errs, plotAt };
 }

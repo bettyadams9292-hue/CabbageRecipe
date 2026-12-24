@@ -24,6 +24,16 @@ namespace HardGraft.Game.TownPlan
             for (int i = 0; i < count; i++) { var a = q[i]; var c = q[(i + 1) % count]; area += a.x * c.z - c.x * a.z; p.v.Add(a - origin); p.n.Add(Vector3.up); p.t.Add(East); p.uv.Add(new Vector2(a.x, a.z)); }
             for (int i = 2; i < count; i++) { p.i.Add(b); if (area < 0) { p.i.Add(b + i - 1); p.i.Add(b + i); } else { p.i.Add(b + i); p.i.Add(b + i - 1); } }
         }
+        /// <summary>The same, laid square to a line: courses run along <paramref name="u"/>, counted from <paramref name="from"/>.</summary>
+        public void Ground(Material m, Vector3[] q, int count, Vector2 from, Vector2 u)
+        {
+            if (count < 3) return; var p = Of(m); int b = p.v.Count; Ground(m, q, count); var t = new Vector4(u.x, 0, u.y, -1);
+            for (int i = 0; i < count; i++) { float x = q[i].x - from.x, z = q[i].z - from.y; p.uv[b + i] = new Vector2(x * u.x + z * u.y, -x * u.y + z * u.x); p.t[b + i] = t; }
+        }
+        public void Ground(Material m, Vector2 a, Vector2 b, Vector2 c, Vector2 d, float y, Vector2 from, Vector2 u)
+        {
+            four[0] = new Vector3(a.x, y, a.y); four[1] = new Vector3(b.x, y, b.y); four[2] = new Vector3(c.x, y, c.y); four[3] = new Vector3(d.x, y, d.y); Ground(m, four, 4, from, u);
+        }
         readonly Vector3[] four = new Vector3[4];
         public void Ground(Material m, Vector2 a, Vector2 b, Vector2 c, Vector2 d, float y)
         {

@@ -5,12 +5,12 @@ using UnityEngine;
 namespace HardGraft.Game
 {
     /// <summary>
-    /// A street lamp that comes on at dusk. Every lamp's head glows; the light on the ground comes from a pool of eight
+    /// A street lamp that comes on at dusk. Every lamp's head glows; the light on the ground comes from a pool of twelve
     /// (the web's GameRenderer lampPool: 0xffb070, 12 m), given to the lamps nearest you. DaylightSystem runs it.
     /// </summary>
     public sealed class StreetLamp : MonoBehaviour
     {
-        const int Pool = 8;
+        const int Pool = 12;
         static readonly List<StreetLamp> all = new List<StreetLamp>();
         public enum Kind { Sodium, Led }
         /// <summary>The old orange street light and the white one that has mostly taken its place (about 4000 K).</summary>

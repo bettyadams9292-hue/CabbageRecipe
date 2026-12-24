@@ -39,8 +39,28 @@ namespace HardGraft.Game.TownPlan
                 var x = norm * Matrix4x4.TRS(root.localPosition, root.localRotation, root.localScale) * root.worldToLocalMatrix * r.transform.localToWorldMatrix;
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
-            if (id == Office) Porch(m);
+            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw") Gateway(m, -2.16f, -1.24f);
             return models[id] = m;
+        }
+
+        /// <summary>
+        /// Two of the terraced houses came with a melted black bar across the opening in their front wall, where a gate had
+        /// been. A copy without it stands in the town (the model itself is untouched) and a real gate hangs there (detail.mjs).
+        /// </summary>
+        static void Gateway(Model m, float x0, float x1)
+        {
+            foreach (var p in m.parts)
+            {
+                if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var inside = new bool[v.Length]; float front = m.size.z / 2;
+                for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); inside[i] = q.x > x0 && q.x < x1 && q.y > 0.42f && q.y < 1.25f && q.z > front - 1.0f; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " gateway"; mesh.hideFlags = HideFlags.DontSave; bool any = false;
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) if (inside[t[i]] && inside[t[i + 1]] && inside[t[i + 2]]) { t[i + 1] = t[i + 2] = t[i]; any = true; }
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                if (any) p.mesh = mesh; else Object.DestroyImmediate(mesh);
+            }
         }
 
         const string Office = "rl5wrk3s";
