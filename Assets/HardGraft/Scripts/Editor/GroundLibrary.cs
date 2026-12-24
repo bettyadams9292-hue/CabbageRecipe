@@ -37,7 +37,7 @@ namespace HardGraft.EditorTools
             // From the asset library (09_MATERIALS_AND_TEXTURES, Poly Haven CC0), at true size: a course of brick is 75 mm.
             Wall("BrickRed", "ph_red_brick_03", 1.05f, C(124, 80, 66)); Wall("BrickSoot", "ph_brick_wall_10", 1.65f, C(78, 61, 55)); Wall("BrickBuff", "ph_factory_brick", 1.2f, C(150, 126, 97));
             Wall("Stone", "ph_sandstone_blocks", 1.9f, C(120, 108, 92)); Wall("Boards", "ph_weathered_planks", 1.15f, C(112, 93, 74)); Wall("BoardsDark", "ph_weathered_planks", 1.15f, C(70, 56, 46));
-            Wall("Cladding", "ph_box_profile", 2f, C(112, 118, 121), 0.32f); Wall("Shutter", "ph_metal_shutter", 2.5f, C(146, 149, 152), 0.35f);
+            Wall("Tactile", "ph_tactile", 1.6f, C(132, 70, 57), 0.14f); Wall("Cladding", "ph_box_profile", 2f, C(112, 118, 121), 0.32f); Wall("Shutter", "ph_metal_shutter", 2.5f, C(146, 149, 152), 0.35f);
             Plain("Signs", TownTex + "Signs.png", 0.35f); Cut("Litter", 0.4f); Cut("Tags", 0.35f); Glass("ClearGlass", new Color(0.62f, 0.74f, 0.74f, 0.16f), 0.94f); Glass("GlassMark", new Color(0.9f, 0.9f, 0.86f, 0.7f), 0.3f);
             AssetDatabase.SaveAssets(); Debug.Log("[ground] surface library made");
         }

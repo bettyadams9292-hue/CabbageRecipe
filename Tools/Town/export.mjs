@@ -62,7 +62,7 @@ const body = new W(); { const w = body;
   w.l(S.signs, (s) => { w.s(s.name); w.p(s.at); w.f(s.yaw); });
   w.l(S.flat, (f) => { w.u16(nameId(f.m)); w.p(f.at); w.f(f.yaw); });
   w.l(S.stops, (s) => { w.u16(s.street); w.p(s.at); w.f(s.yaw); w.u8(s.shelter); });
-  w.l([...D.drops, ...S.zebras.flatMap((z) => z.ends.map((e) => ({ p: e, w: 2.6 })))], (d) => { w.p(d.p); w.f(d.w); });
+  w.l([...D.drops, ...S.zebras.flatMap((z) => z.ends.map((e) => ({ p: e, w: 4.4 })))], (d) => { w.p(d.p); w.f(d.w); });
   w.l(S.zebras, (z) => { w.u16(z.street); w.p(z.at); w.f(z.yaw); });
   w.pts(RIVER); w.pts(CANAL); w.pts(BURN); w.pts(RAIL);
   w.l([...OPEN.map((o) => [o.n, o.k, o.pts]), ...BEHIND.filter((b) => !OPEN.some((o) => o.n === b[0])).map((b) => [b[0], b[1], [[b[2], b[3]]]])], ([n, k, pts]) => { w.s(n); w.u8(KIND.indexOf(k)); w.pts(pts); });
@@ -78,5 +78,5 @@ const sheet = (p) => [p[0] + 1600, 1000 - p[1]], placements = net.game.streets.m
 for (const g of net.game.streets) if (g.side) placements.find((p) => p.id === g.host).mouths.push({ x: g.hostX, half: g.c + (g.c === 0 ? 2.6 : 2.5) });
 w.s(JSON.stringify(placements)); const file = Buffer.concat([w.b.subarray(0, w.n), body.b.subarray(0, body.n)]);
 const bad = errs.length; if (!bad || process.argv.includes('--force')) { writeFileSync('Assets/HardGraft/Resources/World/town.bytes', file); console.log(`town.bytes ${(file.length / 1e6).toFixed(2)} MB`); } else console.log('not written:', bad, 'problems');
-writeFileSync('Logs/town/plan.json', JSON.stringify({ S: net.S.map((s) => ({ name: s.name, cls: s.cls, w: s.w, fw: s.fw, line: s.line })), ps: ps.map((p) => ({ seed: Math.floor(p.r0 * 2 ** 30), set: p.set, half: p.half === undefined ? 0 : p.half + 1, yaw: p.h.yaw, at: p.h.p, prof: p.prof, q: p.q, fp: p.h.fp, no: p.no, st: p.street, model: p.model })), D: { surf: D.surf, bounds: D.bounds, gates: D.gates, items: D.items, cars: D.cars }, st: S, errs }));
+writeFileSync('Logs/town/plan.json', JSON.stringify({ zebras: S.zebras.map((z) => ({ at: z.at, yaw: z.yaw, ends: z.ends })), S: net.S.map((s) => ({ name: s.name, cls: s.cls, w: s.w, fw: s.fw, line: s.line })), ps: ps.map((p) => ({ seed: Math.floor(p.r0 * 2 ** 30), set: p.set, half: p.half === undefined ? 0 : p.half + 1, yaw: p.h.yaw, at: p.h.p, prof: p.prof, q: p.q, fp: p.h.fp, no: p.no, st: p.street, model: p.model })), D: { surf: D.surf, bounds: D.bounds, gates: D.gates, items: D.items, cars: D.cars }, st: S, errs }));
 writeFileSync('Logs/town/land.bin', Buffer.from(G.under)); lap('writing'); console.log(' seconds:', laps.join(', '));

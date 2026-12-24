@@ -93,9 +93,33 @@ namespace HardGraft.Game.TownPlan
                 case "made.pot.lavender": return Potted(p, id, Terracotta, 0.17f, 0.27f, "ns131", 0.66f);
                 case "made.pot.laurel": return Potted(p, id, Paint(new Color(0.42f, 0.43f, 0.42f), 0.15f), 0.23f, 0.42f, "ns126", 0.42f);
                 case "made.pot.hydrangea": return Potted(p, id, Paint(new Color(0.16f, 0.24f, 0.36f), 0.55f), 0.21f, 0.34f, "ns127", 0.52f);
-                default: role = id.StartsWith("made.yard.") ? TownYard.Draw(p, id) : null; if (role == null) { Debug.LogWarning("[town] nothing made called " + id); return null; } break;
+                default: if (id.StartsWith("made.sign.uk.")) { Traffic(p, id[13] - '0'); role = "street.sign"; break; } if (id.StartsWith("made.aboard.")) { Chalkboard(p, int.Parse(id.Substring(12))); role = "street.aboard"; break; } role = id.StartsWith("made.yard.") ? TownYard.Draw(p, id) : null; if (role == null) { Debug.LogWarning("[town] nothing made called " + id); return null; } break;
             }
             return p.Stock(id, role);
+        }
+
+        static Material traffic;
+        /// <summary>A traffic sign with the Department for Transport's own face (Resources/World/TrafficSigns.png, Open Government Licence: the backs are the row below):
+        /// 0 give way, 1 zebra crossing ahead, 2 children, 3 parking. The plate is cut to its shape, 2.1 m up.</summary>
+        static void Traffic(MeshPen p, int cell)
+        {
+            if (traffic == null) { traffic = new Material(StreetKit.Lit) { name = "traffic signs", hideFlags = HideFlags.DontSave }; traffic.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/TrafficSigns")); traffic.SetFloat("_Smoothness", 0.45f); traffic.SetFloat("_AlphaClip", 1); traffic.SetFloat("_Cutoff", 0.5f); traffic.EnableKeyword("_ALPHATEST_ON"); traffic.SetOverrideTag("RenderType", "TransparentCutout"); traffic.renderQueue = 2450; }
+            float w = cell == 3 ? 0.50f : 0.64f, y = 2.05f, u0 = cell * 0.25f, u1 = u0 + 0.25f; p.Lathe(Paint(Grey, 0.4f), Vector3.zero, 10, 0.038f, 0, 0.038f, y + w * (cell == 0 ? 0.80f : 0.62f), 0, y + w * (cell == 0 ? 0.81f : 0.63f));
+            foreach (int k in new[] { 1, -1 }) { float z = 0.044f + (k > 0 ? 0.006f : 0); Vector3 a = new Vector3(k * w / 2, y, z), b = new Vector3(-k * w / 2, y, z), up = Vector3.up * w; float v = k > 0 ? 0.5f : 0; p.Face(traffic, a, b, b + up, a + up, new Vector2(k > 0 ? u0 : u1, v), new Vector2(k > 0 ? u1 : u0, v), new Vector2(k > 0 ? u1 : u0, v + 0.5f), new Vector2(k > 0 ? u0 : u1, v + 0.5f)); }
+            foreach (float q in new[] { 0.30f, 0.62f }) if (cell != 1 && cell != 2 || q < 0.5f) p.Box(Paint(Galv, 0.4f), new Vector3(0, y + w * q, 0.02f), Vector3.right, 0.10f, 0.03f, 0.045f);
+        }
+
+        static Material chalk;
+        /// <summary>A shop's A-board, a metre high, chalked with what that trade has on (Resources/World/ShopBoards.png, eight across, two down).</summary>
+        static void Chalkboard(MeshPen p, int cell)
+        {
+            if (chalk == null) { chalk = new Material(StreetKit.Lit) { name = "chalkboards", hideFlags = HideFlags.DontSave }; chalk.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/ShopBoards")); chalk.SetFloat("_Smoothness", 0.12f); }
+            float u0 = cell % 8 / 8f, u1 = u0 + 0.125f, v0 = cell < 8 ? 0.5f : 0, v1 = v0 + 0.5f; var wood = TownMaterials.Get("Timber");
+            foreach (int k in new[] { 1, -1 })
+            {
+                Vector3 a = new Vector3(-0.3f * k, 0.02f, 0.24f * k), b = new Vector3(0.3f * k, 0.02f, 0.24f * k), up = new Vector3(0, 0.98f, -0.22f * k), t = Vector3.forward * (0.024f * k); p.Face(wood, b, a, a + up, b + up); p.Face(wood, a - t, b - t, b + up - t, a + up - t); p.Face(wood, a, a - t, a + up - t, a + up); p.Face(wood, b - t, b, b + up, b + up - t); p.Face(wood, b + up, a + up, a + up - t, b + up - t);
+                var q = Vector3.forward * (0.004f * k); Vector3 a1 = Vector3.Lerp(a, b, 0.06f) + up * 0.07f + q, b1 = Vector3.Lerp(a, b, 0.94f) + up * 0.07f + q, u = up * 0.88f; p.Face(chalk, b1, a1, a1 + u, b1 + u, new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u1, v1), new Vector2(u0, v1));
+            }
         }
 
         static Material Terracotta => Paint(new Color(0.50f, 0.24f, 0.15f), 0.12f);

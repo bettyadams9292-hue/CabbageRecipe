@@ -385,6 +385,13 @@ namespace HardGraft.Game.TownPlan
             Vector2 u = z.Along, v = new Vector2(u.y, -u.x); float w = d.streets[z.street].w / 2; const float deep = 1.2f;
             int n = Mathf.Max(3, Mathf.RoundToInt((2 * w - 0.5f) / 1.1f)); float step = (2 * w - 0.5f) / n;
             for (int i = 0; i < n; i++) { var c = z.p + v * (-w + 0.25f + step * (i + 0.5f)); Line(cell, c - u * deep, c + u * deep, step * 0.52f); }
+            // Red blister paving where the kerb drops, so somebody who can't see the crossing can feel it: six slabs wide, three deep, down the slope.
+            var red = TownMaterials.Get("Tactile");
+            foreach (int side in new[] { -1, 1 })
+            {
+                var o = z.p + v * (side * (w + KerbWide)) - u * 1.2f; if (!Cells.Owns(cell, new Vector3(o.x, 0, o.y))) continue; float Y(float c) => Mathf.Lerp(RoadY + 0.02f, PaveY, (c - KerbWide) / 1.1f) + 0.007f;   // a straight ramp: never under the pavement it lies on
+                foreach (var (c0, c1) in new[] { (0f, 1.10f), (1.10f, 1.2f) }) { Vector2 q0 = o + v * (side * c0), q1 = o + v * (side * c1), e = u * 2.4f; pen.Ground(red, new[] { new Vector3(q0.x, Y(c0 + KerbWide), q0.y), new Vector3(q0.x + e.x, Y(c0 + KerbWide), q0.y + e.y), new Vector3(q1.x + e.x, Y(c1 + KerbWide), q1.y + e.y), new Vector3(q1.x, Y(c1 + KerbWide), q1.y) }, 4, o, u); }
+            }
             foreach (int way in new[] { -1, 1 })
             {
                 for (float x = -w + 0.3f; x + 0.5f < w; x += 0.8f) { var a = z.p + u * (way * (deep + 1.1f)) + v * x; Line(cell, a, a + v * 0.5f, 0.15f); }

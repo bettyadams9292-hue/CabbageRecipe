@@ -8,7 +8,8 @@ using UnityEngine.Rendering;
 namespace HardGraft.Game.TownPlan
 {
     /// <summary>
-    /// What's behind the glass of the town's shops: sixteen windows painted for the game (Resources/World/ShopDisplays.png),
+    /// What's behind the glass of the town's shops: sixteen shops and eight offices, little rooms built and
+    /// lit in Tools/Shops/windows.py and rendered from the pavement (Resources/World/ShopDisplays.png),
     /// the one that goes with the name over the door. Lit from inside in opening hours; after that only the late ones are.
     /// Where each pane is was measured off the models (Resources/World/shopglass.txt).
     /// </summary>
@@ -41,7 +42,7 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>By what's over the door: a trade's own, or what a chain's name says it sells.</summary>
-        static int Display(string text)
+        public static int Display(string text)
         {
             text = text.ToUpperInvariant(); (string word, int cell)[] By = { ("BAKE", 0), ("GREGG", 0), ("PAST", 0), ("BUTCH", 1), ("NEWS", 2), ("LAUND", 3), ("PHARM", 4), ("BOOT", 4), ("CAFE", 5), ("COFFEE", 5), ("COSTA", 5), ("GREASY", 5), ("HARDW", 6), ("TOOL", 6), ("SHOE", 6), ("DRY CL", 7), ("FLOR", 8), ("GREENG", 8), ("BARB", 9), ("HAIR", 9), ("OPTIC", 10), ("SPEC", 10), ("PET", 11), ("CARD", 12), ("TRAVEL", 12), ("GIFT", 12), ("POUND", 12), ("TAILOR", 13), ("SEW", 13), ("PRIM", 13), ("JD", 13), ("SPORT", 13), ("KEBAB", 14), ("PIZZA", 14), ("CHICK", 14), ("CLUCK", 14), ("DONER", 14), ("CODFATHER", 14), ("CHIPS", 14), ("MUNCH", 14), ("NAILED", 9), ("LADSB", 15), ("DEBT", 15), ("PUFF", 15), ("CURRUP", 15), ("WRONGM", 12), ("CARPET", 12), ("CASH", 15), ("PHONE", 15), ("CURRY", 15), ("BOOZE", 2), ("STORE", 2), ("MART", 2), ("SPAR", 2) };
             foreach (var (word, cell) in By) if (text.Contains(word)) return cell; int h = 7; foreach (char c in text) h = h * 31 + c; return new[] { 2, 12, 13, 15 }[(h & 0x7fffffff) % 4];
@@ -54,13 +55,13 @@ namespace HardGraft.Game.TownPlan
             pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool any = false;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; if (!all.TryGetValue(id, out var list) || TownBuildings.Hash(p.seed, 421) % 100 < 7) continue;   // one in fifteen stands empty
-                string text = TownShopSigns.Text(d, p); int k = Display(text ?? "STORE"); var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, 0.01f, p.house.y); var m = Late(k) ? late : day; int n = 0;
+                var p = d.plots[i]; string id = d.models[p.model]; bool office = id == "xxjwcyov"; if (!all.TryGetValue(id, out var list)) continue;   // (one shop in fifteen stands empty, to let)
+                int k = office ? 16 + TownShopSigns.Office(p) : TownBuildings.Hash(p.seed, 421) % 100 < 7 ? 21 : Display(TownShopSigns.Trade(d, p) ?? "STORE"); var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, 0.01f, p.house.y); var m = Late(k) ? late : day; int n = 0;
                 foreach (var q in list)
                 {
                     // Its cell of the sheet, cut to the shape of the pane; the second pane shows the other end of the shop.
-                    float tall = q.v1 - q.v0, share = Mathf.Min(1, (q.u1 - q.u0) / tall * 0.75f), left = list.Count == 1 ? (1 - share) / 2 : n == 0 ? 0 : 1 - share, cx = (k % 4) * 0.25f, cy = 0.75f - (k / 4) * 0.25f; const float e = 0.002f; n++;
-                    Vector3 P(float u, float v) => o + turn * new Vector3(-u, v, q.z); Vector2 T(float u, float v) => new Vector2(cx + e + (0.25f - 2 * e) * (left + share * u), cy + e + (0.25f - 2 * e) * v);
+                    float tall = q.v1 - q.v0, share = Mathf.Min(1, (q.u1 - q.u0) / tall * 0.75f), left = list.Count == 1 || k is 21 or 22 ? (1 - share) / 2 : n == 0 ? 0 : 1 - share, cx = (k % 4) * 0.25f, cy = 1 - (k / 4 + 1) / 6f; const float e = 0.002f; n++;
+                    Vector3 P(float u, float v) => o + turn * new Vector3(-u, v, q.z); Vector2 T(float u, float v) => new Vector2(cx + e + (0.25f - 2 * e) * (left + share * u), cy + e + (1 / 6f - 2 * e) * v);
                     pen.Face(m, P(q.u0, q.v0), P(q.u1, q.v0), P(q.u1, q.v1), P(q.u0, q.v1), T(0, 0), T(1, 0), T(1, 1), T(0, 1)); any = true;
                 }
                 yield return null;

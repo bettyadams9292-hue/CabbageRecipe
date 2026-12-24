@@ -14,11 +14,17 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Commercial streets: shopfronts, signs, UK road signs. Hedges, fences, walls and bollard from the new models (imported, not placed).
-2. Roads and pavements from the library (patched tarmac, tactile paving, stains under sills).
+1. Hedges, fences, walls and bollard from the new models (imported, not placed).
+2. Roads and pavements from the library (patched tarmac, stains under sills).
 3. Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
 
 ## Development log
+- **24 Dec 21:00, shopping streets and road signs (whole map):** 24 shop and office windows built as small lit rooms and rendered
+  (`Tools/Shops/windows.py`: needs Blender's Python and a font; `ShopDisplays.png`) in place of flat drawn ones; independents named by the
+  town (a third with a name of their own, each at most twice, most a family's); hanging signs on 38 in 100; chalkboards by trade
+  (`ShopBoards.png`); offices named over the arches, with the room to match; empty shops say To Let. Red blister paving at all 14 zebra
+  crossings. Traffic signs with the Department for Transport's own faces (`TrafficSigns.png`, Open Government Licence v3.0, from the
+  library's sign-faces): give way, zebra ahead, children by schools, parking.
 - **24 Dec 20:20, industrial areas (all 162 works plots, whole map):** the yards were bare concrete. Each now holds what its firm deals in
   (tyres, scaffold tubes and boards, tanks, pallets, trailers, gas cages, stillages; `Tools/Town/yards.mjs`, `TownYard.cs`), about 1,300
   things, with the way round from the gate kept clear. Sheds and units have gutters, downpipes, shutter housings and guides, door posts,
