@@ -901,7 +901,7 @@ namespace HardGraft.Game
                 StreetBuilder.Build(level, new StreetBuildSpec { far = true, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, cutGroundBefore = p.minX + p.maxX - p.cutGroundBefore, cutBuildingsBefore = p.minX + p.maxX - p.cutBuildingsBefore, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
             }
             catch (System.Exception ex) { Debug.LogException(ex); }
-            ClearOtherRoads(root, p);
+            ClearOtherRoads(root, p); World.Land.Street(root);
             return root;
         }
 

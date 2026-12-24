@@ -102,8 +102,9 @@ namespace HardGraft.Game.Traffic
             return true;
         }
 
-        public void Add(in CarLook c)
+        public void Add(in CarLook flat)
         {
+            var c = flat; World.Land.Sit(ref c.at, ref c.turn);
             var m = lib.models[c.model];
             var mid = c.at + Vector3.up;
             if (!Seen(mid, m.size.z / 2)) return;

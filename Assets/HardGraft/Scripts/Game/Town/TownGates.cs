@@ -43,7 +43,7 @@ namespace HardGraft.Game.TownPlan
             now = Mathf.MoveTowards(now, want, Time.deltaTime * (40 + Mathf.Abs(want - now) * 3.2f)); Turn(); if (!Mathf.Approximately(now, want)) return;
             // Only a shut gate stops you: open or swinging, it can't pin anyone against a wall.
             if (want != 0) { enabled = false; return; }
-            if (solid != null && !solid.enabled) { var p = transform.InverseTransformPoint(You); if (p.x > -0.45f && p.x < solid.size.x + 0.45f && Mathf.Abs(p.z) < 0.45f) return; solid.enabled = true; }
+            if (solid != null && !solid.enabled) { var p = transform.InverseTransformPoint(new Vector3(You.x, transform.position.y, You.z)); if (p.x > -0.45f && p.x < solid.size.x + 0.45f && Mathf.Abs(p.z) < 0.45f) return; solid.enabled = true; }
             enabled = false;
         }
     }
@@ -242,7 +242,7 @@ namespace HardGraft.Game.TownPlan
         static void Forget() => clips.Clear();
         public static void Play(string name, Vector3 at, float loud)
         {
-            if (!Application.isPlaying) return; var c = Get(name); var go = new GameObject("sound " + name); go.transform.position = at; var s = go.AddComponent<AudioSource>(); s.clip = c; s.volume = loud; s.spatialBlend = 1; s.minDistance = 1.5f; s.maxDistance = 22; s.rolloffMode = AudioRolloffMode.Linear; s.pitch = Random.Range(0.93f, 1.07f); s.Play(); Object.Destroy(go, c.length + 0.3f);
+            if (!Application.isPlaying) return; var c = Get(name); var go = new GameObject("sound " + name); go.transform.position = at + Vector3.up * Land.At(at.x, at.z); var s = go.AddComponent<AudioSource>(); s.clip = c; s.volume = loud; s.spatialBlend = 1; s.minDistance = 1.5f; s.maxDistance = 22; s.rolloffMode = AudioRolloffMode.Linear; s.pitch = Random.Range(0.93f, 1.07f); s.Play(); Object.Destroy(go, c.length + 0.3f);
         }
         public static AudioClip Get(string name)
         {

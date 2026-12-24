@@ -575,7 +575,7 @@ namespace HardGraft.Game.People
         {
             var cam = Camera.main;
             if (cam == null) return false;
-            var v = cam.WorldToViewportPoint(at + Vector3.up);
+            var v = cam.WorldToViewportPoint(at + Vector3.up * (1 + World.Land.At(at.x, at.z)));
             float m = 0.05f * margin;
             return v.z > 0 && v.x > -m && v.x < 1 + m && v.y > -m - 0.2f && v.y < 1.2f + m;
         }
@@ -777,11 +777,11 @@ namespace HardGraft.Game.People
                 {
                     c.stale = false;
                     var v = new Vector3(c.f.vel.x, 0, c.f.vel.z);
-                    for (int k = 8; k > 0; k--) { Place(c, at - v * (0.05f * k)); c.view.Render(0.05f, Time.time - 0.05f * k, 0); }
+                    for (int k = 8; k > 0; k--) { Place(c, at - v * (0.05f * k)); c.view.Render(0.05f, Time.time - 0.05f * k, World.Land.At(at.x, at.z)); }
                     Place(c, at);
                     c.slack = 0.05f;
                 }
-                c.view.Render(c.slack, Time.time, 0);
+                c.view.Render(c.slack, Time.time, World.Land.At(at.x, at.z));
                 c.slack = 0;
             }
         }

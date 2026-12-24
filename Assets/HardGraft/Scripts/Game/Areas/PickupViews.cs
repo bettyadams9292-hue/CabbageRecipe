@@ -43,7 +43,7 @@ namespace HardGraft.Game.Areas
         {
             var root = new GameObject("Cash");
             root.transform.SetParent(parent, false);
-            root.transform.position = at;
+            root.transform.position = at + Vector3.up * World.Land.At(at.x, at.z);
             var note = new Color(0.55f, 0.72f, 0.45f);
             Box(root.transform, "note", new Vector3(0, 0.01f, 0), new Vector3(0.15f, 0.01f, 0.08f), note).transform.localRotation = Quaternion.Euler(0, 20, 0);
             Box(root.transform, "note", new Vector3(0.05f, 0.02f, 0.03f), new Vector3(0.15f, 0.01f, 0.08f), note).transform.localRotation = Quaternion.Euler(0, -35, 0);
@@ -55,7 +55,7 @@ namespace HardGraft.Game.Areas
         {
             var root = new GameObject("Item " + (d != null ? d.id : "?"));
             root.transform.SetParent(parent, false);
-            root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            root.transform.SetPositionAndRotation(at + Vector3.up * World.Land.At(at.x, at.z), Quaternion.Euler(0, yaw, 0));
             var c = Hex(d?.colour, new Color(0.7f, 0.7f, 0.7f));
             if (d != null && d.weapon != null)
             {
@@ -74,7 +74,7 @@ namespace HardGraft.Game.Areas
         {
             var root = new GameObject("Breakable " + kind);
             root.transform.SetParent(parent, false);
-            root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            root.transform.SetPositionAndRotation(at + Vector3.up * World.Land.At(at.x, at.z), Quaternion.Euler(0, yaw, 0));
             var wood = kind == "boxes" ? new Color(0.62f, 0.48f, 0.3f) : new Color(0.5f, 0.36f, 0.2f);
             float h = kind == "pallet" ? 0.15f : kind == "boxes" ? 0.9f : 0.8f;
             Box(root.transform, kind, new Vector3(0, h / 2, 0), new Vector3(half.x * 2, h, half.y * 2), wood, true);

@@ -186,7 +186,7 @@ namespace HardGraft.Game
         float GroundAt(Vector3 p)
         {
             if (Storeys.On) return Storeys.At(p.x, p.z);
-            if (ground == 0) return 0;
+            if (ground == 0) return World.Land.At(p.x, p.z);
             var from = new Vector3(p.x, 50f, p.z);
             return Physics.Raycast(from, Vector3.down, out var hit, 100f, ground, QueryTriggerInteraction.Ignore) ? hit.point.y : 0;
         }

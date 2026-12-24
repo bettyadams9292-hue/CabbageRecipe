@@ -62,8 +62,8 @@ namespace HardGraft.Game.TownPlan
                 if ((++n & 15) == 0) yield return null;
             }
             if (v.Count == 0) yield break;
-            var mesh = new UnityEngine.Mesh { name = "town windows", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, room); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
-            var go = new GameObject("windows"); go.transform.SetParent(parent, false); go.transform.position = o; go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<OwnMesh>().mesh = mesh;
+            var mesh = new UnityEngine.Mesh { name = "town windows", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; World.Land.Raise(o, v, tri); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, room); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+            var go = new GameObject("windows"); go.transform.SetParent(parent, false); go.transform.position = o; go.AddComponent<MeshFilter>().sharedMesh = mesh; var own = go.AddComponent<OwnMesh>(); own.mesh = mesh; own.draped = true;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = LightProbeUsage.Off;
         }
     }

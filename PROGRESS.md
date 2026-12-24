@@ -14,11 +14,21 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Netro (Part 13): the metro. Stations are still strips 62 m by 3.2 m.
-2. Lighting and weather (Part 14).
-3. Stains under sills and gutters, if the pictures ask for them.
+**Stopped 24 Dec 23:00 because the PC was being shut down. The hills are half done and switched OFF, so the town is flat, as before.**
+1. **Hills and ponds** (before Netro, agreed with Leeko 22:39). The code is in and compiles. The heights are parked in
+   `Tools/Town/pending/` (`land.bytes`, `waters.txt`). To switch them on, copy both into `Assets/HardGraft/Resources/World/`; to switch
+   off, take them out. Flat "before" pictures (`h_*`) are in `Logs/photos`. Then: photograph the same list, fix, and because walking and
+   collision change, launch the game once and test walking, driving, fights and frame rate. **Nobody has seen the hills yet.**
+   `Tools/Town/land.py` writes straight into Resources, so running it switches them on.
+2. **Netro** (Part 13). Read `Docs/NETRO.md` first: mostly above ground with viaducts and bridges, a short tunnel in the middle. Settle the
+   route, give its grade to `land.py`, draw the network map, then line, stations and trains, one stretch at a time.
+3. Lighting and weather (Part 14).
+4. Stains under sills and gutters, if the pictures ask for them.
 
 ## Development log
+- **24 Dec 23:00, hills (switched off, not seen, not played):** `Land.cs` gives the ground its height and every street, house, gate, car,
+  person and hedge sits on it; `TownWater.cs` draws four ponds and eleven canal locks. By the numbers: river 0 m to about 35 m, half of
+  all streets under 2.4%, the steepest 9.5% (Staith Street). Compiles clean. Metro reference looked at in the browser: `Docs/NETRO.md`.
 - **24 Dec 23:00, desks and chairs (Leeko's report), landings, gate locks:** every computer desk used the library's `DeskWorkstation`, a bench
   for two with a divider down the middle, so the computer stood on the divider; and each desk brings its own chair, so a chair placed by
   hand stood inside it. All 10 computer desks are now a single desk built in `InteriorFittings.ComputerDesk` (wooden at home). `houses.py`

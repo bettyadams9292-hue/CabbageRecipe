@@ -658,7 +658,7 @@ namespace HardGraft.Game
             if (!built) return;
             var l = L(text, "floater f-head-900 " + kind);
             floaters.Add(l);
-            floating.Add(new Floating { el = l, born = now, at = worldPos });
+            floating.Add(new Floating { el = l, born = now, at = worldPos + Vector3.up * Storeys.At(worldPos.x, worldPos.z) });
         }
 
         Camera Cam => cam != null ? cam : Camera.main;

@@ -68,6 +68,8 @@ namespace HardGraft.Game.World
             public State state;
             public Transform root;
             public bool failed;
+            /// <summary>How many of its things are on the land already.</summary>
+            public int draped;
         }
         /// <summary>How a layer is doing: read by the validator and the performance report.</summary>
         public sealed class LayerStats { public string name; public int built, unloaded, failed; public double totalMs, worstStepMs; public RectInt worstCell; }
@@ -245,7 +247,7 @@ namespace HardGraft.Game.World
             current = pending[best];
             pending[best] = pending[pending.Count - 1];
             pending.RemoveAt(pending.Count - 1);
-            current.state = State.Building;
+            current.state = State.Building; current.draped = 0;
             current.root = Root(layers[current.layer].Name, current.cell);
             running.Clear();
             try { running.Push(layers[current.layer].Build(current.cell, Cells.Area(current.cell), current.root)); }
@@ -268,7 +270,7 @@ namespace HardGraft.Game.World
             var s = stats[current.layer];
             double t0 = watch.IsRunning ? watch.Elapsed.TotalMilliseconds : 0;
             if (!watch.IsRunning) watch.Restart();
-            bool goOn = true;
+            bool goOn = true; var how = Land.For(layers[current.layer]); Land.now = how;
             try
             {
                 if (running.Count > 0)
@@ -280,6 +282,7 @@ namespace HardGraft.Game.World
                 }
             }
             catch (Exception e) { Fail(e); }
+            Land.now = Land.How.Flat; Land.Drape(current.root, ref current.draped, how);
             double ms = watch.Elapsed.TotalMilliseconds - t0;
             s.totalMs += ms;
             if (ms > s.worstStepMs) { s.worstStepMs = ms; s.worstCell = current.cell; }

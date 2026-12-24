@@ -19,7 +19,8 @@ namespace HardGraft.EditorTools
         {
             var d = TownData.Load(); plot = null; foreach (var p in d.plots) if (p.no == no && d.streets[p.street].name == street) { plot = p; return true; } return false;
         }
-        public static Shot At(string name, float x, float y, float z, float lx, float ly, float lz, float fov = 60) => new Shot { name = name, eye = new Vector3(x, y, z), look = new Vector3(lx, ly, lz), fov = fov };
+        /// <summary>Heights are above the ground at each end.</summary>
+        public static Shot At(string name, float x, float y, float z, float lx, float ly, float lz, float fov = 60) => new Shot { name = name, eye = new Vector3(x, y + HardGraft.Game.World.Land.At(x, z), z), look = new Vector3(lx, ly + HardGraft.Game.World.Land.At(lx, lz), lz), fov = fov };
 
         public static string Take(string dir, IList<Shot> shots, float within = 380, int w = 1600, int h = 900, bool jpg = false)
         {

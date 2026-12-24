@@ -30,13 +30,28 @@ namespace HardGraft.Game.TownPlan
             {
                 var p = d.plots[i]; if (p.half == 2) continue;   // the other half of the pair before it
                 string id = d.models[p.model];
-                if (Drawn(id)) { Works(d, p, id == "unit"); drew = true; yield return null; continue; }
+                if (Drawn(id)) { Works(d, p, id == "unit"); Footing(d, p, id); drew = true; yield return null; continue; }
                 var m = ModelStock.Get(id); if (m == null) continue;
                 var tone = Tones[Hash(p.half == 0 ? p.row : p.seed, 11) % (uint)Tones.Length];
-                ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On);
+                ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On); drew |= Footing(d, p, id);
                 yield return null;
             }
             if (drew) pen.Finish("works", parent, ShadowCastingMode.On);
+        }
+
+        /// <summary>On a slope a house stands on its footings: brick below the floor where the ground falls away, and steps up to each front door.</summary>
+        bool Footing(TownData d, TownData.Plot p, string id)
+        {
+            var pad = Land.PadOf(d, p); float drop = pad.up - pad.low; if (drop < 0.05f) return false; var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, 0, p.house.y); var r = turn * Vector3.right; float front = pad.hz - 0.45f; bool works = Drawn(id);
+            TownNumbers.Places().TryGetValue(id, out var doors); if (works) front = pad.hz - 0.02f; else if (doors != null && doors.Count > 0) { front = 0; foreach (var q in doors) front = Mathf.Max(front, q.at.z); front = Mathf.Clamp(front - 0.03f, pad.hz * 0.4f, pad.hz); }
+            float back = pad.hz - (works ? 0.02f : 0.4f), side = pad.hx - (works ? 0.02f : 0.10f); pen.Box(works ? TownBoundaries.Brick(d, p.id) : TownMaterials.Get("BrickSoot"), o + turn * new Vector3(0, -drop - 0.3f, (front - back) / 2), r, side * 2, drop + 0.31f, front + back);
+            if (works || doors == null) return true; var stone = TownMaterials.Get("Concrete");
+            foreach (var q in doors)
+            {
+                var at = o + turn * new Vector3(q.doorX, 0, q.at.z + 0.5f); float rise = pad.up - Land.At(at.x, at.z); if (rise < 0.13f) continue; int n = Mathf.Min(9, Mathf.CeilToInt(rise / 0.175f));
+                for (int k = 0; k < n; k++) pen.Box(stone, o + turn * new Vector3(q.doorX, -rise - 0.3f, q.at.z + 0.42f / 2 + k * 0.29f), r, 1.15f, rise + 0.3f - k * rise / n + 0.02f, k == 0 ? 0.46f : 0.30f);
+            }
+            return true;
         }
 
         // ------------------------------------------------------------------------------------------ works units

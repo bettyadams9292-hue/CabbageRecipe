@@ -70,7 +70,7 @@ namespace HardGraft.Game
                     StreetKit.Spawn(e, propsRoot, new Vector3(Mathf.Clamp(x, a + e.size.x / 2 + 0.2f, b - e.size.x / 2 - 0.2f), 0, zb - 0.2f - e.size.z / 2), ToRoad, 1f);
                 }
             }
-            var go = pen.Finish("yard walls", root.transform, UnityEngine.Rendering.ShadowCastingMode.On); if (go == null) return;
+            var go = pen.Finish("yard walls", root.transform, UnityEngine.Rendering.ShadowCastingMode.On, true, root.transform.localToWorldMatrix); if (go == null) return;
             go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
             foreach (var (at, size) in solids) Box(furniture, "yard wall solid", at, size);
         }

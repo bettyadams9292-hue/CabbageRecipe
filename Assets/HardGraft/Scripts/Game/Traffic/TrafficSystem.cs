@@ -131,7 +131,7 @@ namespace HardGraft.Game.Traffic
                 if (solid < Solids && (at - me).sqrMagnitude < SolidWithin * SolidWithin)
                 {
                     var b = solids[solid++]; b.size = new Vector3(c.m.size.x, c.m.size.y - 0.15f, c.m.size.z); b.center = new Vector3(0, c.m.size.y / 2 + 0.08f, 0);
-                    b.transform.SetPositionAndRotation(at, turn); if (!b.gameObject.activeSelf) b.gameObject.SetActive(true);
+                    World.Land.Sit(ref at, ref turn); b.transform.SetPositionAndRotation(at, turn); if (!b.gameObject.activeSelf) b.gameObject.SetActive(true);
                 }
             }
             drawer.End();

@@ -118,14 +118,17 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>Make the object (null if nothing was drawn).</summary>
-        public GameObject Finish(string name, Transform parent, ShadowCastingMode shadows, bool receive = true)
+        public GameObject Finish(string name, Transform parent, ShadowCastingMode shadows, bool receive = true, Matrix4x4? toWorld = null)
         {
+            // On the hills: bent to the ground, or each face at its house's level (World/Land.cs).
+            var how = toWorld.HasValue ? World.Land.How.Ground : World.Land.now;
+            if (how != World.Land.How.Flat) foreach (var q in parts.Values) if (q.i.Count > 0) { if (how == World.Land.How.House) World.Land.Raise(origin, q.v, q.i); else World.Land.Bend(toWorld ?? Matrix4x4.Translate(origin), q.v, q.n, q.t, q.uv, q.i); }
             var mesh = Mesh(name, out var mats); if (mesh == null) return null;
             var go = new GameObject(name);
             go.transform.SetParent(parent, false); go.transform.position = origin;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = shadows; r.receiveShadows = receive;
-            go.AddComponent<OwnMesh>().mesh = mesh;
+            var own = go.AddComponent<OwnMesh>(); own.mesh = mesh; own.draped = how != World.Land.How.Flat;
             return go;
         }
         UnityEngine.Mesh Mesh(string name, out List<Material> mats)
@@ -148,6 +151,8 @@ namespace HardGraft.Game.TownPlan
     public sealed class OwnMesh : MonoBehaviour
     {
         [System.NonSerialized] public UnityEngine.Mesh mesh;
+        /// <summary>Already made to the lie of the land.</summary>
+        [System.NonSerialized] public bool draped;
         void OnDestroy() { if (mesh == null) return; if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh); }
     }
 }

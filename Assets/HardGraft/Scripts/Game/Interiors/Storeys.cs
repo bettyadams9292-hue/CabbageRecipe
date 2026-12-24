@@ -53,7 +53,7 @@ namespace HardGraft.Game
         /// <summary>The height of the floor at a world point, for somebody on the player's floor.</summary>
         public static float At(float wx, float wz)
         {
-            if (!On) return 0;
+            if (!On) return World.Land.At(wx, wz);
             float x = wx - origin.x, z = origin.z - wz;
             if (x < minX || x > maxX || z < minZ || z > maxZ) return 0;
             foreach (var f in flights)

@@ -67,7 +67,7 @@ namespace HardGraft.Game.Areas
             lk.at = f.World(x, f.c);
             var go = new GameObject("Lock " + street + (atStart ? " west" : " east"));
             go.transform.SetParent(locksRoot.transform, false);
-            go.transform.SetPositionAndRotation(lk.at, Quaternion.LookRotation(f.ex.normalized, Vector3.up));
+            go.transform.SetPositionAndRotation(lk.at + Vector3.up * World.Land.At(lk.at.x, lk.at.z), Quaternion.LookRotation(f.ex.normalized, Vector3.up));
             var box = go.AddComponent<BoxCollider>();
             box.size = new Vector3(half * 2, 4f, 0.6f);
             box.center = new Vector3(0, 2f, 0);

@@ -57,7 +57,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>A block w across its front and d deep, walls to the eaves, a ridge along the front (or a flat top).</summary>
         void House(Vector2 at, float yaw, float w, float d, float eave, float ridge, Color wall, Color roof, float near, bool windows)
         {
-            about = new Vector3(at.x, at.y, near); var t = Quaternion.Euler(0, yaw, 0); var o = new Vector3(at.x, 0, at.y); Vector3 P(float x, float y, float z) => o + t * new Vector3(x, y, z); w /= 2; d /= 2; int first = v.Count;
+            about = new Vector3(at.x, at.y, near); var t = Quaternion.Euler(0, yaw, 0); var o = new Vector3(at.x, World.Land.At(at.x, at.y), at.y); Vector3 P(float x, float y, float z) => o + t * new Vector3(x, y, z); w /= 2; d /= 2; int first = v.Count;
             Quad(P(w, Deep, d), P(-w, Deep, d), P(-w, eave, d), P(w, eave, d), wall, windows, w * 2, Deep, eave); Quad(P(-w, Deep, -d), P(w, Deep, -d), P(w, eave, -d), P(-w, eave, -d), wall, windows, w * 2, Deep, eave);
             Quad(P(-w, Deep, d), P(-w, Deep, -d), P(-w, ridge, 0), P(-w, eave, d), wall, false, 0, 0, 0); Quad(P(w, Deep, -d), P(w, Deep, d), P(w, eave, d), P(w, ridge, 0), wall, false, 0, 0, 0);
             Quad(P(-w, Deep, -d), P(-w, eave, -d), P(-w, ridge, 0), P(-w, ridge, 0), wall, false, 0, 0, 0); Quad(P(w, eave, -d), P(w, Deep, -d), P(w, ridge, 0), P(w, ridge, 0), wall, false, 0, 0, 0);
@@ -66,8 +66,8 @@ namespace HardGraft.Game.TownPlan
         }
         void Tree(Vector2 at, float r, float high, Color c)
         {
-            about = new Vector3(at.x, at.y, NearTree); var top = new Vector3(at.x, high, at.y); var foot = new Vector3(at.x, high * 0.16f, at.y); int q = v.Count; Color32 l = c.linear; l.a = 0; Color32 low = (c * 0.55f).linear; low.a = 0;
-            void V(Vector3 p, Vector3 n, Color32 k) { v.Add(p - org); nrm.Add(n); col.Add(k); uv.Add(Vector2.zero); anchor.Add(about); }
+            about = new Vector3(at.x, at.y, NearTree); float up = World.Land.At(at.x, at.y); var top = new Vector3(at.x, high, at.y); var foot = new Vector3(at.x, high * 0.16f, at.y); int q = v.Count; Color32 l = c.linear; l.a = 0; Color32 low = (c * 0.55f).linear; low.a = 0;
+            void V(Vector3 p, Vector3 n, Color32 k) { v.Add(p + Vector3.up * up - org); nrm.Add(n); col.Add(k); uv.Add(Vector2.zero); anchor.Add(about); }
             V(top, Vector3.up, l); V(foot, Vector3.down, low);
             for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3 + at.x; var o = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); V(new Vector3(at.x, high * 0.74f, at.y) + o * r * 0.78f, (o + Vector3.up).normalized, l); V(new Vector3(at.x, high * 0.4f, at.y) + o * r, (o + Vector3.up * 0.2f).normalized, low); }
             for (int i = 0; i < 6; i++) { int a = q + 2 + i * 2, b = q + 2 + (i + 1) % 6 * 2; void T(int x, int y, int z) { tri.Add(x); tri.Add(y); tri.Add(z); } T(q, b, a); T(a, b, a + 1); T(b, b + 1, a + 1); T(q + 1, a + 1, b + 1); }
@@ -130,7 +130,7 @@ namespace HardGraft.Game.TownPlan
             for (int j = 0; j <= n; j++) for (int i = 0; i <= n; i++)
             {
                 float x = org.x + i * Step, z = org.z + j * Step; Color sum = default; for (int a = 0; a < 4; a++) sum += At(d, kinds, x + ((a & 1) - 0.5f) * 7, z + ((a >> 1) - 0.5f) * 7);
-                Color32 l = (sum / 4).linear; l.a = 0; v.Add(new Vector3(i * Step, Deep, j * Step)); nrm.Add(Vector3.up); col.Add(l); uv.Add(Vector2.zero); anchor.Add(about);
+                Color32 l = (sum / 4).linear; l.a = 0; v.Add(new Vector3(i * Step, Deep + World.Land.At(x, z), j * Step)); nrm.Add(World.Land.Normal(x, z)); col.Add(l); uv.Add(Vector2.zero); anchor.Add(about);
             }
             for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int q = b + j * (n + 1) + i; tri.Add(q); tri.Add(q + n + 1); tri.Add(q + n + 2); tri.Add(q); tri.Add(q + n + 2); tri.Add(q + 1); }
         }
