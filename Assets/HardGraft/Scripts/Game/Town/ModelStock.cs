@@ -39,7 +39,7 @@ namespace HardGraft.Game.TownPlan
                 var x = norm * Matrix4x4.TRS(root.localPosition, root.localRotation, root.localScale) * root.worldToLocalMatrix * r.transform.localToWorldMatrix;
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
-            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw") Gateway(m, -2.16f, -1.24f); else if (id == "1g4et8iu") { Slab(m, 2.30f, 0.52f, (5.24f, 0.15f, 1.95f, 2.34f), (1.5f, 0.19f, 1.5f, 2.46f)); } else if (id == "ye9tf391") { Slab(m, 2.88f, 0.16f, (1.5f, 0.13f, 2.0f, 2.98f)); }
+            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw" or "ns051" or "ns052") Gateway(m, -2.16f, -1.24f); else if (id == "1g4et8iu") { Slab(m, 2.30f, 0.52f, (5.24f, 0.15f, 1.95f, 2.34f), (1.5f, 0.19f, 1.5f, 2.46f)); } else if (id == "ye9tf391") { Slab(m, 2.88f, 0.16f, (1.5f, 0.13f, 2.0f, 2.98f)); }
             return models[id] = m;
         }
 

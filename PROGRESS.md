@@ -3,15 +3,20 @@
 The brief is `prompt1.md`. Rules on top of it: work alone, local commits only (never push), finish one thing before the next,
 nothing is "done" until it has been tested in Play mode.
 
-## Batch rule (Leeko, 24 Dec 16:52)
-At least **four substantial jobs** between full game tests. In between, only cheap checks: compile, Console, town check, model and
-position checks, pictures already taken. Test at once only if something critical could break. Fix failures as a batch.
+## Checking rule (Leeko, 24 Dec 19:35)
+**No full gameplay tests.** The work is on the world and how it looks, not how it plays. Check with: compile and Console, the town
+check, and photographs in the game (Hard Graft > Audit > Photograph the list). Speed is measured only when a lot has been added.
+This replaces the "four jobs, then a full test" rule of 16:52.
 
-**Jobs since the last full test: 0 of 4** (batch 2 tested 24 Dec 17:17)
+## The brief now
+The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's visual identity. No model goes in without being looked
+at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-Batch 3, four jobs then one full test: (1) the crumpled black doorways on the big sheds in the game's own streets (The Pit), (2) whatever is still wrong in `Logs/look/9-after` (130 of 511 sheets taken before batch 2), (3) old setts showing through terrace roads
-and coloured doors in rows, (4) standalone build. Then Phase 9: photograph every street again (about 38 minutes) and the final report.
+1. Garden pots: about 2,050 indoor rubber plants stand outside front doors. Replace with outdoor pots.
+2. Hedges, fences, walls, pillar box and bollard from the new models (imported, not placed yet), and the garages, conservatories.
+3. Road and pavement surfaces from the library (patched tarmac, setts, tactile paving, stains under sills).
+4. The crumpled black doorways on the big sheds (The Pit). Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
 
 ## Done and tested
 - **Phase 1:** every street photographed in the running game: 511 sheets, 8 views each, `Logs/look/1-start/<sort of street>/`.
@@ -55,17 +60,29 @@ and coloured doors in rows, (4) standalone build. Then Phase 9: photograph every
   gate; no dark gap on a street with houses.
 - People on park benches have their feet on the ground. Four bus stops no bus could reach are gone.
 
+- **New buildings (24 Dec, evening):** all 84 new Sloyd models opened, measured and looked at: 69 approved, 15 rejected or held with
+  reasons. 41 houses now stand in the streets: Tyneside flats, pit cottages, sooty and plum terraces, stone bays, 1930s and council
+  pairs, four-in-a-blocks, bungalows, a corner shop. Shapes and colours in use went from 30 to 70; the commonest house from 1,025
+  copies to 314. A street is the work of one to three builders; the odd house is painted or rendered. Boarded-up houses 298 to 76, singly.
+  Import corrects glare on flat glass and inside-out roofs and gables. Doors, numbers and lit windows measured for every new shape.
+- **Trees and gardens:** 6,258 trees of four lumpy models (846 bright red maples) replaced by eleven British ones grown for the game
+  (`Tools/Trees/grow.py`); shrubs in gardens are laurel, hydrangea, rhododendron, rose, lavender, forsythia.
+- Checked: town check 27 of 27; photographs front and back, day and night; 86 to 96 frames a second in five places, 93 on the walk
+  (`Logs/perf-20261224-1922.json`). Memory in the editor is up from about 12 to 15.5 GB: look again after a restart of Unity.
+- Last full play test before the new rule: 144 passed, 2 failed, left for when play is worked on again: in a very shallow front garden
+  "Knock" is offered instead of "Shut the gate" behind you; nobody happened to turn at a horn.
+
 ## Made, not yet tested
 - Bench seat moved back so nobody perches on the front edge.
 - Person-for-scale view (Hard Graft > Audit).
 
 ## Problems found in the pictures, still to do
-1. Whole rows of boarded-up council houses (one model). Left for the new buildings.
+1. Done: whole rows of boarded-up council houses are gone.
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
 1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.
-2. House models, roofs and brick are left alone, because 200+ new buildings are coming.
+2. The new buildings have come and are in. Older house models stay where they still look right.
 3. No dogs.
 3a. **Leeko's rule, 24 Dec:** boarded-up, derelict and abandoned houses are never lit and never have curtains, a working door or anything lived-in.
 4. Shop displays, windows and new street furniture are drawn by the game's own code or painted for it, so there are no licences to check.

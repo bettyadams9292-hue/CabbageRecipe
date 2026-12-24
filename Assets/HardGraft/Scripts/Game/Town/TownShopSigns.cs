@@ -18,7 +18,7 @@ namespace HardGraft.Game.TownPlan
         static readonly Dictionary<string, (float y, float h, float wide)> Boards = new Dictionary<string, (float, float, float)>
         {
             ["1qjlcx68"] = (3.62f, 0.56f, 0.76f), ["21xr9lyi"] = (3.62f, 0.52f, 0.80f), ["4byg2qcs"] = (3.34f, 0.66f, 0.94f), ["lj3vm7lz"] = (3.10f, 0.50f, 0.82f),
-            ["uy0rfqr3"] = (3.10f, 0.46f, 0.76f), ["1g4et8iu"] = (3.68f, 0.62f, 0.76f), ["ye9tf391"] = (3.72f, 0.54f, 0.80f),
+            ["uy0rfqr3"] = (3.10f, 0.46f, 0.76f), ["1g4et8iu"] = (3.68f, 0.62f, 0.76f), ["ye9tf391"] = (3.72f, 0.54f, 0.80f), ["ns006"] = (2.90f, 0.46f, 0.60f),
         };
         static readonly string[] Trades = { "BAKERY", "BUTCHERS", "NEWS", "LAUNDERETTE", "PHARMACY", "CAFE", "HARDWARE", "DRY CLEANERS", "FLORIST", "BARBERS", "OPTICIANS", "PETS", "SHOE REPAIRS", "GREENGROCER", "TAILORS", "CARDS & GIFTS", "TRAVEL", "KEBABS", "PIZZA", "SEWING CENTRE" };
         static readonly (Color bg, Color fg)[] Looks =

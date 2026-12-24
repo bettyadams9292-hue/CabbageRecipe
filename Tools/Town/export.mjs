@@ -1,5 +1,6 @@
 // The whole plan in one go: build, check, and write what Unity reads (Resources/World/town.bytes) and what the pictures
 // read (Logs/town/plan.json). Nothing is written to the game if a check that matters fails (--force to look anyway).
+import { planting } from './planting.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { add, sub, mul, dot, len, left, lerp, shrink, polysOverlap, bbox, inPoly, atS } from './geo.mjs';
 import { build, check, half } from './network.mjs'; import { cached } from './cache.mjs'; import { detail, B, M } from './detail.mjs';
@@ -11,7 +12,7 @@ const T = [Date.now()], laps = [], lap = (n) => { T.push(Date.now()); laps.push(
 const net = build(); const errs = check(net).map((e) => ({ kind: 'network: ' + e.kind, at: e.at, msg: e.msg })); lap('network');
 const { plots: ps, land } = cached(net); lap('plots');
 const D = detail(net, ps, land); lap('gardens'); const G = ground(net, ps, land, D); lap('land'); const S = streetThings(net, ps, D); lap('streets');
-if (parks) { const said = parks.lay({ net, ps, land, D, G, S }); mkdirSync('Logs/town', { recursive: true }); writeFileSync('Logs/town/open-land.txt', said.join('\n')); lap('parks'); }
+if (parks) { const said = parks.lay({ net, ps, land, D, G, S }); mkdirSync('Logs/town', { recursive: true }); writeFileSync('Logs/town/open-land.txt', said.join('\n')); lap('parks'); } planting(D.items);
 
 // -------------------------------------------------------------------------------- checks
 const E = (kind, at, msg) => errs.push({ kind, at, msg }), addr = (p) => `${p.no[0]} ${net.S[p.street].name}`;

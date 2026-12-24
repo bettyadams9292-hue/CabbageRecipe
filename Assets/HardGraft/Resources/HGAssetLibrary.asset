@@ -11017,3 +11017,963 @@ MonoBehaviour:
     size: {x: 1, y: 0.26454258, z: 0.53149927}
     usable: 1
     note: 
+  - id: ns001
+    name: Semi1930sBay
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: d59f60a92f3c9ef4c9adcc7db910780e, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000047123433, z: 0.00000047683716}
+    size: {x: 13.2, y: 8.500001, z: 8.369567}
+    usable: 1
+    note: 
+  - id: ns002
+    name: Semi1930sGable
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: aec7ef2331d5e0c42b98d6caeab5b9fb, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000050669075, z: -0.00043058395}
+    size: {x: 13.2, y: 8.800002, z: 8.500862}
+    usable: 1
+    note: 
+  - id: ns003
+    name: CouncilSemi1920s
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 6b5998e788f59f84385ab0d9541bc78f, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000004470348, z: 0.00000011920929}
+    size: {x: 13.2, y: 8.200001, z: 7.500001}
+    usable: 1
+    note: 
+  - id: ns004
+    name: TynesideFlats
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 7aad21490661e4349a4e8914b7ac19ee, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000005066395, z: 0.00000047683716}
+    size: {x: 6.4, y: 8.600002, z: 8.500002}
+    usable: 1
+    note: 
+  - id: ns005
+    name: TerraceEndGable
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 67148ff1af2d5854ca74435b173e2ff3, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000005042553, z: 0.00000023841858}
+    size: {x: 5.6, y: 8.500003, z: 8.500002}
+    usable: 1
+    note: 
+  - id: ns006
+    name: CornerShopVictorian
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 85d88434412dacf439cac06c90ea0623, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000005364418, z: 0.00000071525574}
+    size: {x: 7, y: 9.000002, z: 9.000002}
+    usable: 1
+    note: 
+  - id: ns007
+    name: CouncilTerrace1950s
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: aca8632c90fd7b947ade4ef7aba81604, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000004470348, z: 0.00000023841858}
+    size: {x: 6, y: 7.8000016, z: 7.5000005}
+    usable: 1
+    note: 
+  - id: ns008
+    name: Terrace1970s
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 02da9287a6f1a5844af5d71bb6ca736d, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000047683716, z: 0.00000023841858}
+    size: {x: 5.6, y: 7.4000015, z: 8}
+    usable: 1
+    note: 
+  - id: ns009
+    name: ModernDetachedGarage
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 187ca53a0a9b1f449811a0c380bff779, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.06499982, y: 0.0000005245209, z: 0.01500082}
+    size: {x: 8.732, y: 8.400002, z: 9.0320015}
+    usable: 1
+    note: 
+  - id: ns010
+    name: ModernSemi
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 3096d0565003579458791c5f95dfe208, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000054836266, z: -0}
+    size: {x: 10.599999, y: 8.400002, z: 9.200001}
+    usable: 1
+    note: 
+  - id: ns011
+    name: Bungalow
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 713473dab54efc74584e2966a80afda8, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000004971027, z: 0.00000023841858}
+    size: {x: 9.999999, y: 6.200001, z: 8.500002}
+    usable: 1
+    note: 
+  - id: ns012
+    name: DetachedEdwardian
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: cebc1f9501604c944ac6af924e7b2b67, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000005662441, z: 0.00000047683716}
+    size: {x: 9.5, y: 11.000003, z: 9.500002}
+    usable: 1
+    note: 
+  - id: ns013
+    name: GarageBrickSingle
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 7c7c914d73036db419b2f6ccd36c7112, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.029500008, y: 0.00000034928323, z: 0.00000035762787}
+    size: {x: 3.681, y: 3.3000011, z: 6.0880013}
+    usable: 1
+    note: 
+  - id: ns014
+    name: GarageConcreteSingle
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: dbe57fa44987e3c41a03ad1cf970b93a, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000030994414, z: 0.00000023841858}
+    size: {x: 3.0999997, y: 2.400001, z: 5.400001}
+    usable: 1
+    note: 
+  - id: ns015
+    name: GarageDouble
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: cdc461bbf3b6148428447c45d972fa16, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.044999957, y: 0.00000034570695, z: 0.00000023841858}
+    size: {x: 6.1899996, y: 3.8100004, z: 6.3}
+    usable: 1
+    note: 
+  - id: ns016
+    name: RearOffshoot
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: f4ac9002c3b4bb64095715c59f6c19c4, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.17000002, y: 0.00000022113322, z: 0.045000196}
+    size: {x: 2.94, y: 5.600001, z: 3.8900008}
+    usable: 1
+    note: 
+  - id: ns017
+    name: Conservatory
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 6f6a0eaf7b5c8554f87ee3709dbca506, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000017881393, z: -0.08499974}
+    size: {x: 3.6, y: 2.8000004, z: 3.1700006}
+    usable: 1
+    note: 
+  - id: ns027
+    name: VictorianDetached
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 13407a40a9c519f4b972a1d4505750b5, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000039935108, z: -0}
+    size: {x: 6.8, y: 10.110002, z: 6.7000003}
+    usable: 1
+    note: 
+  - id: ns030
+    name: SemiDetachedHouse_CreamRender
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: f4b9ea88c7d76c74987a759f3b758a40, type: 3}
+    scale: 1.3244668
+    yaw: 0
+    offset: {x: -0.063434966, y: 0.00000023834997, z: 0.124514066}
+    size: {x: 13.24199, y: 9, z: 9.001283}
+    usable: 1
+    note: like:q5992fok
+  - id: ns031
+    name: SemiDetachedHouse_DarkBrickWhitePebbledash
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: b0e89debc5e5d7e4ba1ca48ade45d761, type: 3}
+    scale: 1.3244668
+    yaw: 0
+    offset: {x: -0.063434646, y: 0.0000006253202, z: 0.1245136}
+    size: {x: 13.241992, y: 9, z: 9.001283}
+    usable: 1
+    note: like:q5992fok
+  - id: ns038
+    name: TerraceHouse_GreyPebbledash
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: edc094973eef4bf4285125feaa106ce0, type: 3}
+    scale: 0.9999999
+    yaw: 0
+    offset: {x: -0.552489, y: 0.000000015106915, z: 0.18733321}
+    size: {x: 5.6806536, y: 8.5, z: 5.8146663}
+    usable: 1
+    note: like:ja6te2kh
+  - id: ns039
+    name: TerraceHouse_BuffBrown
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: e0f228b91a511064eb7bc21a4654171f, type: 3}
+    scale: 0.9999999
+    yaw: 0
+    offset: {x: -0.552489, y: 0.000000015106915, z: 0.2695968}
+    size: {x: 5.6806536, y: 8.5, z: 5.650139}
+    usable: 1
+    note: like:ja6te2kh
+  - id: ns040
+    name: TerraceHouse_WhiteUpstairs
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 09629d107c7a89341b15f078515f5f4f, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.55248904, y: -0.00000009138245, z: 0.1873331}
+    size: {x: 5.680654, y: 8.5, z: 5.814666}
+    usable: 1
+    note: like:ja6te2kh
+  - id: ns042
+    name: VictorianTerrace_SootyRed
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 16f308e5b3543b14897703c801ba44c2, type: 3}
+    scale: 0.9499999
+    yaw: 0
+    offset: {x: -0.21666752, y: -0.00000014993509, z: 0.711382}
+    size: {x: 4.9099984, y: 9.5, z: 5.9079947}
+    usable: 1
+    note: like:qfn6cfjv
+  - id: ns043
+    name: VictorianTerrace_YellowBuff
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: c0824712b8f78da478f85f9a442711c1, type: 3}
+    scale: 0.9499999
+    yaw: 0
+    offset: {x: -0.21666752, y: -0.00000014993509, z: 0.711382}
+    size: {x: 4.9099984, y: 9.5, z: 5.9079947}
+    usable: 1
+    note: like:qfn6cfjv
+  - id: ns044
+    name: VictorianTerrace_WhiteFront
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: c401624d202e34d469c8647298b26633, type: 3}
+    scale: 0.9499999
+    yaw: 0
+    offset: {x: -0.21666752, y: -0.00000014993509, z: 0.711382}
+    size: {x: 4.9099984, y: 9.5, z: 5.9079947}
+    usable: 1
+    note: like:qfn6cfjv
+  - id: ns045
+    name: BrickTerrace_YellowBuff
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 370167aee54317d468fbea077eb01a5a, type: 3}
+    scale: 1.1874998
+    yaw: 0
+    offset: {x: -0.16747488, y: 0.00000065033123, z: -0.014162612}
+    size: {x: 5.8389707, y: 9.5, z: 6.306916}
+    usable: 1
+    note: like:o7qvar85
+  - id: ns046
+    name: BrickTerrace_DarkBrownRed
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: e7cc7078e752b07418b5bd74c0c0aabf, type: 3}
+    scale: 1.1874998
+    yaw: 0
+    offset: {x: -0.16747488, y: 0.00000065033123, z: -0.014162612}
+    size: {x: 5.8389707, y: 9.5, z: 6.306916}
+    usable: 1
+    note: like:o7qvar85
+  - id: ns047
+    name: BrickTerrace_GreyRender
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 98766269f82898b45990cbc5cddd9afe, type: 3}
+    scale: 1.1874999
+    yaw: 0
+    offset: {x: -0.1674749, y: 0.00000003002141, z: -0.014162047}
+    size: {x: 5.838971, y: 9.5, z: 6.306917}
+    usable: 1
+    note: like:o7qvar85
+  - id: ns048
+    name: VictorianTerrace_Plum
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 797c31d02eb1ba84bb4a16f34802e761, type: 3}
+    scale: 1.0624999
+    yaw: 0
+    offset: {x: -0.0057385783, y: -0.00000021087409, z: 0.07257724}
+    size: {x: 5.2583437, y: 8.5, z: 5.4873214}
+    usable: 1
+    note: like:k6ilm3yo
+  - id: ns049
+    name: VictorianTerrace_OrangeRedGreenBay
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 75383392cdead1b4b9894da54045465c, type: 3}
+    scale: 1.0625
+    yaw: 0
+    offset: {x: -0.0057385787, y: 0.0000003339777, z: 0.07257636}
+    size: {x: 5.258345, y: 8.5, z: 5.4873214}
+    usable: 1
+    note: like:k6ilm3yo
+  - id: ns050
+    name: VictorianTerrace_PaleBlue
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 1c0cd34f1d63f494b9d6ea86b95548bd, type: 3}
+    scale: 1.0625
+    yaw: 0
+    offset: {x: -0.0057385787, y: 0.0000003339777, z: 0.07257636}
+    size: {x: 5.258345, y: 8.5, z: 5.4873214}
+    usable: 1
+    note: like:k6ilm3yo
+  - id: ns051
+    name: BayTerrace_DarkRed
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 4600dfb1f729f9f448ce12705d19d74b, type: 3}
+    scale: 0.94444436
+    yaw: 0
+    offset: {x: 0.18543646, y: -0.00000010684395, z: 0.7620589}
+    size: {x: 5.250313, y: 8.5, z: 6.324527}
+    usable: 1
+    note: like:1wziw98c
+  - id: ns052
+    name: BayTerrace_Buff
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 7d8a1989531adf04d8ebcf758a37c822, type: 3}
+    scale: 0.9444444
+    yaw: 0
+    offset: {x: 0.18543635, y: 0.00000028375985, z: 0.76205826}
+    size: {x: 5.2503123, y: 8.5, z: 6.324527}
+    usable: 1
+    note: like:1wziw98c
+  - id: ns055
+    name: GardenTerrace_DeepRed
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 0717e8eced9c9dd43a1af365897f9611, type: 3}
+    scale: 0.94444436
+    yaw: 0
+    offset: {x: -0.15919073, y: 0.00000041216876, z: 0.54701006}
+    size: {x: 5.3436975, y: 8.5, z: 6.877407}
+    usable: 1
+    note: like:tyeutkk8
+  - id: ns056
+    name: GardenTerrace_BuffRedBands
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 07456b862cef6b04d9de7125f033f8e2, type: 3}
+    scale: 0.94444436
+    yaw: 0
+    offset: {x: -0.15919073, y: 0.00000041216876, z: 0.54701006}
+    size: {x: 5.3436975, y: 8.5, z: 6.877407}
+    usable: 1
+    note: like:tyeutkk8
+  - id: ns062
+    name: TerraceFlatFront
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 2bf52ead38f9e9948adef72b9e3e7fb9, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000051498415, z: -0}
+    size: {x: 4.9999995, y: 9.100002, z: 8.640001}
+    usable: 1
+    note: 
+  - id: ns063
+    name: PitCottage
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: be0c23c1653e9ec428b3e1e7bc5d7a38, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000004172325, z: 0.00000011920929}
+    size: {x: 5.2, y: 6.4000015, z: 7.000001}
+    usable: 1
+    note: 
+  - id: ns068
+    name: SemiCouncil1950s
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 89df123d0b6baa84eb42bdefb61d8caf, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000004470348, z: 0.00000023841858}
+    size: {x: 12.6, y: 8.750001, z: 7.5000005}
+    usable: 1
+    note: 
+  - id: ns070
+    name: FourInABlock
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: f659922db34fb094eb07b24fddb6be24, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000004887581, z: -0.17749953}
+    size: {x: 13.879999, y: 9.250003, z: 9.025002}
+    usable: 1
+    note: 
+  - id: ns245
+    name: TerraceStoneBay
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: ce4e1e318932e6943b4bdceba3575a2c, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000005245209, z: -0.049999952}
+    size: {x: 5.6, y: 9.100002, z: 8.900002}
+    usable: 1
+    note: 
+  - id: ns246
+    name: TynesideFlatsPlain
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 5b31028dcc6ccae40a47bce210e3c02c, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000010323153, z: -0.00000047683716}
+    size: {x: 6.3999996, y: 8.750002, z: 8.720002}
+    usable: 1
+    note: 
+  - id: ns247
+    name: TynesideFlatsEnd
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 4a73ea37387c85043938f638766df8b5, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.09500003, y: 0.00000078152215, z: -0.12250042}
+    size: {x: 6.7899995, y: 8.750001, z: 8.965001}
+    usable: 1
+    note: 
+  - id: ns249
+    name: TerraceDoubleFront
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: c9f4e2706bc1b0843bdb7fc33de0972c, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000005245209, z: -0.13499999}
+    size: {x: 9, y: 8.830002, z: 9.070002}
+    usable: 1
+    note: 
+  - id: ns250
+    name: TerraceCornerSplay
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 4fa5fcef5e3c1504db82718ab6208f0b, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.13750017, y: 0.00000052690507, z: 0.07250023}
+    size: {x: 7.7749996, y: 8.720002, z: 8.695001}
+    usable: 1
+    note: 
+  - id: ns251
+    name: TerraceBoardedUp
+    group: 03_ENVIRONMENTS
+    category: Buildings
+    role: new.building
+    prefab: {fileID: 919132149155446097, guid: 81c73a62dd3e2a1419f3fbd0c3b0fed8, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000048065186, z: 0.00000071525574}
+    size: {x: 4.9999995, y: 8.550002, z: 8.500002}
+    usable: 1
+    note: 
+  - id: ns126
+    name: ShrubLaurel
+    group: 08_NATURE
+    category: Trees_Plants
+    role: shrub
+    prefab: {fileID: 919132149155446097, guid: 9e7203c417dd5a54cbc1fc9b4d95578d, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000006611329, z: 0.000000059604645}
+    size: {x: 1.6, y: 1.6000004, z: 1.5000002}
+    usable: 1
+    note: 
+  - id: ns127
+    name: ShrubHydrangea
+    group: 08_NATURE
+    category: Trees_Plants
+    role: shrub
+    prefab: {fileID: 919132149155446097, guid: bc5771e7fd13c02449a02d1ed1189c57, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000005289063, z: 0.000000029802322}
+    size: {x: 1.2, y: 1.0500002, z: 1.2000003}
+    usable: 1
+    note: 
+  - id: ns128
+    name: ShrubRhododendron
+    group: 08_NATURE
+    category: Trees_Plants
+    role: shrub
+    prefab: {fileID: 919132149155446097, guid: 1458ad4445a095e47884ab5be4e4a768, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000008815105, z: 0.000000059604645}
+    size: {x: 2.2, y: 1.9000003, z: 2.0000005}
+    usable: 1
+    note: 
+  - id: ns129
+    name: ShrubForsythia
+    group: 08_NATURE
+    category: Trees_Plants
+    role: shrub
+    prefab: {fileID: 919132149155446097, guid: 7aff76e0f56efe64194b76dfdd44307a, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000006611329, z: 0.000000059604645}
+    size: {x: 1.5, y: 1.7000004, z: 1.5000002}
+    usable: 1
+    note: 
+  - id: ns132
+    name: ShrubRose
+    group: 08_NATURE
+    category: Trees_Plants
+    role: shrub
+    prefab: {fileID: 919132149155446097, guid: 275cddb830955794bb2f198a33fe935b, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000044075527, z: 0.000000059604645}
+    size: {x: 1, y: 1.1500001, z: 1.0000001}
+    usable: 1
+    note: 
+  - id: ns131
+    name: ShrubLavender
+    group: 08_NATURE
+    category: Trees_Plants
+    role: shrub
+    prefab: {fileID: 919132149155446097, guid: 002436cea586e59449f30db77ab96af9, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.00043582916, y: 0.000000023530376, z: -0.0006519109}
+    size: {x: 0.67786586, y: 0.6000001, z: 0.68659484}
+    usable: 1
+    note: 
+  - id: ns133
+    name: ShrubPampas
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.plant
+    prefab: {fileID: 919132149155446097, guid: 6ad305c2254c2094e8be8c4b40954869, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.015093684, y: 0.00000002497817, z: -0.010551035}
+    size: {x: 1.5543032, y: 2.4000003, z: 1.5505233}
+    usable: 1
+    note: 
+  - id: ns137
+    name: Nettles
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.plant
+    prefab: {fileID: 919132149155446097, guid: 3e4474887b1f06848bb31270cae15e16, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.00424397, y: 0.000000036615745, z: 0.006687224}
+    size: {x: 1.1691576, y: 0.8830002, z: 0.78512675}
+    usable: 1
+    note: 
+  - id: ns139
+    name: GrassTuftLong
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.plant
+    prefab: {fileID: 919132149155446097, guid: d001b389f93266f47a7529d5b552658b, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.0006522536, y: 0.000000016391164, z: 0.0073838234}
+    size: {x: 0.79399997, y: 0.5791634, z: 0.6940001}
+    usable: 1
+    note: 
+  - id: ns141
+    name: ReedsBank
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.plant
+    prefab: {fileID: 919132149155446097, guid: b331686070dd4f542b8d449c5304d623, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000035717544, z: 0.0000013411045}
+    size: {x: 1.4, y: 1.8000002, z: 0.90000254}
+    usable: 1
+    note: 
+  - id: ns149
+    name: Daffodils
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.plant
+    prefab: {fileID: 919132149155446097, guid: 9a04ab51c2206264ebad5fcb67cc2a15, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.00006261468, y: 0.00000002319697, z: 0.000053614378}
+    size: {x: 0.7966011, y: 0.38670594, z: 0.593682}
+    usable: 1
+    note: 
+  - id: ns143
+    name: HedgePrivet
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.hedge
+    prefab: {fileID: 919132149155446097, guid: c30b7a2e2126874498575c68e58fe578, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000028610229, z: 0.000000074505806}
+    size: {x: 2, y: 1.2000002, z: 0.60000026}
+    usable: 1
+    note: 
+  - id: ns144
+    name: HedgeBeech
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.hedge
+    prefab: {fileID: 919132149155446097, guid: f4bb88b264d35264d80f3ff9e089e5b4, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000034570693, z: 0.00000010430813}
+    size: {x: 2, y: 1.7000004, z: 0.7000003}
+    usable: 1
+    note: 
+  - id: ns145
+    name: HedgeConifer
+    group: 08_NATURE
+    category: Trees_Plants
+    role: new.hedge
+    prefab: {fileID: 919132149155446097, guid: 3c72ed50d5389584fb224108121c9ca8, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000044107438, z: 0.00000013411045}
+    size: {x: 2, y: 2.4000003, z: 0.90000033}
+    usable: 1
+    note: 
+  - id: ns173
+    name: FenceClosePlain
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: bcba0f4bdc72da84da61a8a99ccbc76a, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: -0, z: 0.00000009406358}
+    size: {x: 1.83, y: 1.8000002, z: 0.060000196}
+    usable: 1
+    note: 
+  - id: ns174
+    name: FenceWaney
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: 75b265e76b60ed5459c8d48d47acbda0, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.0000000047683715, z: 0.00000009313226}
+    size: {x: 1.83, y: 1.6000004, z: 0.0800002}
+    usable: 1
+    note: 
+  - id: ns175
+    name: FenceHitMiss
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: 733fe796de0195b418582b05cdd7cc47, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: -0.04999982, z: -0}
+    size: {x: 1.8299999, y: 1.7500001, z: 0.080000214}
+    usable: 1
+    note: 
+  - id: ns177
+    name: WallBrickCoping
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: b99afde36828a784dae3d00bcbabd04e, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000061951575, z: 0.000000044703484}
+    size: {x: 2, y: 0.7500001, z: 0.28000003}
+    usable: 1
+    note: 
+  - id: ns179
+    name: WallYardBrick
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: e91e1c4a98614394c9f5a9611c4c0e5b, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000013113022, z: 0.00000022351742}
+    size: {x: 2, y: 2.0000002, z: 0.24000002}
+    usable: 1
+    note: 
+  - id: ns180
+    name: WallSandstone
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: d2abb7de2531c0949bd4388a357fc239, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000092864035, z: -0.000000044703484}
+    size: {x: 2, y: 1.1000003, z: 0.40000013}
+    usable: 1
+    note: 
+  - id: ns188
+    name: PierBrick
+    group: 03_ENVIRONMENTS
+    category: Fences_Gates
+    role: new.boundary
+    prefab: {fileID: 919132149155446097, guid: aad6d41d992c112428e2056c24371440, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.00000002682209, z: 0.000000074505806}
+    size: {x: 0.45, y: 1.3000002, z: 0.4500002}
+    usable: 1
+    note: 
+  - id: ns193
+    name: PillarBoxRed
+    group: 03_ENVIRONMENTS
+    category: Street_Furniture
+    role: new.street
+    prefab: {fileID: 919132149155446097, guid: 61a55d8b12cfe2e44b241927cfdb1540, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000025987623, z: 0.00000017881393}
+    size: {x: 0.5, y: 1.6500002, z: 0.50000006}
+    usable: 1
+    note: 
+  - id: ns198
+    name: BollardIron
+    group: 03_ENVIRONMENTS
+    category: Street_Furniture
+    role: new.street
+    prefab: {fileID: 919132149155446097, guid: cf3ee79ff00be7a40bc8720c0af2ab1d, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0, y: 0.000000014901161, z: 0.000000007450581}
+    size: {x: 0.25, y: 1.0000001, z: 0.25000006}
+    usable: 1
+    note: 
+  - id: ntlime1
+    name: Lime1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: 7109536ffaedeb24b8a0e7cadaa76a2a, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.029368877, y: 0.047480848, z: -0.06203282}
+    size: {x: 5.073072, y: 7.5474815, z: 5.5090084}
+    usable: 1
+    note: 
+  - id: ntlime2
+    name: Lime2
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: a29dd76067d4e314bbabc073003b0f7a, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.13547552, y: 0.057182737, z: -0.052505612}
+    size: {x: 5.4652624, y: 7.5571837, z: 5.922266}
+    usable: 1
+    note: 
+  - id: ntbirch1
+    name: Birch1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: 17609d202cddd63499df0e5bc8c7a6b5, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.20437753, y: 0.056180257, z: -0.42136973}
+    size: {x: 4.532552, y: 7.4561815, z: 4.4938083}
+    usable: 1
+    note: 
+  - id: ntbirch2
+    name: Birch2
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: ac8beff351a746f4ca0418ecf9319d71, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.097815275, y: 0.04600102, z: -0.23777294}
+    size: {x: 4.385987, y: 7.446002, z: 5.0489893}
+    usable: 1
+    note: 
+  - id: ntoak1
+    name: Oak1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: cab06721efd3fd842befe2961e70ebf9, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.12611413, y: 0.046128713, z: 0.24545932}
+    size: {x: 8.325546, y: 10.046129, z: 8.941227}
+    usable: 1
+    note: 
+  - id: ntoak2
+    name: Oak2
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: f13de9ab7054bff41b56c6c40ca9e620, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.41481495, y: 0.07388782, z: 0.46938002}
+    size: {x: 9.608414, y: 10.073889, z: 8.769468}
+    usable: 1
+    note: 
+  - id: ntash1
+    name: Ash1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: c47a4d4e0c33c9a4a8eb1e2be77fc2b1, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.321167, y: 0.05555068, z: 0.2747357}
+    size: {x: 6.0869803, y: 9.055552, z: 6.062279}
+    usable: 1
+    note: 
+  - id: ntsycamore1
+    name: Sycamore1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: 29e6ddfa621f691418cb56db5971fefe, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.23511004, y: 0.053758755, z: -0.325431}
+    size: {x: 7.2284393, y: 8.55376, z: 6.197254}
+    usable: 1
+    note: 
+  - id: nthawthorn1
+    name: Hawthorn1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: fd46b857da567684cb4c78ea8736a5fe, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.048620462, y: 0.065686494, z: 0.16691464}
+    size: {x: 4.0002723, y: 4.865687, z: 3.9404483}
+    usable: 1
+    note: 
+  - id: ntrowan1
+    name: Rowan1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: 311224a9b4519684ea893da547cc4098, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: -0.27808046, y: 0.050169818, z: 0.5422788}
+    size: {x: 4.149062, y: 5.650171, z: 3.7540998}
+    usable: 1
+    note: 
+  - id: ntplum1
+    name: PurplePlum1
+    group: 08_NATURE
+    category: Trees_Plants
+    role: tree.grown
+    prefab: {fileID: 919132149155446097, guid: 1fb1c67b212ff9f4a9d7667fd70f701b, type: 3}
+    scale: 1
+    yaw: 0
+    offset: {x: 0.33636743, y: 0.041567218, z: -0.08541781}
+    size: {x: 3.790289, y: 5.0415683, z: 3.8147993}
+    usable: 1
+    note: 

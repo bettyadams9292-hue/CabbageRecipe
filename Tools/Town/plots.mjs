@@ -4,7 +4,7 @@ import { shrink, add, sub, mul, dot, len, norm, left, lerp, rng, inPoly, bbox, a
 import { RIVER, CANAL, RAIL, BURN, corridor } from './skeleton.mjs';
 import { OPEN, BEHIND } from './streets.mjs';
 import { half, HEAD_R } from './network.mjs';
-import { H, P } from './houses.mjs';
+import { H, P, MATES, ENDS, BOARDED } from './houses.mjs';
 
 const C = 0.5, X0 = -1520, Z0 = -700, NX = 5900, NZ = 3200;
 const ix = (p) => { const i = Math.floor((p[0] - X0) / C), j = Math.floor((p[1] - Z0) / C); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : j * NX + i; };
@@ -60,19 +60,21 @@ export function plots(net) {
     const F = (s) => { const q = atS(st.line, st.cs, s), n = mul(left(q.d), side); return { p: add(q.p, mul(n, off)), n }; };
     // How deep a plot can run from here: to a lane, half-way to the street behind, or to land that's taken.
     const room = (f, n) => { let t = 1; for (; t < pr.rear; t += 0.5) { const p = add(f, mul(n, t)); if (land.ownAt(p) !== 0 || land.laneAt(p) < 0.05) break; const q = land.roadAt(p); if (t > 4 && q < t - 0.6 && land.roadAt(add(p, n)) < q - 0.6) break; if (q < 0.1 && t > 1) break; } return t - 0.5; };
-    const setOf = (id, v) => H[id].own ? 0.2 : v; let style = pick(r, pr.of), set = R(r, pr.set[0], pr.set[1]), row = 0, s = 0.5, lastEnd = -9, lastAlt = ''; const share = pr.alt ? R(rng(st.name + ':share'), 0.3, 0.65) : 0;
+    const setOf = (id, v) => H[id].own ? 0.2 : v; const own = rng(st.name + ':' + side + ':kinds'), here = pr.kind === 'row' && pr.of.length > 4 ? [pick(own, pr.of), pick(own, pr.of), pick(own, pr.of)] : pr.of; // a street is the work of a builder or two
+    let style = pick(r, here), set = R(r, pr.set[0], pr.set[1]), row = 0, s = 0.5, lastEnd = -9, lastAlt = ''; const share = pr.alt ? R(rng(st.name + ':share'), 0.3, 0.65) : 0;
     const okAt = (q) => land.free(add(add(q.p, mul(q.n, 0.6)), mul(left(q.n), -side * 0.45)));
     while (s < L - 4) {
       // What to build next: list of { id, w: plot width, hx: house centre from the plot's start, hw }.
       const start = F(s); if (!okAt(start)) { s += 0.5; continue; }
       const nearStart = !okAt(F(Math.max(0, s - 3))) || s < 4;
       let units = [], tries = 0, built = false, maxN = pr.n ? Math.round(R(r, pr.n[0], pr.n[1])) : 1;
-      if (pr.kind === 'row') { style = pick(r, pr.of); if (r() < 0.5) set = R(r, pr.set[0], pr.set[1]); }
+      if (pr.kind === 'row') { style = pick(r, here); if (r() < 0.5) set = R(r, pr.set[0], pr.set[1]); }
       if (style === '4yptulcz') maxN = Math.min(maxN, 2);
       for (; maxN >= 1 && tries < 14; maxN--, tries++) {
         units = [];
         const corner = pr.corner && nearStart && r() < pr.corner && maxN > 3;
-        if (pr.alt && r() < share) { const [id, n2] = pick(r, pr.alt.filter((x) => x[0] !== lastAlt)), h = H[style = id], near = n2 > 1 ? pr.gap : 1.2, g = r() < 0.5; for (let k = 0; k < n2; k++) { const l = k ? 0 : n2 > 1 || g ? pr.gap : near, e = k < n2 - 1 ? 0 : n2 > 1 || !g ? pr.gap : near; units.push({ id, w: h.W + l + e, hx: h.W / 2 + l, driveAt: n2 > 1 ? k : g ? 0 : 1 }); } }
+        const other = pr.alt ? pr.alt.filter((x) => x[0] !== lastAlt) : [];
+        if (other.length && r() < share) { const [id, n2] = pick(r, other), h = H[style = id], near = n2 > 1 ? pr.gap : 1.2, g = r() < 0.5; if (h.pair) units.push({ id, w: h.W + 2 * pr.gap, hx: h.W / 2 + pr.gap, pair: 1 }); else for (let k = 0; k < n2; k++) { const l = k ? 0 : n2 > 1 || g ? pr.gap : near, e = k < n2 - 1 ? 0 : n2 > 1 || !g ? pr.gap : near; units.push({ id, w: h.W + l + e, hx: h.W / 2 + l, driveAt: n2 > 1 ? k : g ? 0 : 1 }); } }
         else if (pr.kind === 'pair') { const h = H[style = pick(r, pr.of)]; units.push({ id: style, w: h.W + 2 * pr.gap, hx: h.W / 2 + pr.gap, pair: 1 }); }
         else if (pr.kind === 'single') { style = pick(r, pr.of.filter((x) => x !== style || pr.of.length === 1)); const h = H[style], g = r() < 0.5; units.push({ id: style, w: h.W + pr.gap + pr.near, hx: h.W / 2 + (g ? pr.gap : pr.near), driveAt: g ? 0 : 1 }); }
         else {
@@ -81,6 +83,14 @@ export function plots(net) {
             let id = style; if (pr.kind === 'mix') id = k === 0 && pr.pub && nearStart && r() < pr.pub ? '22j4dcdp' : pick(r, pr.of.filter((x) => !units.length || x !== units[units.length - 1].id));
             if (corner && k === 0) id = 'vfkgffjv';
             const h = H[id]; units.push({ id, w: h.W, hx: h.W / 2 });
+          }
+          // Looking at the row, its right-hand end is the last house on this side of the street and the first on the other.
+          if (pr.kind === 'row') {
+            const q = side > 0 ? units.length - 1 : 0, swap = (k, id) => { units[k] = { id, w: H[id].W, hx: H[id].W / 2 }; }, was = (k) => units[k] && units[k].id === style;
+            if (corner && side < 0 && r() < 0.5 && !H[style].own) swap(0, pr.front === 'dwarf' && r() < 0.4 ? 'ns006' : 'ns250');
+            for (let k = 0; k < units.length; k++) if (was(k) && MATES[style] && r() < 0.12) swap(k, pick(r, MATES[style]));
+            const b = BOARDED[pid]; if (b && !H[style].own) { const all = pr.yard && r() < 0.012; for (let k = 0; k < units.length; k++) if (was(k) && (all || r() < b[1] / 100 && (!units[k - 1] || units[k - 1].id !== b[0]))) swap(k, b[0]); }
+            if (units.length > 1 && was(q) && ENDS[style]) swap(q, ENDS[style]);
           }
           if (e) { units[0].w += e; units[0].hx += e; units[units.length - 1].w += e; }
         }

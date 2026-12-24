@@ -1,4 +1,5 @@
 // What a street has on it: lamps, names, drains, covers, post boxes, bins, stops and parked cars, by its class.
+import { AVENUES } from './planting.mjs';
 import { add, sub, mul, len, left, lerp, rng, atS } from './geo.mjs';
 import { half } from './network.mjs';
 import { P } from './houses.mjs';
@@ -42,7 +43,7 @@ export function streetThings(net, ps, det) {
     // Trees in the pavement of a shopping street, in turn along each side.
     if (s.cls === 'Main' && shops) { let k = s.i; for (let t = 22; t < L - 14; t += 19) { const side = k++ & 1 ? 1 : -1, q = at(t, side, h + 0.75);
       if (!clear(t, 11) || hit(s.i, side, t, 1.5) || [...lamps, ...things, ...signs].some((o) => len(sub(o.at, q.p)) < 3) || stops.some((b) => b.street === s.i && b.side === side && Math.abs(b.s - t) < 9) || zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 9)) continue;
-      things.push({ m: ['feci3pu0', 'ko64jaml', 'bg1ifblr'][Math.floor(r() * 3)], at: q.p, yaw: r() * 360, s: 0.62 + 0.12 * r() }); } }
+      const two = AVENUES[s.i % 2 ? 0 : 1]; things.push({ m: two[Math.floor(r() * 2)], at: q.p, yaw: r() * 360, s: 0.80 + 0.14 * r() }); } }
     // Room to swing out and back: more by a wide junction, and none left standing on a bend.
     const wide = net.nodes.filter((n) => n.arms.some((a) => a.street === s.i) && (n.arms.length > 2 || n.kind === 'TurningHead')).map((n) => ({ p: n.p, m: 20 + Math.max(0, ...n.arms.filter((a) => a.street !== s.i).map((a) => net.S[a.street].w / 2 - 2.75)) * 1.5 + 3 }));
     const room = (t) => { const q = atS(s.line, s.cs, t).p; return !wide.some((n) => len(sub(q, n.p)) < n.m); }, straight = (t) => { const a = atS(s.line, s.cs, Math.max(0, t - 14)).d, b = atS(s.line, s.cs, Math.min(L, t + 14)).d; return a[0] * b[0] + a[1] * b[1] > 0.94; };
@@ -50,10 +51,10 @@ export function streetThings(net, ps, det) {
     const busy = s.cls === 'Main' || (s.cls === 'Avenue' && traded.has(s.i));   // double yellows (TownGround.Busy)
     if (!busy) for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 15; t < L - 15; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 14) && room(t) && straight(t) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
     // Street trees where the houses have gardens: one sort to a street, at the kerb, clear of lamps and drives, with 1.4 m left to walk past.
-    const leafy = { interwar: 0.7, edwardian: 0.6, villa: 0.9, modern: 0.45, postwar: 0.35 }, r2 = rng('trees ' + s.name), any = r2(), sort = ['feci3pu0', 'ko64jaml', 'bg1ifblr'][Math.floor(r2() * 3)];
-    if (s.cls !== 'Main' && L > 60) for (const side of [1, -1]) { if (any > (leafy[prof.get(`${s.i}:${side}`)] || 0)) continue; for (let t = side > 0 ? 18 : 29; t < L - 14; t += 23) { const u = t + (r2() - 0.5) * 3, q = at(u, side, h + 0.42), size = 0.42 + 0.14 * r2();
+    const leafy = { interwar: 0.7, edwardian: 0.6, villa: 0.9, modern: 0.45, postwar: 0.35 }, r2 = rng('trees ' + s.name), any = r2(), sort = AVENUES[Math.floor(r2() * AVENUES.length)];
+    if (s.cls !== 'Main' && L > 60) for (const side of [1, -1]) { if (any > (leafy[prof.get(`${s.i}:${side}`)] || 0)) continue; for (let t = side > 0 ? 18 : 29; t < L - 14; t += 23) { const u = t + (r2() - 0.5) * 3, q = at(u, side, h + 0.42), size = 0.70 + 0.2 * r2();
       if (!clear(u, 13) || hit(s.i, side, u, 1.6) || lamps.some((o) => len(sub(o.at, q.p)) < 5.5) || [...things, ...signs].some((o) => len(sub(o.at, q.p)) < 2.6) || det.gates.some((g) => len(sub(g.at, q.p)) < 2.3) || stops.some((b) => b.street === s.i && b.side === side && Math.abs(b.s - u) < 10) || zebras.some((z) => z.street === s.i && Math.abs(z.s - u) < 10)) continue;
-      things.push({ m: sort, at: q.p, yaw: r2() * 360, s: size }); } }
+      things.push({ m: sort[Math.floor(r2() * sort.length)], at: q.p, yaw: r2() * 360, s: size }); } }
   }
   const served = stops.filter((b) => !NO_BUS.some((p) => len(sub(b.at, p)) < 2));
   if (stops.length - served.length !== NO_BUS.length) console.log(` ${NO_BUS.length} bus stops should have been left out, ${stops.length - served.length} were: check NO_BUS in street.mjs`);

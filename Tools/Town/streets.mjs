@@ -62,7 +62,7 @@ export default (J) => [
   S('Hood Street back lane', 'BackLane', '-', [[-659.5, -202.9], [-659.5, -100]]),
   S('Blandford Street back lane', 'BackLane', '-', [[-610, -203.3], [-610, -100]]),
   ...closes('council', [['Garth Close', -361, -203, 90, 98], ['Tenter Close', -270, -201, 90, 92], ['Viaduct Close', -331, -203, -90, 92]]),
-  S('Copenhagen Street', 'Close', 'terrace', [[-270, -202], [-270, -300]]),
+  S('Copenhagen Street', 'Close', 'terrace', [[-270, -202], [-270, -296]]),
   S('Nelson Street', 'Residential', 'terrace', [J.estate.ja, [-312, -202]]),
   ...rows(['Raby Street', 'Vernon Street', 'Collingwood Street', 'Nile Street', 'Camperdown Street', 'Trafalgar Street'], [-586, -206], -90, 132, -41, 'terrace'),
   S('Embankment Road', 'Residential', '-/victorian', [[-886, -412], [-600, -412], [-400, -412], [-188, -412]]),
@@ -226,7 +226,7 @@ export const BEHIND = [
   ['Saltmere Strip Car Park', 'carpark', 78, 246], ['Kingsbarrow Car Park', 'carpark', 802, -62], ['Old Market Car Park', 'carpark', 122, -474], ['Canal Docks Car Park', 'carpark', 241, -535],
   ['Shambles Car Park', 'carpark', 213, -151], ['Assembly Car Park', 'carpark', 342, -205], ['Kingsway Car Park', 'carpark', 459, -172], ['Stage Door Car Park', 'carpark', 547, -203],
   ['Market Lane Car Park', 'carpark', 230, -326], ['Exchange Car Park', 'carpark', 342, -288], ['Theatre Car Park', 'carpark', 455, -284], ['Neon Lane Car Park', 'carpark', 547, -280],
-  ['Saltmere Wood', 'dene', 72, 100], ['Wharf Wood', 'dene', 147, 62], ['Hale Wood', 'dene', 463, 322], ['Bessemer Wood', 'dene', 692, 30],
+  ['Saltmere Wood', 'dene', 72, 100], ['Wharf Wood', 'dene', 140, 60], ['Hale Wood', 'dene', 463, 322], ['Bessemer Wood', 'dene', 692, 30],
 ];
 /** Open land: parks, pitches, the burn's dene, allotments, cemetery. Streets and plots keep off it. */
 export const OPEN = [

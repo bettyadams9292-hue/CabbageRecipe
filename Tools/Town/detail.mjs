@@ -7,7 +7,7 @@ import { H, P } from './houses.mjs';
 export const B = ['wall', 'lowwall', 'fence', 'picket', 'hedge', 'dwarf', 'palisade', 'villa', 'rail', 'knee', 'chain', 'stone', 'parapet', 'goal', 'grave'];
 export const M = ['grass', 'flags', 'concrete', 'tarmac', 'gravel', 'block', 'soil', 'setts', 'patio', 'meadow', 'line'];
 /** Houses with steel sheets over the windows and door: nobody lives there (as TownBuildings.Derelict). */
-export const EMPTY = new Set(['ypf7j95o', '7tk6v3fu']);
+export const EMPTY = new Set(['ypf7j95o', '7tk6v3fu', 'ns251']);
 const I = { shed: 'bwgnb53a', shed2: 'ylw717hs', dryer: '8n233142', dryer2: 'mdoiyo5x', bbq: 'psbvrtdq', bbq2: 'lziel00k', swing: 'ty54wk9o', picnic: 'm7t9zavy', shrub: 'lfdzx988', tree1: 'feci3pu0', tree2: 'ko64jaml', maple: 'bg1ifblr', conifer: '7xugzd2h', conifer2: 'obsg2cc3', big: 'zafblut8', pot: 'rxcjf5it', pot2: 'gvcxikxb', olive: '6vxohej3', pergola: 'v7gkrdxs', dustbin: 'hdig1uy1',
   gGarden: 'kzxy3mgg', gIron: 'qjcf5s36', gSide: 'en1eynqt', gYard: 'com85t0r', gRed: 'e7gqrxjn', gWorks: 'vp2xcc5u' };
 export { I };

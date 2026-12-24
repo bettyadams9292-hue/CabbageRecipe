@@ -342,6 +342,7 @@ namespace HardGraft.EditorTools
             lib.entries = entries;
             EditorUtility.SetDirty(lib);
             AssetDatabase.SaveAssetIfDirty(lib);
+            LibraryIntake.Describe();   // the newer models (Tools/Assets/intake.txt) are not in the old catalogue
             int usable = entries.FindAll(x => x.usable).Count;
             Debug.Log($"[library] rebuilt: {entries.Count} entries ({usable} usable) from {done.Count} models in {(DateTime.Now - t0).TotalSeconds:0}s; no rule for {unplaced.Count}: {string.Join(", ", unplaced)}");
         }
@@ -497,6 +498,8 @@ namespace HardGraft.EditorTools
             mi.meshCompression = ModelImporterMeshCompression.Off;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            // Panes and walls that came smoothed into one another catch the sun like the back of a spoon.
+            if (LibraryIntake.Flag(assetPath, "flat")) { mi.importNormals = ModelImporterNormals.Calculate; mi.normalCalculationMode = ModelImporterNormalCalculationMode.AreaAndAngleWeighted; mi.normalSmoothingAngle = 40; }
         }
 
         const string StripPath = "Tools/Assets/strip.txt";
@@ -526,6 +529,7 @@ namespace HardGraft.EditorTools
                     if (mf.sharedMesh != null) dropped += MeshScraps.Strip(mf.sharedMesh);
                 if (dropped > 0) Debug.Log($"[library] {Path.GetFileName(assetPath)}: removed {dropped} floating scraps");
             }
+            if (LibraryIntake.Flag(assetPath, "turn")) { int turned = FaceTurner.Turn(root); if (turned > 0) Debug.Log($"[library] {Path.GetFileName(assetPath)}: {turned} inside-out triangles turned"); }
             // Levels of detail (Docs/ARCHITECTURE.md performance budget: every model over 2,000 triangles).
             int cap = MeshDetail.CapFor(assetPath);
             var meshes = new List<Mesh>();
@@ -533,6 +537,8 @@ namespace HardGraft.EditorTools
             foreach (var sk in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (sk.sharedMesh != null) meshes.Remove(sk.sharedMesh);
             int total = 0;
             foreach (var m in meshes) total += MeshDetail.Triangles(m);
+            // A house built of a few thousand true faces is light enough whole; thinned out, it loses roof slopes and window frames.
+            if (assetPath.Contains("/HG_New_") && total <= 12000) { foreach (var m in meshes) m.RecalculateBounds(); return; }
             foreach (var m in meshes)
             {
                 // A multi-mesh model shares its cap among its meshes by their size.
@@ -554,12 +560,18 @@ namespace HardGraft.EditorTools
             if (!Ours(assetPath)) return;
             var ti = (TextureImporter)assetImporter;
             var n = Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
-            if (n.Contains("normal")) { ti.textureType = TextureImporterType.NormalMap; ti.sRGBTexture = false; }
+            if (n.Contains("normal") || n.Contains("non-color")) { ti.textureType = TextureImporterType.NormalMap; ti.sRGBTexture = false; }
             else if (n.Contains("metallic") || n.Contains("roughness") || n.StartsWith("orm")) { ti.textureType = TextureImporterType.Default; ti.sRGBTexture = false; }
             else { ti.textureType = TextureImporterType.Default; ti.sRGBTexture = true; }
             ti.maxTextureSize = assetPath.Contains("/03_ENVIRONMENTS/Buildings/") ? 2048 : 1024;
             ti.textureCompression = TextureImporterCompression.Compressed;
             ti.mipmapEnabled = true;
+            // A strip of plain colours a few dots high: squeezing it or blending it down would run the colours together.
+            if (!assetPath.Contains("/HG_New_")) return;
+            // Leaves keep their share of the picture as it shrinks, or a tree thins to twigs a street away.
+            if (n.EndsWith("_leaves") || LibraryIntake.Flag(Path.GetDirectoryName(assetPath), "cut")) { ti.alphaIsTransparency = true; ti.mipMapsPreserveCoverage = true; ti.alphaTestReferenceValue = 0.4f; }
+            ti.GetSourceTextureWidthAndHeight(out int w, out int h);
+            if (Mathf.Min(w, h) <= 64) { ti.npotScale = TextureImporterNPOTScale.None; ti.mipmapEnabled = false; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.wrapMode = TextureWrapMode.Clamp; }
         }
 
         static float Smoothness(string p)
@@ -594,6 +606,13 @@ namespace HardGraft.EditorTools
             m.SetTexture("_MetallicGlossMap", null);
             m.DisableKeyword("_METALLICSPECGLOSSMAP");
             m.SetFloat("_Smoothness", Smoothness(assetPath));
+            if (assetPath.Contains("/HG_New_"))
+            {
+                if (m.name.ToLowerInvariant().Contains("glass")) m.SetFloat("_Smoothness", 0.8f);
+                if (LibraryIntake.Flag(assetPath, "cut")) { m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest; }
+                if (LibraryIntake.Flag(assetPath, "tree") && m.name.Contains("leaves")) { m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest; m.SetFloat("_Cull", 0); m.SetFloat("_Smoothness", 0.05f); m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
+                if (LibraryIntake.Flag(assetPath, "both")) { m.SetFloat("_Cull", 0); m.doubleSidedGI = true; }
+            }
             m.SetColor("_EmissionColor", Color.black);
             m.SetTexture("_EmissionMap", null);
             m.DisableKeyword("_EMISSION");
@@ -612,6 +631,48 @@ namespace HardGraft.EditorTools
                 if (tex != null) return tex;
             }
             return t.texture;
+        }
+    }
+
+    /// <summary>
+    /// Turns the triangles of a model that came inside out, so that no slope of a roof or gable is missing when looked at
+    /// from outside. From the middle of each triangle rays go out on both sides: the side more of them get away from is the
+    /// outside, and that is the side it should show.
+    /// </summary>
+    static class FaceTurner
+    {
+        public static int Turn(GameObject root)
+        {
+            var A = new List<Vector3>(); var E = new List<Vector3>(); var F = new List<Vector3>(); var parts = new List<(Mesh m, int sub, int first, int[] tri, bool mirrored)>();
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var m = mf.sharedMesh; if (m == null) continue; var v = m.vertices; var x = mf.transform.localToWorldMatrix; for (int i = 0; i < v.Length; i++) v[i] = x.MultiplyPoint3x4(v[i]);
+                for (int s = 0; s < m.subMeshCount; s++) { var t = m.GetTriangles(s); parts.Add((m, s, A.Count, t, x.determinant < 0)); for (int i = 0; i + 2 < t.Length; i += 3) { A.Add(v[t[i]]); E.Add(v[t[i + 1]] - v[t[i]]); F.Add(v[t[i + 2]] - v[t[i]]); } }
+            }
+            int n = A.Count; var a = A.ToArray(); var e = E.ToArray(); var f = F.ToArray(); var flip = new bool[n];
+            bool Free(Vector3 o, Vector3 d, int self)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    if (i == self) continue; var p = Vector3.Cross(d, f[i]); float det = Vector3.Dot(e[i], p); if (det > -1e-9f && det < 1e-9f) continue; float inv = 1 / det; var t = o - a[i]; float u = Vector3.Dot(t, p) * inv; if (u < 0 || u > 1) continue;
+                    var q = Vector3.Cross(t, e[i]); float w = Vector3.Dot(d, q) * inv; if (w < 0 || u + w > 1) continue; if (Vector3.Dot(f[i], q) * inv > 1e-4f) return false;
+                }
+                return true;
+            }
+            System.Threading.Tasks.Parallel.For(0, n, i =>
+            {
+                var c = Vector3.Cross(e[i], f[i]); float len = c.magnitude; if (len < 2e-4f) return; var nn = c / len; var s1 = e[i].normalized; var s2 = Vector3.Cross(nn, s1); var o = a[i] + (e[i] + f[i]) / 3; int front = 0, back = 0;
+                for (int k = 0; k < 7; k++) { float g = k * 0.9f; var side = k == 0 ? Vector3.zero : (s1 * Mathf.Cos(g) + s2 * Mathf.Sin(g)) * (k % 2 == 0 ? 0.5f : 1.1f); var d = (nn + side).normalized; if (Free(o + nn * 0.004f, d, i)) front++; d = (side - nn).normalized; if (Free(o - nn * 0.004f, d, i)) back++; }
+                flip[i] = back > front + 1;
+            });
+            int turned = 0; var done = new List<Mesh>();
+            foreach (var p in parts)
+            {
+                bool any = false; for (int i = 0; i * 3 + 2 < p.tri.Length; i++) if (flip[p.first + i]) { (p.tri[i * 3 + 1], p.tri[i * 3 + 2]) = (p.tri[i * 3 + 2], p.tri[i * 3 + 1]); any = true; turned++; }
+                if (any) { p.m.SetTriangles(p.tri, p.sub, false); if (!done.Contains(p.m)) done.Add(p.m); }
+            }
+            foreach (var m in done) { m.RecalculateNormals(); m.RecalculateTangents(); }
+            return turned;
         }
     }
 
