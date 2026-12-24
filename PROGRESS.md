@@ -3,20 +3,27 @@
 The brief is `prompt1.md`. Rules on top of it: work alone, local commits only (never push), finish one thing before the next,
 nothing is "done" until it has been tested in Play mode.
 
-## Checking rule (Leeko, 24 Dec 19:35)
-**No full gameplay tests.** The work is on the world and how it looks, not how it plays. Check with: compile and Console, the town
-check, and photographs in the game (Hard Graft > Audit > Photograph the list). Speed is measured only when a lot has been added.
-This replaces the "four jobs, then a full test" rule of 16:52.
+## Checking rule (Leeko, 24 Dec 19:35 and 19:39)
+**World production first. No routine gameplay tests and no launching the game after a batch.** Check with: compile and Console, the town
+check, and photographs in the editor (Hard Graft > Audit > Photograph the list in the editor, no game). Editor pictures are never
+presented as player pictures. Full test only when movement, camera, collision or navigation changes, at a big milestone, or if he asks.
+After each batch: pictures to Leeko, local commit, this file, straight on to the next.
 
 ## The brief now
 The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's visual identity. No model goes in without being looked
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Garden pots: about 2,050 indoor rubber plants stand outside front doors. Replace with outdoor pots.
-2. Hedges, fences, walls, pillar box and bollard from the new models (imported, not placed yet), and the garages, conservatories.
-3. Road and pavement surfaces from the library (patched tarmac, setts, tactile paving, stains under sills).
-4. The crumpled black doorways on the big sheds (The Pit). Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
+1. Industrial areas: yards with something in them, the crumpled black doorways on the big sheds (The Pit), fencing.
+2. Commercial streets: shopfronts, signs, UK road signs. Hedges, fences, walls and bollard from the new models (imported, not placed).
+3. Roads and pavements from the library (patched tarmac, tactile paving, stains under sills).
+4. Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
+
+## Development log
+- **24 Dec 20:00, walls, yards and gardens (whole map):** photographed brick, sandstone, setts, boards, steel sheet and shutters from the
+  library in place of the drawn ones, at true size; duller lawns; 491 garages behind drives with nothing across their doors; 196
+  conservatories; outdoor pots for the indoor plants. Town check 27 of 27, looked at in the editor. "Make surface library" sets these
+  materials; "Make materials" would put the old drawn ones back, so run the first after the second.
 
 ## Done and tested
 - **Phase 1:** every street photographed in the running game: 511 sheets, 8 views each, `Logs/look/1-start/<sort of street>/`.

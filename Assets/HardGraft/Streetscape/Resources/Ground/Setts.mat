@@ -25,11 +25,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: f6cba5221724ba645aaf28993c333766, type: 3}
-        m_Scale: {x: 0.8333333, y: 0.8333333}
+        m_Texture: {fileID: 2800000, guid: 6d8e0073fee59f949a898f184fc1b8ef, type: 3}
+        m_Scale: {x: 0.86956525, y: 0.86956525}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: f511de2a720c1304a9833f7bc6f12d6a, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4bc8633f11098ff4e94df907f4eee273, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -69,12 +69,12 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SecondBump:
-        m_Texture: {fileID: 2800000, guid: f511de2a720c1304a9833f7bc6f12d6a, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4bc8633f11098ff4e94df907f4eee273, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SecondMap:
-        m_Texture: {fileID: 2800000, guid: f6cba5221724ba645aaf28993c333766, type: 3}
-        m_Scale: {x: 0.8333333, y: 0.8333333}
+        m_Texture: {fileID: 2800000, guid: 6d8e0073fee59f949a898f184fc1b8ef, type: 3}
+        m_Scale: {x: 0.86956525, y: 0.86956525}
         m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
         m_Texture: {fileID: 0}
@@ -121,7 +121,7 @@ Material:
     - _ReceiveShadows: 1
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _Smoothness: 0.22
+    - _Smoothness: 0.24
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
@@ -132,13 +132,13 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.9144949, g: 0.90748096, b: 0.8534969, a: 1}
+    - _BaseColor: {r: 0.73142457, g: 0.7234575, b: 0.6805352, a: 1}
     - _Bumps: {r: 1, g: 1, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Cover: {r: 0.1, g: 0.6, b: 0.22, a: 5}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _Rain: {r: 0.55, g: 0.6, b: 0.12, a: 0}
-    - _SecondColor: {r: 0.70679235, g: 0.7325242, b: 0.5964357, a: 1}
+    - _SecondColor: {r: 0.5830776, g: 0.59003943, b: 0.4877717, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

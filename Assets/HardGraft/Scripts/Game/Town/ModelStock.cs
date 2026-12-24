@@ -20,7 +20,7 @@ namespace HardGraft.Game.TownPlan
         public static void Forget() { models.Clear(); tints.Clear(); byId = null; }
 
         /// <summary>Everyday names in the plan for things that aren't one library model.</summary>
-        static string Real(string id) => id switch { "bin.green" => "x8vi0erb", "bin.blue" => "6tfuhqly", "bin.trade" => Role("prop.dumpster"), "postbox" => "4zkl8bl6", _ => id };
+        static string Real(string id) => id switch { "bin.green" => "x8vi0erb", "bin.blue" => "6tfuhqly", "bin.trade" => Role("prop.dumpster"), "postbox" => "ns193", _ => id };
         static string Role(string role) { var l = HGAssetLibrary.Load(); var r = l != null ? l.Role(role) : null; return r != null && r.Count > 0 ? r[0].id : ""; }
 
         public static Model Get(string id)

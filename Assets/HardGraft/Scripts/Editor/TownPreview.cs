@@ -21,7 +21,7 @@ namespace HardGraft.EditorTools
         }
         public static Shot At(string name, float x, float y, float z, float lx, float ly, float lz, float fov = 60) => new Shot { name = name, eye = new Vector3(x, y, z), look = new Vector3(lx, ly, lz), fov = fov };
 
-        public static string Take(string dir, IList<Shot> shots, float within = 380, int w = 1600, int h = 900)
+        public static string Take(string dir, IList<Shot> shots, float within = 380, int w = 1600, int h = 900, bool jpg = false)
         {
             Directory.CreateDirectory(dir); var said = new StringBuilder(); Vector3 built = Vector3.positiveInfinity; CellStreamer cells = null; TownHorizon far = null;
             // The editor holds on to queued cars until it next draws a frame, so each picture has a camera of its own that only its cars are drawn for.
@@ -36,11 +36,27 @@ namespace HardGraft.EditorTools
                     if (far == null) { far = TownHorizon.Make(null); far.BuildNow(); said.AppendLine($"distant town: {far.Tiles} squares, {far.Triangles} triangles"); }
                     var cam = Eye(); far.See(cam); cam.targetTexture = rt; cam.transform.position = s.eye; cam.transform.LookAt(s.look); cam.fieldOfView = s.fov > 0 ? s.fov : 60;
                     TownCars.Draw(cam, true); cam.Render(); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
-                    File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
+                    if (jpg) File.WriteAllBytes(Path.Combine(dir, s.name + ".jpg"), tex.EncodeToJPG(88)); else File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 }
             }
             finally { WorldStreaming.ClearPreview(); if (far != null) Object.DestroyImmediate(far.gameObject); foreach (var g in eyes) Object.DestroyImmediate(g); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); }
             return said.ToString();
+        }
+
+        /// <summary>
+        /// The pictures listed in Logs/look/list.txt (name|x|z|look x|look z|hour|eye height|look height|field of view), taken in the
+        /// editor by daylight: the game is not started. They go to Logs/photos, with Logs/photos/report.txt written last.
+        /// </summary>
+        [MenuItem("Hard Graft/Audit/Photograph the list in the editor (no game)")]
+        static void List()
+        {
+            const string list = "Logs/look/list.txt", to = "Logs/photos"; if (Application.isPlaying) { UnityEngine.Debug.LogWarning("[photos] stop the game first"); return; } if (!File.Exists(list)) return;
+            var ci = System.Globalization.CultureInfo.InvariantCulture; var shots = new List<Shot>();
+            foreach (var line in File.ReadAllLines(list)) { var f = line.Split('|'); if (f.Length < 9 || line.StartsWith("#")) continue; float N(int i) => float.Parse(f[i], ci); shots.Add(At(f[0].Trim(), N(1), N(6), N(2), N(3), N(7), N(4), N(8))); }
+            // Next to be taken: whatever is nearest, so the same streets aren't built twice.
+            var way = new List<Shot>(); while (shots.Count > 0) { int b = 0; if (way.Count > 0) for (int i = 1; i < shots.Count; i++) if ((shots[i].eye - way[way.Count - 1].eye).sqrMagnitude < (shots[b].eye - way[way.Count - 1].eye).sqrMagnitude) b = i; way.Add(shots[b]); shots.RemoveAt(b); }
+            Directory.CreateDirectory(to); File.Delete(to + "/report.txt"); var sw = Stopwatch.StartNew(); string said; try { said = Take(to, way, 260, 1600, 900, true); } catch (System.Exception e) { said = e.ToString(); }
+            File.WriteAllText(to + "/report.txt", $"{way.Count} pictures in {sw.Elapsed.TotalSeconds:0} s\n{said}END\n");
         }
 
         [MenuItem("Hard Graft/Town/Build round the scene view")]

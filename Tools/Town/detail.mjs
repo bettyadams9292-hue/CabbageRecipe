@@ -7,6 +7,7 @@ import { H, P } from './houses.mjs';
 export const B = ['wall', 'lowwall', 'fence', 'picket', 'hedge', 'dwarf', 'palisade', 'villa', 'rail', 'knee', 'chain', 'stone', 'parapet', 'goal', 'grave'];
 export const M = ['grass', 'flags', 'concrete', 'tarmac', 'gravel', 'block', 'soil', 'setts', 'patio', 'meadow', 'line'];
 /** Houses with steel sheets over the windows and door: nobody lives there (as TownBuildings.Derelict). */
+const GARAGES = { interwar: 0.55, villa: 0.6, modern: 0.4, council: 0.3, postwar: 0.25, edwardian: 0.2 }, SUNROOMS = { interwar: 0.16, modern: 0.2, villa: 0.12, postwar: 0.04 };
 export const EMPTY = new Set(['ypf7j95o', '7tk6v3fu', 'ns251']);
 const I = { shed: 'bwgnb53a', shed2: 'ylw717hs', dryer: '8n233142', dryer2: 'mdoiyo5x', bbq: 'psbvrtdq', bbq2: 'lziel00k', swing: 'ty54wk9o', picnic: 'm7t9zavy', shrub: 'lfdzx988', tree1: 'feci3pu0', tree2: 'ko64jaml', maple: 'bg1ifblr', conifer: '7xugzd2h', conifer2: 'obsg2cc3', big: 'zafblut8', pot: 'rxcjf5it', pot2: 'gvcxikxb', olive: '6vxohej3', pergola: 'v7gkrdxs', dustbin: 'hdig1uy1',
   gGarden: 'kzxy3mgg', gIron: 'qjcf5s36', gSide: 'en1eynqt', gYard: 'com85t0r', gRed: 'e7gqrxjn', gWorks: 'vp2xcc5u' };
@@ -74,6 +75,16 @@ export function detail(net, ps, land) {
       else if (g >= 2.5) drive = onRight ? [W - g + 0.05, W - 0.12] : [0.12, g - 0.05];
       if (drive) { quad(works ? 'concrete' : ['tarmac', 'block', 'concrete', 'flags'][Math.floor(p.r2 * 3.99)], drive[0], 0, drive[1], works ? p.set : hb - 0.3); p.drive = drive; drops.push({ p: lerp(at(drive[0], 0), at(drive[1], 0), 0.5), w: drive[1] - drive[0] }); }
     }
+    // ---- a garage behind the end of the drive, up against the side of the plot, its door to the road; a conservatory on the back of a semi
+    const deep = Math.min(D0, D1) - hb, luck = (p.r1 * 977 + p.r2 * 331) % 1, built = [];
+    if (drive && !works && !shop && !pr.yard && deep > 9 && !EMPTY.has(p.model) && luck < (GARAGES[p.prof] || 0)) {
+      const m = ['interwar', 'villa', 'modern'].includes(p.prof) && p.r1 < 0.62 ? 'ns013' : 'ns014', [gw, gd] = m === 'ns013' ? [3.4, 6.1] : [3.1, 5.4], x = p.driveAt === 1 ? W - gw / 2 - 0.25 : gw / 2 + 0.25, z = hb + 0.7 + gd / 2, q = at(x, z), ok = [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, b]) => inPoly(at(x + a * (gw / 2 + 0.1), z + b * (gd / 2 + 0.3)), p.q));
+      if (ok) { items.push({ m, at: q, yaw: yaw(mul(n, -1)), s: 1, p: p.i }); built.push([x - gw / 2 - 0.3, z - gd / 2 - 1.2, x + gw / 2 + 0.3, z + gd / 2 + 0.3]); p.garage = 1; quad('concrete', Math.max(0.12, x - gw / 2), hb - 0.35, Math.min(W - 0.12, x + gw / 2), hb + 0.9); }
+    }
+    if (!works && !shop && !pr.yard && deep > 9 && !EMPTY.has(p.model) && (luck * 7.3) % 1 < (SUNROOMS[p.prof] || 0) && hx1 - hx0 > 4.4) {
+      const x = Math.max(hx0 + 1.95, Math.min(hx1 - 1.95, (hx0 + hx1) / 2 + (p.driveAt === 1 ? -0.6 : 0.6))), z = hb + 1.58, b = [x - 1.9, hb, x + 1.9, hb + 3.3];
+      if (!built.some((g) => g[0] < b[2] && g[2] > b[0] && g[1] < b[3])) { items.push({ m: 'ns017', at: at(x, z), yaw: yaw(n), s: 1, p: p.i }); built.push(b); }
+    }
     // ---- path from the pavement to the door
     const walkIn = p.set > 0.8 && !h.own && !commercial ? doors : [], openings = [];
     for (const x of walkIn) { if (drive && x > drive[0] - 0.6 && x < drive[1] + 0.6) continue; quad(paveFront === 'flags' ? 'block' : p.r2 < 0.5 ? 'flags' : 'concrete', x - 0.5, 0, x + 0.5, p.set + 0.05); openings.push([x - 0.5, x + 0.5, 'gate']); }
@@ -109,7 +120,8 @@ export function detail(net, ps, land) {
       else bound(bk, bh, b0, b1, p);
     }
     // ---- side passage: a gate level with the front of the house, only where there's a way past it
-    for (const [g, x0, x1, dr] of [[gap0, 0, gap0, drive && p.driveAt !== 1], [gap1, W - gap1, W, drive && p.driveAt === 1]]) if (g > 0.75 && !commercial && !(p.half === 0 && x1 === W) && !(p.half === 1 && x0 === 0)) {
+    // (none across a drive that runs on to a garage: the car has to get to it)
+    for (const [g, x0, x1, dr] of [[gap0, 0, gap0, drive && p.driveAt !== 1], [gap1, W - gap1, W, drive && p.driveAt === 1]]) if (g > 0.75 && !(dr && p.garage) && !commercial && !(p.half === 0 && x1 === W) && !(p.half === 1 && x0 === 0)) {
       const z = dr ? hb - 0.35 : frontAt + 0.6, w = x1 - x0; if (w < 1.35) gates.push({ m: I.gSide, at: at((x0 + x1) / 2, z), yaw: yaw(p.h.face), w: w - 0.1, h: 1.8, p: p.i });
       else { const wide = Math.min(w - 0.15, dr ? 2.4 : 1.05), house = x0 === 0 ? 1 : 0, g0 = house ? x1 - wide - 0.05 : x0 + 0.05; gates.push({ m: wide > 1.5 ? I.gYard : I.gSide, at: at(g0 + wide / 2, z), yaw: yaw(p.h.face), w: wide, h: 1.8, p: p.i }); if (w - wide > 0.3) house ? bound('fence', 1.7, at(x0, z), at(g0, z), p) : bound('fence', 1.7, at(g0 + wide, z), at(x1, z), p); }
       // A plot that widens towards the back leaves a gap beside the gate: fence it out to the plot's own side.
@@ -123,7 +135,7 @@ export function detail(net, ps, land) {
       continue;
     }
     // ---- the back garden, laid out from the house outwards
-    const RD = Math.min(D0, D1) - hb, inner = shrink(p.q, 0.97), put = (m, x, z, y, s = 1) => { const q = at(x, z); if (!inPoly(q, inner)) return false; items.push({ m, at: q, yaw: y, s, p: p.i }); return true; };
+    const RD = Math.min(D0, D1) - hb, inner = shrink(p.q, 0.97), put = (m, x, z, y, s = 1) => { const q = at(x, z), m0 = m === I.shed ? 1.6 : m === I.shed2 ? 1.1 : m === I.swing ? 2.1 : m === I.picnic ? 1.1 : 0.5; if (!inPoly(q, inner) || built.some((g) => x > g[0] - m0 && x < g[2] + m0 && z > g[1] - m0 && z < g[3] + m0)) return false; items.push({ m, at: q, yaw: y, s, p: p.i }); return true; };
     const bins = (x, z, y) => { put('bin.green', x, z, y); put('bin.blue', x + 0.68, z, y); };
     if (pr.yard) {
       if (RD > 3) { bins(p.r1 < 0.5 ? W - 1.6 : 0.6, hb + RD - 0.6, yaw(n)); if (r() < 0.35 && RD > 5) put(r() < 0.5 ? I.shed2 : I.shed2, p.r1 < 0.5 ? 1.1 : W - 1.1, hb + RD - 1.2, yaw(mul(n, -1))); if (r() < 0.4 && RD > 5) put(I.dryer2, W / 2, hb + RD / 2, r() * 90); if (r() < 0.5) put(r() < 0.5 ? I.pot : I.pot2, 0.5, hb + 0.6, 0); if (r() < 0.14) put(I.picnic, W / 2, hb + 2, yaw(u)); }

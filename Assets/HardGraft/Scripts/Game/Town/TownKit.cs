@@ -19,7 +19,7 @@ namespace HardGraft.Game.TownPlan
         public static Rect Cell(int col, int row) => new Rect(col * 0.25f + 0.002f, row * 0.25f + 0.002f, 0.246f, 0.246f);
         public static readonly Rect Flag = Cell(0, 3), Times = Cell(1, 3), NoThrough = Cell(2, 3), Twenty = Cell(3, 3), NoBalls = Cell(0, 2), Cctv = Cell(1, 2), Private = Cell(2, 2), PosterA = Cell(3, 2), PosterB = Cell(0, 1), PosterC = Cell(1, 1), DogFoul = Cell(2, 1), Watch = Cell(3, 1), RoadClosed = Cell(0, 0), Arrow = Cell(1, 0);
 
-        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.cycles", "made.pole", "made.cabinet.broadband", "made.cabinet.feeder", "made.adpanel", "made.aboard", "made.trough", "made.bench.steel", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
+        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.cycles", "made.pole", "made.cabinet.broadband", "made.cabinet.feeder", "made.pot.box", "made.pot.rose", "made.pot.lavender", "made.pot.laurel", "made.pot.hydrangea", "made.adpanel", "made.aboard", "made.trough", "made.bench.steel", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
 
         public static ModelStock.Model Make(string id)
         {
@@ -88,9 +88,24 @@ namespace HardGraft.Game.TownPlan
                     var m = Paint(Galv, 0.6f); foreach (float x in new[] { -0.7f, 0.7f }) { p.Box(m, new Vector3(x, 0, 0), Vector3.forward, 0.42f, 0.42f, 0.06f); } for (int i = 0; i < 6; i++) p.Box(m, new Vector3(0, 0.42f, -0.2f + i * 0.08f), Vector3.right, 1.8f, 0.03f, 0.05f); role = "street.steel_bench"; break;
                 }
                 case "made.boulder": Boulder(p); role = "street.boulder"; break;
+                case "made.pot.box": return Potted(p, id, Terracotta, 0.19f, 0.34f, "lfdzx988", 0.42f);
+                case "made.pot.rose": return Potted(p, id, Paint(new Color(0.10f, 0.11f, 0.12f), 0.3f), 0.20f, 0.38f, "ns132", 0.46f);
+                case "made.pot.lavender": return Potted(p, id, Terracotta, 0.17f, 0.27f, "ns131", 0.66f);
+                case "made.pot.laurel": return Potted(p, id, Paint(new Color(0.42f, 0.43f, 0.42f), 0.15f), 0.23f, 0.42f, "ns126", 0.42f);
+                case "made.pot.hydrangea": return Potted(p, id, Paint(new Color(0.16f, 0.24f, 0.36f), 0.55f), 0.21f, 0.34f, "ns127", 0.52f);
                 default: Debug.LogWarning("[town] nothing made called " + id); return null;
             }
             return p.Stock(id, role);
+        }
+
+        static Material Terracotta => Paint(new Color(0.50f, 0.24f, 0.15f), 0.12f);
+        /// <summary>A pot by a doorstep: turned, with a rim, compost just below it, and one of the garden plants growing out of it.</summary>
+        static ModelStock.Model Potted(MeshPen p, string id, Material clay, float r, float h, string plant, float size)
+        {
+            p.Lathe(clay, Vector3.zero, 18, r * 0.70f, 0, r * 0.90f, h * 0.80f, r, h * 0.80f, r, h, r * 0.88f, h, r * 0.86f, h * 0.88f); p.Lathe(Paint(new Color(0.07f, 0.05f, 0.04f), 0.05f), Vector3.zero, 18, r * 0.87f, h * 0.88f, 0, h * 0.90f);
+            var m = p.Stock(id, "prop.planter"); var g = ModelStock.Get(plant); if (m == null || g == null) return m;
+            foreach (var q in g.parts) m.parts.Add(new ModelStock.Part { mesh = q.mesh, mats = q.mats, at = q.at * size + Vector3.up * h * 0.84f, scale = q.scale * size, turn = q.turn });
+            m.size = m.entry.size = new Vector3(Mathf.Max(r * 2, g.size.x * size * 0.8f), h * 0.84f + g.size.y * size, Mathf.Max(r * 2, g.size.z * size * 0.8f)); return m;
         }
 
         /// <summary>A steel street cabinet on its plinth: two doors, a lid that throws the rain off, vents.</summary>

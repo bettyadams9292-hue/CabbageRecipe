@@ -24,16 +24,20 @@ namespace HardGraft.EditorTools
             Surface("Flags", "Flags", 4.8f, C(150, 148, 141), "Flags", 4.8f, C(112, 110, 100), 0.06f, 0.6f, 9, 0.14f, 0, 0.14f, R(0.58f, 0.52f, 0.07f), 0.22f);
             Surface("Kerb", "Kerb", 0.915f, C(158, 157, 151), "Kerb", 0.915f, C(120, 119, 110), 0.08f, 0.5f, 7, 0.12f, 0, 0.12f, R(0.6f, 0.5f, 0.02f), 0.25f);
             Surface("BlockPaving", "BlockPaving", 2.4f, C(132, 96, 82), "BlockPaving", 2.4f, C(94, 82, 70), 0.06f, 0.5f, 6, 0.14f, 0, 0.14f, R(0.6f, 0.5f, 0.05f), 0.22f);
-            Surface("Setts", "Setts", 1.2f, C(98, 96, 92), "Setts", 1.2f, C(74, 76, 62), 0.10f, 0.6f, 5, 0.18f, 0, 0.22f, R(0.55f, 0.6f, 0.12f), 0.22f);
+            Surface("Setts", "ph_wet_setts", 1.15f, C(92, 91, 89), "ph_wet_setts", 1.15f, C(72, 73, 62), 0.10f, 0.6f, 5, 0.18f, 0, 0.24f, R(0.55f, 0.6f, 0.12f), 0.22f);
             Surface("Concrete", "ph_granular_concrete", 2.4f, C(140, 138, 131), "ph_asphalt_04", 4f, C(117, 116, 106), 0.05f, 0.45f, 8, 0.16f, 0.4f, 0.12f, R(0.58f, 0.48f, 0.12f));
-            Surface("Grass", "ph_leafy_grass", 2f, C(84, 102, 46), "ph_grass_ground", 2.5f, C(104, 104, 60), 0.14f, 0.5f, 7, 0.22f, 0.5f, 0.05f, R(0.72f, 0.22f, 0));
-            Surface("GrassLawn", "ph_leafy_grass", 1.3f, C(76, 104, 44), "ph_leafy_grass", 2f, C(98, 112, 56), 0.2f, 0.3f, 5, 0.12f, 0.4f, 0.05f, R(0.75f, 0.22f, 0));
+            Surface("Grass", "ph_leafy_grass", 2f, C(82, 94, 54), "ph_grass_ground", 2.5f, C(102, 100, 64), 0.14f, 0.5f, 7, 0.22f, 0.5f, 0.05f, R(0.72f, 0.22f, 0));
+            Surface("GrassLawn", "ph_leafy_grass", 1.3f, C(80, 91, 56), "ph_leafy_grass", 2f, C(95, 102, 62), 0.2f, 0.3f, 5, 0.12f, 0.4f, 0.05f, R(0.75f, 0.22f, 0));
             Surface("GrassRough", "ph_grass_ground", 2.5f, C(98, 104, 54), "ph_withered_grass", 2f, C(122, 112, 70), 0.3f, 0.3f, 9, 0.26f, 0.5f, 0.04f, R(0.72f, 0.2f, 0));
             Surface("GrassWorn", "ph_sparse_grass", 2f, C(88, 96, 48), "ph_brown_mud_leaves_01", 1.6f, C(92, 78, 54), 0.22f, 0.45f, 5, 0.22f, 0.45f, 0.05f, R(0.62f, 0.34f, 0.10f));
             Surface("Woodland", "ph_forest_leaves_03", 2.3f, C(84, 70, 48), "ph_brown_mud_leaves_01", 1.6f, C(72, 74, 42), 0.35f, 0.1f, 6, 0.24f, 0.4f, 0.05f, R(0.62f, 0.3f, 0.05f));
             Surface("Soil", "ph_forest_ground_04", 3.2f, C(86, 68, 50), "ph_brown_mud_leaves_01", 1.6f, C(84, 80, 50), 0.12f, 0.25f, 4, 0.18f, 0.4f, 0.06f, R(0.55f, 0.36f, 0.08f));
             Surface("Gravel", "ph_gravel_floor_02", 2f, C(134, 130, 122), "ph_forest_ground_04", 3.2f, C(104, 96, 80), 0.15f, 0.35f, 5, 0.16f, 0.35f, 0.08f, R(0.6f, 0.42f, 0.12f));
             Wall("BrickOld", "ph_mixed_brick_wall", 1.7f, C(112, 86, 72)); Wall("BrickWarm", "ph_brick_wall_006", 3f, C(136, 84, 64));
+            // From the asset library (09_MATERIALS_AND_TEXTURES, Poly Haven CC0), at true size: a course of brick is 75 mm.
+            Wall("BrickRed", "ph_red_brick_03", 1.05f, C(124, 80, 66)); Wall("BrickSoot", "ph_brick_wall_10", 1.65f, C(78, 61, 55)); Wall("BrickBuff", "ph_factory_brick", 1.2f, C(150, 126, 97));
+            Wall("Stone", "ph_sandstone_blocks", 1.9f, C(120, 108, 92)); Wall("Boards", "ph_weathered_planks", 1.15f, C(112, 93, 74)); Wall("BoardsDark", "ph_weathered_planks", 1.15f, C(70, 56, 46));
+            Wall("Cladding", "ph_box_profile", 2f, C(112, 118, 121), 0.32f); Wall("Shutter", "ph_metal_shutter", 2.5f, C(146, 149, 152), 0.35f);
             Plain("Signs", TownTex + "Signs.png", 0.35f); Cut("Litter", 0.4f); Cut("Tags", 0.35f); Glass("ClearGlass", new Color(0.62f, 0.74f, 0.74f, 0.16f), 0.94f); Glass("GlassMark", new Color(0.9f, 0.9f, 0.86f, 0.7f), 0.3f);
             AssetDatabase.SaveAssets(); Debug.Log("[ground] surface library made");
         }
@@ -67,9 +71,9 @@ namespace HardGraft.EditorTools
             m.SetTexture("_Noise", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "EvenNoise.png")); m.SetVector("_Bumps", new Vector4(1, 1, 0, 0)); m.SetVector("_Cover", new Vector4(always, wear, edge, patch));
             m.SetFloat("_Vary", vary); m.SetFloat("_Break", brk); m.SetFloat("_Smoothness", smooth); m.SetVector("_Rain", rain);
         }
-        static void Wall(string name, string a, float tile, Color c)
+        static void Wall(string name, string a, float tile, Color c, float smooth = 0.08f)
         {
-            var m = Mat(Town + name + ".mat", "Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", Load(a, false)); m.SetTextureScale("_BaseMap", Vector2.one / tile); m.SetTexture("_BumpMap", Load(a, true)); m.EnableKeyword("_NORMALMAP"); m.SetColor("_BaseColor", To(a, c)); m.SetFloat("_Smoothness", 0.08f);
+            var m = Mat(Town + name + ".mat", "Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", Load(a, false)); m.SetTextureScale("_BaseMap", Vector2.one / tile); m.SetTexture("_BumpMap", Load(a, true)); m.EnableKeyword("_NORMALMAP"); m.SetColor("_BaseColor", To(a, c)); m.SetFloat("_Smoothness", smooth); EditorUtility.SetDirty(m);
         }
         static void Plain(string name, string tex, float smooth) { var m = Mat(Town + name + ".mat", "Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); m.SetFloat("_Smoothness", smooth); }
         static void Cut(string name, float cut)
