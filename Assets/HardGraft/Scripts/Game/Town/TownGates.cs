@@ -8,6 +8,26 @@ using UnityEngine.Rendering;
 
 namespace HardGraft.Game.TownPlan
 {
+    /// <summary>How a gate is fastened. Unlocked: a latch and no lock. Lockable: has a lock, not turned. Locked: turned. Always: a public way, never locked. Restricted: only for those allowed.</summary>
+    public enum GateLock : byte { Unlocked, Lockable, Locked, Always, Restricted }
+
+    /// <summary>What each gate's lock is doing. Keys, lockpicking, permission and ownership hook in here; for now nearly every gate just opens.</summary>
+    public static class GateLocks
+    {
+        /// <summary>Changed from how the plan leaves them; saved with the game.</summary>
+        internal static readonly Dictionary<int, GateLock> set = new Dictionary<int, GateLock>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() { set.Clear(); Allowed = null; }
+        /// <summary>For keys, permission and ownership later: true lets you through a locked or restricted gate.</summary>
+        public static System.Func<int, bool> Allowed;
+        /// <summary>As built: parks are public ways, works yards and tall side gates have a lock on them, low front gates only a latch.</summary>
+        public static GateLock Built(TownData d, int i) => TownGates.Park(d, i) ? GateLock.Always : d.gates[i].h > 0 || d.names[d.gates[i].m] == "vp2xcc5u" ? GateLock.Lockable : GateLock.Unlocked;
+        public static GateLock Of(TownData d, int i) => set.TryGetValue(i, out var l) ? l : Built(d, i);
+        public static void Set(TownData d, int i, GateLock to) { if (to == Built(d, i)) set.Remove(i); else set[i] = to; if ((to == GateLock.Locked || to == GateLock.Restricted) && TownGates.Open(d, i)) TownGates.Toggle(d, i); }
+        /// <summary>Why it won't open for you, or null when it will.</summary>
+        public static string Stops(TownData d, int i) => Of(d, i) switch { GateLock.Locked when Allowed?.Invoke(i) != true => "Locked", GateLock.Restricted when Allowed?.Invoke(i) != true => "Not for you, that one", _ => null };
+    }
+
     /// <summary>One gate that swings: hung on its post, opening into the garden, never out over the pavement.</summary>
     public sealed class GateLeaf : MonoBehaviour
     {
@@ -44,8 +64,6 @@ namespace HardGraft.Game.TownPlan
         public static bool Park(TownData d, int i) { var g = d.gates[i]; if (g.h > 0 || g.w < 2.4f || d.names[g.m] != "qjcf5s36") return false; var f = Front(g) * 0.7f; return TownExtras.InPlot(d, g.p + f) < 0 && TownExtras.InPlot(d, g.p - f) < 0; }
         /// <summary>A few front gates get left open, and the park's always are till you shut them; everything else is shut.</summary>
         public static bool Open(TownData d, int i) => (Park(d, i) || d.gates[i].h <= 0 && TownBuildings.Hash(i, 301) % 100 < (d.gates[i].w > 1.8f ? 80 : 28)) != changed.Contains(i);
-        /// <summary>Bolted on the inside: some side and yard gates.</summary>
-        public static bool Bolted(TownData d, int i) => d.gates[i].h > 0 && TownBuildings.Hash(i, 303) % 100 < 45;
         public static Vector2 Front(in TownData.Gate g) { float a = g.yaw * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(a), Mathf.Cos(a)); }
         /// <summary>Which way is in: +1 the way it faces, −1 behind it.</summary>
         public static float Inward(TownData d, in TownData.Gate g) { var f = Front(g); return TownExtras.InPlot(d, g.p + f * 0.7f) >= 0 && TownExtras.InPlot(d, g.p - f * 0.7f) < 0 ? 1 : -1; }
@@ -86,6 +104,9 @@ namespace HardGraft.Game.TownPlan
             }
             if (kind is not ("iron" or "yard" or "bars" or "framed")) foreach (float y in new[] { h < 1.3f ? 0.225f : 0.255f, h - (h < 1.3f ? 0.275f : 0.265f) }) p.Box(iron, At(w * 0.21f, y, h < 1.3f ? 0.027f : 0.016f), right, w * 0.40f, 0.035f, 0.008f);
             p.Box(iron, At(w - 0.09f, h * 0.55f, 0.03f), right, 0.10f, 0.02f, 0.03f);
+            // Tall gates have a lock: a rim lock and handle on boards, a hasp and hanging padlock on a yard's steel.
+            if (kind == "yard") foreach (int s in new[] { -1, 1 }) { p.Box(iron, At(w - 0.08f, h * 0.5f, s * 0.03f), right, 0.15f, 0.045f, 0.012f); p.Box(TownMaterials.Get("Steel"), At(w - 0.06f, h * 0.5f - 0.075f, s * 0.045f), right, 0.05f, 0.05f, 0.022f); }
+            else if (h >= 1.3f && kind is not ("iron" or "bars")) foreach (int s in new[] { -1, 1 }) { p.Box(iron, At(w - 0.075f, h * 0.55f - 0.12f, s * (s < 0 ? 0.045f : 0.02f)), right, 0.075f, 0.17f, 0.016f); p.Box(iron, At(w - 0.10f, h * 0.55f - 0.03f, s * (s < 0 ? 0.065f : 0.04f)), right, 0.11f, 0.018f, 0.018f); }
             return models[key] = p.Stock(key, "gate");
         }
         static void Brace(MeshPen p, Material m, Vector3 a, Vector3 b)
@@ -158,9 +179,10 @@ namespace HardGraft.Game.TownPlan
     public sealed class StreetThings : GameSystem
     {
         public override string SaveKey => "gates";
-        public override JToken Save() => new JArray(System.Linq.Enumerable.ToArray(TownGates.changed));
-        public override void Load(JToken saved) { TownGates.changed.Clear(); if (saved is JArray a) foreach (var v in a) TownGates.changed.Add((int)v); Again(); }
-        public override void NewGame() { TownGates.changed.Clear(); Again(); }
+        public override JToken Save() { var locks = new JObject(); foreach (var l in GateLocks.set) locks[l.Key.ToString()] = l.Value.ToString(); return new JObject { ["moved"] = new JArray(System.Linq.Enumerable.ToArray(TownGates.changed)), ["locks"] = locks }; }
+        /// <summary>Older saves hold just the list of moved gates.</summary>
+        public override void Load(JToken saved) { TownGates.changed.Clear(); GateLocks.set.Clear(); if (saved?.Type == JTokenType.Object && saved["locks"] is JObject lk) foreach (var l in lk) if (int.TryParse(l.Key, out int at) && System.Enum.TryParse((string)l.Value, out GateLock to)) GateLocks.set[at] = to; if ((saved is JArray old ? old : saved?.Type == JTokenType.Object ? saved["moved"] as JArray : null) is JArray a) foreach (var v in a) TownGates.changed.Add((int)v); Again(); }
+        public override void NewGame() { TownGates.changed.Clear(); GateLocks.set.Clear(); Again(); }
         static void Again() { var d = TownData.Load(); if (d == null) return; foreach (var g in TownGates.live) foreach (var l in g.Value) if (l != null && g.Key < d.gates.Length) l.Set(TownGates.Open(d, g.Key), true); }
 
         static readonly string[] Knock = { "No answer.", "Nobody in.", "A curtain moves. Nobody comes.", "\"Not today, thank you.\"", "A dog goes off its head. Nobody comes.", "\"We've got one, ta.\"", "Telly's on. They're ignoring you." };
@@ -180,8 +202,8 @@ namespace HardGraft.Game.TownPlan
                 var cell = new RectInt(cx * Cells.Size, cz * Cells.Size, Cells.Size, Cells.Size);
                 foreach (int i in d.gatesIn.In(cell))
                 {
-                    var g = d.gates[i]; bool park = TownGates.Park(d, i); float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i), bolted = !open && TownGates.Bolted(d, i) && TownExtras.InPlot(d, p) < 0; int n = i;
-                    yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = park ? "Park gate" : "Gate", verb = open ? "Shut it" : "Open it", locked = bolted, use = () => { if (bolted) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast("Bolted on the other side", "warn"); } else TownGates.Toggle(d, n); } };
+                    var g = d.gates[i]; bool park = TownGates.Park(d, i); float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i); string stops = open ? null : GateLocks.Stops(d, i); int n = i;
+                    yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = park ? "Park gate" : "Gate", verb = open ? "Shut it" : "Open it", locked = stops != null, use = () => { if (stops != null) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast(stops, "warn"); } else TownGates.Toggle(d, n); } };
                 }
                 foreach (int i in d.itemsIn.In(cell))
                 {

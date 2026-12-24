@@ -207,12 +207,42 @@ def studio(key):
     p.exits.append(dict(x=.75, z=0, dx=0, dz=1, f=0)); p.entries.append(dict(x=.75, z=.75, yaw=180, f=0))
     return p
 
+# the number on the door, next door's, and the floor it's on (a_ blocks have a lift; the penthouse has its own lobby)
+BLOCK = {'f_lowry_3': ('3', '4', 1), 'f_hollins_41': ('41', '42', 8), 'f_fairclough_12': ('12', '11', 2), 'f_kirkgate_58b': ('B', 'A', 1), 'f_kingsway_7': ('7', '8', 2),
+         'a_bonded_4': ('4', '5', 1), 'a_shaws_9': ('9', '10', 3), 'a_ashcombe_tower': ('1806', '1805', 18), 'a_belgrave_2': ('2', '3', 1), 'a_pinnacle_ph': ('PH', None, 24)}
+def shared(p):
+    """The landing outside a flat: its door, next door's, a window, and the stairs or the lift down to the street."""
+    no, nb, level = BLOCK[p.key]; lift = p.key[0] == 'a'; d = next(q for q in p.doors if q['kind'] == 'front'); L = 3.0; d.update(kind='flat', no=no)
+    p.sale = (p.entries[0], p.exits[0]); p.level = level; p.exits, p.entries = [], []
+    def shift(dx, dz):
+        for r in p.rooms: r['rects'] = [[a + dx, b + dx, c + dz, e + dz] for a, b, c, e in r['rects']]
+        for o in p.doors + p.windows:
+            o['a'] += dx if o['ax'] == 'x' else dz; o['c'] += dz if o['ax'] == 'x' else dx
+        for e in p.sale: e['x'] += dx; e['z'] += dz
+    kinds = ('lift', 'plain') if lift else ('down', 'up')
+    if d['ax'] == 'z':        # the flat's door is in its end wall: the landing runs along that end
+        left = d['c'] == 0; back = max(q[3] for r in p.rooms if r['label'] == 'Hallway' for q in r['rects'])
+        if left: shift(L, 0); x0 = 0
+        else: x0 = p.W
+        p.W += L; far = x0 if left else x0 + L; at = lambda t: x0 + (t if left else L - t)
+        p.room('Shared landing', 0, (x0, x0 + L, 0, back)); p.window(0, 'x', 0, x0 + L / 2, 1.5)
+        for k, t in zip(kinds, (.75, 2.05) if not lift else (.95, 2.25)): p.door(0, 'x', back, at(t), 1.0, k, y1=2.05)
+        if nb: p.door(0, 'z', far, 1.6, .92, 'front', no=nb)
+        x, z, n, yaw = at(.75 if not lift else .95), back, (0, -1), 0
+    else:                     # it's in the front wall: the landing lies across the front
+        right = d['a'] < p.W / 2; shift(0, L); p.D += L; c = p.W if right else 0
+        p.room('Shared landing', 0, (0, p.W, 0, L)); p.window(0, 'z', 0 if right else p.W, L / 2, 1.3)
+        for k, t in zip(kinds, (.75, 2.05)): p.door(0, 'z', c, t, 1.0, k, y1=2.05)
+        if nb: p.door(0, 'x', 0, p.W / 2 - (.5 if right else -.5), .92, 'front', no=nb)
+        x, z, n, yaw = c, .75, (-1, 0) if right else (1, 0), -90 if right else 90
+    p.exits.append(dict(x=x, z=z, dx=n[0], dz=n[1], f=0)); p.entries.append(dict(x=x + n[0] * .8, z=z + n[1] * .8, yaw=yaw, f=0))
+
 # -------------------------------------------------------------------- furniture
 #        kind:item                half w, half d, y of a wall piece
 SIZE = {'furniture:sofa_3': (1.05, .45), 'furniture:sofa_2': (.8, .43), 'furniture:armchair': (.42, .42), 'furniture:club_chair': (.42, .42), 'furniture:coffee_table': (.5, .3), 'furniture:side_table': (.24, .24),
         'furniture:tv_43': (.6, .22), 'furniture:tv_65': (.75, .05), 'furniture:tv_unit': (.8, .22), 'furniture:bookcase': (.45, .18), 'furniture:shelf_low': (.45, .18), 'furniture:cube_shelves': (.5, .2), 'furniture:rug_long': (1.1, .7), 'furniture:rug_round': (.8, .6),
         'furniture:bath_mat': (.35, .25), 'furniture:bed_double': (.72, 1.0), 'furniture:bed_single': (.48, .98), 'furniture:wardrobe2': (.6, .31), 'wardrobe': (.6, .33), 'furniture:bedside': (.22, .2), 'furniture:drawers': (.45, .23),
-        'furniture:mirror_stand': (.25, .2), 'furniture:desk2': (.6, .3), 'desk': (.6, .32), 'furniture:dining_table': (.45, .45), 'furniture:dining_chair': (.22, .24), 'furniture:fridge2': (.35, .34), 'fridge': (.33, .34),
+        'furniture:mirror_stand': (.25, .2), 'furniture:desk2': (.6, .3), 'desk': (.6, .32), 'furniture:dining_table': (.45, .45), 'furniture:dining_chair': (.22, .24), 'furniture:visitor_chair': (.24, .26), 'furniture:fridge2': (.35, .34), 'fridge': (.33, .34),
         'counter': (1.2, .31), 'furniture:worktop': (.6, .31), 'cooker': (.3, .32), 'furniture:washer': (.3, .3), 'furniture:pantry': (.35, .25), 'wall_units': (.6, .16), 'wash_mirror': (.28, .07), 'coach_wall': (.5, .04), 'garage_bench': (.9, .33), 'furniture:wall_cupboards': (.6, .16), 'furniture:bath_cabinet': (.25, .08), 'furniture:bath_mirror': (.3, .04),
         'furniture:towel_rail': (.27, .06), 'furniture:laundry': (.2, .18), 'furniture:airer': (.35, .28), 'furniture:painting': (.45, .03), 'furniture:canvas_art': (.45, .03), 'furniture:poster_frame': (.3, .03), 'furniture:wall_clock': (.17, .04),
         'furniture:wall_shelf': (.4, .1), 'furniture:plant_tall': (.25, .25), 'furniture:plant_small': (.15, .15), 'furniture:sideboard': (.7, .22), 'furniture:coat_stand': (.2, .2), 'furniture:shoe_bench': (.38, .21), 'furniture:floor_lamp': (.17, .17),
@@ -261,6 +291,7 @@ def recipe(label, area, tier, r):
     if label == 'Games room': return [('pool_table', 'open'), ('jukebox', 'wall'), ('fruit_machine', 'wall'), ('decor:pubDartboard', 'hang'), ('furniture:sofa_2', 'wall'), ('furniture:neon_sign', 'hang')]
     if label == 'Dressing room': return [('furniture:wardrobe2', 'wall'), ('furniture:wardrobe2', 'wall'), ('furniture:drawers', 'wall'), ('furniture:mirror_stand', 'corner'), ('furniture:wardrobe2', 'wall')]
     if label == 'Pool room': return [('pool_basin', 'open'), ('furniture:armchair', 'corner'), ('furniture:armchair', 'corner'), ('furniture:plant_tall', 'corner'), ('furniture:plant_tall', 'corner')]
+    if label == 'Shared landing': return [('furniture:plant_tall', 'corner')] if tier > 1 else []
     if label == 'Store': return [('furniture:open_shelves', 'wall'), ('decor:cardboardBox', 'corner')]
     return []
 
@@ -497,6 +528,12 @@ class Furnisher:
                     (s.p.containers if box else s.p.stations).append(q)
         if miss: print('   ', s.p.key, r['label'], r['f'], 'no room for', ', '.join(miss))
 
+def ownseat(o):
+    """The chair a computer desk brings with it: nothing else may stand there."""
+    if (o.get('item') or o['kind']) not in ('computer_desk', 'terminal_desk'): return None
+    n = {0: (0, 1), 1: (-1, 0), 2: (0, -1), 3: (1, 0)}[o['rot']]; hd = max(.31, o['size'][1]); x, z = o['x'] + n[0] * (hd + .36), o['z'] + n[1] * (hd + .36)
+    return (x - .25, x + .25, z - .25, z + .25)
+
 def hit(a, b, m=0): return a[0] < b[1] - m and a[1] > b[0] + m and a[2] < b[3] - m and a[3] > b[2] + m
 
 # -------------------------------------------------------------------- finishes
@@ -509,6 +546,7 @@ def finish(p, tier):
     for q in p.rooms:
         l = q['label']
         if q['floor'] is None: q['floor'] = F['hard'] if l in ('Kitchen', 'Bathroom', 'En-suite', 'Conservatory', 'Pool room', 'Garden room') else F['hall'] if l in ('Hallway',) else ('f_brown_carpet' if tier < 2 else 'f_oat_carpet') if l == 'Landing' else 'f_grey_carpet' if l in ( 'Cinema room', 'Store') else 'gym' if l == 'Home gym' else r.choice([f for f in F['floor'] if 'carpet' in f] if 'edroom' in l else F['floor'])
+        if l == 'Shared landing': q['floor'], q['wall'] = ('f_oat_carpet', 'w_stone') if p.key[0] == 'a' else ('f_slate_tiles', 'paint|#dedacb|#cfcaba') if tier > 1 else ('concrete', 'paint|#dcd8c6|#c8c3b0')
         if q['wall'] is None: q['wall'] = F['bwall'] if l in ('Bathroom', 'En-suite', 'Pool room') else 'w_white' if l in ('Conservatory', 'Garden room') else F['kwall'] if l in ('Kitchen', 'Store') else 'w_magnolia' if tier < 2 and l in ('Hallway', 'Landing') else 'w_white' if l in ('Hallway', 'Landing') else 'w_charcoal' if l in ('Cinema room',) else r.choice(F['wall'])
 
 def pack(p, base, name=None, objective=None):
@@ -611,17 +649,19 @@ def prop(key):
     elif key == 'f_lowry_3': p = studio(key)
     else: p = corridor(key + (' mansion' if key[0] == 'm' else ''), labels, key[:2] in ('f_', 'a_')); p.key = key
     if key not in ('h_tanner_9', 'h_hollins_27') and p.rnd.random() < .5: p.mirror()
+    if key in BLOCK: shared(p)
     finish(p, tier)
     c = p.rnd.choice(SOFA); wood = p.rnd.choice(['#8a5a32', '#c8a070', '#5a3a22'])
     F = Furnisher(p, tier, {k: c for k in ('furniture:sofa_3', 'furniture:sofa_2', 'furniture:armchair', 'furniture:bed_double', 'furniture:bed_single')} | {k: wood for k in ('furniture:coffee_table', 'furniture:dining_table', 'furniture:dining_chair')})
     for r in p.rooms: F.furnish(r)
     lv = pack(p, base, src['viewing']['name'], base.get('objective'))
-    e, x = p.entries[0], p.exits[0]
+    e, x = getattr(p, 'sale', None) or (p.entries[0], p.exits[0])
     info = dict(LEVELS['levels']['property']['stations'][0] if key == 'h_tanner_9' else base['stations'][0]); info['label'] = info['label'].replace(', {PRICE}', '')
     hall = next(r for r in p.rooms if r['label'] == 'Hallway')
-    info.update(x=round(e['x'] + x['dx'] * .55, 3), z=round(e['z'] + x['dz'] * .55, 3), y=0); lv['stations'].append(info)
+    info.update(x=round(e['x'] + x['dx'] * .55, 3), z=round(e['z'] + x['dz'] * .55, 3), y=0); lv['stations'].append(info); e, x = p.entries[0], p.exits[0]
     lv['entries'] = [dict(id=key, x=e['x'], z=e['z'], yaw=e['yaw'], y=0, facing=1)]
     lv['exits'] = [dict({k: v for k, v in base['exits'][0].items() if k not in 'xz'}, x=round(x['x'] + x['dx'] * .45, 3), z=round(x['z'] + x['dz'] * .45, 3), y=0, spot=True)]
+    if key in BLOCK: lv['house']['shared'] = dict(level=p.level, lift=key[0] == 'a'); lv['exits'][0]['label'] = 'Take the lift down' if key[0] == 'a' else 'Go down to the street'
     return p, lv
 
 if __name__ == '__main__':
@@ -638,6 +678,9 @@ if __name__ == '__main__':
                 rid = p.at(o['f'], o['x'], o['z']); hw, hd = o['size']; hw, hd = (hd, hw) if o['rot'] & 1 else (hw, hd); F.solid[rid].append((o['x'] - hw, o['x'] + hw, o['z'] - hd, o['z'] + hd))
         for q in p.stations + p.containers: F.pts[p.at(q['f'], q['x'], q['z'])].append((q['x'], q['z']))
         bad = [r['label'] + str(r['f']) for r in p.rooms if not F.walkable(r)]
+        for o in p.props:
+            s = ownseat(o)
+            if s: bad += [f"{q.get('item') or q['kind']} in the desk's own chair" for q in p.props if q is not o and q['solid'] and q['f'] == o['f'] and hit(s, F.box((q['kind'] + ':' + q['item']) if q.get('item') else q['kind'], q['x'], q['z'], {0: (0, 1), 1: (-1, 0), 2: (0, -1), 3: (1, 0)}[q['rot']]), .02)]
         thin = [f"{r['label']}{r['f']} {min(r['rects'][0][1] - r['rects'][0][0], r['rects'][0][3] - r['rects'][0][2]):.1f}" for r in p.rooms if min(r['rects'][0][1] - r['rects'][0][0], r['rects'][0][3] - r['rects'][0][2]) < {'Bathroom': 1.7, 'En-suite': 1.6, 'Hallway': 1, 'Landing': 1, 'Store': .9}.get(r['label'], 2.0)]
         if thin: print('   THIN', thin)
         print(k, f'{p.W:.1f} x {p.D:.1f} m', len(p.rooms), 'rooms', len(p.props), 'things', len(p.stations), 'uses', 'BLOCKED ' + ', '.join(bad) if bad else 'all reachable')

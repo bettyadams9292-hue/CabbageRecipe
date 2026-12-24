@@ -199,21 +199,7 @@ namespace HardGraft.Game
                     if (till != null) Item(t, till, new Vector3(w * 0.25f, top, -d * 0.1f), 180f, 0.32f);
                     return top;
                 }
-                case "computer_desk":
-                {
-                    float top = modelH > 0 ? modelH : 0.76f;
-                    if (modelH <= 0) Desk(t, w, d, top);
-                    var mon = InteriorProps.Find(lib, "Monitor");
-                    var kb = InteriorProps.Find(lib, "Keyboard");
-                    var mouse = InteriorProps.Find(lib, "ComputerMouse");
-                    if (mon != null) Item(t, mon, new Vector3(0, top, -d * 0.2f), 0f, 0.5f);
-                    else InteriorKit.BoxC(t, "monitor", new Vector3(0, top + 0.25f, -d * 0.2f), new Vector3(0.55f, 0.34f, 0.04f), InteriorKit.Glow(InteriorKit.C("#5a8ac8"), 0.6f));
-                    if (kb != null) Item(t, kb, new Vector3(0, top, d * 0.15f), 0f, 0.42f);
-                    if (mouse != null) Item(t, mouse, new Vector3(0.32f, top, d * 0.15f), 0f, 0.1f);
-                    var chair = InteriorProps.Pick(lib, pc.hash, "GamingChair", "Chair", "PlasticChair");
-                    if (chair != null) Item(t, chair, new Vector3(0, 0, d / 2 + 0.45f), 180f, 1.0f, true);
-                    return top + 0.4f;
-                }
+                case "computer_desk": return ComputerDesk(pc);
                 case "workbench":
                 {
                     float top = modelH > 0 ? modelH : 0.95f;
@@ -323,6 +309,38 @@ namespace HardGraft.Game
         }
 
         // ------------------------------------------------------------------ helpers
+
+        /// <summary>
+        /// A desk for one with its computer on it: a clear top, drawers under one end, the tower under the other. It brings
+        /// its own chair, so a floor plan never puts another there (the plan makers check). Homes get a wooden one.
+        /// </summary>
+        float ComputerDesk(PC pc)
+        {
+            var t = pc.t; float w = Mathf.Max(1.2f, pc.w), d = Mathf.Max(0.62f, pc.d), top = 0.74f; bool prints = pc.p.item == "policeFingerprintStation", den = theme == "home" || theme == "basement" || theme == "property"; int hash = pc.hash;
+            var wood = den ? InteriorKit.Finish("boards", InteriorKit.C("#8a5f3a"), InteriorKit.C("#4a2f1a"), 0.35f) : InteriorKit.Mat("#d9d3c6", 0.4f); var edge = InteriorKit.Mat(den ? "#5e3f25" : "#8f8b82", 0.35f); var steel = InteriorKit.Mat(den ? "#2a2a2c" : "#a6a9ab", 0.5f, 0.6f); var box = InteriorKit.Mat(den ? "#7a5433" : "#c9c6be", 0.35f); var dark = InteriorKit.Mat("#1c1d1f", 0.45f);
+            InteriorKit.BoxC(t, "desk top", new Vector3(0, top - 0.0125f, 0), new Vector3(w, 0.025f, d), wood); InteriorKit.BoxC(t, "desk edge", new Vector3(0, top - 0.0125f, d / 2 + 0.001f), new Vector3(w, 0.024f, 0.003f), edge);
+            // Two legged frames, a rail between them, a panel at the back for your knees.
+            foreach (var s in new[] { -1, 1 }) { foreach (var z in new[] { -1, 1 }) InteriorKit.BoxC(t, "leg", new Vector3(s * (w / 2 - 0.045f), (top - 0.025f) / 2, z * (d / 2 - 0.05f)), new Vector3(0.045f, top - 0.025f, 0.045f), steel); InteriorKit.BoxC(t, "leg rail", new Vector3(s * (w / 2 - 0.045f), top - 0.05f, 0), new Vector3(0.04f, 0.045f, d - 0.12f), steel); }
+            InteriorKit.BoxC(t, "back panel", new Vector3(0, top - 0.2f, -d / 2 + 0.05f), new Vector3(w - 0.13f, 0.32f, 0.018f), box);
+            int side = hash % 2 == 0 ? 1 : -1; float px = side * (w / 2 - 0.27f);
+            InteriorKit.BoxC(t, "drawers", new Vector3(px, 0.33f, -0.02f), new Vector3(0.38f, 0.58f, d - 0.14f), box); for (int i = 0; i < 3; i++) { float dh = i == 0 ? 0.26f : 0.14f, y = i == 0 ? 0.18f : 0.39f + (i - 1) * 0.15f; InteriorKit.BoxC(t, "drawer", new Vector3(px, y, d / 2 - 0.085f), new Vector3(0.36f, dh, 0.014f), wood); InteriorKit.BoxC(t, "drawer pull", new Vector3(px, y + dh * 0.28f, d / 2 - 0.072f), new Vector3(0.12f, 0.012f, 0.016f), steel); }
+            // The tower on the floor at the other end, its light on.
+            var pcAt = new Vector3(-side * (w / 2 - 0.19f), 0.215f, -0.04f); InteriorKit.BoxC(t, "tower", pcAt, new Vector3(0.18f, 0.41f, 0.42f), dark); InteriorKit.BoxC(t, "tower face", pcAt + new Vector3(0, 0.09f, 0.212f), new Vector3(0.15f, 0.05f, 0.006f), InteriorKit.Mat("#3a3c40", 0.5f)); InteriorKit.BoxC(t, "power light", pcAt + new Vector3(0.05f, 0.16f, 0.213f), new Vector3(0.01f, 0.01f, 0.006f), InteriorKit.Glow(InteriorKit.C("#50b0ff"), 1.5f));
+            // On the top: the screen at the back, keys and mouse in front of it, all flat on the wood.
+            float mx = prints ? -w * 0.18f : 0; var mon = InteriorProps.Find(lib, "Monitor"); var kb = InteriorProps.Find(lib, "Keyboard"); var mouse = InteriorProps.Find(lib, "ComputerMouse");
+            if (mon != null) Item(t, mon, new Vector3(mx, top, -d / 2 + 0.17f), 0f, 0.5f); else InteriorKit.BoxC(t, "monitor", new Vector3(mx, top + 0.25f, -d / 2 + 0.15f), new Vector3(0.55f, 0.34f, 0.04f), InteriorKit.Glow(InteriorKit.C("#5a8ac8"), 0.6f));
+            if (kb != null) Item(t, kb, new Vector3(mx, top, d / 2 - 0.15f), 0f, 0.42f); InteriorKit.BoxC(t, "mouse mat", new Vector3(mx + 0.34f, top + 0.002f, d / 2 - 0.15f), new Vector3(0.2f, 0.004f, 0.18f), dark); if (mouse != null) Item(t, mouse, new Vector3(mx + 0.34f, top + 0.004f, d / 2 - 0.14f), 0f, 0.11f);
+            if (prints)
+            {
+                // The print scanner: a grey case, its glass lit green.
+                var at = new Vector3(w / 2 - 0.24f, top + 0.09f, 0); InteriorKit.BoxC(t, "scanner", at, new Vector3(0.32f, 0.18f, 0.34f), InteriorKit.Mat("#b8bcbf", 0.4f)); InteriorKit.BoxC(t, "scanner glass", at + new Vector3(0, 0.092f, 0.02f), new Vector3(0.22f, 0.006f, 0.22f), InteriorKit.Glow(InteriorKit.C("#58e08a"), 0.9f)); return top + 0.4f;
+            }
+            var paper = InteriorKit.Mat("#f2f1ec", 0.1f); var pad = InteriorKit.BoxC(t, "papers", new Vector3(-w / 2 + 0.17f, top + 0.006f, 0.05f), new Vector3(0.21f, 0.012f, 0.297f), paper); pad.transform.localRotation = Quaternion.Euler(0, 6 - hash % 13, 0);
+            if (den) InteriorKit.Cyl(t, "mug", new Vector3(w / 2 - 0.13f, top, -0.12f), 0.04f, 0.095f, InteriorKit.Mat(hash % 3 == 0 ? "#b03a2a" : "#e8e4da", 0.6f));
+            else { var tel = InteriorProps.Find(lib, "DeskTelephone"); if (tel != null) Item(t, tel, new Vector3(w / 2 - 0.15f, top, -0.1f), -12f, 0.2f); foreach (var y in new[] { 0f, 0.07f }) InteriorKit.BoxC(t, "tray", new Vector3(-w / 2 + 0.17f, top + 0.012f + y, -d / 2 + 0.16f), new Vector3(0.25f, 0.012f, 0.24f), dark); InteriorKit.BoxC(t, "tray papers", new Vector3(-w / 2 + 0.17f, top + 0.028f, -d / 2 + 0.16f), new Vector3(0.21f, 0.02f, 0.22f), paper); foreach (var s in new[] { -1, 1 }) InteriorKit.BoxC(t, "tray post", new Vector3(-w / 2 + 0.17f + s * 0.12f, top + 0.05f, -d / 2 + 0.05f), new Vector3(0.01f, 0.08f, 0.01f), dark); }
+            var chair = den ? InteriorProps.Find(lib, "GamingChair", "Chair") : InteriorProps.Find(lib, "SledBaseChair", "Chair"); if (chair != null) Item(t, chair, new Vector3(0, 0, d / 2 + (den ? 0.42f : 0.3f)), 180f, den ? 1.2f : 0.85f, true);
+            return top + 0.45f;
+        }
 
         /// <summary>A shop's own counter: front panels and top in its colours, a till, the odd thing by it. (The library's desk has another firm's name painted on it.)</summary>
         float PublicCounter(PC pc)
@@ -1241,7 +1259,7 @@ namespace HardGraft.Game
         float Monitors(PC pc)
         {
             var t = pc.t;
-            var desk = InteriorProps.Find(lib, "Desk", "DeskWorkstation");
+            var desk = InteriorProps.Find(lib, "Desk");
             float top = 0.76f;
             if (desk != null)
             {

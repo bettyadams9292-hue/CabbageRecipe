@@ -58,10 +58,11 @@ namespace HardGraft.Game
             S("toilet", "Toilet", 0.8f, role: "prop.toilet");
             S("basin", "PedestalSink|VanityCabinet", 0.88f, role: "prop.basin");
             S("wardrobe", "Wardrobe|Wardrobe_AAA", 2.0f, role: "prop.wardrobe");
-            S("desk", "Desk|DeskWorkstation", 0.76f, role: "prop.desk");
+            S("desk", "Desk", 0.76f, role: "prop.desk");
             S("table", "SideTable|StorageSideTable|RoundTable", 0.7f, role: "prop.table");
-            S("computer_desk", "DeskWorkstation|Desk", 0.76f, proc: "computer_desk");
-            S("terminal_desk", "DeskWorkstation|Desk", 0.76f, proc: "computer_desk");
+            // Built, not from the library: its DeskWorkstation is a bench for two with a screen down the middle, and the computer landed on that.
+            S("computer_desk", null, 0.76f, proc: "computer_desk");
+            S("terminal_desk", null, 0.76f, proc: "computer_desk");
             S("counter", "KitchenBaseCabinet", 0.9f, proc: "kitchen", role: "prop.counter");
             S("cooker", "GasCooker|GasRange", 0.92f, role: "prop.cooker");
             S("fridge", "Refrigerator", 1.8f, role: "prop.fridge");
@@ -116,6 +117,7 @@ namespace HardGraft.Game
             S("furniture:dining_table", null, 0.75f, proc: "roundtable");
             S("furniture:round_table", null, 0.75f, proc: "roundtable");
             S("furniture:dining_chair", "SpindleBackChair|WoodenChair|Chair|WindsorChair", 0.92f);
+            S("furniture:visitor_chair", "SledBaseChair|Chair", 0.85f);
             S("furniture:windsor_chair", "WindsorChair|SpindleBackChair", 0.95f);
             S("furniture:fridge2", "Refrigerator", 1.85f);
             S("furniture:cupboard", "KitchenBaseCabinet", 0.9f);
@@ -179,7 +181,7 @@ namespace HardGraft.Game
             S("decor:policeInterviewRoom", null, 2.9f, proc: "interview");
             S("decor:policeCustodyDesk", "ReceptionDesk", 1.15f, proc: "deskTop");
             S("decor:policeChargeDesk", "ReceptionDesk", 1.15f, proc: "deskTop");
-            S("decor:policeFingerprintStation", "DeskWorkstation|Desk", 0.76f, proc: "computer_desk");
+            S("decor:policeFingerprintStation", null, 0.76f, proc: "computer_desk");
             S("decor:policePropertyStorage", null, 2.4f, proc: "racking");
             S("decor:policeCustodyBench", "WoodenBench|WoodenBench_AAA", 0.5f);
             S("decor:policeCorridorBench", "WoodenBench|WoodenBench_AAA", 0.5f);

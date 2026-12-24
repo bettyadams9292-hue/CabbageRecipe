@@ -734,8 +734,8 @@ namespace HardGraft.Game
             holder.SetParent(shell, false);
             holder.localPosition = at3;
             holder.localRotation = turn;
-            var tread = theme == "basement" ? InteriorKit.Mat("#6a665e", 0.15f) : InteriorKit.Finish("boards", InteriorKit.C("#7a5a3a"), InteriorKit.C("#2a1a0e"), 0.3f);
-            var well = InteriorKit.Finish("plaster", InteriorKit.C(theme == "basement" ? "#8a8278" : "#c8c0b0"), Color.gray, 0.05f);
+            bool block = house?["shared"] != null; var tread = theme == "basement" || block ? InteriorKit.Mat("#6a665e", 0.15f) : InteriorKit.Finish("boards", InteriorKit.C("#7a5a3a"), InteriorKit.C("#2a1a0e"), 0.3f);
+            var well = InteriorKit.Finish("plaster", InteriorKit.C(block ? "#d6d2c2" : theme == "basement" ? "#8a8278" : "#c8c0b0"), Color.gray, 0.05f);
             float w = h.w, run = 0.27f, rise = 0.18f;
             int n = 15;
             float landing = 0.9f;

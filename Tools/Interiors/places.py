@@ -89,7 +89,7 @@ def finish(p):
 
 def check(p):
     F = Furnisher(p, 0, {}); bad = []
-    boxes = []
+    boxes = []; seats = []
     for o in p.props:
         hw, hd = o['size']; hw, hd = (hd, hw) if o['rot'] & 1 else (hw, hd); b = (o['x'] - hw, o['x'] + hw, o['z'] - hd, o['z'] + hd); name = o.get('item') or o['kind']; rid = p.at(0, o['x'], o['z'])
         if rid is None: bad.append(f'{name} outside'); continue
@@ -99,8 +99,13 @@ def check(p):
             for n2, b2 in boxes:
                 if hit(b, b2, .015): bad.append(f'{name} in {n2} at {o["x"]},{o["z"]}')
             boxes.append((name, b)); F.solid[rid].append(b)
+            seat = H.ownseat(o)
+            if seat: seats.append((name + "'s own chair", seat, o))
             for k in F.keep[rid]:
                 if hit(b, k, .3): bad.append(f'{name} in a doorway at {o["x"]},{o["z"]}')
+    for n1, b1, o1 in seats:
+        for n2, b2 in boxes:
+            if hit(b1, b2, .02) and not hit(b2, (o1['x'] - .01, o1['x'] + .01, o1['z'] - .01, o1['z'] + .01)): bad.append(f"{n1} in {n2} at {o1['x']},{o1['z']}")
     for r in p.rooms: F.pts[r['id']] = [q for q in F.pts[r['id']] if not any(d['kind'] == 'plain' and abs(q[0] - (d['a'] if d['ax'] == 'x' else d['c'])) < .6 and abs(q[1] - (d['c'] if d['ax'] == 'x' else d['a'])) < .6 for d in p.doors)]
     for q in p.stations:
         rid = p.at(0, q['x'], q['z'])
@@ -262,8 +267,8 @@ def jeweller():
 
 def agent():
     p = Place('estate_agent', 7, 11, 2.9); p.add('Shop', 0, 7, 0, 8.4, 'f_grey_carpet', 'w_white', 'panel', 3.2); p.shopfront(5.9); p.F('agent_window', 2.4); p.use('agent_window', 2.4, 1.2)
-    for x, who, tab, wx in ((1.7, 'Fiona', None, 1.7), (4.3, 'Raj', 'rentals', 4.3)): p.M('computer_desk', x, 3.8, 0)
-    p.use('agent_desk', 1.7, 5.0, who=(1.7, 3.05, 0)); p.use('agent_desk', 4.3, 5.0, 'rentals', (4.3, 3.05, 0)); p.M('computer_desk', 1.5, 7.2, 2); p.M('furniture:dining_chair', 1.5, 6.6, 0)
+    for x, cs in ((1.7, (1.3, 2.1)), (4.3, (4.3,))): p.M('computer_desk', x, 3.8, 2); [p.M('furniture:visitor_chair', c, 4.45, 2) for c in cs]   # they sit with their backs to the window, you sit across from them
+    p.use('agent_desk', 1.7, 5.1, who=(1.7, 3.18, 0), pose='sit'); p.use('agent_desk', 4.3, 5.1, 'rentals', (4.3, 3.18, 0), pose='sit'); p.B('computer_desk', 1.3)
     p.r('furniture:sofa_2', 5.4); p.M('furniture:coffee_table', 5.3, 5.4, 1); p.r('agent_board', 2.4, label='FOR SALE'); p.r('agent_board', 3.4, label='SOLD'); p.L('furniture:canvas_art', 5.4); p.L('furniture:wall_clock', 4.2); p.r('furniture:plant_tall', 7.0); p.B('furniture:bookcase', 3.2)
     p.sign('WRONGMOVE', 3.5, 8.35, 2, 2.35, 2.8, .42, '#0f6a5a', '#ffffff'); p.staff(0, 7, 8.4, 11, 5.4, 'f_grey_carpet', 'Kitchen and files'); return p
 

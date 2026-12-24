@@ -14,11 +14,19 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. The shared stairs and entrances outside the flats (homes and public places are done, see the log).
-2. Gate lock states (Part 8), then Netro (Part 13).
+1. Netro (Part 13): the metro. Stations are still strips 62 m by 3.2 m.
+2. Lighting and weather (Part 14).
 3. Stains under sills and gutters, if the pictures ask for them.
 
 ## Development log
+- **24 Dec 23:00, desks and chairs (Leeko's report), landings, gate locks:** every computer desk used the library's `DeskWorkstation`, a bench
+  for two with a divider down the middle, so the computer stood on the divider; and each desk brings its own chair, so a chair placed by
+  hand stood inside it. All 10 computer desks are now a single desk built in `InteriorFittings.ComputerDesk` (wooden at home). `houses.py`
+  and `places.py` now fault any plan that puts something in a desk's own chair. Estate agents sit behind their desks, chairs for you in front.
+  The 10 flats and apartments open onto a shared landing (`houses.py` shared(), `HouseBuilder.SharedLanding`): next door's front door, stairs
+  up and down, or a lift in the dearer blocks; you leave by the stairs or lift. High flats look over the roofs. Every gate has a lock state
+  (`GateLocks`: Unlocked, Lockable, Locked, Always, Restricted), saved with the game, with one hook (`Allowed`) for keys and ownership;
+  none is locked yet, and the side gates that were bolted now open. Checked in the editor, not played: older saves' gates, the landings' exits.
 - **24 Dec 22:40, public places (21: pub, its cellar and upstairs room, 11 shops, casino, three gyms, police station, fight club, basement):**
   each was one long strip. Every one now has a laid-out plan (`Tools/Interiors/places.py` writes `public_plans.json`): counters with room
   behind, stock rooms, changing cubicles, a snug and a back room in the pub, a custody corridor with a cell. Shop windows look onto a

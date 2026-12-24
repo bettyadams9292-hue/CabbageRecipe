@@ -26,12 +26,12 @@ namespace HardGraft.Game
         GameObject RunHouse()
         {
             house = (JObject)L.raw["house"]; rise = F(house, "rise"); open = house["public"] != null; trimMat = InteriorKit.Mat((string)house["trim"] ?? "#f1efe8", 0.45f);
-            life = root.gameObject.AddComponent<HouseLife>(); life.rise = rise;
+            life = root.gameObject.AddComponent<HouseLife>(); life.rise = rise; life.level = (int?)house["shared"]?["level"] ?? 0;
             foreach (JObject r in (JArray)house["rooms"]) roomOf[(string)r["id"]] = r;
             HouseFloors(); HouseWalls(); HouseStairs();
             foreach (JObject d in (JArray)house["doors"]) HouseDoor(d);
             foreach (JObject w in (JArray)house["windows"]) HouseWindow(w);
-            BuildProps(); HouseDress(); if (open) PublicDress(); HouseLights();
+            BuildProps(); HouseDress(); if (open) PublicDress(); if (house["shared"] != null) SharedLanding(); HouseLights();
             InteriorKit.Combine(shell); InteriorKit.Combine(dress);
             life.Now();
             return root.gameObject;
@@ -262,7 +262,7 @@ namespace HardGraft.Game
             string kind = (string)d["kind"], A = SideRoom(d, -1), B = SideRoom(d, 1); float w = F(d, "w"), h = F(d, "y1");
             var white = trimMat;
             // The room it opens into: never the hall or landing if there's a choice.
-            int into = A == null ? 1 : B == null ? -1 : Passage(roomOf[B]) && !Passage(roomOf[A]) ? -1 : 1;
+            int into = A == null ? 1 : B == null ? -1 : kind == "flat" ? ((string)roomOf[B]["label"] == "Shared landing" ? -1 : 1) : Passage(roomOf[B]) && !Passage(roomOf[A]) ? -1 : 1;
             var t = OnHouseWall(d, into, "Door " + kind);
             bool outer = A == null || B == null; float back = outer ? -Outer : -In;
             // Lining and architrave (both sides of an inside door).
@@ -274,6 +274,21 @@ namespace HardGraft.Game
                 InteriorKit.BoxC(t, "architrave", new Vector3(0, h + 0.03f, z), new Vector3(w, 0.07f, 0.02f), white);
             }
             if (kind == "arch") return;
+            if (kind == "flat")
+            {
+                // Your own front door, stood open into the flat; its number is on the landing side.
+                int hs = HingeSide(d, into); Leaf(t, new Vector3(hs * (w / 2 - 0.018f), 0, In - 0.004f), hs * 88f, w - 0.03f, h - 0.03f, FlatDoor(), hs); InteriorKit.BoxC(t, "threshold", new Vector3(0, 0.006f, 0), new Vector3(w, 0.012f, 0.12f), InteriorKit.Mat("#b9b6ae", 0.6f, 0.9f));
+                DoorNumber(t, (string)d["no"], new Vector3(-hs * (w / 2 + 0.24f), 1.55f, -In - 0.012f), Vector3.back); return;
+            }
+            if (kind == "lift")
+            {
+                // Brushed steel leaves shut in a steel frame, the call plate lit, the floor shown over them.
+                var st = InteriorKit.Mat("#a9adb0", 0.6f, 0.85f); var seam = InteriorKit.Mat("#2a2d30", 0.3f, 0.5f); InteriorKit.BoxC(t, "seam", new Vector3(0, h / 2, -0.075f), new Vector3(w, h, 0.01f), seam);
+                foreach (var s in new[] { -1, 1 }) { InteriorKit.BoxC(t, "lift door", new Vector3(s * w / 4, h / 2, -0.05f), new Vector3(w / 2 - 0.006f, h - 0.02f, 0.03f), st); InteriorKit.BoxC(t, "lift frame", new Vector3(s * (w / 2 + 0.045f), h / 2 + 0.045f, In + 0.014f), new Vector3(0.1f, h + 0.09f, 0.035f), st); }
+                InteriorKit.BoxC(t, "lift frame", new Vector3(0, h + 0.045f, In + 0.014f), new Vector3(w, 0.1f, 0.035f), st); InteriorKit.BoxC(t, "call plate", new Vector3(w / 2 + 0.19f, 1.1f, In + 0.006f), new Vector3(0.08f, 0.2f, 0.012f), st);
+                InteriorKit.Cyl(t, "call button", new Vector3(w / 2 + 0.19f, 1.1f, In + 0.012f), 0.016f, 0.008f, InteriorKit.Glow(InteriorKit.C("#ffb040"), 1.6f), Vector3.forward);
+                InteriorKit.Sign(t, house["shared"]?["level"]?.ToString() ?? "G", new Vector3(0, h + 0.2f, In + 0.012f), Vector3.forward, 0.22f, 0.13f, InteriorKit.C("#0c0d0e"), InteriorKit.C("#ff6a30"), true); Shut(t, w, h, -0.12f); return;
+            }
             if (kind == "up" || kind == "down")
             {
                 var hole = new Hole { c = 0, w = w, y0 = 0, y1 = h, kind = kind }; StairFlight(t.localPosition + t.localRotation * new Vector3(0, 0, back), t.localRotation * Quaternion.Euler(0, 180, 0), hole, kind == "up"); Shut(t, w, h, back - 0.75f); return;
@@ -307,6 +322,7 @@ namespace HardGraft.Game
                 }
                 else Leaf(t, new Vector3(0, 0, -0.06f), 0, w - 0.05f, h - 0.03f, InteriorKit.Mat("#1d3a2a", 0.45f), 1);
                 if (kind == "front") { InteriorKit.BoxC(t, "letter box", new Vector3(0, 1.0f, -0.02f), new Vector3(0.26f, 0.06f, 0.02f), InteriorKit.Mat("#c9a227", 0.8f, 1f)); InteriorKit.BoxC(t, "doormat", new Vector3(0, 0.008f, 0.55f), new Vector3(0.7f, 0.016f, 0.42f), InteriorKit.Finish("carpet", InteriorKit.C("#4a3c2c"), Color.black, 0.02f)); }
+                if (d["no"] != null) DoorNumber(t, (string)d["no"], new Vector3(-w / 2 - 0.24f, 1.55f, In + 0.012f), Vector3.forward);
                 Shut(t, w, h, -0.12f); return;
             }
             // An inside door stands open, back against the side it's hung on.
@@ -314,6 +330,54 @@ namespace HardGraft.Game
             Leaf(t, new Vector3(hang * (w / 2 - 0.018f), 0, In - 0.004f), hang * 88f, w - 0.03f, h - 0.03f, white, hang);
             // Light switch by the way in, on the handle's side.
             InteriorKit.BoxC(t, "switch", new Vector3(-hang * (w / 2 + 0.2f), 1.2f, In + 0.006f), new Vector3(0.085f, 0.085f, 0.012f), InteriorKit.Mat("#f8f7f2", 0.6f));
+        }
+
+        Material FlatDoor() { string[] c = { "#2f4a6a", "#6a2a26", "#2c4a38", "#3a3a3e" }; return InteriorKit.Mat((bool)house["shared"]["lift"] ? "#4a3222" : c[Hash(L.name) % c.Length], 0.45f); }
+
+        void DoorNumber(Transform t, string no, Vector3 at, Vector3 way)
+        {
+            bool lift = (bool)house["shared"]["lift"]; InteriorKit.Sign(t, no, at, way, no.Length > 2 ? 0.28f : 0.16f, 0.14f, InteriorKit.C(lift ? "#1c1c1e" : "#e8e6de"), InteriorKit.C(lift ? "#d8c088" : "#1c1c1e"));
+        }
+
+        /// <summary>The landing outside a flat: council blocks get a gloss-painted dado, a floor number, a meter cupboard and a bell push; dearer ones a dado rail and wall lights. All have an extinguisher and the fire notice.</summary>
+        void SharedLanding()
+        {
+            JObject r = null; foreach (var q in roomOf.Values) if ((string)q["label"] == "Shared landing") r = q; if (r == null) return;
+            bool lift = (bool)house["shared"]["lift"]; string rid = (string)r["id"], level = house["shared"]["level"].ToString(); string[] gloss = { "#4a6a5a", "#7a3a34", "#3f5a78", "#6a6a4a" };
+            var band = InteriorKit.Mat(gloss[Hash(L.name + "g") % gloss.Length], 0.72f); var line = InteriorKit.Mat("#1e2022", 0.4f); var red = InteriorKit.Mat("#b01c1c", 0.5f); JObject best = null; int bs = 0; float bl = 0, ba = 0;
+            foreach (JObject w in (JArray)house["walls"])
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if ((string)w[side < 0 ? "A" : "B"] != rid) continue; string ax = (string)w["ax"]; float wc = F(w, "c"), cur = F(w, "a0") + In, end = F(w, "a1") - In; var gaps = new List<Vector2>();
+                    // Where the wall runs on past the end of the room behind it, so does the paint.
+                    foreach (JObject o in (JArray)house["walls"]) if (o != w && (string)o["ax"] == ax && Mathf.Abs(F(o, "c") - wc) < 0.01f && (string)o[side < 0 ? "A" : "B"] == rid) { if (Mathf.Abs(F(o, "a1") - F(w, "a0")) < 0.01f) cur = F(w, "a0"); if (Mathf.Abs(F(o, "a0") - F(w, "a1")) < 0.01f) end = F(w, "a1"); }
+                    foreach (JObject o in (JArray)house["doors"]) if ((string)o["ax"] == ax && Mathf.Abs(F(o, "c") - wc) < 0.01f && F(o, "a") > cur && F(o, "a") < end) gaps.Add(new Vector2(F(o, "a") - F(o, "w") / 2 - 0.07f, F(o, "a") + F(o, "w") / 2 + 0.07f));
+                    bool win = false; foreach (JObject o in (JArray)house["windows"]) win |= (string)o["ax"] == ax && Mathf.Abs(F(o, "c") - wc) < 0.01f && F(o, "a") > cur && F(o, "a") < end;
+                    gaps.Add(new Vector2(end, end + 1)); gaps.Sort((m, n) => m.x.CompareTo(n.x)); float top = win ? 0.88f : 1.15f; top = lift ? 0.9f : top;
+                    foreach (var g in gaps)
+                    {
+                        float to = Mathf.Min(g.x, end);
+                        if (to - cur > 0.04f)
+                        {
+                            float f0 = wc + side * In, f1 = wc + side * (In + 0.004f), f2 = wc + side * (In + (lift ? 0.03f : 0.006f));
+                            if (!lift) Along(ax, dress, "gloss", cur, to, Mathf.Min(f0, f1), Mathf.Max(f0, f1), 0.12f, top, band);
+                            Along(ax, dress, "dado", cur, to, Mathf.Min(f0, f2), Mathf.Max(f0, f2), top, top + (lift ? 0.05f : 0.025f), lift ? trimMat : line);
+                            if (!win && to - cur > bl) { bl = to - cur; best = w; bs = side; ba = (cur + to) / 2; }
+                        }
+                        cur = Mathf.Max(cur, g.y); if (cur >= end) break;
+                    }
+                }
+            if (best == null) return; bool x = (string)best["ax"] == "x"; float c = F(best, "c"); var t = new GameObject("landing wall").transform; t.SetParent(dress, false); t.localPosition = P(x ? ba : c, 0, x ? c : ba); t.localRotation = Facing(x ? new Vector2(0, bs) : new Vector2(bs, 0)); float edge = bl / 2;
+            InteriorKit.Sign(t, "FLOOR " + level, new Vector3(0, 1.85f, In + 0.012f), Vector3.forward, 0.62f, 0.2f, InteriorKit.C(lift ? "#1c1c1e" : "#f2f0e8"), InteriorKit.C(lift ? "#d8c088" : "#1e2022"));
+            // The fire things go at whichever end has no plant stood in front of it.
+            float fe = 1; bool Taken(float at) { var w = t.localPosition + t.localRotation * new Vector3(at, 0, 0.35f); for (int i = 0; L.props != null && i < L.props.Length; i++) if ((new Vector2(L.props[i].x, L.props[i].z) - new Vector2(w.x, -w.z)).sqrMagnitude < 0.45f) return true; return false; }
+            if (Taken(edge - 0.3f)) fe = -1; float fx = fe * (edge - 0.3f);
+            InteriorKit.Sign(t, "FIRE ACTION", new Vector3(fx, 1.5f, In + 0.012f), Vector3.forward, 0.3f, 0.09f, InteriorKit.C("#1a56a8"), Color.white); InteriorKit.BoxC(t, "notice", new Vector3(fx, 1.3f, In + 0.006f), new Vector3(0.3f, 0.32f, 0.008f), InteriorKit.Mat("#f4f3ee", 0.3f));
+            for (int i = 0; i < 5; i++) InteriorKit.BoxC(t, "notice line", new Vector3(fx - (i % 2) * 0.02f, 1.41f - i * 0.05f, In + 0.011f), new Vector3(0.22f - (i % 2) * 0.04f, 0.012f, 0.002f), InteriorKit.Mat("#50545a", 0.2f));
+            var ext = InteriorProps.Find(lib, "FireExtinguisher"); if (ext != null) Item(t, ext, new Vector3(fx, 0.35f, In + 0.1f), 0, 0.5f, true); InteriorKit.BoxC(t, "alarm point", new Vector3(fx - fe * 0.32f, 1.35f, In + 0.02f), new Vector3(0.09f, 0.09f, 0.04f), red);
+            if (lift || bl < 1.9f) return;
+            // The electric meters' cupboard, painted with the wall.
+            var cup = InteriorKit.Mat("#8d8f88", 0.4f); InteriorKit.BoxC(t, "meter cupboard", new Vector3(-fe * (edge - 0.5f), 1.5f, In + 0.07f), new Vector3(0.6f, 0.7f, 0.14f), cup); InteriorKit.BoxC(t, "cupboard gap", new Vector3(-fe * (edge - 0.5f), 1.5f, In + 0.142f), new Vector3(0.006f, 0.66f, 0.002f), line); InteriorKit.Sign(t, "DANGER 230V", new Vector3(-fe * (edge - 0.5f) - 0.15f, 1.7f, In + 0.144f), Vector3.forward, 0.2f, 0.06f, InteriorKit.C("#f0c020"), Color.black);
         }
 
         void Shut(Transform t, float w, float h, float z)
@@ -362,11 +426,11 @@ namespace HardGraft.Game
             foreach (var s in new[] { -1, 1 }) { InteriorKit.BoxC(t, "frame", new Vector3(s * (w / 2 - 0.035f), ym, gz), new Vector3(0.07f, hh, 0.07f), frame); InteriorKit.BoxC(t, "frame", new Vector3(0, s < 0 ? y0 + 0.035f : y1 - 0.035f, gz), new Vector3(w, 0.07f, 0.07f), frame); }
             int bays = Mathf.Max(1, Mathf.RoundToInt(w / 0.85f));
             for (int i = 1; i < bays; i++) InteriorKit.BoxC(t, "mullion", new Vector3(-w / 2 + w * i / bays, ym, gz), new Vector3(0.06f, hh, 0.06f), frame);
-            if (!frosted && hh < 1.7f) InteriorKit.BoxC(t, "transom", new Vector3(0, y1 - hh * 0.3f, gz), new Vector3(w, 0.05f, 0.06f), frame);
+            if (!frosted && hh < 1.7f && label != "Shared landing") InteriorKit.BoxC(t, "transom", new Vector3(0, y1 - hh * 0.3f, gz), new Vector3(w, 0.05f, 0.06f), frame);
             InteriorKit.BoxC(t, "window board", new Vector3(0, y0 - 0.012f, -0.03f), new Vector3(w + 0.1f, 0.028f, 0.26f), frame);
             life.Window(t, new Vector3(0, ym, 0.35f), (int)o["f"], Mathf.Min(1.4f, w * hh * 0.6f));
             if (open && L.id != "pub_room") return;
-            if (frosted || label == "Garage" || label == "Pool room" || label == "Conservatory" || label == "Garden room" || label == "Home gym" || label == "Gym") return;
+            if (frosted || label == "Garage" || label == "Pool room" || label == "Conservatory" || label == "Garden room" || label == "Home gym" || label == "Gym" || label == "Shared landing") return;
             if (label == "Kitchen")
             {
                 InteriorKit.BoxC(t, "blind", new Vector3(0, y1 - 0.12f, -0.03f), new Vector3(w - 0.04f, 0.3f, 0.01f), InteriorKit.Finish("carpet", InteriorKit.C("#8a9a8a"), Color.black, 0.02f)); InteriorKit.Cyl(t, "roller", new Vector3(-w / 2 + 0.02f, y1 - 0.02f, -0.03f), 0.022f, w - 0.04f, frame, Vector3.right); return;
@@ -491,7 +555,7 @@ namespace HardGraft.Game
                 var go = new GameObject("light " + room); go.transform.SetParent(lights, false); go.transform.localPosition = P(x, y + H - 0.75f, z);
                 var lt = go.AddComponent<Light>(); lt.type = LightType.Point; lt.color = c; lt.range = F(l, "range"); lt.intensity = Mathf.Clamp(lt.range * 0.2f, 0.7f, 1.7f); lt.shadows = LightShadows.Soft; lt.shadowStrength = 0.7f; lt.shadowNearPlane = 0.25f;
                 bool stairs = room == "Hallway" || room == "Landing"; life.Add(lt, stairs ? -1 : f);
-                string was = prof.fixture; prof.fixture = room == "Kitchen" || room == "Bathroom" || room == "En-suite" || room == "Store" || room == "Dressing room" || room == "Cinema room" ? "panel" : room == "Garage" || room == "Gym" || room == "Home gym" || room == "Pool room" ? "strip" : "pendant";
+                string was = prof.fixture; prof.fixture = room == "Kitchen" || room == "Bathroom" || room == "En-suite" || room == "Store" || room == "Dressing room" || room == "Cinema room" || room == "Shared landing" ? "panel" : room == "Garage" || room == "Gym" || room == "Home gym" || room == "Pool room" ? "strip" : "pendant";
                 if (prof.fixture == "pendant")
                 {
                     // On a short flex: a house's ceiling is low, and you walk under this one.
@@ -513,6 +577,8 @@ namespace HardGraft.Game
     public sealed class HouseLife : MonoBehaviour
     {
         public float rise = 2.72f;
+        /// <summary>How many floors up a flat is: from the third you look over the roofs.</summary>
+        public int level;
         [Serializable] struct Lamp { public Light light; public int floor; public float full; }
         readonly List<Lamp> lamps = new List<Lamp>(), days = new List<Lamp>();
         Material clear, frosted;
@@ -546,7 +612,7 @@ namespace HardGraft.Game
 
         internal Material Pane(bool frost)
         {
-            if (clear == null) { clear = new Material(InteriorKit.NightGlass()) { name = "window glass" }; frosted = new Material(InteriorKit.NightGlass()) { name = "frosted glass" }; byDay = Outside(true); byNight = Outside(false); }
+            if (clear == null) { clear = new Material(InteriorKit.NightGlass()) { name = "window glass" }; frosted = new Material(InteriorKit.NightGlass()) { name = "frosted glass" }; byDay = Outside(true); byNight = Outside(false); var over = new Vector2(0, level >= 6 ? 0.55f : level >= 3 ? 0.35f : level > 0 ? 0.12f : 0); clear.SetTextureOffset("_BaseMap", over); if (clear.HasProperty("_EmissionMap")) clear.SetTextureOffset("_EmissionMap", over); }
             return frost ? frosted : clear;
         }
 
