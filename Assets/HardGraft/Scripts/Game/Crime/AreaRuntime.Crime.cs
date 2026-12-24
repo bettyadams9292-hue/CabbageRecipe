@@ -51,7 +51,7 @@ namespace HardGraft.Game.Areas
         {
             if (here == null || here.level.exits == null) return null;
             foreach (var ex in here.level.exits)
-                if (ex.kind == "door" && Flat(here.frame.World(ex.x, Mathf.Max(ex.z, here.level.bounds != null ? here.level.bounds.minZ : ex.z) + 0.4f), p) <= INTERACT_RANGE) return ex;
+                if (ex.kind == "door" && Storeys.Reach(ex.y) && Flat(ex.spot ? here.frame.World(ex.x, ex.z) : here.frame.World(ex.x, Mathf.Max(ex.z, here.level.bounds != null ? here.level.bounds.minZ : ex.z) + 0.4f), p) <= INTERACT_RANGE) return ex;
             return null;
         }
 

@@ -21,15 +21,17 @@ namespace HardGraft.Game
         public sealed class Bounds { public float minX, maxX, minZ, maxZ; }
         public sealed class Facade { public string kind; public float x0, x1; public string label, colour, colour2, pattern; }
         public sealed class Prop { public string kind; public float x, z; public bool turned; public int rot; public string colour, label, item; public float[] size; public bool? solid; }
-        public sealed class Entry { public string id; public float x, z; public int facing; }
+        public sealed class Entry { public string id; public float x, z; public int facing; /* in a house: which way you face and which floor */ public float y; public float? yaw; }
         public sealed class Exit
         {
             public string id, kind, side, to, toEntry, label, requires, lockedText, shop;
-            public float x, z;
+            public float x, z, y;
             public bool junction;
+            /// <summary>x, z is where you stand to use it (a house's doors), not the wall it's in.</summary>
+            public bool spot;
         }
         public sealed class Pickup { public string id, kind, item, label; public float x, z; public int amount; public JObject reward; }
-        public sealed class Container { public string id, kind, label, loot; public float x, z; public JArray @fixed; }
+        public sealed class Container { public string id, kind, label, loot; public float x, z, y; public JArray @fixed; }
         public sealed class Breakable { public string id, kind, loot; public float x, z; public int hp; }
         public sealed class Enemy { public string archetype, weapon, boss; }
         public sealed class Wave { public Enemy[] enemies; }
@@ -43,7 +45,7 @@ namespace HardGraft.Game
             public Wave[] waves;
             public Reward reward;
         }
-        public sealed class Station { public string id, label, contact; public float x, z; }
+        public sealed class Station { public string id, label, contact; public float x, z, y; }
         public sealed class Light { public float x, y, z, intensity, range; public long colour; }
         public sealed class Level
         {
@@ -96,12 +98,40 @@ namespace HardGraft.Game
                 lv.raw = o;
                 Levels[kv.Key] = lv;
             }
+            Houses = Resources.Load<TextAsset>("Data/house_plans") is TextAsset plans ? JObject.Parse(plans.text) : null;
+            Dress("home", null);
             Profiles = root["districts"].ToObject<Dictionary<string, StreetProfile>>(ser);
             Strip = root["strip"].ToObject<List<string>>();
             SideStreets = (JObject)root["sideStreets"];
             SeamLocks = (JObject)root["seamLocks"];
             PropSize = root["propSize"].ToObject<Dictionary<string, float[]>>();
             StreetConsts = root["street"].ToObject<Street>();
+        }
+
+        /// <summary>Homes laid out on real floor plans (Resources/Data/house_plans.json): your own house, and each one for sale by its entry.</summary>
+        public static JObject Houses { get; private set; }
+
+        /// <summary>
+        /// Going into this area by this entry: if the house behind that door has a floor plan, the area is that house.
+        /// (All the homes for sale are one area, "property"; which one it is is the entry you come in by.)
+        /// </summary>
+        public static void Dress(string area, string entry)
+        {
+            Load();
+            if (Houses == null || Levels == null || area != "home" && area != "property") return;
+            if (!Levels.TryGetValue(area, out var was)) return;
+            string key = area == "home" ? "home" : entry != null && Houses[entry] != null ? entry : "h_tanner_9";
+            if (!(Houses[key] is JObject plan) || (string)was.raw["planOf"] == key) return;
+            var o = (JObject)plan.DeepClone(); o["planOf"] = key;
+            if (area == "property")
+            {
+                // Every entry stays known (a save names the one you came in by); they all stand at this house's door.
+                var at = (JObject)((JArray)o["entries"])[0]; var all = new JArray();
+                foreach (var e in was.entries) { var c = (JObject)at.DeepClone(); c["id"] = e.id; all.Add(c); }
+                o["entries"] = all;
+            }
+            var lv = o.ToObject<Level>(JsonSerializer.CreateDefault(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Ignore, Error = (s, e) => e.ErrorContext.Handled = true }));
+            lv.raw = o; Levels[area] = lv;
         }
 
         public static Level Get(string id)

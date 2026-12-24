@@ -252,7 +252,7 @@ namespace HardGraft.Game.Core
         Color dayColour, dayAmbient, daySky, dayEquator, dayGround;
         Quaternion dayRotation;
         // What rooms have always been lit by: the street's sky light went up to the web's level, theirs didn't need to.
-        static readonly Color RoomSky = new Color(0.55f, 0.62f, 0.72f), RoomSide = new Color(0.45f, 0.45f, 0.45f), RoomGround = new Color(0.2f, 0.19f, 0.18f);
+        static readonly Color RoomSky = new Color(0.56f, 0.55f, 0.53f), RoomSide = new Color(0.45f, 0.445f, 0.435f), RoomGround = new Color(0.21f, 0.2f, 0.185f);
         Material sky;
         float skyExposure;
         Color dayFog;

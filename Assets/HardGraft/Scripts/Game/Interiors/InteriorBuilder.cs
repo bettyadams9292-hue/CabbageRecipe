@@ -164,7 +164,7 @@ namespace HardGraft.Game
             switch (theme)
             {
                 case "home":
-                    p.H = 2.6f; p.fixture = "pendant"; p.ceiling = InteriorKit.C("#f0eee6"); p.skirting = InteriorKit.C("#f0eee6");
+                    p.H = L.raw?["house"] != null ? (float)L.raw["house"]["H"] : 2.6f; p.fixture = "pendant"; p.ceiling = InteriorKit.C("#f0eee6"); p.skirting = InteriorKit.C("#f0eee6");
                     break;
                 case "pub":
                     p.H = L.id == "pub_room" ? 2.7f : 3.4f; p.fixture = "pendant";
@@ -292,6 +292,7 @@ namespace HardGraft.Game
 
         internal GameObject Run()
         {
+            if (L.raw?["house"] != null) return RunHouse();
             if (theme == "metro") BuildMetro();
             else
             {
@@ -848,7 +849,7 @@ namespace HardGraft.Game
             {
                 all = new Dictionary<string, Fin>();
                 Add("f_oak", "boards", "#9a7a5a"); Add("f_walnut", "boards", "#5a3a22", "#1a0e06");
-                Add("f_grey_carpet", "carpet", "#6a6a70"); Add("f_cream_carpet", "carpet", "#c8bca4"); Add("f_plum_carpet", "carpet", "#6d5a7a"); Add("f_red_carpet", "carpet", "#7a3a2c");
+                Add("f_grey_carpet", "carpet", "#6a6a70"); Add("f_cream_carpet", "carpet", "#c8bca4"); Add("f_plum_carpet", "carpet", "#6d5a7a"); Add("f_red_carpet", "carpet", "#7a3a2c"); Add("f_oat_carpet", "carpet", "#9b9080"); Add("f_brown_carpet", "carpet", "#6e6054");
                 Add("f_check_tiles", "check", "#e8e4dc", "#1a1a1a"); Add("f_stone_tiles", "tiles", "#d8d2c0", "#6f6a60"); Add("f_slate_tiles", "tiles", "#3a3e44", "#22252a");
                 Add("w_magnolia", "paint", "#e8dcc0"); Add("w_white", "paint", "#f0eee8"); Add("w_sage", "paint", "#8a9a7a"); Add("w_navy", "paint", "#22304a");
                 Add("w_charcoal", "paint", "#3a3c40"); Add("w_blush", "paint", "#d8a8a0"); Add("w_slate_blue", "paint", "#6d7a8c"); Add("w_stone", "paint", "#8c7a5e");

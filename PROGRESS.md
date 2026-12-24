@@ -14,11 +14,21 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Interiors (Part 7): houses first, one kind at a time.
+1. Interiors (Part 7): the 21 homes are done (see the log). Next the pub, shops, offices, police station, gyms and basement, which are
+   still one strip of rooms each; then the shared stairs outside flats. Use the same plan format as `Tools/Interiors/houses.py`.
 2. Gate lock states (Part 8), then Netro (Part 13).
 3. Stains under sills and gutters, if the pictures ask for them.
 
 ## Development log
+- **24 Dec 21:50, homes (your own house and all 20 for sale):** each was a corridor-like row of rooms 7.4 m deep. Every one now has a
+  floor plan of its own on a believable footprint (`Tools/Interiors/houses.py` writes `house_plans.json`; plans drawn to `Logs/interiors`):
+  terraces with stairs in the hall, back room and offshoot kitchen; a semi with three bedrooms; detached houses and mansions round a stair
+  hall; flats on one level. Real stairs, landings and balustrades you walk up (`Storeys.cs` gives the flat sim its floors), doors, curtains,
+  radiators, daylight at the windows by the clock, only your own floor lit. 14 Tanner Road keeps every station, save key and exit: gym in
+  the back bedroom, garage off the kitchen, cellar door under the stairs. Before this, every house for sale opened on 9 Tanner Road.
+  Seven broken library models set aside (`InteriorProps.Spoilt`). Signs indoors no longer show through walls. Checked without the game:
+  **Hard Graft > Audit > Walk every home** (every room, every use, every exit reached in all 21) and **Photograph the rooms in the list**.
+  Not yet played: climbing the stairs and the camera on them. The original level data is untouched; delete `house_plans.json` to go back.
 - **24 Dec 21:20, boundaries (whole map: 5,511 hedges, 9,614 fences, 13,000 walls):** privet, beech and leylandii with loose growth on top,
   close-board, waney-lap and hit-and-miss fences on gravel boards with timber or concrete posts, saddle copings on yard walls, brick piers
   on low front walls, cock-and-hen stone walls, 131 new iron bollards. Leaves and panels taken at true size off models 143, 144, 145, 174,
@@ -103,6 +113,8 @@ at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
+- Roof terraces in the penthouse, Linden House and the Glasshouse are garden rooms for now (indoors has no outside yet). Garage and gym at 14 Tanner Road
+  moved: gym upstairs at the back, garage behind the kitchen, basement through the door under the stairs.
 1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.
 2. The new buildings have come and are in. Older house models stay where they still look right.
 3. No dogs.

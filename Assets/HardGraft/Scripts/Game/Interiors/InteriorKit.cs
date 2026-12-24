@@ -215,6 +215,35 @@ namespace HardGraft.Game
 
         // ------------------------------------------------------------------ geometry
 
+        /// <summary>
+        /// Join the plain boxes and cylinders under here that share a material into one mesh each, by floor, so a house
+        /// of a thousand pieces is a few dozen draws. Colliders stay where they are; library models are left alone.
+        /// </summary>
+        public static void Combine(Transform root)
+        {
+            var by = new Dictionary<(Material, int, UnityEngine.Rendering.ShadowCastingMode), List<CombineInstance>>(); var drop = new List<GameObject>(); var inv = root.worldToLocalMatrix;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                var mf = r.GetComponent<MeshFilter>(); var m = mf != null ? mf.sharedMesh : null;
+                if (m == null || !m.isReadable || m.subMeshCount != 1 || r.sharedMaterials.Length != 1 || m.vertexCount > 600 || r.name == "glass") continue;
+                var at = inv * r.localToWorldMatrix; if (at.determinant <= 0) continue;
+                var key = (r.sharedMaterial, at.MultiplyPoint(m.bounds.center).y > 2.6f ? 1 : 0, r.shadowCastingMode);
+                if (!by.TryGetValue(key, out var l)) by[key] = l = new List<CombineInstance>();
+                l.Add(new CombineInstance { mesh = m, transform = at }); drop.Add(r.gameObject);
+            }
+            foreach (var kv in by)
+            {
+                var mesh = new Mesh { name = "joined", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mesh.CombineMeshes(kv.Value.ToArray(), true, true);
+                var go = new GameObject("joined " + kv.Key.Item1.name); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = kv.Key.Item1; mr.shadowCastingMode = kv.Key.Item3;
+            }
+            foreach (var g in drop)
+            {
+                var r = g.GetComponent<MeshRenderer>(); var f = g.GetComponent<MeshFilter>();
+                if (Application.isPlaying) { UnityEngine.Object.Destroy(r); UnityEngine.Object.Destroy(f); } else { UnityEngine.Object.DestroyImmediate(r); UnityEngine.Object.DestroyImmediate(f); }
+            }
+        }
+
         /// <summary>An axis-aligned box from <paramref name="min"/> to <paramref name="max"/> (parent-local), UVs in metres.</summary>
         public static GameObject Box(Transform parent, string name, Vector3 min, Vector3 max, Material m, bool collider = false)
         {
@@ -309,6 +338,8 @@ namespace HardGraft.Game
         /// Text on a wall: a line of 3D text <paramref name="height"/> tall, centred at <paramref name="pos"/>, reading
         /// along <paramref name="right"/> and facing <paramref name="facing"/> (the way the viewer looks back at it).
         /// </summary>
+        static Material lettering;
+
         public static GameObject Text(Transform parent, string text, Vector3 pos, Vector3 facing, float height, Color colour, float maxWidth = 0f)
         {
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -326,7 +357,9 @@ namespace HardGraft.Game
             tm.alignment = TextAlignment.Center;
             tm.color = colour;
             var mr = go.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = font.material;
+            if (lettering == null && Resources.Load<Shader>("Look/WallText") is Shader ws) lettering = new Material(ws) { name = "wall lettering" };
+            if (lettering != null) lettering.mainTexture = font.material.mainTexture;
+            mr.sharedMaterial = lettering != null ? lettering : font.material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // Squeeze long lines into the space they have.
             if (maxWidth > 0f)

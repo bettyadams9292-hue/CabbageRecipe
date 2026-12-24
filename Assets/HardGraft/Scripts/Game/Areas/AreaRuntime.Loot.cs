@@ -178,6 +178,7 @@ namespace HardGraft.Game.Areas
             float bestD = float.MaxValue;
             void Consider(Interactable o, float range, float bias)
             {
+                if (!Storeys.Reach(o.at.y)) return;   // upstairs' things are upstairs
                 float d = Flat(o.at, pos) + bias;
                 if (d > range + bias || d >= bestD) return;
                 best = o;
@@ -192,7 +193,7 @@ namespace HardGraft.Game.Areas
                     {
                         if (ex.kind != "door" || IsJunction(ex)) continue;
                         // The door is on the wall behind its exit spot: stand anywhere in front of it.
-                        var at = a.frame.World(ex.x, Mathf.Max(ex.z, lv.bounds != null ? lv.bounds.minZ : ex.z) + 0.4f);
+                        var at = ex.spot ? a.frame.World(ex.x, ex.z) + Vector3.up * ex.y : a.frame.World(ex.x, Mathf.Max(ex.z, lv.bounds != null ? lv.bounds.minZ : ex.z) + 0.4f);
                         // World.ts findInteractable: locked by the story, by the clock (hours.ts), or a shop shut after it was robbed.
                         var shut = Core.GameClock.shutText(ex.to, GameSession.Clock);
                         bool shopShut = !string.IsNullOrEmpty(ex.shop) && !GameSession.IsShopOpen(ex.shop);
@@ -201,7 +202,7 @@ namespace HardGraft.Game.Areas
                     }
                 if (lv.stations != null)
                     foreach (var s in lv.stations)
-                        Consider(new Interactable { kind = "station", area = a, at = a.frame.World(s.x, s.z), label = s.label, station = s }, INTERACT_RANGE, 0);
+                        Consider(new Interactable { kind = "station", area = a, at = a.frame.World(s.x, s.z) + Vector3.up * s.y, label = s.label, station = s }, INTERACT_RANGE, 0);
                 foreach (var g in a.items)
                 {
                     var d = ItemData.Get(g.stack.id);
@@ -211,7 +212,7 @@ namespace HardGraft.Game.Areas
                     foreach (var c in lv.containers)
                     {
                         bool empty = GameSession.Has(ContainerKey(lv, c));
-                        Consider(new Interactable { kind = "container", area = a, at = a.frame.World(c.x, c.z), label = c.label, container = c, empty = empty }, INTERACT_RANGE, empty ? 0.4f : 0);
+                        Consider(new Interactable { kind = "container", area = a, at = a.frame.World(c.x, c.z) + Vector3.up * c.y, label = c.label, container = c, empty = empty }, INTERACT_RANGE, empty ? 0.4f : 0);
                     }
             }
             foreach (var w in GameSystems.Interactions(pos))

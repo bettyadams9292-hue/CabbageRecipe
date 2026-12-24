@@ -132,7 +132,7 @@ namespace HardGraft.Game.Areas
 
         public Fighter Player => world != null ? world.Player : null;
         int Frame => world != null && world.Sim != null ? world.Sim.frame : 0;
-        Vector3 PlayerPos { get { var p = Player; return p == null ? Vector3.zero : new Vector3(p.pos.x, 0, p.pos.z); } }
+        Vector3 PlayerPos { get { var p = Player; return p == null ? Vector3.zero : new Vector3(p.pos.x, Storeys.Level, p.pos.z); } }
 
         /// <summary>The id of the area you're in (a street or an interior), for tests and tools.</summary>
         public string CurrentArea => here != null ? here.frame.id : null;

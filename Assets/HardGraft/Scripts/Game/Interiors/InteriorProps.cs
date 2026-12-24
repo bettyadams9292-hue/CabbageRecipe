@@ -76,6 +76,13 @@ namespace HardGraft.Game
             S("bed", "Bed|UpholsteredBed", 1.0f, role: "prop.bed");
             S("sofa", "Sofa|HighBackSofa", 0.85f, role: "prop.sofa");
             S("tv", "Television", 0.75f, proc: "tv", role: "prop.tv");
+            S("wall_units", null, 0f, Mount.Wall, proc: "wallunits");
+            S("wash_mirror", null, 0f, Mount.Wall, proc: "washmirror");
+            S("coach_wall", null, 0f, Mount.Wall, proc: "coachwall");
+            S("garage_bench", null, 0.92f, proc: "garagebench");
+            S("cinema_screen", null, 0f, Mount.Wall, proc: "cinema");
+            S("pool_basin", null, 0f, proc: "swim");
+            S("home_bar", null, 1.1f, proc: "homebar");
             S("shelves", "ShelvingUnit|Bookshelf", 1.8f, role: "prop.shelves");
             S("weights", "DumbbellRack", 0.9f, role: "prop.weights");
             // ---- the furniture catalogue (property/catalogue.ts)
@@ -254,6 +261,12 @@ namespace HardGraft.Game
             S("bin", "WasteBin|PedalBin", 0.7f);
         }
 
+        /// <summary>
+        /// Models looked at and set aside: a sofa with holes torn through it, a telly with no screen, a melted fridge with
+        /// its doors hanging open, a wardrobe with its insides showing, a half-melted empty bookcase, a bath run into its shower wall.
+        /// </summary>
+        static readonly HashSet<string> Spoilt = new HashSet<string> { "y0rdgz1z", "4xs38uql", "uv6vrw1d", "d2r75fx9", "l9jrb2pr", "4xmtu4mv", "7h1p26eg" };
+
         /// <summary>The first model the library has for any of these roles or names.</summary>
         public static HGAssetLibrary.Entry Find(HGAssetLibrary lib, params string[] names)
         {
@@ -262,6 +275,7 @@ namespace HardGraft.Game
             {
                 if (string.IsNullOrEmpty(n)) continue;
                 var e = lib.Named(n);
+                if (e != null && Spoilt.Contains(e.id)) { var others = Variants(lib, n); e = others.Count > 0 ? others[0] : null; }
                 if (e != null && e.prefab != null && e.usable) return e;
             }
             return null;
@@ -299,7 +313,7 @@ namespace HardGraft.Game
             l = new List<HGAssetLibrary.Entry>();
             foreach (var e in lib.entries)
             {
-                if (e == null || e.prefab == null || !e.usable || e.name == null) continue;
+                if (e == null || e.prefab == null || !e.usable || e.name == null || Spoilt.Contains(e.id)) continue;
                 if (e.name == n || e.name.StartsWith(n + " ", StringComparison.Ordinal) || e.name.StartsWith(n + "_", StringComparison.Ordinal)) l.Add(e);
             }
             variantCache[n] = l;
@@ -443,6 +457,7 @@ namespace HardGraft.Game
         {
             string key = string.IsNullOrEmpty(p.item) ? p.kind : p.kind + ":" + p.item;
             var spec = InteriorProps.SpecFor(p.kind, p.item);
+            var props = PropFloor(raw);
             var half = LevelData.PropHalf(p);
             var dir = PropFacing(p, raw);
             bool alongX = Mathf.Abs(dir.y) > 0.5f;

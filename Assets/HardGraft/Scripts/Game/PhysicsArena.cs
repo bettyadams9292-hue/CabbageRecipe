@@ -36,7 +36,7 @@ namespace HardGraft.Game
         {
             // Push out of anything solid, a body's height of capsule starting just above the ground, so kerbs, steps
             // and road markings (all part of the streets' meshes) don't stop you: the sim's world is flat.
-            var centre = new Vector3(pos.x, pos.y + 1.0f, pos.z);
+            var centre = new Vector3(pos.x, pos.y + 1.0f + Storeys.At(pos.x, pos.z), pos.z);
             probe.radius = radius;
             probe.height = 2 * Half + 2 * radius;
             int n = Physics.OverlapCapsuleNonAlloc(centre + Vector3.down * Half, centre + Vector3.up * Half, radius, hits, mask, QueryTriggerInteraction.Ignore);
@@ -66,7 +66,7 @@ namespace HardGraft.Game
 
         public bool Blocked(float x, float z, float radius)
         {
-            var c = new Vector3(x, 1.0f, z);
+            var c = new Vector3(x, 1.0f + Storeys.At(x, z), z);
             return Physics.CheckCapsule(c + Vector3.down * Half, c + Vector3.up * Half, radius, mask, QueryTriggerInteraction.Ignore);
         }
 

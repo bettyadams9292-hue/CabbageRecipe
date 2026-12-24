@@ -156,6 +156,7 @@ namespace HardGraft.Game.Areas
             else f = AreaFrame.Interior(area, lv, interiorOrigin);
             at = f.World(ex, ez);
             yaw = f.Yaw(facing == 0 ? 1 : facing);
+            if (e != null && f.interior) { at.y = e.y; if (e.yaw.HasValue) yaw = e.yaw.Value; }
             return true;
         }
 
@@ -165,6 +166,7 @@ namespace HardGraft.Game.Areas
         /// </summary>
         public void Arrive(string area, string entry, bool trip)
         {
+            LevelData.Dress(area, entry);
             var lv = LevelData.Get(area);
             if (lv == null) return;
             searchTarget = null;
@@ -177,12 +179,14 @@ namespace HardGraft.Game.Areas
                 interiorRoot = null;
                 interior = null;
                 here = null;
+                Storeys.Leave();
             }
             if (!isStreet && interior == null)
             {
                 // Out of the town: its live streets stop (their fights reset), the interior comes up.
                 foreach (var a in live.Values.ToList()) { foreach (var e in a.encounters) if (e.status == "active") e.status = "waiting"; Deactivate(a); }
                 Unlock();
+                Storeys.Enter(lv, interiorOrigin);
                 interiorRoot = BuildInterior(lv);
                 interior = new Live { frame = AreaFrame.Interior(area, lv, interiorOrigin), root = interiorRoot };
                 SetUpArea(interior);
@@ -209,6 +213,7 @@ namespace HardGraft.Game.Areas
         {
             var p = Player;
             if (p == null) return;
+            Storeys.Set(at.y);
             p.pos.x = at.x;
             p.pos.y = 0;
             p.pos.z = at.z;

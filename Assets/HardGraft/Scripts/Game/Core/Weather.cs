@@ -54,7 +54,7 @@ namespace HardGraft.Game.Core
             if (!Application.isPlaying || sun == null || !DaylightSystem.Enabled) return;
             if ((look -= dt) <= 0) { look = 0.5f; aim = At(GameSession.Clock); }
             Now = Force ?? aim; var w = Now; var day = GameClock.Now; bool room = Ctx?.areas != null && Ctx.areas.InInterior; Shader.SetGlobalFloat(WetId, w.wet);
-            if (room) { RenderSettings.reflectionIntensity = shine; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; sun.shadowStrength = shadow; Patter(0); return; }
+            if (room) { RenderSettings.reflectionIntensity = shine * 0.3f;   /* no open sky to mirror in here */ RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; sun.shadowStrength = shadow; Patter(0); return; }
             // What surfaces mirror is one still sky: as bright as the real one is now.
             RenderSettings.reflectionIntensity = shine * Mathf.Lerp(0.16f, 1, day.sun) * Mathf.Lerp(1, 0.55f, w.gloom);
             // Cloud takes the sun and gives some back from all round: duller, never dark.
