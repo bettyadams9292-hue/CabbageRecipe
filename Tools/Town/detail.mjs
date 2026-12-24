@@ -1,5 +1,6 @@
 // A plot becomes a property: ground surfaces, boundaries on the plot's own lines (a shared one drawn once), gates where
 // there's a way in, and a garden someone lives with. Nothing here is placed except relative to its plot.
+import { yard } from './yards.mjs';
 import { add, sub, mul, dot, len, norm, left, lerp, inPoly, centroid, shrink } from './geo.mjs';
 import { half } from './network.mjs';
 import { H, P } from './houses.mjs';
@@ -132,6 +133,7 @@ export function detail(net, ps, land) {
     if (commercial) {
       if (shop && !h.parade) { const c = at(W * 0.5, Math.min(hb + 1.0, (hb + Math.min(D0, D1)) / 2)); if (Math.min(D0, D1) - hb > 2) items.push({ m: 'bin.trade', at: at(W * (0.25 + 0.5 * p.r1), hb + 0.8), yaw: yaw(n), p: p.i }); if (Math.min(D0, D1) - hb > 7 && r() < 0.5) cars.push({ at: at(W / 2, Math.min(D0, D1) - 3.2), yaw: yaw(n), k: Math.floor(r() * 997), van: r() < 0.5 }); }
       if (works) { for (let k = 0; k < 2; k++) if (r() < 0.7 && p.set > 6) cars.push({ at: at(k ? W - 2 : 2, 3.6), yaw: yaw(n), k: Math.floor(r() * 997), van: r() < 0.45 }); }
+      if (works) yard(p, { at, W, hb, u, n, D0, D1, hx0, hx1, items, quad });
       continue;
     }
     // ---- the back garden, laid out from the house outwards

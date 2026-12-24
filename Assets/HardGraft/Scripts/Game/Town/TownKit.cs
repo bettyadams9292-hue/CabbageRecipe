@@ -93,7 +93,7 @@ namespace HardGraft.Game.TownPlan
                 case "made.pot.lavender": return Potted(p, id, Terracotta, 0.17f, 0.27f, "ns131", 0.66f);
                 case "made.pot.laurel": return Potted(p, id, Paint(new Color(0.42f, 0.43f, 0.42f), 0.15f), 0.23f, 0.42f, "ns126", 0.42f);
                 case "made.pot.hydrangea": return Potted(p, id, Paint(new Color(0.16f, 0.24f, 0.36f), 0.55f), 0.21f, 0.34f, "ns127", 0.52f);
-                default: Debug.LogWarning("[town] nothing made called " + id); return null;
+                default: role = id.StartsWith("made.yard.") ? TownYard.Draw(p, id) : null; if (role == null) { Debug.LogWarning("[town] nothing made called " + id); return null; } break;
             }
             return p.Stock(id, role);
         }

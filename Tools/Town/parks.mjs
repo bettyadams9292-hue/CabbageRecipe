@@ -173,7 +173,7 @@ export function lay({ net, ps, land, D, G, S }) {
       const r = o.r, angs = [o.ang, o.ang + 90, o.ang + 180, o.ang + 270]; let ranks = 0;
       // Years of patching: tarmac, bare earth and newer concrete laid over the old slab, and weeds in the corners.
       for (let k = 0; k < o.a / 260; k++) { const w = 5 + r() * 12, b = find(o, w, 4 + r() * 8, { angles: angs, edge: 0.6, gap: 0, tries: 12 }); if (b) surf(r() < 0.45 ? 'tarmac' : r() < 0.6 ? 'soil' : 'concrete', b.q); }
-      for (let k = 0; k < o.a / 70; k++) { const p = o.P(o.cells[Math.floor(r() * o.cells.length)]); if (o.din(p) > 3.5 || o.din(p) < 1 || !okSpot(o, p, 0.6)) continue; const w = 1.4 + r() * 2.4, b = box(p, dir(o.ang), w, 1 + r() * 1.4); surf('meadow', b.q, 2); }
+      for (let k = 0; k < o.a / 70; k++) { const p = o.P(o.cells[Math.floor(r() * o.cells.length)]); if (o.din(p) > 3.5 || o.din(p) < 1 || !okSpot(o, p, 0.6)) continue; const w = 1.4 + r() * 2.4, t = r(); if (t < 0.45) item('bramble', p, t * 800, 0.3 + w * 0.09); }
       // Ranks of containers with room for a lorry between them, then stacks of pallets and skips.
       if (o.a > 700) for (let k = 0, want = Math.min(16, Math.round(o.a / 420)); k < want; k++) {
         const n = 3 + Math.floor(r() * 5), b = find(o, n * 2.75 + 0.6, 6.8, { angles: angs, edge: 2.2, gap: k % 3 ? 4.5 : 1.5, tries: 160 }); if (!b) continue; ranks++;

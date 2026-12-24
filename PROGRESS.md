@@ -14,12 +14,16 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Industrial areas: yards with something in them, the crumpled black doorways on the big sheds (The Pit), fencing.
-2. Commercial streets: shopfronts, signs, UK road signs. Hedges, fences, walls and bollard from the new models (imported, not placed).
-3. Roads and pavements from the library (patched tarmac, tactile paving, stains under sills).
-4. Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
+1. Commercial streets: shopfronts, signs, UK road signs. Hedges, fences, walls and bollard from the new models (imported, not placed).
+2. Roads and pavements from the library (patched tarmac, tactile paving, stains under sills).
+3. Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
 
 ## Development log
+- **24 Dec 20:20, industrial areas (all 162 works plots, whole map):** the yards were bare concrete. Each now holds what its firm deals in
+  (tyres, scaffold tubes and boards, tanks, pallets, trailers, gas cages, stillages; `Tools/Town/yards.mjs`, `TownYard.cs`), about 1,300
+  things, with the way round from the gate kept clear. Sheds and units have gutters, downpipes, shutter housings and guides, door posts,
+  rooflights, vents or a flue, a fire door and extractor at the back. Drawn here because the library's pallets, skip and forklift are in
+  its Removed_Not_Realistic folder. Straw-coloured oblongs on open yards replaced by brambles. Commit 13c334ba carries an old title.
 - **24 Dec 20:00, walls, yards and gardens (whole map):** photographed brick, sandstone, setts, boards, steel sheet and shutters from the
   library in place of the drawn ones, at true size; duller lawns; 491 garages behind drives with nothing across their doors; 196
   conservatories; outdoor pots for the indoor plants. Town check 27 of 27, looked at in the editor. "Make surface library" sets these

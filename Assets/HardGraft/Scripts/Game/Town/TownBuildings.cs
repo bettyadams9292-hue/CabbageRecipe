@@ -44,6 +44,40 @@ namespace HardGraft.Game.TownPlan
         static readonly Color[] Trim = { new Color(0.22f, 0.32f, 0.55f), new Color(0.60f, 0.18f, 0.16f), new Color(0.18f, 0.40f, 0.28f), new Color(0.85f, 0.85f, 0.85f), new Color(0.80f, 0.55f, 0.18f) };
         public static Vector3 WorksSize(bool small) => small ? new Vector3(13, 5.4f, 9.5f) : new Vector3(22, 7.6f, 16);
 
+        /// <summary>What hangs on a works unit: gutters and downpipes, the housing over each shutter, posts to save the door frames, a lamp and an alarm
+        /// box, rooflights, a flue or a row of vents, a fire door and an extractor round the back.</summary>
+        void Fittings(System.Func<float, float, float, Vector3> P, Quaternion turn, uint h, bool small, float W, float D, float eave, float ridge, Material trim)
+        {
+            var r = turn * Vector3.right; var f = turn * Vector3.forward; var grey = StreetKit.Colour(new Color(0.30f, 0.32f, 0.33f), 0.35f); var dark = StreetKit.Colour(new Color(0.05f, 0.05f, 0.055f), 0.35f); var steel = TownMaterials.Get("Steel"); var white = TownMaterials.Get("White"); var post = StreetKit.Colour(new Color(0.78f, 0.52f, 0.04f), 0.35f);
+            // Gutters run along the eaves: front and back on a small one, down the sides on a big one.
+            foreach (int s in new[] { -1, 1 })
+            {
+                if (small) { pen.Box(dark, P(0, eave - 0.17f, (D + 0.27f) * s), r, W * 2 + 0.5f, 0.11f, 0.12f); foreach (int e in new[] { -1, 1 }) pen.Box(dark, P((W - 0.18f) * e, 0.1f, (D + 0.05f) * s), r, 0.075f, eave - 0.2f, 0.075f); }
+                else { pen.Box(grey, P((W + 0.29f) * s, eave - 0.20f, 0), f, D * 2 + 0.5f, 0.15f, 0.16f); foreach (float z in new[] { -D + 0.4f, 0, D - 0.4f }) pen.Box(grey, P((W + 0.07f) * s, 0.1f, z), f, 0.11f, eave - 0.25f, 0.11f); }
+                if (!small) foreach (int e in new[] { -1, 1 }) pen.Box(trim, P((W - 0.02f) * s, 1.3f, (D - 0.02f) * e), r, 0.16f, eave - 1.35f, 0.16f);
+            }
+            if (!small) pen.Box(trim, P(0, ridge - 0.02f, 0), f, D * 2 + 0.5f, 0.06f, 0.42f); else pen.Box(grey, P(0, ridge - 0.02f, 0), r, W * 2 + 0.5f, 0.05f, 0.30f);
+            void Door(float x, float w, float t)
+            {
+                pen.Box(steel, P(x, small ? t + 0.05f : t - 0.24f, D + 0.13f), r, w + 0.3f, 0.34f, 0.30f); foreach (int s in new[] { -1, 1 }) { pen.Box(steel, P(x + s * (w / 2 + 0.06f), 0, D + 0.05f), r, 0.11f, t + 0.05f, 0.10f); pen.Lathe(post, P(x + s * (w / 2 + 0.30f), 0, D + 0.48f), 12, 0.085f, 0, 0.085f, 0.92f, 0.06f, 0.98f, 0, 1.0f); pen.Lathe(dark, P(x + s * (w / 2 + 0.30f), 0, D + 0.48f), 12, 0.087f, 0.55f, 0.087f, 0.72f); }
+                pen.Box(TownMaterials.Concrete, P(x, 0, D + 0.35f), r, w + 0.2f, 0.035f, 0.7f);
+            }
+            void Lamp(float x, float y, float z, int s = 1) { pen.Box(dark, P(x, y, (z + 0.12f) * s), r, 0.32f, 0.20f, 0.20f); pen.Box(white, P(x, y - 0.012f, (z + 0.13f) * s), r, 0.26f, 0.012f, 0.16f, 0, true, false); }
+            if (small) { Door(3.2f, 3.6f, 3.2f); Lamp(-0.6f, 2.45f, D); pen.Box(StreetKit.Colour(new Color(0.55f, 0.08f, 0.06f), 0.4f), P(-5.9f, 3.05f, D + 0.05f), r, 0.24f, 0.32f, 0.09f); foreach (float x in new[] { -2.7f, -4.9f }) pen.Box(TownMaterials.Stone, P(x, 1.00f, D + 0.07f), r, 1.75f, 0.10f, 0.16f); }
+            else { Door(5, 4.4f, 4.6f); if ((h >> 9) % 3 != 0) Door(-1, 4.0f, 4.2f); Lamp(-4.6f, 2.45f, D); pen.Box(StreetKit.Colour(new Color(0.55f, 0.08f, 0.06f), 0.4f), P(-10.3f, 4.75f, D + 0.05f), r, 0.24f, 0.32f, 0.09f); foreach (float y in new[] { 0.86f, 3.61f }) foreach (float x in new[] { -6.8f, -8.9f }) pen.Box(grey, P(x, y, D + 0.06f), r, 1.8f, 0.07f, 0.14f); }
+            // Rooflights: pale sheets let into the slope.
+            var light = StreetKit.Colour(new Color(0.56f, 0.60f, 0.59f), 0.45f);
+            foreach (int s in new[] { -1, 1 })
+                if (small) { float e0 = eave - 0.06f, run = D + 0.25f; foreach (float x in new[] { -W * 0.55f, 0, W * 0.55f }) { Vector3 S(float a, float t) => P(a, Mathf.Lerp(e0, ridge, t) + 0.025f, s * run * (1 - t)); if (s > 0) pen.Face(light, S(x + 0.5f, 0.18f), S(x - 0.5f, 0.18f), S(x - 0.5f, 0.86f), S(x + 0.5f, 0.86f)); else pen.Face(light, S(x - 0.5f, 0.18f), S(x + 0.5f, 0.18f), S(x + 0.5f, 0.86f), S(x - 0.5f, 0.86f)); } }
+                else { float e0 = eave - 0.06f, run = W + 0.25f; foreach (float z in new[] { -D * 0.62f, -D * 0.2f, D * 0.22f, D * 0.64f }) { Vector3 S(float a, float t) => P(s * run * (1 - t), Mathf.Lerp(e0, ridge, t) + 0.025f, a); if (s > 0) pen.Face(light, S(z - 0.5f, 0.14f), S(z + 0.5f, 0.14f), S(z + 0.5f, 0.88f), S(z - 0.5f, 0.88f)); else pen.Face(light, S(z + 0.5f, 0.14f), S(z - 0.5f, 0.14f), S(z - 0.5f, 0.88f), S(z + 0.5f, 0.88f)); } }
+            // On the roof: a flue on one in two small ones, a row of vents along a big one's ridge.
+            if (small) { if ((h >> 13) % 2 == 0) { pen.Lathe(steel, P(-W * 0.62f, eave + 0.3f, -D * 0.45f), 12, 0.13f, 0, 0.13f, 2.1f, 0.24f, 2.15f, 0.02f, 2.38f, 0, 2.38f); } }
+            else { int n = 2 + (int)((h >> 13) % 3); for (int i = 0; i < n; i++) { float z = Mathf.Lerp(-D * 0.7f, D * 0.6f, n == 1 ? 0.5f : i / (n - 1f)); pen.Box(grey, P(0, ridge - 0.10f, z), r, 0.75f, 0.28f, 0.75f); pen.Lathe(steel, P(0, ridge + 0.18f, z), 14, 0.30f, 0, 0.30f, 0.22f, 0.46f, 0.26f, 0.42f, 0.40f, 0.05f, 0.52f, 0, 0.52f); } }
+            // Round the back: a fire door with its lamp, an extractor, a meter box.
+            pen.Box(white, P(0, 0, -D), r, 1.12f, 2.16f, 0.06f); pen.Box(trim, P(0, 0.02f, -D - 0.02f), r, 0.96f, 2.06f, 0.06f); pen.Box(steel, P(0, 1.0f, -D - 0.06f), r, 0.7f, 0.05f, 0.05f); Lamp(0, 2.4f, D, -1); pen.Box(TownMaterials.Concrete, P(0, 0, -D - 0.45f), r, 1.4f, 0.12f, 0.8f);
+            pen.Box(steel, P(W * 0.55f, small ? 2.6f : 4.0f, -D - 0.10f), r, 0.72f, 0.72f, 0.22f); for (int i = 0; i < 5; i++) pen.Box(dark, P(W * 0.55f, (small ? 2.6f : 4.0f) + 0.08f + i * 0.12f, -D - 0.215f), r, 0.62f, 0.05f, 0.02f); pen.Box(grey, P(-W * 0.6f, 0.45f, -D - 0.10f), r, 0.6f, 0.85f, 0.22f);
+        }
+
         void Works(TownData d, TownData.Plot p, bool small)
         {
             var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, 0, p.house.y); Vector3 P(float x, float y, float z) => o + turn * new Vector3(x, y, z);
@@ -79,6 +113,7 @@ namespace HardGraft.Game.TownPlan
                 Opening(trim, -4.6f, 0, 1f, 2.1f, TownMaterials.Get("White")); for (int k = 0; k < 2; k++) Opening(glass, -6.8f - k * 2.1f, 0.95f, 1.6f, 1.3f, TownMaterials.Get("White"));
                 for (int k = 0; k < 2; k++) Opening(glass, -6.8f - k * 2.1f, 3.7f, 1.6f, 1.2f, TownMaterials.Get("White"));
             }
+            Fittings(P, turn, h, small, W, D, eave, ridge, trim);
         }
     }
 }
