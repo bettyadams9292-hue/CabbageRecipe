@@ -130,7 +130,7 @@ namespace HardGraft.Game.Validation
             cam.fieldOfView = fov;
             go.transform.position = from; go.transform.LookAt(to);
             var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            cam.targetTexture = rt; cam.Render();
+            TownPlan.TownCars.Draw(cam, true); cam.targetTexture = rt; cam.Render();
             RenderTexture.active = rt;
             var t = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
@@ -176,7 +176,7 @@ namespace HardGraft.Game.Validation
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "fittings" ? Fittings() : part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : part == "living" ? Living(peds) : part == "weather" ? Weather() : part == "audit" ? Audit() : part == "night" ? Night() : part == "look" ? Look() : null;
+                var run = part == "fittings" ? Fittings() : part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : part == "living" ? Living(peds) : part == "weather" ? Weather() : part == "audit" ? Audit() : part == "night" ? Night() : part == "look" ? Look() : part == "incidents" ? Incidents(peds) : null;
                 if (run == null) continue;
                 // By hand, so that one part's exception ends that part and not the run.
                 var stack = new Stack<IEnumerator>(); stack.Push(run);

@@ -46,6 +46,8 @@ namespace HardGraft.Game.Traffic
             public int narrow = -1, narrowWait = -1;   // single-file stretch let into, waiting for
             public float dwell; public int stopLane = -1;
             public float zebraWait;
+            /// <summary>Seconds left stopped after hitting somebody; horn: since when they've been held up, and when they may next use it (Pedestrians.Bumps' frames).</summary>
+            public float shock; public int held, nextHorn;
             /// <summary>Who this one has stopped to let out, and the junction path it has already done that at.</summary>
             public Car waving; public int waved = -1;
             public int why;
@@ -166,7 +168,7 @@ namespace HardGraft.Game.Traffic
             c.route[0] = lane; c.let[0] = false; c.routeN = 1; c.was0 = c.was1 = -1;
             c.s = s; c.v = 0.75f * net.Vmax(l, s); c.acc = 0;
             c.eager = 0.88f + 0.2f * VehicleLibrary.Rand(seed, 21);
-            c.waving = null; c.waved = -1;
+            c.waving = null; c.waved = -1; c.shock = 0; c.held = c.nextHorn = 0;
             c.waited = c.gotLine = c.zebraWait = c.dwell = c.brake = 0; c.narrow = c.narrowWait = c.stopLane = -1; c.why = Nothing;
             c.leftSignal = c.rightSignal = false; c.steer = c.steer0 = c.rolled = c.rolled0 = 0;
             Extend(c);
@@ -263,6 +265,8 @@ namespace HardGraft.Game.Traffic
 
         float Think(Car c)
         {
+            // Somebody's been hit: brakes on, and stood there a while.
+            if (c.shock > 0) { c.shock -= Dt; c.why = ByPerson; return c.v > 0 ? -8 : 0; }
             float v = c.v, worst = 0;                       // the strongest pull back from anything ahead
             float target = net.Vmax(net.lanes[c.route[0]], c.s) * c.eager;
             if (c.narrow >= 0) target = Mathf.Min(target, 7);        // 15 mph between parked cars

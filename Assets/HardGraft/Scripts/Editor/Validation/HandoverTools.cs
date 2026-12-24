@@ -22,6 +22,11 @@ namespace HardGraft.EditorTools
         [MenuItem("Hard Graft/Tests/Play test (benches and street furniture)")]
         static void PlayFittings() => Play("fittings", "living,fittings");
 
+        [MenuItem("Hard Graft/Tests/Play test (people and accidents)")]
+        static void PlayIncidents() => Play("incidents", "incidents,combat");
+        [MenuItem("Hard Graft/Tests/Play test (everything)")]
+        static void PlayAll() => Play("everything", "input,people,light,hours,layout,streets,living,weather,combat,incidents");
+
         static void Play(string folder, string parts)
         {
             const string brack = "Assets/HardGraft/Scenes/Brack.unity";

@@ -48,7 +48,7 @@ export function detail(net, ps, land) {
     return r < 0.22 ? 'hedge' : 'none';
   };
   for (const p of ps) { p.r0 = p.r(); p.r1 = p.r(); p.r2 = p.r(); }
-  for (const p of ps) p.front = front(p);
+  for (const p of ps) p.front = H[p.model].shop || H[p.model].office ? 'none' : front(p); // a shop on the corner opens straight onto the pavement
 
   for (const p of ps) {
     const r = p.r, pr = P[p.prof], h = H[p.model], u = p.u, n = p.h.n, [f0, f1, b1, b0] = p.q, W = len(sub(f1, f0)), works = !!h.works, shop = !!(h.shop || h.office), commercial = shop || works;

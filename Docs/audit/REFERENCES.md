@@ -13,5 +13,7 @@ For looking at, not for copying into the game. Nothing here is redistributed; ea
 | works | River Tyne corridor | Big sheds in wide concrete yards | same |
 | street lights | Whole borough | 7,300 lamps changed to LED, with the rest due by 2023: white light should be the rule, orange the exception | [North Tyneside Council](https://my.northtyneside.gov.uk/node/27135) |
 | shopfronts | Whole borough | Signs in proportion to the shop, little clutter | [Design Code: Shopfronts](https://www.northtyneside.gov.uk/sites/default/files/2026-07/9%20Shopfronts%20Design%20Codes.pdf) |
+| terrace, victorian | Tyneside flats | Two front doors side by side, one flat each; usually one upstairs window over both | [Wikipedia](https://www.wikipedia.org/wiki/Tyneside_flat), [Historic record 17248](https://sitelines.newcastle.gov.uk/SMR/17248) |
+| interwar | Crow Hall, Newcastle | A 1920s garden suburb: brick or render, half-timbering, red tiles, many street trees | [Historic record 11896](https://sitelines.newcastle.gov.uk/SMR/11896) |
 
-Still to find: interwar semis (Forest Hall, Longbenton), postwar estates (Howdon, Longbenton), villas (Tynemouth), modern closes.
+Still to find: postwar estates (Howdon, Longbenton), villas (Tynemouth), modern closes, office streets.

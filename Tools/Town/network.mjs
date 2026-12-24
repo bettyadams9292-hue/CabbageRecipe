@@ -6,6 +6,8 @@ import streetsOf from './streets.mjs';
 /** Carriageway and footway (m) and speed (mph). */
 export const CLASS = { Main: { w: 7.3, fw: 2.6, mph: 30 }, Avenue: { w: 6.7, fw: 2.2, mph: 30 }, Residential: { w: 5.5, fw: 1.9, mph: 20 }, Close: { w: 4.8, fw: 1.8, mph: 20 }, BackLane: { w: 3.2, fw: 0, mph: 10 }, Footpath: { w: 2, fw: 0, mph: 0 } };
 export const HEAD_R = 7.5;
+// Pavements outside shops and offices are wider than outside houses: about 3 m, room for people, a bench and a door.
+const WIDE = { highstreet: 3.2, shops: 2.6, offices: 2.4 };
 export const half = (s) => s.w / 2 + s.fw;
 
 export function build() {
@@ -14,7 +16,7 @@ export function build() {
     // Side streets reach the middle of the street they leave; that junction is part of the host's own ground.
     S.push({ name: g.name, cls: 'Game', game: g, w: g.w, fw: 2.8, mph: 20, line: [g.ja, g.a, g.b, g.jb], p: '-' });
   }
-  for (const s of streetsOf(L.by)) { const c = CLASS[s.t]; if (!c) throw new Error('class ' + s.t); S.push({ name: s.n, cls: s.t, w: c.w, fw: c.fw, mph: c.mph, p: s.p || '-', ends: s.ends, head: s.head, line: sparse(fillet(s.pts, s.t === 'Main' || s.t === 'Avenue' ? 30 : 14)) }); }
+  for (const s of streetsOf(L.by)) { const c = CLASS[s.t]; if (!c) throw new Error('class ' + s.t); S.push({ name: s.n, cls: s.t, w: c.w, fw: Math.max(c.fw, WIDE[s.p] || 0), mph: c.mph, p: s.p || '-', ends: s.ends, head: s.head, line: sparse(fillet(s.pts, s.t === 'Main' || s.t === 'Avenue' ? 30 : 14)) }); }
   S.forEach((s, i) => { s.i = i; });
   // Ends marked to reach on: straight ahead to the first road, or back onto one just behind.
   for (const s of S) for (const end of [0, 1]) {

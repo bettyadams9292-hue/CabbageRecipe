@@ -65,7 +65,7 @@ namespace HardGraft.EditorTools
             // ---- roads, speed
             var roads = On("Roads"); Bring(roads, "Unfinished road ends", "Disconnected roads", "Disconnected pavements and paths", "Lanes and paths that lead nowhere", "Broken traffic links", "Bus stops", "Street furniture in the road or in the way", "Things standing in a road", "Path mouths with nothing to stop a car");
             var bare = Part(roads, "Streets with nothing on them", "no furniture of any kind for 120 m or more"); foreach (var s in d.streets) { if (s.cls is TownData.Cls.Game or TownData.Cls.BackLane or TownData.Cls.Footpath || s.Length < 120) continue; int n = 0; foreach (var t in TownExtras.all) if (t.why == "along " + s.name) n++; if (n == 0 && !d.items.Any(i => d.names[i.m] is "lh7fs168" or "postbox" or "8xtsc6yc" or "5fpixb58" && i.p != default && Near(s, i.p))) Bad(bare, TownData.At(s.pts, s.along, s.Length / 2, out _), s.name); }
-            var speed = On("Performance"); Bring(speed, "Heavy models drawn often", "Missing materials", "Missing textures"); var spot = Part(speed, "Lights on at once", "eight street lamps near you cast light; the rest only glow");
+            var speed = On("Performance"); Bring(speed, "Heavy models drawn often", "Missing materials", "Missing textures"); var spot = Part(speed, "Lights on at once", "twelve street lamps near you cast light; the rest only glow");
             return all;
         }
         static bool Near(TownData.Street s, Vector2 p) { for (int i = 1; i < s.pts.Length; i++) if (TownData.SegDist(p, s.pts[i - 1], s.pts[i], out _) < s.Half + 0.3f) return true; return false; }

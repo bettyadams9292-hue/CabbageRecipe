@@ -19,7 +19,7 @@ namespace HardGraft.Game.TownPlan
         public static Rect Cell(int col, int row) => new Rect(col * 0.25f + 0.002f, row * 0.25f + 0.002f, 0.246f, 0.246f);
         public static readonly Rect Flag = Cell(0, 3), Times = Cell(1, 3), NoThrough = Cell(2, 3), Twenty = Cell(3, 3), NoBalls = Cell(0, 2), Cctv = Cell(1, 2), Private = Cell(2, 2), PosterA = Cell(3, 2), PosterB = Cell(0, 1), PosterC = Cell(1, 1), DogFoul = Cell(2, 1), Watch = Cell(3, 1), RoadClosed = Cell(0, 0), Arrow = Cell(1, 0);
 
-        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
+        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.cycles", "made.pole", "made.cabinet.broadband", "made.cabinet.feeder", "made.adpanel", "made.aboard", "made.trough", "made.bench.steel", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
 
         public static ModelStock.Model Make(string id)
         {
@@ -46,10 +46,58 @@ namespace HardGraft.Game.TownPlan
                 case "made.sign.dog": Plate(p, DogFoul, 0.30f, 0.30f, 1.6f); role = "street.sign"; break;
                 case "made.sign.watch": Plate(p, Watch, 0.30f, 0.30f, 2.1f); role = "street.sign"; break;
                 case "made.sign.closed": Plate(p, RoadClosed, 0.75f, 0.75f, 0.35f); role = "street.sign"; break;
+                case "made.cycles":
+                {
+                    // Three Sheffield stands a metre apart: 0.75 m high, 0.7 m long, 48 mm tube.
+                    var m = Paint(Galv, 0.6f); foreach (float z in new[] { -1f, 0f, 1f }) { foreach (float x in new[] { -0.33f, 0.33f }) p.Lathe(m, new Vector3(x, 0, z), 8, 0.024f, 0, 0.024f, 0.72f, 0.018f, 0.745f, 0, 0.75f); p.Box(m, new Vector3(0, 0.702f, z), Vector3.right, 0.66f, 0.048f, 0.048f); } role = "street.cycle_stands"; break;
+                }
+                case "made.pole":
+                {
+                    // A telegraph pole: 8.4 m out of the ground, climbing steps from above head height, the ring the house wires go to.
+                    var dark = StreetKit.Colour(new Color(0.16f, 0.115f, 0.08f), 0.2f); p.Lathe(dark, Vector3.zero, 12, 0.135f, 0, 0.125f, 1.5f, 0.10f, 6f, 0.088f, 8.35f, 0, 8.42f);
+                    for (int i = 0; i < 9; i++) p.Box(Paint(Galv, 0.4f), new Vector3((i & 1) == 0 ? 0.17f : -0.17f, 3.0f + i * 0.55f, 0), Vector3.right, 0.14f, 0.022f, 0.022f);
+                    p.Lathe(Paint(Galv, 0.4f), new Vector3(0, 7.72f, 0), 12, 0.10f, 0, 0.17f, 0.01f, 0.17f, 0.05f, 0.10f, 0.06f); p.Box(Paint(Grey), new Vector3(0, 7.0f, 0.15f), Vector3.right, 0.22f, 0.32f, 0.11f); p.Box(Paint(Yellow, 0.3f), new Vector3(0, 2.2f, 0.125f), Vector3.right, 0.09f, 0.13f, 0.004f); role = "street.telegraph_pole"; break;
+                }
+                case "made.cabinet.broadband": Cabinet(p, new Color(0.045f, 0.13f, 0.085f), 0.80f, 1.45f, 0.45f); role = "street.cabinet"; break;
+                case "made.cabinet.feeder": Cabinet(p, new Color(0.36f, 0.38f, 0.38f), 0.45f, 1.05f, 0.30f); role = "street.cabinet"; break;
+                case "made.adpanel":
+                {
+                    // A free-standing poster panel: 1.2 by 1.75 m of poster in a frame, 2.6 m high in all.
+                    p.Box(Paint(Grey), Vector3.zero, Vector3.right, 0.9f, 0.55f, 0.12f); p.Box(Paint(Grey, 0.5f), new Vector3(0, 0.55f, 0), Vector3.right, 1.34f, 2.05f, 0.16f); Picture(p, PosterA, 0, 0.70f, 1.2f, 1.75f, 0.0815f); Picture(p, PosterB, 0, 0.70f, 1.2f, 1.75f, -0.0815f, true); role = "street.advert"; break;
+                }
+                case "made.aboard":
+                {
+                    // A shop's A-board, a metre high.
+                    foreach (int k in new[] { 1, -1 })
+                    {
+                        Vector3 a = new Vector3(-0.3f * k, 0.02f, 0.24f * k), b = new Vector3(0.3f * k, 0.02f, 0.24f * k), up = new Vector3(0, 0.98f, -0.22f * k); var f = StreetKit.Colour(new Color(0.05f, 0.05f, 0.055f), 0.3f); p.Face(f, b, a, a + up, b + up); p.Face(f, a - Vector3.forward * (0.02f * k), b - Vector3.forward * (0.02f * k), b + up - Vector3.forward * (0.02f * k), a + up - Vector3.forward * (0.02f * k));
+                        var q = Vector3.forward * (0.004f * k); Vector3 a1 = Vector3.Lerp(a, b, 0.08f) + up * 0.08f + q, b1 = Vector3.Lerp(a, b, 0.92f) + up * 0.08f + q, u1 = up * 0.84f; p.Face(Signs, b1, a1, a1 + u1, b1 + u1, new Vector2(PosterC.xMin, PosterC.yMin), new Vector2(PosterC.xMax, PosterC.yMin), new Vector2(PosterC.xMax, PosterC.yMax), new Vector2(PosterC.xMin, PosterC.yMax));
+                    }
+                    role = "street.aboard"; break;
+                }
+                case "made.trough":
+                {
+                    // A timber trough of shrubs and flowers, as a town centre partnership puts out.
+                    foreach (float z in new[] { -0.24f, 0.24f }) p.Box(Timber, new Vector3(0, 0.05f, z), Vector3.right, 1.5f, 0.5f, 0.05f); foreach (float x in new[] { -0.73f, 0.73f }) p.Box(Timber, new Vector3(x, 0.05f, 0), Vector3.forward, 0.46f, 0.5f, 0.05f); p.Box(TownMaterials.Get("Soil"), new Vector3(0, 0.30f, 0), Vector3.right, 1.42f, 0.18f, 0.44f, 0, false);
+                    for (int i = 0; i < 4; i++) { int n = i; p.Mound(TownMaterials.Get("Hedge"), new Vector3(-0.54f + i * 0.36f, 0.46f, (i & 1) == 0 ? 0.04f : -0.05f), i * 57, 0.24f, 0.21f, 0.30f, (k, c) => TownBuildings.Hash(n * 131 + k * 31 + c, 79) % 100 / 100f); }
+                    role = "prop.planter"; break;
+                }
+                case "made.bench.steel":
+                {
+                    // A backless steel bench, as in newer precincts: seat at 0.45 m.
+                    var m = Paint(Galv, 0.6f); foreach (float x in new[] { -0.7f, 0.7f }) { p.Box(m, new Vector3(x, 0, 0), Vector3.forward, 0.42f, 0.42f, 0.06f); } for (int i = 0; i < 6; i++) p.Box(m, new Vector3(0, 0.42f, -0.2f + i * 0.08f), Vector3.right, 1.8f, 0.03f, 0.05f); role = "street.steel_bench"; break;
+                }
                 case "made.boulder": Boulder(p); role = "street.boulder"; break;
                 default: Debug.LogWarning("[town] nothing made called " + id); return null;
             }
             return p.Stock(id, role);
+        }
+
+        /// <summary>A steel street cabinet on its plinth: two doors, a lid that throws the rain off, vents.</summary>
+        static void Cabinet(MeshPen p, Color c, float w, float h, float deep)
+        {
+            var m = Paint(c, 0.3f); var line = Paint(c * 0.45f, 0.2f); p.Box(TownMaterials.Concrete, Vector3.zero, Vector3.right, w + 0.08f, 0.06f, deep + 0.08f); p.Box(m, new Vector3(0, 0.06f, 0), Vector3.right, w, h - 0.12f, deep); p.Box(m, new Vector3(0, h - 0.06f, 0), Vector3.right, w + 0.05f, 0.06f, deep + 0.06f);
+            float z = deep / 2 + 0.002f; if (w > 0.6f) p.Box(line, new Vector3(0, 0.12f, z), Vector3.right, 0.012f, h - 0.24f, 0.006f); p.Box(line, new Vector3(w * 0.12f, h * 0.55f, z + 0.01f), Vector3.right, 0.03f, 0.11f, 0.025f); for (int i = 0; i < 5; i++) p.Box(line, new Vector3(-w * 0.24f, h * 0.76f + i * 0.03f, z), Vector3.right, w * 0.28f, 0.01f, 0.006f);
         }
 
         static void Pyramid(MeshPen p, Material m, float y, float w, float h)

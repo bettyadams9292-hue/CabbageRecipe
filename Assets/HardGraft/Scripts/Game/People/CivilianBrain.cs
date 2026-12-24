@@ -169,7 +169,8 @@ namespace HardGraft.Game.People
         public void calm(double frame = double.PositiveInfinity)
         {
             if (danger == null && activity != "flee" && activity != "watch") return;
-            if (frame - reactedAt < 240) return;
+            if (gawk >= 0 ? frame < gawk : frame - reactedAt < 240) return;
+            gawk = -1;
             danger = null;
             self.ghost = false;
             self.hurry = 1;
@@ -185,7 +186,7 @@ namespace HardGraft.Game.People
             int o = x - lo < hi - x ? -1 : 1;
             if (o < 0 && lo - pad - 1 < arena.MinX) o = 1;
             if (o > 0 && hi + pad + 1 > arena.MaxX) o = -1;
-            reactedAt = frame;
+            reactedAt = frame; gawk = -1;
             release();
             activity = "flee";
             danger = o < 0 ? hi : lo;
@@ -199,7 +200,7 @@ namespace HardGraft.Game.People
         public void flee(double fromX)
         {
             parted();
-            goal = null;
+            goal = null; gawk = -1;
             release();
             activity = "flee";
             danger = fromX;
@@ -216,6 +217,15 @@ namespace HardGraft.Game.People
             self.hurry = 2.3;
         }
 
+        /// <summary>3D only: stop and look at something at x for a while (an accident, a horn), then carry on. Not a fight: nobody runs.</summary>
+        public void look(double atX, int frame, double secs)
+        {
+            if (activity == "flee" || seek != null) return;
+            if (standAt != null && secs < 4) return;
+            release(); activity = "watch"; danger = atX; pass = null; goal = null; gawk = frame + (int)(secs * 60); reactedAt = frame; self.facing = atX >= self.x ? 1 : -1;
+        }
+        int gawk = -1;
+
         /// <summary>Something kicked off at x: what they do depends on who they are and how close it is.</summary>
         public void react(double fromX, int frame)
         {
@@ -223,7 +233,7 @@ namespace HardGraft.Game.People
             if (dist > 13) return;
             if (activity == "flee") return;
             if (frame - reactedAt < 90 && danger != null) { danger = fromX; return; }
-            reactedAt = frame;
+            reactedAt = frame; gawk = -1;
             var t = dist < 2.2 && temper != "nosy" ? "nervy" : temper;
             if (t == "nervy") flee(fromX);
             else if (t == "nosy")
@@ -248,6 +258,7 @@ namespace HardGraft.Game.People
         {
             get
             {
+                if (activity == "watch" && danger != null && gawk >= 0) return "look";
                 if (activity == "watch" && danger != null && Math.Abs(self.x - danger.Value) >= 4.6) return "watch";
                 if (standAt == null) return null;
                 bool at = Math.Abs(self.x - standAt.x) < 0.2 && Math.Abs(self.z - standAt.z) < 0.2;
@@ -274,6 +285,11 @@ namespace HardGraft.Game.People
         void decide(int frame)
         {
             var me = self;
+            if (activity == "watch" && danger != null && gawk >= 0)
+            {
+                // Only looking: they stay where they are.
+                me.facing = danger.Value >= me.x ? 1 : -1; double off = laneZ - me.z; if (Math.Abs(off) > 0.1) me.cmdZ = Math.Sign(off) * 0.5; track(frame); return;
+            }
             if (activity == "watch" && danger != null)
             {
                 double away = me.x - danger.Value;

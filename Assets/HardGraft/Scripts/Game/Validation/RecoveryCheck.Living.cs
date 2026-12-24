@@ -106,11 +106,11 @@ namespace HardGraft.Game.Validation
             // ---- a park: people on its paths and benches
             var benches = d.items.Where(x => (d.names[x.m] is "v61xpxen" or "zgd1clbw") && d.paths.Any(k => { for (int i = 1; i < k.pts.Length; i++) if (TownData.SegDist(x.p, k.pts[i - 1], k.pts[i], out _) < 3) return true; return false; })).ToList(); Say($"  {d.paths.Length} paths, {benches.Count} benches beside them");
             var bench = benches.OrderByDescending(x => benches.Count(y => (y.p - x.p).sqrMagnitude < 60 * 60)).First(); var face = Quaternion.Euler(0, bench.yaw, 0) * Vector3.forward; var fw = new Vector2(face.x, face.z);
-            Stand(bench.p + fw * 30, -fw); yield return Settled(); int onPath = 0, sat = 0; Vector3 seat = default, seatLook = default; float until = Time.realtimeSinceStartup + 25;
+            Stand(bench.p + fw * 30, -fw); yield return Settled(); int onPath = 0, sat = 0; Vector3 seat = default, seatLook = default; float until = Time.realtimeSinceStartup + 90, least = until - 65;
             bool OnPath(Vector3 a) { var v = new Vector2(a.x, a.z); foreach (var k in d.paths) for (int i = 1; i < k.pts.Length; i++) if (TownData.SegDist(v, k.pts[i - 1], k.pts[i], out _) < 1.6f) return true; return false; }
             // The picture is of somebody properly sat down, taken while they are: "sitting" also counts whoever is just getting up.
             Ped held2 = null; bool shotSeat = false;
-            while (Time.realtimeSinceStartup < until)
+            while (Time.realtimeSinceStartup < (shotSeat ? least : until))
             {
                 onPath = Mathf.Max(onPath, peds.civilians.Count(c => OnPath(c.at))); var s = peds.civilians.Where(c => c.brain.pose == "sit").ToList(); sat = Mathf.Max(sat, s.Count);
                 if (!shotSeat && held2 != null && s.Contains(held2))

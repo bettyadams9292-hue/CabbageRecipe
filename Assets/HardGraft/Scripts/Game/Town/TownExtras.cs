@@ -24,7 +24,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var i in d.items) Take(i.p, 0.7f); foreach (var l in d.lamps) Take(l.p, 0.35f); foreach (var s in d.signs) Take(s.p, 0.8f); foreach (var g in d.gates) Take(g.p, g.w / 2 + 0.5f);
             foreach (var r in d.drops) Take(r.p, r.w / 2 + 0.7f); foreach (var c in d.cars) Take(c.p, 2.3f); foreach (var z in d.zebras) Take(z.p, 4.5f);
             foreach (var s in d.stops) { Take(s.p, 1.0f); if (s.shelter) Take(TownSmallThings.Shelter(d, s).at, 2.4f); }
-            Ends(d); Mouths(d); Shops(d); Lanes(d); Gardens(d);
+            Ends(d); Mouths(d); Shops(d); Lanes(d); Gardens(d); Poles(d); Kerbside(d); Fronts(d);
             taken = null; return all;
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -136,6 +136,66 @@ namespace HardGraft.Game.TownPlan
                     for (int i = 0; i < 6; i++) { float a = from + i * 1.6f; var p = TownData.At(e.pts, e.along, end == 0 ? a : e.Length - a, out var u); var q = p + Left(u) * (k * (s.w / 2 + 0.5f)); if (Open(d, q)) Put(Bollard(prof, e.id), q, Yaw(Left(u) * -k), 0.45f, "corner on " + s.name); }
                 }
                 if (R(e.id, 63) < 0.5f) { var p = TownData.At(e.pts, e.along, e.Length * (0.3f + 0.4f * R(e.id, 65)), out var u); int k = R(e.id, 67) < 0.5f ? -1 : 1; var q = p + Left(u) * (k * (s.w / 2 + 0.45f)); if (Open(d, q)) Put("made.sign.cctv", q, Yaw(Left(u) * k), 0.4f, s.name); }
+            }
+        }
+
+        // ---- what each sort of street has along it (Docs/audit/STREET-FURNITURE.md)
+        /// <summary>One thing a sort of street may have: every so many metres, how likely, at the kerb or the back of the pavement, and the pavement it needs.</summary>
+        readonly struct Piece { public readonly string id; public readonly float every, chance, room, deep, needs; public readonly bool back; public Piece(string id, float every, float chance, bool back, float room, float deep, float needs) { this.id = id; this.every = every; this.chance = chance; this.back = back; this.room = room; this.deep = deep; this.needs = needs; } }
+        static readonly Piece Feeder = new Piece("made.cabinet.feeder", 130, 0.6f, true, 0.6f, 0.30f, 1.7f), Fibre = new Piece("made.cabinet.broadband", 210, 0.7f, true, 0.8f, 0.45f, 1.85f), Grit = new Piece("7d29enn7", 260, 0.35f, true, 0.9f, 0.66f, 1.85f),
+            Cycles = new Piece("made.cycles", 90, 0.6f, false, 1.7f, 0.75f, 2.5f), Advert = new Piece("made.adpanel", 170, 0.6f, false, 1.1f, 0.2f, 2.5f), Trough = new Piece("made.trough", 46, 0.55f, false, 1.1f, 0.55f, 2.4f), Steel = new Piece("made.bench.steel", 75, 0.5f, false, 1.3f, 0.5f, 2.4f), Meter = new Piece("abdkla9i", 60, 0.6f, false, 0.6f, 0.3f, 1.85f), Dog = new Piece("9fy1a7kp", 170, 0.45f, false, 0.5f, 0.4f, 1.8f), Board = new Piece("rwouytxx", 380, 0.6f, true, 1.1f, 0.3f, 1.9f), Concrete = new Piece("made.bollard.concrete", 55, 0.35f, false, 0.45f, 0.25f, 1.8f);
+        static Piece[] Profile(string prof) => prof switch
+        {
+            "highstreet" => new[] { Cycles, Trough, Advert, Steel, Feeder }, "shops" => new[] { Cycles, Fibre, Advert, Trough }, "offices" => new[] { Cycles, Steel, Meter, Feeder, Trough },
+            "terrace" => new[] { Feeder, Fibre, Grit }, "victorian" => new[] { Feeder, Fibre, Dog }, "pitrow" => new[] { Feeder, Fibre, Grit, Board }, "edwardian" => new[] { Fibre, Board, Dog }, "villa" => new[] { Board, Dog, Fibre },
+            "interwar" => new[] { Fibre, Feeder, Grit, Dog }, "postwar" => new[] { Fibre, Feeder, Grit, Dog }, "council" => new[] { Fibre, Feeder, Grit, Board }, "modern" => new[] { Fibre, Dog, Grit }, "works" => new[] { Feeder, Concrete }, "workshops" => new[] { Feeder, Concrete, Fibre }, _ => new Piece[0],
+        };
+        static void Kerbside(TownData d)
+        {
+            foreach (var e in d.edges)
+            {
+                var s = d.streets[e.street]; if (s.cls is TownData.Cls.Game or TownData.Cls.BackLane or TownData.Cls.Footpath || e.Length < 36) continue; var list = Profile(TownDistrict.Street(d, e.street));
+                for (int k = 0; k < list.Length; k++)
+                {
+                    var x = list[k]; if (s.fw < x.needs) continue; int n = Mathf.Max(1, Mathf.FloorToInt((e.Length - 24) / x.every)); float step = (e.Length - 24) / n;
+                    for (int i = 0; i < n; i++)
+                    {
+                        int seed = e.id * 613 + k * 37 + i; if (R(seed, 141) > x.chance) continue;
+                        // Three tries round where it would go: other things, gates and drives come first.
+                        for (int t = 0; t < 3; t++)
+                        {
+                            float a = 12 + step * (i + 0.15f + 0.7f * R(seed + t * 7919, 143)); var p = TownData.At(e.pts, e.along, a, out var u); int side = R(seed, 145) < 0.5f ? -1 : 1; var o = Left(u) * side; float off = x.back ? s.Half - x.deep / 2 - 0.06f : s.w / 2 + 0.5f + x.deep / 2; var q = p + o * off;
+                            // Room to get by with a pram: 1.2 m of clear pavement past it.
+                            if (s.fw - 0.5f * (x.back ? 0 : 1) - x.deep < 1.2f || d.Carriageway(q, true) < 0.2f || InPlot(d, q) >= 0 || !Clear(d, q, 7)) continue; if (Put(x.id, q, Yaw(x.back ? -o : x.id is "made.adpanel" or "made.cycles" ? u : o), x.room, "along " + s.name)) break;
+                        }
+                    }
+                }
+            }
+        }
+        /// <summary>Away from junctions, where drivers need to see.</summary>
+        static bool Clear(TownData d, Vector2 p, float by) { foreach (int i in d.nodesNear.In(Cells.At(new Vector3(p.x, 0, p.y)))) { var n = d.nodes[i]; if (n.edges.Count < 3) continue; float w = 0; foreach (int e in n.edges) w = Mathf.Max(w, d.streets[d.edges[e].street].Half); if ((n.p - p).magnitude < w + by) return false; } return true; }
+
+        /// <summary>Telegraph poles down one side of the older streets, 45 m or so apart, where the plan has room for one. TownWires hangs the wires.</summary>
+        static void Poles(TownData d)
+        {
+            foreach (var s in d.streets)
+            {
+                if (s.cls is not (TownData.Cls.Residential or TownData.Cls.Close or TownData.Cls.Avenue)) continue; string prof = TownDistrict.Street(d, s.id); if (prof is not ("terrace" or "victorian" or "pitrow" or "interwar" or "postwar" or "council" or "edwardian") || R(s.id, 151) > 0.72f || s.Length < 50) continue;
+                int side = (s.id & 1) == 1 ? -1 : 1;   // the lamps are on the other
+                for (float a = 14 + R(s.id, 153) * 8; a < s.Length - 8; a += 44) for (int t = 0; t < 5; t++) { float b = a + (t & 1) * 2.2f * ((t & 2) - 1) + t * 0.6f; var p = TownData.At(s.pts, s.along, b, out var u); var q = p + Left(u) * (side * (s.w / 2 + 0.42f)); if (d.Carriageway(q, true) < 0.2f || InPlot(d, q) >= 0 || !Clear(d, q, 5)) continue; if (Put("made.pole", q, Yaw(Left(u) * side), 0.45f, "along " + s.name)) break; }
+            }
+        }
+
+        /// <summary>Outside shops: a board on the pavement, crates and the odd rack beside the door.</summary>
+        static void Fronts(TownData d)
+        {
+            var places = TownNumbers.Places();
+            foreach (var p in d.plots)
+            {
+                if (d.profs[p.prof] is not ("shops" or "highstreet") || !places.TryGetValue(d.models[p.model], out var doors) || doors.Count == 0) continue; var s = d.streets[p.street]; if (s.fw < 2.1f || s.cls == TownData.Cls.Game) continue; float roll = R(p.id, 161); if (roll > 0.42f) continue;
+                float yaw = p.yaw * Mathf.Deg2Rad; var o = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)); var r = new Vector2(o.y, -o.x); var door = doors[0]; int side = R(p.id, 163) < 0.5f ? -1 : 1; var w = p.house + o * door.at.z + r * door.doorX;
+                if (roll < 0.28f) { var q = w + r * (side * 1.15f) + o * 0.75f; if (d.Carriageway(q, true) > 0.45f) Put("made.aboard", q, p.yaw + (R(p.id, 165) < 0.5f ? 90 : 0), 0.45f, "outside a shop"); }
+                else { string[] out_ = { "ywrhvrth", "fqypjym9" }; var q = w + r * (side * 1.0f) + o * 0.45f; if (d.Carriageway(q, true) > 0.9f) Put(out_[(int)(R(p.id, 167) * out_.Length)], q, p.yaw, 0.45f, "outside a shop", true, 0.8f); }
             }
         }
 

@@ -20,6 +20,8 @@ namespace HardGraft.Game.People
         public HumanRigView view;
         public PersonLook look;
         public bool mugged, folkDone;
+        /// <summary>Knocked by something, and who they've gone to help (Incidents.cs).</summary>
+        public Knock knock; public Ped helping; public bool helpSaid;
         /// <summary>An addict after you: when they started, when they next ask (World.addicts).</summary>
         public int addictSince = -1, nextAsk;
         public Vector3 prevAt, at;
@@ -49,7 +51,7 @@ namespace HardGraft.Game.People
     /// in its walkway's own frame at the game's 60 Hz by the ported CivilianBrain, posed less often far off, and not
     /// posed at all behind the camera. Their characters are pooled.
     /// </summary>
-    public sealed class Pedestrians : GameSystem
+    public sealed partial class Pedestrians : GameSystem
     {
         static double C(string n) => PeopleData.Num("civilians", n);
         static readonly double PAIR_SHARE = C("PAIR_SHARE"), SHOP_IN = C("SHOP_IN"), SHOP_OUT = C("SHOP_OUT"), SPAWN_MIN = C("SPAWN_MIN"), SPAWN_MAX = C("SPAWN_MAX"), DESPAWN = C("DESPAWN");
@@ -263,15 +265,17 @@ namespace HardGraft.Game.People
                 GameSession.Toast("Known face: people round here know you for muggings. The nervy ones keep their distance.", "warn");
             }
 
+            Bumps();
             foreach (var c in civilians)
             {
+                if (Knocking(c)) continue;
                 if (c.crossTo != null) { Cross(c); continue; }
                 var pl = c.way.Local(at);
                 bool nearMe = (c.at - at).sqrMagnitude < 100;
                 if (calm) c.brain.calm(frame);
                 else if (frame % 10 == c.b.id % 10 && !c.mugged && Stretch(c, sim, out double lo, out double hi)) c.brain.clearOf(lo, hi, frame);
                 if (known && calm && nearMe && frame % 15 == c.b.id % 15 && c.brain.temper != "steady" && c.brain.activity != "flee" && Math.Abs(c.b.x - pl.x) < 2.4 && Math.Abs(c.b.z - pl.y) < 1.6) c.brain.react(pl.x, frame);
-                if (c.brain.seek != null) { c.brain.seek.x = pl.x; c.brain.seek.z = pl.y; }
+                if (c.brain.seek != null && c.helping == null) { c.brain.seek.x = pl.x; c.brain.seek.z = pl.y; }
                 if (nearMe || c.addictSince >= 0) folk(c, pl, calm);
                 Stop(c);
                 c.brain.think(frame);
@@ -281,7 +285,7 @@ namespace HardGraft.Game.People
             {
                 // Crossing a road, Cross has already moved them and kept where they were. Setting it again here made
                 // them look stood still: they slid over sideways, not turning or walking.
-                if (c.crossTo != null) continue;
+                if (c.crossTo != null || Off(c)) continue;
                 c.prevAt = c.at;
                 c.b.Step(K.DT);
                 Settle(c, p, at);
@@ -297,7 +301,7 @@ namespace HardGraft.Game.People
             for (int i = civilians.Count - 1; i >= 0; i--)
             {
                 var c = civilians[i];
-                if (c.crossTo != null) continue;
+                if (c.crossTo != null || Off(c)) continue;
                 // Gone into a shop: through the door and off the street.
                 if (c.brain.arrived)
                 {
@@ -751,8 +755,9 @@ namespace HardGraft.Game.People
                 c.f.vel = walking ? new V3(moved.x / K.DT, 0, moved.z / K.DT) : default;
                 c.f.state = walking ? "walk" : "idle";
                 c.f.running = c.b.hurry > 1.5 && walking;
-                c.f.ambientPose = c.crossTo == null ? c.brain.pose : null;
-                c.f.fwd = Facing(c, moved, walking);
+                c.f.ambientPose = c.crossTo == null ? Manner(c, c.brain.pose) : null;
+                // Knocked, they keep facing the way they were: the push moves them, not their feet.
+                if (!Reeling(c)) c.f.fwd = Facing(c, moved, walking);
                 // Speaking, the fight world draws them (it gives the HUD their bubble); it lets them go when they've said it.
                 if (c.actor != null && c.actor.say != null)
                 {
@@ -788,7 +793,7 @@ namespace HardGraft.Game.People
             if (c.crossTo != null) return c.f.fwd;
             if (c.brain.seek != null)
             {
-                var to = Ctx.PlayerPos - c.at;
+                var to = (c.helping != null ? c.helping.at : Ctx.PlayerPos) - c.at;
                 to.y = 0;
                 if (to.sqrMagnitude > 0.01f) { to.Normalize(); return new V2(to.x, to.z); }
             }
@@ -825,7 +830,7 @@ namespace HardGraft.Game.People
         {
             foreach (var c in civilians)
             {
-                if (c.crossTo != null) continue;
+                if (c.crossTo != null || Off(c)) continue;
                 float d = Vector3.Distance(c.at, at);
                 if (d > Mathf.Min(within, 13)) continue;
                 c.brain.react(c.way.Local(at).x, frame);

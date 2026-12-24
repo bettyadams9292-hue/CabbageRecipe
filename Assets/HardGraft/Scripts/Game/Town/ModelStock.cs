@@ -39,7 +39,7 @@ namespace HardGraft.Game.TownPlan
                 var x = norm * Matrix4x4.TRS(root.localPosition, root.localRotation, root.localScale) * root.worldToLocalMatrix * r.transform.localToWorldMatrix;
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
-            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw") Gateway(m, -2.16f, -1.24f);
+            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw") Gateway(m, -2.16f, -1.24f); else if (id == "1g4et8iu") { Slab(m, 2.30f, 0.52f, (5.24f, 0.15f, 1.95f, 2.34f), (1.5f, 0.19f, 1.5f, 2.46f)); } else if (id == "ye9tf391") { Slab(m, 2.88f, 0.16f, (1.5f, 0.13f, 2.0f, 2.98f)); }
             return models[id] = m;
         }
 
@@ -61,6 +61,27 @@ namespace HardGraft.Game.TownPlan
                 }
                 if (any) p.mesh = mesh; else Object.DestroyImmediate(mesh);
             }
+        }
+
+        /// <summary>
+        /// Two shops came with a rough brown slab melted onto their foot. The copy that stands in the town loses whatever is
+        /// further out than <paramref name="z"/> and lower than <paramref name="top"/>, and has cut stone there: width, height, back, front.
+        /// </summary>
+        static void Slab(Model m, float z, float top, params (float w, float h, float back, float front)[] stones)
+        {
+            foreach (var p in m.parts)
+            {
+                if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var low = new bool[v.Length]; var far = new bool[v.Length];
+                for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < top; far[i] = q.z > z; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " foot"; mesh.hideFlags = HideFlags.DontSave; bool any = false;
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) { int a = t[i], b = t[i + 1], c = t[i + 2]; if (low[a] && low[b] && low[c] && (far[a] || far[b] || far[c])) { t[i + 1] = t[i + 2] = a; any = true; } }
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                if (any) p.mesh = mesh; else Object.DestroyImmediate(mesh);
+            }
+            var pen = new MeshPen(); pen.Begin(Vector3.zero); foreach (var s in stones) pen.Box(TownMaterials.Get("Concrete"), new Vector3(0, 0, (s.back + s.front) / 2), Vector3.right, s.w, s.h, s.front - s.back); m.parts.AddRange(pen.Stock(m.id + " step", "building").parts);
         }
 
         const string Office = "rl5wrk3s";
