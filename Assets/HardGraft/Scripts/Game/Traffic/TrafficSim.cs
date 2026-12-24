@@ -22,6 +22,8 @@ namespace HardGraft.Game.Traffic
         const float Headway = 1.3f, StandGap = 2f, Accel = 1.6f, Comfort = 2.2f, Hardest = 8.5f;
         /// <summary>Least time to someone with priority, seconds. Our estimate for a 20-30 mph town; the arrival check adds the real clearing time.</summary>
         const float CriticalGap = 3.2f;
+        /// <summary>Someone who has waited this long to get out is let out by a driver on the main road, who waits this long for them at most.</summary>
+        const float LetOutAfter = 7, LetOutFor = 6;
         const int RouteMax = 12;
         /// <summary>What held a car back.</summary>
         public const int Nothing = 0, ByCar = 1, ByLine = 2, ByPerson = 3, ByNarrow = 4, ByStop = 5;
@@ -44,8 +46,10 @@ namespace HardGraft.Game.Traffic
             public int narrow = -1, narrowWait = -1;   // single-file stretch let into, waiting for
             public float dwell; public int stopLane = -1;
             public float zebraWait;
+            /// <summary>Who this one has stopped to let out, and the junction path it has already done that at.</summary>
+            public Car waving; public int waved = -1;
             public int why;
-            /// <summary>For the tests, what kept it at a junction line: 1 someone in it, 2 someone let in, 3 giving way, 4 people, 5 no room beyond, 6 single file beyond.</summary>
+            /// <summary>For the tests, what kept it at a junction line: 1 someone in it, 2 someone let in, 3 giving way, 4 people, 5 no room beyond, 6 single file beyond, 7 letting someone out.</summary>
             public int block;
             public bool leftSignal, rightSignal;
             public float brake;
@@ -162,6 +166,7 @@ namespace HardGraft.Game.Traffic
             c.route[0] = lane; c.let[0] = false; c.routeN = 1; c.was0 = c.was1 = -1;
             c.s = s; c.v = 0.75f * net.Vmax(l, s); c.acc = 0;
             c.eager = 0.88f + 0.2f * VehicleLibrary.Rand(seed, 21);
+            c.waving = null; c.waved = -1;
             c.waited = c.gotLine = c.zebraWait = c.dwell = c.brake = 0; c.narrow = c.narrowWait = c.stopLane = -1; c.why = Nothing;
             c.leftSignal = c.rightSignal = false; c.steer = c.steer0 = c.rolled = c.rolled0 = 0;
             Extend(c);
@@ -345,6 +350,13 @@ namespace HardGraft.Game.Traffic
             c.block = 0;
             bool patient = c.waited > 30;                   // the watchdog: after half a minute, go once it's physically clear
             float top = Mathf.Min(t.vmax[0], t.vmax[t.n / 2]) + 1;
+            // Priority, but somebody has been stuck at the side road for a while: leave them a gap, once at each junction.
+            if (c.waved != t.id)
+            {
+                var stuck = c.waited < LetOutFor ? Stuck(c, t) : null;
+                if (stuck != null && (c.waving != null || line > c.v * c.v / (2 * Comfort) + 1.5f)) { c.waving = stuck; c.block = 7; return false; }
+                if (c.waving != null) { c.waving = null; c.waved = t.id; }
+            }
             for (int i = 0; i < t.fouls.Length; i++)
             {
                 var f = t.fouls[i];
@@ -355,7 +367,7 @@ namespace HardGraft.Game.Traffic
                     var o = comings[e].car;
                     if (o == c) continue;
                     if (comings[e].let) { c.block = 2; return false; }
-                    if (!f.yields || patient) continue;
+                    if (!f.yields || patient || LetOutBy(o, c)) continue;
                     // Give way, but not to someone standing waiting for something themselves.
                     if (o.v < 0.4f && o.waited > 0.7f && (o.why != ByLine || c.waited > o.waited || c.waited > 5)) continue;
                     float speed = net.lanes[o.route[0]].speed;
@@ -381,6 +393,30 @@ namespace HardGraft.Game.Traffic
                 break;
             }
             return true;
+        }
+
+        /// <summary>Whoever has stood longest at a line this path has priority over, if it's long enough to be let out.</summary>
+        Car Stuck(Car c, TrafficNet.L t)
+        {
+            Car best = null;
+            foreach (var f in t.fouls)
+            {
+                if (f.yields) continue;
+                for (int e = coming[f.other]; e >= 0; e = comings[e].next)
+                {
+                    var o = comings[e].car;
+                    if (o == c || comings[e].let || comings[e].dist > 3 || o.why != ByLine || o.v > 0.4f || o.waited < LetOutAfter || o.block == 5 || o.block == 6 || o.waving != null) continue;
+                    if (best == null || o.waited > best.waited) best = o;
+                }
+            }
+            return best;
+        }
+        /// <summary>Is o standing back for c, or behind somebody who is?</summary>
+        bool LetOutBy(Car o, Car c)
+        {
+            if (o.waving == c) return true;
+            for (int i = 0; i < count; i++) { var q = cars[i]; if (q.waving == c && q.route[0] == o.route[0] && q.s > o.s) return true; }
+            return false;
         }
 
         /// <summary>Let a car into a junction path: others see it at once, and room is kept for it on the way out.</summary>

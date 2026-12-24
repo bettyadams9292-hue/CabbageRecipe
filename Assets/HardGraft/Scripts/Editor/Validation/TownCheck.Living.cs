@@ -44,7 +44,7 @@ namespace HardGraft.EditorTools
             for (int i = 0; i < d.gates.Length; i++)
             {
                 var g = d.gates[i]; var f = TownGates.Front(g) * TownGates.Inward(d, g); float reach = g.w > 1.8f ? g.w / 2 : g.w;
-                if (g.h <= 0 && TownExtras.InPlot(d, g.p + f * Mathf.Min(reach, 0.8f)) < 0) Bad(swing, g.p, $"{g.w:F1} m gate swings out of its garden");
+                if (TownGates.Park(d, i)) { if (d.Carriageway(g.p + f) < d.Carriageway(g.p - f)) Bad(swing, g.p, "park gate swings out over the pavement"); } else if (g.h <= 0 && TownExtras.InPlot(d, g.p + f * Mathf.Min(reach, 0.8f)) < 0) Bad(swing, g.p, $"{g.w:F1} m gate swings out of its garden");
                 var a = g.p - f * 0.9f; var b = g.p + f * 0.9f;
                 foreach (int k in Around(d.boundsIn, g.p)) if (Cross(a, b, d.bounds[k].a, d.bounds[k].b)) { Bad(stuck, g.p, $"a {d.boundKinds[d.bounds[k].kind]} runs across a {g.w:F1} m gateway"); break; }
             }

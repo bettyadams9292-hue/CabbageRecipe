@@ -144,7 +144,7 @@ namespace HardGraft.Game.People
                 foreach (int i in d.itemsIn.In(new RectInt(cx * HardGraft.Game.World.Cells.Size, cz * HardGraft.Game.World.Cells.Size, HardGraft.Game.World.Cells.Size, HardGraft.Game.World.Cells.Size)))
                 {
                     var b = d.items[i]; if (!(d.names[b.m] is "v61xpxen" or "zgd1clbw") || (b.p - c).sqrMagnitude > reach * reach) continue;
-                    var look = Quaternion.Euler(0, b.yaw, 0) * Vector3.forward; o.Add(new TownSpot { kind = "sit", at = new Vector3(b.p.x, 0, b.p.y) + look * 0.15f, look = look });
+                    var look = Quaternion.Euler(0, b.yaw, 0) * Vector3.forward; o.Add(new TownSpot { kind = "sit", at = new Vector3(b.p.x, 0, b.p.y) - look * 0.06f, look = look });
                 }
             foreach (var p in d.plots)
             {

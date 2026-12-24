@@ -1,7 +1,7 @@
 # Handover: Hard Graft 3D
 
-Written 23 December 2026, when work stopped part-way through the "Living City" polish. The project compiles. The last
-change (more park benches) has not been play-tested; see "Start here".
+Written 23 December 2026, when work stopped part-way through the "Living City" polish. Updated 24 December: the five things in
+"Start here" are done. The project compiles and has been play-tested since.
 
 ## 1. Set up
 
@@ -39,20 +39,24 @@ For the command-line tools you also need Node (26 was used here) and Git Bash.
 
 ## 2. Start here
 
-These were in hand when work stopped, in order:
+The five things left on 23 December were done on 24 December, tested in Unity:
 
-1. **Play-test the park benches.** Benches beside park paths were nearly all being rejected by a planning mistake. That is
-   fixed and the plan rebuilt (benches of the main kind went from 99 to 196). The code compiled, but the town has not been
-   run or checked with the new plan. In the last test, with the old plan, up to 11 people walked in the park and **nobody sat down** (the one
-   failure of 16). Run the "living" test below and look for "and sit on the benches".
-2. **Run Hard Graft > Town > Check the town.** The last run was before the benches and park paths changed.
-3. **Four bus stops have no bus route**: Kirk Lane (-897, -181), Riverside Road (-438, -534) and (-109, -557), and Enterprise
-   Way (1094, 696). Remove them in `Tools/Town/street.mjs` or extend the bus routes in `TrafficNet.cs`. One attempt to skip
-   them by position in `street.mjs` changed nothing and was taken out.
-4. **Re-run the traffic test in the west**, `TownSoak.Run(new Vector3(-1388, 0, -98), 4, 40, 5)`. A badly parked car near
-   (-1314, 137) was being clipped. Parking now keeps 15 m from the ends of streets, but this has not been re-tested.
-5. **Look at two new things nobody has seen in the game**: the town's bollards and bus shelters on the 54 game streets, and
-   the final glass position on the rebuilt office entrance (Kingsway, no. 12).
+1. **Park benches: people sit on them.** They were also floating at standing height: the step that lowers the hips was never moved
+   over from the web game. `Mocap.ActivityClipPose` now brings them down till their feet reach the ground.
+2. **Check the town: 27 of 27 clean.**
+3. **The four bus stops with no route are gone** (99 stops are now 95). Each was on the way to a junction no bus can get through.
+   They are listed as `NO_BUS` in `Tools/Town/street.mjs`. Nothing else in the plan moved.
+4. **Traffic in the west: nothing touches a parked car.** But see the jam below.
+5. **Bollards, shelters and the Kingsway entrance have been looked at** in the running game, two or so of each. They look right.
+
+Next:
+
+- **A traffic jam near (-1145, -80).** In the west traffic test 11 cars waited over 45 seconds and 7 jams had to be broken up.
+- People on benches perch towards the front of the seat. The distance is the 0.15 in `TownSpot.Near`, `Walkway.cs`.
+- The rest of the full test pass (section 5), a standalone build and the final report.
+
+New menu items: **Hard Graft > Tests > Play test** (three of them), **Hard Graft > Traffic > Soak the west side** and
+**Explain missed bus stops**.
 
 ## 3. The brief
 
@@ -72,7 +76,7 @@ game's rules, text, numbers and identity never change; the world must look like 
 | Losing control in fights | Fixed. 600 simulated fights and the in-game fight test, none stuck |
 | Bus stops | People queue, buses stop, people get on and off. Play-tested |
 | Pedestrians | Window shopping, going into shops, walking in parks. Nobody walks sideways (0 of 2,806 samples) |
-| Sitting on park benches | Not working yet when last tested (section 2) |
+| Sitting on park benches | Done and play-tested |
 | Weather and light | Done: fine, broken, overcast, drizzle, rain, mist; wet roads, lit lamps and headlights. The look of wet roads underfoot needs one more check |
 | Full test pass and final report | **Not done** |
 
@@ -118,27 +122,18 @@ Older faults and their causes: `recovery/FAULTS.md`. The town rebuild's own repo
 |---|---|---|
 | Compiles | `node Tools/check.mjs` (after Unity has opened the project once) | OK on the final code |
 | Town plan | `node Tools/Town/export.mjs`, faults in `Logs/town/plan-check.md` | 0 faults on the final plan |
-| Town in Unity | **Hard Graft > Town > Check the town**, report in `Logs/town/qa.md` | 26 of 27 clean; the four bus stops. Before the last plan change |
+| Town in Unity | **Hard Graft > Town > Check the town**, report in `Logs/town/qa.md` | 27 of 27 clean on 24 December |
 | Fights | **Hard Graft > Fighting > Check control always comes back** | 0 of 600 stuck |
 | Speed | **Hard Graft > Validation > Measure performance** | Below. Before the park people and new furniture |
-| The game itself | `RecoveryCheck`, below | "living" 15 of 16. "weather" and "combat" all passed |
+| The game itself | `RecoveryCheck`, below | "living", "weather" and "combat": 26 of 26 on 24 December |
 
 Frames a second in the editor, 1920 x 1080, RTX 3050: estate 64, Hollins 63, high street 66, town centre 65, rooftops 58.
 
-`RecoveryCheck` plays the game with its own keyboard, mouse and test saves, then writes a report and pictures. It has no menu
-item. To run it, put this in a new file under `Assets/HardGraft/Scripts/Editor/` and use the menu it adds:
+`RecoveryCheck` plays the game with its own keyboard, mouse and test saves, then writes a report and pictures. Run it from
+**Hard Graft > Tests**. Reports go to `Logs/recovery/`. To run other parts, add a menu item in
+`Scripts/Editor/Validation/HandoverTools.cs`.
 
-```csharp
-using UnityEditor;
-static class RunPlayTest
-{
-    [MenuItem("Hard Graft/Tests/Play test")]
-    static void Go() => HardGraft.Game.Validation.RecoveryCheck.Run(
-        System.IO.Path.GetFullPath("Logs/recovery/mine"), "living,weather,combat");
-}
-```
-
-All its parts are `input,combat,people,light,hours,layout,streets,living,weather`. It is finished when `report.txt` ends with `END`.
+All its parts are `input,combat,people,light,hours,layout,streets,living,weather,fittings`. It is finished when `report.txt` ends with `END`.
 Leave the keyboard and mouse alone while it runs. The full set has not been run since the Living City work began.
 
 ## 6. How it fits together

@@ -29,7 +29,7 @@ for (const s of D.surf) if (s.p === -1) { const c = [(s.q[0][0] + s.q[2][0]) / 2
 for (const o of OPEN) if (parks && !parks.reached.has(o.n)) E('no way in', [o.pts[0][0], o.pts[0][1]], o.n);
 // A gate somebody's fence runs across is no gate: the fence stays, the gate goes.
 { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), X = (a, b, c, d) => o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; D.gates = D.gates.filter((g) => { const t = g.yaw * Math.PI / 180, f = [Math.sin(t) * 0.9, Math.cos(t) * 0.9], a = [g.at[0] - f[0], g.at[1] - f[1]], b = [g.at[0] + f[0], g.at[1] + f[1]]; return !D.bounds.some((w) => Math.abs((w.a[0] + w.b[0]) / 2 - g.at[0]) < 40 && Math.abs((w.a[1] + w.b[1]) / 2 - g.at[1]) < 40 && X(a, b, w.a, w.b)); }); }
-for (const g of D.gates) if (land.roadAt(g.at) < -0.3) E('gate on a pavement', g.at, addr(ps[g.p]));
+for (const g of D.gates) if (land.roadAt(g.at) < -0.3) E('gate on a pavement', g.at, g.p < 0 ? 'park gate' : addr(ps[g.p]));
 for (const i of D.items) if (land.roadAt(i.at) < 0) E('object on a road or pavement', i.at, i.m);
 for (const c of D.cars) if (land.roadAt(c.at) < 0.4) E('drive car over the pavement', c.at, '');
 for (const q of G.patches) if (q.a && !q.kind || q.kind === 'none') E('land with no purpose', q.c, `${q.a} m2`); for (const q of []) if (!q.kind || q.kind === 'none') E('land with no purpose', q.c, `${q.a} m2`);

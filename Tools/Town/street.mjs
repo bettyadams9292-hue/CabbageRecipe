@@ -2,6 +2,9 @@
 import { add, sub, mul, len, left, lerp, rng, atS } from './geo.mjs';
 import { half } from './network.mjs';
 import { P } from './houses.mjs';
+// Stops on the way to a junction no bus can get through, so none ever comes (Hard Graft > Traffic > Explain missed bus
+// stops). Taken out at the end, so that nothing else on those streets moves.
+const NO_BUS = [[-897, -181], [-438, -534], [-109, -557], [1094, 696]];
 export function streetThings(net, ps, det) {
   const lamps = [], signs = [], flat = [], things = [], parked = [], stops = [], zebras = [], yaw = (d) => Math.atan2(d[0], d[1]) * 180 / Math.PI;
   const doors = new Map(), hit = (s, side, t, m) => (doors.get(`${s}:${side}`) || []).some(([a, b]) => t > a - m && t < b + m);
@@ -47,5 +50,7 @@ export function streetThings(net, ps, det) {
     const busy = s.cls === 'Main' || (s.cls === 'Avenue' && traded.has(s.i));   // double yellows (TownGround.Busy)
     if (!busy) for (const side of [s.i & 2 ? 1 : -1]) { const pr = P[prof.get(`${s.i}:${side}`)], want = !pr ? 0.05 : pr.drive ? 0.16 : pr.shop || shops ? 0.45 : pr.yard ? 0.5 : 0.36; for (let t = 15; t < L - 15; t += 5.6 + r() * 1.2) if (r() < want && clear(t, 20) && !zebras.some((z) => z.street === s.i && Math.abs(z.s - t) < 14) && room(t) && straight(t) && !hit(s.i, side, t, 3)) { const q = at(t, side, h - 1.02); parked.push({ at: q.p, yaw: yaw(mul(q.d, (r() < 0.82 ? 1 : -1) * side)), k: Math.floor(r() * 997), s: s.i, side, t }); } }
   }
-  return { lamps, signs, flat, things, parked, stops, zebras };
+  const served = stops.filter((b) => !NO_BUS.some((p) => len(sub(b.at, p)) < 2));
+  if (stops.length - served.length !== NO_BUS.length) console.log(` ${NO_BUS.length} bus stops should have been left out, ${stops.length - served.length} were: check NO_BUS in street.mjs`);
+  return { lamps, signs, flat, things, parked, stops: served, zebras };
 }

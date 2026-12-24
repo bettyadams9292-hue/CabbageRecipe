@@ -67,7 +67,8 @@ export function lay({ net, ps, land, D, G, S }) {
   /** A path round the inside, a little way from the edge, whatever the shape. */
   const loop = (o, off) => { const pts = []; for (let a = 0; a < 360; a += 12) { const u = dir(a); let t = 0, last = 0; for (; t < 400; t += 1) { const p = add(o.c, mul(u, t)), d = o.din(p); if (d <= 0) break; if (d >= off && land.laneAt(p) > off * 0.6) last = t; } pts.push([a, last]); } const R = pts.map((q, i) => { const n = pts.length; return (pts[(i + n - 1) % n][1] + 2 * q[1] + pts[(i + 1) % n][1]) / 4; }); return pts.map((q, i) => add(o.c, mul(dir(q[0]), Math.min(R[i], q[1])))); };
   const nearest = (pts, p) => { let b = null, bd = 1e9; pts.forEach((q, i) => { const d = len(sub(q, p)); if (d < bd) { bd = d; b = q; } }); return b; };
-  const gateway = (o, w, wide, piers = true) => { open(w, wide); const v = left(w.u); if (piers) for (const s of [1, -1]) { const c = add(add(w.e, mul(w.u, 0.35)), mul(v, s * (wide / 2 + 0.3))); if (land.roadAt(c) > 0.12 && land.laneAt(c) > 0.3) bound('stone', 1.5, add(c, mul(v, -0.1)), add(c, mul(v, 0.1))); } item(Q.bollard, add(w.e, mul(w.u, 0.5)), 0); };
+  const gateway = (o, w, wide, piers = true) => { open(w, wide); const v = left(w.u); if (piers) for (const s of [1, -1]) { const c = add(add(w.e, mul(w.u, 0.35)), mul(v, s * (wide / 2 + 0.3))); if (land.roadAt(c) > 0.12 && land.laneAt(c) > 0.3) bound('stone', 1.5, add(c, mul(v, -0.1)), add(c, mul(v, 0.1))); } // Iron gates between the piers, hung to swing in; the bollard stands far enough back to clear them.
+    D.gates.push({ m: 'qjcf5s36', at: add(w.e, mul(w.u, 0.35)), yaw: yaw(mul(w.u, -1)), w: wide, h: 0, p: -1 }); item(Q.bollard, add(w.e, mul(w.u, 0.35 + wide / 2 + 0.9)), 0); };
 
   /** The way on foot between two places, inside the land and round what stands on it. */
   const route = (o, a, b, solid = false) => {

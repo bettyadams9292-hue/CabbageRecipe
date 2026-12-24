@@ -40,8 +40,10 @@ namespace HardGraft.Game.TownPlan
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget() { changed.Clear(); live.Clear(); models.Clear(); }
 
-        /// <summary>A few front gates get left open; everything else is shut.</summary>
-        public static bool Open(TownData d, int i) => (d.gates[i].h <= 0 && TownBuildings.Hash(i, 301) % 100 < (d.gates[i].w > 1.8f ? 80 : 28)) != changed.Contains(i);
+        /// <summary>The way into a park, a school field or a cemetery: iron, and in nobody's garden.</summary>
+        public static bool Park(TownData d, int i) { var g = d.gates[i]; if (g.h > 0 || g.w < 2.4f || d.names[g.m] != "qjcf5s36") return false; var f = Front(g) * 0.7f; return TownExtras.InPlot(d, g.p + f) < 0 && TownExtras.InPlot(d, g.p - f) < 0; }
+        /// <summary>A few front gates get left open, and the park's always are till you shut them; everything else is shut.</summary>
+        public static bool Open(TownData d, int i) => (Park(d, i) || d.gates[i].h <= 0 && TownBuildings.Hash(i, 301) % 100 < (d.gates[i].w > 1.8f ? 80 : 28)) != changed.Contains(i);
         /// <summary>Bolted on the inside: some side and yard gates.</summary>
         public static bool Bolted(TownData d, int i) => d.gates[i].h > 0 && TownBuildings.Hash(i, 303) % 100 < 45;
         public static Vector2 Front(in TownData.Gate g) { float a = g.yaw * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(a), Mathf.Cos(a)); }
@@ -153,8 +155,8 @@ namespace HardGraft.Game.TownPlan
                 var cell = new RectInt(cx * Cells.Size, cz * Cells.Size, Cells.Size, Cells.Size);
                 foreach (int i in d.gatesIn.In(cell))
                 {
-                    var g = d.gates[i]; float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i), bolted = !open && TownGates.Bolted(d, i) && TownExtras.InPlot(d, p) < 0; int n = i;
-                    yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = "Gate", verb = open ? "Shut it" : "Open it", locked = bolted, use = () => { if (bolted) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast("Bolted on the other side", "warn"); } else TownGates.Toggle(d, n); } };
+                    var g = d.gates[i]; bool park = TownGates.Park(d, i); float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i), bolted = !open && TownGates.Bolted(d, i) && TownExtras.InPlot(d, p) < 0; int n = i;
+                    yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = park ? "Park gate" : "Gate", verb = open ? "Shut it" : "Open it", locked = bolted, use = () => { if (bolted) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast("Bolted on the other side", "warn"); } else TownGates.Toggle(d, n); } };
                 }
                 foreach (int i in d.itemsIn.In(cell))
                 {

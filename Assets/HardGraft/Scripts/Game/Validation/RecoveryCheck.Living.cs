@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -26,6 +27,28 @@ namespace HardGraft.Game.Validation
             }
             Core.WeatherSystem.Force = null; int wet = 0, dry = 0; for (int h = 0; h < 24 * 60; h++) { if (Core.WeatherSystem.At(h * 60).rain > 0.1f) wet++; else dry++; } Say($"  over 60 days it rains {100f * wet / (wet + dry):0}% of the time");
             Check("weather comes and goes", wet > 30 && dry > 300);
+        }
+
+        /// <summary>Pictures of the street furniture on the game's own streets (shelters, bollards) and the office entrance on Kingsway.</summary>
+        IEnumerator Fittings()
+        {
+            hud.CloseAll(); var d = ctx.town.Plan; GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60;
+            foreach (var kind in new[] { "busstop", "bollard", "bollard_row", "bollard_dock" })
+            {
+                int n = 0;
+                foreach (var f in ctx.areas.StreetFrames)
+                {
+                    if (n >= 2 || f.level.props == null) break; var p = f.level.props.FirstOrDefault(q => q.kind == kind); if (p == null) continue; n++;
+                    var at = f.World(p.x, p.z); var along = (f.World(p.x + 1, p.z) - at).normalized; var across = (f.World(p.x, p.z + 1) - at).normalized;
+                    var by = at + along * 1.6f + across * 0.5f; Stand(new Vector2(by.x, by.z), new Vector2(-along.x, -along.z)); yield return Settled(); Say($"  {kind} on {f.id}");
+                    Shoot($"{kind}-{n}-{f.id}", at + along * 4.5f + across * 3.2f + Vector3.up * 1.7f, at + Vector3.up * 1f);
+                }
+                Say($"  {kind}: {n} pictured");
+            }
+            var office = d.plots.FirstOrDefault(q => q.no == 12 && d.streets[q.street].name == "Kingsway");
+            if (office == null) { Say("  no 12 Kingsway"); yield break; }
+            var front = (office.f0 + office.f1) / 2; float yaw = office.yaw * Mathf.Deg2Rad; var o = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)); var side = new Vector2(o.y, -o.x); Stand(front + o * 2 + side * 7, -o); yield return Settled();
+            var w = new Vector3(front.x, 0, front.y); var ow = new Vector3(o.x, 0, o.y); Shoot("kingsway-12", w + ow * 13 + Vector3.up * 1.7f, w + Vector3.up * 3.5f, 60); Shoot("kingsway-12-door", w + ow * 4.5f + new Vector3(side.x, 0, side.y) * 1.5f + Vector3.up * 1.7f, w - ow * 2 + Vector3.up * 1.6f, 60);
         }
 
         IEnumerator Living(Pedestrians peds)
@@ -85,8 +108,19 @@ namespace HardGraft.Game.Validation
             var bench = benches.OrderByDescending(x => benches.Count(y => (y.p - x.p).sqrMagnitude < 60 * 60)).First(); var face = Quaternion.Euler(0, bench.yaw, 0) * Vector3.forward; var fw = new Vector2(face.x, face.z);
             Stand(bench.p + fw * 30, -fw); yield return Settled(); int onPath = 0, sat = 0; Vector3 seat = default, seatLook = default; float until = Time.realtimeSinceStartup + 25;
             bool OnPath(Vector3 a) { var v = new Vector2(a.x, a.z); foreach (var k in d.paths) for (int i = 1; i < k.pts.Length; i++) if (TownData.SegDist(v, k.pts[i - 1], k.pts[i], out _) < 1.6f) return true; return false; }
-            while (Time.realtimeSinceStartup < until) { onPath = Mathf.Max(onPath, peds.civilians.Count(c => OnPath(c.at))); var s = peds.civilians.Where(c => c.Sitting).ToList(); if (s.Count > 0) { seat = s[0].at; seatLook = new Vector3(s[0].f.fwd.x, 0, s[0].f.fwd.z); } sat = Mathf.Max(sat, s.Count); yield return Secs(0.5f); }
-            if (sat > 0) Shoot("park-bench", seat + seatLook * 3.2f + Vector3.Cross(Vector3.up, seatLook) * 1.6f + Vector3.up * 1.5f, seat + Vector3.up * 0.7f); yield return Picture("park");
+            // The picture is of somebody properly sat down, taken while they are: "sitting" also counts whoever is just getting up.
+            Ped held2 = null; bool shotSeat = false;
+            while (Time.realtimeSinceStartup < until)
+            {
+                onPath = Mathf.Max(onPath, peds.civilians.Count(c => OnPath(c.at))); var s = peds.civilians.Where(c => c.brain.pose == "sit").ToList(); sat = Mathf.Max(sat, s.Count);
+                if (!shotSeat && held2 != null && s.Contains(held2))
+                {
+                    shotSeat = true; seat = held2.at; seatLook = new Vector3(held2.f.fwd.x, 0, held2.f.fwd.z); var beside = Vector3.Cross(Vector3.up, seatLook);
+                    Shoot("park-bench", seat + seatLook * 2.6f + beside * 1.4f + Vector3.up * 1.4f, seat + Vector3.up * 0.6f); Shoot("park-bench-side", seat + beside * 2.8f + seatLook * 0.3f + Vector3.up * 0.8f, seat + Vector3.up * 0.55f);
+                }
+                held2 = s.Count > 0 ? s[0] : null; yield return Secs(0.7f);
+            }
+            yield return Picture("park");
             Check("people walk in the park", onPath > 0, onPath + " at once"); Check("and sit on the benches", sat > 0, sat + " at once");
             // ---- things you can put your hand to
             foreach (var (id, word) in new[] { ("8xtsc6yc", "Litter bin"), ("postbox", "Postbox"), ("dkktgfjd", "Garage"), ("bin.trade", "Trade bin") })
@@ -97,3 +131,4 @@ namespace HardGraft.Game.Validation
         }
     }
 }
+#endif

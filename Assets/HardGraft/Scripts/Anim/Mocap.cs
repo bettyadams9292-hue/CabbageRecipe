@@ -381,7 +381,9 @@ namespace HardGraft.Anim
                 if (up != null) foreach (var j in Upper) o.Set(j, up.J(j));
             }
             if (a.keyed != null && keyed != null) foreach (var j in a.keyed) if (keyed.has[j]) o.Set(j, keyed.j[j]);
-            o.drop = a.keyedDrop ? (keyed?.drop ?? 0) : baseP.drop;
+            // Nobody keys how low to sit any more: the hips come down till the feet are on the ground, which is a seat's height.
+            bool seated = act.StartsWith("sit") || act == "eat";
+            o.drop = a.keyedDrop ? (keyed?.drop ?? (seated ? GroundDrop(o, m, 0, 0) : 0)) : baseP.drop;
             if (a.keyedDrop) { o.shiftX = 0; o.shiftZ = 0; }
             o.pitch = a.keyedDrop ? (keyed?.pitch ?? 0) : 0;
             o.ik = 0;
