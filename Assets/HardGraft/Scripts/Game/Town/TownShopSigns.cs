@@ -44,6 +44,9 @@ namespace HardGraft.Game.TownPlan
             return pick;
         }
 
+        /// <summary>What a shop's sign says (null if it has none), for what goes in its window.</summary>
+        public static string Text(TownData d, TownData.Plot p) { if (!Names(d).TryGetValue(p.id, out int v)) return null; if (v < 0) return Trades[-1 - v]; var b = ShopSigns.For("shop", ShopSigns.Chains[v], null); return b.text; }
+
         /// <summary>"HIGH STREET EAST" is HIGH ST, "MARKET LANE" is MARKET LANE: what a shop would call its road.</summary>
         static string Road(string s) { s = s.ToUpperInvariant(); foreach (var e in new[] { " EAST", " WEST", " NORTH", " SOUTH" }) if (s.EndsWith(e)) s = s.Substring(0, s.Length - e.Length); return s.EndsWith(" STREET") ? s.Substring(0, s.Length - 4) : s.EndsWith(" ROAD") ? s.Substring(0, s.Length - 2) : s; }
 

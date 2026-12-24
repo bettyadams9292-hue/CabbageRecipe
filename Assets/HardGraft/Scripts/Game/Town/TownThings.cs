@@ -101,6 +101,13 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Which way each lamp model's arm reaches, and where its column stands (in its own frame).</summary>
         static readonly Dictionary<string, (Vector3 pole, float yaw)> shape = new Dictionary<string, (Vector3, float)>();
 
+        /// <summary>North Tyneside changed nearly all its lights for white LED ones by 2023: an orange street or two is left, mostly where least gets done.</summary>
+        static bool Old(TownData d, in TownData.Lamp l)
+        {
+            if (l.main) return false; int street = -1; float best = 400; foreach (int i in d.segsNear.In(Cells.At(new Vector3(l.p.x, 0, l.p.y)))) { ref var g = ref d.segs[i]; float r = TownData.SegDist(l.p, g.a, g.b, out _); if (r < best) { best = r; street = g.street; } }
+            if (street < 0) return false; var keep = TownDistrict.Of(TownDistrict.Street(d, street)); return TownBuildings.Hash(street, 331) % 100 < 2 + keep.wear * 16;
+        }
+
         static (Vector3 pole, float yaw) Shape(ModelStock.Model m)
         {
             if (shape.TryGetValue(m.id, out var s)) return s;
@@ -115,10 +122,11 @@ namespace HardGraft.Game.TownPlan
             var d = TownData.Load(); if (d == null) yield break;
             foreach (int i in d.lampsIn.In(cell))
             {
-                var l = d.lamps[i]; var m = ModelStock.Get(l.main ? "7kt11g9k" : "0t9uq23s"); if (m == null) continue; var (pole, reach) = Shape(m); float k = l.main ? 1.35f : 0.95f;
+                var l = d.lamps[i]; bool old = Old(d, l); var m = ModelStock.Get(l.main ? "7kt11g9k" : old ? "t2iby0ad" : "0t9uq23s"); if (m == null) continue; var (pole, reach) = Shape(m); // A main road's column is 8 m tall but no thicker than a side street's: 14 cm at the top, 30 cm at the foot.
+                var k = l.main ? new Vector3(0.62f, 1.35f, 0.62f) : Vector3.one * 0.95f;
                 float yaw = Mathf.Atan2(l.over.x, l.over.y) * Mathf.Rad2Deg - reach; var at = new Vector3(l.p.x, 0.02f, l.p.y); var root = new GameObject("lamp"); root.transform.SetParent(parent, false); root.transform.position = at;
-                ModelStock.Put(m, root.transform, at - Quaternion.Euler(0, yaw, 0) * pole * k, yaw, Vector3.one * k, Color.white, ShadowCastingMode.On);
-                StreetLamp.Fit(root, at);
+                ModelStock.Put(m, root.transform, at - Quaternion.Euler(0, yaw, 0) * Vector3.Scale(pole, k), yaw, k, Color.white, ShadowCastingMode.On);
+                StreetLamp.Fit(root, at, old ? StreetLamp.Kind.Sodium : StreetLamp.Kind.Led);
                 yield return null;
             }
         }

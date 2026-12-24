@@ -28,9 +28,18 @@ namespace HardGraft.Game
             return tinted[c] = m;
         }
 
+        /// <summary>Rooms lit at this hour once it's dark: most in the evening, a handful in the dead of night.</summary>
+        static float AtHome()
+        {
+            float h = (float)(global::HardGraft.Game.Core.GameClock.minuteOfDay(global::HardGraft.Game.GameSession.Clock) / 60); if (h < 12) h += 24;
+            return h < 22 ? 0.62f : h < 25 ? Mathf.Lerp(0.62f, 0.10f, (h - 22) / 3) : h < 29 ? 0.05f : Mathf.Lerp(0.05f, 0.45f, (h - 29) / 2.5f);
+        }
+
         /// <summary>How many rooms have the light on (GameClock's windows, 0 to 1).</summary>
         public static void Windows(float share)
         {
+            Shader.SetGlobalFloat("_HGWindows", Mathf.Clamp01((share - 0.13f) / 0.4f) * AtHome());   // the town's houses (LitWindow.shader)
+            global::HardGraft.Game.TownPlan.TownShopfronts.Hour((float)(global::HardGraft.Game.Core.GameClock.minuteOfDay(global::HardGraft.Game.GameSession.Clock) / 60.0), Mathf.Clamp01((share - 0.13f) / 0.4f));
             foreach (var m in tinted.Values) if (m != null) m.SetColor("_EmissionColor", new Color(1f, 0.72f, 0.4f) * (share <= 0.13f ? 0 : share * 1.4f));
         }
 

@@ -25,7 +25,7 @@ namespace HardGraft.Game.Validation
         {
             if (sheetCam == null) { sheetCam = new GameObject("audit camera").AddComponent<Camera>(); sheetCam.enabled = false; sheetRt = new RenderTexture(Tw, Th, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 }; }
             var main = Camera.main; if (main != null) sheetCam.CopyFrom(main); sheetCam.enabled = false; sheetCam.fieldOfView = fov; sheetCam.transform.position = from; sheetCam.transform.LookAt(to);
-            sheetCam.targetTexture = sheetRt; sheetCam.Render(); sheetCam.targetTexture = null; var was = RenderTexture.active; RenderTexture.active = sheetRt; sheet.ReadPixels(new Rect(0, 0, Tw, Th), col * Tw, sheet.height - (row + 1) * Th); RenderTexture.active = was;
+            TownCars.Draw(sheetCam, true); sheetCam.targetTexture = sheetRt; sheetCam.Render(); sheetCam.targetTexture = null; var was = RenderTexture.active; RenderTexture.active = sheetRt; sheet.ReadPixels(new Rect(0, 0, Tw, Th), col * Tw, sheet.height - (row + 1) * Th); RenderTexture.active = was;
         }
         /// <summary>What the player sees now, without the HUD.</summary>
         void PlayerTile(int col, int row) { var m = Camera.main; if (m != null) Tile(col, row, m.transform.position, m.transform.position + m.transform.forward * 10, m.fieldOfView); }
@@ -47,7 +47,23 @@ namespace HardGraft.Game.Validation
             return l;
         }
 
-        IEnumerator Stay(Vector2 p, Vector2 to, float secs) { Stand(p, to); yield return Secs(secs); Stand(p, to); yield return Frames(4); }
+        /// <summary>Outdoors (the town only builds itself then), and building as fast as it can: nobody is watching.</summary>
+        IEnumerator Outside()
+        {
+            hud.CloseAll(); ctx.areas.Arrive("estate", "start", false); yield return Settled(); var w = World.WorldStreaming.Instance; if (w != null) { w.nearby = 200; w.hurryMs = 45; w.budgetMs = 20; }
+            Check("outdoors", !ctx.areas.InInterior, GameSession.Area);
+        }
+        /// <summary>The photographer keeps full health, and gets straight up from a knockout.</summary>
+        void Safe()
+        {
+            P.vitals.Reset(); if (P.IsKO || P.state is "knockdown" or "ko" or "getup") { Say("  got back up from a knockout"); P.state = "idle"; P.stateFrame = 0; }
+        }
+        /// <summary>Stand there until everything within 130 m has been built, then let people and cars settle for a moment.</summary>
+        IEnumerator Stay(Vector2 p, Vector2 to, float secs)
+        {
+            Safe(); Stand(p, to); yield return Frames(2); var w = World.WorldStreaming.Instance; float end = Time.realtimeSinceStartup + 12; while (w != null && !w.Streamer.Ready(Up(p, 0), 130) && Time.realtimeSinceStartup < end) yield return null;
+            if (Time.realtimeSinceStartup >= end) Say($"  not all built round {p} after 12 s: {w.Streamer.Waiting} waiting"); yield return Secs(secs); Stand(p, to); yield return Frames(4);
+        }
 
         IEnumerator Sheet(TownData d, Bit b, bool night)
         {
@@ -77,7 +93,7 @@ namespace HardGraft.Game.Validation
 
         IEnumerator Audit()
         {
-            hud.CloseAll(); var d = ctx.town.Plan; string root = Path.GetFullPath("Logs/look/" + (File.Exists("Logs/look/round.txt") ? File.ReadAllText("Logs/look/round.txt").Trim() : "before")); var all = Bits(d, root); double noon = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60; Core.WeatherSystem.Force = Core.WeatherSystem.Broken;
+            yield return Outside(); var d = ctx.town.Plan; string root = Path.GetFullPath("Logs/look/" + (File.Exists("Logs/look/round.txt") ? File.ReadAllText("Logs/look/round.txt").Trim() : "before")); var all = Bits(d, root); double noon = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60; Core.WeatherSystem.Force = Core.WeatherSystem.Broken;
             Directory.CreateDirectory(root); File.WriteAllLines(Path.Combine(root, "index.csv"), all.Select(b => { var p = TownData.At(b.s.pts, b.s.along, (b.a + b.b) / 2, out _); return $"{Path.GetRelativePath(root, b.file)},{b.s.name},{b.s.cls},{b.prof},{b.s.w:0.0},{b.s.fw:0.0},{b.a:0},{b.b:0},{p.x:0.0},{p.y:0.0}"; }));
             int made = 0, left = 0; float t0 = Time.realtimeSinceStartup;
             foreach (var b in all)
@@ -91,18 +107,18 @@ namespace HardGraft.Game.Validation
 
         IEnumerator Night()
         {
-            hud.CloseAll(); var d = ctx.town.Plan; string root = Path.GetFullPath("Logs/look/" + (File.Exists("Logs/look/round.txt") ? File.ReadAllText("Logs/look/round.txt").Trim() : "before") + "-night"); GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 22 * 60; Core.WeatherSystem.Force = Core.WeatherSystem.Broken;
+            yield return Outside(); var d = ctx.town.Plan; string root = Path.GetFullPath("Logs/look/" + (File.Exists("Logs/look/round.txt") ? File.ReadAllText("Logs/look/round.txt").Trim() : "before") + "-night"); GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 22 * 60; Core.WeatherSystem.Force = Core.WeatherSystem.Broken; yield return Secs(1);
             foreach (var g in Bits(d, root).GroupBy(b => b.prof)) { var b = g.OrderByDescending(x => Mathf.Min(120, x.b - x.a)).ThenBy(x => x.s.id).First(); yield return Sheet(d, b, true); Say($"  night: {b.prof}, {b.s.name}; lights on {FindObjectsByType<Light>().Count(l => l.type != LightType.Directional && l.isActiveAndEnabled)}, {1 / Time.smoothDeltaTime:0} fps"); }
         }
 
         /// <summary>Each line: name | x | z | towards x | towards z | hour, then for a camera of its own | eye height | look height | field of view.</summary>
         IEnumerator Look()
         {
-            hud.CloseAll(); const string list = "Logs/look/list.txt"; if (!File.Exists(list)) { Say("  no " + list); yield break; } Core.WeatherSystem.Force = Core.WeatherSystem.Broken; double day = Math.Floor(GameSession.Clock / 1440) * 1440;
+            yield return Outside(); const string list = "Logs/look/list.txt"; if (!File.Exists(list)) { Say("  no " + list); yield break; } Core.WeatherSystem.Force = Core.WeatherSystem.Broken; double day = Math.Floor(GameSession.Clock / 1440) * 1440;
             foreach (var line in File.ReadAllLines(list))
             {
                 var w = line.Split('|').Select(x => x.Trim()).ToArray(); if (w.Length < 6 || line.StartsWith("#")) continue; float N(int i) => float.Parse(w[i], System.Globalization.CultureInfo.InvariantCulture);
-                GameSession.Clock = day + N(5) * 60; var p = new Vector2(N(1), N(2)); var to = new Vector2(N(3), N(4)); Stand(p, (to - p).normalized); yield return Settled(); Stand(p, (to - p).normalized); yield return Frames(4);
+                GameSession.Clock = day + N(5) * 60; var p = new Vector2(N(1), N(2)); var to = new Vector2(N(3), N(4)); yield return Stay(p, (to - p).normalized, 1.2f);
                 if (w.Length >= 9) { float hide = 3; Stand(p - (to - p).normalized * hide, (to - p).normalized); yield return Frames(4); Shoot(w[0], Up(p, N(6)), Up(to, N(7)), N(8)); } else { var m = Camera.main; Shoot(w[0], m.transform.position, m.transform.position + m.transform.forward * 10, m.fieldOfView); }
             }
         }

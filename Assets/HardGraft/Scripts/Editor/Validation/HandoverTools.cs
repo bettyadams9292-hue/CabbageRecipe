@@ -53,7 +53,7 @@ namespace HardGraft.EditorTools
             const string files = "Logs/git/files.txt", message = "Logs/git/message.txt", branch = "real-world-immersion"; var said = new StringBuilder();
             if (!File.Exists(files) || !File.Exists(message)) { Debug.LogWarning("[commit] no " + files + " or " + message); return; }
             AssetDatabase.SaveAssets();
-            bool Git(string args) { var i = new System.Diagnostics.ProcessStartInfo("git", args) { WorkingDirectory = Path.GetFullPath("."), UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }; using var p = System.Diagnostics.Process.Start(i); var err = p.StandardError.ReadToEndAsync(); string o = p.StandardOutput.ReadToEnd(); p.WaitForExit(); said.AppendLine($"> git {args}  [{p.ExitCode}]\n{o}{err.Result}"); return p.ExitCode == 0; }
+            bool Git(string args) { var i = new System.Diagnostics.ProcessStartInfo("git", "-c gc.auto=0 -c maintenance.auto=false " + args) { WorkingDirectory = Path.GetFullPath("."), UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }; using var p = System.Diagnostics.Process.Start(i); var err = p.StandardError.ReadToEndAsync(); string o = p.StandardOutput.ReadToEnd(); p.WaitForExit(); said.AppendLine($"> git {args}  [{p.ExitCode}]\n{o}{err.Result}"); return p.ExitCode == 0; }
             try
             {
                 bool on = Git("switch " + branch) || Git("switch -c " + branch); string who = Git("config user.name") && Git("config user.email") ? "" : "-c user.name=\"Hard Graft\" -c user.email=hardgraft@localhost ";
