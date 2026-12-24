@@ -28,7 +28,7 @@ namespace HardGraft.EditorTools
             Surface("Concrete", "ph_granular_concrete", 2.4f, C(140, 138, 131), "ph_asphalt_04", 4f, C(117, 116, 106), 0.05f, 0.45f, 8, 0.16f, 0.4f, 0.12f, R(0.58f, 0.48f, 0.12f));
             Surface("Grass", "ph_leafy_grass", 2f, C(82, 94, 54), "ph_grass_ground", 2.5f, C(102, 100, 64), 0.14f, 0.5f, 7, 0.22f, 0.5f, 0.05f, R(0.72f, 0.22f, 0));
             Surface("GrassLawn", "ph_leafy_grass", 1.3f, C(80, 91, 56), "ph_leafy_grass", 2f, C(95, 102, 62), 0.2f, 0.3f, 5, 0.12f, 0.4f, 0.05f, R(0.75f, 0.22f, 0));
-            Surface("GrassRough", "ph_grass_ground", 2.5f, C(98, 104, 54), "ph_withered_grass", 2f, C(122, 112, 70), 0.3f, 0.3f, 9, 0.26f, 0.5f, 0.04f, R(0.72f, 0.2f, 0));
+            Surface("GrassRough", "ph_grass_ground", 2.5f, C(90, 98, 58), "ph_withered_grass", 2f, C(106, 106, 68), 0.18f, 0.3f, 9, 0.26f, 0.5f, 0.04f, R(0.72f, 0.2f, 0));
             Surface("GrassWorn", "ph_sparse_grass", 2f, C(88, 96, 48), "ph_brown_mud_leaves_01", 1.6f, C(92, 78, 54), 0.22f, 0.45f, 5, 0.22f, 0.45f, 0.05f, R(0.62f, 0.34f, 0.10f));
             Surface("Woodland", "ph_forest_leaves_03", 2.3f, C(84, 70, 48), "ph_brown_mud_leaves_01", 1.6f, C(72, 74, 42), 0.35f, 0.1f, 6, 0.24f, 0.4f, 0.05f, R(0.62f, 0.3f, 0.05f));
             Surface("Soil", "ph_forest_ground_04", 3.2f, C(86, 68, 50), "ph_brown_mud_leaves_01", 1.6f, C(84, 80, 50), 0.12f, 0.25f, 4, 0.18f, 0.4f, 0.06f, R(0.55f, 0.36f, 0.08f));
@@ -38,6 +38,9 @@ namespace HardGraft.EditorTools
             Wall("BrickRed", "ph_red_brick_03", 1.05f, C(124, 80, 66)); Wall("BrickSoot", "ph_brick_wall_10", 1.65f, C(78, 61, 55)); Wall("BrickBuff", "ph_factory_brick", 1.2f, C(150, 126, 97));
             Wall("Stone", "ph_sandstone_blocks", 1.9f, C(120, 108, 92)); Wall("Boards", "ph_weathered_planks", 1.15f, C(112, 93, 74)); Wall("BoardsDark", "ph_weathered_planks", 1.15f, C(70, 56, 46));
             Wall("Tactile", "ph_tactile", 1.6f, C(132, 70, 57), 0.14f); Wall("Cladding", "ph_box_profile", 2f, C(112, 118, 121), 0.32f); Wall("Shutter", "ph_metal_shutter", 2.5f, C(146, 149, 152), 0.35f);
+            // Leaves and fence panels taken at true size off the approved hedge and fence models (library 143, 144, 145, 174, 175).
+            Grown("HedgePrivet", 0.957f, 0.14f); Grown("HedgeBeech", 1.457f, 0.12f); Grown("HedgeConifer", 1.757f, 0.08f); Grown("FenceWaney", 1, 0.08f); Grown("FenceHitMiss", 1, 0.08f);
+            foreach (string n in new[] { "HedgePrivetTop", "HedgeBeechTop", "HedgeConiferTop" }) { Cut(n, 0.4f, true); }
             Plain("Signs", TownTex + "Signs.png", 0.35f); Cut("Litter", 0.4f); Cut("Tags", 0.35f); Glass("ClearGlass", new Color(0.62f, 0.74f, 0.74f, 0.16f), 0.94f); Glass("GlassMark", new Color(0.9f, 0.9f, 0.86f, 0.7f), 0.3f);
             AssetDatabase.SaveAssets(); Debug.Log("[ground] surface library made");
         }
@@ -76,9 +79,14 @@ namespace HardGraft.EditorTools
             var m = Mat(Town + name + ".mat", "Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", Load(a, false)); m.SetTextureScale("_BaseMap", Vector2.one / tile); m.SetTexture("_BumpMap", Load(a, true)); m.EnableKeyword("_NORMALMAP"); m.SetColor("_BaseColor", To(a, c)); m.SetFloat("_Smoothness", smooth); EditorUtility.SetDirty(m);
         }
         static void Plain(string name, string tex, float smooth) { var m = Mat(Town + name + ".mat", "Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); m.SetFloat("_Smoothness", smooth); }
-        static void Cut(string name, float cut)
+        static void Grown(string name, float tile, float smooth)
         {
-            string p = TownTex + name + ".png"; var i = (TextureImporter)AssetImporter.GetAtPath(p); if (!i.mipMapsPreserveCoverage) { i.alphaIsTransparency = true; i.mipMapsPreserveCoverage = true; i.alphaTestReferenceValue = cut; i.wrapMode = TextureWrapMode.Clamp; i.maxTextureSize = 1024; i.SaveAndReimport(); }
+            foreach (bool n in new[] { false, true }) { var i = (TextureImporter)AssetImporter.GetAtPath(TownTex + name + (n ? "_n.png" : ".png")); var t = n ? TextureImporterType.NormalMap : TextureImporterType.Default; if (i.textureType != t || i.anisoLevel != 6) { i.textureType = t; i.maxTextureSize = 1024; i.anisoLevel = 6; i.streamingMipmaps = true; i.SaveAndReimport(); } }
+            var m = Mat(Town + name + ".mat", "Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TownTex + name + ".png")); m.SetTextureScale("_BaseMap", Vector2.one / tile); m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TownTex + name + "_n.png")); m.EnableKeyword("_NORMALMAP"); m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", 0);
+        }
+        static void Cut(string name, float cut, bool along = false)
+        {
+            string p = TownTex + name + ".png"; var i = (TextureImporter)AssetImporter.GetAtPath(p); if (!i.mipMapsPreserveCoverage) { i.alphaIsTransparency = true; i.mipMapsPreserveCoverage = true; i.alphaTestReferenceValue = cut; i.wrapModeU = along ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; i.wrapModeV = TextureWrapMode.Clamp; i.maxTextureSize = 1024; i.SaveAndReimport(); }
             Plain(name, p, 0.1f); var m = AssetDatabase.LoadAssetAtPath<Material>(Town + name + ".mat"); m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", cut); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cull", 0); m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = 2450;
         }
         static void Glass(string name, Color c, float smooth)

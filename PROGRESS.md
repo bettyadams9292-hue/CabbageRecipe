@@ -14,11 +14,16 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Hedges, fences, walls and bollard from the new models (imported, not placed).
-2. Roads and pavements from the library (patched tarmac, stains under sills).
-3. Then interiors, gate lock states and Netro (Parts 7, 8 and 13).
+1. Interiors (Part 7): houses first, one kind at a time.
+2. Gate lock states (Part 8), then Netro (Part 13).
+3. Stains under sills and gutters, if the pictures ask for them.
 
 ## Development log
+- **24 Dec 21:20, boundaries (whole map: 5,511 hedges, 9,614 fences, 13,000 walls):** privet, beech and leylandii with loose growth on top,
+  close-board, waney-lap and hit-and-miss fences on gravel boards with timber or concrete posts, saddle copings on yard walls, brick piers
+  on low front walls, cock-and-hen stone walls, 131 new iron bollards. Leaves and panels taken at true size off models 143, 144, 145, 174,
+  175 and laid along the plan's exact lines (whole 2 m models would not fit the plots). Rejected: 177 and 179 (blurred brick), 180's face
+  (its top was kept as an idea), 173 (same as the boards we have). 24 zebra, 66 give way, school and parking signs placed and looked at.
 - **24 Dec 21:00, shopping streets and road signs (whole map):** 24 shop and office windows built as small lit rooms and rendered
   (`Tools/Shops/windows.py`: needs Blender's Python and a font; `ShopDisplays.png`) in place of flat drawn ones; independents named by the
   town (a third with a name of their own, each at most twice, most a family's); hanging signs on 38 in 100; chalkboards by trade

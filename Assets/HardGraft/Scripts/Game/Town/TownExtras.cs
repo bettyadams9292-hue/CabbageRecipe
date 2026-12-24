@@ -63,7 +63,7 @@ namespace HardGraft.Game.TownPlan
 
         static string Bollard(string prof, int seed) => prof switch
         {
-            "highstreet" or "villa" or "edwardian" or "victorian" => "made.bollard.iron", "offices" or "modern" => "made.bollard.steel", "works" or "workshops" or "terrace" => "made.bollard.concrete",
+            "highstreet" or "villa" or "edwardian" or "victorian" => "ns198", "offices" or "modern" => "made.bollard.steel", "works" or "workshops" or "terrace" => "made.bollard.concrete",
             "postwar" or "interwar" or "council" or "pitrow" => R(seed, 41) < 0.5f ? "made.bollard.verge" : "made.bollard.timber", _ => "made.bollard.timber",
         };
 
@@ -89,15 +89,16 @@ namespace HardGraft.Game.TownPlan
                 var s = d.streets[z.street]; float best = 1e9f, here = 0; for (float t = 0; t < s.Length; t += 2) { float g = (TownData.At(s.pts, s.along, t, out _) - z.p).sqrMagnitude; if (g < best) { best = g; here = t; } }
                 foreach (int way in new[] { 1, -1 }) { float t = here - way * 40; if (t < 6 || t > s.Length - 6) continue; var p = TownData.At(s.pts, s.along, t, out var u); Sign("made.sign.uk.1", s, p, u * way, "zebra ahead, " + s.name); }
             }
-            foreach (var o in d.open)
+            // Schools and car parks, by the ground beside the road.
+            foreach (var s in d.streets)
             {
-                string kind = d.kinds[o.kind]; if (kind is not ("school" or "carpark") || o.pts.Length < 3) continue; int put = 0;
-                foreach (var s in d.streets)
+                if (s.cls is TownData.Cls.BackLane or TownData.Cls.Footpath or TownData.Cls.Game) continue;
+                foreach (string kind in s.cls == TownData.Cls.Close ? new[] { "carpark" } : new[] { "school", "carpark" })
                 {
-                    if (s.cls is TownData.Cls.BackLane or TownData.Cls.Footpath or TownData.Cls.Game || put >= (kind == "school" ? 6 : 2)) continue; float first = -1, last = -1;
-                    for (float t = 2; t < s.Length; t += 4) { var p = TownData.At(s.pts, s.along, t, out _); float g = 1e9f; for (int i = 0; i < o.pts.Length; i++) g = Mathf.Min(g, TownData.SegDist(p, o.pts[i], o.pts[(i + 1) % o.pts.Length], out _)); if (g < s.w / 2 + 12) { if (first < 0) first = t; last = t; } }
-                    if (first < 0 || last - first < 12) continue;
-                    foreach (int way in new[] { 1, -1 }) { float t = way > 0 ? Mathf.Max(7, first - 12) : Mathf.Min(s.Length - 7, last + 12); if (kind == "carpark") t = (first + last) / 2 - way * 7; var p = TownData.At(s.pts, s.along, t, out var u); if (Sign(kind == "school" ? "made.sign.uk.2" : "made.sign.uk.3", s, p, u * way, kind + " by " + s.name)) put++; }
+                    float first = -1, last = -1;
+                    for (float t = 2; t < s.Length; t += 4) { var p = TownData.At(s.pts, s.along, t, out var u); bool by = false; foreach (int k in new[] { -1, 1 }) { var q = p + Left(u) * (k * (s.Half + 5)); by |= d.kinds[d.KindAt(q.x, q.y)] == kind; } if (!by) continue; if (first < 0) first = t; last = t; }
+                    if (first < 0 || last - first < 10) continue;
+                    foreach (int way in new[] { 1, -1 }) { float t = kind == "carpark" ? (first + last) / 2 - way * 7 : way > 0 ? Mathf.Max(7, first - 14) : Mathf.Min(s.Length - 7, last + 14); var p = TownData.At(s.pts, s.along, t, out var u); Sign(kind == "school" ? "made.sign.uk.2" : "made.sign.uk.3", s, p, u * way, kind + " by " + s.name); }
                 }
             }
         }

@@ -56,6 +56,8 @@ namespace HardGraft.EditorTools
             // Next to be taken: whatever is nearest, so the same streets aren't built twice.
             var way = new List<Shot>(); while (shots.Count > 0) { int b = 0; if (way.Count > 0) for (int i = 1; i < shots.Count; i++) if ((shots[i].eye - way[way.Count - 1].eye).sqrMagnitude < (shots[b].eye - way[way.Count - 1].eye).sqrMagnitude) b = i; way.Add(shots[b]); shots.RemoveAt(b); }
             Directory.CreateDirectory(to); File.Delete(to + "/report.txt"); var sw = Stopwatch.StartNew(); string said; try { said = Take(to, way, 260, 1600, 900, true); } catch (System.Exception e) { said = e.ToString(); }
+            // Where the game puts what the plan doesn't: signs, bollards, boards.
+            var d = HardGraft.Game.TownPlan.TownData.Load(); if (d != null) { var all = new System.Text.StringBuilder(); foreach (var t in HardGraft.Game.TownPlan.TownExtras.Load(d)) all.Append(t.id).Append('|').Append(t.p.x.ToString("0.0", ci)).Append('|').Append(t.p.y.ToString("0.0", ci)).Append('|').Append(t.yaw.ToString("0", ci)).Append('|').Append(t.why).Append('\n'); File.WriteAllText("Logs/look/extras.txt", all.ToString()); }
             File.WriteAllText(to + "/report.txt", $"{way.Count} pictures in {sw.Elapsed.TotalSeconds:0} s\n{said}END\n");
         }
 

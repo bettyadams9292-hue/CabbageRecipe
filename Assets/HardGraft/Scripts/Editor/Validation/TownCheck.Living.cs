@@ -64,7 +64,7 @@ namespace HardGraft.EditorTools
                 foreach (var end in new[] { s.pts[0], s.pts[s.pts.Length - 1] })
                 {
                     bool road = false; foreach (int k in d.segsNear.In(Cells.At(new Vector3(end.x, 0, end.y)))) { ref var sg = ref d.segs[k]; var o = d.streets[sg.street]; if (o.cls != TownData.Cls.Footpath && o.cls != TownData.Cls.BackLane && TownData.SegDist(end, sg.a, sg.b, out _) < o.Half + 1) road = true; }
-                    if (!road || s.w < 1.8f) continue; mouth.count++; bool post = false; foreach (var t in TownExtras.all) if ((t.p - end).sqrMagnitude < 144 && t.id.StartsWith("made.")) { post = true; break; }
+                    if (!road || s.w < 1.8f) continue; mouth.count++; bool post = false; foreach (var t in TownExtras.all) if ((t.p - end).sqrMagnitude < 144 && (t.id.StartsWith("made.") || t.id == "ns198")) { post = true; break; }
                     foreach (int k in Around(d.boundsIn, end)) if (!post && TownData.SegDist(end, d.bounds[k].a, d.bounds[k].b, out _) < 1.2f) post = true;
                     if (!post) Bad(mouth, end, s.name + " is open to cars");
                 }

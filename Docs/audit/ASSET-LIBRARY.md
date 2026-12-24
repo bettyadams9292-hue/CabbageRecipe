@@ -68,19 +68,19 @@ Corrections the importer makes when a line asks: `flat` (panes and walls shaded 
 | 137 | Nettles | 1.17 x 0.88 x 0.79 | 7,990 | Not placed yet |  |
 | 139 | GrassTuftLong | 0.79 x 0.58 x 0.69 | 2,798 | Not placed yet |  |
 | 141 | ReedsBank | 1.4 x 1.8 x 0.9 | 2,114 | Not placed yet |  |
-| 143 | HedgePrivet | 2.0 x 1.2 x 0.6 | 1,972 | Not placed yet |  |
-| 144 | HedgeBeech | 2.0 x 1.7 x 0.7 | 1,972 | Not placed yet |  |
-| 145 | HedgeConifer | 2.0 x 2.4 x 0.9 | 1,972 | Not placed yet |  |
+| 143 | HedgePrivet | 2.0 x 1.2 x 0.6 | 1,972 | Leaves used on privet hedges |  |
+| 144 | HedgeBeech | 2.0 x 1.7 x 0.7 | 1,972 | Leaves used on beech hedges |  |
+| 145 | HedgeConifer | 2.0 x 2.4 x 0.9 | 1,972 | Leaves used on leylandii |  |
 | 149 | Daffodils | 0.8 x 0.39 x 0.59 | 2,800 | Not placed yet |  |
-| 173 | FenceClosePlain | 1.83 x 1.8 x 0.06 | 288 | Not placed yet |  |
-| 174 | FenceWaney | 1.83 x 1.6 x 0.08 | 888 | Not placed yet |  |
-| 175 | FenceHitMiss | 1.83 x 1.75 x 0.08 | 228 | Not placed yet |  |
-| 177 | WallBrickCoping | 2.0 x 0.75 x 0.28 | 76 | Not placed yet |  |
-| 179 | WallYardBrick | 2.0 x 2.0 x 0.24 | 48 | Not placed yet |  |
-| 180 | WallSandstone | 2.0 x 1.1 x 0.4 | 852 | Not placed yet |  |
-| 188 | PierBrick | 0.45 x 1.3 x 0.45 | 382 | Not placed yet |  |
+| 173 | FenceClosePlain | 1.83 x 1.8 x 0.06 | 288 | Not used: same as the boards in use |  |
+| 174 | FenceWaney | 1.83 x 1.6 x 0.08 | 888 | Panel used on waney fences |  |
+| 175 | FenceHitMiss | 1.83 x 1.75 x 0.08 | 228 | Panel used on hit-and-miss fences |  |
+| 177 | WallBrickCoping | 2.0 x 0.75 x 0.28 | 76 | Not used: brick is blurred |  |
+| 179 | WallYardBrick | 2.0 x 2.0 x 0.24 | 48 | Not used: brick is blurred |  |
+| 180 | WallSandstone | 2.0 x 1.1 x 0.4 | 852 | Not used: face blurred; its cock-and-hen top was copied |  |
+| 188 | PierBrick | 0.45 x 1.3 x 0.45 | 382 | Not used: piers drawn in each wall's own brick |  |
 | 193 | PillarBoxRed | 0.5 x 1.65 x 0.5 | 3,962 | Not placed yet |  |
-| 198 | BollardIron | 0.25 x 1.0 x 0.25 | 3,696 | Not placed yet |  |
+| 198 | BollardIron | 0.25 x 1.0 x 0.25 | 3,696 | High street, villa and Victorian bollards |  |
 | 245 | TerraceStoneBay | 5.6 x 9.1 x 8.9 | 2,496 | Victorian and Edwardian streets |  |
 | 246 | TynesideFlatsPlain | 6.4 x 8.75 x 8.72 | 3,410 | Terraces, pit rows |  |
 | 247 | TynesideFlatsEnd | 6.79 x 8.75 x 8.97 | 3,492 | Right-hand end of 246 rows |  |
