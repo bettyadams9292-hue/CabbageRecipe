@@ -355,6 +355,12 @@ namespace HardGraft.Game.Crime
             var fr = Ctx.areas.HereFrame;
             var p = Ctx.Player;
             var l = fr.Local(At(p));
+            if (fr.level?.raw?["house"]?["cell"] is Newtonsoft.Json.Linq.JObject room)
+            {
+                // The station has a floor plan: the cell's a room of its own.
+                float cx = (float)room["x"], cz = (float)room["z"], hw = (float)room["hw"] - 0.35f, hd = (float)room["hd"] - 0.35f;
+                var inside = fr.World(Mathf.Clamp(l.x, cx - hw, cx + hw), Mathf.Clamp(l.y, cz - hd, cz + hd)); p.pos.x = inside.x; p.pos.z = inside.z; return;
+            }
             var to = fr.World(Mathf.Clamp(l.x, cell.x - cell.hw + 0.35f, cell.x + cell.hw - 0.35f), Mathf.Min(l.y, cell.z + cell.hd - 0.35f));
             p.pos.x = to.x;
             p.pos.z = to.z;
@@ -487,7 +493,7 @@ namespace HardGraft.Game.Crime
                 if (r.guard)
                 {
                     var fr = Ctx.areas.HereFrame;
-                    Ctx.areas.SpawnLad("security", fr.World(Mathf.Clamp(fr.Local(Ctx.PlayerPos).x + 3, fr.minX + 0.5f, fr.maxX - 0.5f), 0.2f));
+                    Ctx.areas.SpawnLad("security", fr.World(Mathf.Clamp(fr.Local(Ctx.PlayerPos).x + 3, fr.minX + 0.5f, fr.maxX - 0.5f), Storeys.On ? fr.Local(Ctx.PlayerPos).y : 0.2f));
                     GameSession.Toast("A security guard steps out from the back.", "warn");
                 }
             }

@@ -14,12 +14,18 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Interiors (Part 7): the 21 homes are done (see the log). Next the pub, shops, offices, police station, gyms and basement, which are
-   still one strip of rooms each; then the shared stairs outside flats. Use the same plan format as `Tools/Interiors/houses.py`.
+1. The shared stairs and entrances outside the flats (homes and public places are done, see the log).
 2. Gate lock states (Part 8), then Netro (Part 13).
 3. Stains under sills and gutters, if the pictures ask for them.
 
 ## Development log
+- **24 Dec 22:40, public places (21: pub, its cellar and upstairs room, 11 shops, casino, three gyms, police station, fight club, basement):**
+  each was one long strip. Every one now has a laid-out plan (`Tools/Interiors/places.py` writes `public_plans.json`): counters with room
+  behind, stock rooms, changing cubicles, a snug and a back room in the pub, a custody corridor with a cell. Shop windows look onto a
+  street, by day or night. 30 named staff and contacts stand or sit at their places (`InteriorPeople.cs`; nobody was drawn before).
+  Every station, till, pickup and exit kept. Rejected: the library reception desk (reads INK FLOW), the round table (split top), the
+  storage bench, the full-height booth. Checked in the editor: every room, use and exit reached in all 21, pictures looked at.
+  **Not played:** staff, the cell, the pub and cellar fights, the camera indoors. Delete `public_plans.json` to go back.
 - **24 Dec 21:50, homes (your own house and all 20 for sale):** each was a corridor-like row of rooms 7.4 m deep. Every one now has a
   floor plan of its own on a believable footprint (`Tools/Interiors/houses.py` writes `house_plans.json`; plans drawn to `Logs/interiors`):
   terraces with stairs in the hall, back room and offshoot kitchen; a semi with three bedrooms; detached houses and mansions round a stair
@@ -113,6 +119,8 @@ at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
+- Most of the 30 staff indoors wear passer-by bodies, because only a few (Kez, Dodgy Del, Nails, Bev Okafor) have exported models of
+  their own. Export the rest from the browser game and they'll be used by name.
 - Roof terraces in the penthouse, Linden House and the Glasshouse are garden rooms for now (indoors has no outside yet). Garage and gym at 14 Tanner Road
   moved: gym upstairs at the back, garage behind the kitchen, basement through the door under the stairs.
 1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.

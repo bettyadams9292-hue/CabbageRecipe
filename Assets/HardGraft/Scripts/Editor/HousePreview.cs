@@ -18,7 +18,7 @@ namespace HardGraft.EditorTools
         {
             const string list = "Logs/look/rooms.txt", to = "Logs/photos/rooms"; if (Application.isPlaying || !File.Exists(list)) return;
             Directory.CreateDirectory(to); File.Delete(to + "/report.txt"); var said = new StringBuilder(); var ci = System.Globalization.CultureInfo.InvariantCulture;
-            var o = new Vector3(6000, 0, 6000); string built = null; GameObject root = null; var sun = new List<Light>();
+            var o = new Vector3(6000, 0, 6000); LevelData.Load(); string built = null; GameObject root = null; var sun = new List<Light>();
             var sky = RenderSettings.ambientSkyColor; var eq = RenderSettings.ambientEquatorColor; var gr = RenderSettings.ambientGroundColor; var mode = RenderSettings.ambientMode; bool fog = RenderSettings.fog; float shine = RenderSettings.reflectionIntensity;
             var cg = new GameObject("room camera") { hideFlags = HideFlags.HideAndDontSave }; var cam = cg.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.05f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
             var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp != null) urp.GetProperty("renderPostProcessing").SetValue(cg.AddComponent(urp), true);
@@ -47,9 +47,9 @@ namespace HardGraft.EditorTools
                     }
                     else if (built != f[1])
                     {
-                        if (root != null) Object.DestroyImmediate(root); InteriorBuilder.ResetReport(); string area = f[1].StartsWith("was ") ? f[1].Substring(4) : f[1] == "home" ? "home" : "property"; LevelData.Dress(area, f[1]); var lv = LevelData.Get(area);
+                        if (root != null) Object.DestroyImmediate(root); InteriorBuilder.ResetReport(); string area = f[1].StartsWith("was ") ? f[1].Substring(4) : LevelData.Houses?[f[1]] != null && LevelData.Levels.ContainsKey(f[1]) ? f[1] : "property"; LevelData.Dress(area, f[1]); var lv = LevelData.Get(area);
                         if (f[1].StartsWith("was ")) { var raw = (Newtonsoft.Json.Linq.JObject)Newtonsoft.Json.Linq.JObject.Parse(Resources.Load<TextAsset>("Data/levels").text)["levels"][area]; lv = raw.ToObject<LevelData.Level>(); lv.raw = raw; }
-                        root = new GameObject("house preview") { hideFlags = HideFlags.DontSave }; root.transform.position = o; var sw = System.Diagnostics.Stopwatch.StartNew(); InteriorBuilder.Build(lv, root.transform, HGAssetLibrary.Load()); built = f[1];
+                        root = new GameObject("house preview") { hideFlags = HideFlags.DontSave }; root.transform.position = o; var sw = System.Diagnostics.Stopwatch.StartNew(); InteriorBuilder.Build(lv, root.transform, HGAssetLibrary.Load()); built = f[1]; var folk = InteriorPeople.Fill(lv, root, o); if (folk != null) said.AppendLine(folk.Count + " people in; standing in for: " + string.Join(", ", HardGraft.Game.People.PeopleLooks.Missing));
                         said.AppendLine($"{built}: {sw.ElapsedMilliseconds} ms, {root.GetComponentsInChildren<Renderer>().Length} things drawn, {root.GetComponentsInChildren<Collider>().Length} solid\n{InteriorBuilder.Report()}");
                     }
                     int fl = (int)N(2); var life = root.GetComponentInChildren<HouseLife>(); float up = life != null ? fl * life.rise : 0; if (life != null) life.Show(fl, N(10));
@@ -76,11 +76,11 @@ namespace HardGraft.EditorTools
             if (Application.isPlaying) return; Directory.CreateDirectory("Logs/interiors"); var said = new StringBuilder(); var o = new Vector3(6000, 0, 6000); int bad = 0; LevelData.Load(); const float S = 0.12f, R = 0.28f;
             foreach (var kv in LevelData.Houses)
             {
-                string key = kv.Key, area = key == "home" ? "home" : "property"; LevelData.Dress(area, key); var lv = LevelData.Get(area); var root = new GameObject("house walk") { hideFlags = HideFlags.DontSave }; root.transform.position = o;
+                string key = kv.Key, area = LevelData.Levels.ContainsKey(key) ? key : "property"; LevelData.Dress(area, key); var lv = LevelData.Get(area); var root = new GameObject("house walk") { hideFlags = HideFlags.DontSave }; root.transform.position = o;
                 try
                 {
                     InteriorBuilder.Build(lv, root.transform, HGAssetLibrary.Load()); Physics.SyncTransforms(); Storeys.Enter(lv, o); var arena = new PhysicsArena(~0);
-                    var e = System.Array.Find(lv.entries, x => x.id == (key == "home" ? "door" : key)) ?? lv.entries[0]; var been = new Dictionary<(int, int, int), Vector3>(); var q = new Queue<Vector3>();
+                    var e = System.Array.Find(lv.entries, x => x.id == (key == "home" ? "door" : key)) ?? lv.entries[0]; InteriorPeople.Fill(lv, root, o); Physics.SyncTransforms(); var been = new Dictionary<(int, int, int), Vector3>(); var q = new Queue<Vector3>();
                     void Try(float x, float z, float from)
                     {
                         Storeys.Set(from); float y = Storeys.At(6000 + x, 6000 - z); if (Mathf.Abs(y - from) > 0.45f) return; var k = (Mathf.RoundToInt((x - e.x) / S), Mathf.RoundToInt((z - e.z) / S), Mathf.RoundToInt(y / 0.5f)); if (been.ContainsKey(k)) return;
@@ -90,16 +90,16 @@ namespace HardGraft.EditorTools
                     var miss = new List<string>(); bool Near(float x, float y, float z, float d) { foreach (var p in been.Values) if (Mathf.Abs(p.y - y) < 0.5f && (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z) < d * d) return true; return false; }
                     float rise = (float)lv.raw["house"]["rise"];
                     foreach (var r in lv.raw["house"]["rooms"]) { bool got = false; foreach (var p in been.Values) { if (Mathf.Abs(p.y - (int)r["f"] * rise) > 0.3f) continue; foreach (var a in r["rects"]) if (p.x > (float)a[0] && p.x < (float)a[1] && p.z > (float)a[2] && p.z < (float)a[3]) got = true; if (got) break; } if (!got) miss.Add("room " + r["label"] + " " + r["f"]); }
-                    foreach (var s in lv.stations) if (!Near(s.x, s.y, s.z, 0.8f)) miss.Add("use " + s.id); foreach (var s in lv.containers) if (!Near(s.x, s.y, s.z, 0.8f)) miss.Add("search " + s.id); foreach (var s in lv.exits) if (!Near(s.x, s.y, s.z, 0.8f)) miss.Add("way out " + s.id);
+                    foreach (var s in lv.stations ?? new LevelData.Station[0]) if (!Near(s.x, s.y, s.z, 0.8f)) miss.Add("use " + s.id + " " + s.label); foreach (var s in lv.containers ?? new LevelData.Container[0]) if (!Near(s.x, s.y, s.z, 0.8f)) miss.Add("search " + s.id); foreach (var s in lv.exits) if (!Near(s.x, s.y, s.z, 0.8f)) miss.Add("way out " + s.id);
                     // And nowhere outside the walls.
-                    int outside = 0; foreach (var p in been.Values) { bool inn = false; foreach (var r in lv.raw["house"]["rooms"]) foreach (var a in r["rects"]) if (p.x > (float)a[0] - 0.05f && p.x < (float)a[1] + 0.05f && p.z > (float)a[2] - 0.05f && p.z < (float)a[3] + 0.05f) inn = true; if (!inn) outside++; }
+                    int outside = 0; foreach (var p in been.Values) { bool inn = false; foreach (var d in lv.raw["house"]["doors"]) if ((string)d["kind"] == "up" || (string)d["kind"] == "down") { bool ax = (string)d["ax"] == "x"; if (Mathf.Abs(p.x - (float)d[ax ? "a" : "c"]) < 1 && Mathf.Abs(p.z - (float)d[ax ? "c" : "a"]) < 1) inn = true; /* the foot of its stairs */ } foreach (var r in lv.raw["house"]["rooms"]) foreach (var a in r["rects"]) if (p.x > (float)a[0] - 0.05f && p.x < (float)a[1] + 0.05f && p.z > (float)a[2] - 0.05f && p.z < (float)a[3] + 0.05f) inn = true; if (!inn) outside++; }
                     if (miss.Count > 0)
                         foreach (var d in lv.raw["house"]["doors"])
                         {
                             float dc = (float)d["c"], da = (float)d["a"], dy = (int)d["f"] * rise; bool ax = (string)d["ax"] == "x"; if ((string)d["kind"] != "door" && (string)d["kind"] != "arch") continue; var at = o + new Vector3(ax ? da : dc, dy + 1f, ax ? -dc : -da);
                             foreach (var hit in Physics.OverlapCapsule(at - Vector3.up * 0.35f, at + Vector3.up * 0.35f, R)) miss.Add($"door at {da:0.0},{dc:0.0} floor {d["f"]} stopped by {hit.name}");
                         }
-                    if (outside > 0) miss.Add(outside + " spots outside the walls"); if (miss.Count > 0) bad++; said.AppendLine($"{key}: {been.Count} spots, {((Newtonsoft.Json.Linq.JArray)lv.raw["house"]["rooms"]).Count} rooms, {lv.stations.Length} uses: " + (miss.Count == 0 ? "all reached" : "NOT REACHED " + string.Join(", ", miss)));
+                    if (outside > 0) miss.Add(outside + " spots outside the walls"); if (miss.Count > 0) bad++; said.AppendLine($"{key}: {been.Count} spots, {((Newtonsoft.Json.Linq.JArray)lv.raw["house"]["rooms"]).Count} rooms, {lv.stations?.Length ?? 0} uses: " + (miss.Count == 0 ? "all reached" : "NOT REACHED " + string.Join(", ", miss)));
                 }
                 catch (System.Exception ex) { bad++; said.AppendLine(key + ": " + ex); }
                 finally { Storeys.Leave(); Object.DestroyImmediate(root); }

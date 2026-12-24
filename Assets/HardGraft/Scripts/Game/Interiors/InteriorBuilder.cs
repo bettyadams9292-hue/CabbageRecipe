@@ -114,6 +114,7 @@ namespace HardGraft.Game
             dress = Child("Dressing");
             lights = Child("Lights");
             prof = MakeProfile();
+            if (L.raw?["house"] != null) prof.H = (float)L.raw["house"]["H"];
             H = prof.H;
         }
 
@@ -723,11 +724,16 @@ namespace HardGraft.Game
         void Stairs(Side s, Hole h, bool up)
         {
             var at = OnWall(s, h.c, 0f);
+            StairFlight(P(at.x, 0, at.y), Facing(-Inward(s)), h, up);
+        }
+
+        /// <summary>The flight itself, from a point on a wall: +Z of the turn is away from the room, into the stairwell.</summary>
+        void StairFlight(Vector3 at3, Quaternion turn, Hole h, bool up)
+        {
             var holder = new GameObject(up ? "Stairs up" : "Stairs down").transform;
             holder.SetParent(shell, false);
-            holder.localPosition = P(at.x, 0, at.y);
-            // Holder's +Z points away from the room (into the stairwell).
-            holder.localRotation = Facing(-Inward(s));
+            holder.localPosition = at3;
+            holder.localRotation = turn;
             var tread = theme == "basement" ? InteriorKit.Mat("#6a665e", 0.15f) : InteriorKit.Finish("boards", InteriorKit.C("#7a5a3a"), InteriorKit.C("#2a1a0e"), 0.3f);
             var well = InteriorKit.Finish("plaster", InteriorKit.C(theme == "basement" ? "#8a8278" : "#c8c0b0"), Color.gray, 0.05f);
             float w = h.w, run = 0.27f, rise = 0.18f;

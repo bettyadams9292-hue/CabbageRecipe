@@ -130,7 +130,7 @@ namespace HardGraft.Game
                 case "washmirror":
                 {
                     float z0 = -d / 2; InteriorKit.BoxC(t, "cabinet", new Vector3(0, 1.6f, z0 + 0.06f), new Vector3(0.56f, 0.62f, 0.12f), InteriorKit.Mat("#f1efe9", 0.5f));
-                    foreach (var s in new[] { -1, 1 }) InteriorKit.BoxC(t, "mirror", new Vector3(s * 0.139f, 1.6f, z0 + 0.122f), new Vector3(0.268f, 0.6f, 0.006f), InteriorKit.Mat(InteriorKit.C("#aebac2"), 0.97f, 1f));
+                    foreach (var s in new[] { -1, 1 }) InteriorKit.BoxC(t, "mirror", new Vector3(s * 0.139f, 1.6f, z0 + 0.122f), new Vector3(0.268f, 0.6f, 0.006f), InteriorKit.Mirror());
                     InteriorKit.BoxC(t, "glass shelf", new Vector3(0, 1.2f, z0 + 0.07f), new Vector3(0.5f, 0.012f, 0.12f), InteriorKit.Mat("#d2dcdc", 0.9f));
                     return 0f;
                 }
@@ -153,6 +153,21 @@ namespace HardGraft.Game
                     for (int i = 0; i < 7; i++) { float x = -w / 2 + 0.16f + i * (w - 0.3f) / 6, l = 0.2f + 0.05f * (i * 3 % 4); InteriorKit.BoxC(t, "tool", new Vector3(x, 1.78f - l / 2, bz + 0.025f), new Vector3(0.022f, l, 0.015f), steel); InteriorKit.BoxC(t, "grip", new Vector3(x, 1.78f - l - 0.04f, bz + 0.027f), new Vector3(0.032f, 0.1f, 0.022f), i % 2 == 0 ? red : timber); }
                     return 0.92f;
                 }
+                case "roundtable":
+                {
+                    // The library's round table has splits right through its top. A pub gets iron legs, a home a wooden pedestal.
+                    bool iron = theme == "pub"; float r = Mathf.Max(0.42f, w / 2), h = 0.75f; var wood = InteriorKit.Finish("boards", InteriorKit.C(iron ? "#5a3520" : pc.p.colour ?? "#8a5a32"), InteriorKit.C("#2a180c"), 0.55f); var leg = iron ? InteriorKit.Mat("#1c1c1e", 0.45f, 0.6f) : InteriorKit.Mat(pc.p.colour ?? "#8a5a32", 0.4f);
+                    InteriorKit.Cyl(t, "table top", new Vector3(0, h - 0.035f, 0), r, 0.035f, wood); InteriorKit.Cyl(t, "table edge", new Vector3(0, h - 0.05f, 0), r - 0.02f, 0.02f, leg); InteriorKit.Cyl(t, "column", new Vector3(0, 0.08f, 0), iron ? 0.035f : 0.055f, h - 0.13f, leg); InteriorKit.Cyl(t, "collar", new Vector3(0, h - 0.12f, 0), 0.12f, 0.07f, leg);
+                    for (int i = 0; i < 4; i++) { var g = new GameObject("foot").transform; g.SetParent(t, false); g.localRotation = Quaternion.Euler(0, 45 + i * 90, 0); var b = InteriorKit.BoxC(g, "foot", new Vector3(0, 0.07f, r * 0.36f), new Vector3(0.05f, 0.05f, r * 0.75f), leg); b.transform.localRotation = Quaternion.Euler(9f, 0, 0); InteriorKit.BoxC(g, "toe", new Vector3(0, 0.015f, r * 0.7f), new Vector3(0.07f, 0.03f, 0.08f), leg); }
+                    if (iron) { InteriorKit.Cyl(t, "beer mat", new Vector3(r * 0.4f, h, r * 0.2f), 0.048f, 0.003f, InteriorKit.Mat("#d8c890", 0.1f)); InteriorKit.Cyl(t, "beer mat", new Vector3(-r * 0.35f, h, -r * 0.3f), 0.048f, 0.003f, InteriorKit.Mat("#b03a2a", 0.1f)); if (pc.hash % 2 == 0) { InteriorKit.Cyl(t, "pint", new Vector3(r * 0.4f, h + 0.003f, r * 0.2f), 0.038f, 0.13f, InteriorKit.Mat("#b87a20", 0.8f)); InteriorKit.Cyl(t, "head", new Vector3(r * 0.4f, h + 0.133f, r * 0.2f), 0.038f, 0.014f, InteriorKit.Mat("#f2ead6", 0.2f)); } }
+                    return h;
+                }
+                case "barflap": InteriorKit.BoxC(t, "flap", new Vector3(0, 0.52f, 0), new Vector3(w, 1.04f, d), InteriorKit.Mat("#2e1a0e", 0.4f)); InteriorKit.BoxC(t, "flap top", new Vector3(0, 1.07f, 0), new Vector3(w + 0.2f, 0.06f, d), InteriorKit.Mat("#3a1e0c", 0.8f)); return 1.1f;
+                case "cellbunk":
+                    InteriorKit.BoxC(t, "bunk", new Vector3(0, 0.24f, 0), new Vector3(w, 0.48f, d), InteriorKit.Finish("concrete", InteriorKit.C("#a8aaa4"), InteriorKit.C("#8a8c86"), 0.2f));
+                    InteriorKit.BoxC(t, "mattress", new Vector3(0, 0.53f, 0.01f), new Vector3(w - 0.06f, 0.09f, d - 0.06f), InteriorKit.Mat("#24406a", 0.35f)); InteriorKit.BoxC(t, "pillow", new Vector3(-w / 2 + 0.25f, 0.6f, 0), new Vector3(0.36f, 0.07f, d - 0.16f), InteriorKit.Mat("#2c4c7c", 0.35f));
+                    InteriorKit.BoxC(t, "blanket", new Vector3(w * 0.22f, 0.585f, 0.01f), new Vector3(w * 0.5f, 0.03f, d - 0.04f), InteriorKit.Finish("carpet", InteriorKit.C("#7a7c80"), Color.gray, 0.02f)); return 0.6f;
+                case "plaindesk": Desk(t, w, d, 0.75f, "#8a8c88"); { var tel = InteriorProps.Find(lib, "DeskTelephone"); if (tel != null) Item(t, tel, new Vector3(w * 0.3f, 0.75f, 0), 0f, 0.2f); } return 0.75f;
                 case "cinema":
                     InteriorKit.BoxC(t, "screen frame", new Vector3(0, 1.45f, -d / 2 + 0.03f), new Vector3(w, w * 0.5f, 0.05f), InteriorKit.Mat("#0c0c0e", 0.2f));
                     InteriorKit.BoxC(t, "screen", new Vector3(0, 1.45f, -d / 2 + 0.058f), new Vector3(w - 0.12f, w * 0.5f - 0.12f, 0.004f), InteriorKit.Glow(InteriorKit.C("#8a9ab0"), 0.55f));
@@ -177,6 +192,7 @@ namespace HardGraft.Game
                 case "tv": return Telly(pc);
                 case "deskTop":
                 {
+                    if (house != null) return PublicCounter(pc);
                     float top = modelH > 0 ? modelH : 1.05f;
                     if (modelH <= 0) Counter(t, w, d, top, InteriorKit.Mat("#2a2a2e", 0.4f), InteriorKit.Mat("#e8e4dc", 0.6f));
                     var till = InteriorProps.Find(lib, "PosTerminal", "CashBox");
@@ -214,7 +230,7 @@ namespace HardGraft.Game
                     return top;
                 }
                 case "lamp":
-                    if (modelH > 0) return modelH;
+                    if (modelH > 0 || pc.p.item == "wall_light") return Mathf.Max(0, modelH);
                     InteriorKit.Cyl(t, "base", Vector3.zero, 0.14f, 0.03f, InteriorKit.Mat("#2a2a2a", 0.5f, 0.7f));
                     InteriorKit.Cyl(t, "pole", Vector3.zero, 0.015f, 1.45f, InteriorKit.Mat("#2a2a2a", 0.5f, 0.7f));
                     InteriorKit.Cyl(t, "shade", new Vector3(0, 1.35f, 0), 0.18f, 0.28f, InteriorKit.Mat(InteriorKit.C("#e8dcc0"), 0.2f, 0f, null, InteriorKit.C("#ffd8a0") * 0.5f));
@@ -307,6 +323,32 @@ namespace HardGraft.Game
         }
 
         // ------------------------------------------------------------------ helpers
+
+        /// <summary>A shop's own counter: front panels and top in its colours, a till, the odd thing by it. (The library's desk has another firm's name painted on it.)</summary>
+        float PublicCounter(PC pc)
+        {
+            var t = pc.t; float w = pc.w, d = pc.d, h = 1.02f; bool desk = (pc.p.item ?? "").StartsWith("police"); string front, inset, top;
+            switch (L.id)
+            {
+                case "clothes_shop": front = "#17181a"; inset = "#24262a"; top = "#e4e2dc"; break;
+                case "barber_shop": front = "#3a2618"; inset = "#4a3222"; top = "#1c1a18"; break;
+                case "tattoo_studio": front = "#1c1c1e"; inset = "#5a1a1c"; top = "#2a2a2c"; break;
+                case "gym_store": front = "#1a1b1d"; inset = "#5a9a2c"; top = "#2c2e30"; break;
+                case "grow_shop": front = "#8a6c46"; inset = "#a8875a"; top = "#d8d4c8"; break;
+                case "furniture_shop": front = "#2a4a3a"; inset = "#34584a"; top = "#a87c4e"; break;
+                case "car_dealer": front = "#d8dadc"; inset = "#1f4fa8"; top = "#2a2c30"; break;
+                case "bike_shop": front = "#232427"; inset = "#d8651a"; top = "#3a3c40"; break;
+                case "jeweller": front = "#15161b"; inset = "#20222c"; top = "#5a4422"; break;
+                default: front = desk ? "#6d8296" : "#5a4028"; inset = desk ? "#8195a8" : "#6a4c30"; top = desk ? "#c9cdd0" : "#2e2a26"; break;
+            }
+            var fm = InteriorKit.Mat(front, 0.35f); var im = InteriorKit.Mat(inset, 0.35f); var tm = InteriorKit.Mat(top, 0.55f); if (desk) h = 1.1f;
+            InteriorKit.BoxC(t, "counter", new Vector3(0, (h - 0.05f) / 2, 0), new Vector3(w, h - 0.05f, d), fm); InteriorKit.BoxC(t, "counter top", new Vector3(0, h - 0.025f, 0.02f), new Vector3(w + 0.06f, 0.05f, d + 0.08f), tm); InteriorKit.BoxC(t, "kick", new Vector3(0, 0.05f, d / 2 + 0.002f), new Vector3(w, 0.1f, 0.01f), InteriorKit.Mat("#111112", 0.3f));
+            int n = Mathf.Max(2, Mathf.RoundToInt(w / 0.62f)); for (int i = 0; i < n; i++) InteriorKit.BoxC(t, "panel", new Vector3(-w / 2 + w * (i + 0.5f) / n, h * 0.53f, d / 2 + 0.006f), new Vector3(w / n - 0.09f, h * 0.68f, 0.014f), im);
+            if (desk) { InteriorKit.BoxC(t, "screen", new Vector3(-w * 0.2f, h + 0.45f, 0.05f), new Vector3(w * 0.55f, 0.9f, 0.02f), InteriorKit.Glass(0.18f)); InteriorKit.BoxC(t, "screen rail", new Vector3(-w * 0.2f, h + 0.91f, 0.05f), new Vector3(w * 0.55f, 0.03f, 0.04f), InteriorKit.Mat("#8a8e92", 0.6f, 0.8f)); }
+            var till = InteriorProps.Find(lib, desk ? "Monitor" : "PosTerminal", "CashBox"); if (till != null) Item(t, till, new Vector3(w * 0.27f, h, -d * 0.12f), 180f, desk ? 0.5f : 0.32f);
+            var tel = InteriorProps.Find(lib, "DeskTelephone"); if (tel != null && (desk || pc.hash % 2 == 0)) Item(t, tel, new Vector3(w * 0.02f, h, -d * 0.15f), 180f, 0.2f);
+            InteriorKit.BoxC(t, "papers", new Vector3(-w * 0.33f, h + 0.008f, -0.02f), new Vector3(0.21f, 0.015f, 0.29f), InteriorKit.Mat("#eceae4", 0.2f)); InteriorKit.BoxC(t, "card reader", new Vector3(w * 0.1f, h + 0.02f, d * 0.22f), new Vector3(0.08f, 0.035f, 0.15f), InteriorKit.Mat("#232528", 0.5f)); return h;
+        }
 
         void Counter(Transform t, float w, float d, float h, Material body, Material top)
         {
@@ -483,8 +525,8 @@ namespace HardGraft.Game
                 if (stool != null) Item(t, stool, new Vector3(x, 0, d / 2 + 0.45f), 0f, 0.77f, true);
                 else InteriorKit.Cyl(t, "stool", new Vector3(x, 0, d / 2 + 0.45f), 0.18f, 0.75f, InteriorKit.Mat("#3a1e0c", 0.5f));
             // The back bar against the wall behind: shelves of optics and bottles over a mirror (LevelView.interior, pub).
-            float toWall = (pc.p.z - back);
-            if (pc.dir.y > 0.5f && toWall > d / 2 + 0.6f)
+            float toWall = pc.raw?["toWall"] != null ? (float)pc.raw["toWall"] : pc.p.z - back;
+            if ((pc.dir.y > 0.5f || pc.raw?["toWall"] != null) && toWall > d / 2 + 0.6f)
             {
                 float bz = -toWall + 0.2f;
                 InteriorKit.BoxC(t, "back counter", new Vector3(0, 0.45f, bz + 0.1f), new Vector3(w, 0.9f, 0.45f), wood);
@@ -710,7 +752,7 @@ namespace HardGraft.Game
             var t = pc.t;
             float w = pc.w, d = Mathf.Max(pc.d, 0.4f);
             // Away from every wall it's an island gondola: stocked both sides, the spine down its middle.
-            bool island = !racking && pc.p.z - back > 1.2f && front - pc.p.z > 1.3f && pc.p.x - minX > 1.0f && maxX - pc.p.x > 1.0f;
+            bool island = house != null ? pc.raw?["island"] != null : !racking && pc.p.z - back > 1.2f && front - pc.p.z > 1.3f && pc.p.x - minX > 1.0f && maxX - pc.p.x > 1.0f;
             if (island) d = Mathf.Max(d, 0.8f);
             bool wood = theme == "pawn" || theme == "pub" || theme == "furniture_store";
             var frame = racking ? InteriorKit.Mat("#2a4a9a", 0.4f, 0.6f) : wood ? InteriorKit.Mat("#4a3420", 0.35f) : InteriorKit.Mat("#e8e8e8", 0.5f, 0.4f);
@@ -844,7 +886,7 @@ namespace HardGraft.Game
             InteriorKit.BoxC(t, "side", new Vector3(w / 2, h / 2, 0), new Vector3(0.05f, h, d), panel);
             InteriorKit.Cyl(t, "curtain rail", new Vector3(-w / 2, h - 0.05f, d / 2), 0.012f, w, InteriorKit.Mat("#c8c8cc", 0.8f, 1f), Vector3.right);
             InteriorKit.BoxC(t, "curtain", new Vector3(-w / 4, (h - 0.05f) / 2 + 0.05f, d / 2), new Vector3(w / 2, h - 0.2f, 0.04f), InteriorKit.Finish("carpet", InteriorKit.C("#1a1a1a"), Color.black, 0.05f));
-            InteriorKit.BoxC(t, "mirror", new Vector3(0, 1.2f, -d / 2 + 0.03f), new Vector3(0.5f, 1.3f, 0.01f), InteriorKit.Mat(InteriorKit.C("#a8b8c8"), 0.95f, 0.9f));
+            InteriorKit.BoxC(t, "mirror", new Vector3(0, 1.2f, -d / 2 + 0.03f), new Vector3(0.5f, 1.3f, 0.01f), InteriorKit.Mirror());
             InteriorKit.BoxC(t, "seat", new Vector3(w / 2 - 0.2f, 0.45f, 0), new Vector3(0.35f, 0.05f, 0.5f), InteriorKit.Mat("#5a3a22", 0.4f));
             return h;
         }
@@ -986,7 +1028,7 @@ namespace HardGraft.Game
             if (y0 > 0.3f) h = Mathf.Min(h, 1.3f);
             float z = -pc.d / 2 + 0.02f;
             InteriorKit.BoxC(t, "frame", new Vector3(0, y0 + h / 2, z), new Vector3(w + 0.06f, h + 0.06f, 0.03f), InteriorKit.Mat("#2a2a2e", 0.5f, 0.6f));
-            InteriorKit.BoxC(t, "glass", new Vector3(0, y0 + h / 2, z + 0.017f), new Vector3(w, h, 0.005f), InteriorKit.Mat(InteriorKit.C("#b8c4cc"), 0.98f, 1f));
+            InteriorKit.BoxC(t, "glass", new Vector3(0, y0 + h / 2, z + 0.017f), new Vector3(w, h, 0.005f), InteriorKit.Mirror());
             return 0f;
         }
 
@@ -1118,6 +1160,14 @@ namespace HardGraft.Game
         float Wrestling(PC pc)
         {
             var t = pc.t;
+            if (L.id == "fight_club")
+            {
+                // No club badge here: old judo mats gone brown, taped where they've split, a rope round them.
+                for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) InteriorKit.BoxC(t, "mat", new Vector3((i - 1.5f) * pc.w / 4, 0.025f, (j - 1) * pc.d / 3), new Vector3(pc.w / 4 - 0.02f, 0.05f, pc.d / 3 - 0.02f), InteriorKit.Finish("resin", InteriorKit.C(new[] { "#4a2622", "#40302a", "#51302a", "#38302c" }[(i * 3 + j * 5) % 4]), Color.black, 0.12f));
+                InteriorKit.BoxC(t, "tape", new Vector3(pc.w / 8, 0.052f, 0.3f), new Vector3(0.07f, 0.002f, pc.d * 0.6f), InteriorKit.Mat("#8a8a84", 0.3f)); InteriorKit.BoxC(t, "tape", new Vector3(-0.6f, 0.052f, -pc.d / 6), new Vector3(pc.w * 0.5f, 0.002f, 0.07f), InteriorKit.Mat("#8a8a84", 0.3f));
+                foreach (var s in new[] { -1, 1 }) { InteriorKit.Cyl(t, "rope", new Vector3(-pc.w / 2 - 0.15f, 0.03f, s * (pc.d / 2 + 0.15f)), 0.03f, pc.w + 0.3f, InteriorKit.Mat("#a08a5c", 0.1f), Vector3.right); InteriorKit.Cyl(t, "rope", new Vector3(s * (pc.w / 2 + 0.15f), 0.03f, -pc.d / 2 - 0.15f), 0.03f, pc.d + 0.3f, InteriorKit.Mat("#a08a5c", 0.1f), Vector3.forward); }
+                return 0.05f;
+            }
             Mat(pc, "#1f4fa8", null);
             float r = Mathf.Min(pc.w, pc.d) / 2 - 0.2f;
             InteriorKit.Cyl(t, "circle", new Vector3(0, 0.03f, 0), r, 0.004f, InteriorKit.Mat("#e8e4dc", 0.3f));
@@ -1153,9 +1203,11 @@ namespace HardGraft.Game
             var e = InteriorProps.Pick(lib, pc.hash, "WoodenCrate");
             float s = Mathf.Min(pc.w, pc.d) * 0.95f;
             int n = 1 + pc.hash % 2;
+            // The second stands on the lid of the first, however tall the crate is.
+            float lid = e != null ? e.size.y * s / Mathf.Max(0.01f, Mathf.Max(e.size.x, Mathf.Max(e.size.y, e.size.z))) : s;
             for (int i = 0; i <= n; i++)
             {
-                var pos = new Vector3(i == 2 ? 0.05f : 0, i == 0 ? 0 : (i == 1 ? s : 0), i == 2 ? 0 : 0);
+                var pos = new Vector3(i == 2 ? 0.05f : 0, i == 0 ? 0 : (i == 1 ? lid : 0), 0);
                 if (i == 2) break;
                 if (e != null) Item(t, e, pos, i * 11f, s);
                 else InteriorKit.BoxC(t, "crate", pos + new Vector3(0, s / 2, 0), Vector3.one * s, InteriorKit.Finish("boards", InteriorKit.C("#a8885a"), InteriorKit.C("#5a4028"), 0.1f));
@@ -1501,7 +1553,7 @@ namespace HardGraft.Game
                     if (L.props != null) foreach (var p in L.props)
                             if (p.kind == "basin" && p.x > f.x0 && p.x < f.x1)
                             {
-                                GBox(dress, "mirror", p.x - 0.31f, p.x + 0.31f, 1.3f, 1.85f, back, back + 0.03f, InteriorKit.Mat(InteriorKit.C("#b8c4cc"), 0.98f, 1f));
+                                GBox(dress, "mirror", p.x - 0.31f, p.x + 0.31f, 1.3f, 1.85f, back, back + 0.03f, InteriorKit.Mirror());
                                 GBox(dress, "shelf", p.x - 0.31f, p.x + 0.31f, 1.22f, 1.25f, back, back + 0.12f, InteriorKit.Mat("#f4f2ec", 0.4f));
                             }
                 }
@@ -1527,7 +1579,7 @@ namespace HardGraft.Game
                 }
                 if (f.label == "Gym")
                 {
-                    GBox(dress, "gym mirror", (f.x0 + f.x1) / 2 - 2.7f, (f.x0 + f.x1) / 2 + 0.3f, 0.6f, 2.2f, back, back + 0.03f, InteriorKit.Mat(InteriorKit.C("#b8c4cc"), 0.98f, 1f));
+                    GBox(dress, "gym mirror", (f.x0 + f.x1) / 2 - 2.7f, (f.x0 + f.x1) / 2 + 0.3f, 0.6f, 2.2f, back, back + 0.03f, InteriorKit.Mirror());
                     GBox(dress, "rubber floor", f.x0 + 0.1f, f.x1 - 0.1f, 0f, 0.012f, back, back + 2.0f, InteriorKit.Finish("resin", InteriorKit.C("#141416"), Color.black, 0.1f));
                 }
                 if (f.label == "Garage")

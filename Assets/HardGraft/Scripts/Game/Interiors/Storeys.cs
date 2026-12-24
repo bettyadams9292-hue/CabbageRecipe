@@ -13,6 +13,7 @@ namespace HardGraft.Game
     {
         struct Flight { public float x0, x1, z0, z1, y0; }
         static readonly List<Flight> flights = new List<Flight>();
+        static readonly List<(Rect r, int f)> rooms = new List<(Rect, int)>();
         static Vector3 origin;
         static float minX, maxX, minZ, maxZ, rise;
 
@@ -23,16 +24,25 @@ namespace HardGraft.Game
         /// <summary>The house at this origin is the one you're in (null: you aren't in one).</summary>
         public static void Enter(LevelData.Level lv, Vector3 at)
         {
-            flights.Clear(); On = false; Level = 0;
+            Leave();
             if (!(lv?.raw?["house"] is JObject h)) return;
             origin = at; rise = (float)h["rise"];
             minX = lv.bounds.minX; maxX = lv.bounds.maxX; minZ = lv.bounds.minZ; maxZ = lv.bounds.maxZ;
             foreach (var t in (JArray)h["stairs"])
                 flights.Add(new Flight { x0 = (float)t["x0"] - 0.12f, x1 = (float)t["x1"] + 0.12f, z0 = (float)t["z0"], z1 = (float)t["z1"], y0 = (int)t["f"] * rise });
+            foreach (var r in (JArray)h["rooms"]) foreach (var q in (JArray)r["rects"]) rooms.Add((Rect.MinMaxRect((float)q[0], (float)q[2], (float)q[1], (float)q[3]), (int)r["f"]));
             On = true;
         }
 
-        public static void Leave() { flights.Clear(); On = false; Level = 0; }
+        /// <summary>Is a world point inside a room on this floor (never in the wall, or out the other side of it)? True where there are no plans to go by.</summary>
+        public static bool Indoors(float wx, float wz)
+        {
+            if (!On) return true; int f = Mathf.RoundToInt(Level / rise); var p = new Vector2(wx - origin.x, origin.z - wz);
+            foreach (var (r, on) in rooms) if (on == f && r.Contains(p)) return true;
+            return false;
+        }
+
+        public static void Leave() { flights.Clear(); rooms.Clear(); On = false; Level = 0; }
 
         /// <summary>Put down on a floor (coming in by a door, waking up in bed).</summary>
         public static void Set(float y) => Level = On ? y : 0;

@@ -99,7 +99,10 @@ namespace HardGraft.Game
                 Levels[kv.Key] = lv;
             }
             Houses = Resources.Load<TextAsset>("Data/house_plans") is TextAsset plans ? JObject.Parse(plans.text) : null;
+            // The pub, shops, gyms, casino, station and cellars, the same way (Tools/Interiors/places.py).
+            if (Resources.Load<TextAsset>("Data/public_plans") is TextAsset places) { Houses ??= new JObject(); foreach (var kv in JObject.Parse(places.text)) Houses[kv.Key] = kv.Value; }
             Dress("home", null);
+            if (Houses != null) foreach (var kv in Houses) if (kv.Key != "home" && Levels.ContainsKey(kv.Key)) Dress(kv.Key, null);
             Profiles = root["districts"].ToObject<Dictionary<string, StreetProfile>>(ser);
             Strip = root["strip"].ToObject<List<string>>();
             SideStreets = (JObject)root["sideStreets"];
@@ -118,9 +121,9 @@ namespace HardGraft.Game
         public static void Dress(string area, string entry)
         {
             Load();
-            if (Houses == null || Levels == null || area != "home" && area != "property") return;
+            if (Houses == null || Levels == null || area != "property" && Houses[area] == null) return;
             if (!Levels.TryGetValue(area, out var was)) return;
-            string key = area == "home" ? "home" : entry != null && Houses[entry] != null ? entry : "h_tanner_9";
+            string key = area != "property" ? area : entry != null && Houses[entry] != null ? entry : "h_tanner_9";
             if (!(Houses[key] is JObject plan) || (string)was.raw["planOf"] == key) return;
             var o = (JObject)plan.DeepClone(); o["planOf"] = key;
             if (area == "property")

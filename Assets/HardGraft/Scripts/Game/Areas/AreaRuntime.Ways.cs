@@ -190,6 +190,7 @@ namespace HardGraft.Game.Areas
                 interiorRoot = BuildInterior(lv);
                 interior = new Live { frame = AreaFrame.Interior(area, lv, interiorOrigin), root = interiorRoot };
                 SetUpArea(interior);
+                try { InteriorPeople.Fill(lv, interiorRoot, interiorOrigin); } catch (Exception e) { Debug.LogWarning("[areas] nobody in at " + lv.id + ": " + e.Message); }
             }
             Place(area, entry, out var at, out var yaw, true);
             Teleport(at, yaw);

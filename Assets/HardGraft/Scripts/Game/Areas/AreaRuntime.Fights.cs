@@ -138,6 +138,8 @@ namespace HardGraft.Game.Areas
         float SpawnZ(Live a, int i)
         {
             var b = a.level.bounds;
+            // In a room with a floor plan they come at you from round about where you are, not along the front wall.
+            if (Storeys.On) return Mathf.Clamp(a.frame.Local(PlayerPos).y + new[] { 0f, 1.4f, -1.4f, 0.7f, -0.7f }[i % 5], b.minZ + 0.7f, b.maxZ - 0.7f);
             float[] lanes = { 0, b.minZ + 0.7f, b.maxZ - 0.6f, -0.8f, 0.8f };
             return lanes[i % lanes.Length];
         }
@@ -146,13 +148,13 @@ namespace HardGraft.Game.Areas
         Vector3 FreeSpot(Vector3 at)
         {
             const float BODY = 0.35f;
-            if (!world.Arena.Blocked(at.x, at.z, BODY)) return at;
-            for (float r = 0.3f; r <= 5f; r += 0.3f)
+            if (!world.Arena.Blocked(at.x, at.z, BODY) && Storeys.Indoors(at.x, at.z)) return at;
+            for (float r = 0.3f; r <= (Storeys.On ? 12f : 5f); r += 0.3f)
                 for (int k = 0; k < 16; k++)
                 {
                     float ang = k / 16f * Mathf.PI * 2;
                     var p = at + new Vector3(Mathf.Cos(ang) * r, 0, Mathf.Sin(ang) * r);
-                    if (!world.Arena.Blocked(p.x, p.z, BODY)) return p;
+                    if (!world.Arena.Blocked(p.x, p.z, BODY) && Storeys.Indoors(p.x, p.z)) return p;
                 }
             return at;
         }

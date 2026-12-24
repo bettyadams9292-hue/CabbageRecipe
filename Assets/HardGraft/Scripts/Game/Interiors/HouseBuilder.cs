@@ -15,6 +15,8 @@ namespace HardGraft.Game
         const float In = 0.05f, Outer = 0.28f;
         JObject house;
         float rise;
+        bool open;      // a public place: shopfronts, signs, no curtains
+        Material trimMat;
         HouseLife life;
         readonly Dictionary<string, JObject> roomOf = new Dictionary<string, JObject>();
         readonly Dictionary<int, Transform> floorProps = new Dictionary<int, Transform>();
@@ -23,13 +25,13 @@ namespace HardGraft.Game
 
         GameObject RunHouse()
         {
-            house = (JObject)L.raw["house"]; rise = F(house, "rise");
+            house = (JObject)L.raw["house"]; rise = F(house, "rise"); open = house["public"] != null; trimMat = InteriorKit.Mat((string)house["trim"] ?? "#f1efe8", 0.45f);
             life = root.gameObject.AddComponent<HouseLife>(); life.rise = rise;
             foreach (JObject r in (JArray)house["rooms"]) roomOf[(string)r["id"]] = r;
             HouseFloors(); HouseWalls(); HouseStairs();
             foreach (JObject d in (JArray)house["doors"]) HouseDoor(d);
             foreach (JObject w in (JArray)house["windows"]) HouseWindow(w);
-            BuildProps(); HouseDress(); HouseLights();
+            BuildProps(); HouseDress(); if (open) PublicDress(); HouseLights();
             InteriorKit.Combine(shell); InteriorKit.Combine(dress);
             life.Now();
             return root.gameObject;
@@ -50,6 +52,7 @@ namespace HardGraft.Game
         Material RoomWall(string id)
         {
             if (id == null || !roomOf.TryGetValue(id, out var r)) return InteriorKit.Mat("#e9e6de", 0.1f);
+            if (Custom((string)r["wall"], 0.08f) is Material own) return own;
             var fin = Finishes.Get((string)r["wall"]);
             if (fin == null) return InteriorKit.Mat("#e8dcc0", 0.1f);
             // Paint is its own colour (Finish multiplies a painted wall's colour by itself, which turns stone to near black).
@@ -60,11 +63,21 @@ namespace HardGraft.Game
         Material RoomFloor(JObject r)
         {
             string id = (string)r["floor"];
+            if (id == "pubcarpet") return InteriorKit.Finish("casino", InteriorKit.C("#3c1c20"), InteriorKit.C("#27333a"), 0.03f);
+            if (Custom(id, id != null && (id.StartsWith("boards") || id.StartsWith("resin")) ? 0.32f : 0.5f) is Material own) return own;
             if (id == "gym") return InteriorKit.Finish("resin", InteriorKit.C("#3b3c3e"), Color.black, 0.15f);
             if (id == "concrete") return InteriorKit.Finish("concrete", InteriorKit.C("#7a7874"), InteriorKit.C("#5a5854"), 0.12f);
             var fin = Finishes.Get(id);
             if (fin == null) return InteriorKit.Finish("boards", InteriorKit.C("#9a7a5a"), InteriorKit.C("#3a2a1a"), 0.35f);
             return InteriorKit.Finish(fin.pattern, fin.a, fin.b, fin.pattern == "carpet" ? 0.02f : fin.pattern == "boards" ? 0.32f : 0.5f);
+        }
+
+        /// <summary>A finish written out as pattern|colour|colour.</summary>
+        static Material Custom(string s, float smooth)
+        {
+            if (s == null || s.IndexOf('|') < 0) return null; var f = s.Split('|'); Color a = InteriorKit.C(f[1]), b = InteriorKit.C(f[2]);
+            if (f[0] == "paint") return InteriorKit.Mat(Color.white, 0.07f, 0f, InteriorKit.Tex("plaster", a, b));
+            return InteriorKit.Finish(f[0], a, b, f[0] == "carpet" || f[0] == "casino" || f[0] == "brick" || f[0] == "stripes" ? 0.03f : f[0] == "metro" ? 0.6f : smooth);
         }
 
         /// <summary>The part of a floor that's cut away over the stairs.</summary>
@@ -106,7 +119,7 @@ namespace HardGraft.Game
 
         void HouseFloors()
         {
-            var white = InteriorKit.Finish("plaster", InteriorKit.C("#efece4"), Color.gray, 0.04f);
+            var white = InteriorKit.Finish("plaster", InteriorKit.C((string)house["top"] == "steel" ? "#8a8c8e" : (string)house["top"] == "joists" ? "#5a4a3a" : "#efece4"), Color.gray, 0.04f);
             foreach (var r in roomOf.Values)
             {
                 int f = (int)r["f"]; float y = f * rise; var m = RoomFloor(r);
@@ -130,7 +143,7 @@ namespace HardGraft.Game
 
         void HouseWalls()
         {
-            var walls = (JArray)house["walls"]; var plaster = InteriorKit.Mat("#ece9e1", 0.08f); var skirt = InteriorKit.Mat("#f1efe8", 0.4f);
+            var walls = (JArray)house["walls"]; var plaster = InteriorKit.Mat("#ece9e1", 0.08f); var skirt = trimMat;
             foreach (JObject w in walls)
             {
                 int f = (int)w["f"]; string ax = (string)w["ax"], A = (string)w["A"], B = (string)w["B"];
@@ -247,7 +260,7 @@ namespace HardGraft.Game
         void HouseDoor(JObject d)
         {
             string kind = (string)d["kind"], A = SideRoom(d, -1), B = SideRoom(d, 1); float w = F(d, "w"), h = F(d, "y1");
-            var white = InteriorKit.Mat("#f1efe8", 0.45f);
+            var white = trimMat;
             // The room it opens into: never the hall or landing if there's a choice.
             int into = A == null ? 1 : B == null ? -1 : Passage(roomOf[B]) && !Passage(roomOf[A]) ? -1 : 1;
             var t = OnHouseWall(d, into, "Door " + kind);
@@ -261,6 +274,19 @@ namespace HardGraft.Game
                 InteriorKit.BoxC(t, "architrave", new Vector3(0, h + 0.03f, z), new Vector3(w, 0.07f, 0.02f), white);
             }
             if (kind == "arch") return;
+            if (kind == "up" || kind == "down")
+            {
+                var hole = new Hole { c = 0, w = w, y0 = 0, y1 = h, kind = kind }; StairFlight(t.localPosition + t.localRotation * new Vector3(0, 0, back), t.localRotation * Quaternion.Euler(0, 180, 0), hole, kind == "up"); Shut(t, w, h, back - 0.75f); return;
+            }
+            if (kind == "shop") { ShopDoor(t, w, h); return; }
+            if (kind == "plain") { Leaf(t, new Vector3(0, 0, -0.03f), 0, w - 0.05f, h - 0.03f, InteriorKit.Mat(open ? "#5a3a24" : "#f1efe8", 0.4f), 1); Shut(t, w, h, -0.12f); return; }
+            if (kind == "cell")
+            {
+                // A steel cell door stood open: a hatch at eye height, a big lock.
+                var g = new GameObject("cell door").transform; g.SetParent(t, false); g.localPosition = new Vector3(-w / 2 + 0.03f, 0, In); g.localRotation = Quaternion.Euler(0, -86, 0); var steel = InteriorKit.Mat("#4d6273", 0.45f, 0.4f); var dark = InteriorKit.Mat("#23282d", 0.5f, 0.6f);
+                InteriorKit.BoxC(g, "leaf", new Vector3(w / 2, h / 2, 0), new Vector3(w - 0.04f, h - 0.02f, 0.06f), steel); foreach (var s in new[] { -1, 1 }) { InteriorKit.BoxC(g, "hatch", new Vector3(w / 2, 1.5f, s * 0.032f), new Vector3(0.36f, 0.16f, 0.01f), dark); InteriorKit.BoxC(g, "lock", new Vector3(w - 0.12f, 1.05f, s * 0.04f), new Vector3(0.12f, 0.24f, 0.03f), dark); foreach (var y in new[] { 0.35f, 1.0f, 1.85f }) InteriorKit.BoxC(g, "rib", new Vector3(w / 2, y, s * 0.033f), new Vector3(w - 0.1f, 0.03f, 0.008f), steel); }
+                return;
+            }
             if (kind == "shutter")
             {
                 // Steel laths, their guides and the roll over the top (the library's shutter is a crumpled black sheet).
@@ -330,14 +356,16 @@ namespace HardGraft.Game
         {
             int side = SideRoom(o, 1) != null ? 1 : -1; string id = SideRoom(o, side); if (id == null) return;
             string label = (string)roomOf[id]["label"]; bool frosted = (string)o["kind"] == "frosted"; float w = F(o, "w"), y0 = F(o, "y0"), y1 = F(o, "y1"), hh = y1 - y0, ym = (y0 + y1) / 2;
+            if ((string)o["kind"] == "shopfront") { ShopWindow(o, side); return; }
             var t = OnHouseWall(o, side, "Window"); var frame = InteriorKit.Mat("#f3f2ee", 0.55f); float gz = -0.16f;
-            var pane = InteriorKit.BoxC(t, "glass", new Vector3(0, ym, gz), new Vector3(w, hh, 0.012f), life.Pane(frosted), true); pane.name = "glass";
+            InteriorKit.Pane(t, "glass", new Vector3(0, ym, gz), w, hh, life.Pane(frosted));
             foreach (var s in new[] { -1, 1 }) { InteriorKit.BoxC(t, "frame", new Vector3(s * (w / 2 - 0.035f), ym, gz), new Vector3(0.07f, hh, 0.07f), frame); InteriorKit.BoxC(t, "frame", new Vector3(0, s < 0 ? y0 + 0.035f : y1 - 0.035f, gz), new Vector3(w, 0.07f, 0.07f), frame); }
             int bays = Mathf.Max(1, Mathf.RoundToInt(w / 0.85f));
             for (int i = 1; i < bays; i++) InteriorKit.BoxC(t, "mullion", new Vector3(-w / 2 + w * i / bays, ym, gz), new Vector3(0.06f, hh, 0.06f), frame);
             if (!frosted && hh < 1.7f) InteriorKit.BoxC(t, "transom", new Vector3(0, y1 - hh * 0.3f, gz), new Vector3(w, 0.05f, 0.06f), frame);
             InteriorKit.BoxC(t, "window board", new Vector3(0, y0 - 0.012f, -0.03f), new Vector3(w + 0.1f, 0.028f, 0.26f), frame);
             life.Window(t, new Vector3(0, ym, 0.35f), (int)o["f"], Mathf.Min(1.4f, w * hh * 0.6f));
+            if (open && L.id != "pub_room") return;
             if (frosted || label == "Garage" || label == "Pool room" || label == "Conservatory" || label == "Garden room" || label == "Home gym" || label == "Gym") return;
             if (label == "Kitchen")
             {
@@ -364,6 +392,79 @@ namespace HardGraft.Game
             foreach (var s in new[] { -1, 1 }) { InteriorKit.Cyl(t, "pipe", new Vector3(s * (rw / 2 + 0.035f), 0, In + 0.05f), 0.008f, 0.17f, pipe); InteriorKit.Cyl(t, "valve", new Vector3(s * (rw / 2 + 0.035f), 0.15f, In + 0.05f), 0.02f, s < 0 ? 0.09f : 0.05f, enamel); }
         }
 
+        // ------------------------------------------------------------------ shops and other public places
+
+        /// <summary>A glazed shop door (a pair, if it's wide), a kick plate, a pull, the closed sign turned round.</summary>
+        void ShopDoor(Transform t, float w, float h)
+        {
+            var frame = InteriorKit.Mat("#2a2d31", 0.6f, 0.7f); int n = w > 1.3f ? 2 : 1; float lw = w / n; InteriorKit.Pane(t, "glass", new Vector3(0, h / 2, -0.13f), w - 0.06f, h - 0.06f, life.Pane(false));
+            for (int i = 0; i < n; i++)
+            {
+                float cx = -w / 2 + lw * (i + 0.5f); foreach (var s in new[] { -1, 1 }) InteriorKit.BoxC(t, "stile", new Vector3(cx + s * (lw / 2 - 0.045f), h / 2, -0.11f), new Vector3(0.09f, h, 0.05f), frame);
+                InteriorKit.BoxC(t, "rail", new Vector3(cx, 0.11f, -0.11f), new Vector3(lw, 0.22f, 0.05f), frame); InteriorKit.BoxC(t, "rail", new Vector3(cx, h - 0.05f, -0.11f), new Vector3(lw, 0.1f, 0.05f), frame);
+                InteriorKit.Cyl(t, "pull", new Vector3(cx + (n == 2 ? (i == 0 ? 1 : -1) : 1) * (lw / 2 - 0.15f), 0.85f, -0.04f), 0.014f, 0.45f, InteriorKit.Mat("#c4c6c8", 0.8f, 1f));
+            }
+            InteriorKit.Sign(t, "CLOSED", new Vector3(-w / 2 + lw / 2, 1.5f, -0.1f), Vector3.forward, 0.3f, 0.13f, InteriorKit.C("#f4f2ec"), InteriorKit.C("#a01818"));
+            InteriorKit.BoxC(t, "mat", new Vector3(0, 0.006f, 0.6f), new Vector3(w + 0.3f, 0.012f, 0.9f), InteriorKit.Finish("carpet", InteriorKit.C("#2c2c2e"), Color.black, 0.02f)); Shut(t, w, h, -0.12f);
+        }
+
+        /// <summary>Plate glass on a low wall, thin dark frames, a display ledge.</summary>
+        void ShopWindow(JObject o, int side)
+        {
+            float w = F(o, "w"), y0 = F(o, "y0"), y1 = F(o, "y1"), hh = y1 - y0, ym = (y0 + y1) / 2; var t = OnHouseWall(o, side, "Shopfront"); var frame = InteriorKit.Mat("#2a2d31", 0.6f, 0.7f); InteriorKit.Pane(t, "glass", new Vector3(0, ym, -0.16f), w, hh, life.Pane(false));
+            foreach (var s in new[] { -1, 1 }) { InteriorKit.BoxC(t, "frame", new Vector3(s * (w / 2 - 0.03f), ym, -0.14f), new Vector3(0.06f, hh, 0.07f), frame); InteriorKit.BoxC(t, "frame", new Vector3(0, s < 0 ? y0 + 0.03f : y1 - 0.03f, -0.14f), new Vector3(w, 0.06f, 0.07f), frame); }
+            int n = Mathf.Max(1, Mathf.RoundToInt(w / 1.9f)); for (int i = 1; i < n; i++) InteriorKit.BoxC(t, "mullion", new Vector3(-w / 2 + w * i / n, ym, -0.14f), new Vector3(0.05f, hh, 0.06f), frame);
+            InteriorKit.BoxC(t, "ledge", new Vector3(0, y0 - 0.015f, 0.02f), new Vector3(w, 0.03f, 0.34f), trimMat); for (int i = 0; i < n; i++) life.Window(t, new Vector3(-w / 2 + w * (i + 0.5f) / n, ym, 0.6f), 0, 1.3f);
+        }
+
+        void PublicDress()
+        {
+            foreach (JObject s in (JArray)house["signs"])
+            {
+                var n = new[] { new Vector2(0, 1), new Vector2(-1, 0), new Vector2(0, -1), new Vector2(1, 0) }[(int)s["rot"]];
+                InteriorKit.Sign(dress, (string)s["text"], P(F(s, "x") + n.x * 0.03f, F(s, "y"), F(s, "z") + n.y * 0.03f), new Vector3(n.x, 0, -n.y), F(s, "w"), F(s, "h"), InteriorKit.C((string)s["bg"]), InteriorKit.C((string)s["fg"]), (bool)s["glow"]);
+            }
+            string top = (string)house["top"]; var line = InteriorKit.Mat("#c9c7c0", 0.3f); var steel = InteriorKit.Mat("#4a4d50", 0.4f, 0.6f); var joist = InteriorKit.Finish("boards", InteriorKit.C("#6a5236"), InteriorKit.C("#3a2a18"), 0.1f); bool wood = theme == "pub" && L.id == "pub";
+            foreach (var r in roomOf.Values)
+            {
+                var q = (JArray)((JArray)r["rects"])[0]; float a = (float)q[0], b = (float)q[1], c = (float)q[2], d = (float)q[3];
+                if (top == "tiles") { for (float x = a + 0.6f; x < b - 0.05f; x += 0.6f) GBox(dress, "grid", x - 0.012f, x + 0.012f, H - 0.012f, H, c, d, line); for (float z = c + 0.6f; z < d - 0.05f; z += 0.6f) GBox(dress, "grid", a, b, H - 0.012f, H, z - 0.012f, z + 0.012f, line); }
+                else if (top == "joists") for (float x = a + 0.3f; x < b; x += 0.45f) GBox(dress, "joist", x - 0.03f, x + 0.03f, H - 0.17f, H, c, d, joist);
+                else if (top == "steel")
+                {
+                    for (float z = c + 1.6f; z < d - 0.6f; z += 3.2f) { GBox(dress, "beam web", a, b, H - 0.3f, H, z - 0.012f, z + 0.012f, steel); GBox(dress, "beam flange", a, b, H - 0.32f, H - 0.3f, z - 0.08f, z + 0.08f, steel); }
+                    if (b - a > 7) InteriorKit.NoShadows(InteriorKit.Cyl(dress, "duct", P(a, H - 0.6f, c + (d - c) * 0.28f), 0.19f, b - a, InteriorKit.Mat("#9a9c9e", 0.55f, 0.8f), Vector3.right));
+                }
+                else foreach (var z in new[] { c + 0.09f, d - 0.09f }) GBox(dress, "coving", a, b, H - 0.09f, H, z - 0.04f, z + 0.04f, InteriorKit.Mat("#efece4", 0.2f));
+                if (!wood) continue;
+                // The pub: panelling to waist height and a rail over it, broken for the doors and windows.
+                var pan = InteriorKit.Finish("panelling", InteriorKit.C("#4a2c18"), InteriorKit.C("#2a1a0a"), 0.35f); var rail = InteriorKit.Mat("#3a2010", 0.5f);
+                foreach (JObject w in (JArray)house["walls"])
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        if ((string)w[side < 0 ? "A" : "B"] != (string)r["id"]) continue; string ax = (string)w["ax"]; float wc = F(w, "c"), cur = F(w, "a0") + In, end = F(w, "a1") - In; var gaps = new List<Vector2>();
+                        foreach (JObject o in (JArray)house["doors"]) if ((string)o["ax"] == ax && Mathf.Abs(F(o, "c") - wc) < 0.01f) gaps.Add(new Vector2(F(o, "a") - F(o, "w") / 2 - 0.07f, F(o, "a") + F(o, "w") / 2 + 0.07f)); gaps.Add(new Vector2(end, end + 1)); gaps.Sort((m, n) => m.x.CompareTo(n.x));
+                        foreach (var g in gaps) { float to = Mathf.Min(g.x, end); if (to - cur > 0.05f) { float f0 = wc + side * In, f1 = wc + side * (In + 0.018f), f2 = wc + side * (In + 0.045f); Along(ax, dress, "panelling", cur, to, Mathf.Min(f0, f1), Mathf.Max(f0, f1), 0.12f, 0.88f, pan); Along(ax, dress, "dado rail", cur, to, Mathf.Min(f0, f2), Mathf.Max(f0, f2), 0.88f, 0.93f, rail); } cur = Mathf.Max(cur, g.y); if (cur >= end) break; }
+                    }
+            }
+            // The way out: a running man over it, an extinguisher by it.
+            var man = InteriorProps.Find(lib, "EmergencyExitSign"); var ext = InteriorProps.Find(lib, "FireExtinguisher"); if (L.id == "pub_room" || L.id == "basement" || L.id == "pub_cellar") return;
+            foreach (JObject o in (JArray)house["doors"])
+            {
+                string k = (string)o["kind"]; if (k != "shop" && k != "front" && k != "up") continue; int side = SideRoom(o, 1) != null ? 1 : -1; var t = OnHouseWall(o, side, "exit"); if (man != null) Item(t, man, new Vector3(0, F(o, "y1") + 0.16f, In + 0.04f), 0, 0.34f); if (ext != null) Item(t, ext, new Vector3(F(o, "w") / 2 + 0.24f, 0.35f, In + 0.1f), 0, 0.5f, true); break;
+            }
+        }
+
+        void PublicLight(JObject l)
+        {
+            float x = F(l, "x"), z = F(l, "z"); string fix = (string)l["fix"]; var c = InteriorKit.C((long)l["colour"]); float drop = fix == "chandelier" ? 0.85f : fix == "pendant" ? 0.75f : fix == "bulb" ? 0.5f : 0.45f;
+            var go = new GameObject("light " + l["room"]); go.transform.SetParent(lights, false); go.transform.localPosition = P(x, H - drop, z); var lt = go.AddComponent<Light>(); lt.type = LightType.Point; lt.color = c; lt.range = F(l, "range") + (H - 2.8f) * 0.8f;
+            lt.intensity = Mathf.Clamp(lt.range * 0.17f, 0.7f, 1.6f) * (theme == "pub" || theme == "casino" ? 1.35f : L.id == "fight_club" || theme == "basement" ? 1.25f : 1f) * (H > 3.5f ? 1.2f : 1f); shaded++; lt.shadows = shaded <= 6 && (bool)l["shade"] ? LightShadows.Soft : LightShadows.None; lt.shadowStrength = 0.65f; lt.shadowNearPlane = 0.25f; life.Add(lt, -1);
+            string was = prof.fixture; prof.fixture = fix; Fixture(x, z, c); prof.fixture = was;
+        }
+
+        int shaded;
+
         // ------------------------------------------------------------------ the small things, and the lights
 
         void HouseDress()
@@ -373,6 +474,7 @@ namespace HardGraft.Game
             {
                 var p = L.props[i]; var raw = RawProp(i); float y = raw["y"] != null ? (float)raw["y"] : 0; var n = PropFacing(p, raw); var half = LevelData.PropHalf(p); float d = Mathf.Abs(n.y) > 0.5f ? half.y : half.x;
                 var t = new GameObject("by " + p.kind).transform; t.SetParent(dress, false); t.localPosition = P(p.x - n.x * d, y, p.z - n.y * d); t.localRotation = Facing(n);
+                if (open) continue;
                 if (p.kind == "cooker" && hood != null) Item(t, hood, new Vector3(0, 1.55f, 0.24f), 0, 0.6f, false);
                 if (p.kind == "counter") foreach (var s in new[] { -0.7f, 0.1f }) InteriorKit.BoxC(t, "socket", new Vector3(s, 1.12f, 0.004f), new Vector3(0.146f, 0.086f, 0.01f), plate);
                 if (p.item == "tv_43" || p.item == "tv_65" || p.item == "bedside" || p.kind == "computer_desk") InteriorKit.BoxC(t, "socket", new Vector3(0.45f, 0.3f, 0.004f), new Vector3(0.146f, 0.086f, 0.01f), plate);
@@ -384,6 +486,7 @@ namespace HardGraft.Game
             if (!(L.raw["lights"] is JArray all)) return;
             foreach (JObject l in all)
             {
+                if (open) { PublicLight(l); continue; }
                 int f = (int)l["f"]; float x = F(l, "x"), z = F(l, "z"), y = f * rise; var c = InteriorKit.C((long)l["colour"]); string room = (string)l["room"];
                 var go = new GameObject("light " + room); go.transform.SetParent(lights, false); go.transform.localPosition = P(x, y + H - 0.75f, z);
                 var lt = go.AddComponent<Light>(); lt.type = LightType.Point; lt.color = c; lt.range = F(l, "range"); lt.intensity = Mathf.Clamp(lt.range * 0.2f, 0.7f, 1.7f); lt.shadows = LightShadows.Soft; lt.shadowStrength = 0.7f; lt.shadowNearPlane = 0.25f;
@@ -413,11 +516,37 @@ namespace HardGraft.Game
         [Serializable] struct Lamp { public Light light; public int floor; public float full; }
         readonly List<Lamp> lamps = new List<Lamp>(), days = new List<Lamp>();
         Material clear, frosted;
+        Texture2D byDay, byNight;
+
+        /// <summary>What's out of the window, out of focus: the terrace over the road, the sky, the road. At night, its lit windows and a street lamp.</summary>
+        static Texture2D Outside(bool day)
+        {
+            const int W = 48, T = 32; var px = new Color[W * T]; var r = new System.Random(7); var brick = new[] { new Color(0.47f, 0.33f, 0.28f), new Color(0.52f, 0.42f, 0.35f), new Color(0.42f, 0.3f, 0.27f), new Color(0.62f, 0.58f, 0.52f) };
+            for (int y = 0; y < T; y++) for (int x = 0; x < W; x++)
+            {
+                int house = x / 12, ix = x % 12; int roof = 20 + (house % 2); Color c;
+                if (y < 5) c = day ? new Color(0.36f, 0.37f, 0.38f) : new Color(0.05f, 0.045f, 0.05f);
+                else if (y < 7) c = day ? new Color(0.55f, 0.54f, 0.51f) : new Color(0.07f, 0.06f, 0.06f);
+                else if (y < roof)
+                {
+                    c = brick[house % 4]; bool win = (ix > 1 && ix < 5 || ix > 7 && ix < 11) && (y > 14 && y < 19 || ix > 5 && y > 8 && y < 13), door = ix > 1 && ix < 5 && y < 13; bool lit = (house + (y > 14 ? 1 : 0)) % 3 == 0;
+                    if (day) { if (win) c = new Color(0.62f, 0.68f, 0.74f); if (door) c = new Color(0.25f, 0.3f, 0.3f); } else c = win && lit ? new Color(0.75f, 0.52f, 0.25f) : c * 0.09f;
+                }
+                else if (y < roof + 4) c = day ? new Color(0.33f, 0.34f, 0.38f) : new Color(0.03f, 0.03f, 0.045f);
+                else { float up = (y - roof) / 12f; c = day ? Color.Lerp(new Color(0.86f, 0.9f, 0.94f), new Color(0.68f, 0.78f, 0.9f), up) : Color.Lerp(new Color(0.09f, 0.08f, 0.12f), new Color(0.03f, 0.04f, 0.08f), up); }
+                if (!day && (x - 30) * (x - 30) + (y - 21) * (y - 21) < 3) c = new Color(1f, 0.72f, 0.36f);
+                px[y * W + x] = c;
+            }
+            // Out of focus: a small blur, then stretched.
+            for (int pass = 0; pass < 2; pass++) { var o = (Color[])px.Clone(); for (int y = 0; y < T; y++) for (int x = 0; x < W; x++) { Color s = Color.black; int n = 0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { int yy = y + j; if (yy < 0 || yy >= T) continue; s += o[yy * W + (x + i + W) % W]; n++; } px[y * W + x] = s / n; } }
+            for (int i = 0; i < px.Length; i++) px[i].a = 1; var t = new Texture2D(W, T, TextureFormat.RGBA32, false) { name = day ? "outside by day" : "outside by night", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; t.SetPixels(px); t.Apply(); return t;
+        }
+
         float next;
 
         internal Material Pane(bool frost)
         {
-            if (clear == null) { clear = new Material(InteriorKit.NightGlass()) { name = "window glass" }; frosted = new Material(InteriorKit.NightGlass()) { name = "frosted glass" }; }
+            if (clear == null) { clear = new Material(InteriorKit.NightGlass()) { name = "window glass" }; frosted = new Material(InteriorKit.NightGlass()) { name = "frosted glass" }; byDay = Outside(true); byNight = Outside(false); }
             return frost ? frosted : clear;
         }
 
@@ -445,8 +574,10 @@ namespace HardGraft.Game
             foreach (var m in new[] { clear, frosted })
             {
                 bool fr = m == frosted; var c = Color.Lerp(fr ? new Color(0.1f, 0.12f, 0.15f) : night, sky, day);
-                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c * 0.6f); else m.color = c * 0.6f;
-                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * (fr ? 0.75f : 0.95f)); m.SetFloat("_Smoothness", fr ? 0.4f : 0.9f);
+                m.EnableKeyword("_EMISSION"); m.SetFloat("_Smoothness", fr ? 0.4f : 0.9f); if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0);
+                if (fr) { m.SetColor("_BaseColor", c * 0.6f); m.SetColor("_EmissionColor", c * 0.75f); continue; }
+                // Clear glass shows the street over the road: its day picture or its night one, as bright as it is out.
+                bool light = day > 0.35f; m.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.025f)); if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", light ? byDay : byNight); m.SetColor("_EmissionColor", Color.white * (light ? Mathf.Lerp(0.45f, 1.05f, day) : 0.9f));
             }
         }
     }

@@ -69,6 +69,9 @@ namespace HardGraft.Game
         /// <summary>Glowing (lamps, screens, neon): an emissive material in this colour.</summary>
         public static Material Glow(Color c, float strength = 1.5f) => Mat(c * 0.6f, 0.5f, 0f, null, c * strength);
 
+        /// <summary>A looking-glass. Rooms have no reflections of their own to show, so it's silvered light grey rather than black.</summary>
+        public static Material Mirror() => Mat(C("#9fadb5"), 0.92f, 0.35f, null, C("#66737b") * 0.45f);
+
         /// <summary>Glass: see-through, glossy.</summary>
         public static Material Glass(float alpha = 0.22f) => Mat(new Color(0.75f, 0.85f, 0.9f), 0.95f, 0f, null, null, alpha);
 
@@ -242,6 +245,16 @@ namespace HardGraft.Game
                 var r = g.GetComponent<MeshRenderer>(); var f = g.GetComponent<MeshFilter>();
                 if (Application.isPlaying) { UnityEngine.Object.Destroy(r); UnityEngine.Object.Destroy(f); } else { UnityEngine.Object.DestroyImmediate(r); UnityEngine.Object.DestroyImmediate(f); }
             }
+        }
+
+        /// <summary>A flat pane facing +Z with its picture stretched over it once, corner to corner.</summary>
+        public static GameObject Pane(Transform parent, string name, Vector3 centre, float w, float h, Material m)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.localPosition = centre; var mesh = new Mesh { name = name };
+            mesh.SetVertices(new List<Vector3> { new Vector3(-w / 2, -h / 2, 0), new Vector3(w / 2, -h / 2, 0), new Vector3(w / 2, h / 2, 0), new Vector3(-w / 2, h / 2, 0) }); mesh.SetNormals(new List<Vector3> { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward });
+            // Seen from in front (+Z), right is -X.
+            mesh.SetUVs(0, new List<Vector2> { new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1) }); mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; go.AddComponent<BoxCollider>().size = new Vector3(w, h, 0.03f); return go;
         }
 
         /// <summary>An axis-aligned box from <paramref name="min"/> to <paramref name="max"/> (parent-local), UVs in metres.</summary>

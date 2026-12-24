@@ -58,7 +58,7 @@ namespace HardGraft.Game
         static bool mocapLoaded;
 
         /// <summary>The web game's four capture files (public/anim), copied unchanged into Resources/Anim.</summary>
-        static void LoadMocap()
+        public static void LoadMocap()
         {
             if (mocapLoaded) return;
             foreach (var n in new[] { "ara_mocap", "rokoko_mocap", "mixamo_mocap", "ual_mocap" })

@@ -76,6 +76,9 @@ namespace HardGraft.Game
             S("bed", "Bed|UpholsteredBed", 1.0f, role: "prop.bed");
             S("sofa", "Sofa|HighBackSofa", 0.85f, role: "prop.sofa");
             S("tv", "Television", 0.75f, proc: "tv", role: "prop.tv");
+            S("bar_flap", null, 1.1f, proc: "barflap");
+            S("cell_bunk", null, 0.6f, proc: "cellbunk");
+            S("plain_desk", null, 0.75f, proc: "plaindesk");
             S("wall_units", null, 0f, Mount.Wall, proc: "wallunits");
             S("wash_mirror", null, 0f, Mount.Wall, proc: "washmirror");
             S("coach_wall", null, 0f, Mount.Wall, proc: "coachwall");
@@ -110,8 +113,8 @@ namespace HardGraft.Game
             S("furniture:tallboy", "ChestOfDrawers|Dresser", 1.3f);
             S("furniture:mirror_stand", "ChevalMirror|FreestandingMirror", 1.65f);
             S("furniture:desk2", "Desk", 0.76f);
-            S("furniture:dining_table", "RoundTable|Desk", 0.75f);
-            S("furniture:round_table", "RoundTable", 0.75f);
+            S("furniture:dining_table", null, 0.75f, proc: "roundtable");
+            S("furniture:round_table", null, 0.75f, proc: "roundtable");
             S("furniture:dining_chair", "SpindleBackChair|WoodenChair|Chair|WindsorChair", 0.92f);
             S("furniture:windsor_chair", "WindsorChair|SpindleBackChair", 0.95f);
             S("furniture:fridge2", "Refrigerator", 1.85f);
@@ -153,7 +156,7 @@ namespace HardGraft.Game
             S("decor:cardboardBox", "CardboardBox|CardboardBoxes", 0.5f);
             S("decor:waitingSofa", "Sofa|TuftedBanquetteBench|HighBackSofa", 0.95f);
             S("decor:chalkboardMenu", "ChalkboardSign|Chalkboard", 1.15f);
-            S("decor:pubBooth", "BoothSeating|TuftedBanquetteBench", 1.3f);
+            S("decor:pubBooth", "TuftedBanquetteBench|BoothSeating", 1.3f);
             S("decor:highTable", "BarTable", 1.08f);
             S("decor:pubStool", "BarStool|Stool", 0.77f);
             S("decor:pubDartboard", null, 0f, Mount.Wall, proc: "dartboard");
@@ -198,7 +201,7 @@ namespace HardGraft.Game
             S("gym_prop:dumbbell_large", "Dumbbell", 0f, proc: "dumbbells");
             S("gym_prop:flat_bench", "ShoulderPressBench|WoodenBench", 0.5f);
             S("gym_prop:incline_bench", "ShoulderPressBench", 1.2f);
-            S("gym_rack", "BoxingGloveRack|DumbbellRack", 1.5f);
+            S("gym_rack", "DumbbellRack|BoxingGloveRack", 1.0f);
             S("gym_prop", "Dumbbell", 0.3f);
             S("bag", "PunchingBag", 1.25f, Mount.Hang);
             S("boxing_ring", "BoxingRing", 0f, proc: "ring");
@@ -226,7 +229,7 @@ namespace HardGraft.Game
             S("vending", "BeverageCooler", 1.9f);
             // ---- the pub and the casino
             S("bar", null, 1.1f, proc: "bar");
-            S("pub_table", "RoundTable|BarTable", 0.75f);
+            S("pub_table", null, 0.75f, proc: "roundtable", role: "");
             S("pool_table", null, 0.82f, proc: "pool");
             S("fruit_machine", null, 1.75f, proc: "slot");
             S("slot_machine", null, 1.75f, proc: "slot");
@@ -488,6 +491,8 @@ namespace HardGraft.Game
             string proc = spec?.proc;
             var e = InteriorProps.Resolve(lib, spec, p.kind, pc.hash);
             pc.wallY = wallY; pc.wallYIsBase = p.kind == "decor";
+            // In a planned place these are built, not taken from the library: its reception desk carries another firm's name.
+            if (house != null && (proc == "deskTop" || proc == "noticeboard")) e = null;
             if (proc != null && !Additive.Contains(proc))
             {
                 // Built here: a fitting the library has no model for (stocked with library goods where it holds any),
