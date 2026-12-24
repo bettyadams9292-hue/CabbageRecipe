@@ -22,7 +22,7 @@ export function lay({ net, ps, land, D, G, S }) {
     let bx = 0, bz = 0, n = 0; for (const q of cells) { const p = o.P(q); bx += p[0]; bz += p[1]; n++; } o.c = [bx / n, bz / n]; return o;
   };
   const surf = (m, q, top = 1) => D.surf.push({ m, q, p: -1, top }), item = (m, at, yw, s = 1) => D.items.push({ m, at, yaw: yw, s, p: -1, laid: 1 }), bound = (kind, h, a, b) => { if (len(sub(b, a)) > 0.1) D.bounds.push({ kind, h, a, b, p: -1 }); };
-  const lamp = (at, over) => S.lamps.push({ at, over, main: 0 });
+  const lamp = (at, over) => { if (!S.lamps.some((l) => Math.hypot(l.at[0] - at[0], l.at[1] - at[1]) < 12.5)) S.lamps.push({ at, over, main: 0 }); };
   const box = (c, u, w, d) => { const v = turnL(u), k = (x, z) => add(c, add(mul(u, x), mul(v, z))); return { c, u, v, w, d, at: k, q: [k(-w / 2, -d / 2), k(w / 2, -d / 2), k(w / 2, d / 2), k(-w / 2, d / 2)] }; };
   const each = (b, m, fn, step = 1) => { for (let x = -b.w / 2 - m; x <= b.w / 2 + m + 0.01; x += step) for (let z = -b.d / 2 - m; z <= b.d / 2 + m + 0.01; z += step) if (fn(b.at(x, z)) === false) return false; return true; };
   const fits = (o, b, edge = 2.5, gap = 1.5) => each(b, 0, (p) => o.din(p) > edge && land.laneAt(p) > 1.2, 2) && each(b, gap, (p) => !o.busy(p), 1.5);

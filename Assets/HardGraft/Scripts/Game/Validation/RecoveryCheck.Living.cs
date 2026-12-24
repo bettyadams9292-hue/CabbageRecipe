@@ -116,6 +116,7 @@ namespace HardGraft.Game.Validation
                 if (!shotSeat && held2 != null && s.Contains(held2))
                 {
                     shotSeat = true; seat = held2.at; seatLook = new Vector3(held2.f.fwd.x, 0, held2.f.fwd.z); var beside = Vector3.Cross(Vector3.up, seatLook);
+                    Stand(new Vector2(seat.x, seat.z) + new Vector2(seatLook.x, seatLook.z) * 7, new Vector2(-seatLook.x, -seatLook.z)); yield return Secs(0.7f); if (held2.brain.pose != "sit") { shotSeat = false; held2 = null; continue; } seat = held2.at;
                     Shoot("park-bench", seat + seatLook * 2.6f + beside * 1.4f + Vector3.up * 1.4f, seat + Vector3.up * 0.6f); Shoot("park-bench-side", seat + beside * 2.8f + seatLook * 0.3f + Vector3.up * 0.8f, seat + Vector3.up * 0.55f);
                 }
                 held2 = s.Count > 0 ? s[0] : null; yield return Secs(0.7f);

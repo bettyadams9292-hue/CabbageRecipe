@@ -24,7 +24,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var i in d.items) Take(i.p, 0.7f); foreach (var l in d.lamps) Take(l.p, 0.35f); foreach (var s in d.signs) Take(s.p, 0.8f); foreach (var g in d.gates) Take(g.p, g.w / 2 + 0.5f);
             foreach (var r in d.drops) Take(r.p, r.w / 2 + 0.7f); foreach (var c in d.cars) Take(c.p, 2.3f); foreach (var z in d.zebras) Take(z.p, 4.5f);
             foreach (var s in d.stops) { Take(s.p, 1.0f); if (s.shelter) Take(TownSmallThings.Shelter(d, s).at, 2.4f); }
-            Ends(d); Mouths(d); Shops(d); Lanes(d); Gardens(d); Poles(d); Kerbside(d); Fronts(d);
+            Ends(d); Mouths(d); Shops(d); Lanes(d); Gardens(d); Poles(d); Kerbside(d); Fronts(d); Jobs(d);
             taken = null; return all;
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -172,6 +172,17 @@ namespace HardGraft.Game.TownPlan
                 }
             }
         }
+        /// <summary>Houses having work done (TownLife puts the scaffolding up): a skip in the garden if there's room, else a pallet of bricks.</summary>
+        static void Jobs(TownData d)
+        {
+            foreach (var p in d.plots)
+            {
+                if (!TownLife.Work(d, p)) continue; var u = p.f1 - p.f0; float w = u.magnitude; if (w < 3) continue; u /= w; var inn = Left(u); if (Vector2.Dot(inn, p.house - p.f0) < 0) inn = -inn;
+                // On the side away from the front door and its path.
+                float path = 0.5f; if (TownNumbers.Places().TryGetValue(d.models[p.model], out var doors) && doors.Count > 0) { float y = p.yaw * Mathf.Deg2Rad; path = Vector2.Dot(p.house + new Vector2(Mathf.Cos(y), -Mathf.Sin(y)) * doors[0].doorX - p.f0, u) / w; }
+                foreach (float a in path < 0.5f ? new[] { 0.76f } : new[] { 0.24f }) if (Mathf.Abs(a - path) * w > (p.set >= 4.4f && w >= 7.4f ? 2.5f : 1.1f) && (p.set >= 4.4f && w >= 7.4f ? Put("liiy2bmq", p.f0 + u * (w * a) + inn * 1.7f, Yaw(inn) + 90, 1.5f, "work on a house") : Put("aq3yi1vb", p.f0 + u * (w * a) + inn * 0.9f, Yaw(inn), 0.6f, "work on a house"))) break;
+            }
+        }
         /// <summary>Away from junctions, where drivers need to see.</summary>
         static bool Clear(TownData d, Vector2 p, float by) { foreach (int i in d.nodesNear.In(Cells.At(new Vector3(p.x, 0, p.y)))) { var n = d.nodes[i]; if (n.edges.Count < 3) continue; float w = 0; foreach (int e in n.edges) w = Mathf.Max(w, d.streets[d.edges[e].street].Half); if ((n.p - p).magnitude < w + by) return false; } return true; }
 
@@ -220,21 +231,22 @@ namespace HardGraft.Game.TownPlan
         {
             foreach (var p in d.plots)
             {
-                string prof = d.profs[p.prof]; var keep = TownDistrict.Of(prof); if (prof is "works" or "workshops" or "offices" or "shops" or "highstreet" || p.half == 2) continue; float roll = R(p.id, 81);
+                string prof = d.profs[p.prof]; var keep = TownDistrict.Of(prof); if (prof is "works" or "workshops" or "offices" or "shops" or "highstreet" || p.half == 2) continue; float roll = R(p.id, 81); bool gone = TownBuildings.Derelict(d.models[p.model]);   // an empty house gathers rubbish and keeps nothing nice
                 // Somewhere in the front garden, to one side of the path.
                 float set = Mathf.Min(((p.f0 + p.f1) / 2 - p.house).magnitude - 4.6f, 5); var u = (p.f1 - p.f0); float w = u.magnitude; if (w < 3) continue; u /= w; var inn = Left(u); if (Vector2.Dot(inn, p.house - p.f0) < 0) inn = -inn;
                 Vector2 Front(float along, float deep) => p.f0 + u * (w * along) + inn * deep;
                 if (set > 1.4f)
                 {
                     float a = R(p.id, 83) < 0.5f ? 0.2f : 0.8f; var q = Front(a, 0.8f + (set - 1.2f) * R(p.id, 85)); float turn = R(p.id, 87) * 360;
-                    if (roll < keep.litter * 0.16f) { string[] junk = { "utjv5lg4", "nkfrsp2p", "ej34wnfg", "y48gzwbz", "n8hlum5j", "f2kzmz5t", "zkm50tqo", "0qod3spo", "5k10adpb", "g1n25dj5" }; Put(junk[(int)(R(p.id, 89) * junk.Length)], q, turn, 0.6f, "front garden"); }
+                    if (roll < (gone ? 0.5f : keep.litter * 0.16f)) { string[] junk = { "utjv5lg4", "nkfrsp2p", "ej34wnfg", "y48gzwbz", "n8hlum5j", "f2kzmz5t", "zkm50tqo", "0qod3spo", "5k10adpb", "g1n25dj5" }; Put(junk[(int)(R(p.id, 89) * junk.Length)], q, turn, 0.6f, "front garden"); }
+                    else if (gone) { }
                     else if (roll > 1 - keep.green * 0.2f) { string[] tidy = { "b1g7ths4", "ywrhvrth", "1mi4cjzo", "gvcxikxb", "vs18kosl", "ywrhvrth" }; Put(tidy[(int)(R(p.id, 91) * tidy.Length)], q, tidy.Length > 0 ? Yaw(-inn) : 0, 0.5f, "front garden"); }
                     else if (roll > 0.42f && roll < 0.47f) { string[] kids = { "kxvtmqg4", "s4j76w4p", "oankawrc", "n8hlum5j" }; Put(kids[(int)(R(p.id, 93) * kids.Length)], q, turn, 0.3f, "front garden", false); }
                 }
                 // Out at the back: toys, a ball, chairs, a paddling pool's worth of living.
                 float back = ((p.b0 + p.b1) / 2 - p.house).magnitude - 5; if (back < 3) continue; float r2 = R(p.id, 95); var c = p.house + inn * (5 + back * (0.2f + 0.6f * R(p.id, 97))) + u * ((R(p.id, 99) - 0.5f) * w * 0.6f);
-                if (r2 < 0.22f) { string[] life = { "kxvtmqg4", "3tllnixs", "3tllnixs", "s4j76w4p", "q4yzh8uj", "wr8u7t6u", "k65l49qb", "hdig1uy1", "gvcxikxb", "ja4ka6pd" }; string id = life[(int)(R(p.id, 101) * life.Length)]; if (InPlot(d, c) == p.id) Put(id, c, R(p.id, 103) * 360, 0.8f, "back garden", id != "kxvtmqg4" && id != "s4j76w4p"); }
-                else if (r2 > 1 - keep.litter * 0.16f && InPlot(d, c) == p.id) Put(Dumped[(int)(R(p.id, 105) * Dumped.Length)], c, R(p.id, 107) * 360, 0.8f, "back garden");
+                if (r2 < 0.22f && !gone) { string[] life = { "kxvtmqg4", "3tllnixs", "3tllnixs", "s4j76w4p", "q4yzh8uj", "wr8u7t6u", "k65l49qb", "hdig1uy1", "gvcxikxb", "ja4ka6pd" }; string id = life[(int)(R(p.id, 101) * life.Length)]; if (InPlot(d, c) == p.id) Put(id, c, R(p.id, 103) * 360, 0.8f, "back garden", id != "kxvtmqg4" && id != "s4j76w4p"); }
+                else if (r2 > (gone ? 0.5f : 1 - keep.litter * 0.16f) && InPlot(d, c) == p.id) Put(Dumped[(int)(R(p.id, 105) * Dumped.Length)], c, R(p.id, 107) * 360, 0.8f, "back garden");
             }
         }
     }

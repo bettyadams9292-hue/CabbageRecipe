@@ -10,7 +10,7 @@ namespace HardGraft.Game.TownPlan
     /// <summary>
     /// Lights in people's windows after dark. Where every pane is on each building was measured from the models themselves
     /// (Resources/World/windows.txt); each room comes on in its own turn as GameClock's share of lit windows rises, and goes
-    /// off again late at night. One mesh a cell, and nothing drawn by day. Boarded-up houses aren't on the list.
+    /// off again late at night. One mesh a cell, and nothing drawn by day. Boarded-up houses are empty, so they never have a light on (TownBuildings.Derelict).
     /// </summary>
     public sealed class TownWindows : IWorldLayer
     {
@@ -45,7 +45,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
-                bool empty = !trade && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
+                bool empty = TownBuildings.Derelict(id) || !trade && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
                 foreach (bool back in new[] { false, true })
                 {
                     if (empty || !all.TryGetValue(id + (back ? " b" : " f"), out var s)) continue; float w = back ? 1 : -1;

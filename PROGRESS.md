@@ -3,9 +3,15 @@
 The brief is `prompt1.md`. Rules on top of it: work alone, local commits only (never push), finish one thing before the next,
 nothing is "done" until it has been tested in Play mode.
 
+## Batch rule (Leeko, 24 Dec 16:52)
+At least **four substantial jobs** between full game tests. In between, only cheap checks: compile, Console, town check, model and
+position checks, pictures already taken. Test at once only if something critical could break. Fix failures as a batch.
+
+**Jobs since the last full test: 0 of 4** (batch 2 tested 24 Dec 17:17)
+
 ## Next step
-Phase 9: photograph every street again (`Logs/look/9-after`) and go through the pictures next to `1-start`, worst street first.
-Then phase 10: performance, standalone build, final report.
+Batch 3, four jobs then one full test: (1) the crumpled black doorways on the big sheds in the game's own streets (The Pit), (2) whatever is still wrong in `Logs/look/9-after` (130 of 511 sheets taken before batch 2), (3) old setts showing through terrace roads
+and coloured doors in rows, (4) standalone build. Then Phase 9: photograph every street again (about 38 minutes) and the final report.
 
 ## Done and tested
 - **Phase 1:** every street photographed in the running game: 511 sheets, 8 views each, `Logs/look/1-start/<sort of street>/`.
@@ -35,7 +41,18 @@ Then phase 10: performance, standalone build, final report.
 - Town check with the new plan: 27 of 27 clean.
 - **Full play test, 24 Dec 16:28: 139 passed, 4 failed.** The four were single tries that depend on luck (someone sitting down
   within 25 seconds, one car, one run at somebody); three had passed in earlier runs. The tests now get several tries; being run again.
-- Quality dashboard works (Hard Graft > Audit).
+- Tests run again after that: people and accidents 22 of 22, the living town 16 of 16.
+- **Performance (24 Dec, 1080p, RTX 3060, in the editor):** 85 to 104 frames a second standing in five places, 101 on a one-minute
+  walk from the estate to the market, worst single frame 38 ms, no errors. `Logs/perf-20261224-1648.json`. No earlier figure from this PC to
+  compare with. The tool now runs without Node, which this PC doesn't have.
+- **Batch 2 (24 Dec):** boarded-up houses are properly empty (298 of them: dark, no bins, washing, toys, cars, phone wire, and nobody
+  answers); kerbs and pavements ease into the game's own streets over 7 m instead of jogging; street trees where houses have gardens,
+  stone gate piers at villas, firms' names on works; For Sale boards, scaffolding, skips, and bins out on each street's bin day.
+  Town check 27 of 27. Full play test: 141 passed, 2 failed, both from people starting too far off when you arrive on a street.
+  Fixed (they may start from 25 m for the first two seconds); the people section then passed 9 of 9. Weeds on the eased pavement and a
+  skip across a garden path fixed after the pictures: compiled and town-checked, not looked at yet.
+- Quality dashboard (Hard Graft > Audit), 24 Dec: scale, properties, roads and performance find nothing wrong; no front garden without a
+  gate; no dark gap on a street with houses.
 - People on park benches have their feet on the ground. Four bus stops no bus could reach are gone.
 
 ## Made, not yet tested
@@ -50,4 +67,5 @@ Then phase 10: performance, standalone build, final report.
 1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.
 2. House models, roofs and brick are left alone, because 200+ new buildings are coming.
 3. No dogs.
+3a. **Leeko's rule, 24 Dec:** boarded-up, derelict and abandoned houses are never lit and never have curtains, a working door or anything lived-in.
 4. Shop displays, windows and new street furniture are drawn by the game's own code or painted for it, so there are no licences to check.

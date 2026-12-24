@@ -20,7 +20,7 @@ namespace HardGraft.Game.TownPlan
             {
                 for (int z = cell.yMin; z < cell.yMax; z++)
                 {
-                    int w = d.WildAt(x + 0.5f, z + 0.5f); if (w == 0) continue;
+                    int w = d.WildAt(x + 0.5f, z + 0.5f); if (w == 0 || d.OnStrip(new Vector2(x + 0.5f, z + 0.5f))) continue;
                     // Drifts a few metres across, with bare ground between; no edge where one square meets the next.
                     float drift = Mathf.PerlinNoise(x * 0.13f + 91.7f, z * 0.13f + 47.3f), fine = Mathf.PerlinNoise(x * 0.41f + 13.1f, z * 0.41f + 7.9f), much = Mathf.Clamp01((drift * 0.75f + fine * 0.35f - (w == 1 ? 0.60f : w == 2 ? 0.40f : 0.26f)) * 3.2f);
                     for (int k = 0; k < w + 2; k++)

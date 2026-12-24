@@ -17,6 +17,8 @@ namespace HardGraft.EditorTools
         /// <summary>Plays the game with its own keyboard, mouse and test saves. Finished when report.txt ends with END.</summary>
         [MenuItem("Hard Graft/Tests/Play test (living, weather, combat)")]
         static void PlayTest() => Play("handover", "living,weather,combat");
+        [MenuItem("Hard Graft/Tests/Play test (people only)")]
+        static void PlayPeople() => Play("people", "people");
         [MenuItem("Hard Graft/Tests/Play test (living only)")]
         static void PlayLiving() => Play("living", "living");
         [MenuItem("Hard Graft/Tests/Play test (benches and street furniture)")]

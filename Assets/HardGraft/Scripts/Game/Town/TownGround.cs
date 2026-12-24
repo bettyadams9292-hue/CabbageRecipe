@@ -30,7 +30,7 @@ namespace HardGraft.Game.TownPlan
         readonly byte[] kind = new byte[N * N];
         readonly MeshPen pen = new MeshPen();
         readonly List<int> near = new List<int>();
-        readonly float[] byStreet = new float[64]; readonly bool[] inside = new bool[64]; readonly int[] ids = new int[64];
+        readonly float[] byStreet = new float[64], paved = new float[64]; readonly bool[] inside = new bool[64]; readonly int[] ids = new int[64];
 
         // A polygon being cut: corners, and which cut each side came from (bit per field).
         sealed class Poly { public readonly V[] v = new V[24]; public readonly int[] e = new int[24]; public int n; public void Copy(Poly o) { n = o.n; Array.Copy(o.v, v, n); Array.Copy(o.e, e, n); } }
@@ -71,6 +71,20 @@ namespace HardGraft.Game.TownPlan
             return wet;
         }
 
+        /// <summary>
+        /// A game street paves its own length, with its kerb a little further into the road and its pavement a little wider
+        /// than the plan's. Past each end the town's kerb and pavement start where those stop, and ease back over 7 m.
+        /// </summary>
+        static void Ease(TownData d, int street, TownData.Street s, Vector2 p, ref float e, ref float fw)
+        {
+            foreach (var t in d.strips)
+            {
+                if (t.street != street) continue; float along = Vector2.Dot(p - t.a, t.u), past = Mathf.Max(-along, along - t.length); if (past < -1.5f || past > 7) return;
+                float f = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((past - 0.5f) / 6.5f)), half = s.w / 2, kerb = Mathf.Abs(t.kerb - half) < 0.8f ? Mathf.Lerp(half, t.kerb, f) : half;
+                float edge = Mathf.Lerp(s.Half, Mathf.Clamp(t.half, s.Half - 1.5f, s.Half + 1.5f), f); e += half - kerb; fw = edge - kerb; return;
+            }
+        }
+
         void Measure(TownData d, RectInt cell, Vector2 p, ref V o)
         {
             int n = 0; Vector2 tangent = Vector2.right; float nearest = 99; bool strip = false;
@@ -79,19 +93,19 @@ namespace HardGraft.Game.TownPlan
             {
                 ref var g = ref d.segs[i]; var s = d.streets[g.street];
                 float e = TownData.SegDist(p, g.a, g.b, out float t) - s.w / 2;
-                if (e > 14) continue;
+                if (e > 14) continue; float fw = s.fw; if (s.cls == TownData.Cls.Game) Ease(d, g.street, s, p, ref e, ref fw);
                 if (s.cls == TownData.Cls.BackLane) { o.l = Mathf.Min(o.l, e); continue; }
                 if (s.cls == TownData.Cls.Footpath) { o.f = Mathf.Min(o.f, e); continue; }
                 if (e < nearest) { nearest = e; tangent = (g.b - g.a).normalized; }
                 // Past the end of a street that joins another, it no longer shapes the corners.
                 bool past = (t < 0 && g.first && d.CarriesOn(g.street, false)) || (t > 1 && g.last && d.CarriesOn(g.street, true));
                 int k = 0; while (k < n && ids[k] != g.street) k++;
-                if (k == n) { if (n == ids.Length) continue; ids[n] = g.street; byStreet[n] = e; inside[n] = !past; n++; }
-                else if (e < byStreet[k]) { byStreet[k] = e; inside[k] = !past; }
+                if (k == n) { if (n == ids.Length) continue; ids[n] = g.street; byStreet[n] = e; paved[n] = fw; inside[n] = !past; n++; }
+                else if (e < byStreet[k]) { byStreet[k] = e; paved[k] = fw; inside[k] = !past; }
             }
             // Rounded corners where streets meet; a plain join for one that has stopped short.
             for (int k = 0; k < n; k++) if (inside[k]) { o.c = o.c > 90 ? byStreet[k] : Round(o.c, byStreet[k], Fillet); }
-            for (int k = 0; k < n; k++) { if (!inside[k]) o.c = Mathf.Min(o.c, byStreet[k]); o.p = Mathf.Min(o.p, byStreet[k] - d.streets[ids[k]].fw); }
+            for (int k = 0; k < n; k++) { if (!inside[k]) o.c = Mathf.Min(o.c, byStreet[k]); o.p = Mathf.Min(o.p, byStreet[k] - paved[k]); }
             foreach (int i in d.nodesNear.In(cell)) if (d.nodes[i].kind == TownData.Node.TurningHead) { float r = (p - d.nodes[i].p).magnitude - HeadR; o.c = o.c > 90 ? r : Round(o.c, r, 6f); o.p = Mathf.Min(o.p, r - 1.8f); }
             foreach (var s in d.strips) { var q = p - s.a; float along = Vector2.Dot(q, s.u); if (along < 0 || along > s.length) continue; if (Mathf.Abs(q.x * s.u.y - q.y * s.u.x) < s.half) { strip = true; break; } }
             if (strip) o.p = Mathf.Max(o.p, 0.01f);

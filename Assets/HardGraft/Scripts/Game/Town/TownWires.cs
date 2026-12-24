@@ -30,7 +30,7 @@ namespace HardGraft.Game.TownPlan
                 var near = new List<(float r, Vector3 at)>();
                 for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (int q in d.plotsIn.In(new RectInt(cell.xMin + a * Cells.Size, cell.yMin + b * Cells.Size, Cells.Size, Cells.Size)))
                 {
-                    var p = d.plots[q]; string prof = d.profs[p.prof]; if (p.half == 2 || prof is "works" or "workshops" || TownBuildings.Hash(p.seed, 171) % 100 > 62) continue; var size = ModelStock.Get(d.models[p.model])?.size ?? Vector3.zero; if (size.y < 5 || size.y > 11) continue;
+                    var p = d.plots[q]; string prof = d.profs[p.prof]; if (p.half == 2 || TownBuildings.Derelict(d.models[p.model]) || prof is "works" or "workshops" || TownBuildings.Hash(p.seed, 171) % 100 > 62) continue; var size = ModelStock.Get(d.models[p.model])?.size ?? Vector3.zero; if (size.y < 5 || size.y > 11) continue;
                     var f = Quaternion.Euler(0, p.yaw, 0); var at = new Vector3(p.house.x, 0, p.house.y) + f * new Vector3(size.x * 0.32f * ((p.seed & 1) == 0 ? 1 : -1), size.y * 0.60f, size.z / 2 - 0.35f); float r = (new Vector2(at.x, at.z) - x.p).magnitude; var way = f * Vector3.forward; if (r < 4 || r > 27 || Vector3.Dot(top - at, way) < 0.5f) continue; near.Add((r, at));
                 }
                 near.Sort((a, b) => a.r.CompareTo(b.r)); for (int k = 0; k < near.Count && k < 8; k++) { Hang(m, top, near[k].at, 0.10f + near[k].r * 0.018f); any = true; }

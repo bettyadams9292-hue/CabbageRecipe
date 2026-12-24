@@ -18,6 +18,8 @@ namespace HardGraft.Game.TownPlan
 
         static readonly Color[] Tones = { Color.white, new Color(0.90f, 0.87f, 0.85f), new Color(1f, 0.94f, 0.88f), new Color(0.82f, 0.80f, 0.79f), new Color(0.95f, 0.96f, 1f), new Color(1f, 0.90f, 0.84f) };
         public static uint Hash(int a, uint b) => Traffic.VehicleLibrary.Hash((uint)a, b);
+        /// <summary>Boarded up or abandoned: nobody lives there, so no lights, no answer at the door, no bins, washing, toys or car.</summary>
+        public static bool Derelict(string model) => model is "ypf7j95o" or "7tk6v3fu";
         public static bool Drawn(string model) => model == "shed" || model == "unit";
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)

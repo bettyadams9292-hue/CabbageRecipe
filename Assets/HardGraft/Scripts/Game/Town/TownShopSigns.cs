@@ -50,12 +50,23 @@ namespace HardGraft.Game.TownPlan
         /// <summary>"HIGH STREET EAST" is HIGH ST, "MARKET LANE" is MARKET LANE: what a shop would call its road.</summary>
         static string Road(string s) { s = s.ToUpperInvariant(); foreach (var e in new[] { " EAST", " WEST", " NORTH", " SOUTH" }) if (s.EndsWith(e)) s = s.Substring(0, s.Length - e.Length); return s.EndsWith(" STREET") ? s.Substring(0, s.Length - 4) : s.EndsWith(" ROAD") ? s.Substring(0, s.Length - 2) : s; }
 
+        /// <summary>Made-up firms: a family or place name and what they do.</summary>
+        static readonly string[] Who = { "HOLLINS", "TANPIT", "R. DODDS & SON", "STAITHES", "J. RUTTER", "COLLIERY LANE", "GANTRY", "M. HESLOP", "BRACK", "KIELDER", "T. OXLEY", "FERRYSIDE", "P. STOBBS", "BASIN ST" }, What = { "JOINERY", "TYRES & EXHAUSTS", "FABRICATION", "PALLETS", "MOT & SERVICE", "PLASTICS", "SCAFFOLDING", "COLD STORE", "PRINT", "GLASS", "HAULAGE", "PLANT HIRE", "METALS", "UPHOLSTERY", "PLUMBING SUPPLIES" };
+        /// <summary>The firm's name over the door of a unit or across the front of a shed; one in nine is standing empty and to let.</summary>
+        static void Firm(TownData d, TownData.Plot p, bool small, Transform parent)
+        {
+            uint h = TownBuildings.Hash(p.seed, 35); bool let = h % 9 == 0; var size = TownBuildings.WorksSize(small); string text = let ? "UNIT TO LET" : Who[(h >> 4) % (uint)Who.Length] + " " + What[(h >> 12) % (uint)What.Length]; var (bg, fg) = let ? (new Color(0.93f, 0.93f, 0.90f), new Color(0.62f, 0.10f, 0.10f)) : Looks[(h >> 20) % (uint)Looks.Length];
+            var root = new GameObject("works sign").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw + 180, 0));
+            if (small) ShopSigns.Board(root, text, bg, fg, new Vector3(3.0f, 3.02f, -size.z / 2 - 0.05f), let ? 3.4f : 5.4f, 0.72f); else ShopSigns.Board(root, text, bg, fg, new Vector3(0, 5.08f, -size.z / 2 - 0.05f), let ? 5f : 10.5f, 0.74f);
+        }
+
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             var d = TownData.Load(); if (d == null) yield break; var names = Names(d);
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; if (!names.TryGetValue(p.id, out int v) || !Boards.TryGetValue(id, out var b)) continue; var m = ModelStock.Get(id); if (m == null) continue;
+                var p = d.plots[i]; string id = d.models[p.model]; if (TownBuildings.Drawn(id) && p.half != 2) { Firm(d, p, id == "unit", parent); yield return null; continue; }
+                if (!names.TryGetValue(p.id, out int v) || !Boards.TryGetValue(id, out var b)) continue; var m = ModelStock.Get(id); if (m == null) continue;
                 string text; Color bg, fg; bool stripe = false; Color? accent = null;
                 if (v >= 0) { var brand = ShopSigns.For("shop", ShopSigns.Chains[v], null); text = brand.lower ? brand.text.ToLowerInvariant() : brand.text; bg = brand.bg; fg = brand.fg; stripe = brand.stripe; accent = brand.accent; }
                 else { text = Road(d.streets[p.street].name) + " " + Trades[-1 - v]; (bg, fg) = Looks[TownBuildings.Hash(p.seed, 33) % (uint)Looks.Length]; }

@@ -6,6 +6,8 @@ import { H, P } from './houses.mjs';
 /** Boundary kinds, in the order Unity knows them. */
 export const B = ['wall', 'lowwall', 'fence', 'picket', 'hedge', 'dwarf', 'palisade', 'villa', 'rail', 'knee', 'chain', 'stone', 'parapet', 'goal', 'grave'];
 export const M = ['grass', 'flags', 'concrete', 'tarmac', 'gravel', 'block', 'soil', 'setts', 'patio', 'meadow', 'line'];
+/** Houses with steel sheets over the windows and door: nobody lives there (as TownBuildings.Derelict). */
+export const EMPTY = new Set(['ypf7j95o', '7tk6v3fu']);
 const I = { shed: 'bwgnb53a', shed2: 'ylw717hs', dryer: '8n233142', dryer2: 'mdoiyo5x', bbq: 'psbvrtdq', bbq2: 'lziel00k', swing: 'ty54wk9o', picnic: 'm7t9zavy', shrub: 'lfdzx988', tree1: 'feci3pu0', tree2: 'ko64jaml', maple: 'bg1ifblr', conifer: '7xugzd2h', conifer2: 'obsg2cc3', big: 'zafblut8', pot: 'rxcjf5it', pot2: 'gvcxikxb', olive: '6vxohej3', pergola: 'v7gkrdxs', dustbin: 'hdig1uy1',
   gGarden: 'kzxy3mgg', gIron: 'qjcf5s36', gSide: 'en1eynqt', gYard: 'com85t0r', gRed: 'e7gqrxjn', gWorks: 'vp2xcc5u' };
 export { I };
@@ -114,7 +116,7 @@ export function detail(net, ps, land) {
       const [d, X] = x0 === 0 ? [d0, 0] : [d1, W], e = X + dot(d, u) * z / dot(d, n); if (x0 === 0 ? e < -0.25 : e > W + 0.25) bound('fence', 1.7, at(X, z), at(e, z), p);
     }
     // ---- a car on the drive
-    if (drive && !works && r() < 0.62) { const z = Math.max(p.gated ? 3.9 : 0, Math.min(p.set + 2.4, Math.max(2.9, p.set - 0.4))), c = at((drive[0] + drive[1]) / 2, z); cars.push({ at: c, yaw: yaw(r() < 0.75 ? n : mul(n, -1)), k: Math.floor(r() * 997) }); }
+    if (drive && !works && r() < 0.62) { const z = Math.max(p.gated ? 3.9 : 0, Math.min(p.set + 2.4, Math.max(2.9, p.set - 0.4))), c = at((drive[0] + drive[1]) / 2, z); const car = { at: c, yaw: yaw(r() < 0.75 ? n : mul(n, -1)), k: Math.floor(r() * 997) }; if (!EMPTY.has(p.model)) cars.push(car); }
     if (commercial) {
       if (shop && !h.parade) { const c = at(W * 0.5, Math.min(hb + 1.0, (hb + Math.min(D0, D1)) / 2)); if (Math.min(D0, D1) - hb > 2) items.push({ m: 'bin.trade', at: at(W * (0.25 + 0.5 * p.r1), hb + 0.8), yaw: yaw(n), p: p.i }); if (Math.min(D0, D1) - hb > 7 && r() < 0.5) cars.push({ at: at(W / 2, Math.min(D0, D1) - 3.2), yaw: yaw(n), k: Math.floor(r() * 997), van: r() < 0.5 }); }
       if (works) { for (let k = 0; k < 2; k++) if (r() < 0.7 && p.set > 6) cars.push({ at: at(k ? W - 2 : 2, 3.6), yaw: yaw(n), k: Math.floor(r() * 997), van: r() < 0.45 }); }
@@ -154,5 +156,8 @@ export function detail(net, ps, land) {
   const inside = (o, p) => Math.min(...o.q.map((v, i) => { const u = sub(o.q[(i + 1) % 4], v); return Math.abs((p[0] - v[0]) * u[1] - (p[1] - v[1]) * u[0]) / (len(u) || 1); }));
   const cut = trim(bounds, (q, b) => { if (land.roadAt(q) <= -0.12 || land.laneAt(q) <= -0.2) return false; const o = plotAt(q); return !o || o.i === b.p || inside(o, q) < 0.6; });
   gates.push(...late);
+  // Nobody lives in a boarded-up house: no bins put out, no washing, no pots or barbecue, nothing kept up.
+  const kept = new Set(['bin.green', 'bin.blue', I.dryer, I.dryer2, I.bbq, I.bbq2, I.swing, I.picnic, I.pot, I.pot2, I.olive, I.pergola]);
+  for (let i = items.length - 1; i >= 0; i--) if (items[i].p >= 0 && kept.has(items[i].m) && EMPTY.has(ps[items[i].p].model)) items.splice(i, 1);
   return { bounds: cut, gates, items, surf, cars, drops, errs, plotAt };
 }

@@ -417,8 +417,8 @@ namespace HardGraft.Game.Validation
             foreach (var street in new[] { "estate", "high_street", "city" })
             {
                 hud.CloseAll();
-                ctx.areas.Arrive(street, "", false);
-                yield return Secs(2);
+                ctx.areas.Arrive(street, "", false); float came = Time.realtimeSinceStartup;
+                yield return Secs(2); while (peds.civilians.Count < 6 && Time.realtimeSinceStartup - came < 25) yield return Secs(0.5f); Say($"  {street}: {peds.civilians.Count} people about after {Time.realtimeSinceStartup - came:0.0} s"); Check($"{street}: people are about soon after you arrive", peds.civilians.Count >= 6, $"{peds.civilians.Count}");
                 var last = new Dictionary<int, Vector3>();
                 var offs = new List<float>(); var bodyOffs = new List<float>(); var worst = new List<(float off, string who)>();
                 var strides = new List<float>();

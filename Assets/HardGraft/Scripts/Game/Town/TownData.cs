@@ -51,7 +51,7 @@ namespace HardGraft.Game.TownPlan
         public int version;
 
         /// <summary>A stretch of a game street that the street builder paves itself: from <c>a</c> along <c>u</c> for <c>length</c>, <c>half</c> each side.</summary>
-        public struct Strip { public Vector2 a, u; public float length, half; }
+        public struct Strip { public Vector2 a, u; public float length, half, kerb; public int street; }
         public readonly List<Strip> strips = new List<Strip>();
 
         /// <summary>One straight piece of a street.</summary>
@@ -191,7 +191,7 @@ namespace HardGraft.Game.TownPlan
                 bool low = p.cutGroundBefore < (p.minX + p.maxX) / 2; float tail = p.attachedTo != null ? 3 : 14;   // as StreetBuildSpec.tail
                 float x0 = p.minX - (at > 0 ? 0 : low ? 14 : tail), x1 = p.maxX + (at >= 0 && at < LevelData.Strip.Count - 1 ? 0 : p.cutGroundBefore != null && !low ? 14 : tail);
                 if (p.cutGroundBefore is float c) { if (c < (p.minX + p.maxX) / 2) x0 = Mathf.Max(x0, c); else x1 = Mathf.Min(x1, c); }
-                strips.Add(new Strip { a = new Vector2(o.x, o.z) + u * x0, u = u, length = x1 - x0, half = p.c - lv.bounds.minZ + 0.55f });
+                strips.Add(new Strip { a = new Vector2(o.x, o.z) + u * x0, u = u, length = x1 - x0, half = p.c - lv.bounds.minZ + 0.55f, kerb = p.c - (LevelData.StreetConsts?.kerbZ ?? 0.45f) - 0.3f, street = System.Array.FindIndex(streets, s => s.game == p.id) });
             }
         }
 
@@ -200,6 +200,8 @@ namespace HardGraft.Game.TownPlan
         /// <summary>How overgrown a square metre is: 0 not at all, 1 a little, 2 rough, 3 left to itself. Never a road, path or garden.</summary>
         byte[] wild;
         public int WildAt(float x, float z) { int i = Mathf.FloorToInt(x - gx), j = Mathf.FloorToInt(z - gz); return i < 0 || j < 0 || i >= gw || j >= gh ? 0 : wild[j * gw + i]; }
+        /// <summary>On a game street's own paving, or on the few metres past its end where the pavement eases back to the plan's width (TownGround.Ease).</summary>
+        public bool OnStrip(Vector2 p) { foreach (var t in strips) { var q = p - t.a; float along = Vector2.Dot(q, t.u); if (along > -6 && along < t.length + 6 && Mathf.Abs(q.x * t.u.y - q.y * t.u.x) < t.half + 0.3f) return true; } return false; }
         public int NameId(string id) => Array.IndexOf(names, id);
         public int KindAt(float x, float z) { int i = Mathf.FloorToInt(x - gx), j = Mathf.FloorToInt(z - gz); return i < 0 || j < 0 || i >= gw || j >= gh ? 1 : land[j * gw + i]; }
 

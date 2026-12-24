@@ -30,6 +30,8 @@ namespace HardGraft.EditorTools.Validation
                 p.WaitForExit();
                 return p.ExitCode;
             }
+            // No Node on this computer: nobody can have booked it here either (Docs/HANDOVER.md).
+            catch (System.ComponentModel.Win32Exception) { said = ""; return 0; }
             catch (Exception e) { said = "couldn't run Tools/book.mjs: " + e.Message; return -1; }
         }
         static readonly string root = Path.GetFullPath(".");

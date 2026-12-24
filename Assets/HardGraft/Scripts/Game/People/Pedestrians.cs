@@ -116,6 +116,7 @@ namespace HardGraft.Game.People
         }
 
         // ---------------------------------------------------------------- where they walk
+        int fillUntil;
         /// <summary>The walkways round you: the game's own streets' pavements and the town's others; indoors, the room.</summary>
         void SetUpWays()
         {
@@ -123,6 +124,8 @@ namespace HardGraft.Game.People
             string key = Indoors ? "in:" + GameSession.Area : "out";
             bool first = key != waysFor;
             if (!first && (Indoors || (at - waysAt).sqrMagnitude < 20 * 20)) return;
+            // Come out of a door, or set down somewhere new: the street is already busy when you first see it.
+            if (!Indoors && (first || (at - waysAt).sqrMagnitude > 60 * 60)) fillUntil = frame + 120;
             waysFor = key;
             waysAt = at;
             var keep = new Dictionary<string, StreetWay>();
@@ -339,7 +342,7 @@ namespace HardGraft.Game.People
             }
             if (!active && !GameSession.Locked)
                 // The town fills over a second or two when you arrive, then a body at a time.
-                for (int n = 0; n < (civilians.Count < cap / 2 ? 3 : 1) && civilians.Count < cap; n++) spawn(false);
+                for (int n = 0; n < (civilians.Count < cap / 2 ? 3 : 1) && civilians.Count < cap; n++) spawn(!Indoors && frame < fillUntil);
         }
 
         readonly Dictionary<int, int> called = new Dictionary<int, int>();

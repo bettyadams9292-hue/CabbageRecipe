@@ -118,8 +118,15 @@ namespace HardGraft.Game.TownPlan
                     // A turn about up takes +x towards −z: the way in decides which way round.
                     var leaf = swing.gameObject.AddComponent<GateLeaf>(); leaf.gate = i; leaf.solid = box; box.enabled = !Open(d, i); leaf.open = (tall ? SideOpen : FrontOpen) * (s < 0 ? -inward : inward); leaf.Set(Open(d, i), true); list.Add(leaf);
                 }
+                // Villas have stone piers either side of the front gate.
+                if (prof == "villa" && g.h <= 0) foreach (int s in new[] { -1, 1 }) ModelStock.Put(Pier(), parent, root.TransformPoint(new Vector3(s * (g.w / 2 + 0.21f), 0, 0)), g.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
                 live[i] = list; if ((++n & 1) == 0) yield return null;
             }
+        }
+        static ModelStock.Model Pier()
+        {
+            if (models.TryGetValue("pier", out var m) && m != null) return m; var p = new MeshPen(); p.Begin(Vector3.zero); var stone = TownMaterials.Get("Concrete"); var r = Vector3.right;
+            p.Box(stone, Vector3.zero, r, 0.48f, 0.18f, 0.48f); p.Box(stone, new Vector3(0, 0.18f, 0), r, 0.42f, 1.22f, 0.42f); p.Box(stone, new Vector3(0, 1.40f, 0), r, 0.52f, 0.09f, 0.52f); p.Box(stone, new Vector3(0, 1.49f, 0), r, 0.36f, 0.07f, 0.36f); return models["pier"] = p.Stock("pier", "gate");
         }
         static ModelStock.Model Post(Material mat, float w, float h)
         {
@@ -157,6 +164,7 @@ namespace HardGraft.Game.TownPlan
         static void Again() { var d = TownData.Load(); if (d == null) return; foreach (var g in TownGates.live) foreach (var l in g.Value) if (l != null && g.Key < d.gates.Length) l.Set(TownGates.Open(d, g.Key), true); }
 
         static readonly string[] Knock = { "No answer.", "Nobody in.", "A curtain moves. Nobody comes.", "\"Not today, thank you.\"", "A dog goes off its head. Nobody comes.", "\"We've got one, ta.\"", "Telly's on. They're ignoring you." };
+        static readonly string[] Empty = { "Steel sheet over the door. Nobody lives here.", "Boarded up. It just echoes.", "Empty. Has been for years.", "Council notice: KEEP OUT. Nobody home." };
         static readonly string[] InBin = { "Chip wrappers. Nothing worth having.", "Stinks. Lid back down.", "Full to the top.", "Empty cans and a wet newspaper.", "Collected this morning.", "Nothing in there for you." };
         /// <summary>What you can put your hand to, what it does, and half its width and depth.</summary>
         static (string, string, float, float) Thing(string id) => id switch { "8xtsc6yc" or "5fpixb58" => ("Litter bin", "Look in", 0.28f, 0.28f), "bin.green" or "bin.blue" => ("Wheelie bin", "Lift the lid", 0.29f, 0.36f), "bin.trade" => ("Trade bin", "Lift the lid", 0.7f, 0.5f), "postbox" => ("Postbox", "Read the plate", 0.25f, 0.25f), "dkktgfjd" => ("Garage", "Try the door", 4.6f, 1.5f), _ => (null, null, 0, 0) };
@@ -191,8 +199,8 @@ namespace HardGraft.Game.TownPlan
                 var q = d.plots[i]; if ((q.house - p).sqrMagnitude > 196 || !TownNumbers.Places().TryGetValue(d.models[q.model], out var doors)) continue; var turn = Quaternion.Euler(0, q.yaw, 0); var house = new Vector3(q.house.x, 0, q.house.y);
                 foreach (var door in doors)
                 {
-                    var at = house + turn * new Vector3(door.doorX, 0, door.at.z + 0.35f); if ((at - near).sqrMagnitude > 1.1f) continue; string prof = d.profs[q.prof]; bool shop = prof is "shops" or "highstreet" or "offices" or "works" or "workshops"; int seed = i;
-                    yield return new WorldInteraction { at = at, range = 1.0f, what = shop ? "Door" : q.no > 0 ? "No. " + q.no : "Front door", verb = shop ? "Try it" : "Knock", use = () => { if (Time.time - knocked < 1.6f) return; knocked = Time.time; StreetSounds.Play(shop ? "rattle" : "knock", at + Vector3.up * 1.2f, 0.7f); GameSession.Toast(shop ? "Locked" : Knock[(seed + (int)(Time.time / 20)) % Knock.Length], "info"); } }; break;
+                    var at = house + turn * new Vector3(door.doorX, 0, door.at.z + 0.35f); if ((at - near).sqrMagnitude > 1.1f) continue; string prof = d.profs[q.prof]; bool shop = prof is "shops" or "highstreet" or "offices" or "works" or "workshops"; int seed = i; bool gone = TownBuildings.Derelict(d.models[q.model]);
+                    yield return new WorldInteraction { at = at, range = 1.0f, what = gone ? "Boarded-up house" : shop ? "Door" : q.no > 0 ? "No. " + q.no : "Front door", verb = shop || gone ? "Try it" : "Knock", use = () => { if (Time.time - knocked < 1.6f) return; knocked = Time.time; StreetSounds.Play(shop || gone ? "rattle" : "knock", at + Vector3.up * 1.2f, 0.7f); GameSession.Toast(gone ? Empty[seed % Empty.Length] : shop ? "Locked" : Knock[(seed + (int)(Time.time / 20)) % Knock.Length], "info"); } }; break;
                 }
             }
         }
