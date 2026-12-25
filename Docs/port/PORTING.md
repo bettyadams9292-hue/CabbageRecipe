@@ -4,6 +4,9 @@ The rule: **identical to the repo** (`Desktop/HardGraft/street-fight-uk`). The o
 world with a camera over your shoulder. Numbers, rules, text, prices, odds, layouts, keys and flow all come from the
 TypeScript; nothing is re-imagined. Looks come from the asset library (HARD_GRAFT_ASSETS) and the game's own art.
 
+**One exception: the final boss is Micky W, not Victor Hale (Leeko, 25 December 2026).** See "The final boss" in
+`Docs/HANDOVER.md` before porting or finishing the boss fights.
+
 ## How a system is ported
 1. Read the TypeScript and the repo's tests for it (`tests/*.test.ts`): they say exactly how it behaves.
 2. Export its data tables to `Resources/Data/*.json` with a `Tools/Export/*.mts` script. Never retype data by hand.

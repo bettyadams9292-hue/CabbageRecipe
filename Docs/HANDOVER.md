@@ -98,6 +98,21 @@ game's rules, text, numbers and identity never change; the world must look like 
 several screens it calls missing were added since. `port/PORTING.md` says how to move a system over. You need the web game's own
 source for that; it is not in this repo.
 
+### The final boss: Victor Hale becomes Micky W
+Leeko's decision, 25 December 2026: in the 3D game the final boss is **Micky W**, not Victor Hale. This is the one place the
+port should not match the web game, which keeps Hale. Not done yet.
+
+- **Who he is**, in Leeko's words: known all over Brack, the hardest man about, and be careful of his dogs. His line on the
+  website: "I'm the hardest man in Brack, son. And it's the dogs you want to worry about."
+- **Hale is already in this project:** `the_boss` in `Resources/Data/bosses.json` (name, phases and their lines), the objectives,
+  locked-gate words and vault in `Resources/Data/levels.json`, `HALE HOLDINGS` in `Resources/Data/brands.json`, and the title art
+  `victor-hale.png` and `hale-house.png` in `UI/Resources/HG/Titles`.
+- **Don't only edit `bosses.json` by hand.** `Tools/Export/exportCombatData.mts` writes it from the web game, so the next export
+  would bring Hale back. Make the change there, or after it. Check how `levels.json` and `brands.json` are written too.
+- **He needs dogs**, and there is no dog model yet (see "Left to do from the brief").
+- **Ask Leeko first:** how the dogs work in the fight; whether Hale House and Hale Holdings are renamed; and what happens to the
+  towns past Hale House, whose bosses come after Hale in the web game.
+
 ### Known faults
 - Indoors: the home room is very dark, sky shows above its walls, and the camera is awkward in small rooms.
 - 30 traffic lanes clip a kerb slightly, and 9 are tighter than a car can turn.
