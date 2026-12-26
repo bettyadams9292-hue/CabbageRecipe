@@ -8,12 +8,14 @@ namespace HardGraft.Game.Cover
     /// The pieces the ground cover is made of, modelled here: each mesh is a square metre of them scattered loose. Every corner
     /// knows where its own piece is rooted, so the shader can drop, turn and size each piece by itself.
     /// </summary>
-    public static class CoverModels
+    public static partial class CoverModels
     {
         sealed class Pen
         {
             readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Color> c = new List<Color>(); readonly List<Vector4> r = new List<Vector4>(); readonly List<int> t = new List<int>(); public Vector4 root; public Color colour = Color.white;
             public int Count => v.Count;
+            /// <summary>Darker down inside, where the light doesn't get.</summary>
+            public void LitByHeight(float top, float least) { for (int i = 0; i < r.Count; i++) { var q = r[i]; q.w = Mathf.Clamp01(Mathf.Lerp(least, 1, Mathf.Sqrt(Mathf.Clamp01(v[i].y / top)))); r[i] = q; } }
             public void Shade(int from, float s) { for (int i = from; i < r.Count; i++) { var q = r[i]; q.w = s * 0.85f + 0.15f * q.w; r[i] = q; } }
             public int Dot(Vector3 at, Vector3 normal, float w = 0) { v.Add(at); n.Add(normal); c.Add(colour); var q = root; q.w = w; r.Add(q); return v.Count - 1; }
             public void Tri(int a, int b, int d) { t.Add(a); t.Add(b); t.Add(d); }
@@ -96,10 +98,10 @@ namespace HardGraft.Game.Cover
         /// <summary>Bark chippings: split slabs, thicker than they look from above, lying across each other.</summary>
         public static Mesh Chips(string name, int count, bool sides, int seed)
         {
-            rnd = new System.Random(seed); var p = new Pen(); var of = new[] { C(98, 66, 44), C(78, 52, 36), C(118, 82, 54), C(64, 45, 34), C(132, 96, 66) };
+            rnd = new System.Random(seed); var p = new Pen(); var of = new[] { C(82, 60, 45), C(68, 50, 38), C(98, 74, 55), C(56, 43, 35), C(108, 86, 66) };
             for (int i = 0; i < count; i++)
             {
-                Root(p, i, count); p.colour = Pick(of); float l = R(0.018f, 0.058f), w = l * R(0.28f, 0.6f), h = R(0.004f, 0.011f); var q = Quaternion.Euler(R(-24, 24), R(0, 360), R(-24, 24)); var o = new Vector3(0, R(0.002f, 0.016f), 0); var c = new Vector3[4]; for (int k = 0; k < 4; k++) c[k] = new Vector3(((k + 1) / 2 % 2 == 0 ? -l : l) * R(0.72f, 1.05f) / 2, h, (k < 2 ? -w : w) * R(0.6f, 1.1f) / 2);
+                Root(p, i, count); p.colour = Pick(of); float l = R(0.013f, 0.040f), w = l * R(0.28f, 0.6f), h = R(0.004f, 0.011f); var q = Quaternion.Euler(R(-24, 24), R(0, 360), R(-24, 24)); var o = new Vector3(0, R(0.002f, 0.016f), 0); var c = new Vector3[4]; for (int k = 0; k < 4; k++) c[k] = new Vector3(((k + 1) / 2 % 2 == 0 ? -l : l) * R(0.72f, 1.05f) / 2, h, (k < 2 ? -w : w) * R(0.6f, 1.1f) / 2);
                 p.Flat(o + q * c[0], o + q * c[1], o + q * c[2], q * Vector3.up); p.Flat(o + q * c[0], o + q * c[2], o + q * c[3], q * Vector3.up); if (!sides) continue; for (int k = 0; k < 4; k++) { var a = c[k]; var b = c[(k + 1) % 4]; var a0 = new Vector3(a.x * 0.92f, -h * 0.3f, a.z * 0.92f); var b0 = new Vector3(b.x * 0.92f, -h * 0.3f, b.z * 0.92f); var out_ = q * ((a + b) / 2 - Vector3.up * h); p.Flat(o + q * a, o + q * b, o + q * b0, out_); p.Flat(o + q * a, o + q * b0, o + q * a0, out_); }
             }
             return p.Done(name);

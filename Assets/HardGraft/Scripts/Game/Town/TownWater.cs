@@ -21,12 +21,26 @@ namespace HardGraft.Game.TownPlan
             foreach (var line in t.text.Split('\n')) { var f = line.Trim().Split(' '); if (f.Length < 7 || f[0] == "#") continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); if (f[0] == "pond") ponds.Add(new Pond { at = new Vector2(N(1), N(2)), rx = N(3), rz = N(4), turn = N(5), y = N(6) }); else if (f[0] == "lock") locks.Add(new Lock { a = new Vector2(N(1), N(2)), b = new Vector2(N(3), N(4)), up = N(5), low = N(6) }); }
         }
 
+        /// <summary>Is this in or beside a pond?</summary>
+        public static bool ByPond(Vector2 at, float within) { Load(); foreach (var p in ponds) if ((p.at - at).magnitude < Mathf.Max(p.rx, p.rz) * 1.2f + within) return true; return false; }
+        public static bool ByPond(Vector2 at) { Load(); foreach (var p in ponds) { var d = at - p.at; float s = Mathf.Sin(p.turn * Mathf.Deg2Rad), c = Mathf.Cos(p.turn * Mathf.Deg2Rad), u = (d.x * c + d.y * s) / (p.rx * 1.18f), v = (d.y * c - d.x * s) / (p.rz * 1.18f); if (u * u + v * v < 1) return true; } return false; }
+
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             Load(); foreach (var p in ponds) if (Cells.Owns(cell, new Vector3(p.at.x, 0, p.at.y))) { Still(p, parent); yield return null; }
             foreach (var l in locks) { var m = (l.a + l.b) / 2; if (Cells.Owns(cell, new Vector3(m.x, 0, m.y))) { Chamber(l, parent); yield return null; } }
         }
 
+        /// <summary>Is there pond here, and how high does it stand? For squares the pond's own mesh doesn't belong to.</summary>
+        public static bool InPond(Vector2 at, out float y)
+        {
+            Load(); y = 0; foreach (var p in ponds)
+            {
+                var d = at - p.at; if (d.sqrMagnitude > 1.7f * Mathf.Max(p.rx, p.rz) * Mathf.Max(p.rx, p.rz)) continue; float a0 = p.turn * Mathf.Deg2Rad, s = Mathf.Sin(a0), c = Mathf.Cos(a0), u = (d.x * c + d.y * s) / p.rx, v = (d.y * c - d.x * s) / p.rz, a = Mathf.Atan2(v, u), seed = p.at.x * 0.13f, w = 1 + 0.07f * Mathf.Sin(a * 3 + seed) + 0.045f * Mathf.Sin(a * 5 + seed * 2.3f);
+                if (u * u + v * v < w * w * 1.02f) { y = p.y - 0.30f; return true; }
+            }
+            return false;
+        }
         static void Still(Pond p, Transform parent)
         {
             // Its edge wanders, so it doesn't look stamped out.
@@ -35,18 +49,12 @@ namespace HardGraft.Game.TownPlan
             var water = TownMaterials.Water; float y = p.y - 0.30f;
             for (int i = 0; i < N; i++) ring[i] = Edge(i * Mathf.PI * 2 / N, 1.04f) + Vector3.up * y;
             var mid = new Vector3(p.at.x, y, p.at.y); for (int i = 0; i < N; i++) pen.Ground(water, new[] { mid, ring[i], ring[(i + 1) % N] }, 3);
-            var r = new System.Random((int)(p.at.x * 7 + p.at.y)); float R() => (float)r.NextDouble(); Vector3 On(Vector3 q, float up = 0) => new Vector3(q.x, Land.At(q.x, q.z) + up, q.z);
             if (!wild)
             {
                 // A park's pond has a kerb of worn stone round it.
                 var stone = TownMaterials.Get("Concrete"); for (int i = 0; i < N; i++) { var q0 = Edge(i * Mathf.PI * 2 / N, 1.05f); var q1 = Edge((i + 1) * Mathf.PI * 2 / N, 1.05f); var d = q1 - q0; float top = Mathf.Max(Land.At(q0.x, q0.z), p.y - 0.12f) + 0.05f; pen.Box(stone, new Vector3((q0.x + q1.x) / 2, y - 0.4f, (q0.z + q1.z) / 2), d.normalized, d.magnitude + 0.03f, top - y + 0.4f, 0.42f, i); }
             }
-            var tufts = TownMaterials.Get("Tufts"); int reeds = wild ? 260 : 60;
-            for (int i = 0; i < reeds; i++)
-            {
-                float a = R() * Mathf.PI * 2; if (!wild && Mathf.Sin(a * 2 + seed) < 0.35f) continue; var q = Edge(a, wild ? 0.88f + R() * 0.24f : 0.86f + R() * 0.12f); float s = 0.5f + R() * 0.6f, high = wild ? 0.9f + R() * 0.8f : 0.6f + R() * 0.5f; float foot = Mathf.Max(Land.At(q.x, q.z), y - 0.05f) - 0.04f; float ang = R() * Mathf.PI; var u = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * s / 2; var b = new Vector3(q.x, foot, q.z);
-                float cu = (r.Next(4)) * 0.25f; foreach (var w in new[] { u, new Vector3(-u.z, 0, u.x) }) pen.Card(tufts, b - w, b + w, b + w + Vector3.up * high, b - w + Vector3.up * high, new Rect(cu + 0.005f, 0.005f, 0.24f, 0.98f));
-            }
+            // What grows in it and round it is Cover/CoverMap.cs, Waterside.
             Done(pen.Finish("pond", parent, ShadowCastingMode.On));
             // You stop at the edge.
             for (int i = 0; i < N; i += 2) { var q0 = Edge(i * Mathf.PI * 2 / N, 1.0f); var q1 = Edge((i + 2) * Mathf.PI * 2 / N, 1.0f); Solid(parent, (q0 + q1) / 2 + Vector3.up * p.y, q1 - q0, 0.3f); }

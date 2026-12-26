@@ -26,8 +26,9 @@ Shader "HardGraft/Cover"
         /// A whole thing standing by itself (a bramble, a rock, a tree's roots): where a corner of it goes.
         void Thing(uint id, float3 at, float3 n, float flex, out float3 pos, out float3 nrm, out float one)
         {
-            float4 t = _Patches[(uint)(_First + 0.5) + id]; one = Hash(t.xy * 3.1); float s, c; sincos(t.z, s, c); float3 p = at * t.w; p.xz = float2(p.x * c + p.z * s, p.z * c - p.x * s); n.xz = float2(n.x * c + n.z * s, n.z * c - n.x * s); float2 slope; float h = LandAt(t.xy, slope);
-            float2 w = t.xy + p.xz; float gust = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, w / 38 - _HGWind.xy * _Time.y * 0.035, 0).g; p.xz += _HGWind.xy * _HGWind.z * flex * max(p.y, 0) * (gust * 0.10 + 0.03 * sin(_Time.y * 3 + w.x * 4)); float2 there; pos = float3(t.x + p.x, LandAt(w, there) * (flex > 0 ? 0 : 1) + (h + dot(slope, p.xz)) * (flex > 0 ? 1 : 0) + p.y, t.y + p.z); nrm = normalize(n + float3(-slope.x, 0, -slope.y) * n.y);
+            float4 t = _Patches[(uint)(_First + 0.5) + id]; one = Hash(t.xy * 3.1); float up = floor(t.z / 10); float s, c; sincos(t.z - up * 10, s, c);   // how far it's raised, in centimetres, goes along with its turn
+            float3 p = at * t.w; p.xz = float2(p.x * c + p.z * s, p.z * c - p.x * s); n.xz = float2(n.x * c + n.z * s, n.z * c - n.x * s); float2 slope; float h = LandAt(t.xy, slope);
+            float2 w = t.xy + p.xz; float gust = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, w / 38 - _HGWind.xy * _Time.y * 0.035, 0).g; p.xz += _HGWind.xy * _HGWind.z * flex * max(p.y, 0) * (gust * 0.10 + 0.03 * sin(_Time.y * 3 + w.x * 4)); float2 there; pos = float3(t.x + p.x, LandAt(w, there) * (flex > 0 ? 0 : 1) + (h + dot(slope, p.xz)) * (flex > 0 ? 1 : 0) + p.y + up * 0.01, t.y + p.z); nrm = normalize(n + float3(-slope.x, 0, -slope.y) * n.y);
         }
         ENDHLSL
 
@@ -52,6 +53,7 @@ Shader "HardGraft/Cover"
             float4 _HGDistrictRect, _HGFeet; float _HGWet;
             float _Smoothness, _Through;
             // By kind of ground (Cover/CoverMap.cs, enum Ground).
+            float _Earth;        // soil and stones, which a playground's bark has none of
             float4 _Dense[16];   // share of pieces that stay: in the open, by a wall; how far bare patches thin it; how much it keeps to clumps
             float4 _Tall[16];    // size where it's kept short, and left long (blades: metres; else: times life size); colour strength; spare
             float4 _Tint[16];    // colour (blades), or what the model's own colour is multiplied by; how much of it is dead or dry
@@ -69,6 +71,7 @@ Shader "HardGraft/Cover"
                 if (_Mode > 3.5)
                 {
                     float3 tp, tn; float t1; Thing(i.id, i.at, i.normal, i.colour.a, tp, tn, t1); if (i.colour.a > 0 && dot(tn, _WorldSpaceCameraPos - tp) < 0) tn = -tn;
+                    if (i.root.z > 0.5) { static const float3 petal[7] = { float3(0.80, 0.78, 0.74), float3(0.62, 0.16, 0.30), float3(0.72, 0.36, 0.48), float3(0.24, 0.17, 0.52), float3(0.78, 0.50, 0.06), float3(0.56, 0.05, 0.05), float3(0.42, 0.12, 0.42) }; i.colour.rgb *= i.root.z > 1.5 ? (frac(t1 * 13.7) < 0.2 ? petal[0] : lerp(petal[2], petal[6], frac(t1 * 29.3))) : petal[(int)(frac(t1 * 13.7) * 6.99)]; }
                     o.positionWS = tp; o.positionCS = TransformWorldToHClip(tp); o.normalWS = i.colour.a > 0 ? normalize(tn * 0.7 + float3(0, 0.45, 0)) : tn; o.colour = half4(i.colour.rgb * lerp(0.82, 1.18, t1), i.root.w); o.more = half4(i.colour.a > 0 ? 0.4 : 0, 0, 0, t1); return o;
                 }
                 uint per = (uint)(_Per + 0.5); float4 patchAt = _Patches[(uint)(_First + 0.5) + i.id / per]; uint tile = i.id % per; if (per > 1 && (((uint)(patchAt.w + 0.5)) >> tile & 1) == 0) return o; float2 corner = patchAt.xy + float2(tile & 3, tile >> 2);
@@ -80,7 +83,7 @@ Shader "HardGraft/Cover"
                 float2 local = at - float2(floor(at / 64) * 64); int2 texel = clamp((int2)((local + (float2(two, three) - 0.5) * 0.22) * 4), 0, 255); int slice = (int)patchAt.z;
                 float4 g = _HGCover.Load(int4(texel, slice, 0)); uint kind = (uint)(g.r * 255 + 0.5); if (kind > 15) return o;
                 // Between two sorts of growing ground there's no line at all: they run into each other over a couple of metres.
-                if (kind >= 2 && kind <= 5) { float4 g2 = _HGCover.Load(int4(clamp((int2)((local + (float2(frac(two * 7.3), frac(three * 5.9)) - 0.5) * 2.4) * 4), 0, 255), slice, 0)); uint k2 = (uint)(g2.r * 255 + 0.5); if (k2 >= 2 && k2 <= 5) { kind = k2; g.g = g2.g; } } float4 dense = _Dense[kind]; if (max(dense.x, dense.y) <= 0) return o;
+                if (kind >= 2 && kind <= 5) { float4 g2 = _HGCover.Load(int4(clamp((int2)((local + (float2(frac(two * 7.3), frac(three * 5.9)) - 0.5) * 2.4) * 4), 0, 255), slice, 0)); uint k2 = (uint)(g2.r * 255 + 0.5); if (k2 >= 2 && k2 <= 5) { kind = k2; g.g = g2.g; } } if (_Earth > 0.5 && kind == 6 && g.g > 0.95) return o; float4 dense = _Dense[kind]; if (max(dense.x, dense.y) <= 0) return o;
                 float lift = _HGLift.Load(int4(texel, slice, 0)) * 65.535 - 0.5;
 
                 float mid = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at.yx / max(_Bare[kind].w * 8, 1), 0).r, fine = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / 7.3, 0).g, big = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / 97 + 0.31, 0).r, drift = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / (_Clump.x * 8) + 0.63, 0).r;
@@ -123,6 +126,7 @@ Shader "HardGraft/Cover"
             {
                 half3 N = normalize(i.normalWS), c = i.colour.rgb; half shade = i.colour.a;
                 if ((_Mode > 0.5 && _Mode < 1.5) || (_Mode > 3.5 && i.more.x <= 0)) { float2 q = i.positionWS.xz * 9.0 + i.positionWS.y * 7.0 + i.more.w * 31.0; half s = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, q).g; c *= 0.80 + 0.42 * s; }
+                else if (_Mode > 3.5) { half s = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, i.positionWS.xz * 5.0 + i.positionWS.yy * float2(3.1, 4.3)).r; c *= lerp(half3(0.72, 0.76, 0.66), half3(1.22, 1.16, 1.12), s); }   // no leaf is one flat green
                 SurfaceData s = (SurfaceData)0; s.albedo = c * lerp(1, 0.68, _HGWet) * lerp(0.75, 1, shade); s.smoothness = lerp(_Smoothness, _Smoothness * 0.5 + 0.42, _HGWet); s.occlusion = shade; s.alpha = 1;
                 InputData d = (InputData)0; d.positionWS = i.positionWS; d.positionCS = i.positionCS; d.normalWS = N; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS); d.shadowCoord = TransformWorldToShadowCoord(i.positionWS); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS); d.bakedGI = SampleSH(N); d.shadowMask = half4(1, 1, 1, 1); d.preExposureMultiplier = GetPreExposureMultiplier();
                 half4 o = UniversalFragmentPBR(d, s);

@@ -73,7 +73,7 @@ namespace HardGraft.Game.TownPlan
             bool Sign(string id, TownData.Street s, Vector2 p, Vector2 u, string why)
             {
                 // A little further back if there's a lamp or a gate in the way.
-                for (int k = 0; k < 5; k++) { var q = p - u * (k * 1.7f) + Left(u) * (s.w / 2 + 0.40f); if (Open(d, q) && Put(id, q, Yaw(-u), 0.45f, why)) return true; } return false;
+                for (int k = 0; k < 8; k++) { var q = p - u * (k * 1.7f) + Left(u) * (s.w / 2 + 0.40f); if (TownGround.Kerb(d, q) > 0.25f && Open(d, q) && Put(id, q, Yaw(-u), 0.45f, why)) return true; } return false;
             }
             foreach (var e in d.edges)
             {

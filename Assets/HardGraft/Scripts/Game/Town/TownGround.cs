@@ -119,6 +119,19 @@ namespace HardGraft.Game.TownPlan
             o.w = Wet(d, p);
         }
 
+        /// <summary>Metres from the kerb as it's laid, the corners rounded: negative in the road. For standing things by a junction.</summary>
+        public static float Kerb(TownData d, Vector2 p)
+        {
+            System.Span<int> who = stackalloc int[8]; System.Span<float> e = stackalloc float[8]; System.Span<bool> on = stackalloc bool[8]; int n = 0;
+            foreach (int i in d.segsNear.In(Cells.At(new Vector3(p.x, 0, p.y))))
+            {
+                ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls is TownData.Cls.BackLane or TownData.Cls.Footpath) continue;
+                float r = TownData.SegDist(p, g.a, g.b, out float t) - s.w / 2; if (r > 14) continue; bool past = (t < 0 && g.first && d.CarriesOn(g.street, false)) || (t > 1 && g.last && d.CarriesOn(g.street, true));
+                int k = 0; while (k < n && who[k] != g.street) k++; if (k == n) { if (n == 8) continue; n++; } else if (r >= e[k]) continue; who[k] = g.street; e[k] = r; on[k] = !past;
+            }
+            float c = 99; for (int k = 0; k < n; k++) if (on[k]) c = c > 90 ? e[k] : Round(c, e[k], Fillet); for (int k = 0; k < n; k++) if (!on[k]) c = Mathf.Min(c, e[k]); return c;
+        }
+
         /// <summary>Metres from the water's edge: negative in it.</summary>
         public static float Wet(TownData d, Vector2 p)
         {

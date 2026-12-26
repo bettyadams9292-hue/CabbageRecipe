@@ -61,7 +61,7 @@ namespace HardGraft.Game.TownPlan
                 case "rail": { var t = TownMaterials.Get("Timber"); Posts(t, b.a, u, len, h, 0.1f, 1.8f); for (int k = 0; k < 3; k++) pen.Box(t, mid + Vector3.up * (h * (0.3f + 0.28f * k)), u, len, 0.09f, 0.04f, u0); break; }
                 case "knee": { var t = TownMaterials.Get("Timber"); Posts(t, b.a, u, len, h - 0.08f, 0.1f, 1.5f); pen.Box(t, mid + Vector3.up * (h - 0.09f), u, len, 0.09f, 0.11f, u0); break; }
                 case "goal": { var t = TownMaterials.Get("White"); Posts(t, b.a, u, len, h, 0.1f, 99f); pen.Box(t, mid + Vector3.up * (h - 0.05f), u, len + 0.1f, 0.1f, 0.1f); break; }
-                case "grave": { var g = TownMaterials.Get(Hash(i, 3) % 3 == 0 ? "Concrete" : "Stone"); pen.Box(g, mid, u, len, h, 0.11f, u0); pen.Box(g, mid, u, len + 0.16f, 0.14f, 0.26f, u0); break; }
+                case "grave": Headstone(mid, u, len, h, i); break;
                 case "hedge": Hedge(b.a, u, len, h, seed, Leaf(d, b, seed)); break;
             }
         }
@@ -124,6 +124,30 @@ namespace HardGraft.Game.TownPlan
             for (int i = 0; i <= n; i++) pen.Box(m, o + u * (len * i / n), u, thick, h, thick);
         }
 
+        // Half-widths up the stone, as shares of its width and height: round-topped, shouldered, square, pointed, and a cross on a plinth.
+        static readonly Vector2[][] Stones =
+        {
+            new[] { new Vector2(1, 0), new Vector2(1, 0.72f), new Vector2(0.93f, 0.83f), new Vector2(0.74f, 0.92f), new Vector2(0.42f, 0.985f), new Vector2(0, 1) },
+            new[] { new Vector2(1, 0), new Vector2(1, 0.76f), new Vector2(0.70f, 0.79f), new Vector2(0.66f, 0.88f), new Vector2(0.45f, 0.96f), new Vector2(0, 1) },
+            new[] { new Vector2(1, 0), new Vector2(1, 0.96f), new Vector2(0.96f, 1), new Vector2(0, 1) },
+            new[] { new Vector2(1, 0), new Vector2(1, 0.74f), new Vector2(0.80f, 0.86f), new Vector2(0.48f, 0.95f), new Vector2(0, 1.04f) },
+            new[] { new Vector2(0.62f, 0), new Vector2(0.58f, 0.16f), new Vector2(0.24f, 0.17f), new Vector2(0.20f, 0.62f), new Vector2(0.78f, 0.63f), new Vector2(0.78f, 0.77f), new Vector2(0.20f, 0.78f), new Vector2(0.19f, 1.08f), new Vector2(0, 1.08f) },
+        };
+        void Headstone(Vector3 foot, Vector3 u, float len, float h, int i)
+        {
+            uint r = Hash(i, 3); var g = TownMaterials.Get((r >> 4) % 4 == 0 ? "Kerb" : "Concrete"); var shape = Stones[r % 11 < 4 ? 0 : r % 11 < 6 ? 1 : r % 11 < 8 ? 2 : r % 11 < 10 ? 3 : 4]; var back = Vector3.Cross(Vector3.up, u); if (r % 11 == 10) h *= 1.15f;
+            // The old ones have settled: a few degrees out of true, forward or back and to one side.
+            float lean = ((r >> 8) % 100 / 50f - 1) * ((r >> 16) % 5 == 0 ? 0.13f : 0.03f), tip = ((r >> 20) % 100 / 50f - 1) * 0.03f; const float T = 0.055f;
+            Vector3 At(float x, float y, float z) => foot + u * (x + y * tip) + Vector3.up * (y + 0.10f) + back * (z + y * lean);
+            for (int k = 1; k < shape.Length; k++)
+            {
+                float a = shape[k - 1].x * len / 2, b = shape[k].x * len / 2, y0 = shape[k - 1].y * h, y1 = shape[k].y * h; if (y1 <= y0) { continue; }
+                pen.Face(g, At(-a, y0, T), At(a, y0, T), At(b, y1, T), At(-b, y1, T), i, y0); pen.Face(g, At(a, y0, -T), At(-a, y0, -T), At(-b, y1, -T), At(b, y1, -T), i, y0);
+                pen.Face(g, At(a, y0, T), At(a, y0, -T), At(b, y1, -T), At(b, y1, T), i, y0); pen.Face(g, At(-a, y0, -T), At(-a, y0, T), At(-b, y1, T), At(-b, y1, -T), i, y0);
+            }
+            float top = shape[shape.Length - 2].x * len / 2, high = shape[shape.Length - 2].y * h; if (shape[shape.Length - 1].y * h <= high) pen.Face(g, At(-top, high, T), At(top, high, T), At(top, high, -T), At(-top, high, -T), i, 0);
+            pen.Box(g, foot, u, len + 0.16f, 0.14f, 0.28f, i);
+        }
         static readonly Vector2[] Section = { new Vector2(-0.30f, 0), new Vector2(-0.36f, 0.45f), new Vector2(-0.31f, 0.9f), new Vector2(-0.16f, 1f), new Vector2(0.16f, 1f), new Vector2(0.31f, 0.9f), new Vector2(0.36f, 0.45f), new Vector2(0.30f, 0) };
         /// <summary>What a hedge is: privet mostly, beech for some, and leylandii where it's been let up to six feet and more.</summary>
         static string Leaf(TownData d, in TownData.Bound b, uint seed)
@@ -132,7 +156,7 @@ namespace HardGraft.Game.TownPlan
         }
         void Hedge(Vector2 a, Vector3 u, float len, float h, uint seed, string leaf)
         {
-            var m = TownMaterials.Get(leaf); var fringe = TownMaterials.Get(leaf + "Top"); float tile = leaf == "HedgePrivet" ? 0.957f : leaf == "HedgeBeech" ? 1.457f : 1.757f, tuft = tile * 0.25f, run = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? a.x * Mathf.Sign(u.x) : a.y * Mathf.Sign(u.z); var side = Vector3.Cross(Vector3.up, u); int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.9f)); var o = W(a, -0.06f); int S = Section.Length;
+            var m = TownMaterials.Get(leaf); var fringe = TownMaterials.Get(leaf + "Top"); float tile = leaf == "HedgePrivet" ? 0.957f : leaf == "HedgeBeech" ? 1.457f : 1.757f, fine = leaf == "HedgePrivet" ? tile : tile * 0.5f, tuft = fine * 0.25f, run = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? a.x * Mathf.Sign(u.x) : a.y * Mathf.Sign(u.z); var side = Vector3.Cross(Vector3.up, u); int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.9f)); var o = W(a, -0.06f); int S = Section.Length;
             // The same bumps wherever two runs meet: they come from the place, not the run.
             float Bump(Vector3 p, int k) => (Traffic.VehicleLibrary.Rand((uint)(Mathf.RoundToInt(p.x * 5) * 73856093 ^ Mathf.RoundToInt(p.z * 5) * 19349663), (uint)k) - 0.5f);
             var last = new Vector3[S]; var now = new Vector3[S];
@@ -148,7 +172,7 @@ namespace HardGraft.Game.TownPlan
                 if (i > 0)
                 {
                     // Loose growth along the shoulders and the crown, so it doesn't end in a ruled line. Lit from above, like the leaves under it.
-                    float x0 = (run + len * (i - 1) / n) / tile, x1 = (run + len * i / n) / tile; var sink = Vector3.up * (tuft * 0.16f);
+                    float x0 = (run + len * (i - 1) / n) / fine, x1 = (run + len * i / n) / fine; var sink = Vector3.up * (tuft * 0.16f);
                     foreach (var (k, lean, off) in new[] { (2, -0.35f, 0f), (S - 3, 0.35f, 0.37f), (3, 0.05f, 0.61f) }) { var up = Vector3.up * tuft + side * (lean * tuft); Vector3 p = last[k] - sink, q = now[k] - sink; if (k == 3) { p = (last[3] + last[4]) / 2 - sink; q = (now[3] + now[4]) / 2 - sink; } pen.Card(fringe, p, q, q + up, p + up, Rect.MinMaxRect(x0 + off, 0.004f, x1 + off, 0.996f)); }
                 }
                 if (i == 0 || i == n) for (int k = 1; k < S - 2; k += 2) { if (i == 0) pen.Face(m, now[k - 1], now[S - k], now[S - 1 - k], now[k]); else pen.Face(m, now[S - k], now[k - 1], now[k], now[S - 1 - k]); }

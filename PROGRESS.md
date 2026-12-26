@@ -14,14 +14,19 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Ground overhaul, what's left:** rushes at the ponds' edges, real planting in the bigger beds, and a full audit of the map by pictures (30 places
-   looked at so far, all sorts of ground). Then a walk round it in the game when a gameplay test is next allowed.
+1. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
 2. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
 3. Lighting and weather (Part 14 of the master directive).
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 17:45, reeds, beds and the map check (editor pictures):** `Cover/CoverPlants.cs`: reeds with bulrushes and rushes at the water's edge, front
+  beds by the sort of garden (lavender, cranesbill, hostas, ferns, bedding, roses, foxgloves), vegetables in rows on the allotments. 90 more places
+  looked at, right across the map. Put right: name boards and give-way signs standing in the road where streets meet at a slant (`TownGround.Kerb`),
+  no wall where Brack Bypass runs out over the river (`Tools/Town/quayrail.py`), brambles on mown lawns, great flat leaves along the hedge tops, open
+  gates lost in hedges, gravestones that looked like bits of wall (now five shapes, some leaning), reeds in the middle of ponds, soil in the playgrounds.
+  The game's own fight streets don't show in editor pictures, so they can only be looked at in the game.
 - **26 Dec 15:40, ground tuned and measured:** `Logs/perf-20261226-1446.json` before, `-1527.json` after. Estate 94 to 88 frames a second, Hollins 92
   to 87, high street 114 to 88, town centre 101 to 91, rooftops 109 to 94, 60 s walk 104 to 91; graphics card 4 to 6.5 ms before, 5 to 9 after. No errors.
   Bare earth and roots under trees, soft edges between sorts of ground, grey granite ballast, tended allotments.

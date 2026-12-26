@@ -58,10 +58,11 @@ namespace HardGraft.Game.Cover
             Stones("gravel, far", CoverModels.Stones("stones 3", 44, 3, 0.045f, 0.075f, 1, CoverModels.Path, 24, false)).Seen(42, 14, 96, 28, 1, 0.75f);
 
             // ---- odd stones, in earth and rough grass; crumbs of soil
-            Sort Odd(string name, Mesh m) => New(name, m, 1, 0.16f, 0).On(Ground.Soil, 0.30f, 0.40f, 0, 0.4f, 0.4f, 0.8f, one).On(Ground.Bare, 0.75f, 0.75f, 0, 0.3f, 0.4f, 1.2f, one).On(Ground.Wood, 0.20f, 0.2f, 0, 0.6f, 0.5f, 1.6f, one).On(Ground.Pitch, 0.10f, 0.2f, 0, 0.6f, 0.4f, 1.0f, one).On(Ground.Rough, 0.10f, 0.2f, 0, 0.7f, 0.6f, 2.0f, one).On(Ground.Park, 0.012f, 0.05f, 0, 0.6f, 0.4f, 0.9f, one).On(Ground.Paved, 0.004f, 0.035f, 0, 0.5f, 0.3f, 0.7f, one).On(Ground.Gravel, 0.10f, 0.14f, 0, 0.3f, 0.8f, 1.4f, one);
+            Sort Earth(Sort s) { s.mat.SetFloat("_Earth", 1); return s; }   // none of this in a playground's bark
+            Sort Odd(string name, Mesh m) => Earth(New(name, m, 1, 0.16f, 0)).On(Ground.Soil, 0.30f, 0.40f, 0, 0.4f, 0.4f, 0.8f, one).On(Ground.Bare, 0.75f, 0.75f, 0, 0.3f, 0.4f, 1.2f, one).On(Ground.Wood, 0.20f, 0.2f, 0, 0.6f, 0.5f, 1.6f, one).On(Ground.Pitch, 0.10f, 0.2f, 0, 0.6f, 0.4f, 1.0f, one).On(Ground.Rough, 0.10f, 0.2f, 0, 0.7f, 0.6f, 2.0f, one).On(Ground.Park, 0.012f, 0.05f, 0, 0.6f, 0.4f, 0.9f, one).On(Ground.Paved, 0.004f, 0.035f, 0, 0.5f, 0.3f, 0.7f, one).On(Ground.Gravel, 0.10f, 0.14f, 0, 0.3f, 0.8f, 1.4f, one);
             Odd("odd stones", CoverModels.Stones("odd stones 0", 34, 7, 0.010f, 0.040f, 0.45f, CoverModels.Field, 31)).Seen(0, 0, 16, 6, 1, 1, 0, 2.2f, 3);
             Odd("odd stones, further", CoverModels.Stones("odd stones 1", 18, 4, 0.022f, 0.050f, 1, CoverModels.Field, 32)).Seen(16, 6, 46, 14, 1, 0.8f, 0, 2.2f, 3);
-            Sort Crumbs(string name, Mesh m) => New(name, m, 1, 0.04f, 0).On(Ground.Soil, 0.95f, 0.95f, 0, 0.2f, 0.7f, 1.8f, one).On(Ground.Bare, 0.60f, 0.6f, 0, 0.35f, 0.5f, 1.3f, C(1.1f, 1.1f, 1.1f)).On(Ground.Wood, 0.22f, 0.22f, 0, 0.6f, 0.5f, 1.3f, C(0.8f, 0.8f, 0.8f)).On(Ground.Pitch, 0.0f, 0.03f, 0, 0.5f, 0.4f, 0.9f, one);
+            Sort Crumbs(string name, Mesh m) => Earth(New(name, m, 1, 0.04f, 0)).On(Ground.Soil, 0.95f, 0.95f, 0, 0.2f, 0.7f, 1.8f, one).On(Ground.Bare, 0.60f, 0.6f, 0, 0.35f, 0.5f, 1.3f, C(1.1f, 1.1f, 1.1f)).On(Ground.Wood, 0.22f, 0.22f, 0, 0.6f, 0.5f, 1.3f, C(0.8f, 0.8f, 0.8f)).On(Ground.Pitch, 0.0f, 0.03f, 0, 0.5f, 0.4f, 0.9f, one);
             Crumbs("soil", CoverModels.Stones("crumbs 0", 420, 5, 0.006f, 0.022f, 0.3f, CoverModels.Earth, 33)).Seen(0, 0, 8, 4, 1, 1, 0, 1.4f, 2.5f);
             Crumbs("soil, further", CoverModels.Stones("crumbs 1", 150, 3, 0.014f, 0.034f, 1, CoverModels.Earth, 34, false)).Seen(8, 4, 30, 10, 1, 0.8f, 0, 1.4f, 2.5f);
 
@@ -83,6 +84,10 @@ namespace HardGraft.Game.Cover
             // ---- things that stand by themselves
             Sort Alone(string name, int which, Mesh m, float from, float to, float smooth, bool shade) { var s = New(name, m, 4, smooth, 0.8f); s.things = which; s.shadow = shade; return s.Seen(from, 0, to, 0); }
             Alone("brambles", 1, CoverModels.Bramble("bramble 0", 46, 17, 8, 0.072f, 61), 0, 26, 0.18f, true); Alone("brambles, further", 1, CoverModels.Bramble("bramble 1", 30, 9, 4, 0.125f, 61), 26, 150, 0.14f, true); Alone("rocks", 2, CoverModels.Rock("rock", 62), 0, 90, 0.14f, true); Alone("roots", 3, CoverModels.Roots("roots", 63), 0, 60, 0.10f, true);
+            void Both(Lone what, string name, System.Func<bool, Mesh> make, float change, float to, float smooth, bool shade = true) { Alone(name, (int)what, make(true), 0, change, smooth, shade); Alone(name + ", further", (int)what, make(false), change, to, smooth, shade && to > 80); }
+            Both(Lone.Reed, "reeds", n => CoverModels.Reeds("reeds", n, 71), 26, 150, 0.2f); Both(Lone.Rush, "rushes", n => CoverModels.Rush("rushes", n, 72), 16, 90, 0.2f); Both(Lone.Lavender, "lavender", n => CoverModels.Lavender("lavender", n, 73), 11, 60, 0.1f); Both(Lone.Cranesbill, "cranesbill", n => CoverModels.Dome("cranesbill", n, true, 74), 11, 60, 0.15f);
+            Both(Lone.Hosta, "hostas", n => CoverModels.Hosta("hosta", n, 75), 14, 60, 0.25f); Both(Lone.Fern, "ferns", n => CoverModels.Fern("fern", n, 76), 14, 60, 0.15f); Both(Lone.Bedding, "bedding", n => CoverModels.Bedding("bedding", n, 77), 10, 50, 0.12f, false); Both(Lone.Rose, "roses", n => CoverModels.Rose("rose", n, 78), 14, 80, 0.18f); Both(Lone.Foxglove, "foxgloves", n => CoverModels.Foxglove("foxglove", n, 79), 14, 80, 0.12f);
+            Both(Lone.Cabbage, "cabbages", n => CoverModels.Cabbage("cabbage", n, 80), 12, 70, 0.25f); Both(Lone.Leek, "leeks", n => CoverModels.Leek("leek", n, 81), 12, 70, 0.22f); Both(Lone.Potato, "potatoes", n => CoverModels.Dome("potato", n, false, 82), 12, 80, 0.14f); Both(Lone.Beans, "beans", n => CoverModels.Beans("beans", n, 83), 18, 120, 0.15f);
             foreach (var s in sorts) s.Done(bare, noise);
         }
 
@@ -121,7 +126,7 @@ namespace HardGraft.Game.Cover
                     }
                 }
             }
-            foreach (var c in CoverMap.Live.Values) foreach (var s in sorts) if (s.things != 0) foreach (var t in s.things == 1 ? c.brambles : s.things == 2 ? c.rocks : c.roots) { float ax = t.x - eye.x, az = t.y - eye.z, f = ax * ax + az * az; if (f >= s.to * s.to || f < s.from * s.from) continue; float y = Land.At(t.x, t.y), r = t.w * 1.6f + (s.shadow ? 4 : 0); bool seen = true; for (int q = 0; q < 6 && seen; q++) seen = sides[q].GetDistanceToPoint(new Vector3(t.x, y + 0.3f, t.y)) > -r; if (seen) s.squares.Add(t); }
+            foreach (var c in CoverMap.Live.Values) foreach (var s in sorts) if (s.things != 0 && c.things[s.things].Count > 0 && Away(c.at, eye) < s.to) foreach (var t in c.things[s.things]) { float ax = t.x - eye.x, az = t.y - eye.z, f = ax * ax + az * az; if (f >= s.to * s.to || f < s.from * s.from) continue; float y = Land.At(t.x, t.y), r = t.w * 1.6f + (s.shadow ? 4 : 0); bool seen = true; for (int q = 0; q < 6 && seen; q++) seen = sides[q].GetDistanceToPoint(new Vector3(t.x, y + 0.3f, t.y)) > -r; if (seen) s.squares.Add(t); }
             int n = 0; foreach (var s in sorts) { s.first = n; n += s.squares.Count; } Squares = n; Triangles = 0; Calls = 0; if (n == 0) return; if (all.Length < n) all = new Vector4[Mathf.NextPowerOfTwo(n)]; foreach (var s in sorts) s.squares.CopyTo(all, s.first);
             GraphicsBuffer b; if (picture) { b = new GraphicsBuffer(GraphicsBuffer.Target.Structured, n, 16); spent.Add(b); } else { if (squares == null || squares.count < n) { squares?.Release(); squares = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(Mathf.Max(n, 2048)), 16); } b = squares; } b.SetData(all, 0, 0, n);
             foreach (var s in sorts)
@@ -130,6 +135,7 @@ namespace HardGraft.Game.Cover
                 var p = new RenderParams(s.mat) { camera = cam, matProps = with, worldBounds = new Bounds(eye, Vector3.one * 500), receiveShadows = true, shadowCastingMode = s.shadow ? ShadowCastingMode.On : ShadowCastingMode.Off, lightProbeUsage = LightProbeUsage.Off }; Graphics.RenderMeshPrimitives(p, s.mesh, 0, s.squares.Count * per); Triangles += (long)s.tris * s.squares.Count * per; Calls++;
             }
         }
+        static float Away(RectInt r, Vector3 p) { float x = Mathf.Max(0, Mathf.Max(r.xMin - p.x, p.x - r.xMax)), z = Mathf.Max(0, Mathf.Max(r.yMin - p.z, p.z - r.yMax)); return Mathf.Sqrt(x * x + z * z); }
         /// <summary>Let go of the lists made for photographs.</summary>
         public static void Tidy() { foreach (var b in spent) b.Release(); spent.Clear(); }
         /// <summary>What was drawn last, in words.</summary>

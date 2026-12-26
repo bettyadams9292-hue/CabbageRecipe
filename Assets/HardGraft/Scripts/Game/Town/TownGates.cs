@@ -63,7 +63,9 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The way into a park, a school field or a cemetery: iron, and in nobody's garden.</summary>
         public static bool Park(TownData d, int i) { var g = d.gates[i]; if (g.h > 0 || g.w < 2.4f || d.names[g.m] != "qjcf5s36") return false; var f = Front(g) * 0.7f; return TownExtras.InPlot(d, g.p + f) < 0 && TownExtras.InPlot(d, g.p - f) < 0; }
         /// <summary>A few front gates get left open, and the park's always are till you shut them; everything else is shut.</summary>
-        public static bool Open(TownData d, int i) => (Park(d, i) || d.gates[i].h <= 0 && TownBuildings.Hash(i, 301) % 100 < (d.gates[i].w > 1.8f ? 80 : 28)) != changed.Contains(i);
+        public static bool Open(TownData d, int i) => (Park(d, i) || d.gates[i].h <= 0 && TownBuildings.Hash(i, 301) % 100 < (d.gates[i].w > 1.8f ? 80 : 28) && Back(d, d.gates[i])) != changed.Contains(i);
+        /// <summary>One hung right up against a hedge gets left shut: open, it would be in among the leaves.</summary>
+        static bool Back(TownData d, in TownData.Gate g) { float way = Inward(d, g); bool two = g.w > 1.8f; float w = two ? g.w / 2 : g.w; bool l = Room(d, g, -1, w, way), r = Room(d, g, 1, w, way); return two ? l && r : l || r; }
         public static Vector2 Front(in TownData.Gate g) { float a = g.yaw * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(a), Mathf.Cos(a)); }
         /// <summary>Which way is in: +1 the way it faces, −1 behind it.</summary>
         public static float Inward(TownData d, in TownData.Gate g) { var f = Front(g); return TownExtras.InPlot(d, g.p + f * 0.7f) >= 0 && TownExtras.InPlot(d, g.p - f * 0.7f) < 0 ? 1 : -1; }
@@ -127,22 +129,41 @@ namespace HardGraft.Game.TownPlan
                 // As high as the wall or fence it closes, never more: front gates come to the waist, side and yard gates to the top of the fence, and only parks and works have tall iron.
                 string kind = iron ? (was == "vp2xcc5u" ? "yard" : h % 10 < 5 ? "iron" : "bars") : newer && h % 10 < (tall ? 3 : 4) ? (tall && h % 10 < 1 ? "framed" : "slat") : h % 10 < 5 ? "dark" : !tall && h % 10 < 7 ? "painted" : "wood"; float high = iron ? (was == "vp2xcc5u" ? 2.0f : Park(d, i) ? 1.7f : two ? 1.15f : 1.1f) : tall ? g.h : 1.0f, post = tall && !iron ? 0.09f : 0.08f;
                 var root = new GameObject("gate").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(g.p.x, 0.02f, g.p.y), Quaternion.Euler(0, g.yaw, 0));
-                float leafW = (two ? g.w / 2 : g.w) - post - 0.02f; if (leafW < 0.4f) leafW = 0.4f; var mat = iron ? TownMaterials.Get(kind == "yard" ? "Steel" : "DarkIron") : TownMaterials.Get(kind is "dark" or "slat" ? "BoardsDark" : kind == "painted" ? "White" : "Timber"); float inward = Inward(d, g); var list = new List<GateLeaf>(2);
+                float leafW = (two ? g.w / 2 : g.w) - post - 0.02f; if (leafW < 0.4f) leafW = 0.4f; var mat = iron ? TownMaterials.Get(kind == "yard" ? "Steel" : "DarkIron") : TownMaterials.Get(kind is "dark" or "slat" ? "BoardsDark" : kind == "painted" ? "White" : "Timber"); float inward = Inward(d, g); int hang = (h >> 8) % 2 == 0 ? -1 : 1; if (!two && !Room(d, g, hang, leafW, inward) && Room(d, g, -hang, leafW, inward)) hang = -hang; var list = new List<GateLeaf>(2);
                 foreach (int s in new[] { -1, 1 })
                 {
                     ModelStock.Put(Post(mat, post, high + 0.08f), parent, root.TransformPoint(new Vector3(s * (g.w / 2 - post / 2), 0, 0)), g.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
-                    if (!two && s != ((h >> 8) % 2 == 0 ? -1 : 1)) continue;
+                    if (!two && s != hang) continue;
                     // Hung on this side: turned right round for the right-hand post, so its hinges are always at x = 0.
                     var hinge = new GameObject("hinge").transform; hinge.SetParent(root, false); hinge.localPosition = new Vector3(s * (g.w / 2 - post - 0.005f), 0, 0); var swing = new GameObject("leaf").transform; swing.SetParent(hinge, false); hinge.localRotation = Quaternion.Euler(0, s < 0 ? 0 : 180, 0);
                     var m = Leaf(kind, leafW, high); ModelStock.Put(m, swing, hinge.position, hinge.eulerAngles.y, Vector3.one, Color.white, ShadowCastingMode.On);
                     var box = swing.gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(leafW / 2, high / 2, 0); box.size = new Vector3(leafW, high, 0.07f);
                     // A turn about up takes +x towards −z: the way in decides which way round.
-                    var leaf = swing.gameObject.AddComponent<GateLeaf>(); leaf.gate = i; leaf.solid = box; box.enabled = !Open(d, i); leaf.open = (tall ? SideOpen : FrontOpen) * (s < 0 ? -inward : inward); leaf.Set(Open(d, i), true); list.Add(leaf);
+                    var leaf = swing.gameObject.AddComponent<GateLeaf>(); leaf.gate = i; leaf.solid = box; box.enabled = !Open(d, i); leaf.open = (tall ? SideOpen : FrontOpen) * (s < 0 ? -inward : inward); leaf.open = Clear(d, i, hinge, leafW, leaf.open); leaf.Set(Open(d, i), true); list.Add(leaf);
                 }
                 // Villas have stone piers either side of the front gate.
                 if (prof == "villa" && g.h <= 0) foreach (int s in new[] { -1, 1 }) ModelStock.Put(Pier(), parent, root.TransformPoint(new Vector3(s * (g.w / 2 + 0.21f), 0, 0)), g.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
                 live[i] = list; if ((++n & 1) == 0) yield return null;
             }
+        }
+        /// <summary>Would it swing right back, hung on this side, without going into a hedge?</summary>
+        static bool Room(TownData d, in TownData.Gate g, int s, float w, float inward)
+        {
+            float a = g.yaw * Mathf.Deg2Rad; var tip = g.p + new Vector2(Mathf.Cos(a), -Mathf.Sin(a)) * (s * g.w / 2) + Front(g) * (inward * w);
+            foreach (int k in d.boundsIn.In(Cells.At(new Vector3(g.p.x, 0, g.p.y)))) { ref var b = ref d.bounds[k]; if (TownData.SegDist(tip, b.a, b.b, out _) < (d.boundKinds[b.kind] == "hedge" ? 0.46f : 0.16f)) return false; }
+            return true;
+        }
+        /// <summary>How far it can go back before it's in the hedge or up against the wall next to it.</summary>
+        static float Clear(TownData d, int i, Transform hinge, float w, float open)
+        {
+            var c = Cells.At(hinge.position); float side = Mathf.Sign(open);
+            for (float a = Mathf.Abs(open); a > 35; a -= 7)
+            {
+                bool hit = false; var q = hinge.TransformPoint(Quaternion.Euler(0, a * side, 0) * Vector3.right * w); var tip = new Vector2(q.x, q.z);
+                foreach (int k in d.boundsIn.In(c)) { ref var b = ref d.bounds[k]; if (TownData.SegDist(tip, b.a, b.b, out _) < (d.boundKinds[b.kind] == "hedge" ? 0.46f : 0.16f)) { hit = true; break; } }
+                if (!hit) return a * side;
+            }
+            return 35 * side;
         }
         static ModelStock.Model Pier()
         {

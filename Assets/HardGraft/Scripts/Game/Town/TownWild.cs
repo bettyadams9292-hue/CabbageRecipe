@@ -6,27 +6,6 @@ using UnityEngine.Rendering;
 
 namespace HardGraft.Game.TownPlan
 {
-    /// <summary>What's growing in the vegetable beds ("crop").</summary>
-    public sealed class TownScrub : IWorldLayer
-    {
-        public string Name => "town scrub"; public int Order => 23; public float Radius => 130;
-        public void Unload(RectInt cell) { }
-
-        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
-        {
-            var d = TownData.Load(); if (d == null) yield break; int crop = d.NameId("crop");
-            var pen = new MeshPen(); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); var m = TownMaterials.Get("Bramble"); int n = 0;
-            foreach (int i in d.itemsIn.In(cell))
-            {
-                var q = d.items[i]; if (q.m != crop) continue;   // brambles are Cover/GroundCover.cs
-                uint h = TownBuildings.Hash(i, 23); float R(int k) => ((TownBuildings.Hash(i * 13 + k, 29) >> 7) & 1023) / 1023f; var at = new Vector3(q.p.x, 0, q.p.y);
-                    float s = 0.18f + q.s * 0.7f; for (int c = 0; c < 2; c++) { float a = R(c) * 1.2f + c * 1.6f; var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * s; pen.Card(m, at - u - Vector3.up * 0.03f, at + u - Vector3.up * 0.03f, at + u + Vector3.up * s * 1.2f, at - u + Vector3.up * s * 1.2f, new Rect(0.5f * (h & 1), 0.5f, 0.5f, 0.5f)); }
-                if ((++n & 31) == 0) yield return null;
-            }
-            if (n > 0) pen.Finish("scrub", parent, ShadowCastingMode.On);
-        }
-    }
-
     /// <summary>Shipping containers on the quay, drawn until there's a model of one: corrugated sides, framed edges, barred doors.</summary>
     public sealed class TownContainers : IWorldLayer
     {

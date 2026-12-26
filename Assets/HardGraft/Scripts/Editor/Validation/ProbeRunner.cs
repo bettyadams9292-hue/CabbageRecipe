@@ -93,7 +93,7 @@ namespace HardGraft.EditorTools.Validation
         static void Menu()
         {
             var file = Path.GetFullPath($"Logs/perf-{DateTime.Now:yyyyMMdd-HHmm}.json");
-            var why = Run(file, "menu");
+            var why = Run(file, "menu", shots: Path.GetFullPath("Logs/ingame"));
             Debug.Log(why == null ? "[probe] results will be in " + file : "[probe] can't run: " + why);
         }
 

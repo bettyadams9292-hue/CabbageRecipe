@@ -59,7 +59,7 @@ namespace HardGraft.Game.Cover
         public const int N = 256, Slots = 64, Side = 16; public const float Texel = Cells.Size / (float)N, Patch = Cells.Size / (float)Side;
 
         /// <summary>A cell in use, and what each of its 4 m squares has in it.</summary>
-        public sealed class Cell { public RectInt at; public int slot; public readonly ushort[] kinds = new ushort[Side * Side]; public readonly byte[] litter = new byte[Side * Side], wall = new byte[Side * Side]; public readonly float[] low = new float[Side * Side], high = new float[Side * Side]; public readonly ushort[] metre = new ushort[Cells.Size * Cells.Size]; public readonly List<Vector4> brambles = new List<Vector4>(), rocks = new List<Vector4>(), roots = new List<Vector4>(); public int seen; }
+        public sealed class Cell { public RectInt at; public int slot; public readonly ushort[] kinds = new ushort[Side * Side]; public readonly byte[] litter = new byte[Side * Side], wall = new byte[Side * Side]; public readonly float[] low = new float[Side * Side], high = new float[Side * Side]; public readonly ushort[] metre = new ushort[Cells.Size * Cells.Size]; public readonly List<Vector4>[] things = new List<Vector4>[(int)Lone.Count]; public int seen; public Cell() { for (int i = 0; i < things.Length; i++) things[i] = new List<Vector4>(); } public void Add(Lone what, Vector2 p, float yaw, float size, float lift = 0) => things[(int)what].Add(new Vector4(p.x, p.y, Mathf.Repeat(yaw, 6.283f) + 10 * Mathf.Round(Mathf.Clamp(lift, 0, 9) * 100), size)); }
         public static readonly Dictionary<RectInt, Cell> Live = new Dictionary<RectInt, Cell>(); static readonly Stack<int> free = new Stack<int>(); static Texture2DArray what, lift; static Texture2D whatOne, liftOne, which;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Forget() { Live.Clear(); free.Clear(); Shader.SetGlobalFloat("_HGCovered", 0); foreach (var t in new Object[] { what, lift, whatOne, liftOne, which }) if (t != null) Object.DestroyImmediate(t); what = lift = null; whatOne = liftOne = which = null; }
         static readonly int What = Shader.PropertyToID("_HGCover"), Lift = Shader.PropertyToID("_HGLift"), Which = Shader.PropertyToID("_HGWhich");
@@ -109,12 +109,16 @@ namespace HardGraft.Game.Cover
             }
             yield return null;
             var cc = Live.TryGetValue(cell, out var had) ? had : null; if (cc == null) { if (free.Count == 0) yield break; cc = new Cell { at = cell, slot = free.Pop() }; }
-            System.Array.Clear(cc.kinds, 0, cc.kinds.Length); System.Array.Clear(cc.litter, 0, cc.litter.Length); System.Array.Clear(cc.metre, 0, cc.metre.Length); cc.brambles.Clear(); cc.rocks.Clear(); cc.roots.Clear(); for (int i = 0; i < cc.wall.Length; i++) { cc.wall[i] = 255; cc.low[i] = 1e9f; cc.high[i] = -1e9f; }
+            System.Array.Clear(cc.kinds, 0, cc.kinds.Length); System.Array.Clear(cc.litter, 0, cc.litter.Length); System.Array.Clear(cc.metre, 0, cc.metre.Length); foreach (var l in cc.things) l.Clear(); for (int i = 0; i < cc.wall.Length; i++) { cc.wall[i] = 255; cc.low[i] = 1e9f; cc.high[i] = -1e9f; }
+            bool ponds = TownWater.ByPond(new Vector2(x0 + 32, z0 + 32), 46);
             for (int j = 0; j < N; j++)
             {
                 for (int i = 0; i < N; i++)
                 {
                     int o = j * N + i; float x = x0 + (i + 0.5f) * Texel, z = z0 + (j + 0.5f) * Texel; var k = (Ground)kind[o]; float off = up[o] < -8 ? 0 : up[o]; byte g = care[o];
+                    if (ponds && k != Ground.Water && k != Ground.Paved && TownWater.InPond(new Vector2(x, z), out float still)) { float up0 = still - Land.At(x, z); if (up0 > off - 0.02f) { k = Ground.Water; off = up0; } }
+                    if (k == Ground.Soil && d.kinds[d.KindAt(x, z)] == "park") g = 255;   // bark under the swings, not dug earth
+                    if (k == Ground.Soil && d.kinds[d.KindAt(x, z)] == "allotments") k = Ground.Bare;   // dug over, and no bark on it
                     if (k == Ground.Gravel && d.kinds[d.KindAt(x, z)] == "rail") k = Ground.Ballast;
                     if (k is Ground.Rough or Ground.Wood or Ground.Park or Ground.Pitch)
                     {
@@ -130,16 +134,57 @@ namespace HardGraft.Game.Cover
             // Things that stand by themselves: brambles and the roots of big trees where the plan has them, a rock here and there on rough ground.
             foreach (int i in d.itemsIn.In(cell))
             {
-                var q = d.items[i]; string id = d.names[q.m]; float R(int k) => ((TownBuildings.Hash(i * 13 + k, 29) >> 7) & 1023) / 1023f; if (id == "bramble") cc.brambles.Add(new Vector4(q.p.x, q.p.y, R(0) * 6.283f, Mathf.Clamp(q.s, 0.6f, 1.8f)));
-                else if (id.StartsWith("ntoak") || id.StartsWith("ntsyc") || id.StartsWith("ntlime") || id.StartsWith("ntash")) { var under = At(q.p); if (under is Ground.Bare or Ground.Wood or Ground.Rough or Ground.Park) cc.roots.Add(new Vector4(q.p.x, q.p.y, R(1) * 6.283f, Mathf.Clamp(q.s, 0.6f, 1.4f) * (0.8f + 0.5f * R(2)))); }
+                var q = d.items[i]; string id = d.names[q.m]; float R(int k) => ((TownBuildings.Hash(i * 13 + k, 29) >> 7) & 1023) / 1023f; if (id == "bramble" && d.WildAt(q.p.x, q.p.y) < 2 && d.kinds[d.KindAt(q.p.x, q.p.y)] is "green" or "verge" or "field") continue;   // nobody lets one grow on a lawn they mow
+                if (id == "bramble") cc.things[(int)Lone.Bramble].Add(new Vector4(q.p.x, q.p.y, R(0) * 6.283f, Mathf.Clamp(q.s, 0.6f, 1.8f)));
+                else if (id.StartsWith("ntoak") || id.StartsWith("ntsyc") || id.StartsWith("ntlime") || id.StartsWith("ntash")) { var under = At(q.p); if (under is Ground.Bare or Ground.Wood or Ground.Rough or Ground.Park) cc.things[(int)Lone.Root].Add(new Vector4(q.p.x, q.p.y, R(1) * 6.283f, Mathf.Clamp(q.s, 0.6f, 1.4f) * (0.8f + 0.5f * R(2)))); }
             }
             for (int s = 0; s < Side * Side; s++)
             {
                 uint h = (uint)TownBuildings.Hash((cell.xMin / 4 + s % Side) * 7919 + (cell.yMin / 4 + s / Side) * 104729, 61); if (h % 1000 >= 26) continue; int many = 1 + (int)((h >> 10) % 4);
-                for (int k = 0; k < many; k++) { uint g = (uint)TownBuildings.Hash((int)(h & 0xFFFFFF) + k * 131, 67); var p = new Vector2(x0 + (s % Side + 0.5f) * Patch + ((g & 255) / 255f - 0.5f) * 2.6f, z0 + (s / Side + 0.5f) * Patch + ((g >> 8 & 255) / 255f - 0.5f) * 2.6f); if (At(p) is Ground.Rough or Ground.Wood && At(p + Vector2.one * 0.5f) == At(p) && At(p - Vector2.one * 0.5f) == At(p)) cc.rocks.Add(new Vector4(p.x, p.y, (g >> 16 & 255) / 40f, (k == 0 ? 0.20f : 0.09f) + (g >> 24) / 255f * (k == 0 ? 0.26f : 0.12f))); }
+                for (int k = 0; k < many; k++) { uint g = (uint)TownBuildings.Hash((int)(h & 0xFFFFFF) + k * 131, 67); var p = new Vector2(x0 + (s % Side + 0.5f) * Patch + ((g & 255) / 255f - 0.5f) * 2.6f, z0 + (s / Side + 0.5f) * Patch + ((g >> 8 & 255) / 255f - 0.5f) * 2.6f); if (At(p) is Ground.Rough or Ground.Wood && At(p + Vector2.one * 0.5f) == At(p) && At(p - Vector2.one * 0.5f) == At(p)) cc.things[(int)Lone.Rock].Add(new Vector4(p.x, p.y, (g >> 16 & 255) / 40f, (k == 0 ? 0.20f : 0.09f) + (g >> 24) / 255f * (k == 0 ? 0.26f : 0.12f))); }
             }
+            yield return null; Plant(d, cell, cc); yield return null; Waterside(cc, x0, z0);
             Ground At(Vector2 p) { int i = Mathf.FloorToInt((p.x - x0) / Texel), j = Mathf.FloorToInt((p.y - z0) / Texel); return i < 0 || j < 0 || i >= N || j >= N ? Ground.None : (Ground)px[j * N + i].r; }
             whatOne.SetPixels32(px); whatOne.Apply(false); liftOne.SetPixelData(hs, 0); liftOne.Apply(false); Graphics.CopyTexture(whatOne, 0, 0, what, cc.slot, 0); Graphics.CopyTexture(liftOne, 0, 0, lift, cc.slot, 0); cc.seen = heard; Live[cell] = cc; Mark(cell, cc.slot); Show();
+        }
+
+        // ------------------------------------------------------------------------------------------ planting
+        readonly List<Vector2> taken = new List<Vector2>();
+        /// <summary>The beds: gardens planted by whoever lives there, the council's in blocks, the allotments in rows. A bed nobody bothers with is left to the weeds.</summary>
+        void Plant(TownData d, RectInt cell, Cell cc)
+        {
+            taken.Clear(); foreach (int i in d.itemsIn.In(cell)) taken.Add(d.items[i].p);
+            foreach (int n in d.surfsIn.In(cell))
+            {
+                var q = d.surfs[n]; if (d.surfaces[q.m] != "soil") continue; var mid = (q.a + q.c) / 2; string on = d.kinds[d.KindAt(mid.x, mid.y)]; bool rows = on == "allotments", town = on is "park" or "green" or "verge" or "school" or "churchyard" or "cemetery"; if (!rows && !town && on != "none") continue;
+                float R(int k) => ((TownBuildings.Hash(n * 31 + k, 83) >> 5) & 4095) / 4095f; var keep = TownDistrict.At(mid); if (!rows && R(1) < Mathf.Clamp01(keep.wear * 0.95f - 0.15f)) continue; if (rows && R(1) < 0.16f) continue;
+                Vector2 u = q.b - q.a, v = q.d - q.a; float lu = u.magnitude, lv = v.magnitude; if (lu < 0.25f || lv < 0.25f) continue; if (lv > lu) { (u, v) = (v, u); (lu, lv) = (lv, lu); } if (town && lu * lv > 45) continue;   // a playground's soft landing
+                u /= lu; v /= lv; int style = (int)(R(2) * 5);
+                // How far apart: along the bed, and one row from the next.
+                float gap = rows ? 0.44f : style == 3 ? 0.26f : town ? 0.44f : 0.40f, row = rows ? 0.58f : gap * 0.9f, rim = Mathf.Min(0.17f, lv * 0.3f); int nu = Mathf.Max(1, Mathf.FloorToInt((lu - rim * 2) / gap) + 1), nv = Mathf.Max(1, Mathf.FloorToInt((lv - rim * 2) / row) + 1); if (nu * nv > 900) nu = 900 / nv; float su = nu > 1 ? (lu - rim * 2) / (nu - 1) : 0, sv = nv > 1 ? (lv - rim * 2) / (nv - 1) : 0;
+                for (int j = 0; j < nv; j++) for (int i = 0; i < nu; i++)
+                {
+                    int k = 10 + (j * 97 + i) * 4; float stray = rows ? 0.05f : 0.13f; var p = q.a + u * (rim + su * i + (nu == 1 ? lu / 2 - rim : 0) + (R(k) - 0.5f) * stray * 2 + (rows ? 0 : (j & 1) * su * 0.5f)) + v * (rim + sv * j + (nv == 1 ? lv / 2 - rim : 0) + (R(k + 1) - 0.5f) * stray); if (R(k + 2) < (rows ? 0.06f : 0.10f)) continue; bool clash = false; foreach (var t in taken) if ((t - p).sqrMagnitude < 0.13f) { clash = true; break; } if (clash) continue;
+                    float pick = R(k + 3), size = 0.82f + 0.36f * R(k + 2), back = nv > 1 ? j / (float)(nv - 1) : 0.5f; Lone what;
+                    if (rows) { int crop = (int)(R(5 + j / 2) * 4.3f); if (crop == 4) { if (i % 3 != 1) continue; what = Lone.Beans; } else what = crop == 0 ? Lone.Cabbage : crop == 1 ? Lone.Leek : crop == 2 ? Lone.Potato : (j & 1) == 0 ? Lone.Leek : Lone.Cabbage; }
+                    else if (town) what = style <= 1 ? Lone.Lavender : style == 2 ? Lone.Cranesbill : style == 3 ? Lone.Bedding : pick < 0.6f ? Lone.Hosta : Lone.Cranesbill;
+                    else what = style switch { 0 => back > 0.6f && pick < 0.5f ? Lone.Rose : Lone.Lavender, 1 => pick < 0.55f ? Lone.Rose : Lone.Cranesbill, 2 => pick < 0.22f ? Lone.Foxglove : pick < 0.55f ? Lone.Cranesbill : pick < 0.75f ? Lone.Lavender : pick < 0.88f ? Lone.Fern : Lone.Rose, 3 => Lone.Bedding, _ => pick < 0.45f ? Lone.Hosta : pick < 0.8f ? Lone.Fern : Lone.Foxglove };
+                    if (what == Lone.Lavender) size *= 1.3f; cc.Add(what, p, what == Lone.Leek ? Mathf.Atan2(u.y, u.x) + 1.571f + (pick - 0.5f) * 0.5f : pick * 6.283f, size);
+                }
+            }
+        }
+        /// <summary>Reeds standing in the shallows and rushes on the wet ground beside, in drifts with clear water between.</summary>
+        void Waterside(Cell cc, float x0, float z0)
+        {
+            int any = 0; foreach (var k in cc.kinds) any |= k; if ((any & 1 << (int)Ground.Water) == 0) return;
+            for (int j = 1; j < N - 1; j += 2) for (int i = 1; i < N - 1; i += 2)
+            {
+                var k = (Ground)px[j * N + i].r; bool wet = k == Ground.Water; if (!wet && !Soft(k)) continue; uint h = (uint)TownBuildings.Hash((int)(x0 * 4) + i + ((int)(z0 * 4) + j) * 7919, 91); float x = x0 + (i + 0.5f + (h & 255) / 255f) * Texel, z = z0 + (j + 0.5f + (h >> 8 & 255) / 255f) * Texel;
+                float drift = Mathf.PerlinNoise(x * 0.085f + 300, z * 0.085f + 300); bool pond = TownWater.ByPond(new Vector2(x, z)); float much = pond ? Mathf.InverseLerp(0.34f, 0.56f, drift) * 0.9f : Mathf.InverseLerp(0.52f, 0.74f, drift) * 0.55f; if ((h >> 16 & 1023) / 1023f >= much) continue; int reach = wet ? 4 : 3; bool edge = false;
+                for (int q = 0; q < 8 && !edge; q++) { int a = i + (q is 0 or 1 or 7 ? reach : q is 3 or 4 or 5 ? -reach : 0), b = j + (q is 1 or 2 or 3 ? reach : q is 5 or 6 or 7 ? -reach : 0); if (a < 0 || b < 0 || a >= N || b >= N) continue; var o = (Ground)px[b * N + a].r; edge = wet ? Soft(o) || (pond && o != Ground.Water && o != Ground.None) : o == Ground.Water; } if (!edge) continue;
+                float turn = (h >> 4 & 255) / 40f, size = 0.75f + (h >> 20 & 255) / 255f * 0.5f; if (wet) cc.Add(Lone.Reed, new Vector2(x, z), turn, size, hs[j * N + i] / 1000f - 0.5f - 0.10f); else cc.Add(Lone.Rush, new Vector2(x, z), turn, size);
+            }
+            static bool Soft(Ground g) => g is Ground.Park or Ground.Rough or Ground.Wood or Ground.Bare or Ground.Pitch;
         }
 
         // ------------------------------------------------------------------------------------------ drawing on the map

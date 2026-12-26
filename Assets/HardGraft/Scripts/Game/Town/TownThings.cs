@@ -49,6 +49,15 @@ namespace HardGraft.Game.TownPlan
         public override string Name => "town things"; public override int Order => 22; public override float Radius => 105;
         protected override bool Mine(Vector3 s) => s.y <= 2.6f;
 
+        /// <summary>Back from the kerb, where roads meet at a slant and the corner is wider than the plan thought.</summary>
+        static Vector2 OffRoad(TownData d, Vector2 p)
+        {
+            for (int k = 0; k < 60; k++)
+            {
+                float e = TownGround.Kerb(d, p); if (e > 1.1f) break; const float h = 0.1f; var g = new Vector2(TownGround.Kerb(d, p + Vector2.right * h) - e, TownGround.Kerb(d, p + Vector2.up * h) - e); if (g.sqrMagnitude < 1e-8f) break; p += g.normalized * 0.2f;
+            }
+            return p;
+        }
         protected override IEnumerable More(TownData d, RectInt cell, Transform parent)
         {
             TownExtras.Load(d); int e = 0;
@@ -57,7 +66,7 @@ namespace HardGraft.Game.TownPlan
             yield return null;
             foreach (int i in d.signsIn.In(cell))
             {
-                var s = d.signs[i]; var root = new GameObject("street name").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(s.p.x, 0, s.p.y), Quaternion.Euler(0, s.yaw + 180, 0));   // a board reads from its -Z side
+                var s = d.signs[i]; s.p = OffRoad(d, s.p); var root = new GameObject("street name").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(s.p.x, 0, s.p.y), Quaternion.Euler(0, s.yaw + 180, 0));   // a board reads from its -Z side
                 string text = s.name.ToUpperInvariant(); float w = Mathf.Clamp(0.32f + text.Length * 0.075f, 0.8f, 1.7f);
                 ShopSigns.Board(root, text, new Color(0.93f, 0.93f, 0.90f), new Color(0.06f, 0.06f, 0.07f), new Vector3(0, 0.62f, 0), w, 0.24f, 0.03f);
                 foreach (int k in new[] { -1, 1 }) { var post = GameObject.CreatePrimitive(PrimitiveType.Cube); Kill(post.GetComponent<Collider>()); post.transform.SetParent(root, false); post.transform.localPosition = new Vector3(k * w * 0.36f, 0.36f, 0.035f); post.transform.localScale = new Vector3(0.05f, 0.76f, 0.04f); post.GetComponent<MeshRenderer>().sharedMaterial = TownMaterials.Get("DarkIron"); }
