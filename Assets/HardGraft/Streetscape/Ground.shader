@@ -16,6 +16,7 @@ Shader "HardGraft/Ground"
         _Vary("Light and dark over tens of metres", Range(0,1)) = 0.16
         _Break("Second look at the texture to hide its repeat", Range(0,1)) = 0.4
         _Smoothness("Smoothness", Range(0,1)) = 0.15
+        _Grown("Shaded by what grows on it, close to", Range(0,1)) = 0
         _Rain("When wet: darker to, shine, puddles", Vector) = (0.6,0.5,0.1,0)
     }
     SubShader
@@ -26,7 +27,7 @@ Shader "HardGraft/Ground"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_BumpMap); TEXTURE2D(_SecondMap); TEXTURE2D(_SecondBump); TEXTURE2D(_Noise);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _SecondMap_ST, _BaseColor, _SecondColor, _Bumps, _Cover, _Rain;
-            float _Vary, _Break, _Smoothness;
+            float _Vary, _Break, _Smoothness, _Grown;
         CBUFFER_END
         TEXTURE2D(_HGDistrict); SAMPLER(sampler_LinearClamp_HG);
         float4 _HGDistrictRect;   // x0, z0, 1/width, 1/depth; 0 = no map
@@ -87,6 +88,9 @@ Shader "HardGraft/Ground"
                 half3 na = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, ua), _Bumps.x), nb = UnpackNormalScale(SAMPLE_TEXTURE2D(_SecondBump, sampler_BaseMap, ub), _Bumps.y);
                 half3 c = lerp(a, b, worn), nt = lerp(na, nb, worn);
                 c *= 1 + _Vary * ((big - 0.5) * 1.2 + (mid.y - 0.5) * 0.8);
+
+                // Under the grass itself (Cover/Cover.shader) it's dark and green; further off this is the grass.
+                half under = _Grown * (1 - smoothstep(3.0, 26.0, distance(i.positionWS, _WorldSpaceCameraPos))); c *= lerp(half3(1, 1, 1), half3(0.42, 0.56, 0.40), under);
 
                 half up = saturate(i.normalWS.y), wet = _HGWet * lerp(0.45, 1, up);
                 half pool = _HGWet * step(0.9, up) * smoothstep(1 - _Rain.z, 1 - _Rain.z * 0.6, mid.y * 0.7 + fine * 0.3);

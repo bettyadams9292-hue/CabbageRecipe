@@ -12,14 +12,17 @@ namespace HardGraft.Game.TownPlan
     public static class NetroSigns
     {
         static readonly string[] names = { "Ironbridge", "Kingsbarrow", "Hetton Heap", "Enterprise Park", "Crown Heights", "Northgate", "Kielder", "Burn Dene", "Kirk Lane", "Brack Central", "South Bank", "Netro" };
-        static Material mat, lit;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { mat = null; lit = null; }
+        static Material mat, lit, mural;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { mat = null; lit = null; mural = null; }
+        /// <summary>Each station's own enamel picture (Resources/World/NetroMurals.png, made by Tools/Netro/murals.py).</summary>
+        public static Material Murals { get { if (mural == null) { mural = new Material(StreetKit.Lit) { name = "netro murals", hideFlags = HideFlags.DontSave }; var t = Resources.Load<Texture2D>("World/NetroMurals"); if (t != null) t.anisoLevel = 8; mural.SetTexture("_BaseMap", t); mural.mainTexture = t; mural.SetFloat("_Smoothness", 0.72f); } return mural; } }
+        public static bool Mural(string n, out Rect uv) { int i = System.Array.IndexOf(names, n); uv = i >= 0 && i < 10 ? Px(i % 2 * 2048, i / 2 * 768, 2048, 768) : default; return i >= 0 && i < 10; }
         public static Material Printed { get { if (mat == null) mat = Make(false); return mat; } }
         /// <summary>The same, lit from behind: name boards, the map, the ticket machine's screen.</summary>
         public static Material Glowing { get { if (lit == null) lit = Make(true); return lit; } }
         static Material Make(bool glow)
         {
-            var t = Resources.Load<Texture2D>("World/NetroSigns"); var m = new Material(StreetKit.Lit) { name = glow ? "netro signs, lit" : "netro signs", hideFlags = HideFlags.DontSave }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetFloat("_Smoothness", 0.45f);
+            var t = Resources.Load<Texture2D>("World/NetroSigns"); if (t != null) { t.anisoLevel = 12; t.mipMapBias = -0.9f; } var m = new Material(StreetKit.Lit) { name = glow ? "netro signs, lit" : "netro signs", hideFlags = HideFlags.DontSave }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetFloat("_Smoothness", 0.45f);
             if (glow) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", new Color(0.42f, 0.42f, 0.42f)); } return m;
         }
         public static Rect Px(float x, float y, float w, float h) => new Rect((x + 1) / 4096, 1 - (y + h - 1) / 4096, (w - 2) / 4096, (h - 2) / 4096);
@@ -53,6 +56,9 @@ namespace HardGraft.Game.TownPlan
 
         // ---- colours
         static Material Ink => NetroSkin.Ink; static Material Cream => NetroSkin.Cream; static Material Orange => NetroSkin.Orange; static Material Teal => NetroSkin.Teal; static Material Heritage => NetroSkin.Heritage;
+        /// <summary>A colour of each station's own, on its railings and shelter posts.</summary>
+        static readonly Dictionary<string, Color> Accents = new Dictionary<string, Color> { ["Ironbridge"] = new Color(0.42f, 0.13f, 0.07f), ["Kingsbarrow"] = new Color(0.05f, 0.27f, 0.32f), ["Enterprise Park"] = new Color(0.10f, 0.22f, 0.38f), ["Crown Heights"] = new Color(0.33f, 0.06f, 0.10f), ["Kielder"] = new Color(0.07f, 0.21f, 0.16f), ["Burn Dene"] = new Color(0.13f, 0.26f, 0.12f), ["Kirk Lane"] = new Color(0.24f, 0.10f, 0.25f) };
+        Material Accent => Accents.TryGetValue(name, out var c) ? NetroSkin.Paint(c) : kindNow == Sort.Brick ? Heritage : Ink;
         static Material Galv => NetroSkin.Galv; static Material Glass => NetroSkin.Glass; static Material Pave => TownMaterials.Flags; static Material Cast => NetroSkin.Cast; static Material Step => NetroSkin.Step;
         static Material Slate => NetroSkin.Slate; static Material Light => NetroSkin.Lamp; static Material Wood => ModelStock.Tint(TownMaterials.Get("Boards"), new Color(1.30f, 1.32f, 1.30f));
 
@@ -98,7 +104,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Railings: uprights, two rails, and bars between them.</summary>
         void Rail(Vector3 a, Vector3 b, float h = 1.15f, Material m = null, bool solid = true)
         {
-            m ??= Ink; var v = b - a; float len = v.magnitude; if (len < 0.2f) return; v /= len; var flat = new Vector3(v.x, 0, v.z).normalized; int n = Mathf.Max(1, Mathf.RoundToInt(len / 1.6f)); for (int i = 0; i <= n; i++) { var f = Vector3.Lerp(a, b, i / (float)n); pen.Soft(m, f, flat, 0.06f, h, 0.06f); if (Mathf.Abs(v.y) < 0.02f) pen.Soft(Galv, f, flat, 0.15f, 0.018f, 0.15f); }
+            m ??= Accent; var v = b - a; float len = v.magnitude; if (len < 0.2f) return; v /= len; var flat = new Vector3(v.x, 0, v.z).normalized; int n = Mathf.Max(1, Mathf.RoundToInt(len / 1.6f)); for (int i = 0; i <= n; i++) { var f = Vector3.Lerp(a, b, i / (float)n); pen.Soft(m, f, flat, 0.06f, h, 0.06f); if (Mathf.Abs(v.y) < 0.02f) pen.Soft(Galv, f, flat, 0.15f, 0.018f, 0.15f); }
             var bars = TownMaterials.Get("Railing"); var up = Vector3.up * (h - 0.14f); pen.Face(bars, a + Vector3.up * 0.08f, b + Vector3.up * 0.08f, b + up, a + up, new Vector2(0, 0), new Vector2(len, 0), new Vector2(len, 1), new Vector2(0, 1));
             pen.Soft(m, (a + b) / 2 + Vector3.up * (h - 0.05f), v, len, 0.05f, 0.07f); pen.Soft(m, (a + b) / 2 + Vector3.up * 0.08f, v, len, 0.04f, 0.05f); if (solid) NetroSolids.Block(home, "station rail", new Vector3((a.x + b.x) / 2, Mathf.Min(a.y, b.y), (a.z + b.z) / 2), flat, len, 1.5f + Mathf.Abs(a.y - b.y), 0.12f);
         }
@@ -146,9 +152,16 @@ namespace HardGraft.Game.TownPlan
             float m = k == street ? 27f : -27f; Panel(m, k, NetroSigns.Map, 2.4f, 1.5f, into); Poster(0, V(m - 2.1f, k * (back - 0.02f), P + 1.55f), into); int n = rnd.Next(1, 8); for (int i = 0; i < 3; i++) Poster(1 + (n + i * 2) % 7, V(-22f + i * 1.45f + (k == street ? 0 : 38), k * (back - 0.02f), P + 1.55f), into);
             Sign(NetroSigns.Cctv, V(m + 1.75f, k * (back - 0.06f), P + 1.75f), into, 0.55f, 0.55f);
             // Seats away from the shelter, bins, a help point, a camera at each end.
-            foreach (float a in new[] { -18f, 9.5f, 23.5f }) if (sort != Sort.Halt || a != 9.5f) Seat(a, k * (back - 0.45f), into); foreach (float a in new[] { -15.6f, 12.2f }) Bin(a, k * (back - 0.3f));
+            foreach (float a in new[] { -18f, 9.5f, 23.5f }) if (sort != Sort.Halt || a != 9.5f) Seat(a, k * (back - 0.45f), into); foreach (float a in new[] { -15.6f, 14.2f }) Bin(a, k * (back - 0.3f));
             float hp = k == street ? 6.8f : 11f; Box(Teal, hp, k * (back - 0.1f), P, 0.42f, 1.75f, 0.2f); Sign(NetroSigns.Help, V(hp, k * (back - 0.21f), P + 1.32f), into, 0.40f, 0.8f, true);
             foreach (int e in new[] { -1, 1 }) { float a = e * (HalfLong - 1.2f); Post(a, k * back, P, 3.6f, 0.045f, Galv); Box(Cream, a - e * 0.2f, k * (back - 0.18f), P + 3.45f, 0.34f, 0.12f, 0.11f); Sign(NetroSigns.Strip(7), V(a, k * (back - 0.09f), P + 1.7f), into, 1.5f, 0.19f); }
+            // The station's picture, over the seats; the next trains, on a board hung out from a post.
+            float pic = k == street ? 20.6f : -20.2f; if (NetroSigns.Mural(name, out var art)) { const float w = 5.2f, h = 1.95f; Box(Ink, pic, k * (back - 0.01f), P + 0.98f, w + 0.12f, h + 0.12f, 0.07f); var c = V(pic, k * (back - 0.01f), P + 1.04f + h / 2) + into * 0.041f; var al = Vector3.Cross(into, Up).normalized; if (Vector3.Dot(Vector3.Cross(Up, al), into) < 0) al = -al; var o0 = c - al * w / 2 - Up * h / 2; pen.Face(NetroSigns.Murals, o0, o0 + al * w, o0 + al * w + Up * h, o0 + Up * h, new Vector2(art.xMin, art.yMin), new Vector2(art.xMax, art.yMin), new Vector2(art.xMax, art.yMax), new Vector2(art.xMin, art.yMax)); foreach (float q in new[] { -2.3f, 0, 2.3f }) Box(Ink, pic + q, k * (back + 0.04f), P, 0.07f, 3.0f, 0.07f); }
+            foreach (float a in k == street ? new[] { -26.5f, 15.9f } : new[] { -26.5f, 26.5f })
+            {
+                float x = k * (B - 1.55f), y = P + 2.75f; Box(Ink, a, k * (B - 1.22f), P + 3.32f, 0.08f, 0.07f, 2.29f); foreach (float q in new[] { -0.75f, 0.75f }) Box(Ink, a, x + q, y + 0.24f, 0.04f, 0.35f, 0.04f); Box(Ink, a, x, y - 0.25f, 0.15f, 0.5f, 2.1f); var g = new GameObject("next trains"); g.transform.SetParent(home, false); var bd = g.AddComponent<NetroBoard>(); bd.stop = name; bd.side = k; bd.mid = o; bd.right = r;
+                foreach (int e in new[] { -1, 1 }) { pen.Box(NetroWay.Black, V(a + e * 0.077f, x, y - 0.2f), r, 2.0f, 0.4f, 0.006f); var t = InteriorKit.Text(home, "", V(a + e * 0.085f, x, y), u * e, 0.105f, new Color(1f, 0.62f, 0.14f)); bd.faces.Add(t.GetComponent<TextMesh>()); }
+            }
             // Starting signal at the end the trains leave by: keeping left, the right-hand track runs back down the line.
             float s = -k * (HalfLong + 1.2f); Post(s, k * (E + 1.0f), -0.6f, 4.2f, 0.06f, Galv); Box(NetroWay.Black, s, k * (E + 1.0f), 2.9f, 0.16f, 0.95f, 0.36f); pen.Lathe(StreetKit.Colour(new Color(0.95f, 0.10f, 0.06f), 0.2f, true), V(s - (-k) * 0.12f, k * (E + 1.0f), 3.12f), 10, 0.09f, 0, 0.09f, 0.05f, 0, 0.05f);
         }
@@ -163,7 +176,7 @@ namespace HardGraft.Game.TownPlan
             for (int i = 0; i < seg; i++) { var p = C(i, 0); var q = C(i + 1, 0); Quad(Ink, V(a0, k * p.x, p.y), V(a1, k * p.x, p.y), V(a1, k * q.x, q.y), V(a0, k * q.x, q.y), Up); p = C(i, 0.09f); q = C(i + 1, 0.09f); Quad(Cream, V(a0, k * p.x, p.y), V(a1, k * p.x, p.y), V(a1, k * q.x, q.y), V(a0, k * q.x, q.y), Vector3.down); foreach (int e in new[] { 0, 1 }) { float a = e == 0 ? a0 : a1; var p1 = C(i, 0); var q1 = C(i + 1, 0); Quad(Orange, V(a, k * p1.x, p1.y - 0.13f), V(a, k * q1.x, q1.y - 0.13f), V(a, k * q1.x, q1.y + 0.02f), V(a, k * p1.x, p1.y + 0.02f), e == 0 ? -u : u); } }
             foreach (int i in new[] { 0, seg }) { var p = C(i, 0); Quad(Orange, V(a0, k * p.x, p.y - 0.13f), V(a1, k * p.x, p.y - 0.13f), V(a1, k * p.x, p.y + 0.02f), V(a0, k * p.x, p.y + 0.02f), i == 0 ? -into : into); }
             var li = C(6, 0.12f); Box(Light, (a0 + a1) / 2, k * li.x, li.y - 0.03f, a1 - a0 - 0.8f, 0.04f, 0.12f); int n = Mathf.Max(2, Mathf.RoundToInt((a1 - a0) / 3.6f));
-            for (int i = 0; i <= n; i++) { float a = Mathf.Lerp(a0 + 0.3f, a1 - 0.3f, i / (float)n); Post(a, k * back, P, 2.72f, 0.07f, Ink); var p = C(2, 0.12f); var q = C(10, 0.12f); pen.Soft(Ink, (V(a, k * p.x, p.y) + V(a, k * q.x, q.y)) / 2 - Vector3.up * 0.1f, (V(a, k * q.x, q.y) - V(a, k * p.x, p.y)).normalized, 2.3f, 0.1f, 0.08f); }
+            for (int i = 0; i <= n; i++) { float a = Mathf.Lerp(a0 + 0.3f, a1 - 0.3f, i / (float)n); Post(a, k * back, P, 2.72f, 0.07f, Accent); var p = C(2, 0.12f); var q = C(10, 0.12f); pen.Soft(Ink, (V(a, k * p.x, p.y) + V(a, k * q.x, q.y)) / 2 - Vector3.up * 0.1f, (V(a, k * q.x, q.y) - V(a, k * p.x, p.y)).normalized, 2.3f, 0.1f, 0.08f); }
             // Glass panes over a cream kick panel; two of them hold a poster.
             for (int i = 0; i < n; i++)
             {
@@ -260,7 +273,7 @@ namespace HardGraft.Game.TownPlan
         /// </summary>
         Vector3 Stair(Vector3 top, Vector3 dir, int n, float h, float wide, bool solid, float low, int most = 12, float going = 0.32f, Material guard = null)
         {
-            guard ??= Ink; var side = Vector3.Cross(Up, dir).normalized; int flights = Mathf.Max(1, Mathf.CeilToInt(n / (float)most)), left = n; var at = top; var tube = NetroSkin.Stainless; var warn = ModelStock.Tint(NetroSkin.Coping, new Color(0.96f, 0.80f, 0.50f)); const float level = 1.5f;
+            guard ??= Accent; var side = Vector3.Cross(Up, dir).normalized; int flights = Mathf.Max(1, Mathf.CeilToInt(n / (float)most)), left = n; var at = top; var tube = NetroSkin.Stainless; var warn = ModelStock.Tint(NetroSkin.Coping, new Color(0.96f, 0.80f, 0.50f)); const float level = 1.5f;
             void Warn(Vector3 edge, Vector3 away) { Vector3 a = edge + away * 0.4f + Up * 0.012f - side * (wide / 2), b = a + side * wide; Quad(warn, a, b, b + away * 0.8f, a + away * 0.8f, Up); }
             void Tube(Vector3 a, Vector3 b) { var v = b - a; if (v.magnitude > 0.05f) pen.Box(tube, (a + b) / 2 - Up * 0.021f, v.normalized, v.magnitude, 0.042f, 0.042f); }
             void Hand(Vector3 a, Vector3 b, float s) { foreach (float y in new[] { 0.95f, 0.68f }) { var o = side * s + Up * y; Tube(a + o - dir * 0.3f, a + o); Tube(a + o, b + o); Tube(b + o, b + o + dir * 0.3f); } }

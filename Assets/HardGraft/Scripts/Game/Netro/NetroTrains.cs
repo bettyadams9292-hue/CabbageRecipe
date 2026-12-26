@@ -71,7 +71,7 @@ namespace HardGraft.Game.TownPlan
 
         // ------------------------------------------------------------------------------------------ running them
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Begin() { if (FindAnyObjectByType<BrackWorld>() == null || Netro.Lines.Count == 0) return; new GameObject("Netro trains").AddComponent<NetroTrains>(); }
+        static void Begin() { if (FindAnyObjectByType<BrackWorld>() == null || Netro.Lines.Count == 0) return; new GameObject("Netro trains").AddComponent<NetroTrains>(); NetroFolk.Begin(); }
         /// <summary>The railway's clock, in real seconds.</summary>
         public static float Now => Time.time + 400;
         public float sight = 480;
@@ -169,6 +169,8 @@ namespace HardGraft.Game.TownPlan
                 {
                     // Round each doorway: a dark step, a header with a light in it, and a pole and a glass screen each side.
                     Side(Steel, k, d - 0.7f, d + 0.7f, W0, 0.86f, W0, 0.95f); Side(Ink, k, d - 0.7f, d + 0.7f, W0 - 0.02f, 0.36f, W0, 0.86f); Side(Ink, k, d - 0.7f, d + 0.7f, W1, 2.86f, W2, Cant); pen.Soft(Amber, V(k * (W1 + 0.004f), 2.88f, d), Vector3.forward, 0.16f, 0.05f, 0.02f);
+                    // The body leans in above the glass and the header doesn't: close the cheek between them.
+                    foreach (int e in new[] { -1, 1 }) foreach (int s in new[] { -1, 1 }) Q(pen, Ink, V(k * W1, Head, d + e * 0.7f), V(k * W1, 2.86f, d + e * 0.7f), V(k * W2, Cant, d + e * 0.7f), V(k * (W1 - 0.14f), Head, d + e * 0.7f), V(0, 0, s));
                     foreach (int e in new[] { -1, 1 }) { Q(pen, Ink, V(k * W1, 0.95f, d + e * 0.7f), V(k * (W1 - 0.14f), 0.95f, d + e * 0.7f), V(k * (W1 - 0.14f), 2.86f, d + e * 0.7f), V(k * W1, 2.86f, d + e * 0.7f), V(0, 0, -e)); pen.Lathe(Orange, V(k * 0.78f, 0.95f, d + e * 0.78f), 8, 0.018f, 0, 0.018f, 2.0f); }
                     pen.Lathe(Orange, V(0, 0.95f, d), 8, 0.02f, 0, 0.02f, 2.02f);
                 }
@@ -210,10 +212,13 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The front: an orange chin under one big dark screen that leans back into the roof.</summary>
         static void Cab(MeshPen pen, int f, float at, float tip)
         {
-            Vector3 S(int k, int n) => n switch { 0 => V(k * W0, 0.36f, at), 1 => V(k * W0, 0.93f, at), 2 => V(k * W1, 1.52f, at), 3 => V(k * W1, Head, at), 4 => V(k * W2, Cant, at), 5 => V(k * 0.86f, 3.33f, at), _ => V(0, 3.43f, at) };
-            Vector3 N(int k, int n) => n switch { 0 => V(k * 1.02f, 0.42f, tip - f * 0.10f), 1 => V(k * 1.07f, 0.93f, tip), 2 => V(k * 1.05f, 1.52f, tip - f * 0.05f), 3 => V(k * 0.95f, 2.66f, tip - f * 0.62f), 4 => V(k * 0.86f, 2.98f, tip - f * 0.86f), 5 => V(k * 0.60f, 3.20f, tip - f * 1.12f), _ => V(0, 3.28f, tip - f * 1.18f) };
-            foreach (int k in new[] { -1, 1 }) { var mats = new[] { Ink, Orange, Screen, Ink, Ink, Cream }; for (int n = 0; n < 6; n++) { var hint = n >= 4 ? V(k * 0.4f, 1, f * 0.2f) : V(k, 0.1f, f * 0.35f); if (n == 2) { Vector3 a0 = Vector3.Lerp(S(k, 2), N(k, 2), 0.12f), a1 = Vector3.Lerp(S(k, 3), N(k, 3), 0.12f); Q(pen, Ink, S(k, 2), a0, a1, S(k, 3), hint); Q(pen, Screen, a0, N(k, 2), N(k, 3), a1, hint); } else Q(pen, mats[n], S(k, n), N(k, n), N(k, n + 1), S(k, n + 1), hint); } }
-            var to = V(0, 0.2f, f); Q(pen, Ink, N(-1, 0), N(1, 0), N(1, 1), N(-1, 1), to); Q(pen, Orange, N(-1, 1), N(1, 1), N(1, 2), N(-1, 2), to); Q(pen, Screen, N(-1, 2), N(1, 2), N(1, 3), N(-1, 3), V(0, 0.6f, f)); Q(pen, Ink, N(-1, 3), N(1, 3), N(1, 4), N(-1, 4), V(0, 0.8f, f)); Q(pen, Cream, N(-1, 4), N(1, 4), N(1, 5), N(-1, 5), V(0, 1, f * 0.4f));
+            Vector3 S(int k, int n) => n switch { 0 => V(k * W0, 0.36f, at), 1 => V(k * W0, 0.93f, at), 2 => V(k * W1, 1.52f, at), 3 => V(k * W1, Head, at), 4 => V(k * W2, Cant, at), 5 => V(k * 1.10f, 3.22f, at), 6 => V(k * 0.86f, 3.33f, at), _ => V(0, 3.43f, at) };
+            Vector3 N(int k, int n) => n switch { 0 => V(k * 1.02f, 0.42f, tip - f * 0.10f), 1 => V(k * 1.07f, 0.93f, tip), 2 => V(k * 1.05f, 1.52f, tip - f * 0.05f), 3 => V(k * 0.95f, 2.66f, tip - f * 0.62f), 4 => V(k * 0.86f, 2.98f, tip - f * 0.86f), 5 => V(k * 0.76f, 3.12f, tip - f * 1.00f), 6 => V(k * 0.60f, 3.20f, tip - f * 1.12f), _ => V(0, 3.28f, tip - f * 1.18f) };
+            // Rounded where it meets the body and easing to face forward at the tip, so the light runs over it instead of flashing flat.
+            Vector3 M(int k, int n) => (n switch { 0 => V(k, -0.05f, 0), 1 => V(k, 0, 0), 2 => V(k, 0.02f, 0), 3 => V(k, 0.06f, 0), 4 => V(k * 0.86f, 0.5f, 0), 5 => V(k * 0.6f, 0.8f, 0), 6 => V(k * 0.3f, 0.95f, 0), _ => V(0, 1, 0) }).normalized;
+            Vector3 E(int k, int n) => (M(k, n) + V(0, n > 2 ? 0.25f : 0, f * 0.42f)).normalized;
+            foreach (int k in new[] { -1, 1 }) { var mats = new[] { Ink, Orange, Screen, Ink, Ink, Ink, Roof }; for (int n = 0; n < 7; n++) { var hint = n >= 4 ? V(k * 0.4f, 1, f * 0.2f) : V(k, 0.1f, f * 0.35f); if (n == 2) { Vector3 a0 = Vector3.Lerp(S(k, 2), N(k, 2), 0.12f), a1 = Vector3.Lerp(S(k, 3), N(k, 3), 0.12f); Q(pen, Ink, S(k, 2), a0, a1, S(k, 3), hint); Q(pen, Screen, a0, N(k, 2), N(k, 3), a1, hint); } else pen.Smooth(mats[n], S(k, n), N(k, n), N(k, n + 1), S(k, n + 1), M(k, n), E(k, n), E(k, n + 1), M(k, n + 1)); } }
+            var to = V(0, 0.2f, f); Q(pen, Ink, N(-1, 0), N(1, 0), N(1, 1), N(-1, 1), to); Q(pen, Orange, N(-1, 1), N(1, 1), N(1, 2), N(-1, 2), to); Q(pen, Screen, N(-1, 2), N(1, 2), N(1, 3), N(-1, 3), V(0, 0.6f, f)); Q(pen, Ink, N(-1, 3), N(1, 3), N(1, 4), N(-1, 4), V(0, 0.8f, f)); Q(pen, Ink, N(-1, 4), N(1, 4), N(1, 5), N(-1, 5), V(0, 1, f * 0.6f)); Q(pen, Ink, N(-1, 5), N(1, 5), N(1, 6), N(-1, 6), V(0, 1, f * 0.4f)); Q(pen, Roof, N(-1, 6), N(1, 6), N(1, 7), N(-1, 7), V(0, 1, f * 0.3f));
             Q(pen, Inner, V(-W1, 0.95f, at - f * 0.01f), V(W1, 0.95f, at - f * 0.01f), V(W2, 2.96f, at - f * 0.01f), V(-W2, 2.96f, at - f * 0.01f), V(0, 0, -f));
             // Where it's going, in amber, and its lights: white in front, red behind.
             var d = (N(-1, 3) + N(1, 3) + N(-1, 4) + N(1, 4)) / 4; pen.Soft(Amber, d + V(0, -0.05f, f * 0.02f), Vector3.right, 0.95f, 0.12f, 0.03f);

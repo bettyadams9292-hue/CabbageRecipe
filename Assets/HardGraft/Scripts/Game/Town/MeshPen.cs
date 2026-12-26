@@ -146,6 +146,7 @@ namespace HardGraft.Game.TownPlan
             // On the hills: bent to the ground, or each face at its house's level (World/Land.cs).
             var how = toWorld.HasValue ? World.Land.How.Ground : World.Land.now;
             if (how != World.Land.How.Flat) foreach (var kv in parts) { var q = kv.Value; if (q.i.Count == 0) continue; if (how == World.Land.How.House) World.Land.Raise(origin, q.v, q.i); else World.Land.Bend(toWorld ?? Matrix4x4.Translate(origin), q.v, q.n, q.t, q.uv, q.i, kv.Key == TownMaterials.Water); }
+            foreach (var kv in parts) Cover.GroundLog.Note(name, origin, kv.Key, kv.Value.v, kv.Value.i);
             var mesh = Mesh(name, out var mats); if (mesh == null) return null;
             var go = new GameObject(name);
             go.transform.SetParent(parent, false); go.transform.position = origin;

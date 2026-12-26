@@ -14,16 +14,24 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Finish the Netro polish** (Leeko, 26 Dec 13:33: "we gotta get this looking like the rest of the world"). Done: surfaces, glass, stairs, forecourts,
-   lamps, the seven underground stations. Still to look at closely: Kielder, Kirk Lane's bank and its rough grass, Ironbridge's yard, station
-   interiors above ground, the depot's sidings, the pitch of the footbridge undersides.
-2. **Launch the game once**: walk every new stair, ramp and terrace, the gates, an underground station; drive and fight on the hills; frame rate.
-   None of the hills or Netro has been played yet, only photographed in the editor.
-3. Boarding: "Board the train" prompts stand at the doors underground but nothing answers them yet. Lighting and weather (Part 14).
+1. **Ground overhaul** (Leeko, 26 Dec 14:05: `Docs/prompts/ground-overhaul.md`). The system is in and working everywhere in town: see the log.
+   Still to do: measure it in the game against the "before" (`Logs/perf-20261226-1446.json`), tune, audit the whole map by pictures, blended
+   edges between earth and grass, planted beds, ponds' and canal's margins, the game's own streets' greens.
+2. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
+3. Lighting and weather (Part 14 of the master directive).
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 15:20, the ground made real (editor pictures; game launched once for the "before" figures only):** `Scripts/Game/Cover`.
+  `GroundLog` takes down every triangle of ground as it's drawn, so `CoverMap` knows what each quarter metre is (14 kinds), how it's kept (by plot
+  and district), what falls on it from trees and hedges and how near a wall it is. `GroundCover` draws grass blades, gravel, ballast, odd stones,
+  soil, leaves, twigs, bark, clover, daisies, dandelions, meadow flowers, grass in ear and weeds straight from the graphics card, one call for each
+  sort and distance, no GameObjects; brambles, rocks and tree roots stand by themselves and cast shadows. Every piece is modelled in
+  `CoverModels` and finds its own place in `Resources/Cover/Cover.shader`, always the same one. The old grass cards and bramble lumps are gone.
+- **26 Dec 14:50, Netro finished off:** passengers, live departure boards, a mural and accent colour for each station; the gap in the cab roof and
+  beside the doors closed, departure boards hung properly, line maps readable, Kirk Lane's bank cut back so its way in is level.
+- **26 Dec 14:46, first launch since the hills and Netro:** no errors, saves untouched, 92 to 114 frames a second, graphics 4.3 to 6.5 ms.
 - **26 Dec 14:05, Netro brought up to the town's standard (editor pictures, not played):** sixteen textured surfaces of its own
   (`Tools/Netro/surfaces.py`, then Hard Graft/Town/Make Netro materials): shuttered concrete, granite ballast, yellow tactile, ribbed copings,
   glazed tile, terrazzo, slate, seat cloth and so on; `Netro/NetroSkin.cs` hands them out. Boxes have eased edges (`MeshPen.Soft`), curves are

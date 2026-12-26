@@ -17,7 +17,7 @@ namespace HardGraft.Game.World
     {
         static ushort[] h; static float x0, z0, step, unit, low; static int nx, nz; static bool tried; static Vector3[] reach;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Forget() { h = null; tried = false; pads.Clear(); }
+        public static void Forget() { h = null; tried = false; pads.Clear(); if (sheet != null) Object.DestroyImmediate(sheet); sheet = null; }
 
         static bool Ready()
         {
@@ -39,6 +39,13 @@ namespace HardGraft.Game.World
             return ((h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + nx] * (1 - u) + h[k + nx + 1] * u) * v) * unit + low;
         }
         public static float At(Vector3 p) => At(p.x, p.z);
+        static Texture2D sheet; static readonly int Sheet = Shader.PropertyToID("_HGLand"), SheetAt = Shader.PropertyToID("_HGLandAt"), SheetSize = Shader.PropertyToID("_HGLandSize");
+        /// <summary>Give the shaders the lie of the land, for what they stand on it themselves (Cover/Cover.shader).</summary>
+        public static void Show()
+        {
+            if (!Ready()) { Shader.SetGlobalVector(SheetSize, Vector4.zero); return; } if (sheet == null) { sheet = new Texture2D(nx, nz, TextureFormat.R16, false, true) { name = "lie of the land", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave }; sheet.SetPixelData(h, 0); sheet.Apply(false, true); }
+            Shader.SetGlobalTexture(Sheet, sheet); Shader.SetGlobalVector(SheetAt, new Vector4(x0, z0, 1 / step, low)); Shader.SetGlobalVector(SheetSize, new Vector4(nx, nz, unit * 65535, step));
+        }
         /// <summary>The level a canal's water keeps through a lock, whatever its banks do; elsewhere the ground's.</summary>
         public static float Water(float x, float z)
         {
@@ -79,7 +86,7 @@ namespace HardGraft.Game.World
             string id = d.models[p.model]; Vector3 s; if (TownBuildings.Drawn(id)) s = TownBuildings.WorksSize(id == "unit"); else { var m = ModelStock.Get(id); s = m != null ? m.size : new Vector3(6, 6, 8); }
             return new Pad(p.house, p.yaw, s.x / 2, s.z / 2);
         }
-        static List<Pad> PadsIn(RectInt cell)
+        public static List<Pad> PadsIn(RectInt cell)
         {
             if (pads.TryGetValue(cell, out var l)) return l; pads[cell] = l = new List<Pad>(); var d = TownData.Load(); if (d == null) return l;
             foreach (int i in d.plotsIn.In(cell)) if (d.plots[i].half != 2) l.Add(PadOf(d, d.plots[i])); return l;

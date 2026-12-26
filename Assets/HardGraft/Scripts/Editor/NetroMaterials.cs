@@ -16,7 +16,7 @@ namespace HardGraft.EditorTools
             // New pictures arrive as one zip.
             const string zip = "Logs/netro/textures.zip"; if (File.Exists(zip)) { using (var z = System.IO.Compression.ZipFile.OpenRead(zip)) foreach (var e in z.Entries) if (e.FullName == e.Name && e.Name.EndsWith(".png")) using (var from = e.Open()) using (var to = File.Create(Tex + e.Name)) from.CopyTo(to); File.Delete(zip); }
             AssetDatabase.Refresh();
-            foreach (var (n, tile) in new[] { ("Paint", 1f), ("Galv", 0.6f), ("Stainless", 0.5f), ("Cast", 3.6f), ("Precast", 0.9f), ("Coping", 0.9f), ("Tactile", 0.4f), ("Ballast", 1.6f), ("Rust", 0.7f), ("RailHead", 0.5f), ("Tile", 0.6f), ("Terrazzo", 1.2f), ("Slate", 1.2f), ("Seam", 1.6f), ("Cloth", 0.24f), ("Rubber", 0.6f) }) Skin(n, tile);
+            foreach (var (n, tile) in new[] { ("Paint", 1f), ("Galv", 0.28f), ("Stainless", 0.5f), ("Cast", 3.6f), ("Precast", 0.9f), ("Coping", 0.9f), ("Tactile", 0.4f), ("Ballast", 1.6f), ("Rust", 0.7f), ("RailHead", 0.5f), ("Tile", 0.6f), ("Terrazzo", 1.2f), ("Slate", 1.2f), ("Seam", 1.6f), ("Cloth", 0.24f), ("Rubber", 0.6f) }) Skin(n, tile);
             Glass("Glass", new Color(1f, 1f, 1f, 0.9f), 0.93f, new Vector2(22f, 3.4f)); Glass("TrainGlass", new Color(0.62f, 0.64f, 0.64f, 2.3f), 0.93f, new Vector2(16f, 1.02f)); Glass("TrainGlassBelow", new Color(0.02f, 0.026f, 0.03f, 0.50f), 0.93f, Vector2.zero); Glass("GlassBelow", new Color(0.10f, 0.14f, 0.14f, 0.16f), 0.93f, Vector2.zero);
             AssetDatabase.SaveAssets(); Debug.Log("[netro] materials made in " + Mats);
         }
