@@ -105,7 +105,8 @@ H = np.maximum(H, 0); H[n < 6] = 0
 far = np.where(Z < -850, 24 * sm((-862 - Z) / 420) + noise(300, 21) * 2.5 * sm((-900 - Z) / 200), 0); H = np.maximum(H, far)
 # ---- Netro
 import netro
-NET = netro.build(T, lambda p: sample(H, p)); ways = np.min([near(q[4])[0] - q[1][1] / 2 - q[1][2] for q in T['streets']], 0); H0 = H; H = netro.earth(X, Z, H, NET, C, None); H = H0 + (H - H0) * sm((ways - 1) / 5)   # never into a street; netro.write(W + 'netro.txt', NET)
+NET = netro.build(T, lambda p: sample(H, p)); ways = np.min([near(q[4])[0] - q[1][1] / 2 - q[1][2] for q in T['streets']], 0); H0 = H; H = netro.earth(X, Z, H, NET, C, None); H = H0 + (H - H0) * sm((ways - 1) / 5)   # never into a street
+netro.write(W + 'netro.txt', NET)
 open(W + 'land.bytes', 'wb').write(struct.pack('<iffiifff', 0x4C414E45, X0, Z0, len(xs), len(zs), C, 0.001, -10.0) + np.round((H + 10) * 1000).astype('<u2').tobytes())
 tx = ['# ponds: x z rx rz turn level'] + ['pond %.1f %.1f %.1f %.1f %.1f %.3f' % q[1:] for q in ponds]
 ca = lambda q: np.array([np.interp(q, acc, 0 * acc), 0])

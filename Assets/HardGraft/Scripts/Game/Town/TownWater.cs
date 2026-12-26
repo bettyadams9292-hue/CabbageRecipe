@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace HardGraft.Game.TownPlan
 {
     /// <summary>Still water: the ponds, with a stone or a reedy edge, and the canal's locks (Resources/World/waters.txt, from Tools/Town/land.py). Drawn at its true height.</summary>
-    public sealed class TownWater : IWorldLayer
+    public sealed class TownWater : IWorldLayer, ITrueHeight
     {
         public string Name => "town water"; public int Order => 13; public float Radius => 300; public void Unload(RectInt cell) { }
         struct Pond { public Vector2 at; public float rx, rz, turn, y; }

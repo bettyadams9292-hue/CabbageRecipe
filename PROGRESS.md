@@ -14,15 +14,23 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Netro** (Part 13), in this order: track, viaducts, bridges and wires; stations; trains running to a timetable; signs, map and tickets;
-   the seven underground stations. Route, heights and stops: `Tools/Town/netro.py` (reads the plan, writes `Resources/World/netro.txt`).
-   What the real one looks like: `Docs/NETRO.md`.
-2. **Launch the game once** for the hills: walking, driving, fights, collisions, frame rate. They have only been seen in the editor.
-3. Lighting and weather (Part 14). 4. Stains under sills and gutters, if the pictures ask for them.
+1. **Launch the game once**: walk, drive and fight on the hills; walk up onto a platform, over a footbridge, down at Brack Central; watch a
+   train come in; frame rate. None of the hills or Netro has been played yet, only photographed in the editor. The PC ran out of memory
+   compiling on 26 Dec with Blender and Chrome open: close them first.
+2. **Rest of Netro**: people waiting and boarding, riding a train, next-train boards (`NetroTrains.Next` has the times), tickets, the seven
+   underground stations (still strips 62 m by 3.2 m), the depot's sidings, a safe way for the player to get back off the track.
+3. Lighting and weather (Part 14): station and train lights at night. 4. Stains under sills and gutters, if the pictures ask for them.
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 13:35, Netro above ground (editor pictures, not played):** a 6.7 km loop round the town and a second line over the river, almost all
+  above ground, tunnel only under the middle. `Netro/NetroLine.cs` reads the route; `NetroWay.cs` draws track, viaducts on split piers,
+  plate girder bridges, the teal truss over the river, abutments, tunnel mouths, masts, wires, fences; `NetroStations.cs` ten stations of
+  six sorts (brick house, 1980s hall, glass pavilion, halt, high stairs, the hall over the cutting at Brack Central) with canopies,
+  footbridges, lifts, gates, machines and signs; `NetroTrains.cs` five-car trains with real interiors, sliding doors and a timetable
+  worked out from the line; `NetroFloors.cs` what you can stand on. Our own name, mark, colours, map and posters
+  (`Tools/Netro/signs.py`; Archivo type, Open Font Licence). Trees, hedges, cars and grass on the line are cleared as the plan is read.
 - **26 Dec 12:45, hills switched on and seen (editor pictures, not played):** river 0 m to about 40 m, half of all streets under 2.7%, the
   steepest about 10% (High Street West, down into the dene and out again). Burn Dene is a proper valley. Four ponds clear of paths, pitches
   and trees. Eleven canal locks with gates, balance beams and wing walls; the water stays level through them. A far bank across the river

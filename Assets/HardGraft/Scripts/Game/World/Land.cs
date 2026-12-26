@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace HardGraft.Game.World
 {
+    /// <summary>A layer that puts everything at its true height itself.</summary>
+    public interface ITrueHeight { }
+
     /// <summary>
     /// The lie of the land (Resources/World/land.bytes, made by Tools/Town/land.py): how high the ground is, everywhere in
     /// town. Everything is laid out flat, in plan, and the fights, traffic and people still reckon flat; this lifts what's
@@ -98,7 +101,7 @@ namespace HardGraft.Game.World
         /// <summary>How what's drawn now is lifted: set round a layer's work by the streamer.</summary>
         public static How now;
         static readonly HashSet<System.Type> onHouses = new HashSet<System.Type> { typeof(TownBuildings), typeof(TownWindows), typeof(TownNumbers), typeof(TownShopSigns), typeof(TownShopfronts) };
-        public static How For(IWorldLayer l) => !Ready() ? How.Flat : l is TownWater ? How.Flat : onHouses.Contains(l.GetType()) ? How.House : How.Ground;
+        public static How For(IWorldLayer l) => !Ready() ? How.Flat : l is ITrueHeight ? How.Flat : onHouses.Contains(l.GetType()) ? How.House : How.Ground;
 
         /// <summary>Lift what a layer has put under its parent since last time.</summary>
         public static void Drape(Transform root, ref int from, How how)

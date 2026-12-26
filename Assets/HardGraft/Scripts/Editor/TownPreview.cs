@@ -13,7 +13,7 @@ namespace HardGraft.EditorTools
     /// <summary>Pictures of the town without playing: builds the cells round each eye, photographs them, and clears up.</summary>
     public static class TownPreview
     {
-        public struct Shot { public string name; public Vector3 eye, look; public float fov; }
+        public struct Shot { public string name; public Vector3 eye, look; public float fov, time; }
         /// <summary>From a street address: standing on the pavement opposite, or wherever asked, looking at the house.</summary>
         public static bool Address(string street, int no, out TownData.Plot plot)
         {
@@ -38,7 +38,7 @@ namespace HardGraft.EditorTools
                     if ((s.eye - built).sqrMagnitude > 60 * 60) { var sw = Stopwatch.StartNew(); cells = WorldStreaming.BuildAround(new Vector3(s.eye.x, 0, s.eye.z), within); built = s.eye; said.AppendLine($"{s.name}: built in {sw.Elapsed.TotalSeconds:0.0} s"); foreach (var l in cells.Stats) said.AppendLine($"   {l.name}: {l.built} cells, {l.failed} failed, {l.totalMs:0} ms, worst step {l.worstStepMs:0.0} ms"); }
                     if (far == null) { far = TownHorizon.Make(null); far.BuildNow(); said.AppendLine($"distant town: {far.Tiles} squares, {far.Triangles} triangles"); }
                     var cam = Eye(); far.See(cam); cam.targetTexture = rt; cam.transform.position = s.eye; cam.transform.LookAt(s.look); cam.fieldOfView = s.fov > 0 ? s.fov : 60;
-                    TownCars.Draw(cam, true); cam.Render(); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
+                    TownCars.Draw(cam, true); var trains = NetroTrains.Preview(s.time > 0 ? s.time : 400, s.eye); cam.Render(); Object.DestroyImmediate(trains); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
                     if (jpg) File.WriteAllBytes(Path.Combine(dir, s.name + ".jpg"), tex.EncodeToJPG(88)); else File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 }
             }
@@ -55,7 +55,10 @@ namespace HardGraft.EditorTools
         {
             const string list = "Logs/look/list.txt", to = "Logs/photos"; if (Application.isPlaying) { UnityEngine.Debug.LogWarning("[photos] stop the game first"); return; } if (!File.Exists(list)) return;
             var ci = System.Globalization.CultureInfo.InvariantCulture; var shots = new List<Shot>();
-            foreach (var line in File.ReadAllLines(list)) { var f = line.Split('|'); if (f.Length < 9 || line.StartsWith("#")) continue; float N(int i) => float.Parse(f[i], ci); shots.Add(At(f[0].Trim(), N(1), N(6), N(2), N(3), N(7), N(4), N(8))); }
+            foreach (var line in File.ReadAllLines(list)) { var f = line.Split('|'); if (f.Length < 9 || line.StartsWith("#")) continue; float N(int i) => float.Parse(f[i], ci); var shot = At(f[0].Trim(), N(1), N(6), N(2), N(3), N(7), N(4), N(8));
+                // A tenth part asks for a train standing at that station: "at Northgate", or a railway time in seconds.
+                if (f.Length > 9) { var w = f[9].Trim(); if (float.TryParse(w, System.Globalization.NumberStyles.Float, ci, out float when)) shot.time = when; else foreach (var r in NetroTrains.Routes) foreach (var c in r.calls) if (shot.time == 0 && w == "at " + c.stop) shot.time = c.arrive + r.phase + 7 + r.every * 4; }
+                shots.Add(shot); }
             // Next to be taken: whatever is nearest, so the same streets aren't built twice.
             var way = new List<Shot>(); while (shots.Count > 0) { int b = 0; if (way.Count > 0) for (int i = 1; i < shots.Count; i++) if ((shots[i].eye - way[way.Count - 1].eye).sqrMagnitude < (shots[b].eye - way[way.Count - 1].eye).sqrMagnitude) b = i; way.Add(shots[b]); shots.RemoveAt(b); }
             Directory.CreateDirectory(to); File.Delete(to + "/report.txt"); var sw = Stopwatch.StartNew(); string said; try { said = Take(to, way, 260, 1600, 900, true); } catch (System.Exception e) { said = e.ToString(); }

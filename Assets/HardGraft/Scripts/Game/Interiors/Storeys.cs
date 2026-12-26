@@ -48,12 +48,12 @@ namespace HardGraft.Game
         public static void Set(float y) => Level = On ? y : 0;
 
         /// <summary>The player has moved to here: which floor are they on now?</summary>
-        public static void Follow(float x, float z) { if (On) Level = At(x, z); }
+        public static void Follow(float x, float z) { if (On) Level = At(x, z); else TownPlan.NetroFloors.Follow(x, z); }
 
         /// <summary>The height of the floor at a world point, for somebody on the player's floor.</summary>
         public static float At(float wx, float wz)
         {
-            if (!On) return World.Land.At(wx, wz);
+            if (!On) return TownPlan.NetroFloors.At(wx, wz);
             float x = wx - origin.x, z = origin.z - wz;
             if (x < minX || x > maxX || z < minZ || z > maxZ) return 0;
             foreach (var f in flights)

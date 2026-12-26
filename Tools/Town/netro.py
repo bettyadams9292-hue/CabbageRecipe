@@ -19,7 +19,7 @@ LINES = {
 }
 # name, line, where along (x, z)
 STATIONS = [
-  ('Ironbridge','loop',(940,-577)), ('Kingsbarrow','loop',(1318,-60)), ('Hetton Heap','loop',(1318,350)), ('Enterprise Park','loop',(960,832)),
+  ('Ironbridge','loop',(940,-577)), ('Kingsbarrow','loop',(1318,80)), ('Hetton Heap','loop',(1318,350)), ('Enterprise Park','loop',(960,832)),
   ('Crown Heights','loop',(250,832)), ('Northgate','loop',(-300,832)), ('Kielder','loop',(-660,832)), ('Burn Dene','loop',(-962,322)),
   ('Kirk Lane','loop',(-790,-381.2)), ('Brack Central','loop',(-340,-374)),
 ]
@@ -111,6 +111,12 @@ def earth(X, Z, H, lines, C, keep):
         t = cKDTree(l['P'][m]); d, i = t.query(np.c_[X.ravel(), Z.ravel()], distance_upper_bound=40); ok = np.isfinite(d); q = np.where(ok)[0]; y = l['Y'][m][i[q]] - 0.66
         # between the points the line is straight: take off the half step
         d = np.sqrt(np.maximum(d[q] ** 2 - 1.3, 0)); b = best.ravel(); f = form.ravel(); w = d < b[q]; b[q[w]] = d[w]; f[q[w]] = y[w]
+    # behind a tunnel mouth the ground closes over again
+    for l in lines.values():
+        k = l['kind']
+        for i in range(1, len(k)):
+            if (k[i] == 3) != (k[i-1] == 3):
+                into = l['P'][i] - l['P'][i-1]; into = into / np.linalg.norm(into) * (1 if k[i] == 3 else -1); e = l['P'][i] + into * 3.0; a = (X - e[0]) * into[0] + (Z - e[1]) * into[1]; m = (a > 0) & (a < 45) & (np.abs((X - e[0]) * into[1] - (Z - e[1]) * into[0]) < 45); best[m] = 1e9
     r = np.maximum(best - 5.6, 0) * 0.5; near = best < 40; out = H.copy(); out[near] = np.clip(H[near], (form - r)[near], (form + r)[near]); return out
 
 def write(path, lines):

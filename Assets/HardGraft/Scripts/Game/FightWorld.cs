@@ -151,7 +151,7 @@ namespace HardGraft.Game
                     else if (a.fighter == Player) commands[a.fighter.id] = input.Consume(cameraRig != null ? cameraRig.yaw : 0);
                 }
                 Sim.Step(commands);
-                if (Storeys.On && Player != null) Storeys.Follow(Player.pos.x, Player.pos.z);
+                if (Player != null) Storeys.Follow(Player.pos.x, Player.pos.z);
                 ReportPlayer();
                 Core.ControlWatch.Step(this);
             }
@@ -185,8 +185,7 @@ namespace HardGraft.Game
         /// <summary>The ground under a point (the sim's heights are above it). Only the ground layers count, so a bin or a car never lifts anyone.</summary>
         float GroundAt(Vector3 p)
         {
-            if (Storeys.On) return Storeys.At(p.x, p.z);
-            if (ground == 0) return World.Land.At(p.x, p.z);
+            if (Storeys.On || ground == 0) return Storeys.At(p.x, p.z);
             var from = new Vector3(p.x, 50f, p.z);
             return Physics.Raycast(from, Vector3.down, out var hit, 100f, ground, QueryTriggerInteraction.Ignore) ? hit.point.y : 0;
         }
