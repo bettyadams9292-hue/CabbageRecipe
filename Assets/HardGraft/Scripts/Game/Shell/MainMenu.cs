@@ -57,6 +57,8 @@ namespace HardGraft.Game.Shell
             var hud = on != null ? on : Hud.Current;
             if (hud == null) return;
             hud.CloseAll();
+            Sound.Sounds.Music("menu");   // the street's own takes over once you're playing (SoundSystem)
+            Sound.Sounds.Street(0);
             var g = new GameScreen();
             g.root.AddToClassList("hg-menu");
             g.root.Add(MenuScene.Build());

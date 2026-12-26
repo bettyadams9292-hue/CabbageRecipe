@@ -107,6 +107,7 @@ namespace HardGraft.Game
         void Focus(Screen s, int i)
         {
             if (s.items.Count == 0) return;
+            if (s.opened >= 0 && s.opened != Time.frameCount && i != s.focus) Sound.Sounds.Play("ui_move", 0.14f, 1, 0, 0.05f);
             s.focus = (i + s.items.Count) % s.items.Count;
             for (int k = 0; k < s.items.Count; k++) s.items[k].EnableInClassList("focused", k == s.focus);
             // Only what's in the scrolling part (a page's Back button is under it: asking for that threw).
@@ -120,7 +121,7 @@ namespace HardGraft.Game
             s.acts.Add(go);
             el.pickingMode = PickingMode.Position;
             el.RegisterCallback<PointerEnterEvent>(_ => Focus(s, index));
-            el.RegisterCallback<ClickEvent>(_ => go?.Invoke());
+            el.RegisterCallback<ClickEvent>(_ => { Sound.Sounds.Play("ui_confirm", 0.32f, 1, 0, 0.02f); go?.Invoke(); });
         }
 
         /// <summary>Keys and pad for the open screen: up / down to choose, Enter or Space to press, Esc to go back.</summary>
@@ -155,7 +156,7 @@ namespace HardGraft.Game
             if (down) Focus(s, s.focus + 1);
             bool press = input != null ? Menu(MenuAction.Confirm) || kb != null && kb.spaceKey.wasPressedThisFrame
                 : kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
-            if (press && s.acts.Count > 0) s.acts[s.focus]?.Invoke();
+            if (press && s.acts.Count > 0) { Sound.Sounds.Play("ui_confirm", 0.32f, 1, 0, 0.02f); s.acts[s.focus]?.Invoke(); }
             if (s.scroll != null)
             {
                 float d = 0;

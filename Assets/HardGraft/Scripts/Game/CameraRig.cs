@@ -42,6 +42,8 @@ namespace HardGraft.Game
         public float fightExtraHeight = 0.15f;
         /// <summary>The foe may sit this far off the camera's centre before it eases round (degrees).</summary>
         public float fightFrameAngle = 35f;
+        /// <summary>And never dead ahead, where you'd be stood in front of him: it eases round if it's nearer his line than this (degrees).</summary>
+        public float fightOffLine = 26f;
         /// <summary>How long after you last steered before the camera helps (seconds).</summary>
         public float assistDelay = 0.6f;
 
@@ -71,6 +73,18 @@ namespace HardGraft.Game
         bool hooked, haveState;
         // Eased state: arm length, shoulder side (-1 left .. 1 right), extra pitch (degrees).
         float armNow, sideNow = 1, sideWant = 1, liftNow;
+        /// <summary>The shoulder a fight wants (0: yours to choose), and how far off his line it stands to have room.</summary>
+        float fightSide, fightOff, fightLookAt;
+        static readonly float[] FightOffs = { 40, 52, 64, 28, 78 };
+        // Knocks and pushes from the fight (Feel/CombatFeel).
+        float shake, shakeAt, punch, closeNow, closeWant;
+
+        /// <summary>A knock, on top of any still dying away. It turns the camera and never moves it, so it can't put it in a wall.</summary>
+        public void AddShake(float amount) => shake = Mathf.Min(0.35f, shake + amount);
+        /// <summary>A quick push in on a big hit (0..1).</summary>
+        public void AddPunch(float amount) => punch = Mathf.Max(punch, Mathf.Clamp01(amount));
+        /// <summary>Close in and stay there (the last blow); 0 lets go.</summary>
+        public void CloseIn(float amount) => closeWant = Mathf.Clamp01(amount);
         readonly RaycastHit[] hits = new RaycastHit[16];
 
         /// <summary>The camera pose worked out this frame.</summary>
@@ -143,6 +157,7 @@ namespace HardGraft.Game
             fightBlend = Mathf.MoveTowards(fightBlend, foe != null ? 1 : 0, dt / 0.6f);
             // Movement is read relative to the camera, so it never turns while you steer: only when you stand and let go.
             bool steering = PlayerInput.Current != null && PlayerInput.Current.MoveHeld;
+            if (foe == null) fightSide = 0;
             if (foe != null && !steering && Time.unscaledTime - lastLook > assistDelay)
             {
                 var to = GameData.ToUnity(foe.pos) - GameData.ToUnity(p.pos);
@@ -151,13 +166,58 @@ namespace HardGraft.Game
                 {
                     float want = Quaternion.LookRotation(to).eulerAngles.y;
                     float off = Mathf.DeltaAngle(yaw, want);
-                    float over = Mathf.Abs(off) - fightFrameAngle;
-                    if (over > 0) yaw += Mathf.Sign(off) * over * (1 - Mathf.Exp(-3f * dt));
+                    if (Time.unscaledTime >= fightLookAt) { fightLookAt = Time.unscaledTime + 0.25f; PickFightSide(want, off); }
+                    // Close up, stand off his line on the side there's room, with him across the picture from you. Further
+                    // apart, only make sure he's in it. A dead zone, so it isn't for ever fidgeting.
+                    float at = to.magnitude < 3f ? fightOff * fightSide : Mathf.Clamp(off, -fightFrameAngle, fightFrameAngle);
+                    float turn = off - at;
+                    if (to.magnitude >= 3f || Mathf.Abs(turn) > 6f || Mathf.Abs(off) < fightOffLine * 0.6f) yaw += turn * (1 - Mathf.Exp(-2.2f * dt));
                 }
             }
 
             Solve(follow.position, dt);
-            if (vcam != null) vcam.transform.SetPositionAndRotation(CameraPosition, CameraRotation);
+            if (vcam != null) vcam.transform.SetPositionAndRotation(CameraPosition, Knocked(CameraRotation, Time.unscaledDeltaTime));
+        }
+
+        /// <summary>
+        /// Which side of the line to him has room to stand back at eye level, and how far round. Beside a wall the way that's
+        /// "right" can be inside it, and the camera used to climb over your head instead of going to the other side.
+        /// </summary>
+        void PickFightSide(float want, float off)
+        {
+            float keep = yaw, arm = Mathf.Min(MIN_FRAME + 0.6f, (distance + fightExtraDistance) * zoomScale[Mathf.Clamp(zoom, 0, zoomScale.Length - 1)]);
+            float v = verticalArm + fightExtraHeight, bestFree = -1;
+            // The side it's on already goes first, so it only crosses over when it has to.
+            float first = fightSide != 0 ? fightSide : Mathf.Abs(off) > 3 ? Mathf.Sign(off) : sideWant;
+            float side = first, angle = FightOffs[0];
+            for (int i = 0; i < FightOffs.Length * 2; i++)
+            {
+                float s = (i & 1) == 0 ? first : -first, a = FightOffs[i >> 1];
+                yaw = want - a * s;
+                float free = Free(smoothed, s, 0, v, arm);
+                if (free <= bestFree + 0.05f) continue;
+                bestFree = free; side = s; angle = a;
+                if (free >= arm - 0.01f) break;
+            }
+            yaw = keep;
+            fightSide = side; fightOff = angle;
+        }
+
+        /// <summary>How the fight's being framed, in words (for the tests).</summary>
+        public string FightView => (fightSide == 0 ? "not framed" : "round " + (fightOff * fightSide).ToString("0") + "°") + ", shoulder " + sideNow.ToString("0.0") + ", arm " + armNow.ToString("0.0") + ", lift " + liftNow.ToString("0") + ", blend " + fightBlend.ToString("0.0");
+
+        Quaternion Knocked(Quaternion rot, float real)
+        {
+            shakeAt += real * 60;
+            float x = shake * (Mathf.Sin(shakeAt * 1.7f) + 0.5f * Mathf.Sin(shakeAt * 3.1f)), y = shake * 0.7f * Mathf.Cos(shakeAt * 2.3f);
+            shake = Mathf.Max(0, shake - real * 1.6f);
+            punch = Mathf.Max(0, punch - real * 4.5f);
+            closeNow = Mathf.MoveTowards(closeNow, closeWant, real / (closeWant > closeNow ? 0.22f : 0.5f));
+            float ease = closeNow * closeNow * (3 - 2 * closeNow);
+            var lens = vcam.Lens;
+            lens.FieldOfView = fieldOfView * (1 - 0.07f * punch * punch - 0.2f * ease);
+            vcam.Lens = lens;
+            return shake <= 0 ? rot : rot * Quaternion.Euler(y * 4.5f, x * 4.5f, x * 2f);
         }
 
         /// <summary>
@@ -181,15 +241,16 @@ namespace HardGraft.Game
 
             // Find the first arm that leaves room to frame him: this shoulder level, the other shoulder level, then
             // swinging up over him on this side, then the other. Room = at least MIN_FRAME, or the whole arm if shorter.
+            float sideFirst = fightSide != 0 ? fightSide : sideWant;
             float need = Mathf.Min(want, MIN_FRAME);
-            float bestFree = -1, bestSide = sideWant, bestLift = 0;
+            float bestFree = -1, bestSide = sideFirst, bestLift = 0;
             bool found = false;
             for (int li = 0; li < Lifts.Length && !found; li++)
             {
                 float lift = Mathf.Min(Lifts[li], 80 - pitch);
                 for (int si = 0; si < 2 && !found; si++)
                 {
-                    float side = si == 0 ? sideWant : -sideWant;
+                    float side = si == 0 ? sideFirst : -sideFirst;
                     float free = Free(pivot, side, lift, vArm, want);
                     if (free >= need - 0.01f) { bestFree = free; bestSide = side; bestLift = lift; found = true; }
                     else if (free > bestFree) { bestFree = free; bestSide = side; bestLift = lift; }
@@ -250,6 +311,9 @@ namespace HardGraft.Game
             return free;
         }
 
+        /// <summary>What it last had to keep off (for the tests).</summary>
+        public Collider LastWall { get; private set; }
+
         bool Blocked(Vector3 from, Vector3 dir, float length, out float distanceToHit)
         {
             distanceToHit = length;
@@ -259,12 +323,20 @@ namespace HardGraft.Game
             for (int i = 0; i < n; i++)
             {
                 var c = hits[i].collider;
-                if (!Counts(c)) continue;
+                if (!Counts(c) && !Overhead(c)) continue;
                 float d = hits[i].distance;
                 if (d <= 0 && hits[i].point == Vector3.zero) d = 0;   // started inside
-                if (d < distanceToHit) { distanceToHit = d; any = true; }
+                if (d < distanceToHit) { distanceToHit = d; any = true; LastWall = c; }
             }
             return any;
+        }
+
+        /// <summary>A ceiling (a wide slab over your head) counts too: without it the camera went up through the roof of a room.</summary>
+        bool Overhead(Collider c)
+        {
+            if (c == null || c.gameObject.layer == PROPS_LAYER) return false;
+            var b = c.bounds;
+            return b.min.y > smoothed.y && b.size.x > 2 && b.size.z > 2;
         }
 
         /// <summary>Walls count; anything thin or low (a bin, a post, a parked car), or on Props, is seen through.</summary>
@@ -273,6 +345,8 @@ namespace HardGraft.Game
             if (c == null || c.gameObject.layer == PROPS_LAYER) return false;
             var b = c.bounds;
             if (b.size.y < CAMERA_HEIGHT_CLEAR) return false;
+            // A shut road's barrier is a low fence with a tall unseen box round it to keep you in.
+            if (c.name.StartsWith("Lock ", System.StringComparison.Ordinal)) return false;
             return Mathf.Max(b.size.x, b.size.z) > THIN;
         }
     }

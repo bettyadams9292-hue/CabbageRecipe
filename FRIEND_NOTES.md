@@ -30,6 +30,23 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 - Micky's line when beaten, the text on his locked road, Thorne's reworded lines, and the looks of the six town bosses (`exportCombatData.mts`).
 - `AreaRuntime.Fights.cs` gives the `hq/hale` fight a strength of 1.39, on top of Micky's own numbers. We left it.
 
+## Fights: feel, camera and sound (part of jobs 3 and 5)
+
+### Done
+- **Sound**, new and separate: `Scripts/Game/Sound/` and `Assets/HardGraft/Sound` (licences in `LICENCES.md` there). The web game's own recordings, placed in the world: blows by weight, blocks,
+  swings, clothes, footsteps, falls, parry and big-shot warnings, coins, doors, menus, your two songs and the boss's track, the night bed. Volumes follow Settings.
+  To play one from anywhere: `Sounds.Play("punch_heavy", gain, at: position)`.
+- **Impact**, `Scripts/Game/Feel/`: a knock and a short push of the camera on hits, the last blow of a fight in slow motion, pad rumble, sweat off a blow, dust under a fall, a red
+  catch of light on a big shot being loaded up. "Screen shake" in Settings turns the camera's part off. No fight numbers changed.
+- **Fight camera** (`CameraRig.cs`): stands off to one side so you don't cover your man, picks the side with room, no longer climbs overhead beside a wall, no longer goes up through the
+  ceiling indoors, and ignores the unseen box round a shut road's barrier.
+
+### Tested in the real game (26 Dec 2026)
+`Hard Graft > Tests > Combat feel`: in a street, by a wall and indoors your man is in clear view 90% of the time or more. Nobody has listened to the mix yet: the test only knows that sound came out.
+
+### Not done
+- Dog sounds, house sounds (fridge, shower…), the radio and its songs, voices, footsteps on grass.
+
 ## Job 2: dogs
 
 ### Done
