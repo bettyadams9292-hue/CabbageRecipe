@@ -123,7 +123,7 @@ def earth(X, Z, H, lines, C, keep):
         for nm, i in l['stops']:
             if nm == 'Kirk Lane':
                 # the platforms stand up on their own walls here: no bank in front of them, so the way in is level
-                u = l['P'][i+1] - l['P'][i-1]; u = u / np.linalg.norm(u); a = np.abs((X - l['P'][i][0]) * u[0] + (Z - l['P'][i][1]) * u[1]); x = np.abs((X - l['P'][i][0]) * u[1] - (Z - l['P'][i][1]) * u[0]); m = (x > 6.6) & (x < 40) & (a < 48); t = np.clip((a - 33) / 14, 0, 1)
+                u = l['P'][i+1] - l['P'][i-1]; u = u / np.linalg.norm(u); a = np.abs((X - l['P'][i][0]) * u[0] + (Z - l['P'][i][1]) * u[1]); x = np.abs((X - l['P'][i][0]) * u[1] - (Z - l['P'][i][1]) * u[0]); m = (x > 4.4) & (x < 40) & (a < 48); t = np.clip((a - 33) / 14, 0, 1)
                 near = m & (x < 12) & (a < 30); level = np.median(H[near]); lay = np.where(x < 20, level, level + (H - level) * np.clip((x - 20) / 10, 0, 1)); out[m] = np.minimum(out[m], (lay * (1 - t) + out * t)[m]); continue
             side = {'Burn Dene': 1, 'Hetton Heap': -1}.get(nm)
             if side is None: continue

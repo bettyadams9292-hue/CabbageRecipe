@@ -36,7 +36,7 @@ namespace HardGraft.Game.Cover
         public static void Note(string mesh, Vector3 origin, Material m, List<Vector3> v, List<int> tri)
         {
             if (!Wanted(mesh) || m == null || tri.Count == 0 || !Kind(m.name, out var g)) return; bool own = mesh is "station" or "netro way" or "netro detail";
-            var keep = new List<int>(tri.Count); for (int i = 0; i < tri.Count; i += 3) { Vector3 a = v[tri[i]], n = Vector3.Cross(v[tri[i + 1]] - a, v[tri[i + 2]] - a); if (n.y * n.y > 0.5f * n.sqrMagnitude && (own || n.y != 0)) { if (own && n.y < 0) continue; keep.Add(tri[i]); keep.Add(tri[i + 1]); keep.Add(tri[i + 2]); } }
+            var keep = new List<int>(tri.Count); for (int i = 0; i < tri.Count; i += 3) { Vector3 a = v[tri[i]], n = Vector3.Cross(v[tri[i + 1]] - a, v[tri[i + 2]] - a); if (n.y * n.y > (own ? 0.5f : 0.12f) * n.sqrMagnitude && (own || n.y != 0)) { if (own && n.y < 0) continue; keep.Add(tri[i]); keep.Add(tri[i + 1]); keep.Add(tri[i + 2]); } }
             if (keep.Count == 0) return; var e = new Entry { kind = g, at = origin }; var map = new Dictionary<int, int>(); var pts = new List<Vector3>(); e.i = new int[keep.Count]; float x0 = 1e9f, z0 = 1e9f, x1 = -1e9f, z1 = -1e9f;
             for (int i = 0; i < keep.Count; i++) { int k = keep[i]; if (!map.TryGetValue(k, out int q)) { map[k] = q = pts.Count; var p = v[k] + origin; x0 = Mathf.Min(x0, p.x); z0 = Mathf.Min(z0, p.z); x1 = Mathf.Max(x1, p.x); z1 = Mathf.Max(z1, p.z); p.y -= Land.At(p.x, p.z); pts.Add(p); } e.i[i] = q; }
             e.v = pts.ToArray(); e.box = Rect.MinMaxRect(x0, z0, x1, z1); all[(mesh + "/" + m.name, Mathf.RoundToInt(origin.x) * 4 + Mathf.RoundToInt(x0), Mathf.RoundToInt(origin.z) * 4 + Mathf.RoundToInt(z0), keep.Count)] = e; Version++;
@@ -60,20 +60,22 @@ namespace HardGraft.Game.Cover
 
         /// <summary>A cell in use, and what each of its 4 m squares has in it.</summary>
         public sealed class Cell { public RectInt at; public int slot; public readonly ushort[] kinds = new ushort[Side * Side]; public readonly byte[] litter = new byte[Side * Side], wall = new byte[Side * Side]; public readonly float[] low = new float[Side * Side], high = new float[Side * Side]; public readonly ushort[] metre = new ushort[Cells.Size * Cells.Size]; public readonly List<Vector4> brambles = new List<Vector4>(), rocks = new List<Vector4>(), roots = new List<Vector4>(); public int seen; }
-        public static readonly Dictionary<RectInt, Cell> Live = new Dictionary<RectInt, Cell>(); static readonly Stack<int> free = new Stack<int>(); static Texture2DArray what, lift; static Texture2D whatOne, liftOne;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Forget() { Live.Clear(); free.Clear(); foreach (var t in new Object[] { what, lift, whatOne, liftOne }) if (t != null) Object.DestroyImmediate(t); what = lift = null; whatOne = liftOne = null; }
-        static readonly int What = Shader.PropertyToID("_HGCover"), Lift = Shader.PropertyToID("_HGLift");
+        public static readonly Dictionary<RectInt, Cell> Live = new Dictionary<RectInt, Cell>(); static readonly Stack<int> free = new Stack<int>(); static Texture2DArray what, lift; static Texture2D whatOne, liftOne, which;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Forget() { Live.Clear(); free.Clear(); Shader.SetGlobalFloat("_HGCovered", 0); foreach (var t in new Object[] { what, lift, whatOne, liftOne, which }) if (t != null) Object.DestroyImmediate(t); what = lift = null; whatOne = liftOne = which = null; }
+        static readonly int What = Shader.PropertyToID("_HGCover"), Lift = Shader.PropertyToID("_HGLift"), Which = Shader.PropertyToID("_HGWhich");
+        /// <summary>Which slot a cell has, for the ground's own shader: a small table that repeats every 32 cells, further than any two in use are apart.</summary>
+        static void Mark(RectInt cell, int slot) { int i = (cell.xMin / Cells.Size) & 31, j = (cell.yMin / Cells.Size) & 31; which.SetPixel(i, j, new Color32((byte)(slot + 1), 0, 0, 0)); which.Apply(false); }
         static void Ready()
         {
             if (what == null)
             {
                 what = new Texture2DArray(N, N, Slots, TextureFormat.RGBA32, false, true) { name = "ground cover", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave }; what.Apply(false, true); lift = new Texture2DArray(N, N, Slots, TextureFormat.R16, false, true) { name = "ground cover, lift", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave }; lift.Apply(false, true);
-                whatOne = new Texture2D(N, N, TextureFormat.RGBA32, false, true) { hideFlags = HideFlags.DontSave }; liftOne = new Texture2D(N, N, TextureFormat.R16, false, true) { hideFlags = HideFlags.DontSave }; free.Clear(); Live.Clear(); for (int i = Slots - 1; i >= 0; i--) free.Push(i);
+                whatOne = new Texture2D(N, N, TextureFormat.RGBA32, false, true) { hideFlags = HideFlags.DontSave }; liftOne = new Texture2D(N, N, TextureFormat.R16, false, true) { hideFlags = HideFlags.DontSave }; which = new Texture2D(32, 32, TextureFormat.RGBA32, false, true) { name = "ground cover, which", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.DontSave }; which.SetPixels32(new Color32[32 * 32]); which.Apply(false); free.Clear(); Live.Clear(); for (int i = Slots - 1; i >= 0; i--) free.Push(i);
             }
         }
-        public static void Show() { if (what == null) return; Shader.SetGlobalTexture(What, what); Shader.SetGlobalTexture(Lift, lift); Land.Show(); }
+        public static void Show() { if (what == null) return; Shader.SetGlobalTexture(What, what); Shader.SetGlobalTexture(Lift, lift); Shader.SetGlobalTexture(Which, which); Shader.SetGlobalFloat("_HGCovered", 1); Land.Show(); }
 
-        public void Unload(RectInt cell) { if (Live.TryGetValue(cell, out var c)) { free.Push(c.slot); Live.Remove(cell); } }
+        public void Unload(RectInt cell) { if (Live.TryGetValue(cell, out var c)) { free.Push(c.slot); Live.Remove(cell); if (which != null) Mark(cell, -1); } }
 
         readonly byte[] kind = new byte[N * N], care = new byte[N * N], fall = new byte[N * N], wall = new byte[N * N]; readonly float[] up = new float[N * N]; readonly Color32[] px = new Color32[N * N]; readonly ushort[] hs = new ushort[N * N]; readonly List<GroundLog.Entry> near = new List<GroundLog.Entry>();
 
@@ -118,7 +120,7 @@ namespace HardGraft.Game.Cover
                     {
                         // Open land: as wild as the plan says, eased from one metre to the next.
                         float fx = x - 0.5f - Mathf.Floor(x - 0.5f), fz = z - 0.5f - Mathf.Floor(z - 0.5f), bx = x - 0.5f - fx + 0.5f, bz = z - 0.5f - fz + 0.5f; float w = (d.WildAt(bx, bz) * (1 - fx) + d.WildAt(bx + 1, bz) * fx) * (1 - fz) + (d.WildAt(bx, bz + 1) * (1 - fx) + d.WildAt(bx + 1, bz + 1) * fx) * fz;
-                        g = (byte)Mathf.Clamp(k == Ground.Rough ? 60 + w * 62 : 72 + w * 60, 0, 255); if (k == Ground.Park && w > 1.4f) k = Ground.Rough; if (k == Ground.Wood && fall[o] < 120) fall[o] = 120;
+                        g = (byte)Mathf.Clamp(k == Ground.Rough ? 60 + w * 62 : 72 + w * 60, 0, 255); if (k == Ground.Park && w > 1.4f) k = Ground.Rough; if (k == Ground.Rough && d.kinds[d.KindAt(x, z)] == "allotments") { k = Ground.Park; g = 96; } if (k == Ground.Wood && fall[o] < 120) fall[o] = 120;
                     }
                     px[o] = new Color32((byte)k, g, fall[o], wall[o]); hs[o] = (ushort)Mathf.Clamp(Mathf.RoundToInt((off + 0.5f) * 1000), 0, 65535);
                     int s = j / (N / Side) * Side + i / (N / Side); cc.kinds[s] |= (ushort)(1 << (int)k); cc.metre[(j >> 2) * Cells.Size + (i >> 2)] |= (ushort)(1 << (int)k); if (fall[o] > cc.litter[s]) cc.litter[s] = fall[o]; if (wall[o] < cc.wall[s]) cc.wall[s] = wall[o]; if ((i & 7) == 0 && (j & 7) == 0) { float y = Land.At(x, z) + off; if (y < cc.low[s]) cc.low[s] = y; if (y > cc.high[s]) cc.high[s] = y; }
@@ -137,7 +139,7 @@ namespace HardGraft.Game.Cover
                 for (int k = 0; k < many; k++) { uint g = (uint)TownBuildings.Hash((int)(h & 0xFFFFFF) + k * 131, 67); var p = new Vector2(x0 + (s % Side + 0.5f) * Patch + ((g & 255) / 255f - 0.5f) * 2.6f, z0 + (s / Side + 0.5f) * Patch + ((g >> 8 & 255) / 255f - 0.5f) * 2.6f); if (At(p) is Ground.Rough or Ground.Wood && At(p + Vector2.one * 0.5f) == At(p) && At(p - Vector2.one * 0.5f) == At(p)) cc.rocks.Add(new Vector4(p.x, p.y, (g >> 16 & 255) / 40f, (k == 0 ? 0.20f : 0.09f) + (g >> 24) / 255f * (k == 0 ? 0.26f : 0.12f))); }
             }
             Ground At(Vector2 p) { int i = Mathf.FloorToInt((p.x - x0) / Texel), j = Mathf.FloorToInt((p.y - z0) / Texel); return i < 0 || j < 0 || i >= N || j >= N ? Ground.None : (Ground)px[j * N + i].r; }
-            whatOne.SetPixels32(px); whatOne.Apply(false); liftOne.SetPixelData(hs, 0); liftOne.Apply(false); Graphics.CopyTexture(whatOne, 0, 0, what, cc.slot, 0); Graphics.CopyTexture(liftOne, 0, 0, lift, cc.slot, 0); cc.seen = heard; Live[cell] = cc; Show();
+            whatOne.SetPixels32(px); whatOne.Apply(false); liftOne.SetPixelData(hs, 0); liftOne.Apply(false); Graphics.CopyTexture(whatOne, 0, 0, what, cc.slot, 0); Graphics.CopyTexture(liftOne, 0, 0, lift, cc.slot, 0); cc.seen = heard; Live[cell] = cc; Mark(cell, cc.slot); Show();
         }
 
         // ------------------------------------------------------------------------------------------ drawing on the map
@@ -171,7 +173,7 @@ namespace HardGraft.Game.Cover
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
             {
                 float x = x0 + (i + 0.5f) * Texel - h.at.x, z = z0 + (j + 0.5f) * Texel - h.at.y, u = Mathf.Abs(x * h.right.x + z * h.right.y) - h.hx, v = Mathf.Abs(x * h.front.x + z * h.front.y) - h.hz, e = Mathf.Max(u, v); int o = j * N + i;
-                if (e < -0.35f) kind[o] = 0; else { float away = Mathf.Sqrt(Mathf.Max(u, 0) * Mathf.Max(u, 0) + Mathf.Max(v, 0) * Mathf.Max(v, 0)); byte w = (byte)Mathf.Clamp(away * 128, 0, 255); if (w < wall[o]) wall[o] = w; }
+                if (e < -1.7f) kind[o] = 0;   // well inside: the outline takes in bays, porches and steps else { float away = Mathf.Sqrt(Mathf.Max(u, 0) * Mathf.Max(u, 0) + Mathf.Max(v, 0) * Mathf.Max(v, 0)); byte w = (byte)Mathf.Clamp(away * 128, 0, 255); if (w < wall[o]) wall[o] = w; }
             }
         }
         void Wall(Vector2 a, Vector2 b, float x0, float z0) => Along(a, b, 2f, x0, z0, (o, e) => { byte w = (byte)Mathf.Clamp(e * 128, 0, 255); if (w < wall[o]) wall[o] = w; });

@@ -14,15 +14,19 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Ground overhaul** (Leeko, 26 Dec 14:05: `Docs/prompts/ground-overhaul.md`). The system is in and working everywhere in town: see the log.
-   Still to do: measure it in the game against the "before" (`Logs/perf-20261226-1446.json`), tune, audit the whole map by pictures, blended
-   edges between earth and grass, planted beds, ponds' and canal's margins, the game's own streets' greens.
+1. **Ground overhaul, what's left:** rushes at the ponds' edges, real planting in the bigger beds, and a full audit of the map by pictures (30 places
+   looked at so far, all sorts of ground). Then a walk round it in the game when a gameplay test is next allowed.
 2. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
 3. Lighting and weather (Part 14 of the master directive).
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 15:40, ground tuned and measured:** `Logs/perf-20261226-1446.json` before, `-1527.json` after. Estate 94 to 88 frames a second, Hollins 92
+  to 87, high street 114 to 88, town centre 101 to 91, rooftops 109 to 94, 60 s walk 104 to 91; graphics card 4 to 6.5 ms before, 5 to 9 after. No errors.
+  Bare earth and roots under trees, soft edges between sorts of ground, grey granite ballast, tended allotments.
+- **26 Dec 15:40, a leak in the editor:** meshes made for photographs were never let go (`OwnMesh` didn't run outside play), some gigabytes a day.
+  Mended, and each photo report now says how much memory is held. It only affected the editor, not the game.
 - **26 Dec 15:20, the ground made real (editor pictures; game launched once for the "before" figures only):** `Scripts/Game/Cover`.
   `GroundLog` takes down every triangle of ground as it's drawn, so `CoverMap` knows what each quarter metre is (14 kinds), how it's kept (by plot
   and district), what falls on it from trees and hedges and how near a wall it is. `GroundCover` draws grass blades, gravel, ballast, odd stones,

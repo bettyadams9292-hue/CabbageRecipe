@@ -73,7 +73,8 @@ namespace HardGraft.EditorTools
             Directory.CreateDirectory(to); File.Delete(to + "/report.txt"); var sw = Stopwatch.StartNew(); string said; try { said = Take(to, way, 260, 1600, 900, true); } catch (System.Exception e) { said = e.ToString(); }
             // Where the game puts what the plan doesn't: signs, bollards, boards.
             var d = HardGraft.Game.TownPlan.TownData.Load(); if (d != null) { var all = new System.Text.StringBuilder(); foreach (var t in HardGraft.Game.TownPlan.TownExtras.Load(d)) all.Append(t.id).Append('|').Append(t.p.x.ToString("0.0", ci)).Append('|').Append(t.p.y.ToString("0.0", ci)).Append('|').Append(t.yaw.ToString("0", ci)).Append('|').Append(t.why).Append('\n'); File.WriteAllText("Logs/look/extras.txt", all.ToString()); }
-            File.WriteAllText(to + "/report.txt", $"{way.Count} pictures in {sw.Elapsed.TotalSeconds:0} s\n{said}END\n");
+            long Mb() => UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20; long held = Mb(); int meshes = Resources.FindObjectsOfTypeAll<Mesh>().Length; EditorUtility.UnloadUnusedAssetsImmediate(); System.GC.Collect(); string memory = $"memory after: {held} MB and {meshes} meshes, tidied to {Mb()} MB and {Resources.FindObjectsOfTypeAll<Mesh>().Length}";
+            File.WriteAllText(to + "/report.txt", $"{way.Count} pictures in {sw.Elapsed.TotalSeconds:0} s\n{memory}\n{said}END\n");
         }
 
         [MenuItem("Hard Graft/Town/Build round the scene view")]

@@ -171,8 +171,8 @@ namespace HardGraft.Game.TownPlan
         }
     }
 
-    /// <summary>A mesh made for one object goes when it goes.</summary>
-    public sealed class OwnMesh : MonoBehaviour
+    /// <summary>A mesh made for one object goes when it goes: outside play too, or every photograph of the town would leave its meshes behind.</summary>
+    [ExecuteAlways] public sealed class OwnMesh : MonoBehaviour
     {
         [System.NonSerialized] public UnityEngine.Mesh mesh;
         /// <summary>Already made to the lie of the land.</summary>

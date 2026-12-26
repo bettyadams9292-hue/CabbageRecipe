@@ -39,7 +39,7 @@ Shader "HardGraft/Ground"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             HLSLPROGRAM
-            #pragma target 3.0
+            #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
@@ -51,6 +51,14 @@ Shader "HardGraft/Ground"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            Texture2DArray<float4> _HGCover; Texture2D<float4> _HGWhich; float _HGCovered;
+            /// From the ground cover's own map (Cover/CoverMap.cs): bare earth round a trunk, and how much comes down from the trees here.
+            half2 Under(float2 at)
+            {
+                int2 cell = (int2)floor(at / 64); int slot = (int)(_HGWhich.Load(int3(cell & 31, 0)).r * 255 + 0.5) - 1; if (slot < 0) return 0; float2 t = (at - cell * 64.0) * 4 - 0.5; int2 q = (int2)floor(t); float2 f = t - q; half2 v = 0;
+                for (int k = 0; k < 4; k++) { int2 o = int2(k & 1, k >> 1); float4 g = _HGCover.Load(int4(clamp(q + o, 0, 255), slot, 0)); half w = (o.x ? f.x : 1 - f.x) * (o.y ? f.y : 1 - f.y); v += half2(abs(g.r * 255 - 13) < 0.5 ? 1 : 0, g.b) * w; } return v;
+            }
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; float3 normalWS : TEXCOORD2; float4 tangentWS : TEXCOORD3; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -89,6 +97,10 @@ Shader "HardGraft/Ground"
                 half3 c = lerp(a, b, worn), nt = lerp(na, nb, worn);
                 c *= 1 + _Vary * ((big - 0.5) * 1.2 + (mid.y - 0.5) * 0.8);
 
+                if (_HGCovered > 0 && _Grown > 0)
+                {
+                    half2 d = Under(at); half earth = saturate(d.x * 1.5 + smoothstep(0.45, 1.05, d.y + (fine - 0.5) * 0.9) * 0.75); half grit = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, ub * 1.7).rgb, 0.333); c = lerp(c, half3(0.150, 0.104, 0.066) * (0.55 + grit * 2.2), earth * 0.88);
+                }
                 // Under the grass itself (Cover/Cover.shader) it's dark and green; further off this is the grass.
                 half under = _Grown * (1 - smoothstep(3.0, 26.0, distance(i.positionWS, _WorldSpaceCameraPos))); c *= lerp(half3(1, 1, 1), half3(0.42, 0.56, 0.40), under);
 

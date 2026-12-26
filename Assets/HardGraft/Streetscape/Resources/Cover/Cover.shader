@@ -71,21 +71,24 @@ Shader "HardGraft/Cover"
                     float3 tp, tn; float t1; Thing(i.id, i.at, i.normal, i.colour.a, tp, tn, t1); if (i.colour.a > 0 && dot(tn, _WorldSpaceCameraPos - tp) < 0) tn = -tn;
                     o.positionWS = tp; o.positionCS = TransformWorldToHClip(tp); o.normalWS = i.colour.a > 0 ? normalize(tn * 0.7 + float3(0, 0.45, 0)) : tn; o.colour = half4(i.colour.rgb * lerp(0.82, 1.18, t1), i.root.w); o.more = half4(i.colour.a > 0 ? 0.4 : 0, 0, 0, t1); return o;
                 }
-                uint per = (uint)(_Per + 0.5); float4 patchAt = _Patches[(uint)(_First + 0.5) + i.id / per]; uint tile = i.id % per; float2 corner = patchAt.xy + float2(tile & 3, tile >> 2);
+                uint per = (uint)(_Per + 0.5); float4 patchAt = _Patches[(uint)(_First + 0.5) + i.id / per]; uint tile = i.id % per; if (per > 1 && (((uint)(patchAt.w + 0.5)) >> tile & 1) == 0) return o; float2 corner = patchAt.xy + float2(tile & 3, tile >> 2);
                 // The same metre never lies the same way twice running: turned a quarter, and flipped.
                 uint turn = (uint)(Hash(corner + 0.5) * 8); float2 r = i.root.xy; float3 p = i.at, n = i.normal; if (turn & 4) { r.x = 1 - r.x; p.x = -p.x; n.x = -n.x; } if (turn & 1) { r = float2(r.y, 1 - r.x); p.xz = float2(p.z, -p.x); n.xz = float2(n.z, -n.x); } if (turn & 2) { r = 1 - r; p.xz = -p.xz; n.xz = -n.xz; }
                 float2 at = corner + r; float one = frac(i.root.z + Hash(corner * 1.37 + 7.1)), two = frac(i.root.z * 57.31 + one * 3.7), three = frac(i.root.z * 113.7 + one * 9.1);
 
                 // What's here? Looked up a little to one side, so an edge between two sorts of ground is ragged, never a line.
                 float2 local = at - float2(floor(at / 64) * 64); int2 texel = clamp((int2)((local + (float2(two, three) - 0.5) * 0.22) * 4), 0, 255); int slice = (int)patchAt.z;
-                float4 g = _HGCover.Load(int4(texel, slice, 0)); uint kind = (uint)(g.r * 255 + 0.5); if (kind > 15) return o; float4 dense = _Dense[kind]; if (max(dense.x, dense.y) <= 0) return o;
+                float4 g = _HGCover.Load(int4(texel, slice, 0)); uint kind = (uint)(g.r * 255 + 0.5); if (kind > 15) return o;
+                // Between two sorts of growing ground there's no line at all: they run into each other over a couple of metres.
+                if (kind >= 2 && kind <= 5) { float4 g2 = _HGCover.Load(int4(clamp((int2)((local + (float2(frac(two * 7.3), frac(three * 5.9)) - 0.5) * 2.4) * 4), 0, 255), slice, 0)); uint k2 = (uint)(g2.r * 255 + 0.5); if (k2 >= 2 && k2 <= 5) { kind = k2; g.g = g2.g; } } float4 dense = _Dense[kind]; if (max(dense.x, dense.y) <= 0) return o;
                 float lift = _HGLift.Load(int4(texel, slice, 0)) * 65.535 - 0.5;
 
                 float mid = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at.yx / max(_Bare[kind].w * 8, 1), 0).r, fine = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / 7.3, 0).g, big = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / 97 + 0.31, 0).r, drift = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / (_Clump.x * 8) + 0.63, 0).r;
                 float wear = _HGDistrictRect.z > 0 ? SAMPLE_TEXTURE2D_LOD(_HGDistrict, sampler_LinearClamp_HG, (at - _HGDistrictRect.xy) * _HGDistrictRect.zw, 0).r : 0.4;
                 float by = 1 - smoothstep(0.02, 0.32, g.a);   // by a wall, a fence or a house
                 float much = lerp(dense.x, dense.y, by), share = saturate(_Bare[kind].x + _Bare[kind].y * wear), bare = share <= 0 ? 0 : 1 - smoothstep(share - _Bare[kind].z * 0.5, share + _Bare[kind].z, mid * 0.8 + fine * 0.2);
-                much *= 1 - dense.z * bare; much *= lerp(1, saturate((drift - 0.5) * _Clump.y + 0.5), dense.w); if (_Fit.w > 0) much *= g.b * _Fit.w; if (kind >= 9) much *= lerp(0.25, 1.35, wear);
+                much *= 1 - dense.z * bare; much *= lerp(1, saturate((drift - 0.5) * _Clump.y + 0.5), dense.w); if (_Fit.w > 0) much *= g.b * _Fit.w; else if (_Mode < 0.5 && kind >= 2 && kind <= 4) much *= 1 - 0.62 * smoothstep(0.40, 0.95, g.b + (fine - 0.5) * 0.5);   // little light and dry earth under a tree
+                if (kind >= 9) much *= lerp(0.25, 1.35, wear);
                 float3 eye = _WorldSpaceCameraPos; float2 slope; float h = LandAt(at, slope);
                 float3 foot = float3(at.x, h + lift, at.y); float away = distance(foot, eye);
                 float shown = saturate((_Show.z + _Show.w - away) / max(_Show.w, 0.01)) * saturate((away - _Show.x) / max(_Show.y, 0.01) + (_Show.y <= 0 ? 1 : 0));
@@ -109,7 +112,8 @@ Shader "HardGraft/Cover"
                     float size = lerp(tall.x, tall.y, (_Mode > 1.5 && _Mode < 2.5) ? saturate(g.g * 0.7 + two * 0.5) : two * two) * grow; pos = p * size; float flex = i.colour.a;
                     if (_Mode > 1.5 && _Mode < 2.5) { float gust = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, at / 38 - _HGWind.xy * _Time.y * 0.035, 0).g; pos.xz += _HGWind.xy * _HGWind.z * flex * pos.y * (gust * 0.35 + 0.07 * sin(_Time.y * 3.3 + two * 9)); through = 0.35; }
                     pos.y += dot(slope, pos.xz); pos += foot; nrm = normalize(n + float3(-slope.x, 0, -slope.y) * n.y); if (_Mode > 1.5 && dot(nrm, eye - pos) < 0) nrm = -nrm; if (_Mode > 1.5 && _Mode < 2.5) nrm = normalize(nrm * 0.6 + up * 0.7);
-                    colour.rgb = i.colour.rgb * lerp(1, tint.rgb, 1) * lerp(1 - tall.z, 1 + tall.z, two); if (_Mode < 1.5 && tint.a > 0) colour.rgb = lerp(colour.rgb, colour.rgb * float3(1.25, 0.86, 0.60), saturate((tint.a - three) * 5)); shade = _Mode < 1.5 ? lerp(0.45, 1, saturate(p.y * 60 + 0.25)) : 1;
+                    if (kind == 8) i.colour.rgb = lerp(dot(i.colour.rgb, 0.333), i.colour.rgb, 0.22) * 0.72;   // ballast is all one stone: grey granite, browned by the trains
+                    colour.rgb = i.colour.rgb * tint.rgb * lerp(1 - tall.z, 1 + tall.z, two); if (_Mode < 1.5 && tint.a > 0) colour.rgb = lerp(colour.rgb, colour.rgb * float3(1.25, 0.86, 0.60), saturate((tint.a - three) * 5)); shade = _Mode < 1.5 ? lerp(0.45, 1, saturate(p.y * 60 + 0.25)) : 1;
                 }
                 o.positionWS = pos; o.positionCS = TransformWorldToHClip(pos); o.normalWS = nrm; o.colour = half4(colour.rgb, shade); o.more = half4(through, up.x, up.z, two);
                 return o;
