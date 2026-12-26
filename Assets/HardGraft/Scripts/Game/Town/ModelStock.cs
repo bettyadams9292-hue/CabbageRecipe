@@ -41,7 +41,7 @@ namespace HardGraft.Game.TownPlan
             }
             if (Alive(e.role, id)) foreach (var p in m.parts) { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Living(p.mats[i], id); p.mats = ms; }
             if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw" or "ns051" or "ns052") Gateway(m, -2.16f, -1.24f); 
-            m.size.y = ModelFix.Y(id, m.size.y); foreach (var p in m.parts) { var x = Matrix4x4.TRS(p.at, p.turn, p.scale); p.mesh = ModelFix.Open(id, ModelFix.Storeys(id, p.mesh, x), x); }
+            m.size.y = ModelFix.Y(id, m.size.y); foreach (var p in m.parts) { var x = Matrix4x4.TRS(p.at, p.turn, p.scale); p.mesh = ModelFix.Open(id, ModelFix.Clean(id, ModelFix.Storeys(id, p.mesh, x), x), x); }
             return models[id] = m;
         }
 
@@ -108,10 +108,13 @@ namespace HardGraft.Game.TownPlan
             const float mid = -0.9f, wide = 4.6f; float top = m.size.y * 0.55f;
             var pen = new MeshPen(); pen.Begin(Vector3.zero); var stone = TownMaterials.Get("Concrete"); var steel = TownMaterials.Get("DarkIron"); var glass = Tint(TownMaterials.Get("White"), new Color(0.10f, 0.17f, 0.21f));
             Vector3 At(float x, float y, float z) => new Vector3(x, y, z);
-            pen.Box(glass, At(mid, 0.15f, wall + 0.24f), Vector3.right, wide, top - 0.15f, 0.12f);
-            // Two leaves in the middle, a light each side, a rail over the doors.
-            foreach (float x in new[] { -wide / 2 + 0.04f, -0.95f, 0, 0.95f, wide / 2 - 0.04f }) pen.Box(steel, At(mid + x, 0.15f, wall + 0.31f), Vector3.right, 0.08f, top - 0.15f, 0.07f);
-            foreach (float y in new[] { 0.15f, 2.2f, top - 0.1f }) pen.Box(steel, At(mid, y, wall + 0.31f), Vector3.right, wide, 0.09f, 0.07f); foreach (int s in new[] { -1, 1 }) pen.Box(stone, At(mid + s * 0.13f, 0.95f, wall + 0.38f), Vector3.right, 0.035f, 0.45f, 0.05f);
+            var trim = Tint(TownMaterials.Get("White"), new Color(0.13f, 0.14f, 0.15f)); const float rail = 2.2f, kick = 0.475f;
+            pen.Box(glass, At(mid, rail, wall + 0.24f), Vector3.right, wide, top - rail, 0.12f); pen.Box(trim, At(mid, 0.15f, wall + 0.24f), Vector3.right, wide, kick - 0.15f, 0.13f);
+            // The reception shows through the doors: the same picture either way round from the middle, where the leaves meet.
+            { float z = wall + 0.30f; const float e = 0.002f, cx = 0.5f, cy = 1 - 5 / 6f; foreach (int s in new[] { -1, 1 }) { float x1 = mid + s * wide / 2; Vector2 T(float u, float v) => new Vector2(cx + e + (0.25f - 2 * e) * u, cy + e + (1 / 6f - 2 * e) * v); Vector3 l = At(mid, kick, z), r = At(x1, kick, z), up = Vector3.up * (rail - kick); if (s < 0) (l, r) = (r, l); pen.Face(TownShopfronts.Lit(18), r, l, l + up, r + up, T(s < 0 ? 0 : 1, 0), T(s < 0 ? 1 : 0, 0), T(s < 0 ? 1 : 0, 1), T(s < 0 ? 0 : 1, 1)); } }
+            // Two leaves in the middle, a light each side, a rail over the doors, long steel handles.
+            foreach (float x in new[] { -wide / 2 + 0.04f, -0.95f, 0, 0.95f, wide / 2 - 0.04f }) pen.Box(trim, At(mid + x, 0.15f, wall + 0.31f), Vector3.right, 0.08f, top - 0.15f, 0.07f);
+            foreach (float y in new[] { 0.15f, kick - 0.05f, rail, top - 0.1f }) pen.Box(trim, At(mid, y, wall + 0.31f), Vector3.right, wide, 0.09f, 0.07f); var bright = Tint(TownMaterials.Get("White"), new Color(0.62f, 0.64f, 0.66f)); foreach (int s in new[] { -1, 1 }) pen.Box(bright, At(mid + s * 0.13f, 0.85f, wall + 0.38f), Vector3.right, 0.032f, 0.75f, 0.035f);
             pen.Box(stone, At(mid, 0, wall + 0.8f), Vector3.right, wide + 0.3f, 0.15f, 1.7f); pen.Box(stone, At(mid, top - 0.08f, wall + 0.78f), Vector3.right, wide + 0.5f, 0.34f, 1.75f);
             foreach (int s in new[] { -1, 1 }) pen.Box(steel, At(mid + s * (wide / 2 - 0.05f), 0.15f, wall + 1.45f), Vector3.right, 0.11f, top - 0.23f, 0.11f);
             // A brick planter each side, over what's left of the melted base.

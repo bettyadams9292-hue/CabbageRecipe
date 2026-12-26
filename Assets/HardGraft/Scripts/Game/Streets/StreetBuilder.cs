@@ -49,7 +49,7 @@ namespace HardGraft.Game
             OwnedMeshes.Sweep();
             var side = StreetSide.From(level, spec.far);
             var b = new SideBuilder(side, spec, holder, lib);
-            return b.Run();
+            var made = b.Run(); Debug.Log($"[street] {level.id}{(spec.far ? " far" : "")}:{b.used}"); return made;
         }
     }
 
@@ -817,13 +817,15 @@ namespace HardGraft.Game
             at = best > 90 ? x : x + way * (best + 0.12f); return best < 90;
         }
 
+        /// <summary>Which buildings stand in this street and where along it, for looking into a picture of it.</summary>
+        public readonly System.Text.StringBuilder used = new System.Text.StringBuilder();
         GameObject PlaceUnit(Unit u, Color tint, float setBack = 0f, bool backToRoad = false, string trade = null, TownPlan.ShopFit.Look? look = null, bool say = true)
         {
             var e = u.e;
             float kx = u.w / Mathf.Max(0.01f, Mathf.Max(1f, e.size.x));
             float line = -back + setBack; // local z of the building line
             var go = StreetKit.Spawn(e, buildings, new Vector3(u.cx, 0, line + e.size.z / 2), backToRoad ? Quaternion.identity : ToRoad, 1f);
-            if (go == null) return null; bool shop = TownPlan.ModelFix.Shop(e.id, out var front) && !backToRoad; if (shop) TownPlan.ModelFix.On(go.transform, e.id, true);
+            if (go == null) return null; used.Append(' ').Append(e.id).Append('@').Append(Mathf.RoundToInt(u.cx)).Append(backToRoad ? "back" : ""); bool shop = TownPlan.ModelFix.Shop(e.id, out var front) && !backToRoad; if (shop) TownPlan.ModelFix.On(go.transform, e.id, true);
             go.transform.localScale = new Vector3(kx, 1, 1);
             if (u.mirror && go.transform.childCount > 0)
             {

@@ -37,10 +37,12 @@ namespace HardGraft.Game.TownPlan
         /// <summary>As it would be painted: script and italic serif need small letters after the first, or they can't be read.</summary>
         public static string Suit(string face, string text)
         {
-            if (face != "script" && face != "serifItalic") return text; var b = new StringBuilder(text.Length); bool first = true;
+            if (!(face is "script" or "serifItalic" or "bread" or "caff" or "sharp" or "bloom" or "didone" or "pacific" or "brush" or "satin" or "spartan" or "pop")) return text; var b = new StringBuilder(text.Length); bool first = true;
             foreach (char c in text) { b.Append(first ? char.ToUpperInvariant(c) : char.ToLowerInvariant(c)); first = !(char.IsLetterOrDigit(c) || c == '’' || c == '\'') ; }
             return b.ToString();
         }
+        /// <summary>How wide a line comes out, with capitals one metre tall.</summary>
+        public static float Measure(string face, string text, float gap = 0.03f) { var f = Face(face); return f == null || string.IsNullOrEmpty(text) ? 0 : Wide(f, Suit(face, text), gap); }
         static float Wide(Dictionary<char, Glyph> f, string text, float gap) { float w = 0; foreach (char c in text) if (f.TryGetValue(c, out var g) || f.TryGetValue(c == '’' ? '\'' : ' ', out g)) w += g.wide + gap; return w - gap; }
 
         /// <summary>
@@ -86,7 +88,9 @@ namespace HardGraft.Game.TownPlan
         public int Count => v.Count;
         /// <summary>The paint from here on: colour, how shiny, and how much of it shines after dark.</summary>
         public void Ink(Color c, float shine = 0.35f, float glow = 0) { ink = c.linear; how = new Vector2(shine, glow); }
-        public void Point(Vector3 p, Vector3 nrm, Vector2 t = default) { v.Add(p); n.Add(nrm); col.Add(ink); uv.Add(t); fit.Add(how); }
+        /// <summary>Turned and moved from here on (null: square on again).</summary>
+        public Matrix4x4? turn;
+        public void Point(Vector3 p, Vector3 nrm, Vector2 t = default) { if (turn is Matrix4x4 q) { p = q.MultiplyPoint3x4(p); nrm = q.MultiplyVector(nrm); } v.Add(p); n.Add(nrm); col.Add(ink); uv.Add(t); fit.Add(how); }
         public void Tri(int a, int b, int c) => Tri(tri, a, b, c);
         void Tri(List<int> to, int a, int b, int c) { bool turn = Vector3.Dot(Vector3.Cross(v[b] - v[a], v[c] - v[a]), n[a] + n[b] + n[c]) < 0; to.Add(a); to.Add(turn ? c : b); to.Add(turn ? b : c); }
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd) { int k = v.Count; Point(a, na); Point(b, nb); Point(c, nc); Point(d, nd); Tri(tri, k, k + 1, k + 2); Tri(tri, k, k + 2, k + 3); }

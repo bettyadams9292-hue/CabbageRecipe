@@ -10,6 +10,7 @@ namespace HardGraft.Game.TownPlan
     /// </summary>
     public static class ModelFix
     {
+        static readonly float[] Parade = { 0, 0, 2.70f, 2.95f, 3.65f, 4.00f, 4.30f, 5.35f, 4.55f, 5.60f, 6.55f, 7.60f, 7.50f, 8.55f };
         /// <summary>Pairs of heights: as modelled, as it should be. Straight lines between; above the last, everything moves with it.</summary>
         static readonly Dictionary<string, float[]> Heights = new Dictionary<string, float[]>
         {
@@ -18,14 +19,17 @@ namespace HardGraft.Game.TownPlan
             ["tyeutkk8"] = new[] { 0, 0, 1.00f, 0.55f, 3.05f, 3.05f }, ["ns055"] = new[] { 0, 0, 1.00f, 0.55f, 3.05f, 3.05f }, ["ns056"] = new[] { 0, 0, 1.00f, 0.55f, 3.05f, 3.05f },
             // Shops with ground floors of up to 4.4 m, and one with its upper floors only 2.1 m apart.
             ["ye9tf391"] = new[] { 0, 0, 4.30f, 3.55f }, ["1g4et8iu"] = new[] { 0, 0, 4.45f, 3.60f }, ["1qjlcx68"] = new[] { 0, 0, 4.15f, 3.55f }, ["21xr9lyi"] = new[] { 0, 0, 4.10f, 3.50f }, ["2xcqk4jv"] = new[] { 0, 0, 4.36f, 3.50f }, ["uy0rfqr3"] = new[] { 0, 0, 3.86f, 3.40f }, ["4byg2qcs"] = new[] { 0, 0, 3.75f, 3.40f }, ["vfkgffjv"] = new[] { 0, 0, 3.75f, 3.45f }, ["lj3vm7lz"] = new[] { 0, 0, 3.62f, 3.35f, 7.62f, 8.15f },
+            // A parade of shops with two floors of flats over it, the first of them 1.4 m from floor to ceiling. A corner grocery with a door 2.8 m tall. A house that stood on half a metre of mud.
+            ["zfz07mol"] = Parade, ["ghdoa2as"] = Parade, ["ny9fcu0w"] = new[] { 0, 0, 3.10f, 2.45f, 3.60f, 2.95f, 5.00f, 4.20f }, ["i8oy5h58"] = new[] { 0, 0, 0.58f, 0.05f },
             // Offices: doors 3 m tall under 5.6 m of ground floor. The piers come down and the arches keep their shape.
-            ["xxjwcyov"] = new[] { 0, 0, 3.20f, 2.35f, 5.55f, 4.70f },
+            ["22j4dcdp"] = new[] { 0, 0, 3.95f, 3.60f }, ["xxjwcyov"] = new[] { 0, 0, 3.20f, 2.35f, 5.55f, 4.70f },
         };
         /// <summary>A shop's front: how far out the wall over it stands, half its width, and how high the shopfront goes.</summary>
-        public struct Front { public float wall, half, top; }
+        public struct Front { public float wall, half, top; /// <summary>A pub on a corner: only its flat front is new, and the ways in are in the cut-off corners either side.</summary>
+            public bool corner; }
         static readonly Dictionary<string, Front> Fronts = new Dictionary<string, Front>
         {
-            ["ye9tf391"] = F(2.75f, 3.20f, 3.55f), ["lj3vm7lz"] = F(2.24f, 3.06f, 3.35f), ["uy0rfqr3"] = F(1.63f, 2.08f, 3.40f), ["1g4et8iu"] = F(2.06f, 2.57f, 3.60f), ["21xr9lyi"] = F(2.57f, 3.29f, 3.50f), ["4byg2qcs"] = F(2.97f, 3.01f, 3.40f), ["vfkgffjv"] = F(2.96f, 3.94f, 3.45f), ["1qjlcx68"] = F(2.44f, 3.20f, 3.55f), ["2xcqk4jv"] = F(2.21f, 3.70f, 3.50f),
+            ["ye9tf391"] = F(2.75f, 3.20f, 3.55f), ["lj3vm7lz"] = F(2.24f, 3.06f, 3.35f), ["uy0rfqr3"] = F(1.63f, 2.08f, 3.40f), ["1g4et8iu"] = F(2.06f, 2.57f, 3.60f), ["21xr9lyi"] = F(2.57f, 3.29f, 3.50f), ["4byg2qcs"] = F(2.97f, 3.01f, 3.40f), ["vfkgffjv"] = F(2.96f, 3.94f, 3.45f), ["1qjlcx68"] = F(2.44f, 3.20f, 3.55f), ["2xcqk4jv"] = F(2.21f, 3.70f, 3.50f), ["22j4dcdp"] = new Front { wall = 4.07f, half = 3.36f, top = 3.60f, corner = true },
         };
         static Front F(float wall, float half, float top) => new Front { wall = wall, half = half, top = top };
         public static bool Shop(string id, out Front f) => Fronts.TryGetValue(id ?? "", out f);
@@ -53,26 +57,45 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The building without its moulded shopfront: whatever stands out in front of the wall below <c>top</c>, and the wall itself between the piers, back far enough to build a shop window in.</summary>
         public static Mesh Open(string id, Mesh src, Matrix4x4 toModel)
         {
-            if (src == null || !src.isReadable || !Fronts.TryGetValue(id, out var f)) return src; if (made.TryGetValue((src, id + " open"), out var m) && m != null) return m;
-            var v = src.vertices; var n = src.normals; var t = src.tangents; var uv = src.uv; var pts = new List<Pt>(v.Length); for (int i = 0; i < v.Length; i++) pts.Add(new Pt { p = toModel.MultiplyPoint3x4(v[i]), n = n.Length > 0 ? n[i] : Vector3.up, t = t.Length > 0 ? t[i] : new Vector4(1, 0, 0, 1), uv = uv.Length > 0 ? uv[i] : default });
+            if (src == null || !Fronts.TryGetValue(id, out var f)) return src;
             // Each box as planes: inside is where every one is below nought.
             var A = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 0.015f) }; var B = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 1.75f), new Vector4(1, 0, 0, -(f.half - 0.20f)), new Vector4(-1, 0, 0, -(f.half - 0.20f)) };
             // What's left of the old front at either end goes too: the new piers stand there.
             var C = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 0.44f), new Vector4(1, 0, 0, f.half - 0.22f) }; var D = new[] { C[0], C[1], new Vector4(-1, 0, 0, f.half - 0.22f) };
+            return Cut(id + " open", src, toModel, f.corner ? new[] { A, B } : new[] { A, B, C, D }, f.top, f.wall - 1.75f);
+        }
+
+        /// <summary>Bits the modeller stuck on that have no business there, as boxes to cut away (heights as they are once the storeys are right).</summary>
+        static readonly Dictionary<string, Vector4[][]> Scraps = new Dictionary<string, Vector4[][]>
+        {
+            // The corner pub's two hanging signs, moulded on with writing nobody can read, and the lumpy cornice behind them. ShopFit gives each corner a board, a light and its own sign.
+            ["22j4dcdp"] = new[] { Slant(1, 3.36f, 6.78f, 2.28f, 2.67f), Slant(-1, 3.36f, 6.78f, 2.28f, 2.67f), Slant(1, 3.36f, 6.95f, 2.66f, 3.62f), Slant(-1, 3.36f, 6.95f, 2.66f, 3.62f), Slant(1, 3.42f, 6.98f, 3.61f, 3.98f), Slant(-1, 3.42f, 6.98f, 3.61f, 3.98f) },
+            // A house that came with a dead bush, a pole and a slab of mud moulded to it, and stood half a metre up on them.
+            ["i8oy5h58"] = new[] { new[] { new Vector4(-1, 0, 0, 2.30f), new Vector4(0, 1, 0, -4.70f) }, new[] { new Vector4(0, 1, 0, -0.045f) } },
+        };
+        static Vector4[] Slant(int side, float from, float out_, float y0, float y1) => new[] { new Vector4(0, 1, 0, -y1), new Vector4(0, -1, 0, y0), new Vector4(-side, 0, -1, out_), new Vector4(-side, 0, 0, from), new Vector4(side, 0, 0, -4.02f) };
+        /// <summary>The model without its scraps.</summary>
+        public static Mesh Clean(string id, Mesh src, Matrix4x4 toModel) => src != null && Scraps.TryGetValue(id, out var boxes) ? Cut(id + " clean", src, toModel, boxes, float.MaxValue, float.MinValue) : src;
+
+        /// <summary>A mesh with everything inside some boxes taken out. Nothing over <paramref name="top"/> or further back than <paramref name="behind"/> is looked at.</summary>
+        static Mesh Cut(string key, Mesh src, Matrix4x4 toModel, Vector4[][] boxes, float top, float behind)
+        {
+            if (!src.isReadable) return src; if (made.TryGetValue((src, key), out var m) && m != null) return m;
+            var v = src.vertices; var n = src.normals; var t = src.tangents; var uv = src.uv; var pts = new List<Pt>(v.Length); for (int i = 0; i < v.Length; i++) pts.Add(new Pt { p = toModel.MultiplyPoint3x4(v[i]), n = n.Length > 0 ? n[i] : Vector3.up, t = t.Length > 0 ? t[i] : new Vector4(1, 0, 0, 1), uv = uv.Length > 0 ? uv[i] : default });
             var sets = new List<int>[src.subMeshCount]; var left = new List<List<Pt>>(); var next = new List<List<Pt>>();
             for (int k = 0; k < sets.Length; k++)
             {
                 var to = sets[k] = new List<int>(); var tri = src.GetTriangles(k, 0, true);
                 for (int i = 0; i < tri.Length; i += 3)
                 {
-                    Pt a = pts[tri[i]], b = pts[tri[i + 1]], c = pts[tri[i + 2]]; if (Mathf.Min(a.p.y, Mathf.Min(b.p.y, c.p.y)) >= f.top || Mathf.Max(a.p.z, Mathf.Max(b.p.z, c.p.z)) <= f.wall - 1.75f) { to.Add(tri[i]); to.Add(tri[i + 1]); to.Add(tri[i + 2]); continue; }
-                    left.Clear(); left.Add(new List<Pt> { a, b, c }); bool cut = false; foreach (var box in new[] { A, B, C, D }) { next.Clear(); foreach (var poly in left) cut |= Less(poly, box, next); left.Clear(); left.AddRange(next); }
+                    Pt a = pts[tri[i]], b = pts[tri[i + 1]], c = pts[tri[i + 2]]; if (Mathf.Min(a.p.y, Mathf.Min(b.p.y, c.p.y)) >= top || Mathf.Max(a.p.z, Mathf.Max(b.p.z, c.p.z)) <= behind) { to.Add(tri[i]); to.Add(tri[i + 1]); to.Add(tri[i + 2]); continue; }
+                    left.Clear(); left.Add(new List<Pt> { a, b, c }); bool cut = false; foreach (var box in boxes) { next.Clear(); foreach (var poly in left) cut |= Less(poly, box, next); left.Clear(); left.AddRange(next); }
                     if (!cut) { to.Add(tri[i]); to.Add(tri[i + 1]); to.Add(tri[i + 2]); continue; }
                     foreach (var poly in left) { int o = pts.Count; pts.AddRange(poly); for (int q = 2; q < poly.Count; q++) { to.Add(o); to.Add(o + q - 1); to.Add(o + q); } }
                 }
             }
             var back = toModel.inverse; var nv = new List<Vector3>(pts.Count); var nn = new List<Vector3>(pts.Count); var nt = new List<Vector4>(pts.Count); var nu = new List<Vector2>(pts.Count); foreach (var q in pts) { nv.Add(back.MultiplyPoint3x4(q.p)); nn.Add(q.n); nt.Add(q.t); nu.Add(q.uv); }
-            m = new Mesh { name = src.name + " (open)", hideFlags = Made.Kept, indexFormat = pts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16, subMeshCount = sets.Length }; m.SetVertices(nv); m.SetNormals(nn); m.SetTangents(nt); m.SetUVs(0, nu); for (int k = 0; k < sets.Length; k++) m.SetTriangles(sets[k], k, false); m.RecalculateBounds(); return made[(src, id + " open")] = m;
+            m = new Mesh { name = src.name + " (cut)", hideFlags = Made.Kept, indexFormat = pts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16, subMeshCount = sets.Length }; m.SetVertices(nv); m.SetNormals(nn); m.SetTangents(nt); m.SetUVs(0, nu); for (int k = 0; k < sets.Length; k++) m.SetTriangles(sets[k], k, false); m.RecalculateBounds(); return made[(src, key)] = m;
         }
         /// <summary>What's left of a flat piece outside a box, in pieces. True if any was lost.</summary>
         static bool Less(List<Pt> poly, Vector4[] box, List<List<Pt>> to)
@@ -90,8 +113,8 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Put right a model that's been stood in the world as an object (HGAssetLibrary.Spawn): <paramref name="holder"/> is in the model's own measure.</summary>
         public static void On(Transform holder, string id, bool open)
         {
-            if (!Heights.ContainsKey(id) && !(open && Shop(id))) return; var w = holder.worldToLocalMatrix;
-            foreach (var f in holder.GetComponentsInChildren<MeshFilter>(true)) { var x = w * f.transform.localToWorldMatrix; if (!open) f.sharedMesh = Storeys(id, f.sharedMesh, x); else f.sharedMesh = Open(id, f.sharedMesh, x); }
+            if (!Heights.ContainsKey(id) && !Scraps.ContainsKey(id) && !(open && Shop(id))) return; var w = holder.worldToLocalMatrix;
+            foreach (var f in holder.GetComponentsInChildren<MeshFilter>(true)) { var x = w * f.transform.localToWorldMatrix; if (!open) f.sharedMesh = Clean(id, Storeys(id, f.sharedMesh, x), x); else f.sharedMesh = Open(id, f.sharedMesh, x); }
         }
     }
 }

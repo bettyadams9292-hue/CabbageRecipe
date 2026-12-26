@@ -284,7 +284,148 @@ def off_empty(): room((.50, .48, .43), (.28, .22, .15), 4.2, 1, 0, .22); [box(R.
 def off_clinic(): office_base(0, (.70, .75, .76), 1); [chair(-2 + i * .55, 3.6, mat((.05, .28, .32), .5)) for i in range(8)]; box(0, .10, .9, 3.4, .006, 1.05, mat((.86, .90, .90), .7, 0, .35)); g = mat((.05, .30, .36), .5); box(0, .092, 1.90, 3.4, .006, .03, g); box(0, .092, .94, 3.4, .006, .03, g); text('DENTAL PRACTICE', 0, .088, 1.52, .20, g); text('NEW PATIENTS WELCOME', 0, .088, 1.24, .10, g); potplant(1.6, 1.2, 0, 2.2); [box(-1.2 + i * 1.2, 4.15, 1.6, .7, .02, .9, mat(R.choice([(.55, .70, .75), (.70, .72, .55), (.75, .55, .50)]), .6)) for i in range(3)]
 def off_council(): office_base(0, (.60, .62, .58), .85); vblinds(.95, -1.7, -.35, (.45, .52, .56)); desk(.9, 2.2, mat((.62, .60, .55), .4), 1.6, 2); desk(-1.2, 2.8, mat((.62, .60, .55), .4)); box(1.0, 4.14, 1.2, 2.4, .02, 1.2, mat((.20, .28, .42), .95)); [box(1.0 + R.uniform(-1.05, 1.05), 4.12 - k * .004, 1.3 + R.uniform(0, .85), .21, .003, .28, mat(R.choice([WHITE, WHITE, (.80, .72, .25), (.60, .75, .60)]), .8), 0, 0, R.uniform(-.05, .05)) for k in range(22)]; bench(.80, .3); potplant(.2, .38, .80, .5); sign('HOUSING ADVICE|MON TO FRI 9 - 4', .95, .1, 2.6, 1.05, .36, (.05, .12, .24), (.88, .88, .84))
 
-ALL = [bakery, butcher, news, laundry, pharmacy, cafe, hardware, drycleaner, flowers, barber, optician, pets, gifts, clothes, takeaway, phones, off_solicitor, off_accounts, off_reception, off_filing, off_estate, off_empty, off_clinic, off_council]
+def pub():
+    """Public bar: dark wood, hand pumps, bottles behind, and etched glass along the bottom half. Its own picture (Resources/World/PubWindow.png), as the sheet is full."""
+    room((.17, .045, .04), WALNUT, 4.4, 2, 1, .16, (.42, .33, .20)); wood = mat(WALNUT, .28); oak = mat(OAK, .3); br = mat((.72, .48, .16), .22, 1); cream = (1, .72, .40)
+    # The back of the bar: a mirror between posts, shelves of bottles, a carved top.
+    box(0, 4.28, 0, 4.4, .16, 1.0, wood); box(0, 4.33, 1.0, 3.9, .04, 1.55, mat((.42, .36, .28), .06, 1))
+    for x in (-2.0, -.68, .68, 2.0): box(x, 4.24, 1.0, .12, .16, 1.62, wood)
+    box(0, 4.20, 2.58, 4.5, .28, .12, wood); box(0, 4.23, 2.70, 4.2, .20, .16, oak)
+    for z in (1.30, 1.72, 2.12):
+        box(0, 4.18, z - .03, 3.9, .22, .03, wood)
+        x = -1.88
+        while x < 1.9:
+            h = R.uniform(.20, .30); r = R.uniform(.030, .042); c = R.choice([(.30, .13, .03), (.05, .20, .06), (.55, .30, .06), (.70, .68, .60), (.12, .05, .02), (.35, .04, .03)])
+            lathe(x, 4.16, z, [(r, 0), (r, h * .62), (r * .4, h * .80), (r * .4, h)], mat(c, .12), 10); box(x, 4.16 - r - .002, z + h * .18, r * 1.3, .004, h * .26, mat(R.choice([(.80, .76, .62), (.06, .06, .06), (.60, .10, .06)]), .7)); x += r * 2 + R.uniform(.015, .04)
+    # The bar, its rail, pumps and glasses.
+    box(0, 3.25, 0, 4.8, .55, 1.06, wood); box(0, 3.20, 1.06, 5.0, .72, .055, oak); rod((-2.5, 2.92, .22), (2.5, 2.92, .22), .022, br)
+    for i in range(5): box(-1.9 + i * .95, 2.965, .16, .78, .02, .78, oak)
+    for x in (-.75, -.52, -.29, .55, .78):
+        box(x, 3.12, 1.115, .075, .09, .16, br); lathe(x, 3.12, 1.27, [(.014, 0), (.024, .10), (.018, .20), (.026, .29), (.010, .34)], mat((.03, .03, .03), .2)); box(x, 3.055, 1.29, .10, .012, .13, mat(R.choice([(.05, .20, .10), (.45, .05, .04), (.07, .12, .32), (.70, .50, .10)]), .4))
+    for x, f in ((-1.45, .8), (-1.30, .3), (1.30, .9), (1.62, .6)): lathe(x, 3.0, 1.115, [(.032, 0), (.042, .14 * f)], mat((.42, .20, .04), .1), 14); lathe(x, 3.0, 1.115 + .14 * f, [(.043, 0), (.043, .012)], mat((.90, .85, .72), .7), 14)
+    # Lamps low over the bar, wall lights, a round table each side.
+    for x in (-1.5, 0, 1.5): rod((x, 3.1, 3.3), (x, 3.1, 2.40), .008, br); lathe(x, 3.1, 2.22, [(.17, 0), (.13, .10), (.04, .18)], mat((.04, .16, .08), .25), 24); ball(x, 3.1, 2.25, .06, mat(cream, .5, 0, 26))
+    for x in (-2.75, 2.75): lathe(x, 4.15, 1.95, [(.05, 0), (.10, .16)], mat(cream, .6, 0, 7), 14)
+    for x in (-1.15, 1.15):
+        lathe(x, 1.35, .74, [(.38, 0), (.38, .04)], oak, 28); lathe(x, 1.35, 0, [(.22, 0), (.05, .06), (.04, .74)], mat(DARK, .4)); ball(x + .02, 1.35, 1.72, .001, br)
+        for s in (-1, 1): box(x + s * .62, 1.35, 0, .34, .42, .46, mat((.30, .04, .04), .6)); box(x + s * .80, 1.35, .46, .06, .46, .62, wood)
+        lathe(x - .1, 1.25, .78, [(.032, 0), (.042, .13)], mat((.42, .20, .04), .1), 14); lathe(x + .14, 1.42, .78, [(.032, 0), (.040, .06)], mat((.10, .05, .02), .1), 14)
+    # Etched glass to above eye level sitting down, with a clear line round it and gold letters.
+    frost = mat((.34, .31, .23), .6, 0, .10); clear_ = mat((.20, .16, .11), .3); gold = mat((.62, .40, .10), .35, .4, .05)
+    box(0, .10, .55, 3.6, .006, .74, frost); box(0, .092, 1.235, 3.6, .006, .012, clear_); box(0, .092, .74, 3.6, .006, .012, clear_); box(0, .095, 1.29, 3.6, .02, .022, wood)
+    text('FINE ALES & SPIRITS', 0, .088, .995, .20, gold)
+    for s in (-1, 1): [box(s * (1.52 + i * .06), .088, .995 - .06 + abs(i - 1) * .03, .012, .004, .12 - abs(i - 1) * .06, clear_) for i in range(3)]
+
+# ---- the second sheet (ShopDisplays2.png): python3 windows.py <out> <font> 25 26 ...
+def screen(x, y, z, w, h, c, lines=5, tilt=0):
+    box(x, y, z, w, .04, h, mat(DARK, .3), 0, tilt); box(x, y - .024, z + .02, w - .04, .006, h - .04, mat(c, .4, 0, 1.6), 0, tilt)
+    for i in range(lines): box(x - w * .12 + R.uniform(-.02, .02), y - .030, z + h * .14 + i * (h * .74 / lines), w * R.uniform(.35, .58), .003, h * .055, mat((.9, .9, .85), .5, 0, 2.2), 0, tilt); box(x + w * .34, y - .030, z + h * .14 + i * (h * .74 / lines), w * .12, .003, h * .055, mat((.95, .75, .12), .5, 0, 2.4), 0, tilt)
+def bookies():
+    room((.10, .13, .18), (.05, .09, .07), depth=4.6, tubes=2, warm=0, power=.8)
+    for i in range(4): screen(-1.95 + i * 1.30, 4.45, 1.95, 1.18, .72, [(.03, .16, .08), (.03, .08, .26), (.22, .03, .04), (.03, .16, .08)][i], 6)
+    box(0, 4.0, 0, 5.6, .5, 1.05, mat((.35, .04, .05), .4)); box(0, 3.95, 1.05, 5.7, .6, .04, mat(WHITE, .3)); [box(-1.4 + i * 1.4, 4.1, 1.09, .03, .5, .8, mat(STEEL, .3, 1)) for i in range(3)]
+    for x in (-1.7, -.75, .75, 1.7):
+        box(x, 1.7, 0, .62, .5, 1.0, mat((.05, .05, .06), .35)); box(x, 1.46, 1.0, .60, .05, .75, mat(DARK, .3), 0, -.12); box(x, 1.42, 1.06, .52, .012, .62, mat(R.choice([(.08, .25, .75), (.7, .10, .10), (.10, .55, .25), (.65, .45, .05)]), .4, 0, 1.5), 0, -.12); [ball(x - .18 + k * .12, 1.36, 1.30, .035, mat(R.choice([(1, .85, .2), (1, .3, .2), (.4, 1, .5)]), .4, 0, 3)) for k in range(4)]; lathe(x, 1.05, 0, [(.18, 0), (.04, .03), (.04, .55), (.18, .58), (.18, .64)], mat((.35, .04, .05), .5))
+    bench(.80, .2)
+def gymfloor():
+    room((.16, .17, .18), (.03, .03, .035), depth=4.8, tubes=3, warm=0, power=1); box(0, 4.7, .3, 5.8, .03, 2.0, mat((.55, .58, .60), .04, 1)); blk = mat((.02, .02, .022), .45); red = mat((.55, .05, .05), .4)
+    for x in (-1.8, 0, 1.8): box(x, 3.9, 0, .9, .3, .35, blk); [(lathe(x - .32 + i * .21, 3.75, z, [(.075, 0), (.075, .05)], blk, 16, math.pi / 2), lathe(x - .32 + i * .21, 3.95, z, [(.075, 0), (.075, .05)], blk, 16, math.pi / 2), rod((x - .32 + i * .21, 3.7, z), (x - .32 + i * .21, 3.95, z), .016, steel())) for i in range(4) for z in (.45, .75)]
+    for x in (-1.5, 1.3):
+        box(x, 2.0, .10, .75, 1.6, .14, blk); box(x, 2.0, .24, .55, 1.5, .012, mat((.10, .10, .11), .8)); [rod((x + s * .36, 1.35, .2), (x + s * .36, 1.25, 1.35), .025, steel()) for s in (-1, 1)]; box(x, 1.25, 1.30, .74, .08, .34, blk); box(x, 1.20, 1.34, .4, .01, .24, mat((.1, .6, .9), .4, 0, 2))
+    rod((-.75, 2.6, 1.05), (.85, 2.6, 1.05), .02, steel()); [lathe(s * .72 + .05, 2.6, 1.05, [(.225, -.03), (.225, .03)], red if k else blk, 26, 0, math.pi / 2) for k, s in enumerate((-1, 1))]; [box(s * .45 + .05, 2.6, 0, .07, .07, 1.05, red) for s in (-1, 1)]; box(.05, 2.2, .42, .30, 1.2, .08, red); sign('NO PAIN|NO GAIN', 0, 4.66, 2.72, 1.7, .5, (.55, .05, .05), (.9, .9, .88)); bench(.55, .15, blk)
+def sofas():
+    room((.55, .53, .47), OAK, depth=4.8, tubes=2, warm=.8, power=.9)
+    def sofa(x, y, w, c, rz=0): f = mat(c, .85); [box(x + dx * math.cos(rz) - dy * math.sin(rz), y + dx * math.sin(rz) + dy * math.cos(rz), z, sw, sd, h, f, rz) for dx, dy, z, sw, sd, h in ((0, 0, .14, w, .85, .30), (0, .34, .40, w, .22, .48), (-w / 2 + .10, 0, .14, .22, .88, .52), (w / 2 - .10, 0, .14, .22, .88, .52), (-w * .2, -.05, .44, w * .37, .62, .13), (w * .2, -.05, .44, w * .37, .62, .13))]
+    sofa(-1.15, 1.6, 1.9, (.10, .22, .20)); sofa(1.35, 1.9, 1.5, (.55, .30, .06), -.25); sofa(.1, 3.7, 2.0, (.32, .32, .36)); lathe(.25, 1.25, 0, [(.30, 0), (.04, .03), (.04, .38), (.42, .40), (.42, .43)], mat(PINE, .4), 28)
+    for x, y in ((-2.35, 2.0), (2.45, 2.6)): lathe(x, y, 0, [(.16, 0), (.015, .03), (.015, 1.55)], mat(DARK, .4)); lathe(x, y, 1.5, [(.24, 0), (.16, .32)], mat((1, .85, .6), .8, 0, 5), 24)
+    [box(x, 4.75, 1.4, .9, .03, .7, mat(R.choice([(.30, .45, .50), (.55, .35, .20), (.45, .50, .30)]), .8)) for x in (-1.5, 0, 1.5)]; sign('SALE|UP TO 50% OFF', 0, .1, 2.62, 1.6, .55, (.62, .05, .05), (.95, .93, .88)); box(-1.15, 1.25, .72, .34, .05, .20, mat((.62, .05, .05), .6)); text('£399', -1.15, 1.22, .82, .12, mat(WHITE, .5))
+def booze():
+    room((.42, .40, .36), (.22, .20, .18), depth=3.8, tubes=3, warm=.4); shelves(3.6, (.45, .85, 1.25, 1.65, 2.05), -2.6, 2.6, 'bottle', [(.05, .20, .06), (.30, .13, .03), (.55, .30, .06), (.70, .68, .60), (.12, .05, .02), (.35, .04, .03)], .30)
+    for x in (-2.0, -1.0, 1.0, 2.0):
+        n = R.randint(3, 5); c = R.choice([(.05, .22, .45), (.60, .08, .06), (.06, .35, .14), (.70, .50, .08)])
+        for k in range(n): box(x, 1.0, k * .25, .62, .42, .24, mat(c, .6)); box(x, .785, k * .25 + .07, .44, .004, .10, mat((.88, .86, .78), .7))
+    box(0, 2.2, 0, 1.3, .55, 1.0, mat((.05, .14, .08), .4)); box(0, 2.2, 1.0, 1.4, .62, .04, mat(WHITE, .3)); box(.3, 2.1, 1.04, .34, .3, .22, mat(DARK, .4)); sign('4 FOR £5|COLD BEERS', -1.0, .1, 2.64, 1.35, .52, (.75, .52, .03), (.05, .05, .05)); sign('WINES FROM £6', 1.0, .1, 2.60, 1.4, .30, (.30, .03, .08), (.92, .90, .84))
+def nailbar():
+    room((.72, .46, .56), (.70, .68, .64), depth=4.2, tubes=2, warm=.3, power=1); shelves(4.0, (1.35, 1.65, 1.95, 2.25), -2.2, 2.2, 'bottle', [(.80, .08, .25), (.90, .35, .55), (.55, .08, .45), (.95, .60, .65), (.35, .05, .20), (.95, .80, .82), (.15, .15, .45)], .13, mat(WHITE, .3), .02)
+    for x in (-1.35, 1.35):
+        box(x, 1.6, .70, 1.25, .55, .05, mat(WHITE, .2)); [box(x + s * .55, 1.6, 0, .06, .45, .70, mat(WHITE, .3)) for s in (-1, 1)]; chair(x, 2.35, mat((.65, .12, .35), .6), 0, .5); chair(x, .95, mat((.85, .75, .78), .6), math.pi, .5); rod((x + .4, 1.7, .75), (x + .3, 1.65, 1.10), .010, steel()); lathe(x + .26, 1.62, 1.06, [(.09, 0), (.05, .06)], mat((1, .95, .9), .5, 0, 6)); [lathe(x - .45 + i * .07, 1.5, .75, [(.016, 0), (.016, .05), (.007, .055), (.007, .09)], mat(R.choice([(.80, .08, .25), (.90, .35, .55), (.55, .08, .45)]), .2), 8) for i in range(6)]
+    lathe(0, 4.1, 2.62, [(.001, 0), (.42, .01), (.42, .03)], mat((1, .55, .75), .5, 0, 2), 40, math.pi / 2); potplant(2.4, 3.4, 0, 1.2); potplant(-2.4, 3.4, 0, 1.2); sign('GEL · ACRYLIC · LASHES', 0, .1, 2.60, 1.9, .30, (.12, .03, .08), (.95, .70, .82))
+def tattooist():
+    room((.07, .07, .08), (.10, .09, .085), depth=4.4, tubes=2, warm=.3, power=.7); wood = mat(WALNUT, .4)
+    for i in range(9): x = -2.2 + (i % 5) * 1.1 + (i // 5) * .55; z = 1.35 + (i // 5) * .72; box(x, 4.3, z, .52, .03, .62, mat(DARK, .4)); box(x, 4.28, z + .04, .44, .004, .54, mat((.80, .77, .68), .8)); c = mat(R.choice([(.08, .08, .10), (.55, .05, .06), (.06, .18, .22)]), .7); R.choice([lambda: ring(x, 4.27, z + .30, .13, .022, c), lambda: [box(x, 4.27, z + .12, .035, .004, .36, c), box(x, 4.27, z + .30, .22, .004, .035, c)], lambda: ball(x, 4.27, z + .31, .12, c, 1, .1, 1)])()
+    for x in (-1.1, 1.2): box(x, 2.4, .48, .62, 1.7, .12, mat((.35, .03, .04), .35)); box(x, 3.15, .58, .60, .5, .12, mat((.35, .03, .04), .35), 0, .5); lathe(x, 2.4, 0, [(.30, 0), (.06, .05), (.06, .48)], steel()); rod((x + .55, 2.6, 0), (x + .55, 2.6, 1.6), .015, steel()); rod((x + .55, 2.6, 1.6), (x + .15, 2.3, 1.85), .015, steel()); lathe(x + .15, 2.3, 1.76, [(.13, 0), (.06, .10)], mat((1, .95, .85), .5, 0, 7))
+    box(2.5, 3.0, 0, .5, .9, 1.0, wood); [lathe(2.35 + (i % 3) * .1, 2.7 + (i // 3) * .1, 1.0, [(.03, 0), (.03, .10), (.01, .12), (.01, .15)], mat(R.choice(PACK), .3), 10) for i in range(9)]; sign('CUSTOM WORK|NO UNDER 18s', -1.0, .1, 2.62, 1.3, .46, (.03, .03, .035), (.80, .10, .12)); bench(.62, .12, wood)
+def jeweller():
+    room((.05, .07, .13), (.08, .07, .07), depth=2.6, tubes=1, warm=.7, power=.5); vel = mat((.03, .05, .16), .9); gold = mat((.85, .60, .20), .2, 1); sil = mat((.85, .86, .88), .15, 1)
+    for k, (z, y) in enumerate(((.92, .35), (1.18, .70), (1.44, 1.05))): box(0, y, z - .9, 3.6, .36, .9, vel)
+    for k, (z, y) in enumerate(((.92, .33), (1.18, .68), (1.44, 1.03))):
+        for i in range(7):
+            x = -1.5 + i * .5; m = R.choice([gold, sil]); t = (i + k) % 3
+            if t == 0: box(x, y, z, .16, .14, .05, mat((.75, .72, .66), .7)); ring(x, y - .02, z + .10, .035, .007, m, math.pi / 2); ball(x, y - .02, z + .145, .014, mat((.8, .95, 1), .02, 0, 3))
+            elif t == 1: lathe(x, y + .03, z, [(.07, 0), (.075, .10), (.035, .17), (.03, .24)], vel, 16); ring(x, y - .015, z + .10, .065, .006, m, 1.25, sz=1.3); ball(x, y - .07, z + .03, .014, mat((.9, .3, .3) if R.random() < .4 else (.8, .95, 1), .02, 0, 2))
+            else: box(x, y, z, .15, .15, .10, mat((.55, .52, .46), .8)); ring(x, y - .05, z + .10, .042, .010, m, .9); lathe(x, y - .06, z + .095, [(.034, 0), (.034, .012)], mat((.9, .9, .86), .3), 20, .9)
+            if i % 2 == 0: box(x + .16, y - .12, z, .08, .01, .04, mat(WHITE, .7)); text('£%d' % R.choice((45, 95, 120, 250, 399, 750)), x + .16, y - .128, z + .02, .026, mat((.1, .1, .1), .6))
+    [ball(x, .5, 2.75, .05, mat((1, .85, .6), .5, 0, 40)) for x in (-1.2, -.4, .4, 1.2)]; box(0, 1.6, 1.4, 5, .04, 1.9, mat((.10, .08, .14), .9)); text('WATCHES · RINGS · REPAIRS', 0, 1.55, 2.35, .16, gold)
+def pounds():
+    room((.72, .70, .66), (.55, .53, .50), depth=4.4, tubes=3, warm=0, power=1.1); shelves(4.2, (.35, .70, 1.05, 1.40, 1.75, 2.10), -2.7, 2.7, 'mix', PACK, .28)
+    for x in (-1.7, 0, 1.7):
+        lathe(x, 1.5, 0, [(.42, 0), (.55, .75), (.52, .75), (.40, .06)], mat(R.choice([(.62, .05, .04), (.75, .52, .03), (.05, .16, .45)]), .4), 26)
+        for i in range(26): a = R.uniform(0, 6.28); r = R.uniform(0, .40); R.choice([lambda: ball(x + r * math.cos(a), 1.5 + r * math.sin(a), .72 + R.uniform(0, .16), R.uniform(.05, .09), mat(R.choice(PACK), .4)), lambda: box(x + r * math.cos(a), 1.5 + r * math.sin(a), .70 + R.uniform(0, .14), .12, .08, .16, mat(R.choice(PACK), .5), a, R.uniform(-.5, .5))])()
+        lathe(x, 1.5, 1.85, [(.001, 0), (.24, .006), (.24, .02)], mat((.85, .70, .02), .4, 0, .7), 30, math.pi / 2); text('£1', x, 1.46, 1.85, .26, mat((.62, .04, .04), .5))
+    sign('EVERYTHING £1', 0, .1, 2.62, 2.0, .42, (.62, .04, .04), (.95, .85, .05)); [rod((x, 3.0, 3.3), (x, 3.0, 2.8), .004, mat(DARK)) for x in (-2, 2)]; bench(.55, .2)
+
+# ---- through the doors (ShopDoors.png): a clear way in from the mat to the counter, with what the shop has down either side. python3 windows.py <out> <font> 33 34 ...
+def way(wall, floor, depth=6.5, warm=.2, power=1.0, wide=3.4, mat_=(.06, .055, .05), check=None):
+    H = 3.0; box(0, depth, 0, wide, .05, H, mat(wall, .85)); [box(s * wide / 2, depth / 2, 0, .05, depth, H, mat(wall, .85)) for s in (-1, 1)]; box(0, depth / 2, -.05, wide, depth + .4, .05, mat(floor, .35)); box(0, depth / 2, H, wide, depth, .05, mat((.72, .71, .68), .9))
+    if check: [box(-wide / 2 + .2 + i * .4, .2 + k * .4, .0, .39, .39, .004, mat(check, .3)) for i in range(int(wide / .4)) for k in range(int(depth / .4)) if (i + k) & 1]
+    box(0, .55, .004, .95, .75, .014, mat(mat_, 1)); c = (1, .97 - warm * .10, .90 - warm * .28)
+    for i in range(3): y = 1.0 + i * (depth - 1.8) / 2; box(0, y, H - .07, .16, 1.15, .05, mat(c, .5, 0, 8 * power)); box(0, y, H - .03, .24, 1.22, .03, mat(WHITE))
+def staffdoor(x, y, c=(.42, .42, .40)): box(x, y - .03, 0, .84, .05, 2.05, mat(c, .5)); box(x + .30, y - .07, 1.0, .10, .04, .025, steel()); box(x, y - .06, 1.52, .30, .01, .10, mat(WHITE, .5)); text('STAFF', x, y - .068, 1.57, .06, mat(DARK, .5))
+def side(s, y0, y1, zs, kind='mix', pal=PACK, hi=.24, m=None, wide=3.4, d=.36):
+    """shelving down one wall, seen along its length"""
+    x = s * (wide / 2 - d / 2 - .03); ml = m or mat(WHITE, .4); box(s * (wide / 2 - .03), (y0 + y1) / 2, 0, .03, y1 - y0, max(zs) + .35, ml)
+    for z in zs:
+        box(x, (y0 + y1) / 2, z - .025, d, y1 - y0, .025, ml); y = y0 + .06
+        while y < y1 - .06:
+            c = R.choice(pal); lab = R.choice(pal); w = R.uniform(.07, .15); h = hi * R.uniform(.65, 1)
+            for k in range(2):
+                xx = x - s * (d / 2 - .07) + s * k * .13
+                if kind == 'bottle': lathe(xx, y + w / 2, z, [(.035, 0), (.035, h * .62), (.013, h * .8), (.013, h)], mat(c, .15), 9)
+                elif kind == 'loaf': ball(xx, y + w / 2, z + .045, .075, mat(R.choice([(.55, .30, .10), (.68, .42, .17), (.42, .20, .07)]), .75), 1.2, 1, .7, 10)
+                else: box(xx, y + w / 2, z, .10, w * .92, h, mat(c, .5)); box(xx - s * .052, y + w / 2, z + h * .3, .004, w * .7, h * .35, mat(lab, .6))
+            y += w + .012
+def till(y=5.2, w=1.9, c=(.35, .22, .12), top=(.75, .73, .68), x=.35): box(x, y, 0, w, .6, 1.0, mat(c, .5)); box(x, y - .02, 1.0, w + .08, .68, .04, mat(top, .3)); box(x - .3, y, 1.04, .32, .28, .12, mat(DARK, .4)); box(x - .3, y - .04, 1.16, .30, .03, .22, mat(DARK, .3), 0, -.25); box(x - .3, y - .065, 1.18, .26, .006, .17, mat((.3, .55, .8), .4, 0, 1.2), 0, -.25)
+def d_shop(): way((.66, .65, .60), (.42, .41, .38)); [side(s, 1.2, 5.0, (.25, .62, .99, 1.36, 1.73)) for s in (-1, 1)]; till(5.6, 1.5); staffdoor(-.85, 6.5)
+def d_food():
+    way((.62, .60, .55), (.48, .46, .42), warm=.1, check=(.30, .06, .05)); tiles(6.4, -1.6, 1.6, .1, 2.0, (.78, .77, .72), .2); box(.2, 5.0, 0, 3.0, .7, 1.05, steel()); box(.2, 4.62, .15, 3.0, .02, .75, mat((.55, .05, .04), .4)); box(.2, 4.75, 1.05, 3.0, .03, .36, mat((.75, .85, .85), .05, 0, 0, .9)); box(.2, 4.95, 1.41, 3.0, .36, .02, steel())
+    for i, c in enumerate(((.62, .05, .04), (.05, .30, .14), (.05, .12, .35))): sign(('KEBABS|DONER 6.50|SHISH 7.50', 'PIZZA|MARGHERITA 7|PEPPERONI 8', 'BURGERS|SINGLE 5|DOUBLE 7')[i], -1.0 + i * 1.0, 6.3, 2.35, .92, .66, c, (.95, .93, .86), None, .5)
+    [box(-1.42, 1.6 + i * .9, .45, .40, .75, .05, mat((.55, .05, .04), .4)) for i in range(3)]; [box(-1.42, 1.6 + i * .9, 0, .06, .5, .45, steel()) for i in range(3)]; box(1.45, 2.2, 0, .42, .75, 1.95, mat((.05, .10, .35), .3)); box(1.23, 2.2, .25, .01, .62, 1.45, mat((.8, .9, 1), .2, 0, 2))
+def d_clothes():
+    way((.72, .71, .68), (.36, .27, .18), warm=.4)
+    for s in (-1, 1):
+        for z in (.95, 1.95):
+            rod((s * 1.45, 1.4, z), (s * 1.45, 5.2, z), .015, steel()); y = 1.45
+            while y < 5.15: box(s * 1.42, y, z - .85, .42, .028, .80, mat(R.choice([(.10, .12, .20), (.45, .06, .08), (.12, .25, .22), (.62, .58, .50), (.05, .05, .06), (.35, .30, .42)]), .85)); y += R.uniform(.05, .085)
+    till(5.7, 1.4, WHITE); box(-.85, 6.42, 0, .9, .04, 2.1, mat((.25, .08, .12), .9)); text('FITTING ROOM', -.85, 6.38, 2.25, .11, mat(DARK, .5))
+def d_salon():
+    way((.55, .56, .55), (.16, .15, .15), warm=.2, power=1.1)
+    for i in range(3): y = 1.7 + i * 1.45; box(-1.66, y, .95, .02, .75, 1.1, mat((.8, .82, .84), .04, 1)); [ball(-1.63, y + s * .43, 1.0 + k * .2, .028, mat((1, .9, .75), .5, 0, 9)) for s in (-1, 1) for k in range(6)]; box(-1.48, y, .82, .34, .8, .04, mat(DARK, .4)); ball(-.95, y, .62, .28, mat((.35, .05, .06), .4), 1, 1, .5); box(-.72, y, .75, .10, .46, .55, mat((.35, .05, .06), .4)); lathe(-.95, y, 0, [(.24, 0), (.05, .05), (.05, .45)], steel())
+    [chair(1.35, 1.8 + i * .62, mat(DARK, .5), -math.pi / 2) for i in range(4)]; till(5.7, 1.3, (.10, .10, .11), x=.7); staffdoor(-.7, 6.5)
+def d_tables():
+    way((.38, .24, .15), (.30, .19, .10), warm=1, power=.55, wide=4.2)
+    for x, y in ((-1.4, 1.9), (1.4, 2.2), (-1.4, 3.6), (1.4, 3.9)):
+        lathe(x, y, .72, [(.36, 0), (.36, .035)], mat(PINE, .35), 26); lathe(x, y, 0, [(.2, 0), (.04, .04), (.035, .72)], mat(DARK, .4)); chair(x - .52, y, mat(WALNUT, .4), math.pi / 2); chair(x + .52, y, mat(WALNUT, .4), -math.pi / 2); rod((x, y, 3.0), (x, y, 2.3), .006, mat(DARK)); lathe(x, y, 2.15, [(.16, 0), (.10, .10), (.03, .16)], mat((.05, .14, .10), .4)); ball(x, y, 2.18, .05, mat((1, .75, .42), .5, 0, 26))
+    box(0, 5.6, 0, 3.8, .55, 1.06, mat(WALNUT, .3)); box(0, 5.55, 1.06, 3.95, .65, .045, mat(OAK, .3)); shelves(6.35, (1.4, 1.8, 2.2), -1.8, 1.8, 'bottle', [(.30, .13, .03), (.05, .20, .06), (.70, .68, .60)], .26, mat(WALNUT, .4))
+def d_office():
+    way((.60, .60, .56), CARPET, warm=.1); till(5.0, 2.2, (.30, .33, .36), WHITE, .2); box(.2, 6.44, 1.5, 1.7, .03, .7, mat((.10, .20, .32), .6)); [chair(-1.35, 1.7 + i * .6, mat((.10, .22, .35), .6), math.pi / 2) for i in range(4)]; potplant(1.4, 1.6, 0, 1.4); box(1.62, 3.4, 1.2, .03, 1.2, .8, mat((.55, .45, .30), .9)); staffdoor(-1.1, 6.5, (.35, .24, .14))
+def d_dark():
+    way((.10, .11, .14), (.05, .06, .06), warm=0, power=.7)
+    for s in (-1, 1):
+        for i in range(3): y = 1.8 + i * 1.2; box(s * 1.38, y, 0, .5, .62, 1.75, mat((.05, .05, .06), .35)); box(s * 1.12, y, 1.02, .02, .50, .60, mat(R.choice([(.08, .25, .75), (.7, .10, .10), (.10, .55, .25), (.65, .45, .05)]), .4, 0, 2)); [ball(s * 1.12, y - .18 + k * .12, .90, .03, mat(R.choice([(1, .85, .2), (1, .3, .2), (.4, 1, .5)]), .4, 0, 4)) for k in range(4)]
+    till(5.4, 2.4, (.35, .04, .05), WHITE, 0); [screen(-1.05 + i * 1.05, 6.4, 1.85, .95, .6, [(.03, .16, .08), (.03, .08, .26), (.22, .03, .04)][i], 5) for i in range(3)]
+def d_bakery(): way((.62, .52, .38), (.34, .24, .15), warm=.9, power=.9); side(-1, 1.6, 5.0, (.35, .75, 1.15, 1.55), 'loaf', m=mat(PINE, .6)); box(1.0, 3.6, 0, .75, 3.0, .85, mat((.30, .18, .10), .5)); box(1.0, 3.6, .85, .70, 2.95, .32, mat((.85, .88, .88), .05, 0, 0, .9)); [ball(1.0 + R.uniform(-.2, .2), 2.2 + i * .13, .93, .06, mat(R.choice([(.55, .30, .10), (.72, .48, .20), (.45, .20, .08)]), .7), 1.2, 1, .7, 10) for i in range(22)]; till(5.8, 1.6, (.30, .18, .10)); sign('STOTTIES|PASTIES|CAKES', -.6, 6.45, 2.1, 1.0, .7, (.03, .035, .03), (.85, .82, .74)); staffdoor(.95, 6.5)
+
+ALL = [bakery, butcher, news, laundry, pharmacy, cafe, hardware, drycleaner, flowers, barber, optician, pets, gifts, clothes, takeaway, phones, off_solicitor, off_accounts, off_reception, off_filing, off_estate, off_empty, off_clinic, off_council, pub, bookies, gymfloor, sofas, booze, nailbar, tattooist, jeweller, pounds, d_shop, d_food, d_clothes, d_salon, d_tables, d_office, d_dark, d_bakery]
 for i, f in enumerate(ALL):
     if ONLY and i not in ONLY: continue
     bpy.ops.wm.read_factory_settings(use_empty=True); M.clear(); G.clear(); font = None; R.seed(100 + i); f()
@@ -293,4 +434,5 @@ for i, f in enumerate(ALL):
         if smooth: o.data.set_sharp_from_angle(angle=.7)
     s = bpy.context.scene; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .65, .78, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .9
     cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; cam.location = (0, -3.4, 1.62); cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.sensor_width = 36; cam.data.lens = 36 * 3.4 / 2.8; cam.data.shift_y = (1.72 - 1.62) / 2.8
-    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 28; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.sample_clamp_indirect = 3; s.render.resolution_x, s.render.resolution_y = 768, 576; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .1 if 'off_' not in f.__name__ else 0; s.render.image_settings.file_format = 'PNG'; s.render.filepath = f'{OUT}/{i:02d}.png'; bpy.ops.render.render(write_still=True); print('done', i, f.__name__, flush=True)
+    if f.__name__.startswith('d_'): cam.location = (0, -2.6, 1.55); cam.data.lens = 36 * 2.6 / 2.62; cam.data.shift_y = (1.30 - 1.55) / 2.62   # the doorway: 1.12 m by 2.62
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 28; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.sample_clamp_indirect = 3; s.render.resolution_x, s.render.resolution_y = (384, 896) if f.__name__.startswith('d_') else (768, 576); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .1 if 'off_' not in f.__name__ else 0; s.render.image_settings.file_format = 'PNG'; s.render.filepath = f'{OUT}/{i:02d}.png'; bpy.ops.render.render(write_still=True); print('done', i, f.__name__, flush=True)

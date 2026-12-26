@@ -190,19 +190,19 @@ namespace HardGraft.Game.TownPlan
         {
             foreach (var e in d.edges)
             {
-                var s = d.streets[e.street]; if (s.cls is TownData.Cls.Game or TownData.Cls.BackLane or TownData.Cls.Footpath || e.Length < 36) continue; var list = Profile(TownDistrict.Street(d, e.street));
+                var s = d.streets[e.street]; if (s.cls is TownData.Cls.Game or TownData.Cls.BackLane or TownData.Cls.Footpath || e.Length < 36) continue; string kind = TownDistrict.Street(d, e.street); var list = Profile(kind); bool trading = kind is "highstreet" or "shops" or "offices";   // nothing stands against a shop window: there it all goes by the kerb
                 for (int k = 0; k < list.Length; k++)
                 {
-                    var x = list[k]; if (s.fw < x.needs) continue; int n = Mathf.Max(1, Mathf.FloorToInt((e.Length - 24) / x.every)); float step = (e.Length - 24) / n;
+                    var x = list[k]; bool back = x.back && !trading; if (s.fw < x.needs) continue; int n = Mathf.Max(1, Mathf.FloorToInt((e.Length - 24) / x.every)); float step = (e.Length - 24) / n;
                     for (int i = 0; i < n; i++)
                     {
                         int seed = e.id * 613 + k * 37 + i; if (R(seed, 141) > x.chance) continue;
                         // Three tries round where it would go: other things, gates and drives come first.
                         for (int t = 0; t < 3; t++)
                         {
-                            float a = 12 + step * (i + 0.15f + 0.7f * R(seed + t * 7919, 143)); var p = TownData.At(e.pts, e.along, a, out var u); int side = R(seed, 145) < 0.5f ? -1 : 1; var o = Left(u) * side; float off = x.back ? s.Half - x.deep / 2 - 0.06f : s.w / 2 + 0.5f + x.deep / 2; var q = p + o * off;
+                            float a = 12 + step * (i + 0.15f + 0.7f * R(seed + t * 7919, 143)); var p = TownData.At(e.pts, e.along, a, out var u); int side = R(seed, 145) < 0.5f ? -1 : 1; var o = Left(u) * side; float off = back ? s.Half - x.deep / 2 - 0.06f : s.w / 2 + 0.5f + x.deep / 2; var q = p + o * off;
                             // Room to get by with a pram: 1.2 m of clear pavement past it.
-                            if (s.fw - 0.5f * (x.back ? 0 : 1) - x.deep < 1.2f || d.Carriageway(q, true) < 0.2f || InPlot(d, q) >= 0 || !Clear(d, q, 7)) continue; if (Put(x.id, q, Yaw(x.back ? -o : x.id is "made.adpanel" or "made.cycles" ? u : o), x.room, "along " + s.name)) break;
+                            if (s.fw - 0.5f * (back ? 0 : 1) - x.deep < 1.2f || d.Carriageway(q, true) < 0.2f || InPlot(d, q) >= 0 || !Clear(d, q, 7)) continue; if (Put(x.id, q, Yaw(back ? -o : x.id is "made.adpanel" or "made.cycles" ? u : o), x.room, "along " + s.name)) break;
                         }
                     }
                 }

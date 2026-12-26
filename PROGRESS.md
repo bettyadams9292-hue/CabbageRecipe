@@ -14,8 +14,10 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Memory:** the editor held 15.7-16.2 GB in all at 19:55 (4.2 GB meshes, 5.8-6.2 GB textures) on a 16 GB PC, up from 15.0-15.4 at 18:59, although the 3D window frames now
-   only go up near by. Find out what's kept (pictures taken in the editor before the run may be part of it: measure after a fresh start) and bring it down.
+1. **World proportions and shopfronts** (`Docs/prompts/world-proportion.md`, top priority; register: `Docs/audit/PROPORTIONS.md`). Batches 1 and 2 are done and committed.
+   Left: corner shop ns006 and grocery ny9fcu0w's board; a sportswear window for JD Streets, Firm Direct and Shorts Direct; the American-looking white van; insides against outsides; gardens, drives,
+   walls and pavements street by street.
+   **Memory:** models now load when first needed. Left: every person's textures (about 2.1 GB) still load at once.
    **Living world prompt, still to do:** worn road markings; reflections of the street itself in wet roads; each district's own palette; more signs of life.
 2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
 3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
@@ -24,6 +26,19 @@ The friend is working on bosses, dogs, fight animation, menus and sound on GitHu
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 22:00, shop signs (Leeko: "their logo not just font"):**
+  - `Tools/Signs/studio.py` (drawing kit), `brands.py` (37 logos and emblems), `trades.py` (20 trades, 16 other kinds, 80 named shops, 18 lit window words), `bake.py` -> `World/logos.bytes` (345 signs), read by
+    `Town/Logos.cs`. All original artwork, open-licence typefaces. Change a design, run `python3 Tools/Signs/bake.py`.
+  - `ShopFit`: trays, light boxes, battens, LED lines, checks/waves/hazard/slashes, projecting signs, words lit in the window, opening hours, the emblem on the glass.
+  - `Hard Graft > Town > Draw the shop signs` draws any of them by day and by night (`Logs/look/signs.txt` -> `Logs/signs`).
+  - Windows and doors: `Tools/Shops/windows.py` 24-40. Nothing meant for the window shows through a door any more.
+- **26 Dec 20:50, proportions, shopfronts, memory:**
+  - **Speed** (`perf-20261226-2038.json`, saves unchanged, no errors): estate 80 (68 at 19:55), Hollins 78 (68), high street 83 (77), town centre 81 (73), rooftops 85 (76). The 60-second walk averages 79, with
+    two hitches of 192 and 125 ms still to look into.
+  - **Memory:** 968 models are fetched when first needed instead of all together (`HGModelRef`, `ModelIndex`; the library file itself untouched). Editor at rest: 6.6 GB down to 2.6, graphics 8.3 down to 4.5.
+    On the walk in the game: 10.8 GB held in all, 6.2 of it graphics.
+  - **Proportions:** terraces with 1.6 m front doors, over-tall shop floors and offices corrected; whole window openings measured (`ModelFix`, `Tools/Town/whole.py`).
+  - **Shopfronts:** nine shop models have their moulded front cut out and a new one built in, with raised lettering in nine open-licence typefaces (`ShopFit`, `Letters`).
 - **26 Dec 20:10, wear, autumn, wind and light:**
   - **Speed** (`perf-20261226-1955.json`, saves unchanged): town centre 73 (65 at 18:59; slowest frames 24 ms down to 15), estate 68 (73), Hollins 68 (71), high street 77 (77),
     rooftops 76 (72). By-the-wall leaves and weeds are only drawn in metres that have a wall (`CoverMap` bit 0x8000); window frames in 3D only within 84 m, painted on beyond.
@@ -216,6 +231,7 @@ until Leeko says "merge and clean up".** Dogs are back in the game (his job, not
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
+- **Corner shops:** 55 had no name, so they've been given one from the game's own lists. Shops that already had a name keep it. Pubs in the town get invented names (`Pubs` in `TownShopSigns.cs`): change any you like.
 - **The year:** sixty game days, no bare winter. A new game opens in late September; the trees are at their brightest around day 18. Change it in `Core/Season.cs` (`Year`, `Height`).
 - Most of the 30 staff indoors wear passer-by bodies, because only a few (Kez, Dodgy Del, Nails, Bev Okafor) have exported models of
   their own. Export the rest from the browser game and they'll be used by name.

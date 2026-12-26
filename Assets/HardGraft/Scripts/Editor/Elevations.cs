@@ -23,6 +23,28 @@ namespace HardGraft.EditorTools
         }
         public static float Tall;
 
+        /// <summary>Shopfronts by themselves, by name (Logs/look/signs.txt), as they are by day and lit up at night: Logs/signs.</summary>
+        [MenuItem("Hard Graft/Town/Draw the shop signs")]
+        static void Signs()
+        {
+            const string to = "Logs/signs"; Directory.CreateDirectory(to); var o = new Vector3(0, -4000, 0); var cg = new GameObject("sign camera") { hideFlags = HideFlags.HideAndDontSave }; var cam = cg.AddComponent<Camera>(); cam.enabled = false; cam.fieldOfView = 34; cam.clearFlags = CameraClearFlags.SolidColor; cam.nearClipPlane = 0.1f; cam.farClipPlane = 60;
+            var mode = RenderSettings.ambientMode; var light = RenderSettings.ambientLight; bool fog = RenderSettings.fog; float was = Shader.GetGlobalFloat("_HGShops"); RenderSettings.fog = false; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; int n = 0, points = 0;
+            try
+            {
+                foreach (var line in File.ReadAllLines("Logs/look/signs.txt"))
+                {
+                    // name | trade number or "brand" or "pub" | model whose opening it fills
+                    var q = line.Trim().Split('|'); if (q.Length < 3 || !ModelFix.Shop(q[2], out var front)) continue; var root = new GameObject("sign") { hideFlags = HideFlags.DontSave }; root.transform.position = o; uint seed = (uint)(n * 7919 + 13);
+                    var look = q[1] == "brand" ? ShopFit.Of(global::HardGraft.Game.ShopSigns.For("shop", q[0], null)) : q[1] == "pub" ? ShopFit.Pub(q[0], seed) : TownShopSigns.Trader(q[0], int.Parse(q[1]), seed); foreach (bool near in new[] { false, true }) { var j = new Joinery(); ShopFit.Draw(j, front, front.half * 0.12f, 0.9f, look, seed, !near, near, true); points += j.Count; j.Finish("front", root.transform); }
+                    const int w = 960, h = 640; var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; var tex = new Texture2D(w * 2, h, TextureFormat.RGB24, false); cam.targetTexture = rt; cam.transform.position = o + new Vector3(1.6f, 1.75f, front.wall + front.half * 2.05f + 1.2f); cam.transform.LookAt(o + new Vector3(0, 1.95f, front.wall));
+                    foreach (bool night in new[] { false, true }) { cam.backgroundColor = night ? new Color(0.02f, 0.02f, 0.03f) : new Color(0.55f, 0.58f, 0.62f); RenderSettings.ambientLight = night ? new Color(0.05f, 0.05f, 0.07f) : new Color(0.75f, 0.75f, 0.75f); Shader.SetGlobalFloat("_HGShops", night ? 1 : 0); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), night ? w : 0, 0); RenderTexture.active = null; }
+                    tex.Apply(); File.WriteAllBytes($"{to}/{n:00}.jpg", tex.EncodeToJPG(90)); cam.targetTexture = null; rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); Object.DestroyImmediate(root); n++;
+                }
+            }
+            finally { Object.DestroyImmediate(cg); RenderSettings.ambientMode = mode; RenderSettings.ambientLight = light; RenderSettings.fog = fog; Shader.SetGlobalFloat("_HGShops", was); }
+            Debug.Log($"[signs] drawn: {n}, {points / Mathf.Max(1, n)} points each");
+        }
+
         [MenuItem("Hard Graft/Town/Draw front elevations")]
         static void Draw()
         {
@@ -46,7 +68,7 @@ namespace HardGraft.EditorTools
                     if (ModelFix.Shop(id, out var front))
                     {
                         ModelFix.On(root.transform.GetChild(0), id, true); float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(e)) if (q.Walk) { at = -q.x; leaf = q.w; break; }
-                        foreach (bool near in new[] { false, true }) { var j = new Joinery(); ShopFit.Draw(j, front, at, leaf, TownShopSigns.Local((uint)(id[0] * 31 + id[1])), (uint)(id[0] * 7 + id[2]), !near, near, true); j.Finish("front", root.transform); }
+                        foreach (bool near in new[] { false, true }) { var j = new Joinery(); ShopFit.Draw(j, front, at, leaf, TownShopSigns.Example(id, (uint)(id[0] * 31 + id[1])), (uint)(id[0] * 7 + id[2]), !near, near, true); j.Finish("front", root.transform); }
                     }
                     TownWindows.Dress(root.transform, id, 77, false); TownShopfronts.Dress(root.transform, id, "NEWS", 77, false); Snap(id + "_dressed"); cam.targetTexture = null; rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); Object.DestroyImmediate(root);
                 }
