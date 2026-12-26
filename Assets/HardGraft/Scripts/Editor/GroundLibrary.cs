@@ -72,7 +72,7 @@ namespace HardGraft.EditorTools
             m.SetTexture("_BaseMap", Load(a, false)); m.SetTextureScale("_BaseMap", Vector2.one / ta); m.SetTextureOffset("_BaseMap", Vector2.zero); m.SetTexture("_BumpMap", Load(a, true)); m.SetColor("_BaseColor", To(a, ca));
             m.SetTexture("_SecondMap", Load(b, false)); m.SetTextureScale("_SecondMap", Vector2.one / tb); m.SetTexture("_SecondBump", Load(b, true)); m.SetColor("_SecondColor", To(b, cb));
             m.SetTexture("_Noise", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "EvenNoise.png")); m.SetVector("_Bumps", new Vector4(1, 1, 0, 0)); m.SetVector("_Cover", new Vector4(always, wear, edge, patch));
-            m.SetFloat("_Vary", vary); m.SetFloat("_Break", brk); m.SetFloat("_Smoothness", smooth); m.SetVector("_Rain", rain); m.SetFloat("_Grown", name switch { "GrassLawn" => 1, "Grass" => 0.95f, "GrassRough" => 0.9f, "GrassWorn" => 0.45f, _ => 0 });
+            m.SetFloat("_Vary", vary); m.SetFloat("_Break", brk); m.SetFloat("_Smoothness", smooth); m.SetVector("_Rain", rain); m.SetFloat("_Spots", name switch { "Flags" or "Concrete" or "TarmacOld" or "BlockPaving" or "Setts" => 1, "Tarmac" or "TarmacNew" => 2, _ => 0 }); m.SetFloat("_Grown", name switch { "GrassLawn" => 1, "Grass" => 0.95f, "GrassRough" => 0.9f, "GrassWorn" => 0.45f, _ => 0 });
         }
         static void Wall(string name, string a, float tile, Color c, float smooth = 0.08f)
         {

@@ -24,6 +24,30 @@ namespace HardGraft.Game.TownPlan
             pen.Finish("boundaries", parent, ShadowCastingMode.On);
         }
 
+        /// <summary>A length of wall or fence for a street that isn't in the plan, drawn just as the town's are, in the parent's own measure.</summary>
+        public static GameObject Run(Transform parent, string kind, Vector3 a, Vector3 b, float h, uint seed, Material brick)
+        {
+            var line = b - a; float len = line.magnitude; if (len < 0.08f) return null; var t = new TownBoundaries(); t.pen.Begin(Vector3.zero); var u = line / len; var mid = (a + b) / 2 - Vector3.up * 0.06f; h += 0.06f; float u0 = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? a.x : a.z; var a2 = new Vector2(a.x, a.z);
+            switch (kind)
+            {
+                case "wall": t.Wall(brick, mid, u, len, h, 0.22f, u0, 0.05f, seed % 5 < 3); break;
+                case "timber": t.Fence(a2, mid, u, len, h, u0, seed); break;
+                case "chain": t.Panel(TownMaterials.Get("ChainLink"), mid, u, len, h, h, 0.8f, u0); t.Posts(TownMaterials.Get("Steel"), a2, u, len, h + 0.04f, 0.06f, 2.75f); t.pen.Box(TownMaterials.Get("Steel"), mid + Vector3.up * h, u, len, 0.035f, 0.035f); break;
+                case "hoarding": {
+                    // Site hoarding: sheets of ply side by side, painted in goes so no two quite match, one put in new now and then; a capping along the top, a kick board, and timber behind.
+                    int n = Mathf.Max(1, Mathf.RoundToInt(len / 1.22f)); float w = len / n; var paint = (seed >> 3) % 3; var foot = a - Vector3.up * 0.06f; var side = new Vector3(-u.z, 0, u.x) * 0.06f; var wood = TownMaterials.Get("Timber");
+                    for (int i = 0; i < n; i++)
+                    {
+                        uint q = Hash((int)(seed & 0xffff) * 31 + i, 23); float v = 0.86f + q % 100 * 0.003f; var c = paint == 0 ? new Color(0.17f, 0.30f, 0.24f) : paint == 1 ? new Color(0.20f, 0.29f, 0.40f) : new Color(0.62f, 0.61f, 0.57f); bool bare = q % 11 == 0; float up = (q >> 9) % 100 * 0.0003f;
+                        t.pen.Box(bare ? wood : ModelStock.Tint(TownMaterials.Get("Concrete"), new Color(Mathf.Min(1, c.r * v * 1.5f), Mathf.Min(1, c.g * v * 1.5f), Mathf.Min(1, c.b * v * 1.5f))), foot + u * (w * (i + 0.5f)) + Vector3.up * (0.05f + up), u, w - 0.012f, h - 0.12f, 0.02f, u0 + i * 0.37f);
+                    }
+                    t.pen.Box(wood, mid + Vector3.up * (h - 0.06f), u, len, 0.045f, 0.09f, u0); t.pen.Box(wood, mid - side * 0.28f, u, len, 0.17f, 0.025f, u0); t.Posts(wood, a2 + new Vector2(side.x, side.z), u, len, h - 0.1f, 0.075f, 1.22f); foreach (float y in new[] { 0.5f, h - 0.5f }) t.pen.Box(wood, mid + side * 0.6f + Vector3.up * y, u, len, 0.09f, 0.04f, u0); break;
+                }
+                default: t.Panel(TownMaterials.Get("Palisade"), mid, u, len, h, 1.55f, 1.55f, u0); t.Posts(TownMaterials.Get("Steel"), a2, u, len, h - 0.1f, 0.07f, 2.75f); break;
+            }
+            var go = t.pen.Finish(kind, parent, ShadowCastingMode.On); if (go != null) go.transform.localPosition = Vector3.zero; return go;
+        }
+
         static uint Hash(int a, uint b) => Traffic.VehicleLibrary.Hash((uint)a, b);
         static Vector3 W(Vector2 p, float y) => new Vector3(p.x, y, p.y);
 

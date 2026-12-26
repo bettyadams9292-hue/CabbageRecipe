@@ -75,6 +75,12 @@ namespace HardGraft.Game.Cover
             Bark("bark", CoverModels.Chips("bark 0", 460, true, 44)).Seen(0, 0, 9, 4, 1, 1, 0, 9, 9);
             Bark("bark, further", CoverModels.Chips("bark 1", 230, false, 45)).Seen(9, 4, 32, 10, 1, 0.8f, 0, 9, 9);
 
+            // ---- what people drop: more by walls and in doorways, a good deal more where nobody sweeps
+            New("cigarette ends", CoverModels.Ends("ends", 5, 46), 1, 0.10f, 0).On(Ground.Paved, 0.05f, 0.42f, 0, 0.75f, 0.95f, 1.05f, one).On(Ground.Setts, 0.04f, 0.30f, 0, 0.8f, 0.95f, 1.05f, one).Seen(0, 0, 9, 4, 1, 0.8f, 0, 3.4f, 5);
+            New("scraps", CoverModels.Scraps("scraps", 3, 47), 3, 0.22f, 0.2f).On(Ground.Paved, 0.006f, 0.15f, 0, 0.8f, 0.7f, 1.2f, one).On(Ground.Setts, 0.02f, 0.22f, 0, 0.8f, 0.7f, 1.3f, one).On(Ground.Rough, 0.006f, 0.05f, 0, 0.9f, 0.8f, 1.3f, one).Seen(0, 0, 24, 9, 1, 0.8f, 0, 4.7f, 5);
+            Sort Grit(string name, Mesh m) => New(name, m, 1, 0.16f, 0).On(Ground.Paved, 0.02f, 0.34f, 0, 0.7f, 0.35f, 0.9f, C(0.8f, 0.78f, 0.74f)).On(Ground.Road, 0.012f, 0.02f, 0, 0.85f, 0.4f, 0.9f, C(0.7f, 0.7f, 0.7f)).On(Ground.Setts, 0.10f, 0.4f, 0, 0.7f, 0.4f, 0.9f, C(0.8f, 0.78f, 0.74f));
+            Grit("grit", CoverModels.Stones("grit", 60, 5, 0.004f, 0.013f, 0.7f, CoverModels.Field, 48)).Seen(0, 0, 9, 4, 1, 0.8f, 0, 2.7f, 4);
+
             // ---- what comes up among it
             New("clover", CoverModels.Lawn("clover", 26, false, 51), 2, 0.16f, 0.8f).On(Ground.Lawn, 0.50f, 0.4f, 0, 1, 0.7f, 1.1f, one).On(Ground.Park, 0.75f, 0.6f, 0, 1, 0.8f, 1.4f, one).On(Ground.Pitch, 0.4f, 0.4f, 0.5f, 1, 0.6f, 0.9f, one).On(Ground.Rough, 0.4f, 0.4f, 0, 1, 1.0f, 2.2f, one).Seen(0, 0, 13, 6, 1, 1, 0, 2.6f, 5);
             New("daisies", CoverModels.Lawn("daisies", 20, true, 52), 2, 0.12f, 0.8f).On(Ground.Lawn, 0.32f, 0.2f, 0, 1, 0.6f, 1.2f, one).On(Ground.Park, 0.60f, 0.4f, 0, 1, 0.8f, 1.5f, one).On(Ground.Pitch, 0.20f, 0.2f, 0.6f, 1, 0.5f, 0.9f, one).Seen(0, 0, 26, 10, 1, 0.8f, 0, 4.1f, 5);
@@ -86,15 +92,17 @@ namespace HardGraft.Game.Cover
             Alone("brambles", 1, CoverModels.Bramble("bramble 0", 46, 17, 8, 0.072f, 61), 0, 26, 0.18f, true); Alone("brambles, further", 1, CoverModels.Bramble("bramble 1", 30, 9, 4, 0.125f, 61), 26, 150, 0.14f, true); Alone("rocks", 2, CoverModels.Rock("rock", 62), 0, 90, 0.14f, true); Alone("roots", 3, CoverModels.Roots("roots", 63), 0, 60, 0.10f, true);
             void Both(Lone what, string name, System.Func<bool, Mesh> make, float change, float to, float smooth, bool shade = true) { Alone(name, (int)what, make(true), 0, change, smooth, shade); Alone(name + ", further", (int)what, make(false), change, to, smooth, shade && to > 80); }
             Both(Lone.Reed, "reeds", n => CoverModels.Reeds("reeds", n, 71), 26, 150, 0.2f); Both(Lone.Rush, "rushes", n => CoverModels.Rush("rushes", n, 72), 16, 90, 0.2f); Both(Lone.Lavender, "lavender", n => CoverModels.Lavender("lavender", n, 73), 11, 60, 0.1f); Both(Lone.Cranesbill, "cranesbill", n => CoverModels.Dome("cranesbill", n, true, 74), 11, 60, 0.15f);
-            Both(Lone.Hosta, "hostas", n => CoverModels.Hosta("hosta", n, 75), 14, 60, 0.25f); Both(Lone.Fern, "ferns", n => CoverModels.Fern("fern", n, 76), 14, 60, 0.15f); Both(Lone.Bedding, "bedding", n => CoverModels.Bedding("bedding", n, 77), 10, 50, 0.12f, false); Both(Lone.Rose, "roses", n => CoverModels.Rose("rose", n, 78), 14, 80, 0.18f); Both(Lone.Foxglove, "foxgloves", n => CoverModels.Foxglove("foxglove", n, 79), 14, 80, 0.12f);
+            Alone("dog mess", (int)Lone.Mess, CoverModels.Mess("mess", 90), 0, 22, 0.22f, false); Both(Lone.Hosta, "hostas", n => CoverModels.Hosta("hosta", n, 75), 14, 60, 0.25f); Both(Lone.Fern, "ferns", n => CoverModels.Fern("fern", n, 76), 14, 60, 0.15f); Both(Lone.Bedding, "bedding", n => CoverModels.Bedding("bedding", n, 77), 10, 50, 0.12f, false); Both(Lone.Rose, "roses", n => CoverModels.Rose("rose", n, 78), 14, 80, 0.18f); Both(Lone.Foxglove, "foxgloves", n => CoverModels.Foxglove("foxglove", n, 79), 14, 80, 0.12f);
             Both(Lone.Cabbage, "cabbages", n => CoverModels.Cabbage("cabbage", n, 80), 12, 70, 0.25f); Both(Lone.Leek, "leeks", n => CoverModels.Leek("leek", n, 81), 12, 70, 0.22f); Both(Lone.Potato, "potatoes", n => CoverModels.Dome("potato", n, false, 82), 12, 80, 0.14f); Both(Lone.Beans, "beans", n => CoverModels.Beans("beans", n, 83), 18, 120, 0.15f);
             foreach (var s in sorts) s.Done(bare, noise);
         }
 
         FightWorld world; Areas.AreaRuntime areas;
+        /// <summary>For measuring what it costs (PerfProbe).</summary>
+        public static bool Off;
         void LateUpdate()
         {
-            var cam = Camera.main; if (cam == null || !On) return; if (areas == null) areas = FindAnyObjectByType<Areas.AreaRuntime>(); if (areas != null && areas.InInterior) return; if (world == null) world = FindAnyObjectByType<FightWorld>();
+            var cam = Camera.main; if (cam == null || !On || Off) return; if (areas == null) areas = FindAnyObjectByType<Areas.AreaRuntime>(); if (areas != null && areas.InInterior) return; if (world == null) world = FindAnyObjectByType<FightWorld>();
             var w = Core.WeatherSystem.Now; float blow = 0.35f + 0.55f * w.gloom + 0.4f * w.rain; Shader.SetGlobalVector("_HGWind", new Vector4(0.83f, 0.56f, blow, 0)); if (world != null && world.Player != null) { var p = GameData.ToUnity(world.Player.pos); Shader.SetGlobalVector("_HGFeet", new Vector4(p.x, p.y, p.z, 1)); } else Shader.SetGlobalVector("_HGFeet", Vector4.zero);
             Draw(cam, false);
         }

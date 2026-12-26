@@ -47,6 +47,18 @@ namespace HardGraft.Game.TownPlan
             text = text.ToUpperInvariant(); (string word, int cell)[] By = { ("BAKE", 0), ("GREGG", 0), ("PAST", 0), ("BUTCH", 1), ("NEWS", 2), ("LAUND", 3), ("PHARM", 4), ("BOOT", 4), ("CAFE", 5), ("COFFEE", 5), ("COSTA", 5), ("GREASY", 5), ("HARDW", 6), ("TOOL", 6), ("SHOE", 6), ("DRY CL", 7), ("FLOR", 8), ("GREENG", 8), ("BARB", 9), ("HAIR", 9), ("OPTIC", 10), ("SPEC", 10), ("PET", 11), ("CARD", 12), ("TRAVEL", 12), ("GIFT", 12), ("POUND", 12), ("TAILOR", 13), ("SEW", 13), ("PRIM", 13), ("JD", 13), ("SPORT", 13), ("KEBAB", 14), ("PIZZA", 14), ("CHICK", 14), ("CLUCK", 14), ("DONER", 14), ("CODFATHER", 14), ("CHIPS", 14), ("MUNCH", 14), ("NAILED", 9), ("LADSB", 15), ("DEBT", 15), ("PUFF", 15), ("CURRUP", 15), ("WRONGM", 12), ("CARPET", 12), ("CASH", 15), ("PHONE", 15), ("CURRY", 15), ("BOOZE", 2), ("STORE", 2), ("MART", 2), ("SPAR", 2) };
             foreach (var (word, cell) in By) if (text.Contains(word)) return cell; int h = 7; foreach (char c in text) h = h * 31 + c; return new[] { 2, 12, 13, 15 }[(h & 0x7fffffff) % 4];
         }
+        static readonly HashSet<string> told = new HashSet<string>();
+        /// <summary>What's in the window of a shop on the fight streets, put on the building itself.</summary>
+        public static void Dress(Transform building, string id, string trade, uint seed, bool mirror)
+        {
+            if (!Panes().TryGetValue(id, out var list)) { if (trade != null && told.Add(id)) Debug.Log("[shop windows] none measured on " + id); return; } if (day == null) { day = Make("shop window"); late = Make("late shop window"); } int k = id == "xxjwcyov" ? 16 + (int)(seed % 5) : string.IsNullOrEmpty(trade) ? seed % 7 == 0 ? 21 : (int)(seed / 7 % 16) : Display(trade); var pen = new MeshPen(); pen.Begin(Vector3.zero); int n = 0;
+            foreach (var q in list)
+            {
+                float tall = q.v1 - q.v0, share = Mathf.Min(1, (q.u1 - q.u0) / tall * 0.75f), left = list.Count == 1 || k is 21 or 22 ? (1 - share) / 2 : n == 0 ? 0 : 1 - share, cx = (k % 4) * 0.25f, cy = 1 - (k / 4 + 1) / 6f; const float e = 0.002f; n++; float a = mirror ? -q.u1 : q.u0, b = mirror ? -q.u0 : q.u1;
+                Vector3 P(float u, float v) => new Vector3(-u, v, q.z); Vector2 T(float u, float v) => new Vector2(cx + e + (0.25f - 2 * e) * (left + share * u), cy + e + (1 / 6f - 2 * e) * v); pen.Face(Late(k) ? late : day, P(a, q.v0), P(b, q.v0), P(b, q.v1), P(a, q.v1), T(0, 0), T(1, 0), T(1, 1), T(0, 1));
+            }
+            var go = pen.Finish("shop window", building, ShadowCastingMode.Off); if (go != null) go.transform.localPosition = Vector3.zero;
+        }
         static bool Late(int cell) => cell is 2 or 5 or 9 or 14 or 3;
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)

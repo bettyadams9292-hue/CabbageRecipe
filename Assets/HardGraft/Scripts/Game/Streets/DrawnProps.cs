@@ -109,7 +109,18 @@ namespace HardGraft.Game
                     Box(steel, 0, height - 0.3f, 0, L, 0.45f, D);
                     break;
                 }
-                case "pillar": height = 3.2f; { float s = Mathf.Max(0.3f, D); Box(TownMaterials.Stone, 0, 0, 0, s, 0.3f, s); Box(TownMaterials.Stone, 0, 0.3f, 0, s * 0.8f, height - 0.55f, s * 0.8f); Box(TownMaterials.Stone, 0, height - 0.25f, 0, s, 0.25f, s); } break;
+                case "pillar":
+                {
+                    // The council's town sign: a steel slab on the pavement with a map and which way things are, both sides the same.
+                    height = 2.15f; var body = White("#24282c"); var band = White("#e0a526"); var paper = White("#dfe3dd"); var green = White("#9fb98c"); var blue = White("#8fb4c9"); var road = White("#f7f6f0"); var pin = White("#b3262b");
+                    Box(TownMaterials.Get("Concrete"), 0, 0, 0, 0.66f, 0.05f, 0.28f); Box(body, 0, 0.05f, 0, 0.58f, height - 0.05f, 0.13f); Box(band, 0, height - 0.09f, 0, 0.59f, 0.09f, 0.14f);
+                    foreach (int k in new[] { -1, 1 })
+                    {
+                        float z = k * 0.068f; Box(paper, 0, 0.62f, z, 0.48f, 0.62f, 0.006f); z = k * 0.072f; Box(blue, 0, 0.62f, z, 0.48f, 0.09f, 0.006f); Box(green, -0.14f, 0.98f, z, 0.15f, 0.17f, 0.006f); Box(green, 0.17f, 0.76f, z, 0.10f, 0.11f, 0.006f); z = k * 0.076f;
+                        foreach (float y in new[] { 0.74f, 0.90f, 1.16f }) Box(road, 0, y, z, 0.48f, 0.016f, 0.005f); foreach (float x in new[] { -0.19f, -0.04f, 0.09f, 0.21f }) Box(road, x, 0.71f, z, 0.013f, 0.53f, 0.005f); Box(pin, 0.02f, 0.93f, k * 0.080f, 0.03f, 0.03f, 0.006f);
+                    }
+                    break;
+                }
                 case "bike_stand":
                 {
                     height = 0.8f; var steel = White("#a9adb0"); int n = Mathf.Max(1, Mathf.RoundToInt(L / 0.9f));
@@ -119,6 +130,12 @@ namespace HardGraft.Game
                 default: return null;
             }
             var go = pen.Finish(kind, parent, ShadowCastingMode.On); if (go == null) return null;
+            if (kind == "pillar")
+                foreach (int k in new[] { 0, 180 })
+                {
+                    var face = new GameObject("words").transform; face.SetParent(go.transform, false); face.localRotation = Quaternion.Euler(0, k, 0); string[] to = { "MARKET SQUARE", "QUAYSIDE", "NETRO" };
+                    for (int r = 0; r < 3; r++) ShopSigns.Board(face, to[r], new Color(0.14f, 0.16f, 0.17f), new Color(0.95f, 0.95f, 0.92f), new Vector3(0, 1.84f - r * 0.17f, -0.069f), 0.5f, 0.13f, 0.01f);
+                }
             go.transform.localPosition = foot; go.transform.localRotation = Quaternion.Euler(0, turned ? 90 : 0, 0);
             return go;
         }

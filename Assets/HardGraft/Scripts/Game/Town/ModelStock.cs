@@ -17,7 +17,7 @@ namespace HardGraft.Game.TownPlan
         static readonly Dictionary<(Material, Color32), Material> tints = new Dictionary<(Material, Color32), Material>();
         static Dictionary<string, HGAssetLibrary.Entry> byId;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Forget() { models.Clear(); tints.Clear(); byId = null; }
+        public static void Forget() { models.Clear(); tints.Clear(); aged.Clear(); byId = null; }
 
         /// <summary>Everyday names in the plan for things that aren't one library model.</summary>
         static string Real(string id) => id switch { "bin.green" => "x8vi0erb", "bin.blue" => "6tfuhqly", "bin.trade" => Role("prop.dumpster"), "postbox" => "ns193", _ => id };
@@ -140,6 +140,18 @@ namespace HardGraft.Game.TownPlan
             return models[key] = b;
         }
 
+        static readonly Dictionary<(Material, float), Material> aged = new Dictionary<(Material, float), Material>(); static Shader building; static Texture noise;
+        /// <summary>The same material as it looks after years outside (Look/Building.shader): next door never quite matches, walls are damp at the foot and streaked, roofs grow moss, and it all darkens in the rain.</summary>
+        public static Material Outside(Material m, float age = 0.5f)
+        {
+            if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.IsKeywordEnabled("_ALPHATEST_ON") || m.renderQueue >= 2450) return m; if (aged.TryGetValue((m, age), out var a) && a != null) return a;
+            if (building == null) building = Resources.Load<Shader>("Look/Building"); if (building == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise");
+            a = new Material(building) { name = m.name + " outside", hideFlags = HideFlags.DontSave, enableInstancing = true }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor"));
+            var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b); a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Age", age); a.SetTexture("_Noise", noise); return aged[(m, age)] = a;
+        }
+        /// <summary>How old a sort of building is, and how much it shows: 0 new, 1 falling down.</summary>
+        public static float Age(string prof, string model) => TownBuildings.Derelict(model) ? 1 : prof switch { "modern" => 0.08f, "offices" => 0.30f, "villa" => 0.42f, "interwar" => 0.42f, "edwardian" => 0.46f, "postwar" => 0.48f, "highstreet" => 0.52f, "council" => 0.58f, "victorian" => 0.58f, "shops" => 0.58f, "terrace" => 0.68f, "pitrow" => 0.70f, _ => 0.55f };
+
         public static Material Tint(Material m, Color c)
         {
             if (m == null || (c.r > 0.996f && c.g > 0.996f && c.b > 0.996f)) return m;
@@ -150,7 +162,7 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>Stand a model in the world: its own middle on <paramref name="at"/>, front along +Z turned by yaw, stretched by <paramref name="s"/>.</summary>
-        public static void Put(Model m, Transform parent, Vector3 at, float yaw, Vector3 s, Color tint, ShadowCastingMode shadows, float gone = 0)
+        public static void Put(Model m, Transform parent, Vector3 at, float yaw, Vector3 s, Color tint, ShadowCastingMode shadows, float gone = 0, float age = -1)
         {
             if (m == null) return;
             var turn = Quaternion.Euler(0, yaw, 0);
@@ -162,7 +174,7 @@ namespace HardGraft.Game.TownPlan
                 var k = Quaternion.Inverse(p.turn) * s; t.localScale = Vector3.Scale(p.scale, new Vector3(Mathf.Abs(k.x) < 1e-3f ? 1 : Mathf.Abs(k.x), Mathf.Abs(k.y) < 1e-3f ? 1 : Mathf.Abs(k.y), Mathf.Abs(k.z) < 1e-3f ? 1 : Mathf.Abs(k.z)));
                 go.AddComponent<MeshFilter>().sharedMesh = p.mesh;
                 var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = shadows;
-                if (tint == Color.white) r.sharedMaterials = p.mats; else { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Tint(p.mats[i], tint); r.sharedMaterials = ms; }
+                if (tint == Color.white && age < 0) r.sharedMaterials = p.mats; else { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Tint(age < 0 ? p.mats[i] : Outside(p.mats[i], age), tint); r.sharedMaterials = ms; }
             }
         }
     }

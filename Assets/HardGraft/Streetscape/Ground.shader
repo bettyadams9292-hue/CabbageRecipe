@@ -17,6 +17,7 @@ Shader "HardGraft/Ground"
         _Break("Second look at the texture to hide its repeat", Range(0,1)) = 0.4
         _Smoothness("Smoothness", Range(0,1)) = 0.15
         _Grown("Shaded by what grows on it, close to", Range(0,1)) = 0
+        _Spots("Trodden: 1 footway (gum, stains), 2 road (oil), 0 neither", Range(0,2)) = 0
         _Rain("When wet: darker to, shine, puddles", Vector) = (0.6,0.5,0.1,0)
     }
     SubShader
@@ -27,11 +28,11 @@ Shader "HardGraft/Ground"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_BumpMap); TEXTURE2D(_SecondMap); TEXTURE2D(_SecondBump); TEXTURE2D(_Noise);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _SecondMap_ST, _BaseColor, _SecondColor, _Bumps, _Cover, _Rain;
-            float _Vary, _Break, _Smoothness, _Grown;
+            float _Vary, _Break, _Smoothness, _Grown, _Spots;
         CBUFFER_END
         TEXTURE2D(_HGDistrict); SAMPLER(sampler_LinearClamp_HG);
         float4 _HGDistrictRect;   // x0, z0, 1/width, 1/depth; 0 = no map
-        float _HGWet;
+        float _HGWet, _HGRain;
         ENDHLSL
 
         Pass
@@ -50,6 +51,10 @@ Shader "HardGraft/Ground"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            // What shines mirrors the sky as it is now (_HGSky: Core/SkyMirror.cs), not the scene's one still copy of it.
+            TEXTURECUBE(_HGSky); float4 _HGSkyPower;
+            #define unity_SpecCube0 _HGSky
+            #define unity_SpecCube0_HDR _HGSkyPower
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             Texture2DArray<float4> _HGCover; Texture2D<float4> _HGWhich; float _HGCovered;
@@ -76,6 +81,26 @@ Shader "HardGraft/Ground"
                 return o;
             }
 
+            float2 Hash2(float2 p) { float3 q = frac(float3(p.xyx) * float3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return frac((q.xx + q.yz) * q.zy); }
+            /// The same picture laid down in overlapping six-sided pieces, each slid somewhere else: nothing comes round again.
+            struct Pieces { float2 a, b, c; half3 w; };
+            Pieces Lay(float2 uv)
+            {
+                float2 k = mul(float2x2(1, 0, -0.57735027, 1.15470054), uv * 2.2); int2 v = (int2)floor(k); float3 t = float3(frac(k), 0); t.z = 1 - t.x - t.y; float s = step(0, -t.z), s2 = 2 * s - 1; half3 w = half3(-t.z * s2, s - t.y * s2, s - t.x * s2);
+                Pieces p; p.a = uv + Hash2(v + s); p.b = uv + Hash2(v + float2(s, 1 - s)); p.c = uv + Hash2(v + float2(1 - s, s)); w = pow(max(w, 0), 5); p.w = w / max(w.x + w.y + w.z, 1e-4); return p;
+            }
+            half4 Laid(TEXTURE2D(t), Pieces p, float2 dx, float2 dy) { return SAMPLE_TEXTURE2D_GRAD(t, sampler_BaseMap, p.a, dx, dy) * p.w.x + SAMPLE_TEXTURE2D_GRAD(t, sampler_BaseMap, p.b, dx, dy) * p.w.y + SAMPLE_TEXTURE2D_GRAD(t, sampler_BaseMap, p.c, dx, dy) * p.w.z; }
+            /// One round mark to a square of the ground, in some of them: how far inside it, 0 to 1, and a number of its own.
+            float2 Mark(float2 at, float square, float share, float least, float most, float ragged)
+            {
+                float2 c = floor(at / square), h = Hash2(c + square), k = Hash2(c * 1.7 + 5.3); if (h.x >= share) return 0; float r = lerp(least, most, h.y * h.y); float2 o = at - (c + 0.5 + (k - 0.5) * (1 - 2.2 * most / square)) * square; return float2(saturate((r * ragged - length(o)) / (r * 0.35)), k.x);
+            }
+            /// Rings where drops land.
+            float2 Rings(float2 at)
+            {
+                float2 sum = 0; for (int k = 0; k < 2; k++) { float2 q = at * (k ? 4.3 : 2.9) + k * 17.3, c = floor(q), h = Hash2(c), o = frac(q) - 0.5 - (h - 0.5) * 0.4; float t = frac(_Time.y * (0.9 + h.x * 0.5) + h.y), r = length(o), ring = r - t * 0.34; sum += o / max(r, 0.01) * sin(ring * 62) * exp(-ring * ring * 900) * (1 - t) * step(h.x, 0.25 + _HGRain); } return sum;
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
@@ -84,16 +109,17 @@ Shader "HardGraft/Ground"
                 half big = SAMPLE_TEXTURE2D(_Noise, sampler_BaseMap, at / 97.0 + 0.31).r;
                 half2 mid = SAMPLE_TEXTURE2D(_Noise, sampler_BaseMap, at.yx / max(_Cover.w * 8.0, 1.0)).rg;
                 half fine = SAMPLE_TEXTURE2D(_Noise, sampler_BaseMap, at / 7.3).g;
-                half wear = _HGDistrictRect.z > 0 ? SAMPLE_TEXTURE2D(_HGDistrict, sampler_LinearClamp_HG, (at - _HGDistrictRect.xy) * _HGDistrictRect.zw).r : 0.4;
+                half2 kept = _HGDistrictRect.z > 0 ? SAMPLE_TEXTURE2D(_HGDistrict, sampler_LinearClamp_HG, (at - _HGDistrictRect.xy) * _HGDistrictRect.zw).rg : half2(0.4, 0.3); half wear = kept.x; float away = distance(i.positionWS, _WorldSpaceCameraPos);
 
                 float2 ua = i.uv * _BaseMap_ST.xy, ub = i.uv * _SecondMap_ST.xy;
-                half3 a = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, ua).rgb;
-                float2 turned = float2(ua.x * 0.36 - ua.y * 0.24, ua.x * 0.24 + ua.y * 0.36) + 0.37;
-                a = lerp(a, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, turned).rgb, _Break * 0.6) * _BaseColor.rgb;
+                half3 a; half3 na; float2 dx = ddx(ua), dy = ddy(ua);
+                [branch] if (_Break > 0.01) { Pieces p = Lay(ua); a = Laid(_BaseMap, p, dx, dy).rgb; na = UnpackNormalScale(Laid(_BumpMap, p, dx, dy), _Bumps.x); }
+                else { a = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, ua, dx, dy).rgb; na = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BaseMap, ua, dx, dy), _Bumps.x); }
+                a *= _BaseColor.rgb;
                 half3 b = SAMPLE_TEXTURE2D(_SecondMap, sampler_BaseMap, ub).rgb * _SecondColor.rgb;
                 half share = saturate(_Cover.x + _Cover.y * wear), n = mid.x * 0.8 + fine * 0.2;
                 half worn = share <= 0 ? 0 : 1 - smoothstep(share - _Cover.z * 0.5, share + _Cover.z, n);
-                half3 na = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, ua), _Bumps.x), nb = UnpackNormalScale(SAMPLE_TEXTURE2D(_SecondBump, sampler_BaseMap, ub), _Bumps.y);
+                half3 nb = UnpackNormalScale(SAMPLE_TEXTURE2D(_SecondBump, sampler_BaseMap, ub), _Bumps.y);
                 half3 c = lerp(a, b, worn), nt = lerp(na, nb, worn);
                 c *= 1 + _Vary * ((big - 0.5) * 1.2 + (mid.y - 0.5) * 0.8);
 
@@ -102,16 +128,28 @@ Shader "HardGraft/Ground"
                     half2 d = Under(at); half earth = saturate(d.x * 1.5 + smoothstep(0.45, 1.05, d.y + (fine - 0.5) * 0.9) * 0.75); half grit = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, ub * 1.7).rgb, 0.333); c = lerp(c, half3(0.150, 0.104, 0.066) * (0.55 + grit * 2.2), earth * 0.88);
                 }
                 // Under the grass itself (Cover/Cover.shader) it's dark and green; further off this is the grass.
-                half under = _Grown * (1 - smoothstep(3.0, 26.0, distance(i.positionWS, _WorldSpaceCameraPos))); c *= lerp(half3(1, 1, 1), half3(0.42, 0.56, 0.40), under);
+                half under = _Grown * (1 - smoothstep(3.0, 26.0, away)); c *= lerp(half3(1, 1, 1), half3(0.42, 0.56, 0.40), under);
 
-                half up = saturate(i.normalWS.y), wet = _HGWet * lerp(0.45, 1, up);
-                half pool = _HGWet * step(0.9, up) * smoothstep(1 - _Rain.z, 1 - _Rain.z * 0.6, mid.y * 0.7 + fine * 0.3);
-                half lum = dot(c, half3(0.3, 0.6, 0.1));
+                // What feet and engines leave: chewing gum trodden flat, spills, oil where cars stand, and the cracks frost opens.
+                half oil = 0;
+                [branch] if (_Spots > 0.5 && away < 70)
+                {
+                    half near = 1 - smoothstep(9, 17, away), mild = 1 - smoothstep(45, 70, away), rag = 0.65 + 0.7 * fine; bool road = _Spots > 1.5;
+                    if (!road) { float2 g1 = Mark(at, 0.37, 0.03 + 0.42 * kept.y * smoothstep(0.35, 0.75, mid.y), 0.011, 0.023, 1); c = lerp(c, g1.y < 0.7 ? half3(0.055, 0.053, 0.050) : half3(0.36, 0.34, 0.31), saturate(g1.x * 3) * 0.72 * near); }
+                    float2 g2 = Mark(at + 13.1, road ? 3.3 : 2.1, 0.05 + 0.20 * (road ? wear : kept.y), 0.09, road ? 0.42 : 0.30, rag); c *= 1 - g2.x * mild * (road ? 0.42 : 0.26); oil = road ? g2.x * mild : 0;
+                    float2 q = at / 1.9 + (half2(big, fine) - 0.5) * 0.35, cell = floor(q); float f1 = 9, f2 = 9; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float2 b0 = cell + float2(x, y), r = b0 + Hash2(b0) - q; float l = dot(r, r); if (l < f1) { f2 = f1; f1 = l; } else f2 = min(f2, l); }
+                    half crack = _Break > 0.01 ? (1 - smoothstep(0.0015, 0.0065 + 0.0005 * away, sqrt(f2) - sqrt(f1))) * smoothstep(0.93 - 0.26 * wear, 1.0 - 0.18 * wear, mid.x) * smoothstep(0.25, 0.55, fine) * (1 - smoothstep(12, 26, away)) : 0; c *= 1 - 0.55 * crack; nt.xy *= 1 + crack;
+                }
+
+                half up = saturate(i.normalWS.y), wet = _HGWet * lerp(0.45, 1, up); half lum = dot(c, half3(0.3, 0.6, 0.1));
+                // Water stands where it's level and a little low, spreads as the rain goes on, and is the last to dry.
+                half stand = sqrt(saturate(_HGWet)) * smoothstep(0.975, 0.996, up), level = mid.y * 0.62 + fine * 0.26 + (1 - saturate(lum * 3)) * 0.12, line_ = 1 - _Rain.z * lerp(0.9, 1.9, _HGRain); half pool = stand * smoothstep(line_, line_ + 0.035, level), rim = stand * smoothstep(line_ - 0.10, line_, level);
                 SurfaceData s = (SurfaceData)0;
-                s.albedo = c * lerp(1, _Rain.x, wet) * lerp(1, 0.75, pool);
-                s.smoothness = lerp(lerp(_Smoothness * (0.6 + lum), _Rain.y * 0.8, wet), 0.8, pool);
-                s.occlusion = lerp(1, 0.72, wet); s.alpha = 1;
-                nt = normalize(lerp(nt, half3(0, 0, 1), pool * 0.9));
+                s.albedo = c * lerp(1, _Rain.x, wet) * lerp(1, 0.86, rim) * lerp(1, 0.58, pool);
+                s.smoothness = lerp(lerp(lerp(_Smoothness * (0.6 + lum), 0.30, oil), lerp(_Rain.y * 0.8, _Rain.y, rim), wet), 0.94, pool);
+                s.occlusion = lerp(1, 0.80, wet * (1 - pool)); s.alpha = 1;
+                half2 drops = 0; [branch] if (pool > 0.02 && _HGRain > 0.02 && away < 30) drops = Rings(at) * 0.35 * (1 - smoothstep(18, 30, away));
+                nt = normalize(lerp(nt, half3(drops, 1), pool * 0.96));
 
                 float3 N = normalize(i.normalWS), T = i.tangentWS.xyz, B = cross(N, T) * i.tangentWS.w;
                 InputData d = (InputData)0;

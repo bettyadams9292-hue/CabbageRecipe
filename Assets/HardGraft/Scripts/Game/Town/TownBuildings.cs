@@ -33,7 +33,7 @@ namespace HardGraft.Game.TownPlan
                 if (Drawn(id)) { Works(d, p, id == "unit"); Footing(d, p, id); drew = true; yield return null; continue; }
                 var m = ModelStock.Get(id); if (m == null) continue;
                 var tone = Tones[Hash(p.half == 0 ? p.row : p.seed, 11) % (uint)Tones.Length];
-                ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On); drew |= Footing(d, p, id);
+                ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On, 0, ModelStock.Age(d.profs[p.prof], id)); drew |= Footing(d, p, id);
                 yield return null;
             }
             if (drew) pen.Finish("works", parent, ShadowCastingMode.On);

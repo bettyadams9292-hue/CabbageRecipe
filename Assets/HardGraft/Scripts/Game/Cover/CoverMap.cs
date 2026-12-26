@@ -140,7 +140,10 @@ namespace HardGraft.Game.Cover
             }
             for (int s = 0; s < Side * Side; s++)
             {
-                uint h = (uint)TownBuildings.Hash((cell.xMin / 4 + s % Side) * 7919 + (cell.yMin / 4 + s / Side) * 104729, 61); if (h % 1000 >= 26) continue; int many = 1 + (int)((h >> 10) % 4);
+                uint h = (uint)TownBuildings.Hash((cell.xMin / 4 + s % Side) * 7919 + (cell.yMin / 4 + s / Side) * 104729, 61); 
+                // By the edge of a verge, a green or a park path, not often; more where streets are let go.
+                if ((h >> 7) % 1000 < 5) { var m = new Vector2(x0 + (s % Side + (h >> 17 & 63) / 63f) * Patch, z0 + (s / Side + (h >> 23 & 63) / 63f) * Patch); var on = At(m); bool path = At(m + Vector2.right * 1.4f) is Ground.Paved or Ground.Road || At(m - Vector2.right * 1.4f) is Ground.Paved or Ground.Road || At(m + Vector2.up * 1.4f) is Ground.Paved or Ground.Road || At(m - Vector2.up * 1.4f) is Ground.Paved or Ground.Road; if (path && on is Ground.Park or Ground.Rough or Ground.Pitch or Ground.Paved && (h >> 3) % 100 < 25 + 75 * TownDistrict.At(m).wear) cc.Add(Lone.Mess, m, (h & 255) / 40f, 0.85f + (h >> 9 & 63) / 160f); }
+                if (h % 1000 >= 26) continue; int many = 1 + (int)((h >> 10) % 4);
                 for (int k = 0; k < many; k++) { uint g = (uint)TownBuildings.Hash((int)(h & 0xFFFFFF) + k * 131, 67); var p = new Vector2(x0 + (s % Side + 0.5f) * Patch + ((g & 255) / 255f - 0.5f) * 2.6f, z0 + (s / Side + 0.5f) * Patch + ((g >> 8 & 255) / 255f - 0.5f) * 2.6f); if (At(p) is Ground.Rough or Ground.Wood && At(p + Vector2.one * 0.5f) == At(p) && At(p - Vector2.one * 0.5f) == At(p)) cc.things[(int)Lone.Rock].Add(new Vector4(p.x, p.y, (g >> 16 & 255) / 40f, (k == 0 ? 0.20f : 0.09f) + (g >> 24) / 255f * (k == 0 ? 0.26f : 0.12f))); }
             }
             yield return null; Plant(d, cell, cc); yield return null; Waterside(cc, x0, z0);

@@ -256,6 +256,10 @@ namespace HardGraft.Game.Validation
                 if (slow.Count > 0) done["slowFrames"] = slow;
                 done["arriveMsOver100"] = Math.Round(arriveMs); done["arriveWorstMs"] = Math.Round(arriveWorst);
                 views.Add(done);
+                // The same view again without the grass, stones and plants: what they cost.
+                Cover.GroundCover.Off = true; for (int f = 0; f < 20; f++) { Hold(); yield return null; } Clear(); until = Time.realtimeSinceStartup + 3;
+                while (Time.realtimeSinceStartup < until) { Hold(); yield return null; Sample(); }
+                Cover.GroundCover.Off = false; done["withoutCover"] = Result(v.name + ", without ground cover"); for (int f = 0; f < 5; f++) { Hold(); yield return null; }
                 if ((bool?)order["inventory"] == true) done["inView"] = Inventory();
                 if ((bool?)order["variants"] == true && (i == 0 || i == 2)) yield return Variants(done);
                 if (i == 0 || i == 3) if ((bool?)order["costs"] == true) { yield return Costs(results, v.name); }
@@ -266,6 +270,15 @@ namespace HardGraft.Game.Validation
             var file = (string)order["out"];
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
             File.WriteAllText(file, results.ToString());
+            // The game's own streets, which editor pictures don't show: some from the middle of the road, then two in the rain.
+            if ((bool?)order["tour"] == true && (string)order["shots"] is string tour)
+            {
+                IEnumerator Look(string id, string name) { foreach (var pl in town.Placements) if (pl.id == id && Stand(id, (pl.minX + pl.maxX) / 2 - 12, 1.7f, 12, 3)) { yield return Settle(); yield return new WaitForEndOfFrame(); Shot(Path.Combine(tour, name + ".png")); for (int f = 0; f < 3; f++) { Hold(); yield return null; } yield break; } }
+                foreach (var id in new[] { "ind_estate", "estate", "territory", "market", "mill_lane", "alleys", "industrial", "residential", "precinct", "stadium", "docks" }) yield return Look(id, "street-" + id);
+                Core.WeatherSystem.Force = new Core.WeatherSystem.State { cloud = 1, gloom = 0.9f, rain = 0.8f, mist = 0.15f, wet = 1 }; for (int f = 0; f < 240; f++) { Hold(); yield return null; }
+                foreach (var id in new[] { "residential", "high_street" }) yield return Look(id, "rain-" + id);
+                Core.WeatherSystem.Force = null;
+            }
             foreach (var g in gauges) g.r.Dispose();
             foreign.Dispose();
             Debug.Log("[probe] written: " + file);
@@ -367,7 +380,7 @@ namespace HardGraft.Game.Validation
             float c = 5;
             foreach (var pl in town.Placements) if (pl.id == street) c = pl.c;
             if (!town.StreetPoint(street, x, c, out var at, out var east)) return false;
-            stood = at;
+            at.y += World.Land.At(at); stood = at;
             Hold();
             world.Player.prevPos = world.Player.pos;
             cam.transform.SetPositionAndRotation(at + Vector3.up * height, east * Quaternion.Euler(pitch, yaw, 0));
@@ -489,6 +502,7 @@ namespace HardGraft.Game.Validation
                     }
             if (path.Count < 2) { results["walk"] = new JObject { ["missing"] = true }; yield break; }
             stood = path[0];
+            for (int k = 0; k < path.Count; k++) path[k] += Vector3.up * World.Land.At(path[k]);
             cam.transform.position = path[0] + Vector3.up * 2.2f;
             cam.transform.rotation = Quaternion.LookRotation(path[1] - path[0]);
             yield return Settle();
@@ -513,10 +527,11 @@ namespace HardGraft.Game.Validation
                 while (seg < path.Count - 2 && into > (path[seg + 1] - path[seg]).magnitude) { into -= (path[seg + 1] - path[seg]).magnitude; seg++; }
                 var d = path[seg + 1] - path[seg];
                 stood = path[seg] + d.normalized * Mathf.Min(into, d.magnitude);
+                stood.y = World.Land.At(stood);
                 Hold();
                 var look = Quaternion.LookRotation(d);
                 cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, look, 1 - Mathf.Exp(-3 * dt));
-                cam.transform.position = stood + Vector3.up * 2.2f - cam.transform.forward * 3f;
+                var eye = stood - cam.transform.forward * 3f; eye.y = Mathf.Max(World.Land.At(eye), stood.y) + 2.2f; cam.transform.position = eye;
                 yield return null;
                 int had = frames.Count;
                 Sample();

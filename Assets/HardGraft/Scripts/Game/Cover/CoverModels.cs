@@ -88,6 +88,25 @@ namespace HardGraft.Game.Cover
             for (int i = 0; i < count; i++) { Root(p, i, count); float l = R(0.040f, 0.085f), a = R(0, 6.28f), lie = R(-0.05f, 0.12f); Leaf(p, new Vector3(0, R(0.004f, 0.016f), 0) - Away(a, 0) * l * 0.5f, Away(a, lie), l, l * R(0.48f, 0.78f), R(0.05f, 0.35f), R(0.02f, 0.38f), joints, Pick(of), R(0.35f, 0.6f), 0); }
             return p.Done(name);
         }
+        /// <summary>Cigarette ends: most of them trodden flat, some still round, with a bit of ash.</summary>
+        public static Mesh Ends(string name, int count, int seed)
+        {
+            rnd = new System.Random(seed); var p = new Pen(); Color paper = C(206, 202, 190), tan = C(176, 128, 74), ash = C(62, 58, 54), pale = C(196, 188, 168);
+            for (int i = 0; i < count; i++) { Root(p, i, count); float a = R(0, 6.28f), l = R(0.007f, 0.020f), t = 0.0078f; bool white = R() < 0.3f; var dir = Away(a, 0); var foot = new Vector3(0, t * 0.42f, 0); var (at, _) = Stem(p, foot, dir, 0.019f, t * 1.5f, 0, 1, white ? pale : tan, 0); (at, _) = Stem(p, at, Away(a + R(-0.5f, 0.5f), 0), l, t * 1.35f, 0, 1, paper, 0); Stem(p, at, dir, 0.003f, t * 1.1f, 0, 1, ash, 0); }
+            return p.Done(name);
+        }
+        /// <summary>Scraps that blow about and end up along a wall: torn paper, foil, crisp-packet corners, bottle tops.</summary>
+        public static Mesh Scraps(string name, int count, int seed)
+        {
+            rnd = new System.Random(seed); var p = new Pen(); var of = new[] { C(202, 198, 186), C(188, 182, 168), C(214, 212, 204), C(156, 160, 164), C(150, 44, 38), C(38, 74, 120), C(176, 146, 60), C(70, 104, 62) };
+            for (int i = 0; i < count; i++)
+            {
+                Root(p, i, count); var c = Pick(of); if (i % 3 == 2) { p.colour = c; int m = p.Dot(new Vector3(0, 0.006f, 0), Vector3.up, 0), b = -1; for (int k = 0; k < 9; k++) { float w = k * 6.2832f / 9; int q = p.Dot(new Vector3(Mathf.Cos(w) * 0.014f, 0.001f, Mathf.Sin(w) * 0.014f), (new Vector3(Mathf.Cos(w), 0.8f, Mathf.Sin(w))).normalized, 0); if (b < 0) b = q; } for (int k = 0; k < 9; k++) p.Tri(m, b + (k + 1) % 9, b + k); continue; }
+                float s = R(0.018f, 0.055f), a = R(0, 6.28f); p.colour = c; var x = Away(a, 0) * s; var z = Away(a + 1.571f, 0) * s * R(0.5f, 1f); Vector3 V(float u, float v) => x * u + z * v + Vector3.up * (0.003f + R(0, 0.012f)); var e = new[] { V(-1, R(-1, -0.5f)), V(R(-0.2f, 0.3f), -1), V(1, R(-0.7f, 0)), V(R(0.4f, 1), 1), V(R(-1, -0.3f), R(0.6f, 1)) }; var mid = V(0, 0);
+                for (int k = 0; k < 5; k++) p.Flat(mid, e[k], e[(k + 1) % 5], Vector3.up);
+            }
+            return p.Done(name);
+        }
         /// <summary>Twigs and bits of small branch, some forked.</summary>
         public static Mesh Twigs(string name, int count, int seed)
         {

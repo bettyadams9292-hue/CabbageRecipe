@@ -3,7 +3,7 @@ using UnityEngine;
 namespace HardGraft.Game.Cover
 {
     /// <summary>What stands by itself in the ground cover. The numbers index CoverMap.Cell.things.</summary>
-    public enum Lone { None, Bramble, Rock, Root, Reed, Rush, Lavender, Cranesbill, Hosta, Fern, Bedding, Rose, Foxglove, Cabbage, Leek, Potato, Beans, Count }
+    public enum Lone { None, Bramble, Rock, Root, Reed, Rush, Lavender, Cranesbill, Hosta, Fern, Bedding, Rose, Foxglove, Cabbage, Leek, Potato, Beans, Mess, Count }
 
     /// <summary>Planted things, modelled a plant at a time at life size: one for close to, one with fewer and broader pieces for further off. Petals marked for it take their colour plant by plant (Cover.shader).</summary>
     public static partial class CoverModels
@@ -112,6 +112,17 @@ namespace HardGraft.Game.Cover
             p.LitByHeight(0.28f, 0.45f); return p.Done(name);
         }
         /// <summary>Runner beans up a wigwam of canes.</summary>
+        /// <summary>What a dog's owner didn't pick up. One small heap; there are few of them.</summary>
+        public static Mesh Mess(string name, int seed)
+        {
+            var p = Plant(seed); var brown = new[] { C(74, 50, 32), C(66, 44, 28), C(82, 57, 36) };
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * 1.9f, d = i < 3 ? 0.026f : 0.008f, r = i < 3 ? 0.024f : 0.018f; var c = Pick(brown); p.colour = new Color(c.r, c.g, c.b, 0); var at = Away(a, 0) * d + Vector3.up * (i < 3 ? 0.012f : 0.030f + (i - 3) * 0.013f); const int n = 7;
+                for (int k = 0; k < 3; k++) for (int q = 0; q < n; q++) { Vector3 S(int kk, int qq) { float u = Mathf.Lerp(-0.4f, 1.571f, kk / 3f), w = qq * 6.2832f / n; return new Vector3(Mathf.Cos(u) * Mathf.Cos(w) * 1.35f, Mathf.Sin(u) * 0.72f, Mathf.Cos(u) * Mathf.Sin(w)); } int x0 = p.Dot(at + S(k, q) * r, S(k, q).normalized, 1), x1 = p.Dot(at + S(k, q + 1) * r, S(k, q + 1).normalized, 1), y0 = p.Dot(at + S(k + 1, q) * r, S(k + 1, q).normalized, 1), y1 = p.Dot(at + S(k + 1, q + 1) * r, S(k + 1, q + 1).normalized, 1); p.Tri(x0, y0, x1); p.Tri(x1, y0, y1); }
+            }
+            return p.Done(name);
+        }
         public static Mesh Beans(string name, bool near, int seed)
         {
             var p = Plant(seed); var of = new[] { C(74, 106, 46), C(88, 118, 52), C(64, 94, 42) }; var top = Vector3.up * 1.95f;

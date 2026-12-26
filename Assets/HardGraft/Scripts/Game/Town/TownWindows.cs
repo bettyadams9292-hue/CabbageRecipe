@@ -8,21 +8,21 @@ using UnityEngine.Rendering;
 namespace HardGraft.Game.TownPlan
 {
     /// <summary>
-    /// Lights in people's windows after dark. Where every pane is on each building was measured from the models themselves
+    /// People's windows: the glass with the sky and the houses opposite in it, dirt, curtains, blinds and a room behind, and lights after dark. Where every pane is on each building was measured from the models themselves
     /// (Resources/World/windows.txt); each room comes on in its own turn as GameClock's share of lit windows rises, and goes
-    /// off again late at night. One mesh a cell, and nothing drawn by day. Boarded-up houses are empty, so they never have a light on (TownBuildings.Derelict).
+    /// off again late at night. One mesh a cell. Boarded-up houses are empty, so they never have a light on (TownBuildings.Derelict).
     /// </summary>
     public sealed class TownWindows : IWorldLayer
     {
-        struct Pane { public int room; public float u0, v0, u1, v1, z0, z1; }
+        struct Pane { public int room; public float u0, v0, u1, v1, z0, z1; /* a whole opening: so many panes across and up, with a frame made for it */ public int across, up; }
         sealed class Side { public readonly List<Pane> panes = new List<Pane>(); public readonly List<Rect> rooms = new List<Rect>(); }
         public string Name => "town windows"; public int Order => 26; public float Radius => 260;
         static Dictionary<string, Side> sides; static Material mat;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { sides = null; mat = null; }
+        static void Forget() { sides = null; mat = null; trades = null; }
         public void Unload(RectInt cell) { }
 
-        /// <summary>Lines of: model, f or b, room, then left, bottom, right, top as you face it, and how far out its left and right edges are.</summary>
+        /// <summary>Lines of: model, f or b, room, then left, bottom, right, top as you face it, and how far out its left and right edges are. Two more fields make it a whole window opening, that many panes across and up (Tools/Town/windows.py).</summary>
         static Dictionary<string, Side> Sides()
         {
             if (sides != null) return sides;
@@ -30,41 +30,124 @@ namespace HardGraft.Game.TownPlan
             foreach (var line in t.text.Split('\n'))
             {
                 var f = line.Trim().Split(' '); if (f.Length < 9) continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); string k = f[0] + " " + f[1]; if (!sides.TryGetValue(k, out var s)) sides[k] = s = new Side();
-                var p = new Pane { room = (int)N(2), u0 = N(3), v0 = N(4), u1 = N(5), v1 = N(6), z0 = N(7), z1 = N(8) }; s.panes.Add(p); var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1);
+                var p = new Pane { room = (int)N(2), u0 = N(3), v0 = N(4), u1 = N(5), v1 = N(6), z0 = N(7), z1 = N(8), across = f.Length > 10 ? (int)N(9) : 0, up = f.Length > 10 ? (int)N(10) : 0 }; s.panes.Add(p); var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1);
                 while (s.rooms.Count <= p.room) s.rooms.Add(new Rect(0, 0, -1, 0)); var q = s.rooms[p.room]; s.rooms[p.room] = q.width < 0 ? r : Rect.MinMaxRect(Mathf.Min(q.xMin, r.xMin), Mathf.Min(q.yMin, r.yMin), Mathf.Max(q.xMax, r.xMax), Mathf.Max(q.yMax, r.yMax));
             }
+            foreach (var s in sides.Values) Bays(s);
             return sides;
+        }
+        /// <summary>
+        /// A bay is one window with a face each way, and one room behind it: the same light, the same curtains across all of it. The panes were
+        /// measured a face at a time, so faces that stand side by side and turn away from one another are put back together here.
+        /// </summary>
+        static void Bays(Side s)
+        {
+            for (int i = 0; i < s.panes.Count; i++)
+            {
+                // A pane measured through a hole in the model, metres inside it, belongs with the rest of its window.
+                var q = s.panes[i]; float near = -99; foreach (var o in s.panes) if (o.room == q.room) near = Mathf.Max(near, Mathf.Max(o.z0, o.z1)); if (near - Mathf.Min(q.z0, q.z1) > 1.5f) { q.z0 = q.z1 = near; s.panes[i] = q; }
+            }
+            int n = s.rooms.Count; var to = new int[n]; var lean = new bool[n]; var out_ = new float[n]; for (int i = 0; i < n; i++) { to[i] = i; out_[i] = -99; } foreach (var q in s.panes) { if (Mathf.Abs(q.z0 - q.z1) > 0.07f) lean[q.room] = true; out_[q.room] = Mathf.Max(out_[q.room], Mathf.Max(q.z0, q.z1)); }
+            for (bool more = true; more;)
+            {
+                more = false; for (int i = 0; i < n; i++) for (int j = 0; j < n; j++)
+                {
+                    if (i == j || to[i] == to[j] || !lean[i] || s.rooms[i].width <= 0 || s.rooms[j].width <= 0) continue; Rect a = s.rooms[i], b = s.rooms[j];
+                    float share = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin), gap = Mathf.Max(a.xMin, b.xMin) - Mathf.Min(a.xMax, b.xMax); if (share < 0.55f * Mathf.Min(a.height, b.height) || gap > 0.78f || Mathf.Abs(out_[i] - out_[j]) > 0.8f) continue;
+                    int old = to[j], now = to[i]; for (int k = 0; k < n; k++) if (to[k] == old) to[k] = now; more = true;
+                }
+            }
+            for (int i = 0; i < s.panes.Count; i++) { var q = s.panes[i]; q.room = to[q.room]; s.panes[i] = q; }
+            for (int i = 0; i < n; i++) s.rooms[i] = new Rect(0, 0, -1, 0);
+            foreach (var p in s.panes) { var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1); var q = s.rooms[p.room]; s.rooms[p.room] = q.width < 0 ? r : Rect.MinMaxRect(Mathf.Min(q.xMin, r.xMin), Mathf.Min(q.yMin, r.yMin), Mathf.Max(q.xMax, r.xMax), Mathf.Max(q.yMax, r.yMax)); }
         }
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 5) & 65535) / 65536f;
 
-        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        /// <summary>Panes being put together into one mesh.</summary>
+        sealed class Glazing
         {
-            var d = TownData.Load(); if (d == null) yield break; var all = Sides(); if (all.Count == 0) yield break;
-            if (mat == null) { var s = Resources.Load<Shader>("Look/LitWindow"); if (s == null) yield break; mat = new Material(s) { name = "lit window", hideFlags = HideFlags.DontSave }; }
-            var o = new Vector3(cell.xMin, 0, cell.yMin); var v = new List<Vector3>(); var uv = new List<Vector2>(); var room = new List<Vector2>(); var tri = new List<int>(); int n = 0;
-            foreach (int i in d.plotsIn.In(cell))
+            public readonly List<Vector3> v = new List<Vector3>(), nrm = new List<Vector3>(); public readonly List<Vector4> uv = new List<Vector4>(), room = new List<Vector4>(), glass = new List<Vector4>(); public readonly List<int> tri = new List<int>();
+            /// <summary>One side of one building. <paramref name="P"/> puts a point of its front, as you face it, where it stands.</summary>
+            public void Add(Side s, int house, string prof, bool trade, bool empty, bool back, System.Func<float, float, float, Vector3> P)
             {
-                var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
-                bool empty = TownBuildings.Derelict(id) || !trade && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
-                foreach (bool back in new[] { false, true })
+                foreach (var q in s.panes)
                 {
-                    if (empty || !all.TryGetValue(id + (back ? " b" : " f"), out var s)) continue; float w = back ? 1 : -1;
-                    foreach (var q in s.panes)
+                    // Shops and offices shut and mostly put their lights out; upstairs over a shop is somebody's flat.
+                    int seed = house * 31 + q.room * 7 + (back ? 3 : 0); var r = s.rooms[q.room]; float on = R(seed, 403); if (prof == "offices") on = 0.6f + on * 0.9f; else if (trade && r.yMin < 2.4f) on = 0.35f + on; if (empty) on = 2;
+                    // What's behind the glass: 0 a home, 1 a shop's own window (its display is drawn by TownShopfronts, so only the light at night), 2 an office, 3 nobody.
+                    int sort = empty ? 3 : prof == "offices" ? 2 : trade && r.yMin < 2.4f ? 1 : 0; if (sort == 1 && on >= 1) continue; float clean = Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(house, 407) - 0.5f) * 0.7f + (empty ? 0.45f : 0) + (R(seed, 409) - 0.5f) * 0.15f);
+                    if (q.across > 0) { Window(q, r, on, seed, house, sort, clean, back, P); continue; }
+                    const float e = 0.014f; /* sashes measured as two leave a black line between them */ float pw = q.u1 - q.u0, ph = q.v1 - q.v0; int k = v.Count; Vector3 a = P(q.u0, q.v0 - e, q.z0), b = P(q.u1, q.v0 - e, q.z1); var face = Vector3.Cross(b - a, Vector3.up).normalized;
+                    v.Add(a); v.Add(b); v.Add(P(q.u1, q.v1 + e, q.z1)); v.Add(P(q.u0, q.v1 + e, q.z0)); float U(float x) => (x - r.xMin) / Mathf.Max(0.1f, r.width); float V(float y) => (y - r.yMin) / Mathf.Max(0.1f, r.height);
+                    uv.Add(new Vector4(U(q.u0), V(q.v0), 0, 0)); uv.Add(new Vector4(U(q.u1), V(q.v0), pw, 0)); uv.Add(new Vector4(U(q.u1), V(q.v1), pw, ph)); uv.Add(new Vector4(U(q.u0), V(q.v1), 0, ph));
+                    var kind = new Vector4(on, R(seed, 405), sort, clean); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), Mathf.Max(0.1f, Mathf.Abs(pw)), Mathf.Max(0.1f, ph) + 0.0001f * (s.panes.IndexOf(q) % 37)); for (int c = 0; c < 4; c++) { room.Add(kind); glass.Add(size); nrm.Add(face); }
+                    tri.Add(k); tri.Add(k + 2); tri.Add(k + 1); tri.Add(k); tri.Add(k + 3); tri.Add(k + 2);
+                }
+            }
+            /// <summary>A window made new: the frame let into the wall, a sash top and bottom with the lower one set back, and a full sheet of glass behind each.</summary>
+            void Window(in Pane q, Rect r, float on, int seed, int house, int sort, float clean, bool back, System.Func<float, float, float, Vector3> P)
+            {
+                float w = q.u1 - q.u0, h = q.v1 - q.v0, slope = (q.z1 - q.z0) / w, run = Mathf.Sqrt(1 + slope * slope), wide = w * run; var pane = q; float U(float x) => (x - r.xMin) / Mathf.Max(0.1f, r.width); float V(float y) => (y - r.yMin) / Mathf.Max(0.1f, r.height);
+                // Across the window in metres along its own face, and out from the glass.
+                Vector3 At(float x, float y, float z) { float u = pane.u0 + x / run; return P(u - slope / run * z, y, pane.z0 + slope * (x / run) + z / run); }
+                Vector3 mid = At(wide / 2, q.v0, 0), face = (At(wide / 2, q.v0, 1) - mid).normalized, along = (At(wide / 2 + 1, q.v0, 0) - mid).normalized; bool flip = Vector3.Dot(Vector3.Cross(along, Vector3.up), face) < 0;
+                void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector4 ua, Vector4 ub, Vector4 uc, Vector4 ud, Vector4 what, Vector4 size)
+                {
+                    int k = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud); for (int i = 0; i < 4; i++) { nrm.Add(n); room.Add(what); glass.Add(size); }
+                    bool turn = Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0; tri.Add(k); tri.Add(turn ? k + 2 : k + 1); tri.Add(turn ? k + 1 : k + 2); tri.Add(k); tri.Add(turn ? k + 3 : k + 2); tri.Add(turn ? k + 2 : k + 3);
+                }
+                float paint = R(house, 421); var wood = new Vector4(-1, paint, 9, clean);
+                void Bar(float x0, float x1, float y0, float y1, float z0, float z1)
+                {
+                    var s = new Vector4(x1 - x0, y1 - y0, 0, 0); Vector4 T(float a, float b, float c) => new Vector4(a, b, c, 0); var none = Vector3.up; Vector3 a = At(x0, y0, z1), b = At(x1, y0, z1), c = At(x1, y1, z1), d = At(x0, y1, z1), a1 = At(x0, y0, z0), b1 = At(x1, y0, z0), c1 = At(x1, y1, z0), d1 = At(x0, y1, z0);
+                    Quad(a, b, c, d, face, T(0, y0, 1), T(x1 - x0, y0, 1), T(x1 - x0, y1, 1), T(0, y1, 1), wood, s); Quad(a1, a, d, d1, -along, T(0, y0, 0.55f), T(0, y0, 0.9f), T(0, y1, 0.9f), T(0, y1, 0.55f), wood, s); Quad(b, b1, c1, c, along, T(0, y0, 0.9f), T(0, y0, 0.55f), T(0, y1, 0.55f), T(0, y1, 0.9f), wood, s);
+                    Quad(d, c, c1, d1, none, T(0, y1, 0.9f), T(0, y1, 0.9f), T(0, y1, 0.6f), T(0, y1, 0.6f), wood, s); Quad(a1, b1, b, a, -none, T(0, y0, 0.5f), T(0, y0, 0.5f), T(0, y0, 0.7f), T(0, y0, 0.7f), wood, s);
+                }
+                float f = Mathf.Min(0.055f, wide * 0.12f), sash = Mathf.Min(0.042f, wide * 0.10f), rail = 0.045f, y0 = q.v0, y1 = q.v1;
+                Bar(-0.012f, f, y0 - 0.012f, y1 + 0.012f, -0.05f, 0.048f); Bar(wide - f, wide + 0.012f, y0 - 0.012f, y1 + 0.012f, -0.05f, 0.048f); Bar(f, wide - f, y1 - f, y1 + 0.012f, -0.05f, 0.048f); Bar(f - 0.03f, wide - f + 0.03f, y0 - 0.02f, y0 + 0.032f, -0.05f, 0.07f);
+                float x0 = f - 0.004f, x1 = wide - f + 0.004f, b0 = y0 + 0.028f, t1 = y1 - f + 0.004f; int rows = Mathf.Max(1, q.up); float each = (t1 - b0) / rows;
+                for (int j = 0; j < rows; j++)
+                {
+                    // The bottom sash runs behind the top one.
+                    float lo = b0 + each * j, hi = lo + each, z = j == 0 && rows > 1 ? 0.012f : 0.022f, foot = j == 0 ? 0.062f : rail * 0.6f, head = j == rows - 1 ? sash : rail * 0.6f; Bar(x0, x0 + sash, lo, hi, -0.03f, z); Bar(x1 - sash, x1, lo, hi, -0.03f, z); Bar(x0 + sash, x1 - sash, lo, lo + foot, -0.03f, z); Bar(x0 + sash, x1 - sash, hi - head, hi, -0.03f, z);
+                    float gl = x0 + sash, gr = x1 - sash, gb = lo + foot, gt = hi - head; int cols = Mathf.Max(1, q.across); const float bar = 0.022f; for (int i = 1; i < cols; i++) { float x = Mathf.Lerp(gl, gr, i / (float)cols); Bar(x - bar / 2, x + bar / 2, gb, gt, -0.01f, z - 0.006f); }
+                    var kind = new Vector4(on, R(seed, 405), sort, clean); for (int i = 0; i < cols; i++)
                     {
-                        // Shops and offices shut and mostly put their lights out; upstairs over a shop is somebody's flat.
-                        int seed = p.seed * 31 + q.room * 7 + (back ? 3 : 0); var r = s.rooms[q.room]; float on = R(seed, 403); if (prof == "offices") on = 0.6f + on * 0.9f; else if (trade && r.yMin < 2.4f) on = 0.35f + on; if (on >= 1) continue;
-                        int k = v.Count; var kind = new Vector2(on, R(seed, 405)); Vector3 P(float x, float y, float z) => house + turn * new Vector3(w * x, y, -w * z);
-                        v.Add(P(q.u0, q.v0, q.z0)); v.Add(P(q.u1, q.v0, q.z1)); v.Add(P(q.u1, q.v1, q.z1)); v.Add(P(q.u0, q.v1, q.z0)); float U(float x) => (x - r.xMin) / Mathf.Max(0.1f, r.width); float V(float y) => (y - r.yMin) / Mathf.Max(0.1f, r.height);
-                        uv.Add(new Vector2(U(q.u0), V(q.v0))); uv.Add(new Vector2(U(q.u1), V(q.v0))); uv.Add(new Vector2(U(q.u1), V(q.v1))); uv.Add(new Vector2(U(q.u0), V(q.v1))); for (int c = 0; c < 4; c++) room.Add(kind);
-                        tri.Add(k); tri.Add(k + 2); tri.Add(k + 1); tri.Add(k); tri.Add(k + 3); tri.Add(k + 2);
+                        float a = Mathf.Lerp(gl, gr, i / (float)cols), b = Mathf.Lerp(gl, gr, (i + 1f) / cols), pw = b - a, ph = gt - gb, ua = U(pane.u0 + a / run), ub = U(pane.u0 + b / run); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), pw, ph + 0.0001f * ((j * 5 + i + pane.room * 3) % 37));
+                        Quad(At(a, gb, 0), At(b, gb, 0), At(b, gt, 0), At(a, gt, 0), face, new Vector4(ua, V(gb), 0, 0), new Vector4(ub, V(gb), pw, 0), new Vector4(ub, V(gt), pw, ph), new Vector4(ua, V(gt), 0, ph), kind, size);
                     }
                 }
+            }
+            public GameObject Done(string name, Transform parent, bool draped)
+            {
+                if (v.Count == 0) return null; var mesh = new UnityEngine.Mesh { name = name, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, room); mesh.SetUVs(2, glass); mesh.SetNormals(nrm); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+                var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; var own = go.AddComponent<OwnMesh>(); own.mesh = mesh; own.draped = draped;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = true; mr.lightProbeUsage = LightProbeUsage.Off; return go;
+            }
+        }
+        static bool Ready() { if (mat != null) return true; var s = Resources.Load<Shader>("Look/LitWindow"); if (s == null) return false; mat = new Material(s) { name = "windows", hideFlags = HideFlags.DontSave }; return true; }
+        static HashSet<string> trades;
+        /// <summary>Windows for a building of the fight streets, which stand outside the plan: put on the building itself, in its own measure.</summary>
+        public static void Dress(Transform building, string id, int seed, bool mirror)
+        {
+            if (TownBuildings.Derelict(id) || !Ready()) return; var all = Sides(); if (trades == null) { trades = new HashSet<string>(); var d = TownData.Load(); if (d != null) foreach (var p in d.plots) if (d.profs[p.prof] is "shops" or "highstreet") trades.Add(d.models[p.model]); }
+            var g = new Glazing(); bool trade = trades.Contains(id), empty = !trade && R(seed, 401) < 0.05f; foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1, m = mirror ? -1 : 1; g.Add(s, seed, trade ? "highstreet" : "terrace", trade, empty, back, (x, y, z) => new Vector3(m * w * x, y, -w * z)); }
+            if (mirror) for (int i = 0; i < g.tri.Count; i += 3) (g.tri[i + 1], g.tri[i + 2]) = (g.tri[i + 2], g.tri[i + 1]);
+            g.Done("windows", building, false);
+        }
+
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        {
+            var d = TownData.Load(); if (d == null) yield break; var all = Sides(); if (all.Count == 0 || !Ready()) yield break;
+            var o = new Vector3(cell.xMin, 0, cell.yMin); var g = new Glazing(); int n = 0;
+            foreach (int i in d.plotsIn.In(cell))
+            {
+                var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; if (TownBuildings.Derelict(id)) continue; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
+                bool empty = !trade && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
+                foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1; g.Add(s, p.seed, prof, trade, empty, back, (x, y, z) => house + turn * new Vector3(w * x, y, -w * z)); }
                 if ((++n & 15) == 0) yield return null;
             }
-            if (v.Count == 0) yield break;
-            var mesh = new UnityEngine.Mesh { name = "town windows", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; World.Land.Raise(o, v, tri); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, room); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
-            var go = new GameObject("windows"); go.transform.SetParent(parent, false); go.transform.position = o; go.AddComponent<MeshFilter>().sharedMesh = mesh; var own = go.AddComponent<OwnMesh>(); own.mesh = mesh; own.draped = true;
-            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = LightProbeUsage.Off;
+            if (g.v.Count == 0) yield break; World.Land.Raise(o, g.v, g.tri); g.Done("windows", parent, true).transform.position = o;
         }
     }
 }

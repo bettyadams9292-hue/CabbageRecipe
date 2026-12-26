@@ -47,6 +47,7 @@ Material:
     m_Floats:
     - _Break: 0.35
     - _Smoothness: 0.12
+    - _Spots: 1
     - _Vary: 0.24
     m_Colors:
     - _BaseColor: {r: 0.7263002, g: 0.74153405, b: 0.7299091, a: 1}

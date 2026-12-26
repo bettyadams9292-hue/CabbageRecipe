@@ -111,6 +111,13 @@ namespace HardGraft.Game.TownPlan
             else if (h >= 1.3f && kind is not ("iron" or "bars")) foreach (int s in new[] { -1, 1 }) { p.Box(iron, At(w - 0.075f, h * 0.55f - 0.12f, s * (s < 0 ? 0.045f : 0.02f)), right, 0.075f, 0.17f, 0.016f); p.Box(iron, At(w - 0.10f, h * 0.55f - 0.03f, s * (s < 0 ? 0.065f : 0.04f)), right, 0.11f, 0.018f, 0.018f); }
             return models[key] = p.Stock(key, "gate");
         }
+        /// <summary>A shut gate for a street that isn't in the plan, filling the way from one point to the other between its posts: one leaf, or two over a yard and a half wide.</summary>
+        public static void Hang(Transform parent, string kind, Vector3 a, Vector3 b, float h)
+        {
+            var line = b - a; float w = line.magnitude; if (w < 0.5f) return; bool two = w > 1.5f, iron = kind is "yard" or "iron" or "bars"; float post = iron ? 0.08f : 0.09f, leaf = (two ? w / 2 : w) - post - 0.01f; var mat = TownMaterials.Get(kind == "yard" ? "Steel" : iron ? "DarkIron" : kind is "dark" or "slat" ? "BoardsDark" : "Timber"); var u = line / w; float yaw = Mathf.Atan2(-u.z, u.x) * Mathf.Rad2Deg + parent.eulerAngles.y;
+            foreach (int s in two ? new[] { 0, 1 } : new[] { 0 }) ModelStock.Put(Leaf(kind, leaf, h), parent, parent.TransformPoint(s == 0 ? a + u * (post + 0.005f) : b - u * (post + 0.005f)), yaw + s * 180, Vector3.one, Color.white, ShadowCastingMode.On);
+            foreach (var p in new[] { a + u * (post / 2), b - u * (post / 2) }) ModelStock.Put(Post(mat, post, h + 0.08f), parent, parent.TransformPoint(p), yaw, Vector3.one, Color.white, ShadowCastingMode.On);
+        }
         static void Brace(MeshPen p, Material m, Vector3 a, Vector3 b)
         {
             var d = (b - a).normalized; var n = new Vector3(-d.y, d.x, 0) * 0.04f; foreach (int s in new[] { 1, -1 }) { var z = Vector3.forward * (0.014f * s); if (s > 0) p.Face(m, b - n + z, a - n + z, a + n + z, b + n + z); else p.Face(m, a - n + z, b - n + z, b + n + z, a + n + z); }
@@ -124,7 +131,7 @@ namespace HardGraft.Game.TownPlan
             var d = TownData.Load(); if (d == null) yield break; int n = 0;
             foreach (int i in d.gatesIn.In(cell))
             {
-                var g = d.gates[i]; string was = d.names[g.m]; bool iron = was is "qjcf5s36" or "vp2xcc5u", tall = g.h > 0 || iron, two = g.w > 1.8f; uint h = TownBuildings.Hash(i, 305);
+                var g = d.gates[i]; if (g.w < 0.2f) continue; /* led nowhere, and gone (Tools/Town/join.py) */ string was = d.names[g.m]; bool iron = was is "qjcf5s36" or "vp2xcc5u", tall = g.h > 0 || iron, two = g.w > 1.8f; uint h = TownBuildings.Hash(i, 305);
                 string prof = Prof(d, g); bool newer = prof is "modern" or "postwar" or "council";
                 // As high as the wall or fence it closes, never more: front gates come to the waist, side and yard gates to the top of the fence, and only parks and works have tall iron.
                 string kind = iron ? (was == "vp2xcc5u" ? "yard" : h % 10 < 5 ? "iron" : "bars") : newer && h % 10 < (tall ? 3 : 4) ? (tall && h % 10 < 1 ? "framed" : "slat") : h % 10 < 5 ? "dark" : !tall && h % 10 < 7 ? "painted" : "wood"; float high = iron ? (was == "vp2xcc5u" ? 2.0f : Park(d, i) ? 1.7f : two ? 1.15f : 1.1f) : tall ? g.h : 1.0f, post = tall && !iron ? 0.09f : 0.08f;
@@ -223,7 +230,7 @@ namespace HardGraft.Game.TownPlan
                 var cell = new RectInt(cx * Cells.Size, cz * Cells.Size, Cells.Size, Cells.Size);
                 foreach (int i in d.gatesIn.In(cell))
                 {
-                    var g = d.gates[i]; bool park = TownGates.Park(d, i); float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i); string stops = open ? null : GateLocks.Stops(d, i); int n = i;
+                    var g = d.gates[i]; if (g.w < 0.2f) continue; bool park = TownGates.Park(d, i); float range = 1.0f + g.w * 0.35f; if ((g.p - p).sqrMagnitude > range * range) continue; bool open = TownGates.Open(d, i); string stops = open ? null : GateLocks.Stops(d, i); int n = i;
                     yield return new WorldInteraction { at = new Vector3(g.p.x, 0, g.p.y), range = range, what = park ? "Park gate" : "Gate", verb = open ? "Shut it" : "Open it", locked = stops != null, use = () => { if (stops != null) { StreetSounds.Play("rattle", near + Vector3.up, 0.5f); GameSession.Toast(stops, "warn"); } else TownGates.Toggle(d, n); } };
                 }
                 foreach (int i in d.itemsIn.In(cell))

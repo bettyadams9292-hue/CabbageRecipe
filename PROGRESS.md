@@ -14,14 +14,42 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
-2. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
-3. Lighting and weather (Part 14 of the master directive).
+1. **Living world prompt, still to do:** leaves and grit gathered along kerbs and round drains; road wear, potholes and faded paint; faded paint and rust on
+   props, bins and railings (only buildings have weathering so far); autumn as a season; wind on litter and signs; reflections of the street itself;
+   lighting audit in all weathers; each district's own palette; more of the benchmark in the game itself.
+2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
+3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
+4. Lighting and weather (Part 14 of the master directive).
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
-- **26 Dec 17:45, reeds, beds and the map check (editor pictures):** `Cover/CoverPlants.cs`: reeds with bulrushes and rushes at the water's edge, front
+- **26 Dec 19:00, things that join up** (Leeko's three notes: bays lit in one face only, doubled-up props, gates and fences joined to nothing):
+  - **Windows made new** on the older house models: frame, two sashes, glazing bars, sill and full panes, drawn over the smeared ones baked in
+    (`TownWindows.Window`; openings in `Resources/World/windows.txt`, written by `Tools/Town/windows.py` from `windows-measured.txt`). Bays are written out face by
+    face from a scan (`BayMeasure.cs`, Hard Graft > Town > Find bay side windows): one room behind all three. The models themselves are untouched.
+  - **Everything in the plan meets something** (`Tools/Town/join.py`, from house outlines measured off the models, `outlines.txt`): 416 gates slid to the wall of
+    their house, 1,210 gaps beside gates closed, 43 gates to nowhere and 280-odd loose bits of fence taken out, 3,600 wall and fence ends run on, cut back or closed.
+    A gate taken out keeps its number with width 0, so saves still match.
+  - **Fight streets:** the far pavement has its own things now, not a mirror image (`StreetSide.Across`); lamps stand turn about; one town sign to a street; fences and
+    passage gates reach the buildings either side (`edges.txt`, `Meet`) and turn the corner where there's none. Palisade, mesh, boards, yard walls, gates, shed shutters,
+    lock-ups and trees are the town's own now, not the wobbly library ones; shops with glass have their window displays.
+  - One skip to a yard (`Tools/Town/thin.py`). Order to run after a new plan: quayrail, join, thin, then windows.
+  - `SkyMirror.cs`: the sky cube the glass, wet ground and walls mirror.
+  - New: Hard Graft > Validation > Photograph the fight streets in the game (about 3 minutes).
+- **26 Dec 18:00, living world, first pass** (the prompt is `Docs/prompts/living-world.md`; editor pictures and one run of the game):
+  - Windows (`Look/LitWindow.shader`, `TownWindows`): by day as well as by night. A room worked out behind each, curtains, nets, blinds or nothing,
+    the sky and the roofs opposite in the glass, each pane a shade out of true, sun flashes, dirt by how the house is kept, rain beads and runs.
+  - Outsides (`Look/Building.shader`, `ModelStock.Outside`): every town house and fight-street building. Next door never quite matches; damp, splash,
+    rain streaks, re-pointed patches, moss on north roofs; by age of building and district; darkens and shines when wet.
+  - Ground (`Ground.shader`): loose surfaces laid in slid six-sided pieces so nothing repeats; hairline cracks, chewing gum, spills, oil; puddles only
+    where it's level, with ripples and a damp rim, last to dry. New `_HGRain` beside `_HGWet`.
+  - Underfoot (`Cover`): cigarette ends, scraps, bottle tops, grit by walls, and now and then what a dog left on a verge.
+  - Benchmark route: `Docs/art/benchmark.txt`, Hard Graft > Audit > Photograph the benchmark route. Same 26 views each time, dry, raining, after rain, night.
+- **26 Dec 17:25, the speed test was looking from under the hills.** Its cameras took no account of the land's height, so today's earlier eye-level figures
+  (1446, 1527, 1716) are not what a player sees. Mended; `perf-20261226-1722.json` is the first true one: 77 to 89 frames a second, 91 to 107 with the
+  ground cover switched off, no errors.
+- **26 Dec 17:15, reeds, beds and the map check (editor pictures):** `Cover/CoverPlants.cs`: reeds with bulrushes and rushes at the water's edge, front
   beds by the sort of garden (lavender, cranesbill, hostas, ferns, bedding, roses, foxgloves), vegetables in rows on the allotments. 90 more places
   looked at, right across the map. Put right: name boards and give-way signs standing in the road where streets meet at a slant (`TownGround.Kerb`),
   no wall where Brack Bypass runs out over the river (`Tools/Town/quayrail.py`), brambles on mown lawns, great flat leaves along the hedge tops, open

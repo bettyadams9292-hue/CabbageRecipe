@@ -5,7 +5,7 @@ PC quality, no fights, on the development machine: RTX 3050 6 GB, i7-3770, 16 GB
 
 ## How to measure
 
-Menu: Hard Graft > Validation > Measure performance (about 2 minutes). From code: `ProbeRunner.Run(file, label, ...)`; with `laps: 5`
+Menu: Hard Graft > Validation > Measure performance (about 6 minutes). From code: `ProbeRunner.Run(file, label, ...)`; with `laps: 5`
 it does the memory test instead. It books Play Mode (reason starts "measuring": nothing heavy runs anywhere meanwhile), plays a new
 game with saves sent to `TestSaves/probe`, and checks that the player's own save files are byte for byte the same afterwards.
 

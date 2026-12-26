@@ -51,7 +51,7 @@ namespace HardGraft.EditorTools.Validation
             foreach (var f in files) s.Append(Path.GetFileName(f)).Append(' ').Append(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(f)))).Append('\n');
             return s.ToString();
         }
-        const double GiveUp = 360;
+        const double GiveUp = 420;
         static bool locked;
 
         static ProbeRunner()
@@ -61,7 +61,7 @@ namespace HardGraft.EditorTools.Validation
         }
 
         /// <summary>Start a run; its results are written to <paramref name="outFile"/>. Returns why it can't, or null. With <paramref name="hold"/> the booking is kept afterwards, for another run.</summary>
-        public static string Run(string outFile, string label, bool walk = true, bool costs = true, string shots = null, bool inventory = false, bool variants = false, string pipeline = null, int laps = 0, bool hold = false, bool fight = false)
+        public static string Run(string outFile, string label, bool walk = true, bool costs = true, string shots = null, bool inventory = false, bool variants = false, string pipeline = null, int laps = 0, bool hold = false, bool fight = false, bool tour = false)
         {
             if (pipeline != null && AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(pipeline) == null) return "no pipeline at " + pipeline;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "play mode is on";
@@ -71,13 +71,13 @@ namespace HardGraft.EditorTools.Validation
             // Whatever the game saves goes to a folder of its own; it switches back by itself when play ends.
             try { SaveStore.UseTestSaves("probe"); } catch (Exception e) { SaveStore.UseRealSaves(); if (!hold) Book("free 8", out _); return "no test save folder: " + e.Message; }
             Directory.CreateDirectory("Temp");
-            File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots, inventory, variants, laps, fight }));
+            File.WriteAllText("Temp/hg-probe.json", JsonConvert.SerializeObject(new { @out = outFile, label, walk, costs, shots, inventory, variants, laps, fight, tour }));
             SessionState.SetBool(HoldKey, hold);
             nextKeep = 0;
             SessionState.SetString(TrialKey, pipeline ?? "");
             SessionState.SetString(SavesKey, Saves());
             SessionState.SetString(OutKey, outFile);
-            SessionState.SetFloat(Key, (float)(EditorApplication.timeSinceStartup + GiveUp + laps * 90));
+            SessionState.SetFloat(Key, (float)(EditorApplication.timeSinceStartup + GiveUp + laps * 90 + (tour ? 300 : 0)));
             EditorApplication.update -= Watch;
             EditorApplication.update += Watch;
             EditorApplication.EnterPlaymode();
@@ -89,11 +89,14 @@ namespace HardGraft.EditorTools.Validation
             return "Unity wouldn't enter play mode";
         }
 
-        [MenuItem("Hard Graft/Validation/Measure performance (about 2 minutes)")]
+        [MenuItem("Hard Graft/Validation/Photograph the fight streets in the game (about 3 minutes)")]
+        static void PhotographStreets() { Directory.CreateDirectory("Logs"); var why = Run(Path.GetFullPath($"Logs/streets-{System.DateTime.Now:yyyyMMdd-HHmm}.json"), "streets", walk: false, costs: false, shots: Path.GetFullPath("Logs/ingame"), tour: true); if (!string.IsNullOrEmpty(why)) Debug.Log("[probe] " + why); }
+
+        [MenuItem("Hard Graft/Validation/Measure performance (about 6 minutes)")]
         static void Menu()
         {
             var file = Path.GetFullPath($"Logs/perf-{DateTime.Now:yyyyMMdd-HHmm}.json");
-            var why = Run(file, "menu", shots: Path.GetFullPath("Logs/ingame"));
+            var why = Run(file, "menu", shots: Path.GetFullPath("Logs/ingame"), tour: true);
             Debug.Log(why == null ? "[probe] results will be in " + file : "[probe] can't run: " + why);
         }
 

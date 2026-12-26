@@ -20,7 +20,7 @@ namespace HardGraft.Game.Core
         public static State Now { get; private set; }
         public static State? Force;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { Now = default; Force = null; Shader.SetGlobalFloat(WetId, 0); }
+        static void Forget() { Now = default; Force = null; Shader.SetGlobalFloat(WetId, 0); Shader.SetGlobalFloat(RainId, 0); }
 
         const int Spell = 150, Change = 45;   // game minutes a spell of weather lasts, and takes to come in
         static State Kind(int spell)
@@ -36,7 +36,7 @@ namespace HardGraft.Game.Core
             var s = Sky(clock); float wet = 0; for (int k = 0; k < 15; k++) wet = Mathf.Max(wet, Mathf.Clamp01(Sky(clock - k * 10).rain * 1.5f) * (1 - k / 15f)); s.wet = wet; return s;
         }
 
-        static readonly int WetId = Shader.PropertyToID("_HGWet"), Cover = Shader.PropertyToID("_Cover"), Gloom = Shader.PropertyToID("_Gloom"), Top = Shader.PropertyToID("_Top"), Low = Shader.PropertyToID("_Low"), Glow = Shader.PropertyToID("_Glow"), SunAt = Shader.PropertyToID("_SunAt"), Drift = Shader.PropertyToID("_Drift"), Exposure = Shader.PropertyToID("_Exposure"), Fall = Shader.PropertyToID("_Fall"), Tint = Shader.PropertyToID("_Tint"), Amount = Shader.PropertyToID("_Amount");
+        static readonly int WetId = Shader.PropertyToID("_HGWet"), RainId = Shader.PropertyToID("_HGRain"), Cover = Shader.PropertyToID("_Cover"), Gloom = Shader.PropertyToID("_Gloom"), Top = Shader.PropertyToID("_Top"), Low = Shader.PropertyToID("_Low"), Glow = Shader.PropertyToID("_Glow"), SunAt = Shader.PropertyToID("_SunAt"), Drift = Shader.PropertyToID("_Drift"), Exposure = Shader.PropertyToID("_Exposure"), Fall = Shader.PropertyToID("_Fall"), Tint = Shader.PropertyToID("_Tint"), Amount = Shader.PropertyToID("_Amount");
         public override int Order => -89;
         Light sun; Material sky, roomSky, drops; Mesh streaks; AudioSource patter; float near, far, shadow, shine, look, fallen, drift; State aim;
 
@@ -53,7 +53,8 @@ namespace HardGraft.Game.Core
         {
             if (!Application.isPlaying || sun == null || !DaylightSystem.Enabled) return;
             if ((look -= dt) <= 0) { look = 0.5f; aim = At(GameSession.Clock); }
-            Now = Force ?? aim; var w = Now; var day = GameClock.Now; bool room = Ctx?.areas != null && Ctx.areas.InInterior; Shader.SetGlobalFloat(WetId, w.wet);
+            Now = Force ?? aim; var w = Now; var day = GameClock.Now; bool room = Ctx?.areas != null && Ctx.areas.InInterior; Shader.SetGlobalFloat(WetId, w.wet); Shader.SetGlobalFloat(RainId, room ? 0 : w.rain);
+            SkyMirror.Tick(dt, room);
             if (room) { RenderSettings.reflectionIntensity = shine * 0.3f;   /* no open sky to mirror in here */ RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; sun.shadowStrength = shadow; Patter(0); return; }
             // What surfaces mirror is one still sky: as bright as the real one is now.
             RenderSettings.reflectionIntensity = shine * Mathf.Lerp(0.16f, 1, day.sun) * Mathf.Lerp(1, 0.55f, w.gloom);
