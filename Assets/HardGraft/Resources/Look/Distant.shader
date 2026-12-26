@@ -20,12 +20,16 @@ Shader "HardGraft/Distant"
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float3 anchor : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float3 normalWS : TEXCOORD0; float2 uv : TEXCOORD1; };
 
+            float _HGAutumn;
             Varyings Vert(Attributes i)
             {
                 Varyings o = (Varyings)0;
                 o.positionCS = distance(i.anchor.xy, _WorldSpaceCameraPos.xz) < i.anchor.z ? float4(2, 2, 2, 1) : TransformWorldToHClip(TransformObjectToWorld(i.positionOS.xyz));
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.color = i.color; o.uv = i.uv;
+                // Trees turn with the ones near by (Look/Living.shader), each in its own week.
+                float own = frac(sin(dot(floor(i.anchor.xy * 2), float2(12.9898, 78.233))) * 43758.5453); half tree = i.color.a < 0.01 && i.color.g > i.color.r * 1.25 && i.anchor.z < 300 && i.anchor.z > 1 ? 1 : 0, turned = saturate((_HGAutumn * 1.65 - own * 0.95) / 0.7) * tree;
+                o.color.rgb = lerp(o.color.rgb, dot(o.color.rgb, half3(0.3, 0.6, 0.1)) * lerp(half3(1.7, 1.12, 0.26), half3(1.8, 0.84, 0.22), frac(own * 7.3)), turned * 0.85);
                 return o;
             }
 

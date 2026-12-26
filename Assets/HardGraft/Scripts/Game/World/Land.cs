@@ -107,7 +107,7 @@ namespace HardGraft.Game.World
         public enum How { Flat, Ground, House }
         /// <summary>How what's drawn now is lifted: set round a layer's work by the streamer.</summary>
         public static How now;
-        static readonly HashSet<System.Type> onHouses = new HashSet<System.Type> { typeof(TownBuildings), typeof(TownWindows), typeof(TownNumbers), typeof(TownShopSigns), typeof(TownShopfronts) };
+        static readonly HashSet<System.Type> onHouses = new HashSet<System.Type> { typeof(TownBuildings), typeof(TownWindows), typeof(TownWindowFrames), typeof(TownNumbers), typeof(TownShopSigns), typeof(TownShopfronts) };
         public static How For(IWorldLayer l) => !Ready() ? How.Flat : l is ITrueHeight ? How.Flat : onHouses.Contains(l.GetType()) ? How.House : How.Ground;
 
         /// <summary>Lift what a layer has put under its parent since last time.</summary>

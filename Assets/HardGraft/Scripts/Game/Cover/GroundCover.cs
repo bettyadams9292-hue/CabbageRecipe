@@ -127,10 +127,10 @@ namespace HardGraft.Game.Cover
                         if (s.things != 0) continue; int want = wall ? s.mask | s.near : s.mask; if ((want & has) == 0 || far - r >= s.to || far + r <= s.from || (s.fallen && c.litter[k] <= 8)) continue; if (!s.single)
                         {
                             // Which of its sixteen metres to bother with goes along, so the rest cost next to nothing.
-                            int start = (k / CoverMap.Side * 4) * Cells.Size + k % CoverMap.Side * 4, bits = 0; for (int q = 0; q < 16; q++) if ((c.metre[start + (q >> 2) * Cells.Size + (q & 3)] & want) != 0) bits |= 1 << q; if (bits != 0) s.squares.Add(new Vector4(x, z, c.slot, bits)); continue;
+                            int start = (k / CoverMap.Side * 4) * Cells.Size + k % CoverMap.Side * 4, bits = 0; for (int q = 0; q < 16; q++) if (In(c.metre[start + (q >> 2) * Cells.Size + (q & 3)], s)) bits |= 1 << q; if (bits != 0) s.squares.Add(new Vector4(x, z, c.slot, bits)); continue;
                         }
                         // Near by, a metre at a time: only the metres with the right ground in them.
-                        int row = (k / CoverMap.Side * 4) * Cells.Size + k % CoverMap.Side * 4; for (int q = 0; q < 16; q++) if ((c.metre[row + (q >> 2) * Cells.Size + (q & 3)] & want) != 0) { float mx = x + (q & 3) + 0.5f - eye.x, mz = z + (q >> 2) + 0.5f - eye.z, m = Mathf.Sqrt(mx * mx + ay * ay + mz * mz); if (m - 0.9f - r + 3.2f < s.to && m + 0.9f + r - 3.2f > s.from) s.squares.Add(new Vector4(x + (q & 3), z + (q >> 2), c.slot, 0)); }
+                        int row = (k / CoverMap.Side * 4) * Cells.Size + k % CoverMap.Side * 4; for (int q = 0; q < 16; q++) if (In(c.metre[row + (q >> 2) * Cells.Size + (q & 3)], s)) { float mx = x + (q & 3) + 0.5f - eye.x, mz = z + (q >> 2) + 0.5f - eye.z, m = Mathf.Sqrt(mx * mx + ay * ay + mz * mz); if (m - 0.9f - r + 3.2f < s.to && m + 0.9f + r - 3.2f > s.from) s.squares.Add(new Vector4(x + (q & 3), z + (q >> 2), c.slot, 0)); }
                     }
                 }
             }
@@ -143,6 +143,8 @@ namespace HardGraft.Game.Cover
                 var p = new RenderParams(s.mat) { camera = cam, matProps = with, worldBounds = new Bounds(eye, Vector3.one * 500), receiveShadows = true, shadowCastingMode = s.shadow ? ShadowCastingMode.On : ShadowCastingMode.Off, lightProbeUsage = LightProbeUsage.Off }; Graphics.RenderMeshPrimitives(p, s.mesh, 0, s.squares.Count * per); Triangles += (long)s.tris * s.squares.Count * per; Calls++;
             }
         }
+        /// <summary>Has this metre anything for it: the right ground, or the right ground beside a wall or a kerb.</summary>
+        static bool In(ushort m, Sort s) => (m & s.mask) != 0 || (m & 0x8000) != 0 && (m & s.near) != 0;
         static float Away(RectInt r, Vector3 p) { float x = Mathf.Max(0, Mathf.Max(r.xMin - p.x, p.x - r.xMax)), z = Mathf.Max(0, Mathf.Max(r.yMin - p.z, p.z - r.yMax)); return Mathf.Sqrt(x * x + z * z); }
         /// <summary>Let go of the lists made for photographs.</summary>
         public static void Tidy() { foreach (var b in spent) b.Release(); spent.Clear(); }

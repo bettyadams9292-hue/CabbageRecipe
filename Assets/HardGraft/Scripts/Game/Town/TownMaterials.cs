@@ -19,7 +19,15 @@ namespace HardGraft.Game.TownPlan
             if (made.TryGetValue(name, out var m) && m != null) return m;
             m = System.Enum.TryParse(name, out GroundMaterials.Surface s) ? GroundMaterials.Get(s) : Resources.Load<Material>("Town/" + name) ?? Resources.Load<Material>("Ground/" + name);
             if (m == null) { Debug.LogWarning($"[town] no material \"{name}\": run Hard Graft/Town/Make materials"); m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name + " (missing)", hideFlags = HideFlags.DontSave }; }
+            if (Weather(name, out float rust, out float green)) m = ModelStock.Worn(m, rust, green);
+            if (name == "Water" && Resources.Load<Shader>("Look/Water") is Shader wet) { var pond = new Material(wet) { name = "Water", hideFlags = HideFlags.DontSave, enableInstancing = true }; pond.SetTexture("_BumpMap", m.GetTexture("_BumpMap")); pond.SetTexture("_Noise", Grass.GetTexture("_Noise")); m = pond; }
             return made[name] = m;
+        }
+
+        /// <summary>Metal rusts, wood goes green, and paint fades.</summary>
+        static bool Weather(string name, out float rust, out float green)
+        {
+            (rust, green) = name switch { "Steel" => (0.40f, 0f), "Palisade" => (0.34f, 0f), "ChainLink" => (0.45f, 0f), "DarkIron" or "Railing" => (0.52f, 0f), "Shutter" => (0.42f, 0f), "Cladding" => (0.26f, 0f), "White" => (0.06f, 0f), "Boards" or "BoardsDark" or "Timber" or "FenceWaney" or "FenceHitMiss" => (0f, 0.85f), "Picket" => (0f, 0.45f), _ => (-1f, 0f) }; return rust >= 0;
         }
 
         public static Material Tarmac => Get("Tarmac"); public static Material Flags => Get("Flags"); public static Material Kerb => Get("Kerb"); public static Material Setts => Get("Setts");

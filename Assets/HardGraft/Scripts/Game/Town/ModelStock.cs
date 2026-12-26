@@ -39,6 +39,7 @@ namespace HardGraft.Game.TownPlan
                 var x = norm * Matrix4x4.TRS(root.localPosition, root.localRotation, root.localScale) * root.worldToLocalMatrix * r.transform.localToWorldMatrix;
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
+            if (Alive(e.role, id)) foreach (var p in m.parts) { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Living(p.mats[i], id); p.mats = ms; }
             if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw" or "ns051" or "ns052") Gateway(m, -2.16f, -1.24f); else if (id == "1g4et8iu") { Slab(m, 2.30f, 0.52f, (5.24f, 0.15f, 1.95f, 2.34f), (1.5f, 0.19f, 1.5f, 2.46f)); } else if (id == "ye9tf391") { Slab(m, 2.88f, 0.16f, (1.5f, 0.13f, 2.0f, 2.98f)); }
             return models[id] = m;
         }
@@ -149,6 +150,35 @@ namespace HardGraft.Game.TownPlan
             a = new Material(building) { name = m.name + " outside", hideFlags = HideFlags.DontSave, enableInstancing = true }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor"));
             var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b); a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Age", age); a.SetTexture("_Noise", noise); return aged[(m, age)] = a;
         }
+        static Shader living;
+        static bool Alive(string role, string id) => id.StartsWith("nt") || role != null && (role.StartsWith("tree") || role == "shrub" || role == "hedge");
+        /// <summary>Leaves and bark that move in the wind and turn with the year. Conifers, hedges and box stay green.</summary>
+        static Material Living(Material m, string id)
+        {
+            if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.renderQueue > 2450) return m; bool holes = m.IsKeywordEnabled("_ALPHATEST_ON"), ever = !id.StartsWith("nt") && id is not ("feci3pu0" or "ko64jaml") || id.StartsWith("ntyew") || id.StartsWith("ntpine") || id.StartsWith("ntholly"); float key = 4000 + (ever ? 1 : 0); if (aged.TryGetValue((m, key), out var a) && a != null) return a;
+            if (living == null) living = Resources.Load<Shader>("Look/Living"); if (living == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise");
+            a = new Material(living) { name = m.name, hideFlags = HideFlags.DontSave, enableInstancing = true, renderQueue = m.renderQueue, doubleSidedGI = m.doubleSidedGI }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor")); var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b);
+            a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Cull", m.GetFloat("_Cull")); a.SetFloat("_Cutoff", m.GetFloat("_Cutoff")); a.SetFloat("_AlphaToMask", holes ? 1 : 0); if (holes) { a.EnableKeyword("_ALPHATEST_ON"); a.SetOverrideTag("RenderType", "TransparentCutout"); }
+            // A tree all in one skin (bark and leaves on one sheet) shows by its colour which is which, so it turns too.
+            bool whole = !holes && !id.StartsWith("nt"); a.SetFloat("_Turns", ever || !holes && !whole ? 0 : 1); a.SetFloat("_Flutter", holes ? 1 : whole ? 0.35f : 0); a.SetTexture("_Noise", noise); return aged[(m, key)] = a;
+        }
+        static Shader worn;
+        /// <summary>A thing that stands out in the weather: faded, dirty, rusted (metal) or gone green (wood), by how its district is kept. See-through and special materials are left as they are.</summary>
+        public static Material Worn(Material m, float rust, float green)
+        {
+            if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.renderQueue > 2450 || m.IsKeywordEnabled("_EMISSION") || m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")) return m; float key = 10 + Mathf.Round(rust * 20) + Mathf.Round(green * 20) * 100; if (aged.TryGetValue((m, key), out var a) && a != null) return a;
+            if (worn == null) worn = Resources.Load<Shader>("Look/Worn"); if (worn == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise"); bool holes = m.IsKeywordEnabled("_ALPHATEST_ON");
+            a = new Material(worn) { name = m.name, hideFlags = HideFlags.DontSave, enableInstancing = true, renderQueue = m.renderQueue, doubleSidedGI = m.doubleSidedGI }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor")); var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b);
+            a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Cull", m.GetFloat("_Cull")); a.SetFloat("_Cutoff", m.GetFloat("_Cutoff")); a.SetFloat("_AlphaToMask", holes ? 1 : 0); if (holes) { a.EnableKeyword("_ALPHATEST_ON"); a.SetOverrideTag("RenderType", "TransparentCutout"); } a.SetFloat("_Rust", rust); a.SetFloat("_Green", green); a.SetTexture("_Noise", noise); return aged[(m, key)] = a;
+        }
+        /// <summary>What weather does to a sort of thing: how much it rusts and how green it goes; none for what's alive, new or glass.</summary>
+        public static bool Weathers(string role, string id, out float rust, out float green)
+        {
+            rust = green = 0; string r = role ?? ""; if (r.StartsWith("tree") || r.StartsWith("shrub") || r.StartsWith("plant") || r.StartsWith("vehicle") || r.StartsWith("facade") || r.StartsWith("building") || id.StartsWith("nt") || id.StartsWith("ns") || id.StartsWith("made.pot") || id.StartsWith("made.sign") || id == "bramble" || id == "crop") return false;
+            bool Is(params string[] of) { foreach (var o in of) if (r.Contains(o) || id.Contains(o)) return true; return false; }
+            if (Is("skip", "drum", "dumpster", "trolley", "scrap", "container", "shutter", "barrel", "stillage", "pipes", "gas", "trade", "tank")) rust = 0.75f; else if (Is("shelter", "bench", "lamp", "bollard", "bike", "swing", "slide", "dryer", "clothes", "bbq", "barrier", "postbox", "phone", "cabinet", "stop", "gate", "railing", "fence.p", "fence.c", "vending", "park")) rust = 0.42f; if (Is("shed", "picnic", "pallet", "crate", "timber", "boards", "gate.wood", "fence.w")) { rust = 0; green = 0.7f; } return true;
+        }
+
         /// <summary>How old a sort of building is, and how much it shows: 0 new, 1 falling down.</summary>
         public static float Age(string prof, string model) => TownBuildings.Derelict(model) ? 1 : prof switch { "modern" => 0.08f, "offices" => 0.30f, "villa" => 0.42f, "interwar" => 0.42f, "edwardian" => 0.46f, "postwar" => 0.48f, "highstreet" => 0.52f, "council" => 0.58f, "victorian" => 0.58f, "shops" => 0.58f, "terrace" => 0.68f, "pitrow" => 0.70f, _ => 0.55f };
 
@@ -164,7 +194,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Stand a model in the world: its own middle on <paramref name="at"/>, front along +Z turned by yaw, stretched by <paramref name="s"/>.</summary>
         public static void Put(Model m, Transform parent, Vector3 at, float yaw, Vector3 s, Color tint, ShadowCastingMode shadows, float gone = 0, float age = -1)
         {
-            if (m == null) return;
+            if (m == null) return; float rust = 0, green = 0; bool worn_ = age < 0 && Weathers(m.entry?.role, m.id, out rust, out green);
             var turn = Quaternion.Euler(0, yaw, 0);
             foreach (var p in m.parts)
             {
@@ -174,7 +204,7 @@ namespace HardGraft.Game.TownPlan
                 var k = Quaternion.Inverse(p.turn) * s; t.localScale = Vector3.Scale(p.scale, new Vector3(Mathf.Abs(k.x) < 1e-3f ? 1 : Mathf.Abs(k.x), Mathf.Abs(k.y) < 1e-3f ? 1 : Mathf.Abs(k.y), Mathf.Abs(k.z) < 1e-3f ? 1 : Mathf.Abs(k.z)));
                 go.AddComponent<MeshFilter>().sharedMesh = p.mesh;
                 var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = shadows;
-                if (tint == Color.white && age < 0) r.sharedMaterials = p.mats; else { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Tint(age < 0 ? p.mats[i] : Outside(p.mats[i], age), tint); r.sharedMaterials = ms; }
+                if (tint == Color.white && age < 0 && !worn_) r.sharedMaterials = p.mats; else { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Tint(worn_ ? Worn(p.mats[i], rust, green) : age < 0 ? p.mats[i] : Outside(p.mats[i], age), tint); r.sharedMaterials = ms; }
             }
         }
     }

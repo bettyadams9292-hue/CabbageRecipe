@@ -137,7 +137,7 @@ namespace HardGraft.Game.Cover
                         g = (byte)Mathf.Clamp(k == Ground.Rough ? 60 + w * 62 : 72 + w * 60, 0, 255); if (k == Ground.Park && w > 1.4f) k = Ground.Rough; if (k == Ground.Rough && d.kinds[d.KindAt(x, z)] == "allotments") { k = Ground.Park; g = 96; } if (k == Ground.Wood && fall[o] < 120) fall[o] = 120;
                     }
                     px[o] = new Color32((byte)k, g, fall[o], wall[o]); hs[o] = (ushort)Mathf.Clamp(Mathf.RoundToInt((off + 0.5f) * 1000), 0, 65535);
-                    int s = j / (N / Side) * Side + i / (N / Side); cc.kinds[s] |= (ushort)(1 << (int)k); cc.metre[(j >> 2) * Cells.Size + (i >> 2)] |= (ushort)(1 << (int)k); if (fall[o] > cc.litter[s]) cc.litter[s] = fall[o]; if (wall[o] < cc.wall[s]) cc.wall[s] = wall[o]; if ((i & 7) == 0 && (j & 7) == 0) { float y = Land.At(x, z) + off; if (y < cc.low[s]) cc.low[s] = y; if (y > cc.high[s]) cc.high[s] = y; }
+                    int s = j / (N / Side) * Side + i / (N / Side); cc.kinds[s] |= (ushort)(1 << (int)k); cc.metre[(j >> 2) * Cells.Size + (i >> 2)] |= (ushort)(1 << (int)k | (wall[o] < 84 ? 0x8000 : 0)); if (fall[o] > cc.litter[s]) cc.litter[s] = fall[o]; if (wall[o] < cc.wall[s]) cc.wall[s] = wall[o]; if ((i & 7) == 0 && (j & 7) == 0) { float y = Land.At(x, z) + off; if (y < cc.low[s]) cc.low[s] = y; if (y > cc.high[s]) cc.high[s] = y; }
                 }
                 if ((j & 31) == 31) yield return null;
             }

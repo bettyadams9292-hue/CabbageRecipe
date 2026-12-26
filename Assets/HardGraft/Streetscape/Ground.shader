@@ -131,19 +131,27 @@ Shader "HardGraft/Ground"
                 half under = _Grown * (1 - smoothstep(3.0, 26.0, away)); c *= lerp(half3(1, 1, 1), half3(0.42, 0.56, 0.40), under);
 
                 // What feet and engines leave: chewing gum trodden flat, spills, oil where cars stand, and the cracks frost opens.
-                half oil = 0;
+                half oil = 0, hole = 0;
                 [branch] if (_Spots > 0.5 && away < 70)
                 {
                     half near = 1 - smoothstep(9, 17, away), mild = 1 - smoothstep(45, 70, away), rag = 0.65 + 0.7 * fine; bool road = _Spots > 1.5;
                     if (!road) { float2 g1 = Mark(at, 0.37, 0.03 + 0.42 * kept.y * smoothstep(0.35, 0.75, mid.y), 0.011, 0.023, 1); c = lerp(c, g1.y < 0.7 ? half3(0.055, 0.053, 0.050) : half3(0.36, 0.34, 0.31), saturate(g1.x * 3) * 0.72 * near); }
                     float2 g2 = Mark(at + 13.1, road ? 3.3 : 2.1, 0.05 + 0.20 * (road ? wear : kept.y), 0.09, road ? 0.42 : 0.30, rag); c *= 1 - g2.x * mild * (road ? 0.42 : 0.26); oil = road ? g2.x * mild : 0;
+                    // Potholes: the top gone, stones showing in a ragged dish, seen a little into, with crumbs thrown round it.
+                    [branch] if (road && away < 45 && wear > 0.12)
+                    {
+                        float3 look = i.positionWS - _WorldSpaceCameraPos; float2 lean = look.xz / max(-look.y, 0.25); half jag = 0.55 + 0.9 * SAMPLE_TEXTURE2D(_Noise, sampler_BaseMap, at / 1.7).r; float few = 0.02 + 0.30 * wear * wear; float3 e = float3(0.03, 0, 45);
+                        half h0 = saturate(Mark(at + 41.7, 9.3, few, 0.13, 0.46, jag).x * 1.8), h = saturate(Mark(at + lean * 0.045 * h0 + 41.7, 9.3, few, 0.13, 0.46, jag).x * 1.8), hx = saturate(Mark(at + e.xy + 41.7, 9.3, few, 0.13, 0.46, jag).x * 1.8), hy = saturate(Mark(at + e.yx + 41.7, 9.3, few, 0.13, 0.46, jag).x * 1.8);
+                        half gone = 1 - smoothstep(32, 45, away); hole = h * gone; half3 stones = SAMPLE_TEXTURE2D(_SecondMap, sampler_BaseMap, (at + lean * 0.045) * 0.55).rgb; stones = (0.022 + stones * 0.40) * lerp(half3(1, 0.96, 0.90), half3(0.72, 0.71, 0.70), fine);
+                        c = lerp(c, stones * lerp(1, 0.70, h) * lerp(0.42, 1, smoothstep(0.10, 0.55, h)), smoothstep(0.02, 0.16, h) * gone); c *= 1 + 0.16 * gone * smoothstep(0.0, 0.10, h0) * (1 - smoothstep(0.10, 0.3, h0)); nt.xy += float2(h0 - hx, h0 - hy) * 2.6 * gone;
+                    }
                     float2 q = at / 1.9 + (half2(big, fine) - 0.5) * 0.35, cell = floor(q); float f1 = 9, f2 = 9; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float2 b0 = cell + float2(x, y), r = b0 + Hash2(b0) - q; float l = dot(r, r); if (l < f1) { f2 = f1; f1 = l; } else f2 = min(f2, l); }
                     half crack = _Break > 0.01 ? (1 - smoothstep(0.0015, 0.0065 + 0.0005 * away, sqrt(f2) - sqrt(f1))) * smoothstep(0.93 - 0.26 * wear, 1.0 - 0.18 * wear, mid.x) * smoothstep(0.25, 0.55, fine) * (1 - smoothstep(12, 26, away)) : 0; c *= 1 - 0.55 * crack; nt.xy *= 1 + crack;
                 }
 
                 half up = saturate(i.normalWS.y), wet = _HGWet * lerp(0.45, 1, up); half lum = dot(c, half3(0.3, 0.6, 0.1));
                 // Water stands where it's level and a little low, spreads as the rain goes on, and is the last to dry.
-                half stand = sqrt(saturate(_HGWet)) * smoothstep(0.975, 0.996, up), level = mid.y * 0.62 + fine * 0.26 + (1 - saturate(lum * 3)) * 0.12, line_ = 1 - _Rain.z * lerp(0.9, 1.9, _HGRain); half pool = stand * smoothstep(line_, line_ + 0.035, level), rim = stand * smoothstep(line_ - 0.10, line_, level);
+                half stand = sqrt(saturate(_HGWet)) * smoothstep(0.975, 0.996, up), level = mid.y * 0.62 + fine * 0.26 + (1 - saturate(lum * 3)) * 0.12 + hole * 0.8, line_ = 1 - _Rain.z * lerp(0.9, 1.9, _HGRain); half pool = stand * smoothstep(line_, line_ + 0.085, level), rim = stand * smoothstep(line_ - 0.10, line_, level);
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = c * lerp(1, _Rain.x, wet) * lerp(1, 0.86, rim) * lerp(1, 0.58, pool);
                 s.smoothness = lerp(lerp(lerp(_Smoothness * (0.6 + lum), 0.30, oil), lerp(_Rain.y * 0.8, _Rain.y, rim), wet), 0.94, pool);

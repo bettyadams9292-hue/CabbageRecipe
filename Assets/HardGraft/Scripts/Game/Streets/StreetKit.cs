@@ -149,7 +149,7 @@ namespace HardGraft.Game
                 var l = lib.Role(r);
                 if (l.Count == 0) continue;
                 var ok = new List<HGAssetLibrary.Entry>();
-                foreach (var e in l) if (e.size.z >= 3f && e.size.x <= 40f && e.size.x >= 3f) ok.Add(e);
+                foreach (var e in l) if (e.id != "gocbjphc" /* a blur of a corner shop */ && e.size.z >= 3f && e.size.x <= 40f && e.size.x >= 3f) ok.Add(e);
                 return ok.Count > 0 ? ok : l;
             }
             return System.Array.Empty<HGAssetLibrary.Entry>();

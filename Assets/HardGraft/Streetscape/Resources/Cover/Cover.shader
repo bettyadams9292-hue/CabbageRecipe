@@ -54,7 +54,7 @@ Shader "HardGraft/Cover"
             float _Smoothness, _Through;
             // By kind of ground (Cover/CoverMap.cs, enum Ground).
             float _Earth;        // soil and stones, which a playground's bark has none of
-            float4 _Dense[16];   // share of pieces that stay: in the open, by a wall; how far bare patches thin it; how much it keeps to clumps
+            float _HGAutumn; float4 _Dense[16];   // share of pieces that stay: in the open, by a wall; how far bare patches thin it; how much it keeps to clumps
             float4 _Tall[16];    // size where it's kept short, and left long (blades: metres; else: times life size); colour strength; spare
             float4 _Tint[16];    // colour (blades), or what the model's own colour is multiplied by; how much of it is dead or dry
             float4 _Bare[16];    // the ground shader's own cover settings for that surface, so grass thins where it paints earth
@@ -90,7 +90,7 @@ Shader "HardGraft/Cover"
                 float wear = _HGDistrictRect.z > 0 ? SAMPLE_TEXTURE2D_LOD(_HGDistrict, sampler_LinearClamp_HG, (at - _HGDistrictRect.xy) * _HGDistrictRect.zw, 0).r : 0.4;
                 float by = 1 - smoothstep(0.02, 0.32, g.a);   // by a wall, a fence or a house
                 float much = lerp(dense.x, dense.y, by), share = saturate(_Bare[kind].x + _Bare[kind].y * wear), bare = share <= 0 ? 0 : 1 - smoothstep(share - _Bare[kind].z * 0.5, share + _Bare[kind].z, mid * 0.8 + fine * 0.2);
-                much *= 1 - dense.z * bare; much *= lerp(1, saturate((drift - 0.5) * _Clump.y + 0.5), dense.w); if (_Fit.w > 0) much *= g.b * _Fit.w; else if (_Mode < 0.5 && kind >= 2 && kind <= 4) much *= 1 - 0.62 * smoothstep(0.40, 0.95, g.b + (fine - 0.5) * 0.5);   // little light and dry earth under a tree
+                much *= 1 - dense.z * bare; much *= lerp(1, saturate((drift - 0.5) * _Clump.y + 0.5), dense.w); if (_Fit.w > 0) much *= saturate(g.b * _Fit.w * (0.45 + 1.25 * _HGAutumn)); else if (_Mode < 0.5 && kind >= 2 && kind <= 4) much *= 1 - 0.62 * smoothstep(0.40, 0.95, g.b + (fine - 0.5) * 0.5);   // little light and dry earth under a tree
                 if (kind >= 9) much *= lerp(0.25, 1.35, wear);
                 float3 eye = _WorldSpaceCameraPos; float2 slope; float h = LandAt(at, slope);
                 float3 foot = float3(at.x, h + lift, at.y); float away = distance(foot, eye);

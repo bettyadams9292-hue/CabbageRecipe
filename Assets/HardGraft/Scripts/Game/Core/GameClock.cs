@@ -249,13 +249,11 @@ namespace HardGraft.Game.Core
         public static bool Enabled = true;
         Light sun;
         float dayIntensity = -1;
-        Color dayColour, dayAmbient, daySky, dayEquator, dayGround;
-        Quaternion dayRotation;
+        Noon noon;
         // What rooms have always been lit by: the street's sky light went up to the web's level, theirs didn't need to.
         static readonly Color RoomSky = new Color(0.56f, 0.55f, 0.53f), RoomSide = new Color(0.45f, 0.445f, 0.435f), RoomGround = new Color(0.21f, 0.2f, 0.185f);
         Material sky;
         float skyExposure;
-        Color dayFog;
 
         public override int Order => -90;
 
@@ -265,13 +263,7 @@ namespace HardGraft.Game.Core
                 if (l.type == LightType.Directional) { sun = l; break; }
             if (sun == null || !Application.isPlaying) return;
             dayIntensity = sun.intensity;
-            dayColour = sun.color;
-            dayRotation = sun.transform.rotation;
-            dayAmbient = RenderSettings.ambientLight;
-            daySky = RenderSettings.ambientSkyColor;
-            dayEquator = RenderSettings.ambientEquatorColor;
-            dayGround = RenderSettings.ambientGroundColor;
-            dayFog = RenderSettings.fogColor;
+            noon = Noon.Of(sun);
             RenderSettings.sun = sun;
             // A copy of the sky, so that the hour can dim it without touching the project's own.
             if (RenderSettings.skybox != null)
@@ -285,37 +277,47 @@ namespace HardGraft.Game.Core
 
         public override void Tick(float dt) => Apply();
 
-        void Apply()
+        /// <summary>The sun, the light from the sky and the haze for an hour, from what they are at midday. The game sets it each frame; the editor's pictures use it too.</summary>
+        public struct Noon { public Light sun; public float dayIntensity; public Color dayColour, dayAmbient, daySky, dayEquator, dayGround, dayFog; public Quaternion dayRotation; public static Noon Of(Light sun) => new Noon { sun = sun, dayIntensity = sun.intensity, dayColour = sun.color, dayRotation = sun.transform.rotation, dayAmbient = RenderSettings.ambientLight, daySky = RenderSettings.ambientSkyColor, dayEquator = RenderSettings.ambientEquatorColor, dayGround = RenderSettings.ambientGroundColor, dayFog = RenderSettings.fogColor }; }
+        public static GameClock.Daylight LightFor(in Noon n, double clock)
         {
-            if (!Enabled || !Application.isPlaying || sun == null || dayIntensity < 0) return;
-            var d = GameClock.Now;
+            var d = GameClock.daylight(clock); var sun = n.sun; float dayIntensity = n.dayIntensity; Color dayColour = n.dayColour, dayAmbient = n.dayAmbient, daySky = n.daySky, dayEquator = n.dayEquator, dayGround = n.dayGround, dayFog = n.dayFog; var dayRotation = n.dayRotation;
             var warm = new Color(1f, 0.62f, 0.38f);
             var moon = new Color(0.55f, 0.62f, 0.85f);
             var col = Color.Lerp(dayColour, warm, d.golden * 0.8f);
             sun.color = Color.Lerp(moon, col, d.sun);
             // The web's night is about 0.4 of its day (LevelView.setDaylight), not black: you can see to fight.
             sun.intensity = Mathf.Lerp(dayIntensity * 0.3f, dayIntensity, d.sun);
+            // Where the moon gives way to the sun, and back: both all but out for a few minutes, so the shadows don't jump across the street.
+            sun.intensity *= Mathf.Lerp(0.12f, 1, Mathf.SmoothStep(0, 1, Mathf.Abs(d.sun - 0.02f) / 0.02f));
             // The sun's height follows the day: low at dawn and dusk, high at midday; the moon stands in at night.
-            float m = GameClock.minuteOfDay(GameSession.Clock);
+            float m = GameClock.minuteOfDay(clock);
             float dayT = Mathf.InverseLerp(6 * 60, 19 * 60, m);
-            float height = d.sun > 0.01f ? Mathf.Lerp(8f, 50f, Mathf.Sin(dayT * Mathf.PI)) : 35f;
+            float height = d.sun > 0.02f ? Mathf.Lerp(8f, 50f, Mathf.Sin(dayT * Mathf.PI)) : 35f;
             var e = dayRotation.eulerAngles;
             sun.transform.rotation = Quaternion.Euler(height, e.y + (dayT - 0.5f) * 60f, 0);
-            // Rooms have their own light whatever the hour (as in the web game).
-            bool room = Ctx?.areas != null && Ctx.areas.InInterior;
             float day = d.sun;
             var nightTint = new Color(0.58f, 0.6f, 0.72f);
             RenderSettings.ambientLight = Color.Lerp(dayAmbient * nightTint, dayAmbient, day);
             RenderSettings.ambientSkyColor = Color.Lerp(daySky * nightTint, daySky, day);
             RenderSettings.ambientEquatorColor = Color.Lerp(dayEquator * nightTint, dayEquator, day);
             RenderSettings.ambientGroundColor = Color.Lerp(dayGround * 0.7f, dayGround, day);
+            RenderSettings.fogColor = Color.Lerp(Color.Lerp(new Color(0.07f, 0.08f, 0.13f), dayFog, d.sun), new Color(0.75f, 0.56f, 0.48f), d.golden * 0.35f * (1 - d.sun * 0.5f));
+            return d;
+        }
+
+        void Apply()
+        {
+            if (!Enabled || !Application.isPlaying || sun == null || dayIntensity < 0) return;
+            var d = LightFor(noon, GameSession.Clock);
+            // Rooms have their own light whatever the hour (as in the web game).
+            bool room = Ctx?.areas != null && Ctx.areas.InInterior;
             if (room)
             {
                 RenderSettings.ambientSkyColor = RoomSky;
                 RenderSettings.ambientEquatorColor = RoomSide;
                 RenderSettings.ambientGroundColor = RoomGround;
             }
-            RenderSettings.fogColor = Color.Lerp(Color.Lerp(new Color(0.07f, 0.08f, 0.13f), dayFog, d.sun), new Color(0.75f, 0.56f, 0.48f), d.golden * 0.35f * (1 - d.sun * 0.5f));
             if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", skyExposure * Mathf.Lerp(0.1f, 1f, d.sun));
             global::HardGraft.Game.StreetLamp.Tick(Ctx != null ? Ctx.PlayerPos : Vector3.zero, room ? 0 : d.lamps);
             global::HardGraft.Game.BlockFront.Windows(d.windows);

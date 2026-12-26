@@ -49,27 +49,33 @@ namespace HardGraft.Game.Core
             aim = At(GameSession.Clock); Now = aim; Tick(0);
         }
 
+        /// <summary>The weather laid over the hour's light: cloud, haze and the sky itself. Called after DaylightSystem.Light, in the game and for the editor's pictures.</summary>
+        public static void Dull(State w, GameClock.Daylight day, Light sun, Material sky, float near, float far, float shadow, float shine, float drift)
+        {
+            // What surfaces mirror is one still sky: as bright as the real one is now.
+            RenderSettings.reflectionIntensity = shine * Mathf.Lerp(0.16f, 1, day.sun) * Mathf.Lerp(1, 0.55f, w.gloom);
+            // Cloud takes the sun and gives some back from all round: duller, never dark.
+            sun.intensity *= Mathf.Lerp(1, 0.30f, w.gloom); sun.shadowStrength = shadow * Mathf.Lerp(1, 0.35f, w.gloom); sun.color = Color.Lerp(sun.color, new Color(0.86f, 0.90f, 0.95f), w.gloom * 0.7f * day.sun);
+            float lift = Mathf.Lerp(1, 0.96f, w.gloom) * Mathf.Lerp(1, 0.88f, w.rain); Color Flat(Color c) { float g = c.grayscale; return Color.Lerp(c, new Color(g * 0.97f, g, g * 1.04f), w.gloom * 0.6f) * lift; }
+            RenderSettings.ambientSkyColor = Flat(RenderSettings.ambientSkyColor); RenderSettings.ambientEquatorColor = Flat(RenderSettings.ambientEquatorColor); RenderSettings.ambientGroundColor = Flat(RenderSettings.ambientGroundColor);
+            var fog = RenderSettings.fogColor; float f = fog.grayscale; fog = Color.Lerp(fog, new Color(f * 0.95f, f * 0.99f, f * 1.03f) * Mathf.Lerp(1, 0.76f, w.gloom) * Mathf.Lerp(1, 0.86f, w.rain), Mathf.Max(w.gloom, w.mist) * 0.85f); RenderSettings.fogColor = fog;
+            float thick = Mathf.Max(w.mist, w.rain * 0.55f); RenderSettings.fogStartDistance = Mathf.Lerp(near, 14, thick); RenderSettings.fogEndDistance = Mathf.Lerp(far, 210, Mathf.Sqrt(thick));
+            if (sky != null)
+            {
+                float e = Mathf.Lerp(0.09f, 1, day.sun);
+                sky.SetFloat(Cover, w.cloud); sky.SetFloat(Gloom, w.gloom); sky.SetFloat(Drift, drift); sky.SetFloat(Exposure, e); sky.SetVector(SunAt, -sun.transform.forward); sky.SetColor(Glow, sun.color);
+                sky.SetColor(Low, fog / Mathf.Max(0.09f, e)); sky.SetColor(Top, Color.Lerp(Color.Lerp(new Color(0.20f, 0.38f, 0.66f), new Color(0.42f, 0.42f, 0.58f), day.golden * 0.6f), new Color(0.42f, 0.46f, 0.51f), w.gloom) * Mathf.Lerp(1, 0.82f, w.rain)); sky.SetFloat("_Heavy", w.rain);
+            }
+        }
+
         public override void Tick(float dt)
         {
             if (!Application.isPlaying || sun == null || !DaylightSystem.Enabled) return;
             if ((look -= dt) <= 0) { look = 0.5f; aim = At(GameSession.Clock); }
             Now = Force ?? aim; var w = Now; var day = GameClock.Now; bool room = Ctx?.areas != null && Ctx.areas.InInterior; Shader.SetGlobalFloat(WetId, w.wet); Shader.SetGlobalFloat(RainId, room ? 0 : w.rain);
-            SkyMirror.Tick(dt, room);
+            SkyMirror.Tick(dt, room); Season.Tick();
             if (room) { RenderSettings.reflectionIntensity = shine * 0.3f;   /* no open sky to mirror in here */ RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; sun.shadowStrength = shadow; Patter(0); return; }
-            // What surfaces mirror is one still sky: as bright as the real one is now.
-            RenderSettings.reflectionIntensity = shine * Mathf.Lerp(0.16f, 1, day.sun) * Mathf.Lerp(1, 0.55f, w.gloom);
-            // Cloud takes the sun and gives some back from all round: duller, never dark.
-            sun.intensity *= Mathf.Lerp(1, 0.30f, w.gloom); sun.shadowStrength = shadow * Mathf.Lerp(1, 0.35f, w.gloom); sun.color = Color.Lerp(sun.color, new Color(0.86f, 0.90f, 0.95f), w.gloom * 0.7f * day.sun);
-            float lift = Mathf.Lerp(1, 1.12f, w.gloom); Color Flat(Color c) { float g = c.grayscale; return Color.Lerp(c, new Color(g * 0.97f, g, g * 1.04f), w.gloom * 0.6f) * lift; }
-            RenderSettings.ambientSkyColor = Flat(RenderSettings.ambientSkyColor); RenderSettings.ambientEquatorColor = Flat(RenderSettings.ambientEquatorColor); RenderSettings.ambientGroundColor = Flat(RenderSettings.ambientGroundColor);
-            var fog = RenderSettings.fogColor; float f = fog.grayscale; fog = Color.Lerp(fog, new Color(f * 0.95f, f * 0.99f, f * 1.03f) * Mathf.Lerp(1, 0.9f, w.gloom), Mathf.Max(w.gloom, w.mist) * 0.85f); RenderSettings.fogColor = fog;
-            float thick = Mathf.Max(w.mist, w.rain * 0.55f); RenderSettings.fogStartDistance = Mathf.Lerp(near, 14, thick); RenderSettings.fogEndDistance = Mathf.Lerp(far, 210, Mathf.Sqrt(thick));
-            if (sky != null)
-            {
-                drift += dt * Mathf.Lerp(0.004f, 0.011f, w.gloom); float e = Mathf.Lerp(0.09f, 1, day.sun);
-                sky.SetFloat(Cover, w.cloud); sky.SetFloat(Gloom, w.gloom); sky.SetFloat(Drift, drift); sky.SetFloat(Exposure, e); sky.SetVector(SunAt, -sun.transform.forward); sky.SetColor(Glow, sun.color);
-                sky.SetColor(Low, fog / Mathf.Max(0.09f, e)); sky.SetColor(Top, Color.Lerp(Color.Lerp(new Color(0.20f, 0.38f, 0.66f), new Color(0.42f, 0.42f, 0.58f), day.golden * 0.6f), new Color(0.50f, 0.54f, 0.59f), w.gloom));
-            }
+            drift += dt * Mathf.Lerp(0.004f, 0.011f, w.gloom); Dull(w, day, sun, sky, near, far, shadow, shine, drift);
             if (drops != null && w.rain > 0.02f)
             {
                 fallen += dt; if (fallen > 600) fallen -= 600; float b = Mathf.Lerp(0.30f, 0.86f, day.sun);

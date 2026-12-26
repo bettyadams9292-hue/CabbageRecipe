@@ -66,12 +66,15 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Panes being put together into one mesh.</summary>
         sealed class Glazing
         {
+            /// <summary>What to make: the glass (with a flat of paint behind it, which is all the frame there is from a way off), the woodwork itself, or both.</summary>
+            public bool panesToo = true, wood = true;
             public readonly List<Vector3> v = new List<Vector3>(), nrm = new List<Vector3>(); public readonly List<Vector4> uv = new List<Vector4>(), room = new List<Vector4>(), glass = new List<Vector4>(); public readonly List<int> tri = new List<int>();
             /// <summary>One side of one building. <paramref name="P"/> puts a point of its front, as you face it, where it stands.</summary>
             public void Add(Side s, int house, string prof, bool trade, bool empty, bool back, System.Func<float, float, float, Vector3> P)
             {
                 foreach (var q in s.panes)
                 {
+                    if (!panesToo && q.across == 0) continue;
                     // Shops and offices shut and mostly put their lights out; upstairs over a shop is somebody's flat.
                     int seed = house * 31 + q.room * 7 + (back ? 3 : 0); var r = s.rooms[q.room]; float on = R(seed, 403); if (prof == "offices") on = 0.6f + on * 0.9f; else if (trade && r.yMin < 2.4f) on = 0.35f + on; if (empty) on = 2;
                     // What's behind the glass: 0 a home, 1 a shop's own window (its display is drawn by TownShopfronts, so only the light at night), 2 an office, 3 nobody.
@@ -96,22 +99,23 @@ namespace HardGraft.Game.TownPlan
                     int k = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud); for (int i = 0; i < 4; i++) { nrm.Add(n); room.Add(what); glass.Add(size); }
                     bool turn = Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0; tri.Add(k); tri.Add(turn ? k + 2 : k + 1); tri.Add(turn ? k + 1 : k + 2); tri.Add(k); tri.Add(turn ? k + 3 : k + 2); tri.Add(turn ? k + 2 : k + 3);
                 }
-                float paint = R(house, 421); var wood = new Vector4(-1, paint, 9, clean);
+                float paint = R(house, 421); var gloss = new Vector4(-1, paint, 9, clean); bool make = wood;
                 void Bar(float x0, float x1, float y0, float y1, float z0, float z1)
                 {
-                    var s = new Vector4(x1 - x0, y1 - y0, 0, 0); Vector4 T(float a, float b, float c) => new Vector4(a, b, c, 0); var none = Vector3.up; Vector3 a = At(x0, y0, z1), b = At(x1, y0, z1), c = At(x1, y1, z1), d = At(x0, y1, z1), a1 = At(x0, y0, z0), b1 = At(x1, y0, z0), c1 = At(x1, y1, z0), d1 = At(x0, y1, z0);
-                    Quad(a, b, c, d, face, T(0, y0, 1), T(x1 - x0, y0, 1), T(x1 - x0, y1, 1), T(0, y1, 1), wood, s); Quad(a1, a, d, d1, -along, T(0, y0, 0.55f), T(0, y0, 0.9f), T(0, y1, 0.9f), T(0, y1, 0.55f), wood, s); Quad(b, b1, c1, c, along, T(0, y0, 0.9f), T(0, y0, 0.55f), T(0, y1, 0.55f), T(0, y1, 0.9f), wood, s);
-                    Quad(d, c, c1, d1, none, T(0, y1, 0.9f), T(0, y1, 0.9f), T(0, y1, 0.6f), T(0, y1, 0.6f), wood, s); Quad(a1, b1, b, a, -none, T(0, y0, 0.5f), T(0, y0, 0.5f), T(0, y0, 0.7f), T(0, y0, 0.7f), wood, s);
+                    if (!make) return; var s = new Vector4(x1 - x0, y1 - y0, 0, 0); Vector4 T(float a, float b, float c) => new Vector4(a, b, c, 0); var none = Vector3.up; Vector3 a = At(x0, y0, z1), b = At(x1, y0, z1), c = At(x1, y1, z1), d = At(x0, y1, z1), a1 = At(x0, y0, z0), b1 = At(x1, y0, z0), c1 = At(x1, y1, z0), d1 = At(x0, y1, z0);
+                    Quad(a, b, c, d, face, T(0, y0, 1), T(x1 - x0, y0, 1), T(x1 - x0, y1, 1), T(0, y1, 1), gloss, s); Quad(a1, a, d, d1, -along, T(0, y0, 0.55f), T(0, y0, 0.9f), T(0, y1, 0.9f), T(0, y1, 0.55f), gloss, s); Quad(b, b1, c1, c, along, T(0, y0, 0.9f), T(0, y0, 0.55f), T(0, y1, 0.55f), T(0, y1, 0.9f), gloss, s);
+                    Quad(d, c, c1, d1, none, T(0, y1, 0.9f), T(0, y1, 0.9f), T(0, y1, 0.6f), T(0, y1, 0.6f), gloss, s); Quad(a1, b1, b, a, -none, T(0, y0, 0.5f), T(0, y0, 0.5f), T(0, y0, 0.7f), T(0, y0, 0.7f), gloss, s);
                 }
                 float f = Mathf.Min(0.055f, wide * 0.12f), sash = Mathf.Min(0.042f, wide * 0.10f), rail = 0.045f, y0 = q.v0, y1 = q.v1;
                 Bar(-0.012f, f, y0 - 0.012f, y1 + 0.012f, -0.05f, 0.048f); Bar(wide - f, wide + 0.012f, y0 - 0.012f, y1 + 0.012f, -0.05f, 0.048f); Bar(f, wide - f, y1 - f, y1 + 0.012f, -0.05f, 0.048f); Bar(f - 0.03f, wide - f + 0.03f, y0 - 0.02f, y0 + 0.032f, -0.05f, 0.07f);
+                if (panesToo) { var flat = new Vector4(0, y0, 0.96f, 0); Quad(At(-0.005f, y0, -0.02f), At(wide + 0.005f, y0, -0.02f), At(wide + 0.005f, y1, -0.02f), At(-0.005f, y1, -0.02f), face, flat, flat, flat, flat, gloss, new Vector4(wide, h, 0, 0)); }
                 float x0 = f - 0.004f, x1 = wide - f + 0.004f, b0 = y0 + 0.028f, t1 = y1 - f + 0.004f; int rows = Mathf.Max(1, q.up); float each = (t1 - b0) / rows;
                 for (int j = 0; j < rows; j++)
                 {
                     // The bottom sash runs behind the top one.
                     float lo = b0 + each * j, hi = lo + each, z = j == 0 && rows > 1 ? 0.012f : 0.022f, foot = j == 0 ? 0.062f : rail * 0.6f, head = j == rows - 1 ? sash : rail * 0.6f; Bar(x0, x0 + sash, lo, hi, -0.03f, z); Bar(x1 - sash, x1, lo, hi, -0.03f, z); Bar(x0 + sash, x1 - sash, lo, lo + foot, -0.03f, z); Bar(x0 + sash, x1 - sash, hi - head, hi, -0.03f, z);
                     float gl = x0 + sash, gr = x1 - sash, gb = lo + foot, gt = hi - head; int cols = Mathf.Max(1, q.across); const float bar = 0.022f; for (int i = 1; i < cols; i++) { float x = Mathf.Lerp(gl, gr, i / (float)cols); Bar(x - bar / 2, x + bar / 2, gb, gt, -0.01f, z - 0.006f); }
-                    var kind = new Vector4(on, R(seed, 405), sort, clean); for (int i = 0; i < cols; i++)
+                    if (!panesToo) continue; var kind = new Vector4(on, R(seed, 405), sort, clean); for (int i = 0; i < cols; i++)
                     {
                         float a = Mathf.Lerp(gl, gr, i / (float)cols), b = Mathf.Lerp(gl, gr, (i + 1f) / cols), pw = b - a, ph = gt - gb, ua = U(pane.u0 + a / run), ub = U(pane.u0 + b / run); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), pw, ph + 0.0001f * ((j * 5 + i + pane.room * 3) % 37));
                         Quad(At(a, gb, 0), At(b, gb, 0), At(b, gt, 0), At(a, gt, 0), face, new Vector4(ua, V(gb), 0, 0), new Vector4(ub, V(gb), pw, 0), new Vector4(ub, V(gt), pw, ph), new Vector4(ua, V(gt), 0, ph), kind, size);
@@ -138,8 +142,14 @@ namespace HardGraft.Game.TownPlan
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
+            var d = TownData.Load(); if (d == null) yield break;
+            var make = Cell(cell, parent, true, false, "windows"); while (make.MoveNext()) yield return make.Current;
+        }
+        /// <summary>The windows of a square of the plan: the glass, the woodwork, or both.</summary>
+        internal static IEnumerator Cell(RectInt cell, Transform parent, bool panes, bool wood, string name)
+        {
             var d = TownData.Load(); if (d == null) yield break; var all = Sides(); if (all.Count == 0 || !Ready()) yield break;
-            var o = new Vector3(cell.xMin, 0, cell.yMin); var g = new Glazing(); int n = 0;
+            var o = new Vector3(cell.xMin, 0, cell.yMin); var g = new Glazing { panesToo = panes, wood = wood }; int n = 0;
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; if (TownBuildings.Derelict(id)) continue; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
@@ -147,7 +157,15 @@ namespace HardGraft.Game.TownPlan
                 foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1; g.Add(s, p.seed, prof, trade, empty, back, (x, y, z) => house + turn * new Vector3(w * x, y, -w * z)); }
                 if ((++n & 15) == 0) yield return null;
             }
-            if (g.v.Count == 0) yield break; World.Land.Raise(o, g.v, g.tri); g.Done("windows", parent, true).transform.position = o;
+            if (g.v.Count == 0) yield break; World.Land.Raise(o, g.v, g.tri); g.Done(name, parent, true).transform.position = o;
         }
+    }
+
+    /// <summary>The frames, sashes and glazing bars themselves: only near enough to see that they stand out.</summary>
+    public sealed class TownWindowFrames : IWorldLayer
+    {
+        public string Name => "town window frames"; public int Order => 27; public float Radius => 84;
+        public void Unload(RectInt cell) { }
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent) { var make = TownWindows.Cell(cell, parent, false, true, "window frames"); while (make.MoveNext()) yield return make.Current; }
     }
 }
