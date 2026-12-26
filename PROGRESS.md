@@ -14,7 +14,7 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Living world prompt, still to do:** leaves and grit gathered along kerbs and round drains; road wear, potholes and faded paint; faded paint and rust on
+1. **Living world prompt, still to do:** black shopfronts on some fight-street shops (their glass isn't in `shopglass.txt`; the Console names them); road wear, potholes and faded paint; faded paint and rust on
    props, bins and railings (only buildings have weathering so far); autumn as a season; wind on litter and signs; reflections of the street itself;
    lighting audit in all weathers; each district's own palette; more of the benchmark in the game itself.
 2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
@@ -34,6 +34,7 @@ until Leeko says "merge and clean up".** Dogs are back in the game (his job, not
   - **Fight streets:** the far pavement has its own things now, not a mirror image (`StreetSide.Across`); lamps stand turn about; one town sign to a street; fences and
     passage gates reach the buildings either side (`edges.txt`, `Meet`) and turn the corner where there's none. Palisade, mesh, boards, yard walls, gates, shed shutters,
     lock-ups and trees are the town's own now, not the wobbly library ones; shops with glass have their window displays.
+  - Leaves, grit, cigarette ends and scraps gather along the gutters (`CoverMap`, the gutter pass).
   - One skip to a yard (`Tools/Town/thin.py`). Order to run after a new plan: quayrail, join, thin, then windows.
   - `SkyMirror.cs`: the sky cube the glass, wet ground and walls mirror.
   - New: Hard Graft > Validation > Photograph the fight streets in the game (about 3 minutes).

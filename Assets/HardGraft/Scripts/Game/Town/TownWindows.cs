@@ -19,7 +19,7 @@ namespace HardGraft.Game.TownPlan
         public string Name => "town windows"; public int Order => 26; public float Radius => 260;
         static Dictionary<string, Side> sides; static Material mat;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { sides = null; mat = null; trades = null; }
+        public static void Forget() { sides = null; mat = null; trades = null; }
         public void Unload(RectInt cell) { }
 
         /// <summary>Lines of: model, f or b, room, then left, bottom, right, top as you face it, and how far out its left and right edges are. Two more fields make it a whole window opening, that many panes across and up (Tools/Town/windows.py).</summary>

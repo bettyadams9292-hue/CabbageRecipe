@@ -110,6 +110,16 @@ namespace HardGraft.Game.Cover
             yield return null;
             var cc = Live.TryGetValue(cell, out var had) ? had : null; if (cc == null) { if (free.Count == 0) yield break; cc = new Cell { at = cell, slot = free.Pop() }; }
             System.Array.Clear(cc.kinds, 0, cc.kinds.Length); System.Array.Clear(cc.litter, 0, cc.litter.Length); System.Array.Clear(cc.metre, 0, cc.metre.Length); foreach (var l in cc.things) l.Clear(); for (int i = 0; i < cc.wall.Length; i++) { cc.wall[i] = 255; cc.low[i] = 1e9f; cc.high[i] = -1e9f; }
+            // The gutter: whatever the wind and the rain bring down the road ends up along the kerb.
+            for (int j = 0; j < N; j++)
+            {
+                for (int i = 0; i < N; i++)
+                {
+                    int o = j * N + i; if (kind[o] != (byte)Ground.Road) continue; int by = 9; for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) { int p = i + a, q = j + b; if (p < 0 || q < 0 || p >= N || q >= N) continue; if ((Ground)kind[q * N + p] is Ground.Paved or Ground.Setts) { int r = Mathf.Max(Mathf.Abs(a), Mathf.Abs(b)); if (r < by) by = r; } }
+                    if (by > 2) continue; byte w = (byte)(by == 1 ? 8 : 52); if (w < wall[o]) wall[o] = w; if (fall[o] < 88) fall[o] = 88;
+                }
+                if ((j & 63) == 63) yield return null;
+            }
             bool ponds = TownWater.ByPond(new Vector2(x0 + 32, z0 + 32), 46);
             for (int j = 0; j < N; j++)
             {

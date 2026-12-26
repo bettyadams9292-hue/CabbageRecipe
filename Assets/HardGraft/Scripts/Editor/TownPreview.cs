@@ -42,7 +42,7 @@ namespace HardGraft.EditorTools
 
         public static string Take(string dir, IList<Shot> shots, float within = 380, int w = 1600, int h = 900, bool jpg = false)
         {
-            Directory.CreateDirectory(dir); var said = new StringBuilder(); Vector3 built = Vector3.positiveInfinity; CellStreamer cells = null; TownHorizon far = null;
+            HardGraft.Game.TownPlan.TownWindows.Forget(); Directory.CreateDirectory(dir); var said = new StringBuilder(); Vector3 built = Vector3.positiveInfinity; CellStreamer cells = null; TownHorizon far = null;
             // The editor holds on to queued cars until it next draws a frame, so each picture has a camera of its own that only its cars are drawn for.
             var eyes = new List<GameObject>(); Camera Eye() { var go = new GameObject("town preview camera") { hideFlags = HideFlags.HideAndDontSave }; eyes.Add(go); var cam = go.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.1f; cam.farClipPlane = 400; cam.allowHDR = true;
             var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp != null) urp.GetProperty("renderPostProcessing").SetValue(go.AddComponent(urp), true); return cam; }
