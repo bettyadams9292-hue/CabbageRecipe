@@ -12,7 +12,7 @@ namespace HardGraft.Game.Dogs
     /// so the paws don't slide, its head turned to what it's watching, its size and build for its age, and its collar
     /// or harness. Added to FightWorld like any fighter's view.
     /// </summary>
-    public sealed class DogView : FighterView
+    public sealed partial class DogView : FighterView
     {
         sealed class Clip { public int i; public float seconds, speed, w, want, t; public bool loop; public float[] snarl; }
 
@@ -204,6 +204,7 @@ namespace HardGraft.Game.Dogs
             foreH = H(fore[0]); hindH = H(hind[0]); pelvisH = H(pelvis);
 
             var info = JObject.Parse(Resources.Load<TextAsset>(Path(b.model) + "_clips").text);
+            FindPaws(B, info["hindTip"]);
             var lods = new Renderer[3];
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
@@ -339,6 +340,7 @@ namespace HardGraft.Game.Dogs
             for (int i = 0; i < 2; i++) if (eyes[i] != model) eyes[i].localRotation = eyeRest[i];   // no clip moves them, so nothing else puts them back
             Grow();
             Swing(dt);
+            Plant(moved, dt);
             Look(f, d, dt);
             Breathe(snarl, dt);
             float chestful = (0.5f - 0.5f * Mathf.Cos(breathPhase * 2 * Mathf.PI)) * Mathf.Lerp(0.6f, 1, puffed);

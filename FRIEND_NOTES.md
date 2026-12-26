@@ -89,6 +89,8 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
   `DogView.FurNear` and `FurMid` set how many).
 - **Movement**: 26 clips. New standing about and stepping round on the spot; walk, trot and run have hips and shoulders working against each other; tails and ears follow through. On top of
   that the game leans them into turns, tips them on slopes, and makes them breathe, blink and look about.
+- **Paws hold the ground** (`DogView.Paws.cs`): a planted paw stays where it came down until its stride lifts it, the leg bending to reach and the body sinking to suit; it's put down where a turn
+  is taking the dog, and picked up early if it's left too far behind. A sitting dog tips forward onto its front legs. `DogView.HoldPaws = false` shows the clips without it.
 - **Collar, harness and lead remodelled**: stitched webbing, buckles, D rings, name tag, sliders, padded back plate with a grab handle, and a trigger clip on the lead.
 - To look at one without playing: `HardGraft.Game.Dogs.DogStudio.Shoot(folder, "pit_bull", "blue", "side,face,close")`.
 
@@ -100,22 +102,22 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 ### Tested in the real game (26 Dec 2026)
 `Hard Graft > Tests > Dogs` plays the game in its own test save and writes `Logs/dogs/report.txt` and pictures. All its parts passed on the remodelled dogs: walking on the lead,
 puppy to adult sizes, toilet, eating, drinking, sleeping, coming home, dropping the lead and barking, stepping in when trained, a pack of three, the pages, save and load, every breed
-and coat (`"breeds"`), Micky's six dogs (`"micky"`). New part `"paws"` measures whether planted paws slide: about 0.2 m/s walking or running straight, but about 1.2 m/s when it's made to run
-round tight corners, so you can see some skating there. Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
+and coat (`"breeds"`), Micky's six dogs (`"micky"`). Part `"paws"` measures whether planted paws slide and whether they touch the ground, for every breed and a puppy: 1 to 5 cm/s
+running round tight corners (about 100 without the hold), 1 walking or running straight, and sitting paws within 1 cm of the ground. It fails over 20 (15 in a straight line). Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
 
 ### Not tested yet
 - Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
 - Dogs on stairs, slopes or in tight rooms.
 
 ### Next
-- Paws skating on tight corners at a run. The Staffie and XL Bully could have bodies of their own if good free ones turn up.
+- The Staffie and XL Bully could have bodies of their own if good free ones turn up.
 
 ### A trap to avoid
 Don't add an `AssetPostprocessor` for models or textures. Adding, changing or removing one makes Unity re-import every model and texture in the project, for
 everyone. The dogs' import settings are in their `.meta` files instead.
 
 ## Speed (in the editor, 26 Dec 2026)
-With the remodelled dogs: standing 55 frames a second, walking 56, Micky's fight 58 (66, 65 and 63 with the old ones); the slowest 1% take 33 to 47 ms. A dog costs about 0.9 ms, mostly fur (`DogView.FurNear`). The street makes 6,500 to 7,000 draw calls, which is where time could be saved
+With the remodelled dogs: standing 58 frames a second, walking 59, Micky's fight 57 (66, 65 and 63 with the old ones); the slowest 1% take 24 to 45 ms. A dog costs 0.2 to 0.9 ms from run to run, mostly fur (`DogView.FurNear`). The street makes 6,500 to 7,000 draw calls, which is where time could be saved
 (buildings and street furniture, so yours). No build has been measured. Test: `DogPlayTest.Run(folder, "speed")`.
 
 ## Changes wanted in your files

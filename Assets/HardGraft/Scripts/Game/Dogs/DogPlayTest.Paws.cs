@@ -15,35 +15,43 @@ namespace HardGraft.Game.Dogs
         {
             yield return Have(30); var v = D.PetView; if (v == null) { Check("a dog", false); yield break; }
             var bones = v.GetComponentsInChildren<Transform>(); Transform B(string n) => bones.First(t => t.name == n);
-            var paws = new[] { B("toes_L"), B("toes_R"), B("hindpaw_L"), B("hindpaw_R") };
+            var paws = new[] { v.Ball(0), v.Ball(1), v.Ball(2), v.Ball(3) };
             Close("paws-eye", (B("eye_L").position + B("head").position) / 2, v.transform.forward * 0.5f + v.transform.right * -0.25f, 24); Close("paws-eye2", B("eye_R").position, v.transform.forward * 0.28f + v.transform.right * 0.2f, 20);
             yield return Secs(1);
-            var soles = paws.Select(p => { var q = p.position + v.transform.forward * (p.name[0] == 'h' ? 0.045f : 0.01f); q.y = v.GroundY; return p.InverseTransformPoint(q); }).ToArray();
-            var slide = new List<float>(); var was = new Vector3[4]; bool have = false; float lean = 0; var seen = new HashSet<string>();
+            var soles = paws.Select((p, i) => { var q = v.Sole(i); q.y = v.GroundY; return p.InverseTransformPoint(q); }).ToArray();
+            var slide = new List<float>(); var did = new string[4]; var highs = new Dictionary<string, List<float>>(); var was = new Vector3[4]; bool have = false; float lean = 0; var seen = new HashSet<string>();
             void Look()
             {
                 float dt = Mathf.Max(1e-3f, Time.deltaTime); seen.Add(v.Showing ?? "?"); lean = Mathf.Max(lean, Mathf.Abs(v.Lean));
                 var now = paws.Select((p, i) => p.TransformPoint(soles[i])).ToArray();
-                if (have) for (int i = 0; i < 4; i++) if (now[i].y < v.GroundY + 0.012f && was[i].y < v.GroundY + 0.012f) { var d = now[i] - was[i]; d.y = 0; slide.Add(100 * d.magnitude / dt); }
+                float touch = v.GroundY + 0.012f * Mathf.Min(1, v.Size);   // a puppy lifts its paws less
+                if (have) for (int i = 0; i < 4; i++) if (now[i].y < touch && was[i].y < touch) { var d = now[i] - was[i]; d.y = 0; slide.Add(100 * d.magnitude / dt); }
+                for (int i = 0; i < 4; i++) { did[i] = v.Doing(i); string w = did[i] + (i < 2 ? " front" : " back"); if (!highs.TryGetValue(w, out var l)) highs[w] = l = new List<float>(); l.Add(100 * (now[i].y - v.GroundY)); }
                 was = now; have = true;
             }
             float At(float q) => slide.Count == 0 ? 0 : slide.OrderBy(x => x).ElementAt((int)((slide.Count - 1) * q));
-            IEnumerator Run(string name, Key[] keys, float each, float limit)
+            IEnumerator Run(string name, Key[] keys, float each, float usual, float most, string shots = null)
             {
-                slide.Clear(); have = false; seen.Clear(); float speed = 0; int n = 0;
+                slide.Clear(); highs.Clear(); have = false; seen.Clear(); float speed = 0; int n = 0, hops = v.Hops, shot = 0;
                 foreach (var k in keys)
                 {
                     Press(k); yield return Secs(k == keys[0] ? 0.9f : 0.05f);
                     float end = Time.realtimeSinceStartup + each;
-                    while (Time.realtimeSinceStartup < end) { yield return new WaitForEndOfFrame(); Look(); speed += new Vector2(D.Pet.vel.x, D.Pet.vel.z).magnitude; n++; }
+                    while (Time.realtimeSinceStartup < end) { yield return new WaitForEndOfFrame(); Look(); speed += new Vector2(D.Pet.vel.x, D.Pet.vel.z).magnitude; n++; if (shots != null && k != keys[0] && shot < 8 && n % 5 == 0) { int s = shot++; Alone(v, () => Shoot(shots + s, v, 1.6f, 1.0f, 1.6f, 34, 0.35f)); have = false; } }
                     Release(k);
                 }
                 speed = 100 * speed / Mathf.Max(1, n);
-                Check(name + ": planted paws stay put", At(0.5f) < Mathf.Max(8, speed * limit), $"slide {At(0.5f):0} cm/s usually, {At(0.75f):0} at three in four, going {speed:0} cm/s; {string.Join(" ", seen)}");
+                string how = $"slide {At(0.5f):0} cm/s usually, {At(0.75f):0} at three in four, going {speed:0} cm/s, {v.Hops - hops} picked up early, {slide.Count} looks; {string.Join(" ", seen)}";
+                float Up(string w, float q) => highs.TryGetValue(w, out var l) ? l.OrderBy(x => x).ElementAt((int)((l.Count - 1) * q)) : 0;
+                string up = $"front {Up("held front", 0.5f):0.0} cm up usually, {Up("held front", 0.75f):0.0} at three in four; back {Up("held back", 0.5f):0.0}, {Up("held back", 0.75f):0.0}";
+                if (usual < 0) Say("    " + up); else Check("  and they're on the ground", highs.ContainsKey("held front") && Up("held front", 0.5f) < 1 && Up("held back", 0.5f) < 1 && Up("held front", 0.75f) < 3 && Up("held back", 0.75f) < 3, up);
+                if (usual < 0) Say("  " + name + ": " + how); else Check(name + ": planted paws stay put", slide.Count > 60 && At(0.5f) < usual && At(0.75f) < most, how);
             }
-            yield return Run("walking", new[] { Key.W }, 2.2f, 0.22f); yield return Secs(1);
-            Press(Key.LeftShift); yield return Run("running", new[] { Key.W }, 2.0f, 0.30f); lean = 0;
-            yield return Run("running round corners", new[] { Key.W, Key.D, Key.S, Key.A }, 0.8f, 0.45f); Release(Key.LeftShift);
+            yield return Run("walking", new[] { Key.W }, 2.2f, 15, 40); yield return Secs(1);
+            Press(Key.LeftShift); yield return Run("running", new[] { Key.W }, 2.0f, 15, 60); lean = 0;
+            var round = new[] { Key.W, Key.D, Key.S, Key.A, Key.W, Key.D, Key.S, Key.A };
+            DogView.HoldPaws = false; yield return Run("round corners as the clips have it", round, 0.8f, -1, -1); DogView.HoldPaws = true;
+            yield return Run("running round corners", round, 0.8f, 20, 60); yield return Run("again, for pictures", round, 0.8f, -1, -1, "paws-corner-"); Release(Key.LeftShift);
             Check("it leans into them", lean > 1.5f, lean.ToString("0.0") + " degrees"); yield return Secs(1.2f);
             // Coming about where it stands.
             slide.Clear(); have = false; seen.Clear(); float from = v.transform.eulerAngles.y, went = 0;
@@ -53,10 +61,31 @@ namespace HardGraft.Game.Dogs
                 while (Time.realtimeSinceStartup < end) { D.Pet.yawOverride = want; yield return new WaitForEndOfFrame(); Look(); went += Mathf.Abs(Mathf.DeltaAngle(last, v.transform.eulerAngles.y)); last = v.transform.eulerAngles.y; if (i == 0 && shot < 4 && Time.realtimeSinceStartup > end - 1 + 0.12f * (shot + 1)) { int s = shot++; Alone(v, () => Shoot("paws-turn-" + s, v, 1.6f, 1.2f, 1.6f, 34, 0.35f)); } }
             }
             D.Pet.yawOverride = null;
-            Check("it steps round on the spot", seen.Contains("turn") && went > 300, $"{went:0} degrees, paws slide {At(0.5f):0} cm/s usually, {At(0.75f):0} at three in four; {string.Join(" ", seen)}");
+            Check("it steps round on the spot", seen.Contains("turn") && went > 300 && At(0.5f) < 15 && At(0.75f) < 60, $"{went:0} degrees, paws slide {At(0.5f):0} cm/s usually, {At(0.75f):0} at three in four; {string.Join(" ", seen)}");
             yield return Secs(0.5f);
             var ring = v.Ring.position; Alone(v, () => { Close("paws-clip", ring, v.transform.right * 0.5f + Vector3.up * 0.25f + v.transform.forward * 0.1f, 26); Close("paws-clip-far", ring, v.transform.right * 1.1f + Vector3.up * 0.5f, 34); });
             var hand = FindAnyObjectByType<DogLeadView>()?.Hand ?? ring; Close("paws-hand", hand, P != null ? GameData.ToUnity(P.fwd) * 0.9f + Vector3.up * 0.2f : Vector3.forward, 30); Close("paws-hand2", hand, P != null ? -GameData.ToUnity(new HardGraft.Sim.V3(P.fwd.z, 0, -P.fwd.x)) * 0.55f + GameData.ToUnity(P.fwd) * 0.2f : Vector3.forward, 30); if (bones.FirstOrDefault(t => t.name == "eye_L") is Transform e) { Close("paws-eye3", e.position, v.transform.forward * 0.28f - v.transform.right * 0.2f, 20); Say("  eye turned " + e.localEulerAngles); }
+            // Every breed round the same corners, and a puppy.
+            foreach (var id in D.Data.breeds.Keys.Where(x => x != "german_shepherd").Append("puppy").ToArray())
+            {
+                bool pup = id == "puppy"; ctx.areas.Arrive("estate", "start", false); yield return Secs(0.3f);
+                D.Adopt(pup ? "german_shepherd" : id, D.Data.breeds[pup ? "german_shepherd" : id].coats[0], "Rex"); D.Life.months = pup ? 3 : 30; D.Life.food = D.Life.water = D.Life.rest = 0.9f;
+                yield return Until(() => D.PetView != null, 2); yield return Secs(1.1f); v = D.PetView; if (v == null) { Check(id + " turns up", false); continue; }
+                // Measured from standing square on all four.
+                Press(Key.W); yield return Secs(0.3f); Release(Key.W);
+                float stood = 0; var level = new float[4]; bool Steady() { bool ok = true; for (int i = 0; i < 4; i++) { float y = v.Ball(i).position.y; ok &= Mathf.Abs(y - level[i]) < 0.0004f; level[i] = y; } return ok; }
+                yield return Until(() => (stood = Steady() && v.Showing == "idle" && Enumerable.Range(0, 4).All(i => v.Doing(i) == "held") ? stood + Time.deltaTime : 0) > 0.35f, 6);
+                if (stood <= 0.35f) Say("  " + id + " never stood still: " + v.Showing);
+                yield return new WaitForEndOfFrame();
+                paws = new[] { v.Ball(0), v.Ball(1), v.Ball(2), v.Ball(3) }; soles = paws.Select((p, i) => { var q = v.Sole(i); q.y = v.GroundY; return p.InverseTransformPoint(q); }).ToArray();
+                Say($"  {id} standing: joints {string.Join(" ", paws.Select(p => (100 * (p.position.y - v.GroundY)).ToString("0.0")))} cm up, {v.Showing}");
+                // Sat down, its front paws take its weight.
+                var stand = paws.Select(p => p.position.y - v.GroundY).ToArray(); yield return Until(() => v.Showing == "sit", 12); yield return Secs(1.5f); yield return new WaitForEndOfFrame();
+                float off = 100 * Enumerable.Range(0, 4).Max(i => Mathf.Abs(paws[i].position.y - v.GroundY - stand[i]));
+                Check(id + " sits with its paws on the ground", v.Showing == "sit" && off < 1, $"{off:0.0} cm out at most; {v.Showing}"); Alone(v, () => Shoot("paws-sit-" + id, v, 1.7f, 0.5f, 1.2f, 32, 0.3f));
+                Press(Key.LeftShift); yield return Run(id + " round corners", new[] { Key.W, Key.D, Key.S, Key.A }, 0.8f, 20, 60); Release(Key.LeftShift);
+            }
+            yield return Have(30); v = D.PetView;
             D.WearsHarness = true; yield return Secs(0.4f); ring = v.Ring.position; Alone(v, () => Close("paws-harness", ring, v.transform.right * 0.8f + Vector3.up * 0.6f, 36));
         }
 

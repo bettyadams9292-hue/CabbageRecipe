@@ -179,9 +179,10 @@ def main():
     bpy.ops.export_scene.fbx(filepath=os.path.join(out, breed + '.fbx'), use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y',
         use_armature_deform_only=False, add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True, bake_anim_simplify_factor=.3,
         mesh_smooth_type='OFF', use_mesh_modifiers=False, path_mode='STRIP')
-    h = {b.name: b.head_local for b in B}
+    h = {b.name: b.head_local for b in B}; tip = B['hindpaw_L'].tail_local - B['hindpaw_L'].head_local
     json.dump(dict(breed=breed, triangles=[sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], withers=round(h['scapula_L'].z + .05, 3), legs=round(h['upperarm_L'].z, 3),
-                   nose=[round(-mouth.y, 3), round(mouth.z, 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)], clips=info, parts=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in all_],
+                   nose=[round(-mouth.y, 3), round(mouth.z, 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)],
+                   hindTip=[round(tip.x, 4), round(tip.z, 4), round(-tip.y, 4)], clips=info, parts=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in all_],
                    gear=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in (collar, harness)]), open(os.path.join(out, breed + '_clips.json'), 'w'), indent=1)
     print('BUILT', breed, [sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], 'clips', len(info))
 
