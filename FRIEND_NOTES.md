@@ -87,12 +87,20 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
   body. All seven have eyes that move and blink, eyelids, whiskers, nostrils, toes and claws, lips that open along their own line, teeth and tongue.
 - **4K coats**, 23 of them, painted hair by hair to fit each body, and **real fur**: 16 layers of hairs close up, 5 further off, none far away (`Dogs/Resources/Dogs/fur/Fur.shader`;
   `DogView.FurNear` and `FurMid` set how many).
-- **Movement**: 26 clips. New standing about and stepping round on the spot; walk, trot and run have hips and shoulders working against each other; tails and ears follow through. On top of
+- **Movement**: 33 clips. New standing about and stepping round on the spot; walk, trot and run have hips and shoulders working against each other; tails and ears follow through. On top of
   that the game leans them into turns, tips them on slopes, and makes them breathe, blink and look about.
 - **Paws hold the ground** (`DogView.Paws.cs`): a planted paw stays where it came down until its stride lifts it, the leg bending to reach and the body sinking to suit; it's put down where a turn
   is taking the dog, and picked up early if it's left too far behind. A sitting dog tips forward onto its front legs. `DogView.HoldPaws = false` shows the clips without it.
 - **Collar, harness and lead remodelled**: stitched webbing, buckles, D rings, name tag, sliders, padded back plate with a grab handle, and a trigger clip on the lead.
-- To look at one without playing: `HardGraft.Game.Dogs.DogStudio.Shoot(folder, "pit_bull", "blue", "side,face,close")`.
+- **Sitting, lying and sleeping rebuilt** (`Source~/hind.py`, `doganim.py`): rump on the ground, hocks flat, haunches that bulge as the leg folds, front legs straight under the chest, tail along the
+  ground behind. Each breed is measured, so none sits like another. Asleep, its neck sinks between its shoulders and its chin rests on its paws.
+- **It gets up and down properly**: sit, stand, lie and rise are clips of their own (`sitdown`, `situp`, `liedown`, `lieup`), it never slides along sat down, and it's up quickly when you set off.
+- **Left alone it keeps itself busy** (`Dogs/DogIdle.cs`): sniffs about, scratches, shakes, stretches, sits, lies, rolls onto one hip, dozes, each with its own wait so none repeats straight away. A noise brings its
+  ears round, then its head. It also notices other dogs, and goes round people instead of through them.
+- **The lead keeps off the dog**: it goes round the dog's real shape (body, head, ears, front legs), measured off the model standing at rest. Your hand lets more run when it's caught
+  round something, so it doesn't stretch. When it goes tight the dog's neck gives to it.
+- **Short coats repainted**: darker along the back, paler underneath and inside the legs, no blotches. Lids sit over the eyes so none stares.
+- To look at one without playing: `DogStudio.Round(folder, "pit_bull", "blue", "sit@0,walk@0.25")` gives six sides of each pose; or `HardGraft.Game.Dogs.DogStudio.Shoot(folder, "pit_bull", "blue", "side,face,close")`.
 
 ### Files
 - Rules: `Scripts/Sim/Dogs.cs`, `DogLife.cs`, `DogLead.cs`, `DogChecks.cs`. Small changes in `Fighter.cs`, `Combat.cs`, `Simulation.cs`.
@@ -103,9 +111,17 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 `Hard Graft > Tests > Dogs` plays the game in its own test save and writes `Logs/dogs/report.txt` and pictures. All its parts passed on the remodelled dogs: walking on the lead,
 puppy to adult sizes, toilet, eating, drinking, sleeping, coming home, dropping the lead and barking, stepping in when trained, a pack of three, the pages, save and load, every breed
 and coat (`"breeds"`), Micky's six dogs (`"micky"`). Part `"paws"` measures whether planted paws slide and whether they touch the ground, for every breed and a puppy: 1 to 5 cm/s
-running round tight corners (about 100 without the hold), 1 walking or running straight, and sitting paws within 1 cm of the ground. It fails over 20 (15 in a straight line). Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
+running round tight corners (about 100 without the hold), 1 walking or running straight, and sitting paws within 1 cm of the ground. It fails over 20 (15 in a straight line). 
+Newer parts: `"idle"` (getting up and down, nothing snaps, what it does by itself), `"lead"` (clipped on, never through the dog, slack at heel, tight at the end), `"parade"` (every breed off, running, turning, stopping, sitting
+and up again on the lead, never through your legs). A folder's old report is still there until the new run starts: use a new folder each time. Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
+
+### Known faults (being worked on)
+- The lead can cut 3 to 4 cm through the Shepherd's upright ears for a moment as it turns (part `"lead"` fails on it about half the time). The other breeds pass.
+- Once in about ten goes the Cane Corso followed when told to stay, so its lead never went tight.
+- Next: closer detail for heads, fur, collars, the clip and how your hand holds the lead.
 
 ### Not tested yet
+- A real build: `Validation/RecoveryCheck.Living.cs` (yours) stops one being made, see below. Everything above ran in the editor.
 - Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
 - Dogs in tight rooms.
 - Slopes and stairs in the town itself: there aren't any yet. `FightWorld.ground` is empty, so everyone moves at height 0. Dogs are ready for them: part `"hills"` puts up ramps (10, 20, 30 degrees)

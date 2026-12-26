@@ -4,9 +4,10 @@ Writes <breed>.fbx (LOD0-2 on the shared skeleton, every clip, a puppy and a sna
 import bpy, bmesh, sys, os, json, math
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dogmesh as D, doganim as A, straps, bodies, face, skin, detail
+import dogmesh as D, doganim as A, straps, bodies, face, skin, detail, hind
 from coat import FUR
 from mathutils import Vector
+import numpy as np
 
 BREEDS = {
     'german_shepherd': dict(corner_y=-.374, line_y=-.4417, line_z=.6215, slope=.24, front_y=-.452, half_width=.040, hinge=(-.335, .655), mesh='GermanShepherd_Mesh', rig='001_GermanShepherd_Rig'),
@@ -121,6 +122,15 @@ def shapes(o, S, line, B):
             if i in root: q = o.data.vertices[root[i]].co; k.data[i].co = v.co + fn(q) - q
             else: k.data[i].co = fn(v.co)
 
+KNEE = []
+def fold(o, sk, shape, breed):
+    """The two shapes that put right a shut back leg."""
+    for b in sk.pose.bones: b.rotation_mode = 'QUATERNION'
+    F, knee = hind.folded(o, sk, A.Solver(sk, shape), A.pose_at('sit', 0), A.apply, .026 if breed == 'german_shepherd' else .014); KNEE[:] = knee
+    for b in sk.pose.bones: b.matrix_basis.identity()
+    co = np.array([v.co[:] for v in o.data.vertices])
+    for s in 'LR': k = o.shape_key_add(name='fold_' + s, from_mix=False); k.value = 0; k.data.foreach_set('co', (co + F[s]).ravel())
+
 def lods(o, sk):
     out = [o]
     for i, r in ((1, .36), (2, .11)):
@@ -146,6 +156,7 @@ def main():
             for l in p.loop_indices: new[l].uv = old[l].uv
     # the coat painter works from this very mesh and layout
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(keep, breed + '.blend'), compress=True, copy=True)
+    hind.midline(o); hind.fix(o, sk, breed); shape = hind.measure(o, sk, breed)
     o.data.uv_layers.remove(o.data.uv_layers['Old']); B = sk.data.bones; o.name = breed; mouth = Vector((0, S['front_y'], S['line_z']))
     collar, harness, rings = straps.make(o, sk, S, D, [FUR[breed][n] / 1000 * (1 - FUR[breed]['flat']) for n in ('neck', 'body')])
     all_ = lods(o, sk)
@@ -156,6 +167,7 @@ def main():
         bpy.context.view_layer.objects.active = x; x.select_set(True)
         bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4); bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
         m = x.modifiers.new('a', 'ARMATURE'); m.object = sk; x.parent = sk
+        fold(x, sk, shape, breed)
     small = puppy_of(S, B)
     for x in (collar, harness):
         x.shape_key_add(name='Basis'); k = x.shape_key_add(name='puppy', from_mix=False); k.value = 0
@@ -164,7 +176,7 @@ def main():
             k = x.shape_key_add(name='breath', from_mix=False); k.value = 0
             for i, v in enumerate(x.data.vertices): k.data[i].co = breath(v.co, S, B)
         m = x.modifiers.new('a', 'ARMATURE'); m.object = sk; x.parent = sk
-    info = A.bake(sk, .3 if breed in ('german_shepherd', 'malinois') else 1); info['turn']['degrees'] = A.TURN
+    info = A.bake(sk, .3 if breed in ('german_shepherd', 'malinois') else 1, shape); info['turn']['degrees'] = A.TURN
     sc = bpy.context.scene; sc.render.fps = A.FPS
     for x in bpy.context.selected_objects: x.select_set(False)
     for x in all_ + [sk, collar, harness]: x.select_set(True)
@@ -182,7 +194,7 @@ def main():
     h = {b.name: b.head_local for b in B}; tip = B['hindpaw_L'].tail_local - B['hindpaw_L'].head_local
     json.dump(dict(breed=breed, triangles=[sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], withers=round(h['scapula_L'].z + .05, 3), legs=round(h['upperarm_L'].z, 3),
                    nose=[round(-mouth.y, 3), round(mouth.z, 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)],
-                   hindTip=[round(tip.x, 4), round(tip.z, 4), round(-tip.y, 4)], clips=info, parts=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in all_],
+                   hindTip=[round(tip.x, 4), round(tip.z, 4), round(-tip.y, 4)], knee=KNEE, sat=A.SATBY, up=A.UPBY, clips=info, parts=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in all_],
                    gear=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in (collar, harness)]), open(os.path.join(out, breed + '_clips.json'), 'w'), indent=1)
     print('BUILT', breed, [sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], 'clips', len(info))
 

@@ -251,13 +251,18 @@ namespace HardGraft.Game.Dogs
             if (p.lead && Lead == null) Clip();
             else if (!p.lead && Lead != null) { UnityEngine.Object.Destroy(Lead.gameObject); Lead = null; }
 
+            p.settled = PetView.Settled && !p.inTrouble;
+            PetView.spry = Life.Stage.id == "puppy" ? 1.25f : Life.Stage.id == "old" ? 0.72f : 1;
             Senses(inside);
-            if (p.inTrouble) { still = 0; return; }
+            if (p.inTrouble) { still = 0; fidget = null; PetView.hurry = false; return; }
             var vel = Ctx.Player.vel;
             bool moving = new Vector2(vel.x, vel.z).magnitude > 0.4f;
             still = moving ? 0 : still + dt;
+            PetView.hurry = moving && !p.stay;
             if (moving && !inside) { walked += hours; if (walked > 0.25f) { Life.Play(walked * 0.5f); walked = 0; } }
             Ask(inside);
+            Stretch(moving);
+            if (job == "nose" && moving) StopJob();
             if (job != null) { Work(dt, inside); return; }
 
             // It goes when it needs to and can.
@@ -269,7 +274,7 @@ namespace HardGraft.Game.Dogs
             bool late = h >= 22 || h < 6;
             if (home && still > 8 && (Life.rest < 0.3f || late && Life.rest < 0.97f)) Life.asleep = true;
             else if (!home || still < 0.1f || Life.rest >= 0.99f) Life.asleep = false;
-            p.doing = Life.asleep ? "sleep" : still > 22 ? "lie" : still > 4 ? "sit" : null;
+            p.doing = AtEase(dt, inside);
         }
 
         void Bring()
@@ -380,6 +385,10 @@ namespace HardGraft.Game.Dogs
                         else Life.Drink();
                         StopJob();
                     }
+                    break;
+                case "nose":
+                    p.doing = "sniff";
+                    if (busy > nosing) StopJob();
                     break;
                 default:
                     p.doing = job;

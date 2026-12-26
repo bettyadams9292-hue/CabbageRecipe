@@ -26,7 +26,7 @@ namespace HardGraft.Game.Dogs
         Transform model, neck1, neck2, head, jaw, tongue, pelvis, chest;
         readonly Transform[] ears = new Transform[2], fore = new Transform[2], hind = new Transform[2];
         readonly Transform[] eyes = new Transform[2], tail = new Transform[4];
-        readonly List<(SkinnedMeshRenderer smr, int puppy, int snarl, int blink, int breath)> skins = new List<(SkinnedMeshRenderer, int, int, int, int)>();
+        readonly List<(SkinnedMeshRenderer smr, int puppy, int snarl, int blink, int breath, int foldL, int foldR)> skins = new List<(SkinnedMeshRenderer, int, int, int, int, int, int)>();
         readonly Quaternion[] eyeRest = new Quaternion[2];
         Quaternion facing = Quaternion.identity;
         float turnRate, turnPhase, turnDegrees = 48, lean, tailAt, tailV, eyeYaw, eyePitch, glance, glanceT, blinkT, blinkIn = 2, lids, breathPhase;
@@ -46,7 +46,9 @@ namespace HardGraft.Game.Dogs
         public Transform Chest => chest;
         public Transform Pelvis => pelvis;
         public Transform Neck => neck2;
+        public Transform Belly { get; private set; }
         public Transform Head => head;
+        public Transform Fore(int side) => fore[side];
         public float GroundY { get; private set; }
         /// <summary>The clip it's showing most, for tests.</summary>
         public string Showing { get; private set; }
@@ -146,7 +148,7 @@ namespace HardGraft.Game.Dogs
         /// <summary>What a dog's body is drawn with, piece by piece, at a level of detail; then the fur.</summary>
         public static Material[] Skins(string model, string coat, JObject info, int lod)
         {
-            string look = coat == "blue" || coat == "grey" || coat == "grey_white" ? "grey" : coat == "chocolate" || coat == "red" ? "amber" : "brown";
+            string look = coat == "blue" || coat == "grey" || coat == "grey_white" ? "grey" : coat == "chocolate" ? "amber" : "brown";
             Material Part(string n) => n switch
             {
                 "Coat" => Coat(model, coat),
@@ -193,7 +195,7 @@ namespace HardGraft.Game.Dogs
             var go = Instantiate(prefab, transform, false);
             model = go.transform;
             Transform B(string n) { foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name == n) return t; Debug.LogWarning("[dogs] " + b.id + " has no " + n); return model; }
-            pelvis = B("pelvis"); chest = B("chest"); neck1 = B("neck1"); neck2 = B("neck2"); head = B("head"); jaw = B("jaw"); tongue = B("tongue");
+            pelvis = B("pelvis"); chest = B("chest"); neck1 = B("neck1"); neck2 = B("neck2"); Belly = B("spine2"); head = B("head"); jaw = B("jaw"); tongue = B("tongue");
             for (int i = 0; i < 2; i++) { var s = i == 0 ? "_L" : "_R"; ears[i] = B("ear1" + s); eyes[i] = B("eye" + s); fore[i] = B("upperarm" + s); hind[i] = B("thigh" + s); }
             for (int i = 0; i < 4; i++) tail[i] = B("tail" + (i + 1));
             // Unity brings the model in facing back the way; a dog looks along +Z like everyone else.
@@ -204,7 +206,10 @@ namespace HardGraft.Game.Dogs
             foreH = H(fore[0]); hindH = H(hind[0]); pelvisH = H(pelvis);
 
             var info = JObject.Parse(Resources.Load<TextAsset>(Path(b.model) + "_clips").text);
+            hood = Hood(b.model);
             FindPaws(B, info["hindTip"]);
+            if (info["knee"] is JArray kn && kn.Count == 2) { kneeOpen = (float)kn[0] - 25; kneeShut = (float)kn[1]; }
+            satBy = (float?)info["sat"] ?? satBy; upBy = (float?)info["up"] ?? upBy;
             var lods = new Renderer[3];
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
@@ -218,7 +223,7 @@ namespace HardGraft.Game.Dogs
                 }
                 if (c) collar = smr.gameObject;
                 if (h) harness = smr.gameObject;
-                skins.Add((smr, Shape(smr, "puppy"), Shape(smr, "snarl"), Shape(smr, "blink"), Shape(smr, "breath")));
+                skins.Add((smr, Shape(smr, "puppy"), Shape(smr, "snarl"), Shape(smr, "blink"), Shape(smr, "breath"), Shape(smr, "fold_L"), Shape(smr, "fold_R")));
             }
             if (lods[0] != null && lods[1] != null && lods[2] != null)
             {
@@ -282,7 +287,7 @@ namespace HardGraft.Game.Dogs
         /// <summary>Something's caught its attention. ears: 1 pricked, 0 easy, -1 flat back.</summary>
         public void Attend(Vector3? at, float ears) { attend = at; earWant = ears; }
         Vector3? attend;
-        float earWant, earNow;
+        float earWant, earNow; readonly float[] earTurn = new float[2];
         /// <summary>How tall it stands at the shoulder, grown.</summary>
         public float Height => foreH;
 
@@ -345,13 +350,63 @@ namespace HardGraft.Game.Dogs
             Look(f, d, dt);
             Breathe(snarl, dt);
             float chestful = (0.5f - 0.5f * Mathf.Cos(breathPhase * 2 * Mathf.PI)) * Mathf.Lerp(0.6f, 1, puffed);
+            float foldL = Shut(2), foldR = Shut(3);
             foreach (var s in skins)
             {
+                if (s.foldL >= 0) s.smr.SetBlendShapeWeight(s.foldL, foldL * 100);
+                if (s.foldR >= 0) s.smr.SetBlendShapeWeight(s.foldR, foldR * 100);
                 if (s.blink >= 0) s.smr.SetBlendShapeWeight(s.blink, lids * 100);
                 if (s.breath >= 0) s.smr.SetBlendShapeWeight(s.breath, chestful * 100);
                 if (s.puppy >= 0) s.smr.SetBlendShapeWeight(s.puppy, Mathf.Clamp01((1 - growth.muzzle) / 0.3f) * 100);
                 if (s.snarl >= 0) s.smr.SetBlendShapeWeight(s.snarl, Mathf.Clamp01(snarl) * 100);
             }
+        }
+
+        float kneeOpen = 90, kneeShut = 42, satBy = 0.42f, upBy = 0.52f;
+        /// <summary>How far shut a back leg is, 0..1: its thigh and shin squash together into one round haunch.</summary>
+        float Shut(int i)
+        {
+            var p = paws[i]; if (p == null) return 0;
+            return Mathf.InverseLerp(kneeOpen, kneeShut, Vector3.Angle(p.a.position - p.b.position, p.c.position - p.b.position));
+        }
+
+        // ------------------------------------------------------------ up, sat or lying, and getting from one to another
+
+        /// <summary>0 on its feet, 1 sat, 2 lying.</summary>
+        int posture;
+        string shift; float shiftT, shiftEnd, shiftFade; int shiftTo;
+        /// <summary>How quick it is to get up and down: an old dog takes its time.</summary>
+        public float spry = 1;
+        /// <summary>You're off, and it's not to be left behind.</summary>
+        public bool hurry;
+        /// <summary>It's sat or lying, or not far enough up to walk yet.</summary>
+        public bool Settled => posture != 0 && shift == null || shift != null && !(shiftTo == 0 && shiftT > ShiftFeet);
+        /// <summary>Whether it's half way between, for tests.</summary>
+        public string Shifting => shift;
+        /// <summary>When its back end's up, getting up: from there it can walk off.</summary>
+        float ShiftFeet => shift == "lieup" ? Mathf.Lerp(upBy, 1, hurry ? 0.36f : 0.60f) : hurry ? 0.45f : 0.60f;
+        public bool Knows(string clip) => clips.ContainsKey(clip);
+        static int PostureOf(string act) => act == "sit" || act == "scratch" ? 1 : act == "lie" || act == "rest" || act == "sleep" ? 2 : 0;
+
+        /// <summary>True while it's getting up or down.</summary>
+        bool Shift(string act, float dt)
+        {
+            int want = PostureOf(act); bool off = want == 0 && (hurry || Mathf.Abs(speed) > 0.25f);
+            if (shift == null)
+            {
+                if (want == posture || !clips.ContainsKey("sitdown")) { posture = want; return false; }
+                shiftTo = want; shiftT = 0; shiftEnd = 1;
+                if (posture == 0) shift = want == 1 ? "sitdown" : "liedown";
+                else if (posture == 1) { shift = want == 0 ? "situp" : "liedown"; if (want == 2) shiftT = satBy; }
+                else { shift = "lieup"; if (want == 1) shiftEnd = upBy; }
+            }
+            // It was only starting to go down: it thinks better of it.
+            if (want == 0 && posture == 0 && shiftT < 0.22f) { shift = null; return false; }
+            float quick = spry * (off ? shift == "lieup" ? 2.8f : 1.9f : want == 0 && shiftTo != 0 ? 1.7f : 1);
+            shiftT += dt * quick / clips[shift].seconds;
+            if (shiftT >= shiftEnd || shiftTo == 0 && off && shiftT > ShiftFeet + 0.12f) { posture = shiftTo; shift = null; return PostureOf(act) != posture && Shift(act, 0); }
+            Want(shift, 1, shiftT);
+            return true;
         }
 
         /// <summary>Its weight in a turn: it leans in as it runs, its body and neck go round first and its tail comes after.</summary>
@@ -395,11 +450,17 @@ namespace HardGraft.Game.Dogs
             blinkT += dt;
             if (blinkT > blinkIn + 0.20f) { blinkT = 0; blinkIn = Random.value < 0.15f ? 0.15f : Random.Range(1.6f, 6.5f); }
             float b = Mathf.Clamp01((blinkT - blinkIn) / 0.20f), blink = blinkT > blinkIn ? Mathf.Sin(Mathf.PI * Mathf.Sqrt(b)) : 0;
-            float rest = Showing == "sleep" ? 1 : Showing == "lie" ? 0.22f : Showing == "happy" ? 0.35f : Showing == "hit" ? 0.7f : 0.28f * Mathf.Clamp01(snarl);
+            float rest = Showing == "sleep" ? 1 : Showing == "lie" || Showing == "rest" ? 0.22f : Showing == "happy" ? 0.35f : Showing == "hit" ? 0.7f : 0.28f * Mathf.Clamp01(snarl);
             resting = Mathf.MoveTowards(resting, rest, dt * (Showing == "hit" ? 9 : 1.4f));
-            lids = Mathf.Max(resting, blink);
+            // Something's got its attention: they lift.
+            lids = Mathf.Max(resting, blink, hood * (1 - 0.6f * Mathf.Clamp01(earNow)));
         }
-        float resting;
+        float resting, hood, turning;
+        /// <summary>Which way the lead's pulling its collar, and how hard (0..1).</summary>
+        public Vector3 pull;
+        Vector3 tug;
+        /// <summary>How far its top lids sit over its eyes at rest: a bull breed's are heavy, and wide open it looks startled.</summary>
+        public static float Hood(string model) => model == "staffie" || model == "pit_bull" || model == "xl_bully" ? 0.24f : model == "cane_corso" || model == "rottweiler" ? 0.14f : 0.06f;
         /// <summary>How shut its eyes are, 0..1; how far it's leaning, degrees. For tests.</summary>
         public float Lids => lids;
         public float Lean => lean;
@@ -426,9 +487,13 @@ namespace HardGraft.Game.Dogs
                 else if (d.pet != null && d.pet.doing != null && (d.pet.errand == null || d.pet.arrived) && clips.ContainsKey(d.pet.doing)) act = d.pet.doing;
                 if (barkT < clips["bark"].seconds && (act == null || act == "growl" || act == "idle")) act = "bark";
             }
-            // It gets up to turn round.
+            // It gets up to turn round, and it's done turning before it sits.
+            turning = Mathf.Abs(turnRate) > 14 ? 0.35f : turning - dt;
+            if (turning > 0 && posture == 0 && shift == null && PostureOf(act) != 0) act = null;
             turnPhase = Mathf.Repeat(turnPhase - turnRate * dt / turnDegrees, 1);
             if (act == "idle" || act == "sit" && Mathf.Abs(turnRate) > 45) act = null;
+            if (act == "lunge" || act == "hold" || act == "hit" || act == "down" || act == "getup") { posture = 0; shift = null; }
+            else if (Shift(act, dt)) { if (lastAct != shift) shiftFade = lastAct == "sniff" || lastAct == "eat" || lastAct == "drink" || lastAct == "shake" ? 0.45f : 0.18f; lastAct = shift; actT = 0; return shiftFade; }
             if (act != lastAct) { lastAct = act; actT = 0; }
             actT += dt;
 
@@ -446,7 +511,9 @@ namespace HardGraft.Game.Dogs
                 else if (act == "hit") { t = f.stateFrame / (float)Mathf.Max(14, f.stateDuration); fade = 0.05f; }
                 else if (act == "down") { t = f.stateFrame / 26f; fade = 0.07f; }
                 else if (act == "getup") t = f.stateFrame / (float)Mathf.Max(1, f.stateDuration);
-                else if (act == "sit" || act == "lie" || act == "sleep") fade = 0.55f;
+                else if (act == "sit") fade = 0.30f;
+                else if (act == "lie" || act == "rest" || act == "sleep") fade = 0.9f;
+                else if (act == "scratch" || act == "stretch") fade = 0.22f;
                 else if (act == "eat" || act == "drink" || act == "sniff") fade = 0.35f;
                 Want(act, 1, t);
                 return fade;
@@ -490,7 +557,7 @@ namespace HardGraft.Game.Dogs
         void Look(Fighter f, DogBody d, float dt)
         {
             float wantYaw = 0, wantPitch = 0;
-            bool free = Showing == "idle" || Showing == "sit" || Showing == "lie" || Showing == "growl" || Showing == "walk" || Showing == "trot" || Showing == "stalk" || Showing == "bark";
+            bool free = Showing == "idle" || Showing == "sit" || Showing == "lie" || Showing == "rest" || Showing == "sitdown" || Showing == "situp" || Showing == "growl" || Showing == "walk" || Showing == "trot" || Showing == "stalk" || Showing == "bark";
             if (free && (attend != null || d.watching != null))
             {
                 var to = (attend ?? GameData.ToUnity(d.watching.pos) + Vector3.up * (GroundY + 1.45f)) - head.position;
@@ -507,6 +574,13 @@ namespace HardGraft.Game.Dogs
             float lead = free ? Mathf.Clamp(turnRate * 0.08f, -22, 22) * (Showing == "idle" ? 0.5f : 1) : 0, nose = Mathf.Clamp(lookYaw + lead, -80, 80);
             void Turn(Transform b, float share) => b.rotation = Quaternion.AngleAxis(nose * share, transform.up) * Quaternion.AngleAxis(lookPitch * share, transform.right) * b.rotation;
             Turn(neck1, 0.3f); Turn(neck2, 0.3f); Turn(head, 0.4f);
+            // The lead's gone tight: its neck gives that way, and it holds its head level against it.
+            tug = Vector3.Lerp(tug, pull, 1 - Mathf.Exp(-9 * dt));
+            if (tug.sqrMagnitude > 0.0004f)
+            {
+                var give = Vector3.Cross(neck2.position - neck1.position, tug); float sink = 13 * Mathf.Min(1, tug.magnitude);
+                var level = head.rotation; neck1.rotation = Quaternion.AngleAxis(sink, give.normalized) * neck1.rotation; head.rotation = Quaternion.Slerp(head.rotation, level, 0.7f);
+            }
             // Its eyes get there before its head does; with nothing to watch they flick about.
             glanceT -= dt;
             if (glanceT < 0) { glanceT = Random.Range(0.5f, 2.6f); glance = Random.Range(-13f, 13f); }
@@ -515,6 +589,9 @@ namespace HardGraft.Game.Dogs
             eyePitch = Mathf.Lerp(eyePitch, Mathf.Clamp(wantPitch - lookPitch, -9, 9), quick);
             foreach (var eye in eyes) if (eye != model) eye.rotation = Quaternion.AngleAxis(eyeYaw, transform.up) * Quaternion.AngleAxis(eyePitch, transform.right) * eye.rotation;
             earNow = Mathf.Lerp(earNow, d.mode == "warn" || d.mode == "behind" ? -0.6f : earWant, 1 - Mathf.Exp(-9 * dt));
+            // An ear goes round to a sound before its head does.
+            float cock = Mathf.Clamp(wantYaw - lookYaw, -45, 45) * 0.55f;
+            for (int i = 0; i < 2; i++) { earTurn[i] = Mathf.Lerp(earTurn[i], cock * (cock < 0 == (i == 0) ? 1 : 0.35f), 1 - Mathf.Exp(-16 * dt)); if (Mathf.Abs(earTurn[i]) > 0.5f) ears[i].rotation = Quaternion.AngleAxis(earTurn[i], head.up) * ears[i].rotation; }
             if (Mathf.Abs(earNow) > 0.01f) foreach (var ear in ears) ear.rotation = Quaternion.AngleAxis(earNow > 0 ? earNow * 10 : earNow * 38, transform.right) * ear.rotation;
             puffed = Mathf.Clamp01(puffed + (Mathf.Abs(speed) > 2.6f * growth.size ? dt / 9 : -dt / 25));
             float pant = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.12f, 0.55f, puffed)) * (free && Showing != "growl" && Showing != "bark" && Showing != "stalk" ? 1 : 0);

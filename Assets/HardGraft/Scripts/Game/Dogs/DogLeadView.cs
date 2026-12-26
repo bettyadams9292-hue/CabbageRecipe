@@ -147,14 +147,111 @@ namespace HardGraft.Game.Dogs
             void Body(Transform a, Transform b, float r) { if (a != null && b != null) lead.bodies.Add(new DogLead.Capsule { a = S(a.position), b = S(b.position), r = r }); }
             for (int i = 0; i < 2; i++) { Body(hips[i], knees[i], 0.075f); Body(knees[i], ankles[i], 0.055f); }
             float z = dog.Size;
-            Body(dog.Chest, dog.Pelvis, 0.115f * z);
+            if (girth == null || Mathf.Abs(girthFor - z) > 0.03f) Measure(z);
+            for (int i = 0; i + 1 < girth.Length; i++)
+            {
+                // From neck to rump, as thick as it is there.
+                var (g, h) = (girth[i], girth[i + 1]);
+                Vector3 a = g.bone.TransformPoint(g.at), b = h.bone.TransformPoint(h.at), c = g.bone.TransformPoint(g.low), d = h.bone.TransformPoint(h.low);
+                float r = (Mathf.Min(g.r, h.r) + (g.r + h.r) / 2) / 2;
+                lead.bodies.Add(new DogLead.Capsule { a = S(a), b = S(b), r = r }); lead.bodies.Add(new DogLead.Capsule { a = S(c), b = S(d), r = r });
+                lead.bodies.Add(new DogLead.Capsule { a = S(b), b = S(d), r = h.r });
+            }
+            for (int i = 0; i < 2; i++) { var arm = dog.Fore(i); var elbow = arm.GetChild(0); Body(arm, elbow, 0.062f * z); }
+            for (int i = 0; i < skull.Length; i++)
+            {
+                // Its head, from the back of its skull to its nose: brow above, jowls below.
+                var g = skull[i]; Vector3 a = dog.Head.TransformPoint(g.at), c = dog.Head.TransformPoint(g.low);
+                Body2(a, c, g.r);
+                if (i + 1 == skull.Length) break;
+                var h = skull[i + 1]; float r = (g.r + h.r) / 2;
+                Body2(a, dog.Head.TransformPoint(h.at), r); Body2(c, dog.Head.TransformPoint(h.low), r);
+            }
+            for (int i = 0; i < 4; i += 2)
+            {
+                if (ears[i] == null || ears[i + 1] == null) continue;
+                Vector3 a = ears[i].position, b = ears[i + 1].position; Body2(a, b, 0.030f * z); Body2(b, b + (b - a) * 0.6f, 0.020f * z);
+            }
+            void Body2(Vector3 a, Vector3 b, float r) => lead.bodies.Add(new DogLead.Capsule { a = S(a), b = S(b), r = r });
             float gy = you.transform.position.y, gd = dog.GroundY;
             Vector2 y2 = new Vector2(you.transform.position.x, you.transform.position.z), d2 = new Vector2(dog.transform.position.x, dog.transform.position.z);
             var line = d2 - y2; float len = Mathf.Max(0.01f, line.sqrMagnitude);
             if (you.fighter.pos.y > 0.01f) gy -= you.fighter.pos.y;
             lead.ground = (x, zz) => Mathf.Lerp(gy, gd, Vector2.Dot(new Vector2(x, zz) - y2, line) / len);
             if (dt > 0) lead.Step(dt, S(Hand), S(ring));
+            dog.pull = lead.Held ? (Hand - ring).normalized * lead.Tension : Vector3.zero;
             Draw();
+        }
+
+
+        (Transform bone, Vector3 at, Vector3 low, float r)[] girth; float girthFor; readonly (Vector3 at, Vector3 low, float r)[] skull = new (Vector3, Vector3, float)[3];
+        readonly Transform[] ears = new Transform[4];
+        /// <summary>Its skin as modelled, in the mesh's own space. The points themselves can't be read in a build, so a copy is stood at rest and drawn off.</summary>
+        static Vector3[] AtRest(SkinnedMeshRenderer skin, Matrix4x4[] bind)
+        {
+            var go = new GameObject("Rest"); var copy = go.AddComponent<SkinnedMeshRenderer>(); copy.enabled = false; copy.sharedMesh = skin.sharedMesh;
+            var stood = new Transform[bind.Length];
+            for (int i = 0; i < bind.Length; i++)
+            {
+                var t = stood[i] = new GameObject("b").transform; var w = bind[i].inverse; t.SetParent(go.transform, false);
+                t.localPosition = w.GetColumn(3); t.localRotation = w.rotation; t.localScale = w.lossyScale;
+            }
+            copy.bones = stood; copy.rootBone = stood[0];
+            for (int i = 0; i < skin.sharedMesh.blendShapeCount; i++) if (skin.sharedMesh.GetBlendShapeName(i).EndsWith("puppy")) copy.SetBlendShapeWeight(i, skin.GetBlendShapeWeight(i));
+            var m = new Mesh(); copy.BakeMesh(m, true); var v = m.vertices; Destroy(m); Destroy(go); return v;
+        }
+
+        /// <summary>How thick this dog is at its head, neck, chest, ribs and rump, off its own skin as the model stands at rest: it may be turning, sniffing or lying down when the lead goes on.</summary>
+        void Measure(float size)
+        {
+            girthFor = size;
+            SkinnedMeshRenderer skin = null;
+            foreach (var s in dog.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (s.name.EndsWith("LOD2")) skin = s;
+            var bones = new[] { dog.Neck, dog.Chest, dog.Belly, dog.Pelvis };
+            girth = new (Transform, Vector3, Vector3, float)[bones.Length];
+            // Everything here is in the dog's own space: ahead is z, up is y, as big as it is now.
+            Vector3[] v = null; var toDog = Matrix4x4.identity; Transform[] rig = null; Matrix4x4[] bind = null;
+            if (skin != null)
+            {
+                toDog = Matrix4x4.Scale(Vector3.one * size) * dog.transform.worldToLocalMatrix * skin.transform.localToWorldMatrix;
+                rig = skin.bones; bind = skin.sharedMesh.bindposes; v = AtRest(skin, bind);
+                foreach (var t in rig) for (int i = 0; i < 4; i++) if (t != null && t.name == new[] { "ear1_L", "ear2_L", "ear1_R", "ear2_R" }[i]) ears[i] = t;
+                for (int i = 0; i < v.Length; i++) v[i] = toDog.MultiplyPoint3x4(v[i]);
+            }
+            Matrix4x4 Into(Transform bone) { int i = rig == null ? -1 : System.Array.IndexOf(rig, bone); return i < 0 ? bone.worldToLocalMatrix * dog.transform.localToWorldMatrix * Matrix4x4.Scale(Vector3.one / size) : bind[i] * toDog.inverse; }
+            Vector3 At(Transform bone) => Into(bone).inverse.MultiplyPoint3x4(Vector3.zero);
+            var inHead = Into(dog.Head); float headSize = dog.Head.localScale.x;
+            // Its head in three slices, as deep and as wide as it is there; not its ears.
+            var root = At(dog.Head); float nose = 0.16f * size;
+            if (v != null) { nose = 0; foreach (var p in v) { var d = p - root; if (d.magnitude < 0.34f * size) nose = Mathf.Max(nose, d.z); } }
+            for (int i = 0; i < skull.Length; i++)
+            {
+                float z = nose * (0.25f + 0.28f * i), lo = 0, hi = -1, wide = 0;
+                if (v != null) foreach (var p in v)
+                {
+                    var d = p - root; if (Mathf.Abs(d.z - z) > 0.02f * size || Mathf.Abs(d.x) > 0.13f * size || d.y > 0.11f * size || d.y < -0.16f * size) continue;
+                    lo = hi < lo ? d.y : Mathf.Min(lo, d.y); hi = Mathf.Max(hi, d.y); wide = Mathf.Max(wide, Mathf.Abs(d.x));
+                }
+                if (hi <= lo) { lo = -0.05f * size; hi = 0.03f * size; wide = 0.04f * size; }
+                float r = Mathf.Min(wide, (hi - lo) / 2);
+                skull[i] = (inHead.MultiplyPoint3x4(root + new Vector3(0, hi - r, z)), inHead.MultiplyPoint3x4(root + new Vector3(0, lo + r, z)), r * headSize);
+            }
+            for (int b = 0; b < bones.Length; b++)
+            {
+                var at = At(bones[b]); var along = ((b == 0 ? at : At(bones[b - 1])) - (b == 0 ? At(bones[1]) : at)).normalized; var into = Into(bones[b]);
+                var low = Vector3.positiveInfinity; var high = Vector3.negativeInfinity; var side = Vector3.Cross(Vector3.up, along).normalized; var up = Vector3.Cross(along, side); int n = 0;
+                if (v != null) foreach (var p in v)
+                {
+                    var d = p - at; float x = Vector3.Dot(d, side), y = Vector3.Dot(d, up);
+                    if (Mathf.Abs(Vector3.Dot(d, along)) > 0.035f * size || Mathf.Abs(x) > 0.22f * size || y < -0.26f * size || y > 0.2f * size) continue;
+                    var q = new Vector3(x, y, 0); low = Vector3.Min(low, q); high = Vector3.Max(high, q); n++;
+                }
+                if (n < 6) { girth[b] = (bones[b], Vector3.zero, Vector3.zero, 0.10f * size); continue; }
+                // A round as wide as it is there up against its back, and another down at its brisket.
+                float r = Mathf.Min((high.x - low.x) / 2, (high.y - low.y) / 2);
+                var mid = at + side * ((low.x + high.x) / 2);
+                girth[b] = (bones[b], into.MultiplyPoint3x4(mid + up * (high.y - r)), into.MultiplyPoint3x4(mid + up * (low.y + r)), r);
+            }
         }
 
         /// <summary>Your arm: hand by your hip with the lead in it, drawn toward the dog as it pulls.</summary>
@@ -256,6 +353,6 @@ namespace HardGraft.Game.Dogs
         }
         static Mesh snap;
 
-        void OnDestroy() { if (mesh != null) Destroy(mesh); if (loopMesh != null) Destroy(loopMesh); }
+        void OnDestroy() { if (dog != null) dog.pull = Vector3.zero; if (mesh != null) Destroy(mesh); if (loopMesh != null) Destroy(loopMesh); }
     }
 }

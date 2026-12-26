@@ -30,6 +30,7 @@ namespace HardGraft.Game.Dogs
             if (Time.time >= nextLook)
             {
                 nextLook = Time.time + 0.2f;
+                About(me);
                 bool pup = Life.Stage.id == "puppy";
                 float heed = Mathf.Lerp(1, 0.45f, Life.training);   // how easily it's taken off what it's doing
                 string what = ""; Vector3 at = default; float ears = 0;
@@ -77,6 +78,13 @@ namespace HardGraft.Game.Dogs
                 if (what == "person" && Time.time < boredUntil) what = "";
                 if (what == "person" && Noticing != "person") noticedUntil = Time.time + Random.Range(1.5f, 4f) * (pup ? 1.6f : 1);
                 if (what == "person" && Time.time > noticedUntil) { what = ""; boredUntil = Time.time + Random.Range(2f, 5f); }
+                // Another dog about is the most interesting thing in the street.
+                if (what == "" || what == "person")
+                {
+                    Fighter mate = null; float by = 9;
+                    foreach (var o in Ctx.world.Sim.fighters) if (o != Pet && o.dog != null && !o.dog.gone && Pet.DistTo(o) < by) { by = Pet.DistTo(o); mate = o; }
+                    if (mate != null) { what = "dog"; at = GameData.ToUnity(mate.pos) + Vector3.up * 0.5f; ears = 1; }
+                }
                 Noticing = what;
                 PetView.Attend(what == "" ? (Vector3?)null : at, ears);
             }

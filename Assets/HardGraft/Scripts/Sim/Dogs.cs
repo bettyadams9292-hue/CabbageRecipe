@@ -122,6 +122,10 @@ namespace HardGraft.Sim
         /// <summary>It took a beating and is out of it until you've looked after it.</summary>
         public bool hurt;
         public bool inTrouble;
+        /// <summary>It's sat or lying down: it has to get up before it can go anywhere.</summary>
+        public bool settled;
+        /// <summary>People and things to go round, not through (set by the game).</summary>
+        public readonly List<V3> around = new List<V3>();
     }
 
     /// <summary>
@@ -500,7 +504,7 @@ namespace HardGraft.Sim
                 var gap = V2.Between(f.pos, p.errand.Value);
                 p.arrived = gap.Length < 0.22f;
                 if (p.arrived && p.toward != null) d.face = V2.Between(f.pos, p.toward.Value).Normalized(f.fwd);
-                if (!p.arrived) { Go(f, gap.Normalized(f.fwd), Math.Min(d.breed.trot * pace, 0.6f + gap.Length * 2)); d.face = d.want.Normalized(f.fwd); }
+                if (!p.arrived && !p.settled) { Go(f, Round(f, p, gap), Math.Min(d.breed.trot * pace, 0.6f + gap.Length * 2)); d.face = d.want.Normalized(f.fwd); }
             }
             else if (p.stay) d.Mode("stay");
             else
@@ -513,9 +517,9 @@ namespace HardGraft.Sim
                 // Stood still, it stays where it is, so you can turn round to it.
                 if (yours > 0.3f ? gap.Length > 0.12f : dist > 1.25f)
                 {
-                    float speed = Math.Min(yours + gap.Length * 1.8f, d.breed.run * pace);
-                    Go(f, gap.Normalized(f.fwd), speed);
-                    d.face = yours > 0.3f && gap.Length < 0.5f ? you.fwd : d.want.Normalized(f.fwd);
+                    float speed = p.settled ? 0 : Math.Min(yours + gap.Length * 1.8f, d.breed.run * pace);
+                    if (!p.settled) Go(f, Round(f, p, gap), speed);
+                    d.face = p.settled ? f.fwd : yours > 0.3f && gap.Length < 0.5f ? you.fwd : d.want.Normalized(f.fwd);
                 }
                 else d.face = yours > 0.3f ? you.fwd : f.fwd;
             }
@@ -533,6 +537,26 @@ namespace HardGraft.Sim
             // Lost you altogether (off the lead, round a building): it finds you.
             else if (dist > 25 && !p.stay) { f.pos = new V3(you.pos.x - you.fwd.x * 1.2f, 0, you.pos.z - you.fwd.z * 1.2f); f.prevPos = f.pos; }
             return false;
+        }
+
+        /// <summary>
+        /// Its way there, bent round anyone stood in it: whoever's within a stride of the straight line, and nearer than
+        /// where it's going, is passed on whichever side it's already on.
+        /// </summary>
+        static V2 Round(Fighter f, DogPet p, V2 gap)
+        {
+            var dir = gap.Normalized(f.fwd); float far = gap.Length;
+            var way = dir;
+            void Past(V3 o, float room)
+            {
+                var to = V2.Between(f.pos, o);
+                float along = V2.Dot(to, dir), off = V2.Dot(to, dir.Right);
+                if (along < 0.05f || along > Math.Min(far, 1.6f) || Math.Abs(off) > room) return;
+                way = way + dir.Right * ((off > 0 ? -1 : 1) * 1.7f * (1 - Math.Abs(off) / room * 0.6f) * (1 - along / 2.2f));
+            }
+            foreach (var o in p.around) Past(o, 0.5f);
+            Past(p.owner.pos, 0.42f);
+            return way.Normalized(dir);
         }
 
         /// <summary>Not ready to fight: it keeps you between it and them, facing them, barking its head off.</summary>

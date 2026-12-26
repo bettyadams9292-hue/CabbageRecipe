@@ -34,6 +34,8 @@ namespace HardGraft.Sim
         /// <summary>The height of the ground under a point (default flat at 0).</summary>
         public Func<float, float, float> ground = (x, z) => 0;
         public readonly List<Capsule> bodies = new List<Capsule>();
+        /// <summary>Where those were last time, and where they are part way there: they move through a frame as the two ends do, so a quick turn of the head pushes the strap aside instead of landing in it.</summary>
+        readonly List<Capsule> were = new List<Capsule>(), now = new List<Capsule>();
 
         const float STEP = 1f / 240;
         const int PASSES = 20;
@@ -78,8 +80,11 @@ namespace HardGraft.Sim
             }
             acc = 0;
             Tension = 0;
+            Settle();
             placed = true;
         }
+
+        void Settle() { were.Clear(); were.AddRange(bodies); }
 
         float Gather(float span) => Math.Max(shortest, Math.Min(length, span * 1.12f + 0.12f));
 
@@ -104,15 +109,21 @@ namespace HardGraft.Sim
             Out += Math.Max(-0.9f * dt, Math.Min(5f * dt, want - Out));
             segment = Out / (points.Length - 1);
             var c0 = collar;
+            if (were.Count != bodies.Count) Settle();
             for (int s = 1; s <= steps; s++)
             {
                 float t = s / (float)steps;
                 if (Held) hand = Lerp(h0, handAt, t);
                 collar = Lerp(c0, collarAt, t);
+                now.Clear();
+                for (int i = 0; i < bodies.Count; i++) now.Add(new Capsule { a = Lerp(were[i].a, bodies[i].a, t), b = Lerp(were[i].b, bodies[i].b, t), r = bodies[i].r });
                 Sub();
             }
+            Settle();
+            // Caught round something it's longer than the straight line: your hand lets that much more run.
+            if (Held) Out = Math.Min(length, Math.Max(Out, Laid * 0.995f));
             float span = Dist(points[0], collar);
-            float tight = Held ? (span / length - 0.93f) / 0.07f : 0;
+            float tight = Held ? (span / length - 0.78f) / 0.10f : 0;
             tight = tight < 0 ? 0 : tight > 1 ? 1 : tight;
             Tension += (tight - Tension) * (1 - (float)Math.Exp(-12 * dt));
         }
@@ -170,7 +181,7 @@ namespace HardGraft.Sim
 
         void Outside(ref V3 p)
         {
-            foreach (var c in bodies)
+            foreach (var c in now)
             {
                 float x = c.b.x - c.a.x, y = c.b.y - c.a.y, z = c.b.z - c.a.z;
                 float l = x * x + y * y + z * z;

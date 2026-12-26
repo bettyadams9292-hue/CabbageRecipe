@@ -84,7 +84,9 @@ class Skin:
         # --- which triangle each texel is on, and where in it
         tri = np.full((N, N), -1, np.int32); bu, bv = np.zeros((N, N), F), np.zeros((N, N), F); P = U * N - .5
         lo = np.maximum(0, np.floor(P.min(1) - 1)).astype(int); hi = np.minimum(N, np.ceil(P.max(1) + 1) + 1).astype(int); e1, e2 = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]; den = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
-        for t in np.nonzero(np.abs(den) > 1e-7)[0]:
+        # Where two bits of it share the same paint (under the tail and the outside of a buttock), the outside one's done last and wins.
+        co = np.empty(len(me.vertices) * 3, F); me.vertices.foreach_get('co', co); out = np.abs(co.reshape(-1, 3)[tv][:, :, 0]).mean(1); some = np.nonzero(np.abs(den) > 1e-7)[0]
+        for t in some[np.argsort(out[some], kind='stable')]:
             (x0, y0), (x1, y1) = lo[t], hi[t]
             if x1 <= x0 or y1 <= y0: continue
             xs = np.arange(x0, x1, dtype=F) - P[t, 0, 0]; ys = (np.arange(y0, y1, dtype=F) - P[t, 0, 1])[:, None]; u = (xs * e2[t, 1] - ys * e2[t, 0]) / den[t]; v = (e1[t, 0] * ys - e1[t, 1] * xs) / den[t]

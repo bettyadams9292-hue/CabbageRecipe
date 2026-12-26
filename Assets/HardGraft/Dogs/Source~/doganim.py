@@ -15,11 +15,13 @@ LEGS = ('FL', 'FR', 'HL', 'HR')
 REST = dict(dx=0, dy=0, dz=0, pitch=0, roll=0, yaw=0,          # the body, in metres and degrees; dy + is forward
             # earL, earR: that ear only; tw: the hips rolled against the shoulders
             sp=0, sy=0, neck=0, necky=0, head=0, heady=0, headr=0,   # spine arch, spine bend, neck and head down / round / tilt
-            jaw=0, tongue=0, ear=0, earL=0, earR=0, tw=0, tail=0, taily=0, tailc=0, snarl=0)
-FOOT = dict(f=0, u=0, s=0, a=0, b=0, r=0)   # forward, up, sideways (m); paw folded (deg); b: 1 = goes with the body, not the ground; r: carried round the body (deg)
+            jaw=0, tongue=0, ear=0, earL=0, earR=0, tw=0, tail=0, taily=0, tailc=0, snarl=0,
+            seat=0, keel=0, tlie=0, tcurl=0)    # sat on its rump, lying on its breastbone, tail along the ground (all 0..1); the tail's curl round to one side, degrees a joint
+FOOT = dict(f=0, u=0, s=0, a=0, b=0, r=0, fl=0, o=0, ko=0)   # fl: the hock laid on the ground (0..1); o: toes turned out (deg); ko: knee or elbow out; forward, up, sideways (m); paw folded (deg); b: 1 = goes with the body, not the ground; r: carried round the body (deg)
 
 class Solver:
-    def __init__(self, sk):
+    def __init__(self, sk, shape=None):
+        self.shape = shape or dict(seat=.10, keel=.29)
         self.sk = sk; B = sk.data.bones
         self.h = {b.name: Vector(b.head_local) for b in B}; self.t = {b.name: Vector(b.tail_local) for b in B}
         self.order = [b.name for b in B]; self.par = {b.name: b.parent.name if b.parent else None for b in B}
@@ -29,13 +31,49 @@ class Solver:
         self.k = self.h['pelvis'].z / .466    # its size against the shepherd's
         self.last = {}
 
+    def spine(self, p):
+        """Where the hip and the top of the shoulder come out for a pose of the back."""
+        h = self.h; body = Rz(rad(p['yaw'])) @ Ry(rad(p['roll'])) @ Rx(rad(p['pitch'])); a = rad(p['sp'])
+        P = self.c + Vector((p['dx'], -p['dy'], p['dz'])) * self.k + body @ (h['pelvis'] - self.c); R = body @ Rx(-a * .5); hip = P + R @ (h['thigh_L'] - h['pelvis']); q = 'pelvis'
+        for n, w in (('spine1', .3), ('spine2', .35), ('chest', .35)): P = P + R @ (h[n] - h[q]); R = R @ Rx(a * w); q = n
+        self._chest = P; P = P + R @ (h['scapula_L'] - h['chest']); return hip, P + R @ Rx(-rad(p.get('sc', 0))) @ (h['upperarm_L'] - h['scapula_L'])
+
+    def settle(self, p, feet):
+        """Sat: its rump on the ground and its back as steep as its front legs are long. Lying: its breastbone on the ground."""
+        k = self.k; h = self.h
+        if p.get('seat', 0) > 0:
+            w = p['seat']; p = {**p, 'sp': p['sp'] + self.shape.get('hunch', 0) * w}; q = dict(p); lo, hi = self.shape.get('steep', -80.0), 10.0
+            for _ in range(18):
+                q['pitch'] = (lo + hi) / 2; q['dz'] = 0; hip, top = self.spine(q)
+                if top.z - hip.z + self.shape['seat'] > h['upperarm_L'].z - q.get('slump', .012) * k: lo = q['pitch']
+                else: hi = q['pitch']
+            # its shoulders come straight up over its front paws
+            q['dz'] = (self.shape['seat'] - hip.z) / k; q['dy'] += (top.y - (h['toes_L'].y + (self.shape.get('reach', 0) - .004) * k - feet.get('FL', {}).get('f', 0) * k)) / k
+            p = {**p, **{a: mix(p[a], q[a], w) for a in ('dz', 'dy', 'pitch')}}
+        if p.get('keel', 0) > 0:                                        # its breastbone and its haunches both on the ground
+            w = p['keel']; q = dict(p); lo, hi = -30.0, 15.0; low = h['chest'].z - self.shape['keel'] + p['dz'] * k; q['dz'] = 0
+            for _ in range(16):
+                q['pitch'] = (lo + hi) / 2; hip, _t = self.spine(q); c = self._chest.z
+                if hip.z - c + low > self.shape['seat'] * q.get('haunch', .92): lo, hi = lo, q['pitch']
+                else: lo = q['pitch']
+            q['dz'] = (low - c) / k; p = {**p, **{a: mix(p[a], q[a], w) for a in ('dz', 'pitch')}}
+        # A back leg folded under it goes by where its hip is: the hock a little in front of that, the paw flat out ahead.
+        out = dict(feet); hip = None
+        for l in ('HL', 'HR'):
+            g = feet.get(l, {})
+            if g.get('fl', 0) > 0:
+                hip = hip or self.spine(p)[0]; s = l[1]; long = (h['hock_' + s] - h['hindpaw_' + s]).length + (self.t['hindpaw_' + s] - h['hindpaw_' + s]).length * .95
+                at = hip.y - (.075 + g.get('under', 0)) * k - long; out[l] = {**g, 'f': mix(g.get('f', 0), (self.t['hindpaw_' + s].y - at) / k + g.get('ahead', 0), g['fl'])}
+        return p, out
+
     def solve(self, p, feet):
+        p, feet = self.settle(p, feet)
         """If the pose says how high its nose should be ('nose', m), it reaches down exactly that far."""
         if 'chin' in p:
-            # Its chin on the ground: the neck goes down as far as that takes, and the head stays level.
-            lo, hi = 0.0, 110.0
-            for _ in range(10):
-                u = (lo + hi) / 2; q = dict(p); q['neck'] += u; q['head'] -= u * .92; out = self._solve(q, feet)
+            # Its chin on the ground: the neck goes down and out as far as that takes, sinking between its shoulders as it does, and the head stays level.
+            lo, hi = 0.0, 1.9
+            for _ in range(11):
+                u = (lo + hi) / 2; q = dict(p); q['neck'] += 78 * min(u, 1); q['head'] -= 72 * min(u, 1); q['sink'] = .125 * u; out = self._solve(q, feet)
                 if (self.P['jaw'] + self.R['jaw'] @ (self.t['jaw'] - self.h['jaw'])).z > p['chin'] * self.k: lo = u
                 else: hi = u
             return out
@@ -62,7 +100,7 @@ class Solver:
         tw = rad(p['tw']); R['pelvis'] = body @ Rz(-bend * .5) @ Rx(-arch * .5) @ Ry(-tw * .5)
         child('spine1', Rz(bend * .33) @ Rx(arch * .3) @ Ry(tw * .33)); child('spine2', Rz(bend * .33) @ Rx(arch * .35) @ Ry(tw * .33)); child('chest', Rz(bend * .34) @ Rx(arch * .35) @ Ry(tw * .34))
         n, ny = rad(p['neck']), rad(p['necky'])
-        child('neck1', Ry(-tw * .5) @ Rz(ny * .5) @ Rx(n * .55)); child('neck2', Rz(ny * .5) @ Rx(n * .45))
+        child('neck1', Ry(-tw * .5) @ Rz(ny * .5) @ Rx(n * .55)); P['neck1'] = P['neck1'] + Vector((0, -.35, -1)) * p.get('sink', 0) * k; child('neck2', Rz(ny * .5) @ Rx(n * .45))
         child('head', Rz(rad(p['heady'])) @ Ry(rad(p['headr'])) @ Rx(rad(p['head'])))
         for e in ('eye_L', 'eye_R'):
             if e in h: child(e)
@@ -73,9 +111,14 @@ class Solver:
         for i in range(1, 5):
             q = p['_tail'][i - 1] if '_tail' in p else p      # the swing runs down it, root first
             child('tail%d' % i, Rz(rad(q['taily']) * (.3 + .2 * i)) @ Rx(-rad(q['tail'] * .7 if i == 1 else q['tail'] * .12 + q['tailc'])))   # - is up
-            # it lies along the ground, not through it
             n = 'tail%d' % i; turn = rad(5)
-            for _ in range(34):
+            if p['tlie'] > 0:       # let go, along the ground behind it, curling to one side
+                fall = min(.9, max(0, P[n].z - .038 * k) / max(.01, (self.t[n] - h[n]).length)); y = rad(q['tcurl'] * (i - .4) + q['taily'] * .3 * i)
+                flat = R['pelvis'] @ Vector((0, 1, 0)); flat.z = 0; flat = Rz(y) @ (flat.normalized() if flat.length > .01 else Vector((0, 1, 0)))
+                aim = Vector((flat.x, flat.y, -fall)); full = self.swing(Matrix.Identity(3) if i == 1 else R['tail%d' % (i - 1)], self.t[n] - h[n], aim)
+                R[n] = R[n].to_quaternion().slerp(full.to_quaternion(), p['tlie']).to_matrix()
+            # it lies along the ground, not through it
+            for _ in range(34 if p['tlie'] < .5 else 0):
                 if (P[n] + R[n] @ (self.t[n] - h[n])).z >= (.05 + .006 * i) * k: break
                 R[n] = Rx(-turn) @ R[n] if abs((R[n] @ Vector((0, 1, 0))).x) < .8 else R[n] @ Rx(-turn)
         for leg in LEGS:
@@ -88,7 +131,7 @@ class Solver:
             br = Matrix.Identity(3) if not wb else Quaternion().slerp(body.to_quaternion(), wb).to_matrix()
             if leg[0] == 'F':
                 sc, up, fa, pa, to = ('scapula_' + s, 'upperarm_' + s, 'forearm_' + s, 'pastern_' + s, 'toes_' + s)
-                paw = br @ Rz(rad(q['r'])) @ Rx(rad(q['a']))
+                paw = br @ Rz(rad(q['r'] + q['o'] * (1 if s == 'L' else -1))) @ Rx(rad(q['a']))
                 ball = place(h[to]); wrist = ball + paw @ (h[pa] - h[to])
                 fwd = (h[pa].y + (0)) - (wrist.y if not wb else (body.inverted() @ (wrist - self.c - off) + self.c).y)
                 child(sc, Rx(-math.atan2(fwd, .42 * k) * .55 - rad(q.get('sc', 0))))
@@ -97,13 +140,14 @@ class Solver:
                 child(to, Rx(rad(-q['a'] * mix(.45, 1, q.get('pd', 0))) if q['u'] < .01 else rad(q['a'] * .15)))
             else:
                 th, sh, ho, pa = ('thigh_' + s, 'shin_' + s, 'hock_' + s, 'hindpaw_' + s)
-                paw = br @ Rz(rad(q['r'])) @ Rx(rad(q['a']))
+                out = Rz(rad(q['r'] + q['o'] * (1 if s == 'L' else -1)))
+                paw = br @ out @ Rx(rad(q['a']))
                 tip = place(self.t[pa]); ank = tip + paw @ (h[pa] - self.t[pa])
                 bodyy = (P['pelvis'].y - h['pelvis'].y)
                 fw = -(ank.y - h[pa].y - bodyy)
-                hk = br @ Rx(rad(q['a'] * .75 + q.get('hk', 0)) - fw / k * 1.05 * (1 - wb))
+                hk = br @ Rz(rad(q['o'] * (1 if s == 'L' else -1))) @ Rx(rad(q['a'] * .75 + q.get('hk', 0) - 91 * q['fl']) - fw / k * 1.05 * (1 - wb) * (1 - q['fl']))
                 top = ank + hk @ (h[ho] - h[pa])
-                child(th); self.ik(P, R, th, sh, h[ho], top, Vector((0, -1, .1)), body)
+                child(th); self.ik(P, R, th, sh, h[ho], top, Vector((q['ko'] * (1 if s == 'L' else -1), -1, .1 + q.get('kz', 0))), body)
                 P[ho] = P[sh] + R[sh] @ (h[ho] - h[sh])
                 aim = (ank - P[ho]); R[ho] = self.swing(R[sh], h[pa] - h[ho], aim)
                 P[pa] = P[ho] + R[ho] @ (h[pa] - h[ho]); R[pa] = paw
@@ -224,7 +268,7 @@ def lunge(t):
 def hold(t):
     """Hanging on: braced back on its haunches, wrenching its head."""
     s = math.sin(tau * 3 * t); c = math.cos(tau * 3 * t)
-    return dict(dz=-.075, dy=-.075, pitch=-16, sp=9, neck=-14, head=9 + 3 * c, heady=17 * s, necky=11 * s, headr=9 * c, sy=-7 * s, yaw=-3 * s, jaw=9, snarl=1, ear=36, tail=-38, taily=11 * s), dict(FL=dict(f=.09, s=.03), FR=dict(f=.05, s=.03), HL=dict(f=.08, s=.03), HR=dict(f=.03, s=.03))
+    return dict(dz=-.075, dy=-.075, pitch=-16, sp=9, neck=-14, head=9 + 3 * c, heady=17 * s, necky=11 * s, headr=9 * c, sy=-7 * s, yaw=-3 * s, jaw=9, snarl=1, ear=36, tail=-60, tailc=-10, taily=11 * s), dict(FL=dict(f=.09, s=.03), FR=dict(f=.05, s=.03), HL=dict(f=.08, s=.03), HR=dict(f=.03, s=.03))
 
 def hit(t):
     p = keys(t, (0, {}), (.18, dict(dz=-.055, dy=-.05, roll=9, sy=17, neck=15, head=11, heady=-26, jaw=22, ear=38, tail=26)), (.5, dict(dz=-.04, dy=-.03, roll=4, sy=7, neck=11, heady=-9, jaw=9, ear=32, tail=16)), (1, dict(ear=12)))
@@ -243,15 +287,82 @@ def getup(t):
     for l in LEGS: o[l] = keys(t, (0, f[l]), (.42, lie[1][l]), (.72, dict(f=.02)), (1, {}))
     return p, o
 
-def lie_pose(b):
-    return dict(dz=-.292 + .002 * b, sp=3 + b, neck=4 - b, head=-3, tail=-58, tailc=9), dict(FL=dict(f=.235, a=-44, pd=1, s=.01), FR=dict(f=.215, a=-44, pd=1, s=.01), HL=dict(f=.17, s=.045, hk=-76), HR=dict(f=.17, s=.045, hk=-76))
+def lie_pose(b, over=0):
+    """Down on its breastbone, elbows by its chest, its back legs folded shut either side. over: let go on to its left hip, both back legs out to the right."""
+    v = over
+    return dict(keel=1, dz=.004 + .002 * b, sp=9 + b, sy=-9 * v, tw=-34 * v, neck=-2 - b, head=-1, tlie=1, tcurl=mix(16, -20, v)), dict(FL=dict(f=.205, a=-44, pd=1, s=.012), FR=dict(f=.185, a=-44, pd=1, s=.012),
+        HL=HAUNCH(s=mix(.030, -.060, v), o=mix(13, -28, v), ko=mix(.32, -.25, v), ahead=mix(0, .05, v)), HR=HAUNCH(s=mix(.030, .095, v), o=mix(13, 34, v), ko=mix(.32, .9, v), ahead=mix(-.012, -.02, v)))
+def HAUNCH(**k): return {**dict(s=.030, fl=1, o=13, ko=.32), **k}
 def lie(t): return lie_pose(math.sin(tau * t))
+def rest(t): return lie_pose(math.sin(tau * t), 1)
 def sleep(t):
-    b = math.sin(tau * t); p, f = lie_pose(b); p.update(chin=.042, neck=6, head=0, necky=14, heady=8, headr=5, jaw=0, tongue=0, sy=10, ear=12, taily=24); return p, f
+    b = math.sin(tau * t); p, f = lie_pose(b); p.update(chin=.042, neck=6, head=0, necky=14, heady=8, headr=5, jaw=0, tongue=0, sy=10, ear=12, tcurl=30); return p, f
 
+def sit_pose(b=0, look=0):
+    """Sat square: rump down, hocks flat, knees a little out, front legs straight up and down under its shoulders."""
+    return dict(seat=1, sc=-26, sp=22 + b, neck=14, head=24, heady=look, necky=look * .4, tlie=1, tcurl=12), dict(FL=dict(f=-.075, sc=-26), FR=dict(f=-.075, sc=-26), HL=HAUNCH(), HR=HAUNCH())
 def sit(t):
-    b = math.sin(tau * t); look = math.sin(tau * t + .7) * 12
-    return dict(dz=-.158 + .0015 * b, dy=-.06, pitch=-42, sp=8 + b, neck=5, head=33, heady=look, necky=look * .4, tail=-42, tailc=6, taily=14 * math.sin(tau * 3 * t)), dict(FL=dict(f=-.035), FR=dict(f=-.035), HL=dict(f=.16, s=.04, hk=-68), HR=dict(f=.16, s=.04, hk=-68))
+    b = math.sin(tau * t); p, f = sit_pose(b, math.sin(tau * t + .7) * 12); p.update(taily=9 * math.sin(tau * 3 * t)); return p, f
+
+# ---- from one to the other: which foot goes when, and where its weight is
+def span(t, a, b): return sm((t - a) / (b - a))
+def both(a, b, w): return {k: mix(a.get(k, 0), b.get(k, 0), w) for k in set(a) | set(b)}
+def tread(t, A, B, a, b, lift=.035, flat=None):
+    """A foot from where A has it to where B does, picked up between a and b. flat: when its hock goes down or comes up."""
+    w = span(t, a, b); o = both(A, B, w); up = math.sin(pi * max(0, min(1, (t - a) / (b - a))))
+    if flat: o['fl'] = mix(A.get('fl', 0), B.get('fl', 0), span(t, *flat))
+    o['u'] = o.get('u', 0) + lift * up; o['a'] = o.get('a', 0) + 26 * up * (0 if A.get('pd') or B.get('pd') else 1); return o
+
+def sitdown(t):
+    """Back feet stepped in under it one after the other, rump down behind them, front feet drawn back, and it settles."""
+    A, FA = {}, {l: {} for l in LEGS}; B, FB = sit_pose(); w = span(t, .10, .80); p = both(A, B, w)
+    p.update(seat=span(t, .14, .78), tlie=span(t, .10, .42), neck=mix(0, B['neck'], w) + 9 * math.sin(pi * span(t, .05, .75)), head=mix(0, B['head'], w) - 5 * math.sin(pi * span(t, .05, .75)), sp=p['sp'] + 4 * math.sin(pi * span(t, .55, 1)), dx=.010 * math.sin(tau * span(t, .08, .62)))
+    p['dy'] = p.get('dy', 0) - .018 * math.sin(pi * span(t, .1, .8))
+    ko = .32 * span(t, .55, .85); kz = -.75 * span(t, .15, .35) * (1 - span(t, .62, .86))      # its knees only go out once it's nearly down on them; its back tips up, and they still point ahead
+    return p, dict(HL={**tread(t, FA['HL'], FB['HL'], .08, .36, .03, (.30, .78)), 'ko': ko, 'kz': kz}, HR={**tread(t, FA['HR'], FB['HR'], .32, .60, .03, (.40, .82)), 'ko': ko, 'kz': kz}, FL=tread(t, FA['FL'], FB['FL'], .46, .66, .025), FR=tread(t, FA['FR'], FB['FR'], .64, .84, .025))
+
+def situp(t):
+    """Weight forward over its front legs, heels up, and its back end lifts; then its back feet step out behind it."""
+    A, FA = sit_pose(); B, FB = {}, {l: {} for l in LEGS}; w = span(t, .18, .72); p = both(A, B, w); f = math.sin(pi * span(t, 0, .7))
+    p.update(seat=1 - span(t, .16, .66), tlie=1 - span(t, .45, .90), neck=mix(A['neck'], 0, w) + 16 * f, head=mix(A['head'], 0, w) - 8 * f, dy=.050 * f, dz=p.get('dz', 0) - .012 * math.sin(pi * span(t, .6, 1)))
+    ko = .32 * (1 - span(t, .08, .36))
+    return p, dict(HL={**tread(t, FA['HL'], FB['HL'], .54, .78, .04, (.17, .56)), 'ko': ko}, HR={**tread(t, FA['HR'], FB['HR'], .68, .92, .04, (.20, .60)), 'ko': ko}, FL=tread(t, FA['FL'], FB['FL'], .66, .84, .03), FR=tread(t, FA['FR'], FB['FR'], .82, 1, .03))
+
+SATBY = .42     # how far through lying down it's sat, so it can start from there
+def liedown(t):
+    """Sat first, then its front feet walk out one after the other and it goes down on its elbows and its breastbone."""
+    if t < SATBY: return sitdown(t / SATBY)
+    t = (t - SATBY) / (1 - SATBY); A, FA = sit_pose(); B, FB = lie_pose(0); w = span(t, .08, .86); p = both(A, B, w); f = math.sin(pi * span(t, 0, .9))
+    p.update(seat=1 - w, keel=w, neck=p['neck'] + 8 * f, head=p['head'] - 4 * f, dx=.012 * math.sin(tau * span(t, .05, .8)))
+    F = {'HL': both(FA['HL'], FB['HL'], w), 'HR': both(FA['HR'], FB['HR'], w)}
+    for l, a, b in (('FL', .04, .42), ('FR', .36, .74)):
+        g = tread(t, FA[l], FB[l], a, b, .030); g['pd'] = span(t, .45, .85); g['a'] = FB[l]['a'] * span(t, .50, .90) + 16 * math.sin(pi * max(0, min(1, (t - a) / (b - a)))); F[l] = g
+    return p, F
+
+UPBY = .52      # how far through getting up it's sat
+def lieup(t):
+    """Elbows first: its front end pushed up into a sit, and on up from there."""
+    if t > UPBY: return situp((t - UPBY) / (1 - UPBY))
+    t = t / UPBY; A, FA = lie_pose(0); B, FB = sit_pose(); w = span(t, .06, .92); p = both(A, B, w); f = math.sin(pi * span(t, 0, .8))
+    p.update(seat=w, keel=1 - w, neck=p['neck'] + 9 * f, head=p['head'] - 6 * f, dx=-.010 * math.sin(tau * span(t, .1, .9)))
+    F = {'HL': both(FA['HL'], FB['HL'], w), 'HR': both(FA['HR'], FB['HR'], w)}
+    for l, a, b in (('FR', .16, .50), ('FL', .48, .84)):
+        g = tread(t, FA[l], FB[l], a, b, .030); g['pd'] = 1 - span(t, .05, .40); g['a'] = FA[l]['a'] * (1 - span(t, .05, .42)) + 18 * math.sin(pi * max(0, min(1, (t - a) / (b - a)))); F[l] = g
+    return p, F
+
+def scratch(t):
+    """Sat, a back foot up at the side of its neck, going like the clappers."""
+    st = span(t, 0, .16) * (1 - span(t, .84, 1)); s = math.sin(tau * 15 * t) * span(t, .14, .22) * (1 - span(t, .78, .86)); p, F = sit_pose()
+    p.update(tw=17 * st, roll=8 * st, sy=-15 * st, neck=p['neck'] + 6 * st, necky=-24 * st, heady=-16 * st, headr=20 * st + 2 * s, ear=14 * st, taily=5 * s, sp=p['sp'] + 5 * st)
+    H = F['HR']; F['HR'] = {**both(H, dict(f=.270, u=.400, s=.030, a=-48, ko=1.2, o=-14, fl=0, hk=-112), st)}; F['HR']['u'] += .020 * s; F['HR']['f'] += .014 * s; F['HR']['a'] += 9 * s; return p, F
+
+def stretch(t):
+    """Front feet out and its chest down, then forward on to its toes with its back legs left behind it."""
+    a = span(t, .05, .28) * (1 - span(t, .46, .62)); b = span(t, .56, .72) * (1 - span(t, .84, 1))
+    p = dict(dz=-.098 * a - .012 * b, dy=-.045 * a + .060 * b, pitch=21 * a - 5 * b, sp=-13 * a - 9 * b, neck=-20 * a - 12 * b, head=4 * a - 8 * b, jaw=30 * math.exp(-((t - .37) / .06) ** 2), tongue=-9 * math.exp(-((t - .37) / .06) ** 2), ear=16 * a + 10 * b, tail=-26 * a - 6 * b)
+    g = tread(t, {}, dict(f=.15), .05, .18, .03); g2 = tread(t, {}, dict(f=.13), .14, .27, .03)
+    if t > .5: g = tread(t, dict(f=.15), {}, .50, .60, .03); g2 = tread(t, dict(f=.13), {}, .58, .68, .03)
+    return p, dict(FL=g, FR=g2, HL=dict(f=-.055 * b), HR=dict(f=-.080 * b))
 
 def eat(t):
     c = math.sin(tau * 5 * t)
@@ -265,7 +376,7 @@ def sniff(t):
 
 def poo(t):
     s = math.sin(tau * t); st = sm(t / .15) * sm((1 - t) / .15); q = math.sin(tau * 6 * t) * .4 * st
-    return dict(dz=-.10 * st, dy=-.02 * st, pitch=-14 * st, sp=(30 + 2 * s) * st, neck=12 * st, head=5 * st, ear=22 * st, tail=-(48 + q) * st, tailc=-9 * st), dict(FL=dict(f=-.05 * st), FR=dict(f=-.06 * st), HL=dict(f=.14 * st, s=.035 * st, hk=-22 * st), HR=dict(f=.11 * st, s=.035 * st, hk=-22 * st))
+    return dict(dz=-.10 * st, dy=-.02 * st, pitch=-14 * st, sp=(30 + 2 * s) * st, neck=12 * st, head=5 * st, ear=22 * st, tail=-(58 + q) * st, tailc=-11 * st), dict(FL=dict(f=-.05 * st), FR=dict(f=-.06 * st), HL=dict(f=.14 * st, s=.035 * st, hk=-22 * st), HR=dict(f=.11 * st, s=.035 * st, hk=-22 * st))
 
 def pee(t):
     """Leg up."""
@@ -273,7 +384,7 @@ def pee(t):
     return dict(dz=-.012 * st, dx=.035 * st, roll=-9 * st, sy=-7 * st, neck=-3 * st, heady=14 * st, ear=8, tail=-16 * st), dict(HR=dict(u=.20 * st, s=.17 * st, f=.03 * st, a=30 * st, b=0))
 def squat(t):
     st = sm(t / .15) * sm((1 - t) / .15)
-    return dict(dz=-.115 * st, dy=-.03 * st, pitch=-17 * st, sp=9 * st, neck=9 * st, ear=12 * st, tail=-44 * st), dict(HL=dict(f=.12 * st, s=.045 * st, hk=-24 * st), HR=dict(f=.12 * st, s=.045 * st, hk=-24 * st))
+    return dict(dz=-.115 * st, dy=-.03 * st, pitch=-17 * st, sp=9 * st, neck=9 * st, ear=12 * st, tail=-64 * st, tailc=-12 * st), dict(HL=dict(f=.12 * st, s=.045 * st, hk=-24 * st), HR=dict(f=.12 * st, s=.045 * st, hk=-24 * st))
 
 def happy(t):
     """Made a fuss of."""
@@ -289,7 +400,8 @@ def shake(t):
 #        frames, loops, function, metres a second it's made for (0: on the spot)
 CLIPS = dict(idle=(240, 1, idle, 0), turn=(22, 1, turn, 0), walk=(20, 1, walk, 0), trot=(15, 1, trot, 0), run=(13, 1, run, 0), flee=(13, 1, flee, 0),
              growl=(60, 1, growl, 0), stalk=(24, 1, stalk, 0), bark=(15, 0, bark, 0), lunge=(30, 0, lunge, 0), hold=(36, 1, hold, 0),
-             hit=(16, 0, hit, 0), down=(24, 0, down, 0), getup=(26, 0, getup, 0), sit=(90, 1, sit, 0), lie=(90, 1, lie, 0), sleep=(110, 1, sleep, 0),
+             hit=(16, 0, hit, 0), down=(24, 0, down, 0), getup=(26, 0, getup, 0), sit=(90, 1, sit, 0), lie=(90, 1, lie, 0), rest=(90, 1, rest, 0),
+             sitdown=(29, 0, sitdown, 0), situp=(26, 0, situp, 0), liedown=(56, 0, liedown, 0), lieup=(46, 0, lieup, 0), scratch=(90, 0, scratch, 0), stretch=(105, 0, stretch, 0), sleep=(110, 1, sleep, 0),
              eat=(48, 1, eat, 0), drink=(48, 1, drink, 0), sniff=(50, 1, sniff, 0), poo=(110, 0, poo, 0), pee=(90, 0, pee, 0), squat=(90, 0, squat, 0),
              happy=(45, 1, happy, 0), playbow=(50, 0, playbow, 0), shake=(34, 0, shake, 0))
 FPS = 30
@@ -312,9 +424,10 @@ def follow(name, t, p, floppy):
     if name in GAITS: p['ear'] += bounce(.05)
     return p
 
-def bake(sk, floppy=1):
+def points(): return dict(sat=SATBY, up=UPBY)
+def bake(sk, floppy=1, shape=None):
     """One action a clip. Returns clip info for the game."""
-    S = Solver(sk); info = {}
+    S = Solver(sk, shape); info = {}
     for b in sk.pose.bones: b.rotation_mode = 'QUATERNION'
     sk.animation_data_create()
     for name, (n, loop, fn, _) in CLIPS.items():
@@ -326,7 +439,7 @@ def bake(sk, floppy=1):
                 pb = sk.pose.bones[bn]; loc, q, _s = m.decompose()
                 if bn in prev and prev[bn].dot(q) < 0: q.negate()
                 prev[bn] = q.copy(); pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=i)
-                if bn == 'pelvis': pb.location = loc; pb.keyframe_insert('location', frame=i)
+                if bn in ('pelvis', 'neck1'): pb.location = loc; pb.keyframe_insert('location', frame=i)
         info[name] = dict(seconds=round(n / FPS, 4), loop=bool(loop), speed=round(SPEED.get(name, 0) * S.k, 3), snarl=sn[::3])
     sk.animation_data.action = None
     return info
