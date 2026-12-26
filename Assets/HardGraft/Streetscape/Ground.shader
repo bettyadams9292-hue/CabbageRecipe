@@ -57,6 +57,7 @@ Shader "HardGraft/Ground"
             #define unity_SpecCube0_HDR _HGSkyPower
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            #include "Assets/HardGraft/Resources/Look/Mirror.hlsl"
             Texture2DArray<float4> _HGCover; Texture2D<float4> _HGWhich; float _HGCovered;
             /// From the ground cover's own map (Cover/CoverMap.cs): bare earth round a trunk, and how much comes down from the trees here.
             half2 Under(float2 at)
@@ -171,6 +172,8 @@ Shader "HardGraft/Ground"
                 d.shadowMask = half4(1, 1, 1, 1);
                 d.preExposureMultiplier = GetPreExposureMultiplier();
                 half4 o = UniversalFragmentPBR(d, s);
+                // The shops, the lamps and the people in it as well as the sky.
+                [branch] if (_HGLastOn > 0.5 && up > 0.8 && away < 90) { half much = saturate(max(wet * 0.8, pool)) * (1 - smoothstep(65, 90, away)); if (much > 0.02) o.rgb += HGStreetIn(s, d, i.positionCS, much, d.preExposureMultiplier); }
                 o.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(o.rgb, i.positionCS));
                 return half4(o.rgb, 1);
             }

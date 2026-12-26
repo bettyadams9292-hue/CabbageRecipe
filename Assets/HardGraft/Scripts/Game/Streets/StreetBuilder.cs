@@ -322,7 +322,7 @@ namespace HardGraft.Game
             plazaMat = GroundMat(e, Hex("#efe9df"), new Color(0.7f, 0.68f, 0.64f), ref plazaTile);
             gardenMat = StreetKit.Colour(Hex("#5d7046"), 0.05f);
             alleyMat = StreetKit.Colour(Hex("#6f6b66"), 0.1f);
-            yellowMat = StreetKit.Colour(Hex("#d9b521"), 0.3f);
+            yellowMat = TownPlan.ModelStock.Tint(TownPlan.TownMaterials.Paint, new Color(1f, 0.78f, 0.16f));
             if (paveMat == null) paveMat = StreetKit.Colour(new Color(0.62f, 0.61f, 0.58f));
             // The town's own surfaces, where it has set them (StreetGround).
             if (StreetGround.pavement != null) { paveMat = StreetGround.pavement; paveTile = StreetGround.pavementTile; }

@@ -277,6 +277,10 @@ namespace HardGraft.Game.Validation
                 foreach (var id in new[] { "ind_estate", "estate", "territory", "market", "mill_lane", "alleys", "industrial", "residential", "precinct", "stadium", "docks" }) yield return Look(id, "street-" + id);
                 Core.WeatherSystem.Force = new Core.WeatherSystem.State { cloud = 1, gloom = 0.9f, rain = 0.8f, mist = 0.15f, wet = 1 }; for (int f = 0; f < 240; f++) { Hold(); yield return null; }
                 foreach (var id in new[] { "residential", "high_street" }) yield return Look(id, "rain-" + id);
+                // What the street mirrored in its wet road costs, and the same place after dark.
+                var wet = new JArray(); foreach (bool off in new[] { false, true, false }) { Shader.SetGlobalFloat("_HGNoMirror", off ? 1 : 0); for (int f = 0; f < 30; f++) { Hold(); yield return null; } Clear(); float end = Time.realtimeSinceStartup + 3; while (Time.realtimeSinceStartup < end) { Hold(); yield return null; Sample(); } wet.Add(Result(off ? "high street in the rain, no mirror" : "high street in the rain")); }
+                Shader.SetGlobalFloat("_HGNoMirror", 0); File.WriteAllText(file + ".rain.json", wet.ToString());
+                double was_ = GameSession.Clock; GameSession.Clock = Math.Floor(was_ / 1440) * 1440 + 21 * 60; for (int f = 0; f < 240; f++) { Hold(); yield return null; } foreach (var id in new[] { "high_street", "market" }) yield return Look(id, "night-" + id); GameSession.Clock = was_;
                 Core.WeatherSystem.Force = null;
             }
             foreach (var g in gauges) g.r.Dispose();

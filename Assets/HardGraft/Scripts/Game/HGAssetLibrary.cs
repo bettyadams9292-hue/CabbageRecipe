@@ -96,7 +96,7 @@ namespace HardGraft.Game
             foreach (var e in entries)
             {
                 if (e == null || !e.Has || !e.usable) continue;
-                if (!string.IsNullOrEmpty(e.role))
+                if (!string.IsNullOrEmpty(e.role) && e.id != Foreign && !(e.role == "prop.van" && e.name != null && e.name.StartsWith("Pickup")))
                 {
                     if (!byRole.TryGetValue(e.role, out var l)) byRole[e.role] = l = new List<Entry>();
                     l.Add(e);
@@ -105,6 +105,8 @@ namespace HardGraft.Game
             }
         }
 
+        /// <summary>A van nobody drives here, American from bonnet to back doors: kept in the library, never put out on a street.</summary>
+        const string Foreign = "tyw66w1t";
         /// <summary>Every usable model with this role (empty if none).</summary>
         public IReadOnlyList<Entry> Role(string role)
         {

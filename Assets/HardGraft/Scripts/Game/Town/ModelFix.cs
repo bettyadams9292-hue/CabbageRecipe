@@ -72,6 +72,8 @@ namespace HardGraft.Game.TownPlan
         {
             // The corner pub's two hanging signs, moulded on with writing nobody can read, and the lumpy cornice behind them. ShopFit gives each corner a board, a light and its own sign.
             ["22j4dcdp"] = new[] { Slant(1, 3.36f, 6.78f, 2.28f, 2.67f), Slant(-1, 3.36f, 6.78f, 2.28f, 2.67f), Slant(1, 3.36f, 6.95f, 2.66f, 3.62f), Slant(-1, 3.36f, 6.95f, 2.66f, 3.62f), Slant(1, 3.42f, 6.98f, 3.61f, 3.98f), Slant(-1, 3.42f, 6.98f, 3.61f, 3.98f) },
+            // The green corner shop's hanging sign, a blank black slab on a moulded bracket: ShopFit hangs the shop's own.
+            ["vfkgffjv"] = new[] { new[] { new Vector4(1, 0, 0, -3.79f), new Vector4(-1, 0, 0, 3.42f), new Vector4(0, 1, 0, -5.42f), new Vector4(0, -1, 0, 3.76f), new Vector4(0, 0, -1, 3.03f) } },
             // A house that came with a dead bush, a pole and a slab of mud moulded to it, and stood half a metre up on them.
             ["i8oy5h58"] = new[] { new[] { new Vector4(-1, 0, 0, 2.30f), new Vector4(0, 1, 0, -4.70f) }, new[] { new Vector4(0, 1, 0, -0.045f) } },
         };
