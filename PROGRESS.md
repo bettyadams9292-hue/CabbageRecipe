@@ -36,6 +36,8 @@ until Leeko says "merge and clean up".** Dogs are back in the game (his job, not
     lock-ups and trees are the town's own now, not the wobbly library ones; shops with glass have their window displays.
   - Leaves, grit, cigarette ends and scraps gather along the gutters (`CoverMap`, the gutter pass).
   - One skip to a yard (`Tools/Town/thin.py`). Order to run after a new plan: quayrail, join, thin, then windows.
+  - Speed (`perf-20261226-1859.json`, 0 errors, saves unchanged): estate 73, Hollins 71, high street 77, **town centre 65 (80 at 18:03, look into it next)**,
+    rooftops 72, walking 72 frames a second. Shop fronts still black, their glass never measured: 22j4dcdp, 2xcqk4jv, 4byg2qcs, gocbjphc, vfkgffjv.
   - `SkyMirror.cs`: the sky cube the glass, wet ground and walls mirror.
   - New: Hard Graft > Validation > Photograph the fight streets in the game (about 3 minutes).
 - **26 Dec 18:00, living world, first pass** (the prompt is `Docs/prompts/living-world.md`; editor pictures and one run of the game):
