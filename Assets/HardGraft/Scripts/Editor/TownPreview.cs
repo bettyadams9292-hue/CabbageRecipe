@@ -29,6 +29,8 @@ namespace HardGraft.EditorTools
             var eyes = new List<GameObject>(); Camera Eye() { var go = new GameObject("town preview camera") { hideFlags = HideFlags.HideAndDontSave }; eyes.Add(go); var cam = go.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.1f; cam.farClipPlane = 400; cam.allowHDR = true;
             var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp != null) urp.GetProperty("renderPostProcessing").SetValue(go.AddComponent(urp), true); return cam; }
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            // The editor's sky goes black under the horizon, which shows from a hill; the game's own sky ends in haze.
+            var sky0 = RenderSettings.skybox; Material sky1 = null; if (sky0 != null && sky0.HasProperty("_GroundColor")) { sky1 = new Material(sky0) { hideFlags = HideFlags.HideAndDontSave }; sky1.SetColor("_GroundColor", RenderSettings.fogColor); RenderSettings.skybox = sky1; }
             try
             {
                 foreach (var s in shots)
@@ -40,7 +42,7 @@ namespace HardGraft.EditorTools
                     if (jpg) File.WriteAllBytes(Path.Combine(dir, s.name + ".jpg"), tex.EncodeToJPG(88)); else File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 }
             }
-            finally { WorldStreaming.ClearPreview(); if (far != null) Object.DestroyImmediate(far.gameObject); foreach (var g in eyes) Object.DestroyImmediate(g); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); }
+            finally { if (sky1 != null) { RenderSettings.skybox = sky0; Object.DestroyImmediate(sky1); } WorldStreaming.ClearPreview(); if (far != null) Object.DestroyImmediate(far.gameObject); foreach (var g in eyes) Object.DestroyImmediate(g); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); }
             return said.ToString();
         }
 

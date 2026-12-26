@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 namespace HardGraft.Game.TownPlan
 {
-    /// <summary>Still water: the ponds, with a stone or a reedy edge, and the canal's locks (Resources/World/land.txt, from Tools/Town/land.py). Drawn at its true height.</summary>
+    /// <summary>Still water: the ponds, with a stone or a reedy edge, and the canal's locks (Resources/World/waters.txt, from Tools/Town/land.py). Drawn at its true height.</summary>
     public sealed class TownWater : IWorldLayer
     {
         public string Name => "town water"; public int Order => 13; public float Radius => 300; public void Unload(RectInt cell) { }
@@ -55,7 +55,7 @@ namespace HardGraft.Game.TownPlan
         static void Solid(Transform parent, Vector3 at, Vector3 along, float thick) { var go = new GameObject("water's edge"); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at + Vector3.up * 0.9f, Quaternion.LookRotation(along)); go.AddComponent<BoxCollider>().size = new Vector3(thick, 2.4f, along.magnitude + 0.1f); }
         static void Done(GameObject go) { if (go != null && go.TryGetComponent<OwnMesh>(out var o)) o.draped = true; }
 
-        /// <summary>A lock: the chamber standing full between stone sides, two pairs of gates with their balance beams, paddle gear and steps down the tail.</summary>
+        /// <summary>A lock: the chamber standing full between stone sides, two pairs of gates with their balance beams, paddle gear and wing walls at the tail.</summary>
         static void Chamber(Lock l, Transform parent)
         {
             var pen = new MeshPen(); var c = (l.a + l.b) / 2; pen.Begin(new Vector3(c.x, 0, c.y)); var u2 = (l.b - l.a).normalized; var u = new Vector3(u2.x, 0, u2.y); var s = new Vector3(-u.z, 0, u.x); float len = (l.b - l.a).magnitude + 7; const float half = 2.35f, outer = 5.7f;
@@ -78,8 +78,16 @@ namespace HardGraft.Game.TownPlan
                 }
             }
             foreach (float a in new[] { -len * 0.22f, len * 0.2f }) foreach (int k in new[] { -1, 1 }) pen.Lathe(iron, V(a, k * (half + 0.45f), top), 12, 0.13f, 0, 0.11f, 0.30f, 0.16f, 0.36f, 0.14f, 0.44f, 0, 0.46f);
-            // Steps down beside the tail.
-            foreach (int k in new[] { -1, 1 }) { int n = Mathf.CeilToInt((l.up - l.low) / 0.2f); for (int i = 0; i < n; i++) pen.Box(cope, V(len / 2 + 0.17f + i * 0.34f, k * (half + 2.4f), l.low - 0.4f), u, 0.35f, l.up - l.low + 0.4f - (i + 1) * 0.2f + 0.02f, 1.5f); }
+            // Wing walls past the tail gates: they open out to the canal's full width and come down with the bank.
+            foreach (int k in new[] { -1, 1 })
+            {
+                Vector3 last = V(len / 2 - 0.1f, k * (half + 0.3f), 0); const int n = 12;
+                for (int i = 1; i <= n; i++)
+                {
+                    float x = len / 2 + i * 1.6f, off = Mathf.Lerp(half + 0.3f, 5.15f, Mathf.SmoothStep(0, 1, i / 4f)); var next = V(x, k * off, 0); var d = next - last; float w = d.magnitude; d /= w; var mid = (last + next) / 2; var back = mid + s * (k * 1.6f);
+                    float up = Mathf.Clamp(Mathf.Max(Land.At(back.x, back.z), Land.At(mid.x, mid.z)) + 0.12f, l.low + 0.1f, top); pen.Box(stone, mid + Vector3.up * foot, d, w + 0.12f, up - 0.16f - foot, 0.55f); pen.Box(cope, mid + Vector3.up * (up - 0.16f), d, w + 0.14f, 0.16f, 0.68f); last = next;
+                }
+            }
             Done(pen.Finish("lock", parent, ShadowCastingMode.On));
             foreach (int k in new[] { -1, 1 }) Solid(parent, V(0, k * half, l.up), u * len, 0.25f);
         }

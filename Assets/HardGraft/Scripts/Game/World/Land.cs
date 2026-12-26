@@ -12,7 +12,7 @@ namespace HardGraft.Game.World
     /// </summary>
     public static class Land
     {
-        static ushort[] h; static float x0, z0, step, unit; static int nx, nz; static bool tried;
+        static ushort[] h; static float x0, z0, step, unit, low; static int nx, nz; static bool tried; static Vector3[] reach;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Forget() { h = null; tried = false; pads.Clear(); }
 
@@ -20,9 +20,12 @@ namespace HardGraft.Game.World
         {
             if (h != null) return true; if (tried) return false; tried = true;
             var t = Resources.Load<TextAsset>("World/land"); if (t == null) return false; var b = t.bytes;
-            using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(b)); if (r.ReadInt32() != 0x4C414E44) return false;
-            x0 = r.ReadSingle(); z0 = r.ReadSingle(); nx = r.ReadInt32(); nz = r.ReadInt32(); step = r.ReadSingle(); unit = r.ReadSingle();
-            var a = new ushort[nx * nz]; System.Buffer.BlockCopy(b, 28, a, 0, a.Length * 2); h = a; return true;
+            using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(b)); int kind = r.ReadInt32(); if (kind != 0x4C414E44 && kind != 0x4C414E45) return false;
+            x0 = r.ReadSingle(); z0 = r.ReadSingle(); nx = r.ReadInt32(); nz = r.ReadInt32(); step = r.ReadSingle(); unit = r.ReadSingle(); int head = 28; low = 0; if (kind == 0x4C414E45) { low = r.ReadSingle(); head = 32; }
+            var a = new ushort[nx * nz]; System.Buffer.BlockCopy(b, head, a, 0, a.Length * 2);
+            var l = new List<Vector3>(); var w = Resources.Load<TextAsset>("World/waters"); if (w != null) foreach (var line in w.text.Split('\n')) { var f = line.Trim().Split(' '); if (f.Length == 4 && f[0] == "reach") l.Add(new Vector3(N(f[1]), N(f[3]), N(f[2]))); }
+            reach = l.ToArray(); h = a; return true;
+            float N(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
         }
 
         /// <summary>Metres above the river.</summary>
@@ -30,9 +33,20 @@ namespace HardGraft.Game.World
         {
             if (!Ready()) return 0; float u = (x - x0) / step, v = (z - z0) / step; if (u > nx + 600 || v > nz + 600) return 0;   // an interior
             u = Mathf.Clamp(u, 0, nx - 1.001f); v = Mathf.Clamp(v, 0, nz - 1.001f); int i = (int)u, j = (int)v; u -= i; v -= j; int k = j * nx + i;
-            return ((h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + nx] * (1 - u) + h[k + nx + 1] * u) * v) * unit;
+            return ((h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + nx] * (1 - u) + h[k + nx + 1] * u) * v) * unit + low;
         }
         public static float At(Vector3 p) => At(p.x, p.z);
+        /// <summary>The level a canal's water keeps through a lock, whatever its banks do; elsewhere the ground's.</summary>
+        public static float Water(float x, float z)
+        {
+            if (!Ready()) return 0; float best = 49, y = 0;
+            for (int i = 1; i < reach.Length; i++)
+            {
+                Vector3 a = reach[i - 1], b = reach[i]; float ux = b.x - a.x, uz = b.z - a.z, l = ux * ux + uz * uz; if (l > 40 || l < 1e-4f) continue; float t = Mathf.Clamp01(((x - a.x) * ux + (z - a.z) * uz) / l);
+                float dx = x - a.x - ux * t, dz = z - a.z - uz * t, r = dx * dx + dz * dz; if (r < best) { best = r; y = Mathf.Lerp(a.y, b.y, t); }
+            }
+            return best < 49 ? y : At(x, z);
+        }
         /// <summary>How much it climbs going east, and going north, a metre.</summary>
         public static Vector2 Slope(float x, float z) => new Vector2(At(x + 2, z) - At(x - 2, z), At(x, z + 2) - At(x, z - 2)) / 4;
         public static Vector3 Normal(float x, float z) { var s = Slope(x, z); return new Vector3(-s.x, 1, -s.y).normalized; }
@@ -98,14 +112,14 @@ namespace HardGraft.Game.World
         }
 
         // ------------------------------------------------------------------------------------------ bending
-        static readonly List<float> hy = new List<float>(); static readonly List<int> cut = new List<int>(); static readonly Stack<(int, int, int)> todo = new Stack<(int, int, int)>(); static readonly Dictionary<long, int> mids = new Dictionary<long, int>();
+        static readonly List<float> hy = new List<float>(); static readonly List<int> cut = new List<int>(); static readonly Stack<(int, int, int, int)> todo = new Stack<(int, int, int, int)>(); static readonly Dictionary<long, int> mids = new Dictionary<long, int>();
         /// <summary>
         /// Bend a flat mesh over the land: long edges are cut where the ground between their ends isn't straight, by a rule
         /// that depends on the edge alone, so neighbours never part. The lists are changed in place; the matrix takes them to the world.
         /// </summary>
-        public static void Bend(Matrix4x4 world, List<Vector3> v, List<Vector3> n, List<Vector4> t, List<Vector2> uv, List<int> tri)
+        public static void Bend(Matrix4x4 world, List<Vector3> v, List<Vector3> n, List<Vector4> t, List<Vector2> uv, List<int> tri, bool water = false)
         {
-            if (!Ready() || tri.Count == 0) return; hy.Clear(); cut.Clear(); mids.Clear(); todo.Clear(); var up = world.inverse.MultiplyVector(Vector3.up);
+            if (!Ready() || tri.Count == 0) return; float At(float x, float z) => water ? Water(x, z) : Land.At(x, z); hy.Clear(); cut.Clear(); mids.Clear(); todo.Clear(); var up = world.inverse.MultiplyVector(Vector3.up);
             Vector3 W(int i) => world.MultiplyPoint3x4(v[i]);
             for (int i = 0; i < v.Count; i++) { var p = W(i); hy.Add(At(p.x, p.z)); }
             bool Split(int a, int b, out float len)
@@ -121,12 +135,15 @@ namespace HardGraft.Game.World
             }
             for (int i = 0; i < tri.Count; i += 3)
             {
-                todo.Push((tri[i], tri[i + 1], tri[i + 2]));
+                todo.Push((tri[i], tri[i + 1], tri[i + 2], 0));
                 while (todo.Count > 0)
                 {
-                    var (a, b, c) = todo.Pop(); bool ab = Split(a, b, out float l0), bc = Split(b, c, out float l1), ca = Split(c, a, out float l2); if (!ab) l0 = -1; if (!bc) l1 = -1; if (!ca) l2 = -1;
+                    var (a, b, c, deep) = todo.Pop();
+                    // A sliver with its corners in a line would be cut for ever: it's left as it is.
+                    if (deep >= 18 || Vector3.Cross(v[b] - v[a], v[c] - v[a]).sqrMagnitude < 4e-6f) { cut.Add(a); cut.Add(b); cut.Add(c); continue; }
+                    deep++; bool ab = Split(a, b, out float l0), bc = Split(b, c, out float l1), ca = Split(c, a, out float l2); if (!ab) l0 = -1; if (!bc) l1 = -1; if (!ca) l2 = -1;
                     if (!ab && !bc && !ca) { cut.Add(a); cut.Add(b); cut.Add(c); continue; }
-                    if (l0 >= l1 && l0 >= l2) { int m = Mid(a, b); todo.Push((a, m, c)); todo.Push((m, b, c)); } else if (l1 >= l2) { int m = Mid(b, c); todo.Push((a, b, m)); todo.Push((a, m, c)); } else { int m = Mid(c, a); todo.Push((a, b, m)); todo.Push((m, b, c)); }
+                    if (l0 >= l1 && l0 >= l2) { int m = Mid(a, b); todo.Push((a, m, c, deep)); todo.Push((m, b, c, deep)); } else if (l1 >= l2) { int m = Mid(b, c); todo.Push((a, b, m, deep)); todo.Push((a, m, c, deep)); } else { int m = Mid(c, a); todo.Push((a, b, m, deep)); todo.Push((m, b, c, deep)); }
                 }
             }
             tri.Clear(); tri.AddRange(cut);

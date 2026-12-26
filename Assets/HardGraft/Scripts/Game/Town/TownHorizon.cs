@@ -84,7 +84,7 @@ namespace HardGraft.Game.TownPlan
             if (mat == null) { var s = Resources.Load<Shader>("Look/Distant"); if (s == null) { Debug.LogWarning("[town] no Look/Distant shader"); yield break; } mat = new Material(s) { name = "distant town", hideFlags = HideFlags.DontSave }; }
             var kinds = new Color[d.kinds.Length]; for (int i = 0; i < kinds.Length; i++) kinds[i] = Land(d.kinds[i]);
             var size = new Vector3[d.names.Length]; for (int i = 0; i < size.Length; i++) size[i] = new Vector3(-1, 0, 0);
-            int x0 = Mathf.FloorToInt((d.gx - 700) / Tile), x1 = Mathf.FloorToInt((d.gx + d.gw + 700) / Tile), z0 = Mathf.FloorToInt((d.gz - 700) / Tile), z1 = Mathf.FloorToInt((d.gz + d.gh + 700) / Tile);
+            int x0 = Mathf.FloorToInt((d.gx - 700) / Tile), x1 = Mathf.FloorToInt((d.gx + d.gw + 700) / Tile), z0 = Mathf.FloorToInt((d.gz - 800) / Tile), z1 = Mathf.FloorToInt((d.gz + d.gh + 700) / Tile);
             for (int tx = x0; tx <= x1; tx++) for (int tz = z0; tz <= z1; tz++)
             {
                 org = new Vector3(tx * Tile, 0, tz * Tile); v.Clear(); nrm.Clear(); anchor.Clear(); uv.Clear(); col.Clear(); tri.Clear();
@@ -107,7 +107,7 @@ namespace HardGraft.Game.TownPlan
                         var s = size[q.m]; if (s.y == 0) continue; uint h = TownBuildings.Hash(i, 3); Tree(q.p, Mathf.Max(s.x, s.z) * q.s * 0.42f, s.y * q.s * 0.94f, Color.Lerp(C(.20f, .30f, .10f), C(.34f, .42f, .14f), (h & 255) / 255f));
                     }
                 }
-                foreach (var t in d.strips) Rows(t, tx, tz);
+                foreach (var t in d.strips) Rows(t, tx, tz); if (tz * Tile < -850) SouthBank(tx, tz);
                 if (tri.Count > 0) Finish(tx, tz);
                 yield return null;
             }
@@ -121,6 +121,18 @@ namespace HardGraft.Game.TownPlan
             {
                 var p = t.a + t.u * a + n * (side * (t.half + 4.6f)); if (Mathf.FloorToInt(p.x / Tile) != tx || Mathf.FloorToInt(p.y / Tile) != tz) continue; uint h = TownBuildings.Hash((int)(p.x * 3), (uint)(int)(p.y * 7)); if (h % 11 == 0) continue;
                 float ridge = 7.2f + (h >> 4) % 5 * 0.7f; House(p, side > 0 ? yaw + 180 : yaw, 6.3f, 7.6f, ridge * 0.72f, ridge, Wall((h & 64) != 0 ? "villa" : "") * (0.85f + 0.1f * ((h >> 8) % 3)), Slate, NearStreet, true);
+            }
+        }
+
+        /// <summary>Across the river: terraces in rows up the bank, works along the water, trees between. Nobody goes there.</summary>
+        void SouthBank(int tx, int tz)
+        {
+            for (int x = 0; x < Tile; x += 8) for (int z = 0; z < Tile; z += 26)
+            {
+                var p = new Vector2(tx * Tile + x + 4, tz * Tile + z + 6); if (p.y > -868 || p.y < -1420 || Mathf.Abs(p.x + 1100) < 14) continue; uint h = TownBuildings.Hash((int)(p.x * 3), (uint)((int)(p.y * 7) + 90000)), block = TownBuildings.Hash(Mathf.FloorToInt(p.x / 120), (uint)(Mathf.FloorToInt(p.y / 104) + 700));
+                if (p.y > -905) { if (h % 5 == 0 && (x & 31) == 0) House(p, 0, 26, 17, 6.2f, 8.4f, C(.48f, .50f, .50f) * (0.8f + 0.1f * (h % 4)), C(.42f, .44f, .46f), NearHouse, false); continue; }
+                if (block % 4 == 0) { if (h % 7 < 2) Tree(p + new Vector2(h % 5, h % 17), 3.2f + h % 3, 8 + h % 5, Color.Lerp(C(.20f, .30f, .10f), C(.34f, .42f, .14f), (h & 255) / 255f)); continue; }
+                if (Mathf.FloorToInt(p.x / 8) % 15 == 0) continue; float ridge = 7.4f + (block >> 5) % 3 * 0.8f; House(p, (block & 64) != 0 ? 180 : 0, 8, 8.5f, ridge * 0.7f, ridge, Wall((block & 32) != 0 ? "council" : "") * (0.86f + 0.07f * (h % 3)), (block & 16) != 0 ? Tile1 : Slate, NearHouse, true);
             }
         }
 
@@ -138,7 +150,7 @@ namespace HardGraft.Game.TownPlan
         {
             int i = Mathf.FloorToInt(x - d.gx), j = Mathf.FloorToInt(z - d.gz);
             // Off the plan: the river goes on to the south, fields everywhere else, a shade different each.
-            if (j < 0) return WaterC; if (i >= 0 && i < d.gw && j < d.gh) return kinds[d.land[j * d.gw + i]];
+            if (z < -850) return Field * (0.82f + 0.05f * (TownBuildings.Hash(Mathf.FloorToInt(x / 90), (uint)(Mathf.FloorToInt(z / 70) + 900)) % 5)); if (j < 0) return WaterC; if (i >= 0 && i < d.gw && j < d.gh) return kinds[d.land[j * d.gw + i]];
             if (z < -585) return WaterC; return Field * (0.9f + 0.05f * (TownBuildings.Hash(Mathf.FloorToInt(x / 110), (uint)(Mathf.FloorToInt(z / 90) + 500)) % 5));
         }
 

@@ -14,18 +14,20 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-**Stopped 24 Dec 23:00 because the PC was being shut down. The hills are half done and switched OFF, so the town is flat, as before.**
-1. **Hills and ponds** (before Netro, agreed with Leeko 22:39). The code is in and compiles. The heights are parked in
-   `Tools/Town/pending/` (`land.bytes`, `waters.txt`). To switch them on, copy both into `Assets/HardGraft/Resources/World/`; to switch
-   off, take them out. Flat "before" pictures (`h_*`) are in `Logs/photos`. Then: photograph the same list, fix, and because walking and
-   collision change, launch the game once and test walking, driving, fights and frame rate. **Nobody has seen the hills yet.**
-   `Tools/Town/land.py` writes straight into Resources, so running it switches them on.
-2. **Netro** (Part 13). Read `Docs/NETRO.md` first: mostly above ground with viaducts and bridges, a short tunnel in the middle. Settle the
-   route, give its grade to `land.py`, draw the network map, then line, stations and trains, one stretch at a time.
-3. Lighting and weather (Part 14).
-4. Stains under sills and gutters, if the pictures ask for them.
+1. **Netro** (Part 13), in this order: track, viaducts, bridges and wires; stations; trains running to a timetable; signs, map and tickets;
+   the seven underground stations. Route, heights and stops: `Tools/Town/netro.py` (reads the plan, writes `Resources/World/netro.txt`).
+   What the real one looks like: `Docs/NETRO.md`.
+2. **Launch the game once** for the hills: walking, driving, fights, collisions, frame rate. They have only been seen in the editor.
+3. Lighting and weather (Part 14). 4. Stains under sills and gutters, if the pictures ask for them.
+The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
+until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 12:45, hills switched on and seen (editor pictures, not played):** river 0 m to about 40 m, half of all streets under 2.7%, the
+  steepest about 10% (High Street West, down into the dene and out again). Burn Dene is a proper valley. Four ponds clear of paths, pitches
+  and trees. Eleven canal locks with gates, balance beams and wing walls; the water stays level through them. A far bank across the river
+  with terraces. Fixed: the ground ran out of memory in four places (slivers cut for ever in `Land.Bend`), lock sides standing up like a
+  cliff, a pond laid over a path and a goal. To go flat again, take `land.bytes`, `waters.txt` and `netro.txt` out of `Resources/World`.
 - **24 Dec 23:00, hills (switched off, not seen, not played):** `Land.cs` gives the ground its height and every street, house, gate, car,
   person and hedge sits on it; `TownWater.cs` draws four ponds and eleven canal locks. By the numbers: river 0 m to about 35 m, half of
   all streets under 2.4%, the steepest 9.5% (Staith Street). Compiles clean. Metro reference looked at in the browser: `Docs/NETRO.md`.
@@ -143,6 +145,6 @@ at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
   moved: gym upstairs at the back, garage behind the kitchen, basement through the door under the stairs.
 1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.
 2. The new buildings have come and are in. Older house models stay where they still look right.
-3. No dogs.
+3. Dogs are in after all (Leeko, 25 Dec): Micky W's, several breeds. His friend is making them.
 3a. **Leeko's rule, 24 Dec:** boarded-up, derelict and abandoned houses are never lit and never have curtains, a working door or anything lived-in.
 4. Shop displays, windows and new street furniture are drawn by the game's own code or painted for it, so there are no licences to check.
