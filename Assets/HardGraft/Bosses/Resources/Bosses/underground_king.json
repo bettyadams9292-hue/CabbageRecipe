@@ -1,0 +1,115 @@
+{
+ "name": "underground_king",
+ "appearance": {
+  "version": 1,
+  "body": "male",
+  "muscle": 0.65,
+  "weight": 0.25,
+  "height": 1.04,
+  "skinTone": "#cf9670",
+  "face": {
+   "headWidth": 0.3,
+   "jaw": 0.5,
+   "nose": 0.3,
+   "brow": 0.4,
+   "eyeSpacing": 0,
+   "ears": 0.2
+  },
+  "hair": "long",
+  "hairColour": "#2a1c12",
+  "greying": 0.4,
+  "facialHair": "full_beard",
+  "tattoos": {
+   "leftUpperArm": "none",
+   "rightUpperArm": "none",
+   "leftForearm": "none",
+   "rightForearm": "none",
+   "chest": "none",
+   "neck": "none"
+  },
+  "inkColour": "#1a2230",
+  "faceScar": "none",
+  "armScar": "none",
+  "top": "coat",
+  "topColour": "#2b2e35",
+  "bottoms": "cargos",
+  "bottomsColour": "#1b1d22",
+  "shoes": "boots",
+  "shoesColour": "#1b1d22",
+  "accessories": [
+   "chain",
+   "ring"
+  ],
+  "chainColour": "silver"
+ },
+ "metrics": {
+  "hipsY": 0.9886032938957214,
+  "spine": [
+   0,
+   0.17520570755004883,
+   0.04573340550996363
+  ],
+  "head": [
+   0,
+   0.42381763458251953,
+   0.030369425658136606
+  ],
+  "shoulder": [
+   0.1920195333659649,
+   0.31588587164878845,
+   0.03433075768407434
+  ],
+  "upperArm": 0.26702248524300237,
+  "foreArm": 0.3434413705268659,
+  "hip": [
+   0.11671565286815166,
+   -0.0018936246633529663,
+   0.05940347039449989
+  ],
+  "thigh": 0.4437637092383099,
+  "shin": 0.473298218065334,
+  "ankleH": 0.07495808601379395,
+  "footFwd": 0.17,
+  "footBack": 0.12
+ },
+ "hipsRest": [
+  0,
+  0.9886032938957214,
+  -0.06262370198965073
+ ],
+ "rootScale": [
+  1,
+  1,
+  1
+ ],
+ "joints": [
+  "hips",
+  "spine",
+  "head",
+  "lShoulder",
+  "lElbow",
+  "rShoulder",
+  "rElbow",
+  "lHip",
+  "lKnee",
+  "rHip",
+  "rKnee",
+  "lFoot",
+  "rFoot"
+ ],
+ "jointNodes": {
+  "hips": "hips",
+  "spine": "spine",
+  "head": "head",
+  "lShoulder": "lShoulder",
+  "lElbow": "lElbow",
+  "rShoulder": "rShoulder",
+  "rElbow": "rElbow",
+  "lHip": "lHip",
+  "lKnee": "lKnee",
+  "rHip": "rHip",
+  "rKnee": "rKnee",
+  "lFoot": "lFoot",
+  "rFoot": "rFoot"
+ }
+}

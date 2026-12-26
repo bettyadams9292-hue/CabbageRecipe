@@ -1,0 +1,116 @@
+{
+ "name": "estate_king",
+ "appearance": {
+  "version": 1,
+  "body": "male",
+  "muscle": 0.6,
+  "weight": 0.3,
+  "height": 1.02,
+  "skinTone": "#5e3b24",
+  "face": {
+   "headWidth": 0.3,
+   "jaw": 0.5,
+   "nose": 0.3,
+   "brow": 0.4,
+   "eyeSpacing": 0,
+   "ears": 0.2
+  },
+  "hair": "cornrows",
+  "hairColour": "#0e0b09",
+  "greying": 0,
+  "facialHair": "goatee",
+  "tattoos": {
+   "leftUpperArm": "none",
+   "rightUpperArm": "none",
+   "leftForearm": "none",
+   "rightForearm": "none",
+   "chest": "none",
+   "neck": "none"
+  },
+  "inkColour": "#1a2230",
+  "faceScar": "brow",
+  "armScar": "none",
+  "top": "puffer",
+  "topColour": "#e8e6e1",
+  "bottoms": "joggers",
+  "bottomsColour": "#1b1d22",
+  "shoes": "trainers",
+  "shoesColour": "#e8e6e1",
+  "accessories": [
+   "chain",
+   "ring",
+   "earring"
+  ],
+  "chainColour": "gold"
+ },
+ "metrics": {
+  "hipsY": 0.9952214956283569,
+  "spine": [
+   0,
+   0.1790505051612854,
+   0.04868071689270437
+  ],
+  "head": [
+   0,
+   0.4321991801261902,
+   0.03213366004638374
+  ],
+  "shoulder": [
+   0.19833188876509666,
+   0.3217253237962723,
+   0.03849073313176632
+  ],
+  "upperArm": 0.27238628633139816,
+  "foreArm": 0.37840403511785736,
+  "hip": [
+   0.1164079150184989,
+   0.005389004945755005,
+   0.06147005382081261
+  ],
+  "thigh": 0.43717231417868324,
+  "shin": 0.49291787184019004,
+  "ankleH": 0.07796964049339294,
+  "footFwd": 0.17,
+  "footBack": 0.12
+ },
+ "hipsRest": [
+  0,
+  0.9952214956283569,
+  -0.06535369902849197
+ ],
+ "rootScale": [
+  1,
+  1,
+  1
+ ],
+ "joints": [
+  "hips",
+  "spine",
+  "head",
+  "lShoulder",
+  "lElbow",
+  "rShoulder",
+  "rElbow",
+  "lHip",
+  "lKnee",
+  "rHip",
+  "rKnee",
+  "lFoot",
+  "rFoot"
+ ],
+ "jointNodes": {
+  "hips": "hips",
+  "spine": "spine",
+  "head": "head",
+  "lShoulder": "lShoulder",
+  "lElbow": "lElbow",
+  "rShoulder": "rShoulder",
+  "rElbow": "rElbow",
+  "lHip": "lHip",
+  "lKnee": "lKnee",
+  "rHip": "rHip",
+  "rKnee": "rKnee",
+  "lFoot": "lFoot",
+  "rFoot": "rFoot"
+ }
+}

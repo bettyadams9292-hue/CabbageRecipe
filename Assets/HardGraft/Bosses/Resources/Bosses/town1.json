@@ -1,0 +1,115 @@
+{
+ "name": "town1",
+ "appearance": {
+  "version": 1,
+  "body": "female",
+  "muscle": 0.8,
+  "weight": 0.59,
+  "height": 1.045,
+  "skinTone": "#e0ac87",
+  "face": {
+   "headWidth": 0.3,
+   "jaw": 0.5,
+   "nose": 0.3,
+   "brow": 0.4,
+   "eyeSpacing": 0,
+   "ears": 0.2
+  },
+  "hair": "ponytail",
+  "hairColour": "#8a4a24",
+  "greying": 0.3,
+  "facialHair": "short_beard",
+  "tattoos": {
+   "leftUpperArm": "none",
+   "rightUpperArm": "none",
+   "leftForearm": "none",
+   "rightForearm": "none",
+   "chest": "none",
+   "neck": "none"
+  },
+  "inkColour": "#1a2230",
+  "faceScar": "none",
+  "armScar": "none",
+  "top": "windbreaker",
+  "topColour": "#1d4a5a",
+  "bottoms": "cargos",
+  "bottomsColour": "#1b1d22",
+  "shoes": "boots",
+  "shoesColour": "#1b1d22",
+  "accessories": [
+   "beanie"
+  ],
+  "chainColour": "gold",
+  "headColour": "#1f2a44"
+ },
+ "metrics": {
+  "hipsY": 0.9044864773750305,
+  "spine": [
+   0,
+   0.14375832676887512,
+   0.06501357053639367
+  ],
+  "head": [
+   0,
+   0.4075688123703003,
+   0.010607963835354894
+  ],
+  "shoulder": [
+   0.16317024640738964,
+   0.3191550672054291,
+   0.031184899562504143
+  ],
+  "upperArm": 0.2530267101118543,
+  "foreArm": 0.3096506892465959,
+  "hip": [
+   0.10007477644830942,
+   -0.013293705880641937,
+   0.08139445027336478
+  ],
+  "thigh": 0.4087751747058416,
+  "shin": 0.41228663180205827,
+  "ankleH": 0.07605703175067902,
+  "footFwd": 0.17,
+  "footBack": 0.12
+ },
+ "hipsRest": [
+  0,
+  0.9044864773750305,
+  -0.06287145614624023
+ ],
+ "rootScale": [
+  1,
+  1,
+  1
+ ],
+ "joints": [
+  "hips",
+  "spine",
+  "head",
+  "lShoulder",
+  "lElbow",
+  "rShoulder",
+  "rElbow",
+  "lHip",
+  "lKnee",
+  "rHip",
+  "rKnee",
+  "lFoot",
+  "rFoot"
+ ],
+ "jointNodes": {
+  "hips": "hips",
+  "spine": "spine",
+  "head": "head",
+  "lShoulder": "lShoulder",
+  "lElbow": "lElbow",
+  "rShoulder": "rShoulder",
+  "rElbow": "rElbow",
+  "lHip": "lHip",
+  "lKnee": "lKnee",
+  "rHip": "rHip",
+  "rKnee": "rKnee",
+  "lFoot": "lFoot",
+  "rFoot": "rFoot"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "name": "dock_bruiser",
+ "appearance": {
+  "version": 1,
+  "body": "male",
+  "muscle": 0.95,
+  "weight": 0.95,
+  "height": 1.07,
+  "skinTone": "#e0ac87",
+  "face": {
+   "headWidth": 0.3,
+   "jaw": 0.5,
+   "nose": 0.3,
+   "brow": 0.4,
+   "eyeSpacing": 0,
+   "ears": 0.2
+  },
+  "hair": "buzz",
+  "hairColour": "#c99a5b",
+  "greying": 0,
+  "facialHair": "full_beard",
+  "tattoos": {
+   "leftUpperArm": "swallow",
+   "rightUpperArm": "rose",
+   "leftForearm": "none",
+   "rightForearm": "none",
+   "chest": "none",
+   "neck": "none"
+  },
+  "inkColour": "#1a2230",
+  "faceScar": "none",
+  "armScar": "none",
+  "top": "workwear",
+  "topColour": "#e8d000",
+  "bottoms": "workwear",
+  "bottomsColour": "#1f2a44",
+  "shoes": "boots",
+  "shoesColour": "#1b1d22",
+  "accessories": [
+   "beanie"
+  ],
+  "chainColour": "gold",
+  "headColour": "#7d1a1a"
+ },
+ "metrics": {
+  "hipsY": 1.035252332687378,
+  "spine": [
+   0,
+   0.1828380823135376,
+   0.048038195585832
+  ],
+  "head": [
+   0,
+   0.44161686301231384,
+   0.03172043222002685
+  ],
+  "shoulder": [
+   0.19997259974479675,
+   0.3308349847793579,
+   0.03819430456496775
+  ],
+  "upperArm": 0.28646001517582814,
+  "foreArm": 0.3640498511211354,
+  "hip": [
+   0.11768087279051542,
+   0.004661455750465393,
+   0.06066171255588415
+  ],
+  "thigh": 0.48050593994267965,
+  "shin": 0.4860222835822099,
+  "ankleH": 0.07945190370082855,
+  "footFwd": 0.17,
+  "footBack": 0.12
+ },
+ "hipsRest": [
+  0,
+  1.035252332687378,
+  -0.06424687802791595
+ ],
+ "rootScale": [
+  1,
+  1,
+  1
+ ],
+ "joints": [
+  "hips",
+  "spine",
+  "head",
+  "lShoulder",
+  "lElbow",
+  "rShoulder",
+  "rElbow",
+  "lHip",
+  "lKnee",
+  "rHip",
+  "rKnee",
+  "lFoot",
+  "rFoot"
+ ],
+ "jointNodes": {
+  "hips": "hips",
+  "spine": "spine",
+  "head": "head",
+  "lShoulder": "lShoulder",
+  "lElbow": "lElbow",
+  "rShoulder": "rShoulder",
+  "rElbow": "rElbow",
+  "lHip": "lHip",
+  "lKnee": "lKnee",
+  "rHip": "rHip",
+  "rKnee": "rKnee",
+  "lFoot": "lFoot",
+  "rFoot": "rFoot"
+ }
+}
