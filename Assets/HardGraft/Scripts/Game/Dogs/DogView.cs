@@ -16,14 +16,20 @@ namespace HardGraft.Game.Dogs
     {
         sealed class Clip { public int i; public float seconds, speed, w, want, t; public bool loop; public float[] snarl; }
 
-        static readonly string[] Gaits = { "idle", "walk", "trot", "run" };
+        int gait = 1;
+        /// <summary>Its size against the shepherd's: a smaller dog breaks into a trot sooner.</summary>
+        float trotAt = 1;
         readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>();
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] playables;
         Transform model, neck1, neck2, head, jaw, tongue, pelvis, chest;
         readonly Transform[] ears = new Transform[2], fore = new Transform[2], hind = new Transform[2];
-        readonly List<(SkinnedMeshRenderer smr, int puppy, int snarl)> skins = new List<(SkinnedMeshRenderer, int, int)>();
+        readonly Transform[] eyes = new Transform[2], tail = new Transform[4];
+        readonly List<(SkinnedMeshRenderer smr, int puppy, int snarl, int blink, int breath)> skins = new List<(SkinnedMeshRenderer, int, int, int, int)>();
+        readonly Quaternion[] eyeRest = new Quaternion[2];
+        Quaternion facing = Quaternion.identity;
+        float turnRate, turnPhase, turnDegrees = 48, lean, tailAt, tailV, eyeYaw, eyePitch, glance, glanceT, blinkT, blinkIn = 2, lids, breathPhase;
         GameObject collar, harness;
         float foreH, hindH, pelvisH, yaw, speed, phase, barkT = 9, lookYaw, lookPitch;
         string lastAct;
@@ -96,10 +102,89 @@ namespace HardGraft.Game.Dogs
                 m.SetTexture("_OcclusionMap", s); m.EnableKeyword("_OCCLUSIONMAP");
             }
             m.SetFloat("_Smoothness", 0.75f);
+            // The sun glints on its nose and lips; the sky isn't mirrored, or it would shine blue inside its mouth.
+            m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
         });
 
-        public static Material Strap(Color c) => Plain("strap:" + ColorUtility.ToHtmlStringRGB(c), c, 0.32f);
-        public static Material Metal => Plain("metal", new Color(0.72f, 0.70f, 0.66f), 0.75f, 1);
+        /// <summary>How many layers of fur a dog has close up, and from a little further off. 0 turns it off.</summary>
+        public static int FurNear = 16, FurMid = 5;
+
+        /// <summary>The layers of fur over a coat: the same picture, each layer further out along the hairs.</summary>
+        static Material[] Fur(string model, string coat, int layers)
+        {
+            var map = Resources.Load<Texture2D>("Dogs/" + model + "/" + model + "_fur");
+            var about = Resources.Load<TextAsset>("Dogs/" + model + "/" + model + "_fur_about");
+            var shader = Resources.Load<Shader>("Dogs/fur/Fur");
+            if (map == null || about == null || shader == null || layers < 2) return new Material[0];
+            var j = JObject.Parse(about.text);
+            float longest = (float)j["longest"], texel = (float)j["texel"], cell = Mathf.Lerp(0.75f, 1.25f, longest / 0.026f);
+            var all = new Material[layers];
+            for (int i = 0; i < layers; i++)
+            {
+                string key = "fur:" + model + ":" + coat + ":" + layers + ":" + i;
+                if (!mats.TryGetValue(key, out var m) || m == null)
+                {
+                    m = new Material(shader) { name = key };
+                    m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Dogs/" + model + "/" + model + "_" + coat));
+                    m.SetTexture("_FurMap", map);
+                    m.SetTexture("_Strands", Resources.Load<Texture2D>("Dogs/fur/fur_strands"));
+                    m.SetFloat("_Layer", i / (layers - 1f));
+                    m.SetFloat("_Root", Mathf.Lerp(0.88f, 0.66f, Mathf.InverseLerp(0.006f, 0.024f, longest)));
+                    m.SetFloat("_Length", longest);
+                    m.SetFloat("_Flat", (float)j["flat"]);
+                    m.SetFloat("_Tiles", Mathf.Round(4096 * texel / (128 * cell)));
+                    m.renderQueue = 2470 + i;
+                    mats[key] = m;
+                }
+                all[i] = m;
+            }
+            return all;
+        }
+
+        static Material Eye(string colour) => Lit("eye:" + colour, m => { m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Dogs/fur/eye_" + colour)); m.SetFloat("_Smoothness", 0.93f); /* a glint of the sun, not a film of sky over the lot */ m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); });
+
+        /// <summary>What a dog's body is drawn with, piece by piece, at a level of detail; then the fur.</summary>
+        public static Material[] Skins(string model, string coat, JObject info, int lod)
+        {
+            string look = coat == "blue" || coat == "grey" || coat == "grey_white" ? "grey" : coat == "chocolate" || coat == "red" ? "amber" : "brown";
+            Material Part(string n) => n switch
+            {
+                "Coat" => Coat(model, coat),
+                "Mouth" => Plain("dog mouth", new Color(0.15f, 0.05f, 0.05f), 0.5f),
+                "Teeth" => Plain("dog teeth", new Color(0.86f, 0.82f, 0.70f), 0.72f),
+                "Tongue" => Plain("dog tongue", new Color(0.72f, 0.34f, 0.35f), 0.68f),
+                "Eye" => Eye(look),
+                "Lid" => Plain("dog lid", new Color(0.045f, 0.035f, 0.032f), 0.7f),
+                _ => Plain("dog whisker", new Color(0.24f, 0.22f, 0.20f), 0.4f),
+            };
+            var its = new List<Material>();
+            foreach (var part in info["parts"][lod]) its.Add(Part((string)part));
+            // The coat is the last piece, and any material past the last draws that piece again: the fur.
+            its.AddRange(Fur(model, coat, lod == 0 ? FurNear : lod == 1 ? FurMid : 0));
+            return its.ToArray();
+        }
+
+        static Texture2D GearMap(string n) => Resources.Load<Texture2D>("Dogs/gear/" + n);
+        static void Woven(Material m, string n, Color c, float smooth)
+        {
+            m.SetTexture("_BaseMap", GearMap(n)); m.SetTexture("_BumpMap", GearMap(n + "_normal")); m.EnableKeyword("_NORMALMAP");
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
+        }
+        /// <summary>Stitched nylon webbing in a colour. (Black webbing isn't quite black.)</summary>
+        public static Material Strap(Color c) => Lit("strap:" + ColorUtility.ToHtmlStringRGB(c), m => Woven(m, "web", new Color(c.r * 1.2f + 0.02f, c.g * 1.2f + 0.02f, c.b * 1.2f + 0.02f), 0.34f));
+        public static Material Pad => Lit("dog pad", m => Woven(m, "pad", new Color(0.075f, 0.075f, 0.08f), 0.22f));
+        public static Material Trim => Plain("dog trim", new Color(0.035f, 0.035f, 0.038f), 0.55f);
+        public static Material Metal => Lit("metal", m =>
+        {
+            m.SetColor("_BaseColor", new Color(0.50f, 0.49f, 0.47f)); m.SetFloat("_Metallic", 1); m.SetFloat("_Smoothness", 0.70f);
+            var s = GearMap("metal"); if (s != null) { m.SetTexture("_MetallicGlossMap", s); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+        });
+        public static Material[] GearSkins(JObject info, int which, Color strap)
+        {
+            var its = new List<Material>();
+            foreach (var n in info["gear"][which]) its.Add((string)n switch { "Metal" => Metal, "Pad" => Pad, "Trim" => Trim, _ => Strap(strap) });
+            return its.ToArray();
+        }
 
         // ------------------------------------------------------------ building it
 
@@ -109,26 +194,30 @@ namespace HardGraft.Game.Dogs
             model = go.transform;
             Transform B(string n) { foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name == n) return t; Debug.LogWarning("[dogs] " + b.id + " has no " + n); return model; }
             pelvis = B("pelvis"); chest = B("chest"); neck1 = B("neck1"); neck2 = B("neck2"); head = B("head"); jaw = B("jaw"); tongue = B("tongue");
-            for (int i = 0; i < 2; i++) { var s = i == 0 ? "_L" : "_R"; ears[i] = B("ear1" + s); fore[i] = B("upperarm" + s); hind[i] = B("thigh" + s); }
+            for (int i = 0; i < 2; i++) { var s = i == 0 ? "_L" : "_R"; ears[i] = B("ear1" + s); eyes[i] = B("eye" + s); fore[i] = B("upperarm" + s); hind[i] = B("thigh" + s); }
+            for (int i = 0; i < 4; i++) tail[i] = B("tail" + (i + 1));
             // Unity brings the model in facing back the way; a dog looks along +Z like everyone else.
             if (transform.InverseTransformPoint(head.position).z < transform.InverseTransformPoint(pelvis.position).z) model.localRotation = Quaternion.Euler(0, 180, 0);
+            for (int i = 0; i < 2; i++) eyeRest[i] = eyes[i].localRotation;
+            facing = model.localRotation;
             float H(Transform t) => model.InverseTransformPoint(t.position).y;
             foreH = H(fore[0]); hindH = H(hind[0]); pelvisH = H(pelvis);
 
-            var skin = new[] { Coat(b.model, coat), Plain("dog mouth", new Color(0.16f, 0.045f, 0.045f), 0.55f), Plain("dog teeth", new Color(0.86f, 0.82f, 0.70f), 0.6f), Plain("dog tongue", new Color(0.70f, 0.32f, 0.32f), 0.6f) };
+            var info = JObject.Parse(Resources.Load<TextAsset>(Path(b.model) + "_clips").text);
             var lods = new Renderer[3];
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 bool c = smr.name.EndsWith("_collar"), h = smr.name.EndsWith("_harness");
-                if (c || h) smr.sharedMaterials = new[] { Strap(strap), Metal };
+                if (c || h) smr.sharedMaterials = GearSkins(info, c ? 0 : 1, strap);
                 else
                 {
-                    smr.sharedMaterials = skin;
-                    for (int l = 0; l < 3; l++) if (smr.name.EndsWith("_LOD" + l)) lods[l] = smr;
+                    int l = smr.name[smr.name.Length - 1] - '0';
+                    lods[l] = smr;
+                    smr.sharedMaterials = Skins(b.model, coat, info, l);
                 }
                 if (c) collar = smr.gameObject;
                 if (h) harness = smr.gameObject;
-                skins.Add((smr, Shape(smr, "puppy"), Shape(smr, "snarl")));
+                skins.Add((smr, Shape(smr, "puppy"), Shape(smr, "snarl"), Shape(smr, "blink"), Shape(smr, "breath")));
             }
             if (lods[0] != null && lods[1] != null && lods[2] != null)
             {
@@ -138,7 +227,6 @@ namespace HardGraft.Game.Dogs
                 g.RecalculateBounds();
             }
 
-            var info = JObject.Parse(Resources.Load<TextAsset>(Path(b.model) + "_clips").text);
             Transform RingAt(string key, Transform bone)
             {
                 var r = new GameObject(key).transform;
@@ -175,6 +263,8 @@ namespace HardGraft.Game.Dogs
             AnimationPlayableOutput.Create(graph, "dog", an).SetSourcePlayable(mixer);
             graph.Play();
             clips["idle"].w = 1;
+            trotAt = Mathf.Clamp(clips["walk"].speed / 0.80f, 0.6f, 1.3f);
+            turnDegrees = (float?)info["clips"]["turn"]?["degrees"] ?? 48;
         }
 
         static int Shape(SkinnedMeshRenderer s, string n)
@@ -201,12 +291,19 @@ namespace HardGraft.Game.Dogs
         {
             var f = fighter;
             var d = f.dog;
-            GroundY = groundY;
+            // Up and down a kerb it steps, not jumps.
+            groundAt = Mathf.Abs(groundY - groundAt) > 0.6f || dt <= 0 ? groundY : Mathf.Lerp(groundAt, groundY, 1 - Mathf.Exp(-16 * dt));
+            GroundY = groundY = groundAt;
             var p = Vector3.Lerp(GameData.ToUnity(f.prevPos), GameData.ToUnity(f.pos), alpha);
             p.y += groundY;
             transform.position = p;
             transform.localScale = Vector3.one * growth.size;
-            yaw = Mathf.LerpAngle(yaw, (f.yawOverride ?? f.fwd.Yaw) * Mathf.Rad2Deg, 1 - Mathf.Exp(-14 * dt));
+            // It has to step round, so it comes about no faster than its feet can; a lunge it throws itself into.
+            float to = Mathf.DeltaAngle(yaw, (f.yawOverride ?? f.fwd.Yaw) * Mathf.Rad2Deg) * (1 - Mathf.Exp(-14 * dt));
+            float most = (f.state == "attack" || f.state == "bite" ? 1400 : Mathf.Abs(speed) < 0.4f ? 300 : 520) * dt;
+            to = Mathf.Clamp(to, -most, most);
+            yaw += to;
+            if (dt > 0) turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(to / dt, -500, 500), 1 - Mathf.Exp(-12 * dt));
             transform.rotation = Quaternion.Euler(0, yaw, 0);
 
             var moved = dt > 0 ? new Vector3(f.pos.x - f.prevPos.x, 0, f.pos.z - f.prevPos.z) / K.DT : Vector3.zero;
@@ -239,14 +336,66 @@ namespace HardGraft.Game.Dogs
                 snarl += w * c.snarl[Mathf.Min(c.snarl.Length - 1, (int)(t * c.snarl.Length))];
             }
             graph.Evaluate(0);
+            for (int i = 0; i < 2; i++) if (eyes[i] != model) eyes[i].localRotation = eyeRest[i];   // no clip moves them, so nothing else puts them back
             Grow();
+            Swing(dt);
             Look(f, d, dt);
+            Breathe(snarl, dt);
+            float chestful = (0.5f - 0.5f * Mathf.Cos(breathPhase * 2 * Mathf.PI)) * Mathf.Lerp(0.6f, 1, puffed);
             foreach (var s in skins)
             {
+                if (s.blink >= 0) s.smr.SetBlendShapeWeight(s.blink, lids * 100);
+                if (s.breath >= 0) s.smr.SetBlendShapeWeight(s.breath, chestful * 100);
                 if (s.puppy >= 0) s.smr.SetBlendShapeWeight(s.puppy, Mathf.Clamp01((1 - growth.muzzle) / 0.3f) * 100);
                 if (s.snarl >= 0) s.smr.SetBlendShapeWeight(s.snarl, Mathf.Clamp01(snarl) * 100);
             }
         }
+
+        /// <summary>Its weight in a turn: it leans in as it runs, its body and neck go round first and its tail comes after.</summary>
+        void Swing(float dt)
+        {
+            float round = turnRate * Mathf.Deg2Rad * speed / 9.81f;
+            bool up = Showing != "down" && Showing != "getup" && Showing != "hit";
+            lean = Mathf.Lerp(lean, up ? Mathf.Clamp(-Mathf.Atan(round) * Mathf.Rad2Deg * 0.75f, -13, 13) : 0, 1 - Mathf.Exp(-8 * dt));
+            slope = Mathf.Lerp(slope, Slope(), 1 - Mathf.Exp(-9 * dt));
+            model.localRotation = Quaternion.Euler(slope, 0, lean) * facing;
+            // The tail's a weight on a spring.
+            float step = Mathf.Min(dt, 0.05f), goal = Mathf.Clamp(-turnRate * 0.13f, -34, 34);
+            for (int i = 0; i < 2; i++) { tailV += ((goal - tailAt) * 90 - tailV * 9) * step / 2; tailAt += tailV * step / 2; }
+            if (up) for (int i = 0; i < 4; i++) tail[i].rotation = Quaternion.AngleAxis(tailAt * (0.4f - 0.1f * i), transform.up) * tail[i].rotation;
+        }
+
+        float groundAt, slope;
+        static FightWorld world;
+        /// <summary>How the ground tips under it, front paws to back, degrees (+ is downhill).</summary>
+        float Slope()
+        {
+            if (world == null) world = FindAnyObjectByType<FightWorld>();
+            if (world == null || world.ground == 0) return 0;
+            float reach = 0.30f * growth.size;
+            bool At(float z, out float y)
+            {
+                bool hit = Physics.Raycast(transform.position + transform.forward * z + Vector3.up * 0.6f, Vector3.down, out var h, 1.2f, world.ground, QueryTriggerInteraction.Ignore);
+                y = h.point.y; return hit;
+            }
+            return At(reach, out var a) && At(-reach, out var b) ? Mathf.Clamp(Mathf.Atan2(b - a, 2 * reach) * Mathf.Rad2Deg, -32, 32) : 0;
+        }
+
+        /// <summary>Its breathing, quicker as it's worked, and its eyelids: a blink now and then, narrowed in a snarl, shut asleep.</summary>
+        void Breathe(float snarl, float dt)
+        {
+            breathPhase = Mathf.Repeat(breathPhase + dt * Mathf.Lerp(Showing == "sleep" ? 0.22f : 0.36f, 2.6f, puffed), 1);
+            blinkT += dt;
+            if (blinkT > blinkIn + 0.20f) { blinkT = 0; blinkIn = Random.value < 0.15f ? 0.15f : Random.Range(1.6f, 6.5f); }
+            float b = Mathf.Clamp01((blinkT - blinkIn) / 0.20f), blink = blinkT > blinkIn ? Mathf.Sin(Mathf.PI * Mathf.Sqrt(b)) : 0;
+            float rest = Showing == "sleep" ? 1 : Showing == "lie" ? 0.22f : Showing == "happy" ? 0.35f : Showing == "hit" ? 0.7f : 0.28f * Mathf.Clamp01(snarl);
+            resting = Mathf.MoveTowards(resting, rest, dt * (Showing == "hit" ? 9 : 1.4f));
+            lids = Mathf.Max(resting, blink);
+        }
+        float resting;
+        /// <summary>How shut its eyes are, 0..1; how far it's leaning, degrees. For tests.</summary>
+        public float Lids => lids;
+        public float Lean => lean;
 
         void Want(string n, float w, float t) { if (clips.TryGetValue(n, out var c)) { c.want = w; c.t = t; } }
 
@@ -270,6 +419,9 @@ namespace HardGraft.Game.Dogs
                 else if (d.pet != null && d.pet.doing != null && (d.pet.errand == null || d.pet.arrived) && clips.ContainsKey(d.pet.doing)) act = d.pet.doing;
                 if (barkT < clips["bark"].seconds && (act == null || act == "growl" || act == "idle")) act = "bark";
             }
+            // It gets up to turn round.
+            turnPhase = Mathf.Repeat(turnPhase - turnRate * dt / turnDegrees, 1);
+            if (act == "idle" || act == "sit" && Mathf.Abs(turnRate) > 45) act = null;
             if (act != lastAct) { lastAct = act; actT = 0; }
             actT += dt;
 
@@ -293,21 +445,21 @@ namespace HardGraft.Game.Dogs
                 return fade;
             }
 
-            // Its gait: the two clips either side of its speed, in step, the stride as long as the ground it covers.
-            float scale = growth.size * growth.legs, v = Mathf.Abs(speed);
+            // Its gait: one at a time, as a dog does, since two mixed would skate. The stride's as long as the ground it covers,
+            // so any speed fits any gait; it changes up and down at different speeds, not to and fro between them.
+            float scale = growth.size * growth.legs, v = Mathf.Abs(speed), size = scale * trotAt;
             bool low = d.mode == "circle" || d.mode == "warn" || d.mode == "backoff";
-            float[] at = { 0, clips["walk"].speed * scale, clips["trot"].speed * scale, clips["run"].speed * scale };
-            int hi = 1;
-            while (hi < 3 && v > at[hi]) hi++;
-            float k = Mathf.Clamp01((v - at[hi - 1]) / (at[hi] - at[hi - 1]));
-            // A walk doesn't fade out into standing until it's nearly stopped.
-            if (hi == 1) k = Mathf.Clamp01(k * 2.2f);
-            string Name(int g) => g == 1 && low ? "stalk" : g == 3 && d.mode == "off" ? "flee" : Gaits[g];
-            float Stride(int g) { var c = clips[Name(g)]; return Mathf.Max(0.05f, c.speed * scale * c.seconds); }
-            float stride = hi == 1 ? Stride(1) : Mathf.Lerp(Stride(hi - 1), Stride(hi), k);
-            phase = Mathf.Repeat(phase + speed / stride * dt, 1);
-            if (hi == 1) Want("idle", 1 - k, Time.time / clips["idle"].seconds + f.id * 0.37f); else Want(Name(hi - 1), 1 - k, phase);
-            Want(Name(hi), k, phase);
+            if (gait < 2 && v > 1.25f * size) gait = 2; else if (gait == 2 && v < 1.0f * size) gait = 1;
+            if (gait == 2 && v > 3.3f * size) gait = 3; else if (gait == 3 && v < 2.8f * size) gait = 2;
+            string name = gait == 1 ? low ? "stalk" : "walk" : gait == 2 ? "trot" : d.mode == "off" ? "flee" : "run";
+            var g = clips[name];
+            phase = Mathf.Repeat(phase + speed / Mathf.Max(0.05f, g.speed * scale * g.seconds) * dt, 1);
+            // Standing, or coming about on the spot with its paws stepping round under it.
+            float k = gait > 1 ? 1 : Mathf.Clamp01((v - 0.05f) / 0.25f);
+            float spin = clips.ContainsKey("turn") ? Mathf.Clamp01((Mathf.Abs(turnRate) - 14) / 40) * (1 - k) : 0;
+            Want(name, k, phase); Want("turn", spin, turnPhase);
+            Want("idle", 1 - k - spin, Time.time / clips["idle"].seconds + f.id * 0.37f);
+            if (spin > 0) return 0.09f;
             return 0.18f;
         }
 
@@ -344,8 +496,17 @@ namespace HardGraft.Game.Dogs
             float e = 1 - Mathf.Exp(-5 * dt);
             lookYaw = Mathf.Lerp(lookYaw, wantYaw, e);
             lookPitch = Mathf.Lerp(lookPitch, wantPitch, e);
-            void Turn(Transform b, float share) => b.rotation = Quaternion.AngleAxis(lookYaw * share, transform.up) * Quaternion.AngleAxis(lookPitch * share, transform.right) * b.rotation;
+            // Round a corner its nose goes first.
+            float lead = free ? Mathf.Clamp(turnRate * 0.08f, -22, 22) * (Showing == "idle" ? 0.5f : 1) : 0, nose = Mathf.Clamp(lookYaw + lead, -80, 80);
+            void Turn(Transform b, float share) => b.rotation = Quaternion.AngleAxis(nose * share, transform.up) * Quaternion.AngleAxis(lookPitch * share, transform.right) * b.rotation;
             Turn(neck1, 0.3f); Turn(neck2, 0.3f); Turn(head, 0.4f);
+            // Its eyes get there before its head does; with nothing to watch they flick about.
+            glanceT -= dt;
+            if (glanceT < 0) { glanceT = Random.Range(0.5f, 2.6f); glance = Random.Range(-13f, 13f); }
+            float quick = 1 - Mathf.Exp(-28 * dt);
+            eyeYaw = Mathf.Lerp(eyeYaw, wantYaw != 0 ? Mathf.Clamp(wantYaw - lookYaw, -20, 20) : glance, quick);
+            eyePitch = Mathf.Lerp(eyePitch, Mathf.Clamp(wantPitch - lookPitch, -9, 9), quick);
+            foreach (var eye in eyes) if (eye != model) eye.rotation = Quaternion.AngleAxis(eyeYaw, transform.up) * Quaternion.AngleAxis(eyePitch, transform.right) * eye.rotation;
             earNow = Mathf.Lerp(earNow, d.mode == "warn" || d.mode == "behind" ? -0.6f : earWant, 1 - Mathf.Exp(-9 * dt));
             if (Mathf.Abs(earNow) > 0.01f) foreach (var ear in ears) ear.rotation = Quaternion.AngleAxis(earNow > 0 ? earNow * 10 : earNow * 38, transform.right) * ear.rotation;
             puffed = Mathf.Clamp01(puffed + (Mathf.Abs(speed) > 2.6f * growth.size ? dt / 9 : -dt / 25));

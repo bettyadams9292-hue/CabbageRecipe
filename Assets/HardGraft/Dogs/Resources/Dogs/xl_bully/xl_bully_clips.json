@@ -1,32 +1,32 @@
 {
  "breed": "xl_bully",
  "triangles": [
-  13510,
-  4863,
-  1486
+  31818,
+  10871,
+  3321
  ],
- "withers": 0.486,
- "legs": 0.318,
+ "withers": 0.511,
+ "legs": 0.323,
  "nose": [
-  0.391,
-  0.51
+  0.422,
+  0.524
  ],
- "thigh": 0.39,
+ "thigh": 0.377,
  "collarRing": [
-  0.1564,
-  0.5961
+  0.1077,
+  0.6129
  ],
  "harnessRing": [
-  0.11,
-  0.5384
+  0.0475,
+  0.5578
  ],
  "neck": [
-  0.209,
-  0.457
+  0.174,
+  0.461
  ],
  "clips": {
   "idle": {
-   "seconds": 4.0,
+   "seconds": 8.0,
    "loop": true,
    "speed": 0.0,
    "snarl": [
@@ -70,13 +70,69 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ]
+  },
+  "turn": {
+   "seconds": 0.7333,
+   "loop": true,
+   "speed": 0.0,
+   "snarl": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "degrees": 48.0
   },
   "walk": {
    "seconds": 0.6667,
    "loop": true,
-   "speed": 0.693,
+   "speed": 0.707,
    "snarl": [
     0,
     0,
@@ -90,7 +146,7 @@
   "trot": {
    "seconds": 0.5,
    "loop": true,
-   "speed": 1.826,
+   "speed": 1.864,
    "snarl": [
     0,
     0,
@@ -103,7 +159,7 @@
   "run": {
    "seconds": 0.4333,
    "loop": true,
-   "speed": 4.337,
+   "speed": 4.427,
    "snarl": [
     0,
     0,
@@ -115,7 +171,7 @@
   "flee": {
    "seconds": 0.4333,
    "loop": true,
-   "speed": 4.337,
+   "speed": 4.427,
    "snarl": [
     0,
     0,
@@ -155,7 +211,7 @@
   "stalk": {
    "seconds": 0.8,
    "loop": true,
-   "speed": 0.577,
+   "speed": 0.589,
    "snarl": [
     1,
     1,
@@ -642,5 +698,44 @@
     0
    ]
   }
- }
+ },
+ "parts": [
+  [
+   "Mouth",
+   "Teeth",
+   "Tongue",
+   "Eye",
+   "Lid",
+   "Whisker",
+   "Coat"
+  ],
+  [
+   "Mouth",
+   "Teeth",
+   "Tongue",
+   "Eye",
+   "Lid",
+   "Coat"
+  ],
+  [
+   "Mouth",
+   "Teeth",
+   "Tongue",
+   "Eye",
+   "Lid",
+   "Coat"
+  ]
+ ],
+ "gear": [
+  [
+   "Strap",
+   "Metal"
+  ],
+  [
+   "Strap",
+   "Metal",
+   "Pad",
+   "Trim"
+  ]
+ ]
 }

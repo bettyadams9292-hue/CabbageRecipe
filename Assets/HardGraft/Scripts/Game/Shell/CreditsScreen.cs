@@ -10,7 +10,7 @@ namespace HardGraft.Game.Shell
     {
         static readonly (string part, string who, string terms)[] Lines =
         {
-            ("Dogs", "“German Shepherd” by 3dskillup.art, modified: mouth, coats, puppies, other breeds and movement are ours", "Licensed under CC BY 4.0. creativecommons.org/licenses/by/4.0"),
+            ("Dogs", "“German Shepherd” by 3dskillup.art, modified: mouth, eyes, coats, puppy and movement are ours. Other breeds from mint.gg’s free dog models (CC0)", "Licensed under CC BY 4.0. creativecommons.org/licenses/by/4.0"),
             ("Fighters", "Universal Base Characters by Quaternius, reworked", "CC0. quaternius.com"),
             ("Punches, footsteps, doors and coins", "Impact Sounds and RPG Audio by Kenney", "CC0. kenney.nl"),
             ("Dog sounds", "Recordings shared on OpenGameArt: “Dog sounds”, “Dog barking mono” and “Dog Snarl Grunt Grumble”", "CC0. opengameart.org"),

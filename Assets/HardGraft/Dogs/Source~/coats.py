@@ -1,66 +1,92 @@
-"""Blender: a breed's textures and its coat colours.
-  blender -b --python coats.py -- <breed> <source .blend> <folder of its 2048 maps> <folder of its 1024 maps> <out folder>"""
-import bpy, sys, os, numpy as np
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mathutils import Vector
-import build as BD
+"""The colours each breed comes in, painted hair by hair. s is coat.Skin: where every texel is on the dog, the hairs and locks there.
+own is the colour the body came with, softened; base the same as it came."""
+import numpy as np
+from functools import partial
+F = np.float32
+def C(*a): return np.array(a, F)
+def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return (t * t * (3 - 2 * t)).astype(F)
+DARK, NOSE, GUM, WHITE, TAN = C(.085, .076, .074), C(.075, .070, .072), C(.46, .235, .235), C(.83, .81, .78), C(.50, .285, .150)
 
-def read(path, raw=True):
-    im = bpy.data.images.load(path); im.colorspace_settings.name = 'Non-Color'
-    w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(h, w, 4)
-def write(a, path, fmt='JPEG', q=91):
-    h, w = a.shape[:2]; im = bpy.data.images.new('o', w, h, alpha=fmt == 'PNG'); im.colorspace_settings.name = 'Non-Color'
-    if a.shape[2] == 3: a = np.concatenate([a, np.ones((h, w, 1), np.float32)], 2)
-    im.pixels.foreach_set(np.clip(a, 0, 1).astype(np.float32).ravel()); im.file_format = fmt; im.filepath_raw = path
-    im.save(filepath=path, quality=q); bpy.data.images.remove(im)
+class Paint:
+    def __init__(self, s, c):
+        self.s = s; p = s.pos; k = s.k; self.c = np.broadcast_to(np.asarray(c, F), p.shape).copy(); self.x, self.y, self.z = np.abs(p[:, 0]) / k, p[:, 1] / k, p[:, 2] / k
+        from coat import Noise
+        n = Noise(7); q = p / k; self.big, self.mid, self.fine = n(q, 13) - .5, n(q, 38) - .5, n(q, 150) - .5; self.noise = n; self.q = q; self.up = s.n[:, 2]; self.edge = .030 * self.big + .016 * self.mid + .010 * (s.lock - .5) + .006 * (s.hair - .5)
+        B = s.B; j = lambda n: B[n][0] / k; self.hd, self.wi, self.ch, self.pe, self.el, self.wr, self.hk = j('head'), j('scapula_L'), j('chest'), j('pelvis'), j('forearm_L'), j('pastern_L'), j('hock_L')
+        self.head = np.clip(s.w['head'] + s.w['jaw'], 0, 1); self.nosey = s.nose / k; self.belly = float(self.el[2])
+    def lay(self, a, to): a = np.clip(a, 0, 1)[:, None]; self.c = self.c * (1 - a) + np.asarray(to, F) * a; return self
+    def under(self, a=.16):
+        """Paler below, deeper along the back, and never quite even."""
+        w, e = float(self.wi[2]), self.belly; self.c = self.c * (1 + a * (ss(w * .92, e * .95, self.z) - .4) + .12 * self.big + .07 * self.fine)[:, None]; return self
+    def tips(self, amount, dark=C(.075, .062, .055)):
+        """Dark-tipped hairs over the back and sides."""
+        s = self.s; w = float(self.wi[2]); return self.lay(ss(w * .72, w * 1.0, self.z + .06 * self.big) * (1 - self.head) * amount * ss(.42, .82, .55 * s.hair + .45 * s.lock + .3 * self.mid), dark)
+    def stripes(self, amount, col, dark=None):
+        """Brindle: thin, broken, uneven streaks of darker hair down the ribs. The streaks are hairs, never solid bars."""
+        s = self.s; n = self.noise; q = self.q + np.stack([0 * self.x, .016 * self.big + .007 * self.mid, 0 * self.x], 1)
+        streak = (n(q * C(.6, 1, .20), 150) - .5) * 1.5 + (n(q * C(.7, 1, .26) + .37, 260) - .5) * 1.2 + .45 * self.big; mix = 1.15 * (s.hair - .5) + .55 * (s.lock - .5)
+        k = ss(-.75, .85, streak + mix) * (.75 + .5 * self.mid); return self.lay(k * amount * (1 - .35 * self.head), col * .36 + C(.020, .017, .015))
+    def chest(self, a=1, wide=.058):
+        t = float(self.ch[2]); return self.lay(ss(wide, wide * .55, self.x + self.edge) * ss(self.ch[1] - .015, self.ch[1] - .055, self.y + self.edge) * ss(self.belly * .75, self.belly * .92, self.z) * ss(t * 1.13, t * 1.03, self.z + self.edge) * ss(.3, -.2, self.s.n[:, 1]) * a, WHITE)
+    def toes(self, a=1, h=1.0): return self.lay(ss(float(self.wr[2]) * 1.0 * h, float(self.wr[2]) * .72 * h, self.z + self.edge) * a, WHITE)
+    def blaze(self, a=1, wide=.016):
+        y0, y1 = float(self.nosey[1]), float(self.hd[1]); return self.lay(ss(wide, wide * .55, self.x + self.edge * .35 - .012 * ss(y0 + .07, y0 + .02, self.y)) * ss(y1 + .03, y1 - .01, self.y) * ss(float(self.nosey[2]) - .035, float(self.nosey[2]) - .012, self.z) * self.head * a, WHITE)
+    def mask(self, a=1, back=.10):
+        y0 = float(self.nosey[1]); self.lay(ss(y0 + back + .02, y0 + back * .62, self.y + self.edge * .7) * self.head * a, C(.080, .068, .062)); self.lay(ss(.030, .017, self.s.eye / self.s.k + self.edge * .2) * .75 * a, C(.085, .072, .066)); return self.lay(self.s.w['ear'] * .8 * a, C(.085, .072, .068))
+    def done(self, contrast=.42, gum=GUM, nose=NOSE, ears=C(.40, .270, .245), lips=DARK):
+        s = self.s; L = self.c.mean(1); big = np.clip(s.len / 14, .2, 1); contrast *= .58 + .42 * float(ss(3.5, 9, np.array(np.median(s.len))));  shade = 1 + contrast * ((s.hair - .52) * (.95 + .25 * big) + (s.lock - .52) * (.30 + .75 * big)) * s.furry
+        self.c = self.c * np.clip(shade, .35, 1.6)[:, None]; glint = (ss(.72, 1, s.hair) * .030 * s.furry)[:, None]; self.c += glint * C(1, .93, .84)                     # the odd hair catching the light
+        self.lay(s.inner * .62 * (1 - .5 * s.hair), ears * (.55 + .7 * min(1, float(np.median(L)) * 2)))
+        self.lay(s.gob, gum * (1 + .22 * self.fine[:, None])); self.lay(s.lip * .85, lips); self.lay(s.leather, nose * (1 + .35 * self.fine[:, None]) * s.nostril[:, None]); self.lay(s.pads * .9, C(.10, .088, .086)); self.lay(ss(.0150, .0120, s.eye / s.k) * .85, C(.060, .050, .046))
+        return np.clip(self.c, .012, .95)
 
-def keep_mask(breed, src, size, spots):
-    """The eyes: 1 where the coat's colour mustn't touch."""
-    bpy.ops.wm.open_mainfile(filepath=src, use_scripts=False)
-    o = bpy.data.objects[BD.BREEDS[breed]['mesh']]; me = o.data; me.calc_loop_triangles(); uv = me.uv_layers.active.data
-    m = np.zeros((size, size), np.float32)
-    for t in me.loop_triangles:
-        P = [me.vertices[i].co for i in t.vertices]; c = sum(P, Vector()) / 3
-        for at, r in spots:
-            if (c - at).length > r * 3: continue
-            U = np.array([uv[l].uv[:] for l in t.loops]) * size; lo = np.floor(U.min(0)).astype(int); hi = np.ceil(U.max(0)).astype(int) + 1
-            xs, ys = np.meshgrid(np.arange(max(0, lo[0]), min(size, hi[0])), np.arange(max(0, lo[1]), min(size, hi[1])))
-            a, b, d = U; den = (b[1] - d[1]) * (a[0] - d[0]) + (d[0] - b[0]) * (a[1] - d[1])
-            if abs(den) < 1e-9 or not xs.size: continue
-            u = ((b[1] - d[1]) * (xs - d[0]) + (d[0] - b[0]) * (ys - d[1])) / den; v = ((d[1] - a[1]) * (xs - d[0]) + (a[0] - d[0]) * (ys - d[1])) / den; w = 1 - u - v
-            ins = (u > -.03) & (v > -.03) & (w > -.03)
-            pos = u[..., None] * np.array(P[0]) + v[..., None] * np.array(P[1]) + w[..., None] * np.array(P[2])
-            k = np.clip((r - np.linalg.norm(pos - np.array(at), axis=-1)) / (r * .3), 0, 1) * ins
-            m[ys, xs] = np.maximum(m[ys, xs], k)
-    return m
+def even(own, on, to, keep=.35):
+    """The body's own light and shade, on another colour."""
+    L = own @ C(.3, .59, .11); m = np.maximum(np.median(L[on]), .02); return np.asarray(to, F) * np.clip(1 + (L / m - 1) * keep, .6, 1.5)[:, None]
 
-def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def bull(col, s, own, base, white=1, stripes=0, blaze=0, toes=0, collar=0, belly=0, gum=GUM, nose=NOSE):
+    L = own @ C(.3, .59, .11); red = own[:, 0] - own[:, 1:].mean(1); w = ss(.40, .62, L) * ss(.12, .05, red); body = (L < .40) & (red < .06)
+    P = Paint(s, even(own, body, col, .22)); P.under(.10 if np.mean(col) < .2 else .16)
+    if stripes: P.stripes(stripes, np.asarray(col, F))
+    if belly: P.lay(ss(P.belly * 1.25, P.belly * .95, P.z) * ss(P.el[1] - .01, P.el[1] + .06, P.y) * belly, C(.74, .64, .54))
+    w = s.blur(w, max(2, round(.005 / s.texel))); P.lay(ss(.22, .80, w + .28 * (s.hair - .5) + .2 * (s.lock - .5) + 2.5 * P.edge) * white, WHITE * (1 + .10 * P.fine[:, None]))
+    if toes: P.toes(toes)
+    if collar: P.lay(ss(.030, .016, np.abs(P.y - (P.wi[1] + P.hd[1]) * .5 - .015 - (P.z - P.wi[2]) * -.35) + P.edge) * collar * ss(.35, .05, P.head + s.w['ear']), WHITE)
+    if blaze: P.blaze(blaze)
+    return P.done(gum=gum, nose=nose, lips=DARK if np.mean(col) < .5 else C(.16, .11, .10))
 
-def german_shepherd(rgb, keep):
-    L = rgb @ np.array([.3, .59, .11], np.float32); mx, mn = rgb.max(2), rgb.min(2); sat = (mx - mn) / (mx + 1e-4)
-    tan = ss(.30, .55, sat) * ss(.12, .30, L)                       # the brown parts
-    hold = lambda c: rgb * keep[..., None] + c * (1 - keep[..., None])
-    g = L[..., None]
-    black = np.concatenate([g * .94, g * .97, g * 1.03], 2) ** 1.05 * .40 * (1 - .32 * tan[..., None]) + .008
-    red = rgb * (1 - tan[..., None]) + (rgb * np.array([.96, .74, .55], np.float32)) * tan[..., None]
-    grey = np.concatenate([g * 1.06, g * .97, g * .86], 2)
-    # sable: greyer, with the dark hair tips running all through it
-    n = np.random.default_rng(4).random(L.shape).astype(np.float32); streak = np.abs(L - np.roll(L, 3, 0)) * 9
-    dark = (1 - .20 * tan * np.clip(streak + n * .35, 0, 1))[..., None]
-    saddle = ((1 - ss(.10, .30, L)) * (1 - tan))[..., None]
-    sable = (rgb * .45 + grey * .55) * dark * (1 - saddle) + (rgb * 1.55 + np.array([.045, .038, .028], np.float32)) * saddle
-    return dict(black_tan=rgb, sable=hold(sable), black=hold(black), dark_red=hold(red))
+def corso(col, s, own, base, stripes=0, mask=0, chest=0, belly=0):
+    P = Paint(s, even(own, np.ones(len(own), bool), col, .06)); P.under(.08 if np.mean(col) < .2 else .16)
+    if stripes: P.stripes(stripes, np.asarray(col, F))
+    if belly: P.lay(ss(P.belly * 1.25, P.belly * .95, P.z) * belly, C(.74, .64, .52))
+    if mask: P.mask(mask, .125)
+    if chest: P.chest(chest, .030)
+    return P.done()
 
-SPOTS = {'german_shepherd': [(Vector((s * .041, -.373, .7206)), .0125) for s in (1, -1)]}
+def rottweiler(s, own, base):
+    L = own @ C(.3, .59, .11); red = own[:, 0] - own[:, 2]; t = ss(.14, .26, red + .5 * 0); P = Paint(s, C(.088, .080, .078)); P.under(.06); t = s.blur(t, max(3, round(.004 / s.texel))); P.lay(ss(.02, .55, t + 1.5 * (s.hair - .5) * .25 + P.edge) * .7, C(.20, .115, .065)); return P.lay(ss(.22, .92, t + .30 * (s.hair - .5) + .25 * (s.lock - .5) + 1.5 * P.edge), TAN * (1 + .5 * (L / max(1e-3, float(np.median(L[t > .8]))) - 1))[:, None] * (1 + .25 * P.big)[:, None]).done()
 
-def main():
-    breed, src, big, small, out = sys.argv[sys.argv.index('--') + 1:][:5]
-    P = lambda d, n: os.path.join(d, 'mat_001_%s.png' % n)
-    base = read(P(big, 'BaseColor'))[..., :3]; keep = keep_mask(breed, src, base.shape[0], SPOTS[breed]); print('KEEP', float(keep.sum()))
-    for n, c in globals()[breed](base, keep).items(): write(c, os.path.join(out, '%s_%s.jpg' % (breed, n)))
-    r = read(P(small, 'Roughness'))[..., 0]; ao = read(P(small, 'Ambient_Occlusion'))[..., 0]
-    write(np.stack([np.zeros_like(r), ao, np.zeros_like(r), 1 - r], 2), os.path.join(out, breed + '_surface.png'), 'PNG')   # URP: G occlusion, A smoothness
-    write(read(P(small, 'Normal'))[..., :3], os.path.join(out, breed + '_normal.jpg'), q=96)
-    print('COATS', breed)
-main()
+def malinois(col, tips, s, own, base):
+    L = own @ C(.3, .59, .11); red = own[:, 0] - own[:, 2]; fawn = ss(.06, .20, red) * ss(.10, .30, L); pale = ss(.62, .80, L); P = Paint(s, even(own, fawn > .9, col, .35)); P.under(.12); P.lay(pale * .7, np.asarray(col, F) * .45 + C(.42, .36, .29)); P.tips(tips)
+    y0 = float(P.nosey[1]); r = max(3, round(.006 / s.texel)); dark = s.blur((1 - fawn) * ss(.5, .9, P.head) * ss(y0 + .175, y0 + .115, P.y + .5 * P.edge), r); P.lay(ss(.12, .95, dark + .35 * (s.hair - .5) + .3 * (s.lock - .5) + 1.5 * P.edge), C(.085, .072, .066)); P.lay(ss(.3, .9, s.w['ear']) * .92, C(.085, .072, .066)); P.lay(ss(.45, .95, s.w['tail']) * ss(P.pe[2] * .75, P.pe[2] * .50, P.z) * .75, C(.085, .070, .062)); return P.done(.50)
+
+def shepherd(kind, s, own, base):
+    rgb = base; L = rgb @ C(.3, .59, .11); mx, mn = rgb.max(1), rgb.min(1); sat = (mx - mn) / (mx + 1e-4); tan = ss(.30, .55, sat) * ss(.12, .30, L); g = L[:, None]; t = tan[:, None]
+    if kind == 'black': c = np.concatenate([g * .94, g * .97, g * 1.03], 1) ** 1.05 * .40 * (1 - .32 * t) + .012
+    elif kind == 'dark_red': c = rgb * (1 - t) + rgb * C(.88, .74, .60) * t
+    elif kind == 'sable': sad = ((1 - ss(.10, .30, L)) * (1 - tan))[:, None]; grey = np.concatenate([g * 1.06, g * .97, g * .86], 1); c = (rgb * .45 + grey * .55) * (1 - sad) + (rgb * 1.55 + C(.045, .038, .028)) * sad
+    else: c = rgb
+    P = Paint(s, c)
+    if kind == 'sable': P.tips(.8)
+    s.leather = s.leather * .5; return P.done(.46)
+
+B = lambda *c, **k: partial(bull, C(*c), **k)
+COLOURS = {
+    'pit_bull': dict(blue=B(.330, .352, .388), red=B(.415, .262, .172, blaze=.6, toes=.5), brindle=B(.350, .250, .165, stripes=.80, white=.9), black_white=B(.085, .080, .082, toes=1, blaze=1)),
+    'xl_bully': dict(grey_white=B(.390, .402, .430, toes=1, blaze=.95), fawn=B(.660, .480, .310, belly=.4, blaze=.3), black=B(.088, .083, .085, white=.9), chocolate=B(.290, .175, .115, white=.8, nose=C(.20, .125, .10))),
+    'staffie': dict(blue=B(.350, .372, .408, white=.8), brindle=B(.300, .205, .135, stripes=.85, white=.5), red=B(.400, .245, .160, white=.7), black=B(.085, .080, .082, white=.8, toes=.5)),
+    'cane_corso': dict(black=partial(corso, C(.092, .086, .086)), grey=partial(corso, C(.330, .338, .355), chest=.4), fawn=partial(corso, C(.650, .490, .325), mask=.95, belly=.3), brindle=partial(corso, C(.335, .240, .160), stripes=.80, mask=.75)),
+    'rottweiler': dict(black_tan=rottweiler),
+    'malinois': dict(fawn=partial(malinois, C(.640, .440, .255), .60), mahogany=partial(malinois, C(.420, .262, .160), .80)),
+    'german_shepherd': {n: partial(shepherd, n) for n in ('black_tan', 'sable', 'black', 'dark_red')},
+}

@@ -1,9 +1,9 @@
 {
  "breed": "german_shepherd",
  "triangles": [
-  13510,
-  4863,
-  1486
+  16620,
+  5399,
+  1650
  ],
  "withers": 0.586,
  "legs": 0.412,
@@ -13,12 +13,12 @@
  ],
  "thigh": 0.451,
  "collarRing": [
-  0.1663,
-  0.7061
+  0.1557,
+  0.7128
  ],
  "harnessRing": [
-  0.117,
-  0.6448
+  0.1099,
+  0.6529
  ],
  "neck": [
   0.222,
@@ -26,7 +26,7 @@
  ],
  "clips": {
   "idle": {
-   "seconds": 4.0,
+   "seconds": 8.0,
    "loop": true,
    "speed": 0.0,
    "snarl": [
@@ -70,8 +70,64 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ]
+  },
+  "turn": {
+   "seconds": 0.7333,
+   "loop": true,
+   "speed": 0.0,
+   "snarl": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "degrees": 48.0
   },
   "walk": {
    "seconds": 0.6667,
@@ -642,5 +698,44 @@
     0
    ]
   }
- }
+ },
+ "parts": [
+  [
+   "Mouth",
+   "Teeth",
+   "Tongue",
+   "Eye",
+   "Lid",
+   "Whisker",
+   "Coat"
+  ],
+  [
+   "Mouth",
+   "Teeth",
+   "Tongue",
+   "Eye",
+   "Lid",
+   "Coat"
+  ],
+  [
+   "Mouth",
+   "Teeth",
+   "Tongue",
+   "Eye",
+   "Lid",
+   "Coat"
+  ]
+ ],
+ "gear": [
+  [
+   "Strap",
+   "Metal"
+  ],
+  [
+   "Strap",
+   "Metal",
+   "Pad",
+   "Trim"
+  ]
+ ]
 }

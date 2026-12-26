@@ -6,6 +6,7 @@ def stage(size=(700, 560), samples=16):
     sc.render.engine = 'BLENDER_EEVEE'
     sc.eevee.taa_render_samples = samples
     sc.render.resolution_x, sc.render.resolution_y = size
+    sc.view_settings.view_transform = 'Standard'
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.62, .68, .76, 1); bg.inputs[1].default_value = .8
     for e, r in ((3.2, (.8, .25, .7)), (1.0, (1.1, 0, -2.2))):

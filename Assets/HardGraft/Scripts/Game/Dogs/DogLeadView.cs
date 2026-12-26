@@ -12,8 +12,13 @@ namespace HardGraft.Game.Dogs
     [DefaultExecutionOrder(500)]
     public sealed class DogLeadView : MonoBehaviour
     {
-        const int SMOOTH = 3, SIDES = 6, LOOP = 14;
+        const int SMOOTH = 3, SIDES = 12, LOOP = 22;
         const float HALF_W = 0.0095f, HALF_T = 0.0022f;
+
+        // Across the strap: flat faces, rounded edges. (x and y, of half its width and half its thickness.)
+        static readonly Vector2[] Section = { new Vector2(-1, -.35f), new Vector2(-1, .35f), new Vector2(-.95f, .82f), new Vector2(-.86f, 1), new Vector2(.86f, 1), new Vector2(.95f, .82f), new Vector2(1, .35f), new Vector2(1, -.35f), new Vector2(.95f, -.82f), new Vector2(.86f, -1), new Vector2(-.86f, -1), new Vector2(-.95f, -.82f) };
+        /// <summary>From the ring to where the strap goes through the clip.</summary>
+        const float CLIP = 0.050f;
 
         public DogLead lead;
         DogView dog;
@@ -21,7 +26,7 @@ namespace HardGraft.Game.Dogs
         Transform upper, lower, wrist, grip;
         readonly Transform[] knees = new Transform[2], ankles = new Transform[2], hips = new Transform[2];
         Mesh mesh, loopMesh;
-        Vector3[] verts, normals;
+        Vector3[] verts, normals; Vector2[] uvs;
         Transform clip, loop;
         float hold;
         /// <summary>You've a hand free for it (not squared up, not using something).</summary>
@@ -54,21 +59,21 @@ namespace HardGraft.Game.Dogs
             for (int i = 0; i < 2; i++) { hips[i] = Find("upperleg01", i == 0); knees[i] = Find("lowerleg01", i == 0); ankles[i] = Find("foot", i == 0); }
 
             int rings = (lead.points.Length - 1) * SMOOTH + 1;
-            verts = new Vector3[rings * SIDES]; normals = new Vector3[verts.Length];
+            verts = new Vector3[rings * SIDES]; normals = new Vector3[verts.Length]; uvs = new Vector2[verts.Length];
             mesh = Tube(gameObject, rings, colour);
             var lg = new GameObject("Loop"); loop = lg.transform; loop.SetParent(transform, false);
             loopMesh = Tube(lg, LOOP + 1, colour);
             var lv = new Vector3[(LOOP + 1) * SIDES]; var ln = new Vector3[lv.Length];
             var pts = new Vector3[LOOP + 1];
             // The hand loop: a long teardrop of the same webbing.
-            for (int i = 0; i <= LOOP; i++) { float a = i / (float)LOOP * Mathf.PI * 2; pts[i] = new Vector3(Mathf.Sin(a) * 0.034f * Mathf.Sin(a / 2), 0, -(1 - Mathf.Cos(a)) * 0.065f); }
-            Sweep(pts, Vector3.up, lv, ln, true);
-            loopMesh.vertices = lv; loopMesh.normals = ln; loopMesh.RecalculateBounds();
+            for (int i = 0; i <= LOOP; i++) { float a = i / (float)LOOP * Mathf.PI * 2; pts[i] = new Vector3(Mathf.Sin(a) * 0.060f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(a / 2)), 0.7f), 0, -(1 - Mathf.Cos(a)) * 0.056f); }
+            var lu = new Vector2[lv.Length];
+            Sweep(pts, Vector3.up, lv, ln, lu, true);
+            loopMesh.vertices = lv; loopMesh.uv = lu; loopMesh.normals = ln; loopMesh.RecalculateTangents(); loopMesh.RecalculateBounds();
 
-            var c = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            Destroy(c.GetComponent<Collider>());
-            c.name = "Clip"; clip = c.transform; clip.SetParent(transform, false); clip.localScale = new Vector3(0.011f, 0.021f, 0.011f);
-            c.GetComponent<Renderer>().sharedMaterial = DogView.Metal;
+            var c = new GameObject("Clip"); clip = c.transform; clip.SetParent(transform, false);
+            if (snap == null) snap = Snap();
+            c.AddComponent<MeshFilter>().sharedMesh = snap; c.AddComponent<MeshRenderer>().sharedMaterial = DogView.Metal;
         }
 
         static Mesh Tube(GameObject go, int rings, Color colour)
@@ -80,7 +85,7 @@ namespace HardGraft.Game.Dogs
                 for (int s = 0; s < SIDES; s++)
                 {
                     int a = r * SIDES + s, b = r * SIDES + (s + 1) % SIDES, c = a + SIDES, d = b + SIDES;
-                    tris.AddRange(new[] { a, c, b, b, c, d });
+                    tris.AddRange(new[] { a, b, c, b, d, c });
                 }
             m.SetTriangles(tris, 0);
             go.AddComponent<MeshFilter>().sharedMesh = m;
@@ -89,13 +94,15 @@ namespace HardGraft.Game.Dogs
         }
 
         /// <summary>A flat strap along the points, its face turned as little as it can be from one to the next.</summary>
-        static void Sweep(Vector3[] p, Vector3 face, Vector3[] v, Vector3[] n, bool fixedFace = false)
+        static void Sweep(Vector3[] p, Vector3 face, Vector3[] v, Vector3[] n, Vector2[] uv, bool fixedFace = false)
         {
             var t0 = (p[1] - p[0]).normalized;
             var up = Vector3.ProjectOnPlane(face, t0).normalized;
             if (up == Vector3.zero) up = Vector3.ProjectOnPlane(Vector3.forward, t0).normalized;
+            float run = 0;
             for (int r = 0; r < p.Length; r++)
             {
+                if (r > 0) run += Vector3.Distance(p[r], p[r - 1]);
                 var t = (p[Mathf.Min(r + 1, p.Length - 1)] - p[Mathf.Max(0, r - 1)]).normalized;
                 if (t == Vector3.zero) t = t0;
                 if (!fixedFace) up = Quaternion.FromToRotation(t0, t) * up;
@@ -105,14 +112,27 @@ namespace HardGraft.Game.Dogs
                 float w = fixedFace ? HALF_T : HALF_W, h = fixedFace ? HALF_W : HALF_T;
                 for (int s = 0; s < SIDES; s++)
                 {
-                    float a = (s + 0.5f) / SIDES * Mathf.PI * 2, c = Mathf.Cos(a), q = Mathf.Sin(a);
-                    v[r * SIDES + s] = p[r] + side * (c * w) + up * (q * h);
-                    n[r * SIDES + s] = (side * (c * h) + up * (q * w)).normalized;
+                    var c = Section[s]; var e = Section[(s + 1) % SIDES] - Section[(s + SIDES - 1) % SIDES]; var o = new Vector2(-e.y * HALF_T, e.x * HALF_W);
+                    // The hand loop's strap stands on edge.
+                    var q = fixedFace ? new Vector2(c.y, -c.x) : c; o = fixedFace ? new Vector2(o.y, -o.x) : o;
+                    v[r * SIDES + s] = p[r] + side * (q.x * w) + up * (q.y * h);
+                    n[r * SIDES + s] = (side * o.x + up * o.y).normalized;
+                    uv[r * SIDES + s] = new Vector2(run / 0.10f, c.x * 0.5f + 0.5f);
                 }
             }
         }
 
-        public Vector3 Hand => grip != null ? Vector3.Lerp(wrist.position, grip.position, 0.8f) : wrist != null ? wrist.position : you.transform.position + Vector3.up;
+        Vector3 Palm => grip != null ? Vector3.Lerp(wrist.position, grip.position, 0.30f) : wrist != null ? wrist.position : you.transform.position + Vector3.up;
+        /// <summary>Where the strap leaves your hand: the side of it nearest the dog.</summary>
+        public Vector3 Hand
+        {
+            get
+            {
+                if (wrist == null || lower == null) return Palm;
+                var arm = (wrist.position - lower.position).normalized; var side = Vector3.ProjectOnPlane(dog.Ring.position - Palm, arm);
+                return Palm + side.normalized * 0.046f;
+            }
+        }
 
         void LateUpdate()
         {
@@ -171,15 +191,70 @@ namespace HardGraft.Game.Dogs
                 smooth[i] = 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
             }
             transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            Sweep(smooth, Vector3.up, verts, normals);
-            mesh.vertices = verts; mesh.normals = normals; mesh.RecalculateBounds();
+            Trim();
+            Sweep(smooth, Vector3.up, verts, normals, uvs);
+            mesh.vertices = verts; mesh.normals = normals; mesh.uv = uvs; mesh.RecalculateTangents(); mesh.RecalculateBounds();
             // The loop round your hand, or lying where it fell; the clip on the ring.
             var way = (smooth[1] - smooth[0]).normalized;
             if (way == Vector3.zero) way = Vector3.down;
-            loop.SetPositionAndRotation(smooth[0], Quaternion.LookRotation(way, lead.Held ? (Mathf.Abs(way.y) > 0.9f ? you.transform.forward : Vector3.up) : Vector3.up));
+            // Held, your hand's through it: it goes round the back of your wrist, square to your arm.
+            var to = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.9f ? you.transform.forward : Vector3.up);
+            if (lead.Held && wrist != null && hold > 0.5f)
+            {
+                var arm = (wrist.position - lower.position).normalized;
+                var off = Vector3.ProjectOnPlane(smooth[0] - Palm, arm);
+                if (off.sqrMagnitude > 1e-6f) to = Quaternion.LookRotation(off, arm);
+            }
+            loop.SetPositionAndRotation(smooth[0], to);
             var end = smooth[rings - 1]; var back = (smooth[rings - 1 - SMOOTH] - end).normalized;
-            clip.SetPositionAndRotation(end + back * 0.02f, Quaternion.FromToRotation(Vector3.up, back));
+            if (back != Vector3.zero) clip.SetPositionAndRotation(ringAt, Quaternion.FromToRotation(Vector3.up, back));
         }
+
+        Vector3 ringAt;
+        /// <summary>The strap stops at the clip's eye; the clip does the rest of the way to the ring.</summary>
+        void Trim()
+        {
+            int last = smooth.Length - 1; ringAt = smooth[last]; float left = CLIP; int i = last;
+            while (i > 1 && Vector3.Distance(smooth[i], smooth[i - 1]) < left) { left -= Vector3.Distance(smooth[i], smooth[i - 1]); i--; }
+            var at = Vector3.MoveTowards(smooth[i], smooth[i - 1], left);
+            // The rings past that close up into its last short piece.
+            for (int k = i; k <= last; k++) smooth[k] = Vector3.Lerp(smooth[i - 1], at, (k - i + 1f) / (last - i + 1f));
+        }
+
+        /// <summary>A trigger clip: the eye the strap goes through, a swivelling barrel, the hook, and the bolt with its thumb stud.</summary>
+        static Mesh Snap()
+        {
+            var v = new List<Vector3>(); var t = new List<int>();
+            void Bar(Vector3[] p, System.Func<float, float> r, bool closed)
+            {
+                const int m = 10; int from = v.Count, n = p.Length; var up = Vector3.forward;
+                for (int i = 0; i < n; i++)
+                {
+                    var d = closed ? p[(i + 1) % n] - p[(i + n - 1) % n] : p[Mathf.Min(n - 1, i + 1)] - p[Mathf.Max(0, i - 1)];
+                    d.Normalize(); up = Vector3.ProjectOnPlane(up, d).normalized; var s = Vector3.Cross(d, up); float q = r(i / (n - 1f));
+                    for (int j = 0; j < m; j++) { float a = j * Mathf.PI * 2 / m; v.Add(p[i] + (up * Mathf.Cos(a) + s * Mathf.Sin(a)) * q); }
+                }
+                for (int i = 0; i < (closed ? n : n - 1); i++) for (int j = 0; j < m; j++)
+                {
+                    int a = from + i * m + j, b = from + i * m + (j + 1) % m, k = (i + 1) % n, c = from + k * m + j, e = from + k * m + (j + 1) % m;
+                    t.AddRange(new[] { a, b, c, b, e, c });
+                }
+                if (!closed) for (int j = 1; j < m - 1; j++) { t.AddRange(new[] { from, from + j + 1, from + j }); int z = from + (n - 1) * m; t.AddRange(new[] { z, z + j, z + j + 1 }); }
+            }
+            Vector3[] Pts(int n, System.Func<float, Vector3> f) { var p = new Vector3[n]; for (int i = 0; i < n; i++) p[i] = f(i / (n - 1f)); return p; }
+            // The eye: a flat-sided loop as wide as the strap.
+            var eye = new Vector3[20]; for (int i = 0; i < 20; i++) { float a = i * Mathf.PI * 2 / 20; float c = Mathf.Cos(a), s = Mathf.Sin(a); eye[i] = new Vector3(0.0120f * Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.6f), 0.0455f + 0.0055f * Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), 0.7f), 0); }
+            Bar(eye, _ => 0.0017f, true);
+            Bar(Pts(16, u => new Vector3(0, Mathf.Lerp(0.0400f, 0.0170f, u), 0)), u => u < 0.10f ? 0.0030f : u < 0.24f ? 0.0052f : u < 0.32f ? 0.0036f : u < 0.42f ? 0.0050f : 0.0046f, false);
+            // The hook, round under the ring and back up; the bolt that shuts it.
+            Bar(Pts(20, u => { float a = Mathf.Lerp(80, 395, u) * Mathf.Deg2Rad; return new Vector3(0.0088f * Mathf.Cos(a), 0.0062f + 0.0115f * Mathf.Sin(a), 0); }), u => Mathf.Lerp(0.0032f, 0.0020f, u), false);
+            Bar(Pts(4, u => new Vector3(Mathf.Lerp(0.0030f, 0.0076f, u), Mathf.Lerp(0.0185f, 0.0125f, u), 0)), _ => 0.0017f, false);
+            Bar(Pts(5, u => new Vector3(Mathf.Lerp(0.0030f, 0.0092f, u), 0.0255f, 0)), u => u < 0.6f ? 0.0014f : 0.0026f, false);
+            var mesh = new Mesh { name = "trigger clip" }; mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            var uv = new Vector2[v.Count]; for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(v[i].x + v[i].z, v[i].y) * 12; mesh.uv = uv;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+        }
+        static Mesh snap;
 
         void OnDestroy() { if (mesh != null) Destroy(mesh); if (loopMesh != null) Destroy(loopMesh); }
     }
