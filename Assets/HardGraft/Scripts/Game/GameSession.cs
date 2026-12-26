@@ -937,7 +937,21 @@ namespace HardGraft.Game
             GiveItem("meal_deal", 2);
             StockKitchen(ItemData.StarterGroceries);
             Flags.Add(KITCHEN_STOCKED);
+            Flags.Add(MICKY_LAST);
             Notify();
+        }
+
+        /// <summary>This save's last boss is Micky W, at the end of the towns, and not Hale before them.</summary>
+        const string MICKY_LAST = "story:micky_last";
+
+        /// <summary>
+        /// A save from when Hale stood in his place: having beaten Hale isn't having beaten Micky, so that fight is there to
+        /// be won again (and pays again: it's a different man). Everything else, the towns included, stays as it was.
+        /// </summary>
+        static void MickyLast()
+        {
+            if (!Flags.Add(MICKY_LAST)) return;
+            foreach (var f in new[] { "boss_final", "claimed:boss:the_boss", "cleared:hq:hale", "claimed:enc:hq:hale" }) Flags.Remove(f);
         }
 
         /// <summary>The character a game starts with when the creator hasn't made one (the estate scrapper, £40).</summary>
@@ -969,6 +983,7 @@ namespace HardGraft.Game
             Data = s;
             Flags.Clear();
             foreach (var kv in s.flags) if (kv.Value) Flags.Add(kv.Key);
+            MickyLast();
             GameSystems.LoadAll(s.systems);
             Notify();
         }

@@ -1,0 +1,6 @@
+{
+ "_": "The last boss in the 3D game. The web game keeps Victor Hale; Tools/Export swaps him for Micky W. Change a name here, export again, and redraw UI/Resources/HG/Titles to match (its file name is the name in lower case with dashes).",
+ "name": "Micky W",
+ "house": "Micky’s House",
+ "firm": "MICKY W HOLDINGS"
+}

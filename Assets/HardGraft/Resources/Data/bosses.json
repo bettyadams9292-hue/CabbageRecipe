@@ -1142,58 +1142,646 @@
    "trainers_boxed"
   ]
  },
- "the_boss": {
-  "id": "the_boss",
-  "name": "Victor Hale",
-  "title": "The Boss",
-  "district": "Hale House",
-  "intro": "Dunc worked for me. They all worked for me. You’ve been fighting my staff.",
-  "defeat": "Then it’s yours. All of it. Every street.",
+ "town1": {
+  "id": "town1",
+  "name": "Morwenna Pike",
+  "title": "The Harbourmaster",
+  "district": "Saltmere",
+  "intro": "Nothing lands in Saltmere without my say. Not fish, not cargo, not you.",
+  "defeat": "Tide’s gone out on me. Take the harbour.",
   "brain": {
-   "aggression": 0.6,
-   "blockChance": 0.45,
-   "dodgeChance": 0.2,
-   "parryChance": 0.2,
+   "aggression": 0.625,
+   "blockChance": 0.47500000000000003,
+   "dodgeChance": 0.22,
+   "parryChance": 0.24,
    "range": 0.9,
    "comboLength": 4,
+   "grabChance": 0.25,
+   "specialChance": 0.2,
+   "retreatsWhenTired": false,
+   "reactionFrames": 8,
+   "style": "wrestling",
+   "attributes": {
+    "strength": 16,
+    "speed": 11,
+    "endurance": 16,
+    "agility": 10,
+    "defence": 14,
+    "technique": 14
+   },
+   "level": 11
+  },
+  "style": "wrestling",
+  "secondaryStyle": "boxing",
+  "attributes": {
+   "strength": 16,
+   "speed": 11,
+   "endurance": 16,
+   "agility": 10,
+   "defence": 14,
+   "technique": 14
+  },
+  "level": 11,
+  "bonusHealth": 215,
+  "appearance": {
+   "body": "female",
+   "muscle": 0.8,
+   "weight": 0.59,
+   "height": 1.045,
+   "topColour": "#1d4a5a",
+   "bottomsColour": "#1b1d22",
+   "hair": "ponytail",
+   "hairColour": "#8a4a24",
+   "greying": 0.3,
+   "top": "windbreaker",
+   "bottoms": "cargos",
+   "shoes": "boots",
+   "accessories": [
+    "beanie"
+   ],
+   "headColour": "#1f2a44",
+   "skinTone": "#e0ac87"
+  },
+  "phases": [
+   {
+    "below": 0.75,
+    "name": "Deckhands",
+    "line": "Two deckhands come up off the boats.",
+    "summon": [
+     {
+      "archetype": "docker"
+     },
+     {
+      "archetype": "bouncer"
+     }
+    ]
+   },
+   {
+    "below": 0.5,
+    "name": "Gloves off",
+    "line": "Pike stops grappling and starts boxing.",
+    "swap": true,
+    "speedMult": 1.07
+   },
+   {
+    "below": 0.25,
+    "name": "Boat hook",
+    "line": "Pike pulls a pole off the harbour wall.",
+    "weapon": "pole",
+    "damageMult": 1.1
+   }
+  ],
+  "reward": {
+   "cash": 3500,
+   "xp": 4200
+  },
+  "flag": "boss_town1"
+ },
+ "town2": {
+  "id": "town2",
+  "name": "Silas Crowther",
+  "title": "The Millowner",
+  "district": "Ashby Moor",
+  "intro": "My grandfather built this town. I’m just collecting the rent on it.",
+  "defeat": "Mill’s yours. See how you like running it.",
+  "brain": {
+   "aggression": 0.65,
+   "blockChance": 0.5,
+   "dodgeChance": 0.26,
+   "parryChance": 0.28,
+   "range": 0.9,
+   "comboLength": 5,
    "grabChance": 0.12,
    "specialChance": 0.2,
    "retreatsWhenTired": false,
-   "reactionFrames": 9,
+   "reactionFrames": 8,
+   "style": "boxing",
+   "attributes": {
+    "strength": 16,
+    "speed": 14,
+    "endurance": 16,
+    "agility": 12,
+    "defence": 15,
+    "technique": 16
+   },
+   "level": 12
+  },
+  "style": "boxing",
+  "secondaryStyle": "kickboxing",
+  "attributes": {
+   "strength": 16,
+   "speed": 14,
+   "endurance": 16,
+   "agility": 12,
+   "defence": 15,
+   "technique": 16
+  },
+  "level": 12,
+  "bonusHealth": 260,
+  "appearance": {
+   "body": "male",
+   "muscle": 0.7,
+   "weight": 0.51,
+   "height": 1.03,
+   "topColour": "#3a2a22",
+   "bottomsColour": "#1b1d22",
+   "hair": "crop",
+   "hairColour": "#4a3020",
+   "greying": 0.8,
+   "facialHair": "moustache",
+   "top": "gilet",
+   "bottoms": "chinos",
+   "shoes": "boots",
+   "accessories": [
+    "flat_cap",
+    "watch"
+   ],
+   "headColour": "#4a4038",
+   "skinTone": "#eac0a2"
+  },
+  "phases": [
+   {
+    "below": 0.75,
+    "name": "Foremen",
+    "line": "Crowther whistles and his foremen come running.",
+    "summon": [
+     {
+      "archetype": "gang_enforcer"
+     },
+     {
+      "archetype": "tooled"
+     }
+    ]
+   },
+   {
+    "below": 0.5,
+    "name": "Shirt sleeves",
+    "line": "Crowther rolls his sleeves up and starts kicking.",
+    "swap": true,
+    "speedMult": 1.08
+   },
+   {
+    "below": 0.25,
+    "name": "Seeing red",
+    "line": "Crowther stops defending altogether.",
+    "aggression": 0.9,
+    "damageMult": 1.19,
+    "speedMult": 1.05
+   }
+  ],
+  "reward": {
+   "cash": 4500,
+   "xp": 5400
+  },
+  "flag": "boss_town2"
+ },
+ "town3": {
+  "id": "town3",
+  "name": "Dr Imogen Vale",
+  "title": "The Planner",
+  "district": "Northgate",
+  "intro": "Every street here was drawn on my desk. You are not on the drawing.",
+  "defeat": "Then redraw it yourself.",
+  "brain": {
+   "aggression": 0.675,
+   "blockChance": 0.525,
+   "dodgeChance": 0.32,
+   "parryChance": 0.32,
+   "range": 0.9,
+   "comboLength": 5,
+   "grabChance": 0.12,
+   "specialChance": 0.2,
+   "retreatsWhenTired": false,
+   "reactionFrames": 7,
+   "style": "karate",
+   "attributes": {
+    "strength": 15,
+    "speed": 16,
+    "endurance": 16,
+    "agility": 15,
+    "defence": 15,
+    "technique": 18
+   },
+   "level": 13
+  },
+  "style": "karate",
+  "secondaryStyle": "bjj",
+  "attributes": {
+   "strength": 15,
+   "speed": 16,
+   "endurance": 16,
+   "agility": 15,
+   "defence": 15,
+   "technique": 18
+  },
+  "level": 13,
+  "bonusHealth": 305,
+  "appearance": {
+   "body": "female",
+   "muscle": 0.5,
+   "weight": 0.43,
+   "height": 1,
+   "topColour": "#e8e8ec",
+   "bottomsColour": "#1b1d22",
+   "hair": "bob",
+   "hairColour": "#0e0b09",
+   "top": "coat",
+   "bottoms": "chinos",
+   "shoes": "boots",
+   "accessories": [
+    "glasses",
+    "watch"
+   ],
+   "skinTone": "#8d5a3b"
+  },
+  "phases": [
+   {
+    "below": 0.75,
+    "name": "Tightened guard",
+    "line": "Vale stops giving you openings.",
+    "parryBonus": 0.21,
+    "aggression": 0.5
+   },
+   {
+    "below": 0.5,
+    "name": "Security detail",
+    "line": "Vale’s security detail steps in.",
+    "summon": [
+     {
+      "archetype": "security"
+     },
+     {
+      "archetype": "elite"
+     }
+    ]
+   },
+   {
+    "below": 0.25,
+    "name": "On the floor",
+    "line": "Vale takes it to the ground.",
+    "swap": true,
+    "speedMult": 1.09
+   }
+  ],
+  "reward": {
+   "cash": 5500,
+   "xp": 6600
+  },
+  "flag": "boss_town3"
+ },
+ "town4": {
+  "id": "town4",
+  "name": "Sir Edmund Lascelles",
+  "title": "The Chairman",
+  "district": "Kingsbarrow",
+  "intro": "I own the bank that owns the men you’ve been beating. Do sit down.",
+  "defeat": "I’ll have my people speak to… no. No, I suppose I won’t.",
+  "brain": {
+   "aggression": 0.7,
+   "blockChance": 0.55,
+   "dodgeChance": 0.32,
+   "parryChance": 0.34500000000000003,
+   "range": 0.9,
+   "comboLength": 6,
+   "grabChance": 0.12,
+   "specialChance": 0.2,
+   "retreatsWhenTired": false,
+   "reactionFrames": 7,
+   "style": "muay_thai",
+   "attributes": {
+    "strength": 18,
+    "speed": 16,
+    "endurance": 18,
+    "agility": 15,
+    "defence": 18,
+    "technique": 19
+   },
+   "level": 14
+  },
+  "style": "muay_thai",
+  "secondaryStyle": "boxing",
+  "attributes": {
+   "strength": 18,
+   "speed": 16,
+   "endurance": 18,
+   "agility": 15,
+   "defence": 18,
+   "technique": 19
+  },
+  "level": 14,
+  "bonusHealth": 350,
+  "appearance": {
+   "body": "male",
+   "muscle": 0.7,
+   "weight": 0.51,
+   "height": 1.03,
+   "topColour": "#22283a",
+   "bottomsColour": "#1b1d22",
+   "hair": "quiff",
+   "hairColour": "#d9d6cf",
+   "greying": 1,
+   "facialHair": "short_beard",
+   "top": "coat",
+   "bottoms": "chinos",
+   "shoes": "boots",
+   "accessories": [
+    "watch",
+    "ring"
+   ],
+   "skinTone": "#f6d7c3"
+  },
+  "phases": [
+   {
+    "below": 0.75,
+    "name": "Private security",
+    "line": "Lascelles rings a bell. Private security.",
+    "summon": [
+     {
+      "archetype": "elite"
+     },
+     {
+      "archetype": "bouncer"
+     }
+    ]
+   },
+   {
+    "below": 0.5,
+    "name": "Jacket off",
+    "line": "Lascelles folds his jacket and comes forward.",
+    "speedMult": 1.12,
+    "grabBonus": 0.1,
+    "aggression": 0.8
+   },
+   {
+    "below": 0.25,
+    "name": "The old school",
+    "line": "Lascelles drops the elbows and boxes.",
+    "swap": true,
+    "speedMult": 1.1
+   }
+  ],
+  "reward": {
+   "cash": 6500,
+   "xp": 7800
+  },
+  "flag": "boss_town4"
+ },
+ "town5": {
+  "id": "town5",
+  "name": "Big Agnes Rudd",
+  "title": "The Forgemaster",
+  "district": "Ironbridge",
+  "intro": "I’ve bent steel all my life. You’ll be less work.",
+  "defeat": "Forge is cold. Go on then.",
+  "brain": {
+   "aggression": 0.725,
+   "blockChance": 0.575,
+   "dodgeChance": 0.30000000000000004,
+   "parryChance": 0.34,
+   "range": 0.9,
+   "comboLength": 6,
+   "grabChance": 0.25,
+   "specialChance": 0.2,
+   "retreatsWhenTired": false,
+   "reactionFrames": 6,
+   "style": "wrestling",
+   "attributes": {
+    "strength": 21,
+    "speed": 15,
+    "endurance": 21,
+    "agility": 14,
+    "defence": 19,
+    "technique": 18
+   },
+   "level": 15
+  },
+  "style": "wrestling",
+  "secondaryStyle": "muay_thai",
+  "attributes": {
+   "strength": 21,
+   "speed": 15,
+   "endurance": 21,
+   "agility": 14,
+   "defence": 19,
+   "technique": 18
+  },
+  "level": 15,
+  "bonusHealth": 395,
+  "appearance": {
+   "body": "female",
+   "muscle": 0.9,
+   "weight": 0.6699999999999999,
+   "height": 1.06,
+   "topColour": "#5a3a22",
+   "bottomsColour": "#2b2e35",
+   "hair": "buzz",
+   "hairColour": "#c99a5b",
+   "top": "workwear",
+   "bottoms": "workwear",
+   "shoes": "boots",
+   "accessories": [
+    "wraps"
+   ],
+   "skinTone": "#e0ac87",
+   "faceScar": "cheek"
+  },
+  "phases": [
+   {
+    "below": 0.75,
+    "name": "Iron bar",
+    "line": "Rudd picks a bar off the rack.",
+    "weapon": "metal_bar",
+    "damageMult": 1.1
+   },
+   {
+    "below": 0.5,
+    "name": "The night shift",
+    "line": "The night shift downs tools and wades in.",
+    "summon": [
+     {
+      "archetype": "docker"
+     },
+     {
+      "archetype": "gang_enforcer"
+     }
+    ]
+   },
+   {
+    "below": 0.25,
+    "name": "White hot",
+    "line": "Rudd throws the bar away and just hits you.",
+    "aggression": 0.9,
+    "damageMult": 1.25,
+    "speedMult": 1.05
+   }
+  ],
+  "reward": {
+   "cash": 7500,
+   "xp": 9000
+  },
+  "flag": "boss_town5"
+ },
+ "town6": {
+  "id": "town6",
+  "name": "Cassius Thorne",
+  "title": "The Kingmaker",
+  "district": "Crown Heights",
+  "intro": "Everyone you’ve met answered to me. Now it’s your turn.",
+  "defeat": "That’s me done. There’s only Micky W left now. Mind the dogs.",
+  "brain": {
+   "aggression": 0.75,
+   "blockChance": 0.6000000000000001,
+   "dodgeChance": 0.38,
+   "parryChance": 0.395,
+   "range": 0.9,
+   "comboLength": 6,
+   "grabChance": 0.12,
+   "specialChance": 0.2,
+   "retreatsWhenTired": false,
+   "reactionFrames": 6,
+   "style": "kickboxing",
+   "attributes": {
+    "strength": 21,
+    "speed": 19,
+    "endurance": 21,
+    "agility": 18,
+    "defence": 20,
+    "technique": 21
+   },
+   "level": 16
+  },
+  "style": "kickboxing",
+  "secondaryStyle": "bjj",
+  "attributes": {
+   "strength": 21,
+   "speed": 19,
+   "endurance": 21,
+   "agility": 18,
+   "defence": 20,
+   "technique": 21
+  },
+  "level": 16,
+  "bonusHealth": 440,
+  "appearance": {
+   "body": "male",
+   "muscle": 0.8,
+   "weight": 0.59,
+   "height": 1.045,
+   "topColour": "#141418",
+   "bottomsColour": "#1b1d22",
+   "hair": "crop",
+   "hairColour": "#0e0b09",
+   "greying": 0.5,
+   "facialHair": "goatee",
+   "top": "leather",
+   "bottoms": "jeans",
+   "shoes": "boots",
+   "accessories": [
+    "chain",
+    "ring",
+    "watch"
+   ],
+   "chainColour": "silver",
+   "skinTone": "#5e3b24"
+  },
+  "phases": [
+   {
+    "below": 0.8,
+    "name": "The entourage",
+    "line": "Thorne’s entourage closes in.",
+    "summon": [
+     {
+      "archetype": "rival"
+     },
+     {
+      "archetype": "elite"
+     },
+     {
+      "archetype": "gang_enforcer"
+     }
+    ]
+   },
+   {
+    "below": 0.6,
+    "name": "No more distance",
+    "line": "Thorne stops kicking and drags you down.",
+    "swap": true,
+    "speedMult": 1.12
+   },
+   {
+    "below": 0.4,
+    "name": "Tightened guard",
+    "line": "Thorne reads everything you throw.",
+    "parryBonus": 0.27,
+    "aggression": 0.5
+   },
+   {
+    "below": 0.2,
+    "name": "Last word",
+    "line": "Thorne comes at you with everything.",
+    "aggression": 0.9,
+    "damageMult": 1.27,
+    "speedMult": 1.05
+   }
+  ],
+  "reward": {
+   "cash": 8500,
+   "xp": 10200
+  },
+  "flag": "boss_town6"
+ },
+ "the_boss": {
+  "id": "the_boss",
+  "name": "Micky W",
+  "title": "The Boss",
+  "district": "Micky’s House",
+  "intro": "I’m the hardest man in Brack, son. And it’s the dogs you want to worry about.",
+  "defeat": "Go on, then. Hardest in Brack. See the dogs get fed.",
+  "brain": {
+   "aggression": 0.68,
+   "blockChance": 0.5,
+   "dodgeChance": 0.3,
+   "parryChance": 0.32,
+   "range": 0.9,
+   "comboLength": 5,
+   "grabChance": 0.16,
+   "specialChance": 0.24,
+   "retreatsWhenTired": false,
+   "reactionFrames": 7,
    "style": "boxing",
    "attributes": {
     "strength": 12,
-    "speed": 10,
-    "endurance": 12,
-    "agility": 9,
-    "defence": 11,
-    "technique": 12
+    "speed": 19,
+    "endurance": 22,
+    "agility": 17,
+    "defence": 20,
+    "technique": 22
    },
-   "level": 10
+   "level": 17
   },
   "style": "boxing",
   "secondaryStyle": "muay_thai",
   "attributes": {
    "strength": 12,
-   "speed": 10,
-   "endurance": 12,
-   "agility": 9,
-   "defence": 11,
-   "technique": 12
+   "speed": 19,
+   "endurance": 22,
+   "agility": 17,
+   "defence": 20,
+   "technique": 22
   },
-  "level": 10,
-  "bonusHealth": 140,
+  "level": 17,
+  "bonusHealth": 290,
   "appearance": {
    "body": "male",
-   "muscle": 0.75,
-   "weight": 0.4,
-   "height": 1.05,
-   "hair": "quiff",
+   "muscle": 0.9,
+   "weight": 0.55,
+   "height": 1.06,
+   "hair": "buzz",
    "hairColour": "#4a3020",
-   "greying": 0.6,
-   "facialHair": "short_beard",
+   "greying": 0.35,
+   "facialHair": "stubble",
    "top": "coat",
-   "topColour": "#1b1d22",
+   "topColour": "#2b241c",
    "bottoms": "jeans",
    "bottomsColour": "#1b1d22",
    "shoes": "boots",
@@ -1202,13 +1790,13 @@
     "ring"
    ],
    "skinTone": "#eac0a2",
-   "faceScar": "chin"
+   "faceScar": "brow"
   },
   "phases": [
    {
     "below": 0.75,
-    "name": "The inner circle",
-    "line": "Hale’s inner circle steps out of the shadows.",
+    "name": "Micky’s lot",
+    "line": "One of Micky’s lot steps in off the drive.",
     "summon": [
      {
       "archetype": "gang_enforcer"
@@ -1218,22 +1806,22 @@
    {
     "below": 0.5,
     "name": "Coat off",
-    "line": "Hale takes his coat off. Muay Thai.",
+    "line": "Micky takes his coat off. Muay Thai.",
     "swap": true,
     "speedMult": 1.08
    },
    {
     "below": 0.25,
     "name": "Everything he’s got",
-    "line": "Hale picks up a crowbar. No more rules.",
+    "line": "Micky picks up a crowbar. No more rules.",
     "weapon": "crowbar",
     "damageMult": 1.15,
-    "aggression": 0.8
+    "aggression": 0.82
    }
   ],
   "reward": {
-   "cash": 3000,
-   "xp": 3000
+   "cash": 10000,
+   "xp": 12000
   },
   "flag": "boss_final",
   "drops": [

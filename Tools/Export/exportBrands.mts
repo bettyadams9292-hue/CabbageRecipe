@@ -8,7 +8,7 @@
  * Run from the web game's folder:
  *   npx tsx <HardGraft>/Tools/Export/exportBrands.mts <street-fight-uk> <HardGraft>/Assets/HardGraft/Resources/Data
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -17,6 +17,8 @@ if (!srcRoot || !outDir) {
   console.error('usage: exportBrands.mts <street-fight-uk folder> <output folder>');
   process.exit(1);
 }
+/** The 3D game's last boss is Micky W, not Victor Hale: his names are all in Resources/Data/micky.json. */
+const MICKY = JSON.parse(readFileSync(new URL('../../Assets/HardGraft/Resources/Data/micky.json', import.meta.url), 'utf8')) as { name: string; house: string; firm: string };
 const mod = (p: string) => import(pathToFileURL(resolve(srcRoot, 'src', p)).href);
 
 const { LEVELS } = await mod('world/levels.ts');
@@ -48,5 +50,5 @@ const kinds: Record<string, unknown> = {};
 for (const k of KINDS) kinds[k] = { ...brandFor('', k), interior: k };
 
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'brands.json'), JSON.stringify({ byLabel, kinds, chains: CHAINS }, null, 1));
+writeFileSync(join(outDir, 'brands.json'), JSON.stringify({ byLabel, kinds, chains: CHAINS }, null, 1).replaceAll('HALE HOLDINGS', MICKY.firm));
 console.log(`brands.json: ${Object.keys(byLabel).length} labels`);

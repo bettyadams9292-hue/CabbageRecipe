@@ -8,6 +8,28 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
   to the toilet, sleeps and is trained to fight. There are still no strays.
 - We did job 2 (dogs) before job 1 (bosses), at the owner's request.
 
+## Job 1: bosses
+
+### Done
+- **Micky W is the last boss.** His name, his house and his firm are set in one file, `Assets/HardGraft/Resources/Data/micky.json`; run the three exporters after changing it.
+  "Micky's House" and "Micky W Holdings" are stand-ins until you send the real names. All ids are unchanged (`the_boss`, `boss_final`, `hq`).
+- **Order:** the road to the six later towns now wants what Hale's house used to want (Dunc's phone and the docks, precinct, nightclub and stadium bosses), and Micky's house wants
+  the last town's boss, Cassius Thorne.
+- **Old saves:** a save that had already beaten Hale keeps everything except that win, so Micky is still there to fight. It happens once.
+- **The six town bosses were missing.** `exportCombatData.mts` ran before the towns were loaded, so they never reached `bosses.json`: their fights had no boss and couldn't be won. They're in now.
+- **Every boss has his or her own body** (`Assets/HardGraft/Bosses`), built from the look in `bosses.json`. Micky and two others take their coat off when the fight says so.
+  `Scripts/Game/Bosses/BossLooks.cs` puts it on over the passer-by `FightWorld` picks.
+- **A result card** after each boss: what you won, which road it opened and what a shut road still needs (`BossStory.cs`).
+- Painted name plates come up for FIGHT! and for every boss.
+
+### Tested in the real game (26 Dec 2026)
+`Hard Graft > Tests > Bosses`: the order and an old save, all six town bosses, and Micky's whole fight with his three phases, his crowbar and six dogs in waves. All passed.
+The tests put bosses down with a shortcut near the end, so nobody has yet won these fights by hand: how hard they feel needs a person.
+
+### Please check (we made these up)
+- Micky's line when beaten, the text on his locked road, Thorne's reworded lines, and the looks of the six town bosses (`exportCombatData.mts`).
+- `AreaRuntime.Fights.cs` gives the `hq/hale` fight a strength of 1.39, on top of Micky's own numbers. We left it.
+
 ## Job 2: dogs
 
 ### Done
@@ -33,7 +55,6 @@ puppy to adult sizes, toilet, eating, drinking, sleeping, coming home, dropping 
 About 60 frames a second in the editor with a dog out.
 
 ### Not tested yet
-- Micky's own fight with his dogs from start to finish. The pack was tested on an ordinary thug.
 - Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
 - Dogs on stairs, slopes or in tight rooms.
 
@@ -48,3 +69,4 @@ everyone. The dogs' import settings are in their `.meta` files instead.
 ## Changes wanted in your files
 1. **`Scripts/Game/Hud.cs`, `Flash`**: where a hit lands it draws a plain white ball, which looks like a placeholder. When we add an impact effect of our own we'd like
    the calls to `Flash` taken out, so there aren't two.
+2. **`Resources/World/brack.json`** still says Hale House, Hale Park, Hale Way and Hale Lane; so do `Imported/Areas/hq/level.json` and any shop sign with HALE HOLDINGS on it.

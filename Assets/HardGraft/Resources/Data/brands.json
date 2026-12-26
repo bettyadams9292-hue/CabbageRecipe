@@ -1137,9 +1137,9 @@
     "PAYPOINT"
    ]
   },
-  "fortress|HALE HOLDINGS": {
-   "label": "HALE HOLDINGS",
-   "text": "HALE HOLDINGS",
+  "fortress|MICKY W HOLDINGS": {
+   "label": "MICKY W HOLDINGS",
+   "text": "MICKY W HOLDINGS",
    "interior": "general",
    "own": false,
    "bg": "#2a2a2e",

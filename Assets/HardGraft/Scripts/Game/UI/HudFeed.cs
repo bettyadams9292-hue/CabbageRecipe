@@ -165,6 +165,8 @@ namespace HardGraft.Game
             if (!built) return;
             var painted = new List<string>();
             if (art != null) foreach (var a in art) if (Art("Titles/" + a) != null) painted.Add(a);
+            // FIGHT! and a boss's name have a painted title of their own: use it, whoever is calling.
+            if (kind == "big" && painted.Count == 0 && TitleFor(text) is string own) painted.Add(own);
             if (text.Length > 22 && painted.Count == 0)
             {
                 Toast(text, kind == "warn" ? "warn" : "info");

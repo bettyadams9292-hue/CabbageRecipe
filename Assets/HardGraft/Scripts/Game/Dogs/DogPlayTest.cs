@@ -18,7 +18,7 @@ namespace HardGraft.Game.Dogs
     /// Plays the real game with a dog in it, in a test save folder with a keyboard of its own, and writes report.txt and
     /// pictures. Parts: "walk,puppy,needs,fight,pack,screens,save". Hard Graft > Tests > Dogs.
     /// </summary>
-    public sealed class DogPlayTest : MonoBehaviour
+    public sealed partial class DogPlayTest : MonoBehaviour
     {
         const string KEY = "HardGraft.DogPlayTest";
 
@@ -108,7 +108,7 @@ namespace HardGraft.Game.Dogs
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "walk" ? Walk() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : null;
+                var run = part == "walk" ? Walk() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : null;
                 if (run == null) { Check("a part called " + part, false); continue; }
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
                 while (stack.Count > 0)
@@ -292,7 +292,7 @@ namespace HardGraft.Game.Dogs
             {
                 var hit = UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Label>(Hud.Current.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement).Where(b => b.text == tab).First()?.parent;
                 Check("the page has a tab: " + tab, hit != null); if (hit == null) continue;
-                using (var e = UnityEngine.UIElements.NavigationSubmitEvent.GetPooled()) { e.target = hit; hit.SendEvent(e); }
+                using (var e = UnityEngine.UIElements.ClickEvent.GetPooled()) { e.target = hit; hit.SendEvent(e); }
                 yield return Secs(0.4f); yield return Picture("screens-" + tab.Split(' ')[0]);
             }
             Hud.Current.CloseAll();
