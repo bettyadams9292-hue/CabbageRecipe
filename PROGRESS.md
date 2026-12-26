@@ -14,16 +14,28 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Living world prompt, still to do:** black shopfronts on some fight-street shops (their glass isn't in `shopglass.txt`; the Console names them); road wear, potholes and faded paint; faded paint and rust on
-   props, bins and railings (only buildings have weathering so far); autumn as a season; wind on litter and signs; reflections of the street itself;
-   lighting audit in all weathers; each district's own palette; more of the benchmark in the game itself.
+1. **Memory:** the editor held 15.7-16.2 GB in all at 19:55 (4.2 GB meshes, 5.8-6.2 GB textures) on a 16 GB PC, up from 15.0-15.4 at 18:59, although the 3D window frames now
+   only go up near by. Find out what's kept (pictures taken in the editor before the run may be part of it: measure after a fresh start) and bring it down.
+   **Living world prompt, still to do:** worn road markings; reflections of the street itself in wet roads; each district's own palette; more signs of life.
 2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
 3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
-4. Lighting and weather (Part 14 of the master directive).
+4. The estate and Hollins cost 1 ms and 0.6 ms a frame more than at 18:59 (68 frames a second each): about 40 more material changes a frame from the new surfaces.
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 20:10, wear, autumn, wind and light:**
+  - **Speed** (`perf-20261226-1955.json`, saves unchanged): town centre 73 (65 at 18:59; slowest frames 24 ms down to 15), estate 68 (73), Hollins 68 (71), high street 77 (77),
+    rooftops 76 (72). By-the-wall leaves and weeds are only drawn in metres that have a wall (`CoverMap` bit 0x8000); window frames in 3D only within 84 m, painted on beyond.
+  - **Wear:** `Look/Worn.shader` on metal, painted wood and plastic (rust, faded paint, green on wood, dirt), by how the district's kept. Potholes in the road (`Ground.shader`),
+    more where it's run down, water in them after rain.
+  - **Shop windows** for 2xcqk4jv and 4byg2qcs. gocbjphc is too blurred to use and is skipped; 22j4dcdp and vfkgffjv are pubs, whose windows were there.
+  - **Autumn** (`Core/Season.cs`, `Look/Living.shader`): trees turn a week apart, yellow, gold and russet, evergreens don't; far trees match (`Distant.shader`); more leaves lie about.
+    Trees and hedges lean and shiver in the wind. Leaves, paper and wrappers blow about round the player (`Cover/Blown.cs`): compiled and ran, **not yet seen in a picture**.
+  - **Lighting audit** (seven places, dawn to wet night). Editor pictures now use the game's own sun, sky and weather (`DaylightSystem.LightFor`, `WeatherSystem.Dull`). Put right:
+    **street lamps on the hills shone from under the ground** (the light's place was fixed before the lamp was set on the land), so most streets were dark at night, in the game too;
+    lamps now light 24 near you, not 12, and wider; overcast and rain were brighter than a fine day; wet trees went white; ponds stayed blue under grey sky (`Look/Water.shader`);
+    shadows jumped at dawn and dusk when sun and moon changed over. Night seen in editor pictures only so far.
 - **26 Dec 19:00, things that join up** (Leeko's three notes: bays lit in one face only, doubled-up props, gates and fences joined to nothing):
   - **Windows made new** on the older house models: frame, two sashes, glazing bars, sill and full panes, drawn over the smeared ones baked in
     (`TownWindows.Window`; openings in `Resources/World/windows.txt`, written by `Tools/Town/windows.py` from `windows-measured.txt`). Bays are written out face by
@@ -204,6 +216,7 @@ until Leeko says "merge and clean up".** Dogs are back in the game (his job, not
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
+- **The year:** sixty game days, no bare winter. A new game opens in late September; the trees are at their brightest around day 18. Change it in `Core/Season.cs` (`Year`, `Height`).
 - Most of the 30 staff indoors wear passer-by bodies, because only a few (Kez, Dodgy Del, Nails, Bev Okafor) have exported models of
   their own. Export the rest from the browser game and they'll be used by name.
 - Roof terraces in the penthouse, Linden House and the Glasshouse are garden rooms for now (indoors has no outside yet). Garage and gym at 14 Tanner Road
