@@ -1,0 +1,50 @@
+# Notes from the gameplay side (branch `friend-gameplay`)
+
+For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
+
+## Decisions that change your list
+
+- **Pet dogs are in.** `WHATS_NEXT.md` said no pets for now. The game's owner has asked for them: you buy a puppy, it grows up, eats, drinks, goes
+  to the toilet, sleeps and is trained to fight. There are still no strays.
+- We did job 2 (dogs) before job 1 (bosses), at the owner's request.
+
+## Job 2: dogs
+
+### Done
+- **Fighting rules** for four breeds, in one file: `Assets/HardGraft/Dogs/Resources/Dogs/dogs.json`. German Shepherd (quick, goes for the arm), Cane Corso
+  (heavy, hard to shift), Pit Bull (bites and holds; shake it off), XL Bully (charges and knocks you down). They growl before every lunge, two attack
+  at once at most, one holds on at most, and a beaten dog runs off. No dog is ever killed.
+- **Packs**: `packs` in the same file says whose dogs join and at what health. It's set for `the_boss`, the last boss's id, which Micky W keeps. Any boss or
+  archetype can be given dogs there with no code.
+- **Your own dog**: Phone > Dog. Age, food, water, rest, toilet, cleanliness, health, love, trust, house training and fight training, all saved.
+  Fight training starts at 6 months and is timing based; done badly it teaches little and costs trust. Until it's trained, trusts you and is loved enough, you drop the
+  lead in a fight and it stands behind you barking.
+- **The lead** is a simulated strap: it sags, tightens, goes round legs, drops and trails.
+- **German Shepherd model** with four coats, 25 animations, a working mouth, a puppy shape, three detail levels, and a separate collar and harness.
+
+### Files
+- Rules: `Scripts/Sim/Dogs.cs`, `DogLife.cs`, `DogLead.cs`, `DogChecks.cs`. Small changes in `Fighter.cs`, `Combat.cs`, `Simulation.cs`.
+- Game: `Scripts/Game/Dogs/`. `FighterView.cs` can now be subclassed. `Shell/CoreScreens.cs` has a Dog tile on the phone.
+- Models, data and licences: `Assets/HardGraft/Dogs/` (`Source~` holds the Blender scripts that build them).
+
+### Tested in the real game (26 Dec 2026)
+`Hard Graft > Tests > Dogs` plays the game in its own test save and writes `Logs/dogs/report.txt` and pictures. All its parts passed: walking on the lead,
+puppy to adult sizes, toilet, eating, drinking, sleeping, coming home, dropping the lead and barking, stepping in when trained, a pack of three, the pages, save and load.
+About 60 frames a second in the editor with a dog out.
+
+### Not tested yet
+- Micky's own fight with his dogs from start to finish. The pack was tested on an ordinary thug.
+- Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
+- Dogs on stairs, slopes or in tight rooms.
+
+### Next
+- Only the German Shepherd has a model. Any other breed in a pack shows up as a shepherd until it has one.
+- Dog sounds (job 5).
+
+### A trap to avoid
+Don't add an `AssetPostprocessor` for models or textures. Adding, changing or removing one makes Unity re-import every model and texture in the project, for
+everyone. The dogs' import settings are in their `.meta` files instead.
+
+## Changes wanted in your files
+1. **`Scripts/Game/Hud.cs`, `Flash`**: where a hit lands it draws a plain white ball, which looks like a placeholder. When we add an impact effect of our own we'd like
+   the calls to `Flash` taken out, so there aren't two.

@@ -9,7 +9,7 @@ namespace HardGraft.Game
     /// and the clinch. Drawn between the last two sim steps, so movement is smooth on any screen rate
     /// (render/interp.ts).
     /// </summary>
-    public sealed class FighterView : MonoBehaviour
+    public class FighterView : MonoBehaviour
     {
         public Fighter fighter;
         Transform hips, chest, head, lUpperArm, lForeArm, rUpperArm, rForeArm, lThigh, lShin, rThigh, rShin;
@@ -77,7 +77,7 @@ namespace HardGraft.Game
         }
 
         /// <summary>Place and pose for this render frame. `alpha` is how far between the last two sim steps we are.</summary>
-        public void Render(float alpha, float groundY, float dt)
+        public virtual void Render(float alpha, float groundY, float dt)
         {
             var f = fighter;
             var p = Vector3.Lerp(GameData.ToUnity(f.prevPos), GameData.ToUnity(f.pos), alpha);

@@ -62,6 +62,7 @@ namespace HardGraft.Game.Shell
             App("rosette", "Me", You);
             App("backpack", "Bag", Bag);
             App("crew", "Crew", Crew);
+            App("heart", "Dog", () => GameSystems.Action("dog"));
             App("save", "Saves", Saves);
             App("gear", "Settings", SettingsScreen);
             App("gamepad", "Controls", () => Hud.ShowControls());
