@@ -45,6 +45,12 @@ ns001-005, ns007-011, ns038-040, ns042-044, ns048-050, ns062, ns063, ns068, ns07
 | Grocery ny9fcu0w | A blank purple board | New front over the shop half; the blank rendered wall kept | Editor: drawing | See it in its street |
 | Every shopfront | 330 to 540 MB of extra meshes, and the hitches when walking doubled | Points squeezed to half the size; solid lettering only within 60 to 85 m, its face alone beyond; drawn off the main thread | Measured: see PROGRESS | |
 
+## Measured and right as they are: streets and insides (26 December, 22:50)
+- **Roads** (kerb to kerb, each pavement): main 7.3 m and 2.6; avenues 6.7 and 2.2; residential 5.5 and 1.9; closes 4.8 and 1.8; back lanes 3.2. These are the usual British sizes.
+- **Boundaries:** low garden walls 0.75 m, pickets 0.9, hedges 1.15, garden fences 1.6-1.8, yard walls 1.6-2.1, palisade 1.9-2.4. **Gates:** 0.8-1.1 m on foot, 2.4-3.0 m for a drive.
+- **Plots:** terraces 6.2 m wide and 17.5 deep in the middle of the range, set back 2.8 m.
+- **Insides:** house ceilings 2.5 m, floor to floor 2.72, thirteen risers of 21 cm; shops 2.9-3.5 m; windows 0.9 to 2.15 m up; shop glass 0.45 to 2.5 m. They agree with the corrected fronts.
+  The stairs climb at 45 degrees, a little steeper than a new house's 42: left alone, as changing them would change how you walk them.
+
 ## Still to do
-- **Inside against outside**: floor heights, stairs and window places of the houses you can go in, against these fronts.
-- **Streets as a whole**: garden depths, drives, pavements, gate and wall heights, lamp posts against buildings, measured street by street.
+- **Streets one by one**: lamp posts against buildings, and a close look along each.

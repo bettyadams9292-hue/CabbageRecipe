@@ -14,18 +14,23 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **World proportions and shopfronts** (`Docs/prompts/world-proportion.md`, top priority; register: `Docs/audit/PROPORTIONS.md`). Batches 1 and 2 are done and committed.
-   Left: corner shop ns006 and grocery ny9fcu0w's board; a sportswear window for JD Streets, Firm Direct and Shorts Direct; the American-looking white van; insides against outsides; gardens, drives,
-   walls and pavements street by street.
-   **Memory:** models now load when first needed. Left: every person's textures (about 2.1 GB) still load at once.
-   **Living world prompt, still to do:** worn road markings; reflections of the street itself in wet roads; each district's own palette; more signs of life.
+0. **Vehicle overhaul** (`Docs/prompts/vehicles.md`, Leeko, 26 Dec 22:50: start once the batch below is saved). New models for the whole library, wheels, lamps, paint, levels of detail; the traffic system stays as it is.
+1. **World proportions and shopfronts** (`Docs/prompts/world-proportion.md`; register: `Docs/audit/PROPORTIONS.md`): batches 1 to 3 done. Left: each district's own palette, more signs of life, a close look at each street in turn.
 2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
 3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
-4. The estate and Hollins cost 1 ms and 0.6 ms a frame more than at 18:59 (68 frames a second each): about 40 more material changes a frame from the new surfaces.
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 22:55, wet streets, worn paint, memory:**
+  - **Memory:** 10.8 GB held in the game down to 8.4; graphics 6.1 down to 4.8; textures 4.3 down to 1.9 (`perf-20261226-2246.json`, saves unchanged, no errors). The 74 exported people carried 1,025 pictures, 68 of them
+    different: `Editor/PeopleSlim.cs` (Hard Graft > People > Share their textures) writes each once, compressed, and a prefab for each person that uses them (`Imported/PeopleShared`), and points the scene's list and
+    HGPeople at those. The exported files are untouched. **Run it again after gathering people or after merging the friend's scene.**
+  - **Speed:** estate 78, Hollins 78, high street 88, town centre 82, rooftops 82; the 60-second walk 77 with no hitches at all (it had one of 503 ms after the new signs went on).
+  - **Shopfronts** are drawn on another thread (`Joinery.Pack`, `StreetShopFit`), at 28 bytes a point, with the solid lettering only within 60 to 85 m.
+  - **Wet roads mirror the street** (`Scripts/Render/WetMirror.cs`, `Look/Mirror.hlsl`): the last finished picture is looked up along the reflected ray. 0.4 ms a frame in the rain, nothing when it's dry.
+  - **Road paint** scuffs, flakes and cracks (`Streetscape/RoadPaint.shader`), more where the district's let go.
+  - The American van is never put out; blank moulded hanging signs cut off the green corner shops.
 - **26 Dec 22:00, shop signs (Leeko: "their logo not just font"):**
   - `Tools/Signs/studio.py` (drawing kit), `brands.py` (37 logos and emblems), `trades.py` (20 trades, 16 other kinds, 80 named shops, 18 lit window words), `bake.py` -> `World/logos.bytes` (345 signs), read by
     `Town/Logos.cs`. All original artwork, open-licence typefaces. Change a design, run `python3 Tools/Signs/bake.py`.
