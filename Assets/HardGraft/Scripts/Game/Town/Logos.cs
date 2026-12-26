@@ -47,11 +47,13 @@ namespace HardGraft.Game.TownPlan
         /// Put one up: its middle at <paramref name="u"/>, its foot at <paramref name="y"/> on a board whose face is at <paramref name="z"/>; <paramref name="tall"/> is the height of board it's drawn for.
         /// <paramref name="on"/>: the board's colour, which the light spilling round it fades into, and <paramref name="lit"/> how much the board itself glows. <paramref name="power"/>: how bright, against how it was designed.
         /// </summary>
-        public static void Draw(Joinery j, Logo l, float u, float y, float z, float tall, Color on, float power = 1, float deep = 1, float lit = 0)
+        public static void Draw(Joinery j, Logo l, float u, float y, float z, float tall, Color on, float power = 1, float deep = 1, float lit = 0, bool plain = false)
         {
             if (l == null) return; float mid = l.box.center.x; float thick = Mathf.Clamp(tall / 0.6f, 0.45f, 1.25f) * deep; Vector3 P(Vector2 p, float d) => new Vector3(-(u + (p.x - mid) * tall), y + p.y * tall, d);
             foreach (var g in l.layers)
             {
+                // From down the road: the faces only, one over another, just off the board and inside the real ones.
+                if (plain) { if (g.halo) continue; float at = z + 0.001f + (g.z + g.deep) * thick * 0.4f; j.Ink(g.col, g.shine, Shine(g.glow) * power); int o = j.Count; foreach (var p in g.deep < 0.0015f ? g.edge : g.face) j.Point(P(p, at), Vector3.forward); for (int i = 0; i < g.tri.Length; i += 3) j.Tri(o + g.tri[i], o + g.tri[i + 1], o + g.tri[i + 2]); continue; }
                 if (g.halo)
                 {
                     int o = j.Count; float zz = z + 0.0035f + g.z * thick; for (int i = 0; i < g.edge.Length; i++) { float t = g.lit[i]; j.Ink(Color.Lerp(on, g.col, 0.55f * t), 0.4f, lit + g.glow * 0.42f * t * t * power); j.Point(P(g.edge[i], zz), Vector3.forward); }

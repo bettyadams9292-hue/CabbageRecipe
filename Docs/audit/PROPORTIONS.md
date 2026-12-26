@@ -36,7 +36,15 @@ ns001-005, ns007-011, ns038-040, ns042-044, ns048-050, ns062, ns063, ns068, ns07
 | Grocery ny9fcu0w, parades zfz07mol and ghdoa2as, house i8oy5h58 | Door 2.8 m; flats 1.4 m high; a dead bush and half a metre of mud moulded on | Storeys and doors set right, scraps cut off | Editor: drawing | The parades and the house aren't used in the town or the fight streets at present |
 | Street cabinets | Stood against shop windows | By the kerb on shopping streets | Editor: street | |
 
+## Batch 3 (26 December, late evening)
+
+| What | Problem | Correction | Seen | Still to do |
+|---|---|---|---|---|
+| JD Streets, Firm Direct, Shorts Direct | A tailor's window | A sports shop's: trainers on a lit wall, tracksuits, a sale sign (`ShopSports`) | Editor: drawing and street | |
+| Corner shop ns006 | Old plain front, name as a flat strip | New front the full width, the cut-off corner made up | Editor: drawing | See it in its street |
+| Grocery ny9fcu0w | A blank purple board | New front over the shop half; the blank rendered wall kept | Editor: drawing | See it in its street |
+| Every shopfront | 330 to 540 MB of extra meshes, and the hitches when walking doubled | Points squeezed to half the size; solid lettering only within 60 to 85 m, its face alone beyond; drawn off the main thread | Measured: see PROGRESS | |
+
 ## Still to do
-- **Corner shop ns006** (one in the town): its front isn't built new. Grocery ny9fcu0w: a blank purple board.
 - **Inside against outside**: floor heights, stairs and window places of the houses you can go in, against these fronts.
 - **Streets as a whole**: garden depths, drives, pavements, gate and wall heights, lamp posts against buildings, measured street by street.

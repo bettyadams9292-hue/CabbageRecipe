@@ -425,7 +425,40 @@ def d_dark():
     till(5.4, 2.4, (.35, .04, .05), WHITE, 0); [screen(-1.05 + i * 1.05, 6.4, 1.85, .95, .6, [(.03, .16, .08), (.03, .08, .26), (.22, .03, .04)][i], 5) for i in range(3)]
 def d_bakery(): way((.62, .52, .38), (.34, .24, .15), warm=.9, power=.9); side(-1, 1.6, 5.0, (.35, .75, 1.15, 1.55), 'loaf', m=mat(PINE, .6)); box(1.0, 3.6, 0, .75, 3.0, .85, mat((.30, .18, .10), .5)); box(1.0, 3.6, .85, .70, 2.95, .32, mat((.85, .88, .88), .05, 0, 0, .9)); [ball(1.0 + R.uniform(-.2, .2), 2.2 + i * .13, .93, .06, mat(R.choice([(.55, .30, .10), (.72, .48, .20), (.45, .20, .08)]), .7), 1.2, 1, .7, 10) for i in range(22)]; till(5.8, 1.6, (.30, .18, .10)); sign('STOTTIES|PASTIES|CAKES', -.6, 6.45, 2.1, 1.0, .7, (.03, .035, .03), (.85, .82, .74)); staffdoor(.95, 6.5)
 
-ALL = [bakery, butcher, news, laundry, pharmacy, cafe, hardware, drycleaner, flowers, barber, optician, pets, gifts, clothes, takeaway, phones, off_solicitor, off_accounts, off_reception, off_filing, off_estate, off_empty, off_clinic, off_council, pub, bookies, gymfloor, sofas, booze, nailbar, tattooist, jeweller, pounds, d_shop, d_food, d_clothes, d_salon, d_tables, d_office, d_dark, d_bakery]
+def shoe(x, y, z, c, c2, s=1.0, rz=0):
+    """a trainer, side on: a thick sole, the upper rising to the ankle, a flash down the side, laces"""
+    p = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(s, 4); st = [(-.14, .034, .085, .030), (-.12, .040, .115, .034), (-.07, .042, .120, .036), (-.02, .042, .105, .036), (.04, .045, .078, .038), (.09, .046, .062, .036), (.13, .038, .050, .026), (.148, .018, .036, .010)]
+    def skin(lo, hi, m, grow=0):
+        v = []
+        for X, w, top, tw in st:
+            t0, t1 = (0, .030) if lo is None else (.028, top); a, b = (w + .004, w + .003) if lo is None else (w, tw * .72); v += [p @ Vector(q) for q in ((X, -a, t0), (X, -(a * .45 + b * .55), (t0 + t1) / 2 + .006), (X, -b, t1), (X, b, t1), (X, a * .45 + b * .55, (t0 + t1) / 2 + .006), (X, a, t0))]
+        n = len(st); add(v, [(k * 6 + i, k * 6 + (i + 1) % 6, k * 6 + 6 + (i + 1) % 6, k * 6 + 6 + i) for k in range(n - 1) for i in range(6)] + [tuple(range(6))[::-1], tuple(range(n * 6 - 6, n * 6))], m, True)
+    skin(None, None, mat(WHITE if sum(c) < 1.6 else (.55, .12, .10), .5)); skin(0, 0, mat(c, .55)); f = mat(c2, .45)
+    for d in (0, .032): add([p @ Vector(q) for q in ((-.075 + d, -.0455, .034), (-.055 + d, -.0455, .034), (-.010 + d, -.0405, .084), (-.030 + d, -.0405, .088))], [(0, 1, 2, 3)], f)
+    for k in range(4): add([p @ Vector(q) for q in ((.000 + k * .022, -.024, .098 - k * .009), (.010 + k * .022, -.024, .095 - k * .009), (.010 + k * .022, .024, .095 - k * .009), (.000 + k * .022, .024, .098 - k * .009))], [(0, 1, 2, 3)], mat(WHITE, .7))
+def tracksuit(x, y, z, c, c2, shorts=False):
+    """a headless shop dummy in a zipped top and bottoms, stripes down the arm and the leg"""
+    a, b, sk = mat(c, .62), mat(c2, .6), mat((.10, .10, .11), .35); lathe(x, y, z + .80, [(.165, 0), (.175, .05), (.170, .12), (.185, .32), (.215, .50), (.205, .60), (.10, .67), (.075, .72), (.078, .74)], a, 28, 0, 0, 0, 1, .64); lathe(x, y, z + 1.50, [(.060, 0), (.055, .05), (.035, .07)], sk, 18)
+    box(x, y - .140, z + .86, .012, .006, .56, b, 0, .03); box(x + .09, y - .132, z + 1.22, .045, .006, .035, b, .25)
+    for s in (-1, 1):
+        rod((x + s * .195, y, z + 1.375), (x + s * .265, y - .015, z + 1.10), .058, a, 14); rod((x + s * .265, y - .015, z + 1.12), (x + s * .235, y - .10, z + .86), .048, a, 14); ball(x + s * .232, y - .11, z + .835, .038, sk); rod((x + s * .243, y - .045, z + 1.36), (x + s * .312, y - .050, z + 1.12), .012, b, 6); ball(x + s * .188, y, z + 1.375, .062, a)
+        q = x + s * .088
+        if shorts: lathe(q, y, z + .50, [(.105, 0), (.100, .20), (.085, .36)], b, 18, 0, 0, 0, 1, .95); lathe(q, y, z + .05, [(.042, 0), (.062, .22), (.058, .42), (.070, .47)], sk, 16)
+        else: lathe(q, y, z + .07, [(.058, 0), (.066, .05), (.074, .30), (.090, .58), (.098, .76)], a, 18, 0, 0, 0, 1, .95); rod((q + s * .052, y - .040, z + .12), (q + s * .076, y - .050, z + .76), .010, b, 6)
+        shoe(q, y - .06, z, WHITE, c, .95, -math.pi / 2 + s * .12)
+def sports():
+    room((.20, .21, .23), (.30, .29, .28), 4.4, 3, 0, 1.15); cl = [(.03, .03, .035), (.72, .72, .70), (.55, .04, .05), (.04, .10, .34), (.30, .31, .33), (.80, .42, .02), (.05, .30, .16), (.50, .10, .30), (.10, .45, .55)]
+    for k in range(6):   # the wall of trainers, one of each on its own little shelf
+        z = .95 + k * .36; box(0, 4.34, z - .20, 5.4, .02, .34, mat((.72, .73, .74), .4)); box(0, 4.31, z + .145, 5.4, .02, .012, mat((1, .98, .94), .5, 0, 7))
+        for i in range(15): x = -2.45 + i * .35; box(x, 4.20, z - .02, .30, .20, .012, mat((.85, .87, .88), .15)); shoe(x, 4.18, z - .008, R.choice(cl), R.choice(cl), .95, R.uniform(-.1, .1))
+    for s in (-1, 1):   # tops on rails either side
+        rod((s * 2.35, 1.6, 1.55), (s * 1.35, 3.3, 1.55), .015, steel()); [box(s * (2.35 - t / 22), 1.6 + t / 22 * 1.7, .78, .44, .03, .74, mat(R.choice(cl), .75), s * .95) for t in range(22)]
+    bench(.34, .95, mat((.08, .08, .09), .35)); box(0, .885, .30, 6, .02, .04, mat((1, .98, .92), .5, 0, 5))
+    tracksuit(-1.02, .52, .34, (.035, .035, .042), (.78, .78, .76)); tracksuit(-.36, .60, .34, (.05, .12, .36), (.80, .80, .78), True); tracksuit(1.05, .52, .34, (.34, .35, .37), (.80, .40, .02))
+    for x, h, c, c2 in ((.10, .30, (.72, .72, .70), (.55, .04, .05)), (.42, .52, (.55, .04, .05), WHITE), (.74, .22, (.03, .03, .035), (.80, .42, .02))): box(x, .42, .34, .30, .30, h, mat((.80, .80, .78), .3)); shoe(x, .40, .34 + h, c, c2, 1.05, R.uniform(-.25, .1))
+    sign('SALE|UP TO 50% OFF', .42, .1, 2.60, 1.05, .46, (.62, .03, .03), WHITE, None, .35)
+
+ALL = [bakery, butcher, news, laundry, pharmacy, cafe, hardware, drycleaner, flowers, barber, optician, pets, gifts, clothes, takeaway, phones, off_solicitor, off_accounts, off_reception, off_filing, off_estate, off_empty, off_clinic, off_council, pub, bookies, gymfloor, sofas, booze, nailbar, tattooist, jeweller, pounds, d_shop, d_food, d_clothes, d_salon, d_tables, d_office, d_dark, d_bakery, sports]
 for i, f in enumerate(ALL):
     if ONLY and i not in ONLY: continue
     bpy.ops.wm.read_factory_settings(use_empty=True); M.clear(); G.clear(); font = None; R.seed(100 + i); f()

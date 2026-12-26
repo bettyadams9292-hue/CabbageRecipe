@@ -20,16 +20,18 @@ namespace HardGraft.Game.TownPlan
             // Shops with ground floors of up to 4.4 m, and one with its upper floors only 2.1 m apart.
             ["ye9tf391"] = new[] { 0, 0, 4.30f, 3.55f }, ["1g4et8iu"] = new[] { 0, 0, 4.45f, 3.60f }, ["1qjlcx68"] = new[] { 0, 0, 4.15f, 3.55f }, ["21xr9lyi"] = new[] { 0, 0, 4.10f, 3.50f }, ["2xcqk4jv"] = new[] { 0, 0, 4.36f, 3.50f }, ["uy0rfqr3"] = new[] { 0, 0, 3.86f, 3.40f }, ["4byg2qcs"] = new[] { 0, 0, 3.75f, 3.40f }, ["vfkgffjv"] = new[] { 0, 0, 3.75f, 3.45f }, ["lj3vm7lz"] = new[] { 0, 0, 3.62f, 3.35f, 7.62f, 8.15f },
             // A parade of shops with two floors of flats over it, the first of them 1.4 m from floor to ceiling. A corner grocery with a door 2.8 m tall. A house that stood on half a metre of mud.
-            ["zfz07mol"] = Parade, ["ghdoa2as"] = Parade, ["ny9fcu0w"] = new[] { 0, 0, 3.10f, 2.45f, 3.60f, 2.95f, 5.00f, 4.20f }, ["i8oy5h58"] = new[] { 0, 0, 0.58f, 0.05f },
+            ["zfz07mol"] = Parade, ["ghdoa2as"] = Parade, ["ny9fcu0w"] = new[] { 0, 0, 3.10f, 2.45f, 3.60f, 2.95f, 5.00f, 3.98f }, ["i8oy5h58"] = new[] { 0, 0, 0.58f, 0.05f },
             // Offices: doors 3 m tall under 5.6 m of ground floor. The piers come down and the arches keep their shape.
             ["22j4dcdp"] = new[] { 0, 0, 3.95f, 3.60f }, ["xxjwcyov"] = new[] { 0, 0, 3.20f, 2.35f, 5.55f, 4.70f },
         };
         /// <summary>A shop's front: how far out the wall over it stands, half its width, and how high the shopfront goes.</summary>
         public struct Front { public float wall, half, top; /// <summary>A pub on a corner: only its flat front is new, and the ways in are in the cut-off corners either side.</summary>
-            public bool corner; }
+            public bool corner; /// <summary>Where its middle is, to the right of the building's as you look at it.</summary>
+            public float mid; /// <summary>How much further back the right-hand end goes, where a corner was cut off for a door.</summary>
+            public float cut; }
         static readonly Dictionary<string, Front> Fronts = new Dictionary<string, Front>
         {
-            ["ye9tf391"] = F(2.75f, 3.20f, 3.55f), ["lj3vm7lz"] = F(2.24f, 3.06f, 3.35f), ["uy0rfqr3"] = F(1.63f, 2.08f, 3.40f), ["1g4et8iu"] = F(2.06f, 2.57f, 3.60f), ["21xr9lyi"] = F(2.57f, 3.29f, 3.50f), ["4byg2qcs"] = F(2.97f, 3.01f, 3.40f), ["vfkgffjv"] = F(2.96f, 3.94f, 3.45f), ["1qjlcx68"] = F(2.44f, 3.20f, 3.55f), ["2xcqk4jv"] = F(2.21f, 3.70f, 3.50f), ["22j4dcdp"] = new Front { wall = 4.07f, half = 3.36f, top = 3.60f, corner = true },
+            ["ye9tf391"] = F(2.75f, 3.20f, 3.55f), ["lj3vm7lz"] = F(2.24f, 3.06f, 3.35f), ["uy0rfqr3"] = F(1.63f, 2.08f, 3.40f), ["1g4et8iu"] = F(2.06f, 2.57f, 3.60f), ["21xr9lyi"] = F(2.57f, 3.29f, 3.50f), ["4byg2qcs"] = F(2.97f, 3.01f, 3.40f), ["vfkgffjv"] = F(2.96f, 3.94f, 3.45f), ["1qjlcx68"] = F(2.44f, 3.20f, 3.55f), ["2xcqk4jv"] = F(2.21f, 3.70f, 3.50f), ["ns006"] = new Front { wall = 4.35f, half = 3.44f, top = 3.38f, cut = 0.85f }, ["ny9fcu0w"] = new Front { wall = 4.57f, half = 3.30f, top = 3.66f, mid = -2.10f }, ["22j4dcdp"] = new Front { wall = 4.07f, half = 3.36f, top = 3.60f, corner = true },
         };
         static Front F(float wall, float half, float top) => new Front { wall = wall, half = half, top = top };
         public static bool Shop(string id, out Front f) => Fronts.TryGetValue(id ?? "", out f);
@@ -59,9 +61,9 @@ namespace HardGraft.Game.TownPlan
         {
             if (src == null || !Fronts.TryGetValue(id, out var f)) return src;
             // Each box as planes: inside is where every one is below nought.
-            var A = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 0.015f) }; var B = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 1.75f), new Vector4(1, 0, 0, -(f.half - 0.20f)), new Vector4(-1, 0, 0, -(f.half - 0.20f)) };
+            var A = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 0.015f) }; var B = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 1.75f), new Vector4(1, 0, 0, f.mid - (f.half - 0.20f)), new Vector4(-1, 0, 0, -f.mid - (f.half - 0.20f)) }; if (f.mid != 0) A = new[] { A[0], A[1], new Vector4(1, 0, 0, f.mid - f.half - 0.02f), new Vector4(-1, 0, 0, -f.mid - f.half - 0.02f) };
             // What's left of the old front at either end goes too: the new piers stand there.
-            var C = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 0.44f), new Vector4(1, 0, 0, f.half - 0.22f) }; var D = new[] { C[0], C[1], new Vector4(-1, 0, 0, f.half - 0.22f) };
+            var C = new[] { new Vector4(0, 1, 0, -f.top), new Vector4(0, 0, -1, f.wall - 0.44f), new Vector4(1, 0, 0, f.mid + f.half - 0.22f) }; var D = new[] { C[0], C[1], new Vector4(-1, 0, 0, -f.mid + f.half - 0.22f) }; if (f.cut > 0) C[1] = new Vector4(0, 0, -1, f.wall - 0.44f - f.cut); if (f.mid != 0) { C = new[] { C[0], C[1], C[2], A[3] }; D = new[] { D[0], D[1], D[2], A[2] }; }
             return Cut(id + " open", src, toModel, f.corner ? new[] { A, B } : new[] { A, B, C, D }, f.top, f.wall - 1.75f);
         }
 

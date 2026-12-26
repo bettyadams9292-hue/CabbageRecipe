@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HardGraft.Game.TownPlan
 {
@@ -49,15 +51,15 @@ namespace HardGraft.Game.TownPlan
         /// Write a line, its middle at <paramref name="u"/>, <paramref name="y"/> on a board whose face is at <paramref name="z"/>. Capitals are <paramref name="cap"/> tall unless that's wider than
         /// <paramref name="room"/>: then they're condensed a little, and after that made smaller. Gives back how tall they came out.
         /// </summary>
-        public static float Write(Joinery j, string face, string text, float u, float y, float z, float cap, float deep, float room, Color front, Color side, float glow = 0, float gap = 0.03f)
+        public static float Write(Joinery j, string face, string text, float u, float y, float z, float cap, float deep, float room, Color front, Color side, float glow = 0, float gap = 0.03f, bool plain = false)
         {
             var f = Face(face); if (f == null || string.IsNullOrEmpty(text)) return 0; text = Suit(face, text); float w = Wide(f, text, gap), sx = 1; if (w * cap > room) { sx = Mathf.Max(0.80f, room / (w * cap)); if (w * cap * sx > room) cap *= room / (w * cap * sx); }
             float x = u - w * cap * sx / 2, foot = y - cap / 2, bevel = Mathf.Min(deep * 0.45f, cap * 0.02f + 0.001f);
             foreach (char c in text)
             {
-                if (!f.TryGetValue(c, out var g) && !f.TryGetValue(c == '’' ? '\'' : ' ', out g)) continue; float x0 = x; Vector3 E(int i) => new Vector3(-(x0 + g.edge[i].x * cap * sx), foot + g.edge[i].y * cap, 0); Vector3 I(int i) => new Vector3(-(x0 + g.face[i].x * cap * sx), foot + g.face[i].y * cap, z + deep);
+                if (!f.TryGetValue(c, out var g) && !f.TryGetValue(c == '’' ? '\'' : ' ', out g)) continue; float x0 = x; Vector3 E(int i) => new Vector3(-(x0 + g.edge[i].x * cap * sx), foot + g.edge[i].y * cap, 0); Vector3 I(int i) => new Vector3(-(x0 + g.face[i].x * cap * sx), foot + g.face[i].y * cap, z + (plain ? 0.001f + deep * 0.4f : deep));
                 j.Ink(front, 0.42f, glow); int b = j.Count; for (int i = 0; i < g.face.Length; i++) j.Point(I(i), Vector3.forward); for (int i = 0; i < g.tri.Length; i += 3) j.Tri(b + g.tri[i], b + g.tri[i + 1], b + g.tri[i + 2]);
-                j.Ink(side, 0.42f, glow * 0.6f); int start = 0;
+                if (plain) { x += (g.wide + gap) * cap * sx; continue; } j.Ink(side, 0.42f, glow * 0.6f); int start = 0;
                 foreach (int end in g.ends)
                 {
                     int n = end - start; var nrm = new Vector2[n]; for (int i = 0; i < n; i++) { var d = g.edge[start + (i + 1) % n] - g.edge[start + i]; nrm[i] = new Vector2(d.y / Mathf.Max(sx, 0.1f), -d.x).normalized; }
@@ -120,11 +122,31 @@ namespace HardGraft.Game.TownPlan
         public void Glass(Vector3 a, Vector3 b, float high, Vector3 out_) { Ink(Color.white); int k = v.Count; var up = Vector3.up * high; float w = (b - a).magnitude; Point(a, out_, Vector2.zero); Point(b, out_, new Vector2(w, 0)); Point(b + up, out_, new Vector2(w, high)); Point(a + up, out_, new Vector2(0, high)); Tri(glass, k, k + 1, k + 2); Tri(glass, k, k + 2, k + 3); }
         public void Show(Material m, float u0, float u1, float y0, float y1, float z, Rect t) { if (!shown.TryGetValue(m, out var l)) shown[m] = l = new List<int>(); Ink(Color.white); int k = v.Count; var f = Vector3.forward; Point(P(u0, y0, z), f, new Vector2(t.xMin, t.yMin)); Point(P(u1, y0, z), f, new Vector2(t.xMax, t.yMin)); Point(P(u1, y1, z), f, new Vector2(t.xMax, t.yMax)); Point(P(u0, y1, z), f, new Vector2(t.xMin, t.yMax)); Tri(l, k, k + 1, k + 2); Tri(l, k, k + 2, k + 3); }
 
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Plain { public Vector3 p; public uint n; public ulong c; public uint fit; }
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Mapped { public Vector3 p; public uint n; public ulong c; public Vector2 uv; public uint fit; }
+        static readonly VertexAttributeDescriptor[] AsPlain = { new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm16, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float16, 2) },
+            AsMapped = { AsPlain[0], AsPlain[1], AsPlain[2], new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2), AsPlain[3] };
+        Plain[] plain; Mapped[] mapped; Bounds box; bool packed;
+        /// <summary>Everything that can be done away from the main thread: the points squeezed into 28 bytes each (36 where there's a picture or glass) instead of 56.</summary>
+        public Joinery Pack()
+        {
+            if (packed) return this; packed = true; int k = v.Count; if (k == 0) return this; bool pictures = shown.Count > 0 || glass.Count > 0; if (pictures) mapped = new Mapped[k]; else plain = new Plain[k]; Vector3 lo = v[0], hi = v[0];
+            static uint S(float x) => (uint)(byte)(sbyte)Mathf.RoundToInt(Mathf.Clamp(x, -1, 1) * 127); static ulong U(float x) => (ulong)Mathf.RoundToInt(Mathf.Clamp01(x) * 65535);
+            for (int i = 0; i < k; i++)
+            {
+                var p = v[i]; lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); var q = n[i]; uint nn = S(q.x) | S(q.y) << 8 | S(q.z) << 16; var a = col[i]; ulong cc = U(a.r) | U(a.g) << 16 | U(a.b) << 32 | 0xffffUL << 48; var f = fit[i]; uint ff = (uint)Mathf.FloatToHalf(f.x) | (uint)Mathf.FloatToHalf(f.y) << 16;
+                if (pictures) mapped[i] = new Mapped { p = p, n = nn, c = cc, uv = uv[i], fit = ff }; else plain[i] = new Plain { p = p, n = nn, c = cc, fit = ff };
+            }
+            box.SetMinMax(lo, hi); return this;
+        }
+        /// <summary>Everything it needs from the main thread, asked for beforehand, so the drawing can be done on another one.</summary>
+        public static void Ready() { Logos.Find(null); Letters.Measure("plain", "A"); TownShopfronts.Ready(); }
+
         /// <summary>Make it, in its parent's own measure (null if nothing was drawn).</summary>
         public GameObject Finish(string name, Transform parent, bool shadows = true)
         {
             var p = Of(ref paint, "Shopfront"); var g = Of(ref pane, "ShopGlass"); if (v.Count == 0 || p == null) return null; var mats = new List<Material>(); var sets = new List<List<int>>(); if (tri.Count > 0) { mats.Add(p); sets.Add(tri); } foreach (var kv in shown) { mats.Add(kv.Key); sets.Add(kv.Value); } if (glass.Count > 0 && g != null) { mats.Add(g); sets.Add(glass); }
-            var m = new Mesh { name = name, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16, subMeshCount = sets.Count }; m.SetVertices(v); m.SetNormals(n); m.SetColors(col); m.SetUVs(0, uv); m.SetUVs(1, fit); for (int i = 0; i < sets.Count; i++) m.SetTriangles(sets[i], i, false); m.RecalculateBounds(); m.UploadMeshData(true);
+            var m = new Mesh { name = name, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16, subMeshCount = sets.Count }; Pack(); const MeshUpdateFlags quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices; if (mapped != null) { m.SetVertexBufferParams(v.Count, AsMapped); m.SetVertexBufferData(mapped, 0, 0, v.Count, 0, quiet); } else { m.SetVertexBufferParams(v.Count, AsPlain); m.SetVertexBufferData(plain, 0, 0, v.Count, 0, quiet); } for (int i = 0; i < sets.Count; i++) m.SetTriangles(sets[i], i, false); m.bounds = box; m.UploadMeshData(true);
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; go.AddComponent<OwnMesh>().mesh = m; return go;
         }
     }

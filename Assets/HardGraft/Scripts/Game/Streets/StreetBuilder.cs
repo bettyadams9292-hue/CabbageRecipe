@@ -844,7 +844,7 @@ namespace HardGraft.Game
             {
                 // A shopfront of its own, its door on the building's door.
                 uint seed = StreetRng.Hash(s.id + ":front:" + Mathf.RoundToInt(u.cx * 2)) & 0x7fffffff; float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(e)) if (q.Walk) { at = u.mirror ? q.x : -q.x; leaf = q.w; break; }
-                foreach (bool near in new[] { false, true }) { var j = new TownPlan.Joinery(); TownPlan.ShopFit.Draw(j, front, at, leaf, look ?? TownPlan.TownShopSigns.Local(seed), seed, !near, near, say, kx); var fit = j.Finish(near ? "shopfront lettering" : "shopfront", go.transform, !near); if (fit != null) fit.transform.localScale = new Vector3(1 / kx, 1, 1); }
+                TownPlan.StreetShopFit.Put(go, front, at, leaf, look ?? TownPlan.TownShopSigns.Local(seed), seed, say, kx, u.mirror);
             }
             var bc = go.AddComponent<BoxCollider>();
             bc.center = new Vector3(0, e.size.y / 2, 0);

@@ -29,7 +29,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>What you'd see through its window.</summary>
         static int Inside(ShopSigns.Brand b)
         {
-            string t = b.text; if (t.Contains("TATTOO") || t.StartsWith("INK &")) return TownShopfronts.Tattoo; if (t.Contains("POUND")) return TownShopfronts.Pounds; if (t.Contains("NAIL")) return TownShopfronts.Nails; if (t.StartsWith("CARPET")) return TownShopfronts.Sofas; if (t == "WRONGMOVE") return 20;
+            string t = b.text; if (t.Contains("TATTOO") || t.StartsWith("INK &")) return TownShopfronts.Tattoo; if (t.Contains("POUND")) return TownShopfronts.Pounds; if (t.Contains("NAIL")) return TownShopfronts.Nails; if (t.StartsWith("CARPET")) return TownShopfronts.Sofas; if (t is "JD STREETS" or "FIRM DIRECT" or "SHORTS DIRECT") return TownShopfronts.Sports; if (t == "WRONGMOVE") return 20;
             return b.interior switch { "pub" or "club" => TownShopfronts.PubCell, "bookies" or "casino" => TownShopfronts.Bookies, "gym" => TownShopfronts.Gym, "furniture" => TownShopfronts.Sofas, "offlicence" => TownShopfronts.Booze, "jeweller" => TownShopfronts.Jeweller, "takeaway" => 14, "gadgets" or "pawn" => 15, "clothes" => 13, "plants" => 8, "cafe" => 5, "bikes" or "cars" => 6, _ => TownShopfronts.Display(t) };
         }
         public static Look Of(ShopSigns.Brand b)
@@ -63,7 +63,7 @@ namespace HardGraft.Game.TownPlan
             // Joinery in the shop's own colour if it's a dark one, else in something that goes with it.
             var wood = k.wood ?? (f.corner ? new Color(0.045f, 0.115f, 0.075f) : old ? (Lum(k.bg) < 0.45f ? k.bg : Color.Lerp(k.bg, new Color(0.12f, 0.16f, 0.14f), 0.85f)) : R(seed, 3) < 0.45f ? new Color(0.17f, 0.18f, 0.19f) : R(seed, 3) < 0.75f ? new Color(0.78f, 0.79f, 0.79f) : Color.Lerp(k.bg, Color.black, 0.25f)); var trim = old ? Color.Lerp(wood, Lum(wood) < 0.3f ? Color.white : Color.black, 0.10f) : wood; float shine = old ? 0.45f : 0.55f;
             float cornice = old ? 0.13f : 0.05f, board = old ? 0.56f : 0.62f, f1 = T - cornice, f0 = f1 - board, pier = old ? 0.27f : 0.17f, sill = old ? 0.56f : R(seed, 5) < 0.5f ? 0.34f : 0.12f, set = W - 0.06f; bool box = !old && R(seed, 7) < 0.55f, awning = old && k.inside is 0 or 1 or 5 or 8 && R(seed, 9) < 0.6f; float head = f0 - (box ? 0.24f : 0.05f), bar = 2.20f, deep = 0.52f;
-            float half1 = half - pier; leaf = leaf > 1.25f && !old ? 1.60f : 0.92f; float porch = old ? 0.82f : 0.16f, lob = leaf / 2 + (old ? 0.10f : 0.06f); door = Mathf.Clamp(door, -half1 + lob, half1 - lob); float d0 = door - lob, d1 = door + lob; if (d0 + half1 < 0.45f) d0 = -half1; if (half1 - d1 < 0.45f) d1 = half1; bool way = !f.corner; if (!way) d0 = d1 = door = 0; float dz = W - porch; int k0 = k.inside; var look = k;
+            float half1 = half - pier; leaf = leaf > 1.25f && !old ? 1.60f : 0.92f; float porch = old ? 0.82f : 0.16f, lob = leaf / 2 + (old ? 0.10f : 0.06f); door = Mathf.Clamp(door, -half1 + lob, half1 - lob); float d0 = door - lob, d1 = door + lob; if (d0 + half1 < 0.45f) d0 = -half1; if (half1 - d1 < 0.45f) d1 = half1; bool way = !f.corner; if (!way) d0 = d1 = door = 0; float dz = W - porch; int k0 = k.inside; var look = k; float cut = f.cut; bool free = f.mid == 0, flat = false, has = k.logo != null || k.emblem != null;
 
             if (far)
             {
@@ -74,7 +74,7 @@ namespace HardGraft.Game.TownPlan
                 // Piers either end, standing on a block.
                 foreach (int s in new[] { -1, 1 })
                 {
-                    float a = s < 0 ? -half - 0.01f : half - pier, b = a + pier + 0.01f; j.Ink(wood, shine); j.Box(a, b, 0, f1, W - 0.46f, W + (old ? 0.085f : 0.05f), 0.008f); if (!old) continue;
+                    float a = s < 0 ? -half - 0.01f : half - pier, b = a + pier + 0.01f; j.Ink(wood, shine); j.Box(a, b, 0, f1, W - 0.46f - (s > 0 ? cut : 0), W + (old ? 0.085f : 0.05f), 0.008f); if (!old) continue;
                     j.Ink(trim, shine); j.Box(a - 0.012f, b + 0.012f, 0, 0.30f, W - 0.1f, W + 0.115f, 0.012f); j.Box(a - 0.01f, b + 0.01f, f0 - 0.13f, f0 - 0.02f, W - 0.05f, W + 0.12f, 0.012f);
                     // The console: a bracket either end of the board that carries the cornice.
                     j.Box(a, b, f0 - 0.02f, f1, W - 0.05f, W + 0.17f, 0.018f); j.Box(a + 0.03f, b - 0.03f, f0 + 0.05f, f1 - 0.16f, W, W + 0.20f, 0.022f); j.Box(a + 0.01f, b - 0.01f, f1 - 0.13f, f1, W, W + 0.235f, 0.02f);
@@ -102,18 +102,24 @@ namespace HardGraft.Game.TownPlan
                 if (awning) Awning();
             }
             if (f.corner) foreach (int s in new[] { -1, 1 }) Corner(s);
-            if (look.mark != null && !f.corner && far) Bracket();
+            if (look.mark != null && !f.corner) { flat = !near; Bracket(); flat = false; }
+            // The name as it reads from down the road: its faces only. The real thing, when you're near enough to see it's solid, covers them.
+            if (far && !near) { flat = true; if (has) Sign(); else Named(); flat = false; }
             if (near) foreach (var (a, b) in new[] { (-half1, d0), (d1, half1) }) if (b - a > 0.5f) Dressing(a, b, true);
-            if (near && (look.logo != null || look.emblem != null)) { Sign(); if (f.corner) foreach (int s in new[] { -1, 1 }) Corner(s); Lamps(); Alarm(); }
+            if (near && has) { Sign(); if (f.corner) foreach (int s in new[] { -1, 1 }) Corner(s); Lamps(); Alarm(); }
             else if (near)
             {
-                float mid = (f0 + f1) / 2 + (look.stripe && !old ? 0.03f : 0), room = (half - (old ? pier : 0.05f)) * 2 - 0.36f, face = W + (old ? 0.075f : 0.15f); bool line = !old && look.tagline != null; var edge = Lum(look.fg) > 0.5f ? Color.Lerp(look.fg, look.bg, 0.55f) : Color.Lerp(look.fg, Color.white, 0.25f);
-                if (say) { Letters.Write(j, look.face, look.text, 0, mid + (line ? 0.055f : 0), face, line ? 0.27f : old ? 0.29f : 0.32f, old ? 0.020f : 0.045f, room, look.fg, edge, look.lit ? 0.85f : 0); if (line) Letters.Write(j, "plain", look.tagline, 0, f0 + 0.115f + (look.stripe ? 0.03f : 0), face, 0.072f, 0.006f, room, look.fg, edge, look.lit ? 0.4f : 0, 0.10f); }
-                else if (look.tagline != null) Letters.Write(j, "plain", look.tagline, 0, mid, face, old ? 0.16f : 0.18f, 0.012f, room, look.fg, edge, look.lit ? 0.5f : 0, 0.08f);
+                Named();
                 if (old) { var gilt = Color.Lerp(look.fg, brass, 0.35f); j.Ink(gilt, 0.5f); const float t = 0.012f; float a = half1 - 0.07f; j.Box(-a, a, f0 + 0.075f, f0 + 0.075f + t, W, W + 0.079f, 0.001f); j.Box(-a, a, f1 - 0.085f, f1 - 0.085f + t, W, W + 0.079f, 0.001f); j.Box(-a, -a + t, f0 + 0.075f, f1 - 0.075f, W, W + 0.079f, 0.001f); j.Box(a - t, a, f0 + 0.075f, f1 - 0.075f, W, W + 0.079f, 0.001f); }
                 Lamps(); Alarm();
             }
 
+            void Named()
+            {
+                float mid = (f0 + f1) / 2 + (look.stripe && !old ? 0.03f : 0), room = (half - (old ? pier : 0.05f)) * 2 - 0.36f, face = W + (old ? 0.075f : 0.15f); bool line = !old && look.tagline != null; var edge = Lum(look.fg) > 0.5f ? Color.Lerp(look.fg, look.bg, 0.55f) : Color.Lerp(look.fg, Color.white, 0.25f);
+                if (say) { Letters.Write(j, look.face, look.text, 0, mid + (line ? 0.055f : 0), face, line ? 0.27f : old ? 0.29f : 0.32f, old ? 0.020f : 0.045f, room, look.fg, edge, look.lit ? 0.85f : 0, plain: flat); if (line) Letters.Write(j, "plain", look.tagline, 0, f0 + 0.115f + (look.stripe ? 0.03f : 0), face, 0.072f, 0.006f, room, look.fg, edge, look.lit ? 0.4f : 0, 0.10f, flat); }
+                else if (look.tagline != null) Letters.Write(j, "plain", look.tagline, 0, mid, face, old ? 0.16f : 0.18f, 0.012f, room, look.fg, edge, look.lit ? 0.5f : 0, 0.08f, flat);
+            }
             // The face of a modern fascia: a folded tray, a light box, or battens; a line of light along it; whatever pattern the shop has.
             void Tray()
             {
@@ -141,26 +147,26 @@ namespace HardGraft.Game.TownPlan
             void Sign()
             {
                 float face = W + (old ? 0.075f : 0.15f), foot = f0 + (old ? 0 : (look.logo ?? look.emblem).pattern is Logos.Logo.Checks or Logos.Logo.Waves ? 0.075f : 0), h = f1 - foot; var under = !old && (look.logo ?? look.emblem).board == Logos.Logo.Slats ? new Color(0.13f, 0.07f, 0.035f) : look.bg; float power = old ? R(seed, 13) >= 0.35f ? 0.8f : 0.45f : 1, lit = old ? 0 : (look.logo ?? look.emblem).board switch { Logos.Logo.Lightbox => 0.42f, Logos.Logo.Slats => 0, _ => 0.10f };
-                if (old) { var gilt = Color.Lerp(look.accent, brass, 0.30f); j.Ink(gilt, 0.5f); const float t = 0.012f; float a = half1 - 0.05f; j.Box(-a, a, f0 + 0.050f, f0 + 0.050f + t, W, W + 0.079f, 0.001f); j.Box(-a, a, f1 - 0.062f, f1 - 0.062f + t, W, W + 0.079f, 0.001f); j.Box(-a, -a + t, f0 + 0.050f, f1 - 0.050f, W, W + 0.079f, 0.001f); j.Box(a - t, a, f0 + 0.050f, f1 - 0.050f, W, W + 0.079f, 0.001f); }
-                if (look.logo != null && say) { float s = Fit(look.logo); Logos.Draw(j, look.logo, 0, foot + h / 2 - 0.5f * s, face, s, under, power, old ? 0.8f : 1, lit); return; }
+                if (old && !flat) { var gilt = Color.Lerp(look.accent, brass, 0.30f); j.Ink(gilt, 0.5f); const float t = 0.012f; float a = half1 - 0.05f; j.Box(-a, a, f0 + 0.050f, f0 + 0.050f + t, W, W + 0.079f, 0.001f); j.Box(-a, a, f1 - 0.062f, f1 - 0.062f + t, W, W + 0.079f, 0.001f); j.Box(-a, -a + t, f0 + 0.050f, f1 - 0.050f, W, W + 0.079f, 0.001f); j.Box(a - t, a, f0 + 0.050f, f1 - 0.050f, W, W + 0.079f, 0.001f); }
+                if (look.logo != null && say) { float s = Fit(look.logo); Logos.Draw(j, look.logo, 0, foot + h / 2 - 0.5f * s, face, s, under, power, old ? 0.8f : 1, lit, flat); return; }
                 // Beside a designed one, or a name put together: the emblem, the words, and what they do under it.
                 var em = look.logo != null ? look.mark : look.emblem; string words = say ? look.text : look.tagline ?? look.text, small = say ? look.tagline : null; string set = say ? look.face : "plain"; if (words == null) return; float room = half1 * 2 - (old ? 0.26f : 0.18f), big = small != null ? h * 0.43f : h * 0.52f; if (!say) big = h * 0.34f; float me = em != null ? h * 0.86f : 0, gap = em != null ? 0.10f : 0, wide = Letters.Measure(set, words) * big, mw = em != null ? em.box.width * me : 0, all = mw + gap + wide;
                 if (all > room) { float q = Mathf.Max(0.62f, room / all); big *= q; me *= Mathf.Lerp(1, q, 0.7f); mw *= Mathf.Lerp(1, q, 0.7f); wide = Mathf.Min(wide * q, room - mw - gap); all = mw + gap + wide; }
-                float x0 = -all / 2, tx = x0 + mw + gap + wide / 2, base_ = foot + (small != null ? h * 0.60f : h * 0.5f); if (em != null) Logos.Draw(j, em, x0 + mw / 2, foot + h / 2 - 0.5f * me, face, me, under, power, old ? 0.8f : 1, lit);
-                bool dark = Lum(look.bg) < 0.5f; var shade = old ? look.accent : Color.Lerp(look.bg, Color.black, dark ? 0.6f : 0.35f); Letters.Write(j, set, words, tx + big * 0.035f, base_ - big * 0.045f, face - 0.001f, big, 0.003f, wide + 0.01f, shade, shade, 0); Letters.Write(j, set, words, tx, base_, face, big, old ? 0.012f : 0.038f, wide + 0.01f, look.fg, old ? shade : Color.Lerp(look.fg, Color.black, 0.4f), old ? R(seed, 13) >= 0.35f ? 0.30f : 0.08f : look.lit ? 0.62f : 0);
-                if (small != null) { float cap = h * 0.115f, sw = Mathf.Min(wide, Letters.Measure("plain", small, 0.16f) * cap), sy = foot + h * 0.20f; var c2 = Mathf.Abs(Lum(look.accent) - Lum(look.bg)) > 0.22f ? look.accent : look.fg; Letters.Write(j, "plain", small, tx, sy, face, cap, 0.006f, wide, c2, c2, look.lit ? 0.6f : 0.12f, 0.16f); if (wide - sw > 0.35f) { j.Ink(c2, 0.4f, look.lit ? 0.5f : 0.1f); foreach (int s in new[] { -1, 1 }) { float a = tx + s * (sw / 2 + 0.06f), b = tx + s * wide / 2; j.Box(Mathf.Min(a, b), Mathf.Max(a, b), sy - 0.004f, sy + 0.004f, face, face + 0.006f, 0.001f); } } }
+                float x0 = -all / 2, tx = x0 + mw + gap + wide / 2, base_ = foot + (small != null ? h * 0.60f : h * 0.5f); if (em != null) Logos.Draw(j, em, x0 + mw / 2, foot + h / 2 - 0.5f * me, face, me, under, power, old ? 0.8f : 1, lit, flat);
+                bool dark = Lum(look.bg) < 0.5f; var shade = old ? look.accent : Color.Lerp(look.bg, Color.black, dark ? 0.6f : 0.35f); if (!flat) Letters.Write(j, set, words, tx + big * 0.035f, base_ - big * 0.045f, face - 0.001f, big, 0.003f, wide + 0.01f, shade, shade, 0); Letters.Write(j, set, words, tx, base_, face, big, old ? 0.012f : 0.038f, wide + 0.01f, look.fg, old ? shade : Color.Lerp(look.fg, Color.black, 0.4f), old ? R(seed, 13) >= 0.35f ? 0.30f : 0.08f : look.lit ? 0.62f : 0, plain: flat);
+                if (small != null && !flat) { float cap = h * 0.115f, sw = Mathf.Min(wide, Letters.Measure("plain", small, 0.16f) * cap), sy = foot + h * 0.20f; var c2 = Mathf.Abs(Lum(look.accent) - Lum(look.bg)) > 0.22f ? look.accent : look.fg; Letters.Write(j, "plain", small, tx, sy, face, cap, 0.006f, wide, c2, c2, look.lit ? 0.6f : 0.12f, 0.16f); if (wide - sw > 0.35f) { j.Ink(c2, 0.4f, look.lit ? 0.5f : 0.1f); foreach (int s in new[] { -1, 1 }) { float a = tx + s * (sw / 2 + 0.06f), b = tx + s * wide / 2; j.Box(Mathf.Min(a, b), Mathf.Max(a, b), sy - 0.004f, sy + 0.004f, face, face + 0.006f, 0.001f); } } }
             }
             // The sign that sticks out over the pavement: a painted board on an iron bracket, or a light box.
             void Bracket()
             {
                 if (R(seed, 71) > (old ? 0.45f : 0.62f)) return; int s = R(seed, 73) < 0.5f ? -1 : 1; float x = s * (half - 0.16f), size = old ? 0.52f : 0.60f, y = T + (old ? 0.24f : 0.20f), z0 = W + (old ? 0.16f : 0.10f); var on = (look.logo ?? look.emblem)?.board == Logos.Logo.Slats ? new Color(0.05f, 0.045f, 0.04f) : look.bg;
-                if (old) { j.Ink(iron, 0.45f); j.Box(x - 0.012f, x + 0.012f, y + size + 0.055f, y + size + 0.080f, W - 0.02f, z0 + size + 0.10f, 0.004f); j.Box(x - 0.014f, x + 0.014f, y + size * 0.55f, y + size + 0.16f, W - 0.01f, W + 0.018f, 0.004f); foreach (float q in new[] { z0 + 0.08f, z0 + size - 0.08f }) j.Box(x - 0.005f, x + 0.005f, y + size - 0.01f, y + size + 0.06f, q - 0.005f, q + 0.005f, 0.001f); for (int i = 0; i < 6; i++) { float a = i / 6f * 1.57f, b = (i + 1) / 6f * 1.57f; Vector3 A(float t) => new Vector3(-x, y + size + 0.055f - 0.30f * (1 - Mathf.Sin(t)), W + 0.02f + 0.30f * (1 - Mathf.Cos(t))); Vector3 up = Vector3.up * 0.012f; j.Sheet(A(a) - up, A(b) - up, A(b) + up, A(a) + up); } }
-                else { j.Ink(iron, 0.45f); foreach (float q in new[] { y + 0.12f, y + size - 0.14f }) j.Box(x - 0.018f, x + 0.018f, q, q + 0.03f, W - 0.02f, z0 + 0.01f, 0.004f); }
+                if (far) { if (old) { j.Ink(iron, 0.45f); j.Box(x - 0.012f, x + 0.012f, y + size + 0.055f, y + size + 0.080f, W - 0.02f, z0 + size + 0.10f, 0.004f); j.Box(x - 0.014f, x + 0.014f, y + size * 0.55f, y + size + 0.16f, W - 0.01f, W + 0.018f, 0.004f); foreach (float q in new[] { z0 + 0.08f, z0 + size - 0.08f }) j.Box(x - 0.005f, x + 0.005f, y + size - 0.01f, y + size + 0.06f, q - 0.005f, q + 0.005f, 0.001f); for (int i = 0; i < 6; i++) { float a = i / 6f * 1.57f, b = (i + 1) / 6f * 1.57f; Vector3 A(float t) => new Vector3(-x, y + size + 0.055f - 0.30f * (1 - Mathf.Sin(t)), W + 0.02f + 0.30f * (1 - Mathf.Cos(t))); Vector3 up = Vector3.up * 0.012f; j.Sheet(A(a) - up, A(b) - up, A(b) + up, A(a) + up); } }
+                else { j.Ink(iron, 0.45f); foreach (float q in new[] { y + 0.12f, y + size - 0.14f }) j.Box(x - 0.018f, x + 0.018f, q, q + 0.03f, W - 0.02f, z0 + 0.01f, 0.004f); } }
                 float th = old ? 0.022f : 0.060f; foreach (int way in new[] { -1, 1 })
                 {
                     // Each side is drawn facing out along the street.
-                    j.turn = Matrix4x4.TRS(new Vector3(-x, 0, z0 + size / 2), Quaternion.Euler(0, way * 90, 0), Vector3.one); float r = size / 2; if (old) { j.Ink(Color.Lerp(look.accent, brass, 0.3f), 0.5f); j.Box(-r, r, y, y + size, 0, th, 0.006f); j.Ink(on, 0.45f); j.Box(-r + 0.018f, r - 0.018f, y + 0.018f, y + size - 0.018f, 0, th + 0.002f, 0.001f); } else { j.Ink(steel, 0.5f); j.Box(-r, r, y, y + size, 0, th - 0.004f, 0.008f); j.Ink(on, 0.6f, 0.40f); j.Box(-r + 0.016f, r - 0.016f, y + 0.016f, y + size - 0.016f, 0, th, 0.002f); }
-                    var m = look.mark; float k2 = size * 0.80f / Mathf.Max(m.box.width, m.box.height); if (near || far) Logos.Draw(j, m, 0, y + size / 2 - m.box.center.y * k2, th, k2, on, old ? 0.3f : 1.1f, 0.35f);
+                    j.turn = Matrix4x4.TRS(new Vector3(-x, 0, z0 + size / 2), Quaternion.Euler(0, way * 90, 0), Vector3.one); float r = size / 2; if (!far) { } else if (old) { j.Ink(Color.Lerp(look.accent, brass, 0.3f), 0.5f); j.Box(-r, r, y, y + size, 0, th, 0.006f); j.Ink(on, 0.45f); j.Box(-r + 0.018f, r - 0.018f, y + 0.018f, y + size - 0.018f, 0, th + 0.002f, 0.001f); } else { j.Ink(steel, 0.5f); j.Box(-r, r, y, y + size, 0, th - 0.004f, 0.008f); j.Ink(on, 0.6f, 0.40f); j.Box(-r + 0.016f, r - 0.016f, y + 0.016f, y + size - 0.016f, 0, th, 0.002f); }
+                    var m = look.mark; float k2 = size * 0.80f / Mathf.Max(m.box.width, m.box.height); Logos.Draw(j, m, 0, y + size / 2 - m.box.center.y * k2, th, k2, on, old ? 0.3f : 1.1f, 0.35f, 0, flat);
                 }
                 j.turn = null;
             }
@@ -246,7 +252,7 @@ namespace HardGraft.Game.TownPlan
             }
             void Alarm()
             {
-                if (R(seed, 15) < 0.35f) return; float x = (R(seed, 17) < 0.5f ? -1 : 1) * (half - 0.32f), y = T + 0.42f; var c = R(seed, 19) < 0.4f ? new Color(0.72f, 0.60f, 0.05f) : R(seed, 19) < 0.7f ? new Color(0.80f, 0.80f, 0.78f) : new Color(0.10f, 0.20f, 0.45f); j.Ink(c, 0.4f); j.Box(x - 0.13f, x + 0.13f, y, y + 0.27f, W - 0.01f, W + 0.075f, 0.012f); j.Ink(new Color(0.10f, 0.25f, 0.65f), 0.6f); j.Box(x - 0.045f, x + 0.045f, y - 0.03f, y, W, W + 0.06f, 0.008f);
+                if (R(seed, 15) < 0.35f || !free) return; float x = (R(seed, 17) < 0.5f ? -1 : 1) * (half - 0.32f), y = T + 0.42f; var c = R(seed, 19) < 0.4f ? new Color(0.72f, 0.60f, 0.05f) : R(seed, 19) < 0.7f ? new Color(0.80f, 0.80f, 0.78f) : new Color(0.10f, 0.20f, 0.45f); j.Ink(c, 0.4f); j.Box(x - 0.13f, x + 0.13f, y, y + 0.27f, W - 0.01f, W + 0.075f, 0.012f); j.Ink(new Color(0.10f, 0.25f, 0.65f), 0.6f); j.Box(x - 0.045f, x + 0.045f, y - 0.03f, y, W, W + 0.06f, 0.008f);
             }
         }
     }
@@ -257,20 +263,43 @@ namespace HardGraft.Game.TownPlan
         public string Name => "town shopfronts"; public int Order => 11; public float Radius => 380;
         public void Unload(RectInt cell) { }
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent) => Cell(cell, parent, true, false);
+        static void Draw_(Joinery j, ModelFix.Front f, float at, float leaf, ShopFit.Look look, uint seed, bool far, bool near) { ShopFit.Draw(j, f, at - f.mid, leaf, look, seed, far, near, true); j.Pack(); }
         internal static IEnumerator Cell(RectInt cell, Transform parent, bool far, bool near)
         {
             var d = TownData.Load(); if (d == null) yield break;
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || !ModelFix.Shop(id, out var f)) continue; if (!TownShopSigns.Look(d, p, out var look)) continue; var m = ModelStock.Get(id); if (m == null) continue; float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(m.entry)) if (q.Walk) { at = -q.x; leaf = q.w; break; }
-                var j = new Joinery(); ShopFit.Draw(j, f, at, leaf, look, (uint)p.seed, far, near, true); var go = j.Finish(far ? "shopfront" : "shopfront lettering", parent, far); if (go != null) go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw, 0)); yield return null;
+                var j = new Joinery(); uint seed = (uint)p.seed; if (Application.isPlaying) { Joinery.Ready(); var work = System.Threading.Tasks.Task.Run(() => { Draw_(j, f, at, leaf, look, seed, far, near); }); while (!work.IsCompleted) yield return null; if (work.IsFaulted) { Debug.LogException(work.Exception); continue; } } else Draw_(j, f, at, leaf, look, seed, far, near); if (parent == null) yield break; var go = j.Finish(far ? "shopfront" : "shopfront lettering", parent, far); if (go != null) { var turn = Quaternion.Euler(0, p.yaw, 0); go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y) + turn * new Vector3(-f.mid, 0, 0), turn); } yield return null;
             }
         }
     }
     public sealed class TownShopDetail : IWorldLayer
     {
-        public string Name => "town shop lettering"; public int Order => 21; public float Radius => 130;
+        public string Name => "town shop lettering"; public int Order => 21; public float Radius => 70;
         public void Unload(RectInt cell) { }
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent) => TownShopFit.Cell(cell, parent, false, true);
+    }
+
+    /// <summary>
+    /// A shopfront on one of the game's own streets, drawn away from the main thread. The front itself goes up as soon as it's ready; the solid letters, the lit words and the
+    /// ironmongery only while somebody's near enough to see them, and they're let go again afterwards.
+    /// </summary>
+    public sealed class StreetShopFit : MonoBehaviour
+    {
+        const float Near = 62, Gone = 85; ModelFix.Front f; float at, leaf, kx, next, mid; ShopFit.Look look; uint seed; bool say, body; GameObject fine; Joinery j; System.Threading.Tasks.Task work;
+        public static void Put(GameObject building, ModelFix.Front f, float at, float leaf, ShopFit.Look look, uint seed, bool say, float kx, bool mirror)
+        {
+            var s = building.AddComponent<StreetShopFit>(); s.f = f; s.mid = mirror ? -f.mid : f.mid; s.at = at - s.mid; s.leaf = leaf; s.look = look; s.seed = seed; s.say = say; s.kx = kx; if (Application.isPlaying) { s.Start_(false); return; }
+            foreach (bool near in new[] { false, true }) { s.j = new Joinery(); s.Draw(s.j, near); s.Up(near); }
+        }
+        void Draw(Joinery to, bool near) { ShopFit.Draw(to, f, at, leaf, look, seed, !near, near, say, kx); to.Pack(); }
+        void Start_(bool near) { Joinery.Ready(); var to = j = new Joinery(); work = System.Threading.Tasks.Task.Run(() => Draw(to, near)); }
+        GameObject Up(bool near) { var g = j.Finish(near ? "shopfront lettering" : "shopfront", transform, !near); j = null; if (g != null) { g.transform.localScale = new Vector3(1 / kx, 1, 1); g.transform.localPosition = new Vector3(-mid, 0, 0); } return g; }
+        void Update()
+        {
+            if (work != null) { if (!work.IsCompleted) return; if (work.IsFaulted) { Debug.LogException(work.Exception); enabled = false; return; } work = null; if (!body) { body = true; Up(false); } else fine = Up(true); return; }
+            if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.4f + (seed & 15) * 0.02f; var cam = Camera.main; if (cam == null) return; float d = (cam.transform.position - transform.position).sqrMagnitude; if (fine == null && d < Near * Near) Start_(true); else if (fine != null && d > Gone * Gone) { Destroy(fine); fine = null; }
+        }
     }
 }
