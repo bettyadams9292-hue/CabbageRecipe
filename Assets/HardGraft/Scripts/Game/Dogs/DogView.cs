@@ -188,6 +188,13 @@ namespace HardGraft.Game.Dogs
         /// <summary>One bark, now.</summary>
         public void Bark() => barkT = 0;
 
+        /// <summary>Something's caught its attention. ears: 1 pricked, 0 easy, -1 flat back.</summary>
+        public void Attend(Vector3? at, float ears) { attend = at; earWant = ears; }
+        Vector3? attend;
+        float earWant, earNow;
+        /// <summary>How tall it stands at the shoulder, grown.</summary>
+        public float Height => foreH;
+
         // ------------------------------------------------------------ every frame
 
         public override void Render(float alpha, float groundY, float dt)
@@ -325,13 +332,13 @@ namespace HardGraft.Game.Dogs
         {
             float wantYaw = 0, wantPitch = 0;
             bool free = Showing == "idle" || Showing == "sit" || Showing == "lie" || Showing == "growl" || Showing == "walk" || Showing == "trot" || Showing == "stalk" || Showing == "bark";
-            if (free && d.watching != null)
+            if (free && (attend != null || d.watching != null))
             {
-                var to = GameData.ToUnity(d.watching.pos) + Vector3.up * (GroundY + 1.45f) - head.position;
+                var to = (attend ?? GameData.ToUnity(d.watching.pos) + Vector3.up * (GroundY + 1.45f)) - head.position;
                 var local = transform.InverseTransformDirection(to);
                 float y = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
                 // At heel it checks on you now and again; it doesn't stare.
-                bool now = d.pet == null || d.mode == "behind" || Mathf.PerlinNoise(Time.time * 0.25f, f.id) > 0.52f;
+                bool now = attend != null || d.pet == null || d.mode == "behind" || Mathf.PerlinNoise(Time.time * 0.25f, f.id) > 0.52f;
                 if (now && Mathf.Abs(y) < 125) { wantYaw = Mathf.Clamp(y, -72, 72); wantPitch = Mathf.Clamp(-Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg * 0.6f, -32, 12); }
             }
             float e = 1 - Mathf.Exp(-5 * dt);
@@ -339,6 +346,8 @@ namespace HardGraft.Game.Dogs
             lookPitch = Mathf.Lerp(lookPitch, wantPitch, e);
             void Turn(Transform b, float share) => b.rotation = Quaternion.AngleAxis(lookYaw * share, transform.up) * Quaternion.AngleAxis(lookPitch * share, transform.right) * b.rotation;
             Turn(neck1, 0.3f); Turn(neck2, 0.3f); Turn(head, 0.4f);
+            earNow = Mathf.Lerp(earNow, d.mode == "warn" || d.mode == "behind" ? -0.6f : earWant, 1 - Mathf.Exp(-9 * dt));
+            if (Mathf.Abs(earNow) > 0.01f) foreach (var ear in ears) ear.rotation = Quaternion.AngleAxis(earNow > 0 ? earNow * 10 : earNow * 38, transform.right) * ear.rotation;
             puffed = Mathf.Clamp01(puffed + (Mathf.Abs(speed) > 2.6f * growth.size ? dt / 9 : -dt / 25));
             float pant = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.12f, 0.55f, puffed)) * (free && Showing != "growl" && Showing != "bark" && Showing != "stalk" ? 1 : 0);
             panting = Mathf.MoveTowards(panting, pant, dt * 2.5f);

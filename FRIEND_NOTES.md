@@ -49,8 +49,11 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
   how the body was drawn; nobody sinks into the floor lying down; the trunk leans into a run, a start and a bend. Test: `DogPlayTest.Run(folder, "moves")` (also saves side-on picture strips).
   Movement acceptance and Camera acceptance both still pass.
 
+- **Dogs**: barks, growls, snarls and whines (CC0). Your own dog now notices things (`Dogs/DogSenses.cs`): noises, people and cars going by, and somebody who means you harm, whom it stares and
+  growls at from about 4 m further off than a fight starts, so watching the dog is a warning. It whines when it wants something. Test: `DogPlayTest.Run(folder, "senses")`.
+
 ### Not done
-- Dog sounds, house sounds (fridge, shower…), the radio and its songs, voices, footsteps on grass.
+- House sounds (fridge, shower…), the radio and its songs, voices, footsteps on grass.
 
 ## Job 2: dogs
 

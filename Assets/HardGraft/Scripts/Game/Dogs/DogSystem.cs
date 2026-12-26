@@ -193,6 +193,7 @@ namespace HardGraft.Game.Dogs
 
         public override void OnSim(SimEvent e)
         {
+            if (Life != null && e.Fighter != null && e.Fighter != Pet && (e.Type == "hit:landed" || e.Type == "fighter:knockdown" || e.Type == "weapon:broken")) Heard(GameData.ToUnity(e.Fighter.pos) + Vector3.up);
             if (Pack == null || !e.Type.StartsWith("dog:") || e.Fighter == null) return;
             drawn.TryGetValue(e.Fighter, out var a);
             var v = a?.view as DogView;
@@ -200,11 +201,12 @@ namespace HardGraft.Game.Dogs
             string n = mine && Life != null ? Life.name : null;
             switch (e.Type)
             {
-                case "dog:bark": if (v != null) v.Bark(); break;
-                case "dog:growl": if (atYou && !lungeTold) { lungeTold = true; GameSession.Toast("Head down and growling: it’s about to lunge. Dodge or block.", "warn"); } break;
-                case "dog:grip": if (atYou) GameSession.Toast("It’s got hold of you! Hit out or dodge to shake it off.", "warn"); break;
+                case "dog:bark": if (v != null) v.Bark(); Voice(v, "dog_bark", 0.9f); break;
+                case "dog:lunge": Voice(v, "dog_snarl", 0.85f); break;
+                case "dog:growl": Voice(v, "dog_growl", 0.85f); Voice(v, "dog_growl", 0.7f, 0.5f); if (atYou && !lungeTold) { lungeTold = true; GameSession.Toast("Head down and growling: it’s about to lunge. Dodge or block.", "warn"); } break;
+                case "dog:grip": Voice(v, "dog_snarl", 0.7f); Voice(v, "dog_growl", 0.8f, 0.45f); if (atYou) GameSession.Toast("It’s got hold of you! Hit out or dodge to shake it off.", "warn"); break;
                 case "dog:shaken": if (e.Other == Ctx.Player) GameSession.Toast("Shaken off.", "info"); break;
-                case "dog:beaten": if (mine) GameSession.Toast(n + " has had enough and drops back behind you.", "warn"); break;
+                case "dog:beaten": Voice(v, "dog_whine", 0.8f); if (mine) GameSession.Toast(n + " has had enough and drops back behind you.", "warn"); break;
                 case "dog:lead_dropped": if (mine && Lead != null) Lead.lead.Drop(); break;
                 case "dog:lead_picked_up": if (mine && Lead != null) Lead.lead.PickUp(); break;
                 case "dog:steps_in": if (mine) { StopJob(); GameSession.Callout(n + " steps in", "big"); } break;
@@ -249,6 +251,7 @@ namespace HardGraft.Game.Dogs
             if (p.lead && Lead == null) Clip();
             else if (!p.lead && Lead != null) { UnityEngine.Object.Destroy(Lead.gameObject); Lead = null; }
 
+            Senses(inside);
             if (p.inTrouble) { still = 0; return; }
             var vel = Ctx.Player.vel;
             bool moving = new Vector2(vel.x, vel.z).magnitude > 0.4f;
