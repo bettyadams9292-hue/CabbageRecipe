@@ -52,6 +52,14 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 - **Dogs**: barks, growls, snarls and whines (CC0). Your own dog now notices things (`Dogs/DogSenses.cs`): noises, people and cars going by, and somebody who means you harm, whom it stares and
   growls at from about 4 m further off than a fight starts, so watching the dog is a warning. It whines when it wants something. Test: `DogPlayTest.Run(folder, "senses")`.
 
+## Menus and controller
+- **Every menu works from a pad** (`UI/HudNav.cs`): stick or D-pad goes to whatever is that way on the page and repeats if held, LB / RB change tab, right stick scrolls, A chooses, B backs out.
+  Arrow keys and WASD do the same. A line along the bottom says so while a pad is in use. Any screen built with `ScreenKit` gets this for nothing.
+- Screens open on the first thing on the page, not on Back. A page that rebuilt itself while open could make its bottom button fire more than once per click: fixed.
+- Pills were drawn as ovals and tab rows squashed on top of each other in the clothes shop and jeweller's: fixed. Long lists no longer run over the bottom row. White writing on red.
+- **Settings**: overall, effects, street and music volume, and screen shake.
+- Tested with a made-up pad pressing real buttons on 25 screens (`DogPlayTest.Run(folder, "pad")`, 35 checks). Not tested with a real pad in the hand.
+
 ### Not done
 - House sounds (fridge, shower…), the radio and its songs, voices, footsteps on grass.
 

@@ -207,9 +207,20 @@ namespace HardGraft.Game.Shell
                 p.Chips(new[] { "Half", "Slower", "Normal", "Faster", "Double" }, Array.IndexOf(speeds, (float)s.lookSpeed), i => { Settings.Update(x => x.lookSpeed = speeds[i]); Build(); });
                 p.Section("Look up and down");
                 p.Chips(new[] { "Normal", "Upside down" }, s.invertLook ? 1 : 0, i => { Settings.Update(x => x.invertLook = i == 1); Build(); });
+                // How loud: in fifths. The nearest is lit, so the game's own starting levels show too.
+                void Loud(string name, double now, Action<Settings, double> set)
+                {
+                    p.Section(name);
+                    p.Chips(new[] { "Off", "20", "40", "60", "80", "Full" }, (int)Math.Round(now * 5), i => { Settings.Update(x => set(x, i / 5.0)); Build(); });
+                }
+                Loud("Overall volume", s.masterVolume, (x, v) => x.masterVolume = v);
+                Loud("Effects", s.effectsVolume, (x, v) => x.effectsVolume = v);
+                Loud("Street and room sounds", s.ambienceVolume, (x, v) => x.ambienceVolume = v);
+                Loud("Music", s.musicVolume, (x, v) => x.musicVolume = v);
+                p.Section("Screen shake");
+                p.Chips(new[] { "On", "Off" }, s.screenShake ? 0 : 1, i => { Settings.Update(x => x.screenShake = i == 0); Build(); });
                 p.Section("Pad rumble");
                 p.Chips(new[] { "On", "Off" }, s.vibration ? 0 : 1, i => { Settings.Update(x => x.vibration = i == 0); Build(); });
-                p.Copy("Sound settings will come with the sound, which hasn’t been brought over from the web game yet.", true);
                 p.Done();
             }
             Build();

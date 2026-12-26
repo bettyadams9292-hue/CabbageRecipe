@@ -36,6 +36,8 @@ namespace HardGraft.Game
             public MenuAction? key;
             /// <summary>The frame it came up: the press that opened it isn't also a press in it.</summary>
             public int opened = -1;
+            /// <summary>What's had its mouse hooked up: a page that rebuilds round a button mustn't make it fire twice.</summary>
+            public readonly HashSet<VisualElement> wired = new HashSet<VisualElement>();
         }
         readonly List<Screen> stack = new List<Screen>();
         bool screenOpen;
@@ -53,12 +55,14 @@ namespace HardGraft.Game
             g.changed = () =>
             {
                 s.items.Clear(); s.acts.Clear();
+                s.wired.RemoveWhere(e => e.panel == null && !g.root.Contains(e));
                 s.scroll = g.Scroll;
                 foreach (var (el, go) in g.Items) Item(s, el, go);
                 if (stack.Contains(s)) Focus(s, Mathf.Min(s.focus, Mathf.Max(0, s.items.Count - 1)));
             };
             g.close = () => { if (stack.Count > 0 && stack[stack.Count - 1] == s) Pop(); else { s.el.RemoveFromHierarchy(); stack.Remove(s); } };
             g.changed();
+            s.focus = Mathf.Max(0, s.items.FindIndex(e => !e.parent.ClassListContains("kit-actions")));   // the first thing on the page, not its Back button
             Push(s);
         }
 
@@ -104,24 +108,24 @@ namespace HardGraft.Game
             }
         }
 
-        void Focus(Screen s, int i)
+        void Focus(Screen s, int i, bool scroll = true)
         {
             if (s.items.Count == 0) return;
             if (s.opened >= 0 && s.opened != Time.frameCount && i != s.focus) Sound.Sounds.Play("ui_move", 0.14f, 1, 0, 0.05f);
             s.focus = (i + s.items.Count) % s.items.Count;
             for (int k = 0; k < s.items.Count; k++) s.items[k].EnableInClassList("focused", k == s.focus);
             // Only what's in the scrolling part (a page's Back button is under it: asking for that threw).
-            if (s.scroll != null && s.scroll.contentContainer.Contains(s.items[s.focus])) s.scroll.ScrollTo(s.items[s.focus]);
+            if (scroll && s.scroll != null && s.scroll.contentContainer.Contains(s.items[s.focus])) s.scroll.ScrollTo(s.items[s.focus]);
         }
 
         void Item(Screen s, VisualElement el, Action go)
         {
-            int index = s.items.Count;
             s.items.Add(el);
             s.acts.Add(go);
             el.pickingMode = PickingMode.Position;
-            el.RegisterCallback<PointerEnterEvent>(_ => Focus(s, index));
-            el.RegisterCallback<ClickEvent>(_ => { Sound.Sounds.Play("ui_confirm", 0.32f, 1, 0, 0.02f); go?.Invoke(); });
+            if (!s.wired.Add(el)) return;
+            el.RegisterCallback<PointerEnterEvent>(_ => { int i = s.items.IndexOf(el); if (i >= 0) Focus(s, i, false); });
+            el.RegisterCallback<ClickEvent>(_ => { int i = s.items.IndexOf(el); if (i < 0) return; Sound.Sounds.Play("ui_confirm", 0.32f, 1, 0, 0.02f); s.acts[i]?.Invoke(); });
         }
 
         /// <summary>Keys and pad for the open screen: up / down to choose, Enter or Space to press, Esc to go back.</summary>
@@ -135,6 +139,7 @@ namespace HardGraft.Game
             bool Menu(MenuAction a) => input != null && input.MenuPressed(a);
             bool esc = input != null ? Menu(MenuAction.Back) : kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame;
             bool pausePressed = input != null ? Menu(MenuAction.Pause) : pad != null && pad.startButton.wasPressedThisFrame;
+            PadHint(stack.Count > 0 ? stack[stack.Count - 1] : null);
             if (stack.Count == 0)
             {
                 if ((esc || pausePressed) && Application.isPlaying && world != null && world.Player != null)
@@ -148,12 +153,7 @@ namespace HardGraft.Game
             if (s.opened == Time.frameCount) return;
             if (s.key.HasValue && Menu(s.key.Value)) { CloseAll(); return; }
             if (esc || pausePressed && s.back == (Action)CloseAll) { (s.back ?? Pop)(); return; }
-            bool up = input != null ? Menu(MenuAction.Up) : kb != null && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) || pad != null && pad.dpad.up.wasPressedThisFrame;
-            bool down = input != null ? Menu(MenuAction.Down) : kb != null && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) || pad != null && pad.dpad.down.wasPressedThisFrame;
-            // W / S move through a list too, as the web menus do.
-            if (input != null && kb != null) { up |= kb.wKey.wasPressedThisFrame; down |= kb.sKey.wasPressedThisFrame; }
-            if (up) Focus(s, s.focus - 1);
-            if (down) Focus(s, s.focus + 1);
+            Navigate(s, kb, pad);
             bool press = input != null ? Menu(MenuAction.Confirm) || kb != null && kb.spaceKey.wasPressedThisFrame
                 : kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) || pad != null && pad.buttonSouth.wasPressedThisFrame;
             if (press && s.acts.Count > 0) { Sound.Sounds.Play("ui_confirm", 0.32f, 1, 0, 0.02f); s.acts[s.focus]?.Invoke(); }

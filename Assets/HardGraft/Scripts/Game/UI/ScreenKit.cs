@@ -49,7 +49,8 @@ namespace HardGraft.Game.UI
             public Color Dim => new Color(ink.r, ink.g, ink.b, 0.66f);
             public Color Raise => Color.Lerp(panel, ink, 0.06f);
             /// <summary>Text on the accent: color-mix(in srgb, bg 92%, black).</summary>
-            public Color OnAccent => new Color(bg.r * 0.92f, bg.g * 0.92f, bg.b * 0.92f, 1);
+            public Color OnAccent => !light && accent.linear.r * 0.2126f + accent.linear.g * 0.7152f + accent.linear.b * 0.0722f < 0.215f ? Color.white   // near-black on red can't be read
+                : new Color(bg.r * 0.92f, bg.g * 0.92f, bg.b * 0.92f, 1);
             Texture2D bandTex;
             public Texture2D Band
             {
@@ -389,6 +390,7 @@ namespace HardGraft.Game.UI
                 var t = ScreenKit.E("kit-tab", Colour(ScreenKit.L(labels[i], "kit-tab-label f-ui-700"), sel ? theme.OnAccent : theme.ink), Ring());
                 t.style.backgroundColor = sel ? theme.accent : theme.panel;
                 Border(t, sel ? Color.clear : theme.Line);
+                if (sel) t.AddToClassList("on");
                 row.Add(t);
                 Choice(t, () => pick(k));
             }
