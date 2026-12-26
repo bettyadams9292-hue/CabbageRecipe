@@ -293,8 +293,9 @@ namespace HardGraft.Game.Dogs
             var f = fighter;
             var d = f.dog;
             // Up and down a kerb it steps, not jumps.
+            Lie(ref groundY, out float tilt);
             groundAt = Mathf.Abs(groundY - groundAt) > 0.6f || dt <= 0 ? groundY : Mathf.Lerp(groundAt, groundY, 1 - Mathf.Exp(-16 * dt));
-            GroundY = groundY = groundAt;
+            GroundY = groundY = groundAt; tilted = tilt;
             var p = Vector3.Lerp(GameData.ToUnity(f.prevPos), GameData.ToUnity(f.pos), alpha);
             p.y += groundY;
             transform.position = p;
@@ -359,7 +360,7 @@ namespace HardGraft.Game.Dogs
             float round = turnRate * Mathf.Deg2Rad * speed / 9.81f;
             bool up = Showing != "down" && Showing != "getup" && Showing != "hit";
             lean = Mathf.Lerp(lean, up ? Mathf.Clamp(-Mathf.Atan(round) * Mathf.Rad2Deg * 0.75f, -13, 13) : 0, 1 - Mathf.Exp(-8 * dt));
-            slope = Mathf.Lerp(slope, Slope(), 1 - Mathf.Exp(-9 * dt));
+            slope = Mathf.Lerp(slope, tilted, 1 - Mathf.Exp(-9 * dt));
             model.localRotation = Quaternion.Euler(slope, 0, lean) * facing;
             // The tail's a weight on a spring.
             float step = Mathf.Min(dt, 0.05f), goal = Mathf.Clamp(-turnRate * 0.13f, -34, 34);
@@ -367,20 +368,24 @@ namespace HardGraft.Game.Dogs
             if (up) for (int i = 0; i < 4; i++) tail[i].rotation = Quaternion.AngleAxis(tailAt * (0.4f - 0.1f * i), transform.up) * tail[i].rotation;
         }
 
-        float groundAt, slope;
+        float groundAt, slope, tilted;
         static FightWorld world;
-        /// <summary>How the ground tips under it, front paws to back, degrees (+ is downhill).</summary>
-        float Slope()
+        /// <summary>The ground under a point near it. Where there's none marked it's at 0, as FightWorld has it.</summary>
+        static bool Uneven => world != null && world.ground != 0;
+        float Floor(Vector3 p) => Physics.Raycast(new Vector3(p.x, transform.position.y + 1.2f, p.z), Vector3.down, out var h, 3, world.ground, QueryTriggerInteraction.Ignore) ? h.point.y : 0;
+
+        /// <summary>The line of the ground from its back paws to its front: how high under its middle, and how it tips, degrees
+        /// (+ is downhill). Over stairs that's the line of the flight, not each step.</summary>
+        void Lie(ref float y, out float tilt)
         {
+            tilt = 0;
             if (world == null) world = FindAnyObjectByType<FightWorld>();
-            if (world == null || world.ground == 0) return 0;
-            float reach = 0.30f * growth.size;
-            bool At(float z, out float y)
-            {
-                bool hit = Physics.Raycast(transform.position + transform.forward * z + Vector3.up * 0.6f, Vector3.down, out var h, 1.2f, world.ground, QueryTriggerInteraction.Ignore);
-                y = h.point.y; return hit;
-            }
-            return At(reach, out var a) && At(-reach, out var b) ? Mathf.Clamp(Mathf.Atan2(b - a, 2 * reach) * Mathf.Rad2Deg, -32, 32) : 0;
+            if (!Uneven) return;
+            float reach = 0.42f * growth.size, sum = 0, up = 0, across = 0; const int N = 4;
+            var mid = Vector3.Lerp(GameData.ToUnity(fighter.prevPos), GameData.ToUnity(fighter.pos), 1);
+            for (int i = -N; i <= N; i++) { float z = reach * i / N, at = Floor(mid + transform.forward * z); sum += at; up += z * at; across += z * z; }
+            y = sum / (2 * N + 1);
+            tilt = Mathf.Clamp(-Mathf.Atan(up / across) * Mathf.Rad2Deg, -36, 36);
         }
 
         /// <summary>Its breathing, quicker as it's worked, and its eyelids: a blink now and then, narrowed in a snarl, shut asleep.</summary>

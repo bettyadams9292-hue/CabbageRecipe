@@ -14,6 +14,7 @@ namespace HardGraft.Game.Dogs
             public Transform a, b, c, ball;   // two bones, the joint they reach to, and the bone that sits on the ground
             public Vector3 sole, rest;        // where it touches: in the ball's space, and standing, in the dog's
             public bool front, down;
+            public Vector3 pinTo, nudge; public float floor;   // where on a step it settles, and how high that is
             public Vector3 pin, from;         // where it's planted, in the world; how far it was from the clip as it lifted, in the dog's space
             public float yaw, fromYaw, s0, hop = 1;
             public float tall, raise, clear;  // the joint's height standing; how much higher than the clip it is now, and the least it's to clear the ground by
@@ -36,6 +37,8 @@ namespace HardGraft.Game.Dogs
         public Vector3 Sole(int i) => paws[i].ball.TransformPoint(paws[i].sole);
         /// <summary>What it's doing: held to the ground, picked up early, or in its stride (how far through).</summary>
         public string Doing(int i) => paws[i].down ? "held" : paws[i].hop < 1 ? "early" : "swing";
+        /// <summary>How high that point is when it's standing on the flat.</summary>
+        public float Tall(int i) => paws[i].tall * growth.size;
         public Transform Ball(int i) => paws[i].ball;
 
         void FindPaws(System.Func<string, Transform> bone, Newtonsoft.Json.Linq.JToken tip)
@@ -100,10 +103,11 @@ namespace HardGraft.Game.Dogs
                 }
                 else if (planted && p.hop >= 1)
                 {
-                    if (!p.down) { p.down = true; p.pin = at + p.off; p.yaw = yaw + p.offYaw; }
+                    if (!p.down) { p.down = true; p.pin = at + p.off; p.yaw = yaw + p.offYaw; Tread(p, size); }
+                    p.pin = Vector3.Lerp(p.pin, p.pinTo, 1 - Mathf.Exp(-40 * dt));
                     p.off = p.pin - at; p.off.y = 0; p.offYaw = Mathf.DeltaAngle(yaw, p.yaw);
                     if (p.off.magnitude > 1.2f * size) { p.off = Vector3.zero; p.offYaw = 0; p.down = false; }   // put somewhere else
-                    float far = p.off.magnitude / size + Mathf.Abs(p.offYaw) / 500;
+                    var landed = p.pinTo - p.nudge - at; landed.y = 0; float far = landed.magnitude / size + Mathf.Abs(p.offYaw) / 500;
                     // Too far to reach, or stood awkwardly: it's picked up.
                     float allow = stride ? 0.24f : 0.03f;
                     if (far > allow && far > most) { most = far; worst = p; }
@@ -138,8 +142,11 @@ namespace HardGraft.Game.Dogs
                 var goal = Flat(p) + p.off + Vector3.up * (Vector3.Dot(p.off, transform.forward) * hill);
                 // Planted it's on the ground, and swinging it's clear of it.
                 float ground = transform.position.y + Vector3.Dot(goal - transform.position, transform.forward) * hill + p.tall * growth.size, high = goal.y - ground;
-                float want = p.down ? -high : Mathf.Max(0, p.clear - high);
-                p.raise = Mathf.Lerp(p.raise, p.clear < 0 && !p.down ? 0 : want, 1 - Mathf.Exp(-60 * dt)); goal.y += p.raise;
+                // On stairs each paw has its own step, and swinging it has to clear the next one too.
+                float step = 0;
+                if (Uneven && (p.down || p.clear >= 0)) { step = p.down ? p.floor : Floor(goal); if (!p.down) step = Mathf.Max(step, Floor(goal + transform.forward * (Mathf.Sign(speed) * 0.10f * size))); step += p.tall * growth.size - ground; }
+                float want = step + (p.down ? -high : Mathf.Max(0, p.clear - high));
+                p.raise = Mathf.Lerp(p.raise, p.clear < 0 && !p.down ? 0 : want, 1 - Mathf.Exp(-(p.down || !Uneven ? 60 : 30) * dt)); goal.y += p.raise;
                 p.end = goal + roll * (p.c.position - p.ball.TransformPoint(p.sole)); p.below = roll * p.c.rotation;
                 if (!p.down) continue;
                 // How far down its shoulder or hip would have to be for a leg that long to get there.
@@ -149,13 +156,24 @@ namespace HardGraft.Game.Dogs
             }
             // On its feet its whole body comes down; sat, its haunches are down already, so it tips forward onto its front legs.
             bool sat = Showing == "sit";
-            deep = sat ? 0 : Mathf.Min(deep, 0.09f * size);
+            deep = sat ? 0 : Mathf.Min(deep, (Uneven ? 0.16f : 0.09f) * size);
             sink = Mathf.Lerp(sink, deep, 1 - Mathf.Exp(-(deep > sink ? 45 : 10) * dt));
             float length = Mathf.Max(0.1f, Vector3.Dot(chest.position - pelvis.position, transform.forward) + 0.05f * size);
             tip = Mathf.Lerp(tip, sat ? Mathf.Clamp(Mathf.Atan2(front, length) * Mathf.Rad2Deg, 0, 18) : 0, 1 - Mathf.Exp(-10 * dt));
             model.position += Vector3.down * sink;
             if (tip > 0.01f) model.RotateAround(pelvis.position, transform.right, tip);
             foreach (var p in paws) Reach(p, p.end, p.below);
+        }
+
+        /// <summary>Its paw goes on the flat of a step, not over the edge of it or up against the next.</summary>
+        void Tread(Paw p, float size)
+        {
+            p.pinTo = p.pin; p.nudge = Vector3.zero; if (!Uneven) return;
+            var ahead = transform.forward * (0.055f * size); p.floor = Floor(p.pin);
+            float on = Floor(p.pin + ahead), behind = Floor(p.pin - ahead);
+            if (Mathf.Abs(on - p.floor) > 0.06f && Mathf.Abs(behind - p.floor) <= 0.06f) p.pinTo -= ahead;
+            else if (Mathf.Abs(behind - p.floor) > 0.06f && Mathf.Abs(on - p.floor) <= 0.06f) p.pinTo += ahead * 0.7f;
+            p.floor = Floor(p.pinTo); p.nudge = p.pinTo - p.pin;
         }
 
         /// <summary>Two bones bent to put their end at a point, their joint kept to the side it was, and what's below turned as asked.</summary>

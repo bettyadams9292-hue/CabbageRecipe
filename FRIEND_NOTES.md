@@ -107,7 +107,9 @@ running round tight corners (about 100 without the hold), 1 walking or running s
 
 ### Not tested yet
 - Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
-- Dogs on stairs, slopes or in tight rooms.
+- Dogs in tight rooms.
+- Slopes and stairs in the town itself: there aren't any yet. `FightWorld.ground` is empty, so everyone moves at height 0. Dogs are ready for them: part `"hills"` puts up ramps (10, 20, 30 degrees)
+  and stairs for the test and takes them down again; three breeds walk them, the Shepherd runs them, and they stand and sit on them. When you have raised ground, give it a layer and set `FightWorld.ground` to it.
 
 ### Next
 - The Staffie and XL Bully could have bodies of their own if good free ones turn up.
