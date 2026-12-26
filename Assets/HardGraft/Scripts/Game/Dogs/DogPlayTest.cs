@@ -108,7 +108,7 @@ namespace HardGraft.Game.Dogs
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "walk" ? Walk() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "moves" ? Moves() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
+                var run = part == "walk" ? Walk() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "moves" ? Moves() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "speed" ? Speed() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
                 if (run == null) { Check("a part called " + part, false); continue; }
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
                 while (stack.Count > 0)

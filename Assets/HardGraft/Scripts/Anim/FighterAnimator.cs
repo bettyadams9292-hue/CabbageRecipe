@@ -243,6 +243,7 @@ namespace HardGraft.Anim
 
             now = time;
             var (tk, target, blend) = Target();
+            if (rouse > 0) target = Roused(target, dt);
             BlendTo(tk, target, blend);
             var baseP = Blended(target, dt);
             var pose = Layers(baseP, dt, time, speed);
@@ -294,6 +295,31 @@ namespace HardGraft.Anim
         }
 
         double pushLean, turnLean, wasSpeed;
+
+        /// <summary>Seconds left of squaring up: chest out, arms wide, before coming on again. A boss does it when he changes.</summary>
+        public double rouse;
+        const double ROUSE = 0.95;
+        double rouseW;
+        /// <summary>Square up now. Nothing in the fight waits for it: a punch, a fall or a grab takes the body back.</summary>
+        public void SquareUp() => rouse = ROUSE;
+
+        Pose Roused(Pose target, double dt)
+        {
+            rouse -= dt;
+            bool own = f.state == "idle" || f.state == "walk" || f.state == "hitstun" || f.state == "stagger" || f.state == "block";
+            double want = own && rouse > 0.3 ? 1 : 0;
+            rouseW += (want - rouseW) * (1 - Math.Exp(-(want > rouseW ? 11 : own ? 8 : 20) * dt));
+            if (rouse <= 0) rouseW = 0;
+            if (rouseW < 0.01) return target;
+            var p = Poses.Lerp(target, target, 0);
+            void To(int j, double x, double y, double z) { p.Set(j, Sk.Turn(target.J(j), new D3(x, y, z), rouseW)); }
+            // A breath through it, so he isn't a statue.
+            double heave = 0.05 * Math.Sin((ROUSE - rouse) * 9);
+            To(Jn.Spine, -0.2 - heave, -0.05, 0); To(Jn.Head, 0.12, 0.05, 0);
+            To(Jn.Shoulder(Side.L), 0.12, 0, 0.72 + heave); To(Jn.Elbow(Side.L), -0.75, 0, 0);
+            To(Jn.Shoulder(Side.R), 0.12, 0, -0.72 - heave); To(Jn.Elbow(Side.R), -0.75, 0, 0);
+            return p;
+        }
 
         Pose HoldFeet(Pose p, ref D3 hips, double dt, bool jumped)
         {

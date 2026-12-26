@@ -82,7 +82,9 @@ namespace HardGraft.Game.Dogs
                 Check(def.name + " turns up", b != null && HudModel.Boss.name == def.name, b == null ? "nobody" : b.vitals.MaxHealth.ToString("0") + " health"); if (b == null) continue;
                 yield return Secs(1.2f); yield return Picture("town" + i); Check("  drawn as themselves", Worn(ctx.world.Actors.First(x => x.fighter == b)) == "town" + i, Worn(ctx.world.Actors.First(x => x.fighter == b)));
                 var callouts = new List<string>(); Action<string, string> hear = (t, k) => callouts.Add(t); GameSession.Notified += hear;
-                foreach (var p in def.phases) { P.vitals.health = P.vitals.MaxHealth; b.vitals.health = b.vitals.MaxHealth * (p.below - 0.02f); yield return Secs(0.7f); }
+                int changes = HardGraft.Game.Feel.CombatFeel.Changes, k = 0;
+                foreach (var p in def.phases) { P.vitals.health = P.vitals.MaxHealth; b.vitals.health = b.vitals.MaxHealth * (p.below - 0.02f); yield return Secs(0.45f); if (i == 1 || i == 4) yield return Picture("change" + i + "-" + ++k); yield return Secs(0.45f); }
+                Check("  you see each change", HardGraft.Game.Feel.CombatFeel.Changes - changes == def.phases.Length, (HardGraft.Game.Feel.CombatFeel.Changes - changes).ToString());
                 Check("  all " + def.phases.Length + " phases come", def.phases.All(p => callouts.Contains(p.name.ToUpperInvariant())), string.Join(", ", callouts));
                 foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy").ToList()) f.KnockOut();
                 yield return Until(() => GameSession.Has("boss_town" + i), 6); GameSession.Notified -= hear;

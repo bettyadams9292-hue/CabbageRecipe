@@ -23,7 +23,8 @@ namespace HardGraft.Game
             public float born, until, bumpAt = -99, outAt = -1, height;
         }
         readonly List<Note> live = new List<Note>();
-        const int MaxShown = 3;
+        // Two while a boss is up: the fight wants the middle of the screen.
+        static int MaxShown => HudModel.Boss != null ? 2 : 3;
 
         static readonly Dictionary<string, string> KindIcon = new Dictionary<string, string>
         {
@@ -217,6 +218,12 @@ namespace HardGraft.Game
                 n.el.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.4f, 1, e));
                 n.el.style.opacity = e;
             }
+            // Under the cards, never over them.
+            if (shown.Count == 0) return;
+            var cards = ntfStack.worldBound;
+            float top = notices.parent.layout.height * 0.24f;
+            float under = live.Count > 0 && !float.IsNaN(cards.yMax) ? notices.parent.WorldToLocal(new Vector2(0, cards.yMax)).y + 8 : 0;
+            notices.style.top = Mathf.Max(top, under);
         }
 
         // ---- the area banner ----------------------------------------------------------------------------------

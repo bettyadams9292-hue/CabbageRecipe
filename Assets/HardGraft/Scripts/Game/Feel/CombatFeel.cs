@@ -1,5 +1,6 @@
 using HardGraft.Game.Core;
 using HardGraft.Sim;
+using System.Linq;
 using UnityEngine;
 
 namespace HardGraft.Game.Feel
@@ -24,7 +25,32 @@ namespace HardGraft.Game.Feel
         public static bool Loading(SimEvent e) =>
             e.Fighter.team == "enemy" && e.Move.startup >= 11 && (e.Move.kind == "heavy" || e.Move.kind == "special" || e.Move.kind == "finisher");
 
-        public override void Boot() => EndSlow();
+        public override void Boot()
+        {
+            EndSlow();
+            GameSession.Notified -= Told;
+            GameSession.Notified += Told;
+        }
+
+        /// <summary>A boss changes: the line comes up as before, and now you see and feel him do it.</summary>
+        void Told(string text, string kind)
+        {
+            var boss = HudModel.Boss?.fighter;
+            if (kind != "warn" || boss == null || boss.IsKO || Ctx?.world == null || Ctx.Player == null || Ctx.Player.IsKO) return;
+            if (!GameData.Combat.Bosses.Values.Any(b => b.name == HudModel.Boss.name && b.phases != null && b.phases.Any(p => (p.name ?? "").ToUpperInvariant() == text))) return;
+            Changes++;
+            Ctx.world.Actors.FirstOrDefault(x => x.fighter == boss)?.human?.animator?.SquareUp();
+            ImpactFx.Warn(At(boss, 1.5f));
+            ImpactFx.Dust(At(boss, 0.05f), 0.9f, 0);
+            Sound.Sounds.Play("danger", 0.6f, 0.72f, 0, 0.01f, At(boss, 1.3f));
+            Sound.Sounds.Play("body_heavy", 0.35f, 0.7f, 0, 0.02f, At(boss, 1.3f));
+            Rumble(0.7f, 0.4f, 260);
+            if (Shakes) { Cam?.AddShake(0.1f); Cam?.CloseIn(0.55f); }
+            Slow(0.4f, 0.4f);
+        }
+
+        /// <summary>How many times a boss has changed (the tests).</summary>
+        public static int Changes;
         public override void NewGame() => EndSlow();
 
         public override void OnSim(SimEvent e)
