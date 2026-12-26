@@ -342,7 +342,7 @@ namespace HardGraft.Anim
         public static Pose Lerp(Pose a, Pose b, double t)
         {
             var o = new Pose();
-            for (int i = 0; i < Jn.Count; i++) o.Set(i, Sk.Lerp(a.J(i), b.J(i), t));
+            for (int i = 0; i < Jn.Count; i++) o.Set(i, Sk.Turn(a.J(i), b.J(i), t));
             o.drop = a.drop + (b.drop - a.drop) * t;
             o.pitch = a.pitch + (b.pitch - a.pitch) * t;
             o.shiftX = a.shiftX + (b.shiftX - a.shiftX) * t;
@@ -366,7 +366,7 @@ namespace HardGraft.Anim
             {
                 double d = (reverse ? 0.24 - ChainDelay[i] : ChainDelay[i]) * amount;
                 double k = ease(Math.Max(0, Math.Min(1, (t - d) / (1 - d))));
-                o.Set(i, Sk.Lerp(a.J(i), b.J(i), k));
+                o.Set(i, Sk.Turn(a.J(i), b.J(i), k));
             }
             return o;
         }

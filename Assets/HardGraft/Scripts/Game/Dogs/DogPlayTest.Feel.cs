@@ -27,7 +27,7 @@ namespace HardGraft.Game.Dogs
             float loud = 0; for (int i = 0; i < 40; i++) { loud = Mathf.Max(loud, Loud()); yield return null; }
             Check("something can be heard", loud > 0.001f, loud.ToString("0.0000"));
             int steps = Heard("step"); var from = P.pos;
-            Press(Key.W); yield return Secs(1.6f); Press(Key.LeftShift); yield return Secs(1.4f); Release(Key.LeftShift); Release(Key.W);
+            Press(Key.W); yield return Secs(1.6f); Release(Key.W); yield return Secs(0.06f); Press(Key.W); yield return Secs(1.4f); Release(Key.W);
             Check("your footsteps", Heard("step") - steps >= 4, (Heard("step") - steps) + " steps in " + (GameData.ToUnity(P.pos) - GameData.ToUnity(from)).magnitude.ToString("0.0") + " m");
             Hud.Current.OpenPause(); yield return Secs(0.3f); int mv = Heard("ui_move"); Press(Key.DownArrow); yield return Secs(0.1f); Release(Key.DownArrow); yield return Secs(0.1f);
             Check("the menu clicks as you move", Heard("ui_move") > mv); Hud.Current.CloseAll(); yield return Secs(0.2f);

@@ -84,6 +84,34 @@ namespace HardGraft.Anim
             a.a3 * b.a0 + a.a4 * b.a3 + a.a5 * b.a6, a.a3 * b.a1 + a.a4 * b.a4 + a.a5 * b.a7, a.a3 * b.a2 + a.a4 * b.a5 + a.a5 * b.a8,
             a.a6 * b.a0 + a.a7 * b.a3 + a.a8 * b.a6, a.a6 * b.a1 + a.a7 * b.a4 + a.a8 * b.a7, a.a6 * b.a2 + a.a7 * b.a5 + a.a8 * b.a8);
 
+        /// <summary>From one rotation to another the short way round. (Blending the three angles by themselves can send a limb right round the long way.)</summary>
+        public static D3 Turn(D3 a, D3 b, double t)
+        {
+            if (t <= 0) return a;
+            if (t >= 1) return b;
+            if (a.y == 0 && a.z == 0 && b.y == 0 && b.z == 0) return new D3(a.x + (b.x - a.x) * t, 0, 0);
+            var A = Euler(a);
+            return ToEuler(Mul(A, Part(Mul(Transpose(A), Euler(b)), t)));
+        }
+
+        /// <summary>A fraction of a rotation, about its own axis.</summary>
+        public static M3 Part(M3 r, double t)
+        {
+            // As a quaternion: steady at every angle, half turns included.
+            double w = Math.Sqrt(Math.Max(0, 1 + r.a0 + r.a4 + r.a8)) / 2, x = Math.Sqrt(Math.Max(0, 1 + r.a0 - r.a4 - r.a8)) / 2;
+            double y = Math.Sqrt(Math.Max(0, 1 - r.a0 + r.a4 - r.a8)) / 2, z = Math.Sqrt(Math.Max(0, 1 - r.a0 - r.a4 + r.a8)) / 2;
+            if (w > 0.05) { if (r.a7 - r.a5 < 0) x = -x; if (r.a2 - r.a6 < 0) y = -y; if (r.a3 - r.a1 < 0) z = -z; }
+            else if (x >= y && x >= z) { if (r.a1 + r.a3 < 0) y = -y; if (r.a2 + r.a6 < 0) z = -z; if (r.a7 - r.a5 < 0) w = -w; }
+            else if (y >= z) { if (r.a1 + r.a3 < 0) x = -x; if (r.a5 + r.a7 < 0) z = -z; if (r.a2 - r.a6 < 0) w = -w; }
+            else { if (r.a2 + r.a6 < 0) x = -x; if (r.a5 + r.a7 < 0) y = -y; if (r.a3 - r.a1 < 0) w = -w; }
+            if (w < 0) { w = -w; x = -x; y = -y; z = -z; }
+            double s = Math.Sqrt(x * x + y * y + z * z);
+            if (s < 1e-9) return M3.Identity;
+            double half = Math.Atan2(s, w) * t, k = Math.Sin(half) / s, c = Math.Cos(half);
+            x *= k; y *= k; z *= k;
+            return new M3(1 - 2 * (y * y + z * z), 2 * (x * y - c * z), 2 * (x * z + c * y), 2 * (x * y + c * z), 1 - 2 * (x * x + z * z), 2 * (y * z - c * x), 2 * (x * z - c * y), 2 * (y * z + c * x), 1 - 2 * (x * x + y * y));
+        }
+
         public static D3 Apply(M3 m, D3 v) => new D3(m.a0 * v.x + m.a1 * v.y + m.a2 * v.z, m.a3 * v.x + m.a4 * v.y + m.a5 * v.z, m.a6 * v.x + m.a7 * v.y + m.a8 * v.z);
         public static M3 Transpose(M3 m) => new M3(m.a0, m.a3, m.a6, m.a1, m.a4, m.a7, m.a2, m.a5, m.a8);
 

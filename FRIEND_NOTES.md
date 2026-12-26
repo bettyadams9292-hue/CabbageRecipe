@@ -44,6 +44,11 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 ### Tested in the real game (26 Dec 2026)
 `Hard Graft > Tests > Combat feel`: in a street, by a wall and indoors your man is in clear view 90% of the time or more. Nobody has listened to the mix yet: the test only knows that sound came out.
 
+- **Movement** (`Scripts/Anim`, job 3): the foot on the ground is held where it lands instead of sliding (at a jog 60 cm/s of slide is now 4, at a run 126 is now 17); the toes no longer go into
+  the floor; a run leaves the ground between steps; limbs turn the short way between poses (kicks used to spin a leg right round in one frame); stopping, squaring up, landing and getting up carry on from
+  how the body was drawn; nobody sinks into the floor lying down; the trunk leans into a run, a start and a bend. Test: `DogPlayTest.Run(folder, "moves")` (also saves side-on picture strips).
+  Movement acceptance and Camera acceptance both still pass.
+
 ### Not done
 - Dog sounds, house sounds (fridge, shower…), the radio and its songs, voices, footsteps on grass.
 
