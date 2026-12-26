@@ -92,7 +92,7 @@ namespace HardGraft.Game.TownPlan
         public static IEnumerable<(float along, float from, int side, float half)> WaysIn(string name)
         {
             if (!NetroStations.Kinds.TryGetValue(name, out var k)) yield break; float b = Edge + Wide;
-            if (k.sort == NetroStations.Sort.Halt) yield return (12, b + 2.3f, k.street, 2.4f); else if (k.sort == NetroStations.Sort.High) { yield return (7.4f, b + 4.2f, -1, 2.6f); yield return (7.4f, b + 4.2f, 1, 2.6f); }
+            if (k.sort == NetroStations.Sort.Halt) yield return (6.4f, b + 2.3f, k.street, 2.4f); else if (k.sort == NetroStations.Sort.High) { yield return (7.4f, b + 4.2f, -1, 2.6f); yield return (7.4f, b + 4.2f, 1, 2.6f); }
             else if (k.sort == NetroStations.Sort.Over) { yield return (0, 15.2f, -1, 5f); yield return (0, 15.2f, 1, 5f); } else yield return (0, 14.4f, k.street, 6.5f);
         }
         static bool OnWayIn(Vector2 q)
@@ -100,6 +100,8 @@ namespace HardGraft.Game.TownPlan
             foreach (var l in lines) foreach (var s in l.stops)
             {
                 var o = new Vector2(q.x - l.p[s.at].x, q.y - l.p[s.at].z); if (o.sqrMagnitude > 64 * 64) continue; float a = o.x * l.u[s.at].x + o.y * l.u[s.at].z, x = o.x * l.r[s.at].x + o.y * l.r[s.at].z;
+                // The frontage is kept open, so you can see the station from its street.
+                if (NetroStations.Kinds.TryGetValue(s.name, out var kind) && kind.sort != NetroStations.Sort.High && kind.sort != NetroStations.Sort.Halt) { float out0 = kind.sort == NetroStations.Sort.Over ? Mathf.Abs(x) : x * kind.street; if (Mathf.Abs(a) < 13.5f && out0 > 6 && out0 < 27) return true; }
                 foreach (var w in WaysIn(s.name)) if (Mathf.Abs(a - w.along) < Mathf.Lerp(w.half + 1.2f, 3.2f, (x * w.side - w.from) / 8) && x * w.side > 0 && x * w.side < 46) return true;
             }
             return false;
@@ -134,7 +136,8 @@ namespace HardGraft.Game.TownPlan
         // Nothing grows on the paths up to the stations.
         static void Mow(TownData d, byte[] wild)
         {
-            foreach (var l in lines) foreach (var s in l.stops) foreach (var w in WaysIn(s.name)) for (float x = w.from - 1; x < 46; x += 0.7f) for (float a = -w.half - 0.6f; a <= w.half + 0.6f; a += 0.7f) { var q = l.At(s.at, w.side * x, 0) + l.u[s.at] * (w.along + a); int i = Mathf.FloorToInt(q.x - d.gx), j = Mathf.FloorToInt(q.z - d.gz); if (i >= 0 && j >= 0 && i < d.gw && j < d.gh) wild[j * d.gw + i] = 0; }
+            foreach (var l in lines) foreach (var s in l.stops) foreach (var w in WaysIn(s.name)) if (NetroStations.Kinds[s.name].sort is NetroStations.Sort.Brick or NetroStations.Sort.Hall or NetroStations.Sort.Glass or NetroStations.Sort.Over) for (float x = w.from - 1; x < w.from + 11; x += 0.7f) for (float a = -13; a <= 13; a += 0.7f) { var q = l.At(s.at, w.side * x, 0) + l.u[s.at] * a; int i = Mathf.FloorToInt(q.x - d.gx), j = Mathf.FloorToInt(q.z - d.gz); if (i >= 0 && j >= 0 && i < d.gw && j < d.gh) wild[j * d.gw + i] = 0; }
+            foreach (var l in lines) foreach (var s in l.stops) foreach (var w in WaysIn(s.name)) for (float x = w.from - 1; x < 46; x += 0.7f) for (float a = -(w.half + (x < w.from + 5 ? 4.6f : 0)) - 0.6f; a <= w.half + (x < w.from + 5 ? 4.6f : 0) + 0.6f; a += 0.7f) { var q = l.At(s.at, w.side * x, 0) + l.u[s.at] * (w.along + a); int i = Mathf.FloorToInt(q.x - d.gx), j = Mathf.FloorToInt(q.z - d.gz); if (i >= 0 && j >= 0 && i < d.gw && j < d.gh) wild[j * d.gw + i] = 0; }
         }
 
         // ------------------------------------------------------------------------------------------ what needs the town: piers and fences

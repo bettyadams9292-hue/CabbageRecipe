@@ -117,7 +117,14 @@ def earth(X, Z, H, lines, C, keep):
         for i in range(1, len(k)):
             if (k[i] == 3) != (k[i-1] == 3):
                 into = l['P'][i] - l['P'][i-1]; into = into / np.linalg.norm(into) * (1 if k[i] == 3 else -1); e = l['P'][i] + into * 3.0; a = (X - e[0]) * into[0] + (Z - e[1]) * into[1]; m = (a > 0) & (a < 45) & (np.abs((X - e[0]) * into[1] - (Z - e[1]) * into[0]) < 45); best[m] = 1e9
-    r = np.maximum(best - 5.6, 0) * 0.5; near = best < 40; out = H.copy(); out[near] = np.clip(H[near], (form - r)[near], (form + r)[near]); return out
+    r = np.maximum(best - 5.6, 0) * 0.5; near = best < 40; out = H.copy(); out[near] = np.clip(H[near], (form - r)[near], (form + r)[near])
+    # in front of a station the bank is dug back, so its door is never below the ground outside
+    for l in lines.values():
+        for nm, i in l['stops']:
+            side = {'Burn Dene': 1, 'Hetton Heap': -1}.get(nm)
+            if side is None: continue
+            u = l['P'][i+1] - l['P'][i-1]; u = u / np.linalg.norm(u); a = (X - l['P'][i][0]) * u[0] + (Z - l['P'][i][1]) * u[1]; x = ((X - l['P'][i][0]) * u[1] - (Z - l['P'][i][1]) * u[0]) * side; most = l['Y'][i] + 0.80 + np.maximum(x - 20, 0) * 0.10 + np.maximum(np.abs(a) - 16, 0) * 0.3; m = (x > 5) & (x < 45) & (np.abs(a) < 30); out[m] = np.minimum(out[m], most[m])
+    return out
 
 def write(path, lines):
     o = ['# made by Tools/Town/land.py from netro.py. line <name> <colour>; p x z rail kind (0 ground 1 viaduct 2 bridge 3 tunnel); stop <step> <name>; under x z <name>']

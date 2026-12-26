@@ -294,7 +294,7 @@ namespace HardGraft.Game
         internal GameObject Run()
         {
             if (L.raw?["house"] != null) return RunHouse();
-            if (theme == "metro") BuildMetro();
+            if (theme == "metro") { TownPlan.NetroBelow.Build(L.id != null && L.id.StartsWith("metro_") ? L.id.Substring(6) : "", root, shell, lights); return root.gameObject; }
             else
             {
                 PlanOpenings();

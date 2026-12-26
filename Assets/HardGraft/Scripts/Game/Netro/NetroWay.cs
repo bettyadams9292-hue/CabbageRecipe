@@ -16,14 +16,9 @@ namespace HardGraft.Game.TownPlan
     {
         public string Name => "netro way"; public int Order => 12; public float Radius => 380; public void Unload(RectInt cell) { }
         readonly MeshPen pen = new MeshPen();
-        static Material Ballast => ModelStock.Tint(TownMaterials.Get("Gravel"), new Color(0.62f, 0.58f, 0.54f));
-        static Material Cast => ModelStock.Tint(TownMaterials.Concrete, new Color(0.88f, 0.87f, 0.84f));
-        static Material Damp => ModelStock.Tint(TownMaterials.Concrete, new Color(0.62f, 0.61f, 0.58f));
-        internal static Material Girder => StreetKit.Colour(new Color(0.085f, 0.13f, 0.20f), 0.35f);
-        internal static Material RiverSteel => StreetKit.Colour(new Color(0.045f, 0.33f, 0.36f), 0.4f);
-        static Material Head => StreetKit.Colour(new Color(0.50f, 0.50f, 0.51f), 0.72f);
-        static Material Rust => StreetKit.Colour(new Color(0.21f, 0.135f, 0.10f), 0.15f);
-        internal static Material Galv => TownMaterials.Get("Steel");
+        static Material Ballast => NetroSkin.Ballast; static Material Cast => NetroSkin.Cast; static Material Damp => NetroSkin.Damp;
+        internal static Material Girder => NetroSkin.Paint(new Color(0.10f, 0.155f, 0.235f)); internal static Material RiverSteel => NetroSkin.Paint(new Color(0.06f, 0.37f, 0.40f));
+        static Material Head => NetroSkin.Get("RailHead"); static Material Rust => NetroSkin.Get("Rust"); internal static Material Galv => NetroSkin.Galv;
         internal static Material Black => StreetKit.Colour(new Color(0.012f, 0.012f, 0.014f), 0f);
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
@@ -39,7 +34,7 @@ namespace HardGraft.Game.TownPlan
         void Strip(Material m, L l, int i, float r0, float y0, float r1, float y1, Vector3 to) => Out(m, l.At(i, r0, y0), l.At(i + 1, r0, y0), l.At(i + 1, r1, y1), l.At(i, r1, y1), to, i * Netro.Step);
         void Bar(Material m, L l, int i, float r, float w, float y0, float y1) { Strip(m, l, i, r - w / 2, y1, r + w / 2, y1, Vector3.up); Strip(m, l, i, r - w / 2, y0, r - w / 2, y1, -l.r[i]); Strip(m, l, i, r + w / 2, y0, r + w / 2, y1, l.r[i]); }
         /// <summary>A steel member between any two points.</summary>
-        void Beam(Material m, Vector3 a, Vector3 b, float w, float h) { var v = b - a; float len = v.magnitude; if (len < 0.01f) return; v /= len; if (Mathf.Abs(v.y) > 0.95f) { Vector3 lo = a.y < b.y ? a : b; pen.Box(m, new Vector3((a.x + b.x) / 2, lo.y, (a.z + b.z) / 2), Vector3.right, w, len, h); return; } float t = h / Mathf.Max(0.35f, Mathf.Sqrt(1 - v.y * v.y)); pen.Box(m, (a + b) / 2 - Vector3.up * t / 2, v, len, t, w); }
+        void Beam(Material m, Vector3 a, Vector3 b, float w, float h) { var v = b - a; float len = v.magnitude; if (len < 0.01f) return; v /= len; if (Mathf.Abs(v.y) > 0.95f) { Vector3 lo = a.y < b.y ? a : b; pen.Soft(m, new Vector3((a.x + b.x) / 2, lo.y, (a.z + b.z) / 2), Vector3.right, w, len, h); return; } float t = h / Mathf.Max(0.35f, Mathf.Sqrt(1 - v.y * v.y)); pen.Soft(m, (a + b) / 2 - Vector3.up * t / 2, v, len, t, w); }
         /// <summary>A block whose top and foot can be different sizes: long along u.</summary>
         void Taper(Material m, Vector3 foot, Vector3 u, float len0, float wide0, float len1, float wide1, float high)
         {
@@ -80,7 +75,7 @@ namespace HardGraft.Game.TownPlan
         void Wall(L l, int i, int k, float r, float y0, float y1, bool drop)
         {
             float a = y0 - l.p[i].y, b = y1 - l.p[i].y; Strip(Cast, l, i, k * r, a, k * r, b, l.r[i] * -k); Strip(Cast, l, i, k * (r + 0.4f), a, k * (r + 0.4f), b, l.r[i] * k); Strip(Damp, l, i, k * (r - 0.05f), b, k * (r + 0.45f), b, Vector3.up); Strip(Damp, l, i, k * (r - 0.05f), b - 0.18f, k * (r - 0.05f), b, l.r[i] * -k); Strip(Damp, l, i, k * (r + 0.45f), b - 0.18f, k * (r + 0.45f), b, l.r[i] * k);
-            if (drop) { Bar(Galv, l, i, k * (r + 0.2f), 0.05f, b + 1.02f, b + 1.07f); Bar(Galv, l, i, k * (r + 0.2f), 0.04f, b + 0.52f, b + 0.56f); pen.Box(Galv, l.At(i, k * (r + 0.2f), b), l.u[i], 0.05f, 1.05f, 0.05f); pen.Box(Galv, (l.At(i, k * (r + 0.2f), b) + l.At(i + 1, k * (r + 0.2f), b)) / 2, l.u[i], 0.05f, 1.05f, 0.05f); }
+            if (drop) { Bar(Galv, l, i, k * (r + 0.2f), 0.05f, b + 1.02f, b + 1.07f); Bar(Galv, l, i, k * (r + 0.2f), 0.04f, b + 0.52f, b + 0.56f); pen.Soft(Galv, l.At(i, k * (r + 0.2f), b), l.u[i], 0.05f, 1.05f, 0.05f); pen.Soft(Galv, (l.At(i, k * (r + 0.2f), b) + l.At(i + 1, k * (r + 0.2f), b)) / 2, l.u[i], 0.05f, 1.05f, 0.05f); }
         }
 
         // ------------------------------------------------------------------------------------------ viaduct: a cast box on split piers
@@ -94,12 +89,14 @@ namespace HardGraft.Game.TownPlan
                 Strip(Cast, l, i, k * 3.75f, -0.2f, k * 3.75f, -0.06f, -o); Strip(Cast, l, i, k * 3.75f, -0.06f, k * 4.35f, -0.06f, Vector3.up);
                 Strip(Cast, l, i, k * 4.35f, -0.06f, k * 4.35f, 0.98f, -o); Strip(Damp, l, i, k * 4.32f, 0.98f, k * 4.68f, 0.98f, Vector3.up); Strip(Cast, l, i, k * 4.65f, -0.95f, k * 4.65f, 0.98f, o); Strip(Damp, l, i, k * 4.65f, -0.95f, k * 2.35f, -1.35f, Vector3.down);
             }
+            // Where each pour of the parapet meets the next, the deck's drip edge, and a joint over every pier.
+            foreach (int k in new[] { -1, 1 }) { if (l.AtStop(i) || Netro.Shared(l, l.At(i, k * 4.5f, 0), 4.6f)) continue; var o = l.r[i] * k; pen.Box(NetroSkin.Rubber, l.At(i, k * 4.652f, -0.93f), l.u[i], 0.022f, 1.92f, 0.012f); pen.Box(NetroSkin.Rubber, l.At(i, k * 4.348f, -0.05f), l.u[i], 0.022f, 1.03f, 0.012f); Strip(Damp, l, i, k * 4.69f, -1.0f, k * 4.69f, -0.80f, o); Strip(Damp, l, i, k * 4.65f, -0.80f, k * 4.69f, -0.80f, Vector3.up); Strip(Damp, l, i, k * 4.65f, -1.0f, k * 4.69f, -1.0f, Vector3.down); }
             if (l.piers.Contains(i)) Pier(l, i, l.p[i].y - 2.45f);
         }
         void Pier(L l, int i, float top)
         {
             var u = l.u[i]; var r = l.r[i]; var c = l.p[i]; float low = Mathf.Min(Ground(l.At(i, -2.4f, 0)), Ground(l.At(i, 2.4f, 0))) - 1.2f, high = top - low; if (high < 0.4f) return;
-            if (high < 4) { pen.Box(Cast, new Vector3(c.x, low, c.z), r, 4.6f, high, 1.1f); return; }
+            if (high < 4) { pen.Soft(Cast, new Vector3(c.x, low, c.z), r, 4.6f, high, 1.1f); return; }
             // Two leaning blades with a slot of daylight between them, joined under the deck, thicker towards the foot.
             float cap = 0.9f; Taper(Cast, new Vector3(c.x, top - cap, c.z), r, 3.7f, 1.25f, 4.3f, 1.5f, cap); float h = high - cap;
             foreach (int k in new[] { -1, 1 })
@@ -108,20 +105,23 @@ namespace HardGraft.Game.TownPlan
                 Out(Cast, P(i0, -t0, false), P(o0, -t0, false), P(o1, -t1, true), P(i1, -t1, true), -u, 0); Out(Cast, P(i0, t0, false), P(o0, t0, false), P(o1, t1, true), P(i1, t1, true), u, 0);
                 Out(Cast, P(o0, -t0, false), P(o0, t0, false), P(o1, t1, true), P(o1, -t1, true), r * k, 0); Out(Damp, P(i0, -t0, false), P(i0, t0, false), P(i1, t1, true), P(i1, -t1, true), r * -k, 0);
             }
-            pen.Box(Damp, new Vector3(c.x, low, c.z), r, 5.4f + h * 0.11f, 1.35f, 2.2f + h * 0.06f);
+            pen.Soft(Damp, new Vector3(c.x, low, c.z), r, 5.4f + h * 0.11f, 1.35f, 2.2f + h * 0.06f);
+            // Bearings under the deck, and the drain down one leg.
+            foreach (int k in new[] { -1, 1 }) { pen.Soft(NetroSkin.Rubber, new Vector3(c.x, top - 0.02f, c.z) + r * (k * 1.45f), r, 0.55f, 0.09f, 0.55f); pen.Soft(Galv, new Vector3(c.x, top - 0.05f, c.z) + r * (k * 1.45f), r, 0.7f, 0.03f, 0.7f); }
+            var pipe = NetroSkin.Paint(new Color(0.30f, 0.31f, 0.32f)); float px = 1.2f; pen.Lathe(pipe, new Vector3(c.x, low, c.z) + r * px - u * (0.80f + h * 0.03f), 10, 0.055f, 0, 0.055f, high + 1.0f); for (float y = 1.6f; y < high; y += 2.2f) pen.Soft(Galv, new Vector3(c.x, low + y, c.z) + r * px - u * (0.76f + h * 0.03f), r, 0.2f, 0.04f, 0.14f);
         }
 
         // ------------------------------------------------------------------------------------------ over a road: plate girders, the track between them
         void Plate(L l, int i)
         {
             Strip(Ballast, l, i, -3.95f, -0.2f, 3.95f, -0.2f, Vector3.up); Strip(Girder, l, i, -4.3f, -0.98f, 4.3f, -0.98f, Vector3.down);
-            for (int h = 0; h < 2; h++) { var a = Vector3.Lerp(l.At(i, 0, 0), l.At(i + 1, 0, 0), 0.25f + h * 0.5f); pen.Box(Girder, a - Vector3.up * 1.12f, l.r[i], 8.5f, 0.16f, 0.22f); }
+            for (int h = 0; h < 2; h++) { var a = Vector3.Lerp(l.At(i, 0, 0), l.At(i + 1, 0, 0), 0.25f + h * 0.5f); pen.Soft(Girder, a - Vector3.up * 1.12f, l.r[i], 8.5f, 0.16f, 0.22f); }
             foreach (int k in new[] { -1, 1 })
             {
                 if (Netro.Shared(l, l.At(i, k * 4.5f, 0), 4.6f)) { Strip(Ballast, l, i, k * 3.95f, -0.2f, k * 4.65f, -0.2f, Vector3.up); continue; }
                 var o = l.r[i] * k; Strip(Girder, l, i, k * 4.36f, -1.15f, k * 4.36f, 1.2f, -o); Strip(Girder, l, i, k * 4.42f, -1.15f, k * 4.42f, 1.2f, o);
                 Bar(Girder, l, i, k * 4.39f, 0.52f, 1.2f, 1.26f); Bar(Girder, l, i, k * 4.39f, 0.52f, -1.21f, -1.15f); Strip(Girder, l, i, k * 4.13f, -1.21f, k * 4.65f, -1.21f, Vector3.down); Strip(Girder, l, i, k * 4.13f, 1.2f, k * 4.65f, 1.2f, Vector3.down);
-                for (int h = 0; h < 3; h++) { var a = Vector3.Lerp(l.At(i, k * 4.51f, -1.15f), l.At(i + 1, k * 4.51f, -1.15f), (h + 0.5f) / 3); pen.Box(Girder, a, l.u[i], 0.03f, 2.35f, 0.18f, 0, true, false); }
+                for (int h = 0; h < 3; h++) { var a = Vector3.Lerp(l.At(i, k * 4.51f, -1.15f), l.At(i + 1, k * 4.51f, -1.15f), (h + 0.5f) / 3); pen.Soft(Girder, a, l.u[i], 0.03f, 2.35f, 0.18f, 0, true, false); }
             }
         }
 
@@ -132,7 +132,7 @@ namespace HardGraft.Game.TownPlan
         void Truss(L l, int i)
         {
             var m = RiverSteel; Strip(Ballast, l, i, -3.75f, -0.2f, 3.75f, -0.2f, Vector3.up); Strip(m, l, i, -4.6f, -0.9f, 4.6f, -0.9f, Vector3.down); float y0 = Top(l.p[i].z), y1 = Top(l.p[i + 1].z); bool even = (i & 1) == 0;
-            pen.Box(m, l.At(i, 0, -1.7f), l.r[i], 9.8f, 0.8f, 0.4f);
+            pen.Soft(m, l.At(i, 0, -1.7f), l.r[i], 9.8f, 0.8f, 0.4f);
             foreach (int k in new[] { -1, 1 })
             {
                 Strip(Cast, l, i, k * 3.75f, -0.06f, k * 4.5f, -0.06f, Vector3.up); Strip(Cast, l, i, k * 3.75f, -0.2f, k * 3.75f, -0.06f, l.r[i] * -k); const float r = 4.95f;
@@ -140,7 +140,7 @@ namespace HardGraft.Game.TownPlan
                 // Panels two steps long: an upright, and a diagonal that leans towards the middle of its span.
                 if (even)
                 {
-                    pen.Box(m, l.At(i, k * r, -0.6f), l.u[i], 0.38f, y0 + 0.6f, 0.42f); int j = Mathf.Min(i + 2, l.Steps); float t = (RiverN - (l.p[i].z + l.p[j].z) / 2) / (RiverN - RiverS) * Spans; t -= Mathf.Floor(t); bool flip = l.p[1].z > l.p[0].z ? t > 0.5f : t < 0.5f;
+                    pen.Soft(m, l.At(i, k * r, -0.6f), l.u[i], 0.38f, y0 + 0.6f, 0.42f); int j = Mathf.Min(i + 2, l.Steps); float t = (RiverN - (l.p[i].z + l.p[j].z) / 2) / (RiverN - RiverS) * Spans; t -= Mathf.Floor(t); bool flip = l.p[1].z > l.p[0].z ? t > 0.5f : t < 0.5f;
                     if (l.p[j].z < RiverN + 4) Beam(m, l.At(flip ? i : j, k * r, -0.5f), l.At(flip ? j : i, k * r, Top(l.p[flip ? j : i].z)), 0.34f, 0.4f);
                 }
                 Beam(Galv, l.At(i, k * 4.55f, 1.0f), l.At(i + 1, k * 4.55f, 1.0f), 0.05f, 0.05f); Beam(Galv, l.At(i, k * 4.55f, 0.5f), l.At(i + 1, k * 4.55f, 0.5f), 0.04f, 0.04f);
@@ -152,7 +152,7 @@ namespace HardGraft.Game.TownPlan
         void RiverPier(L l, int i)
         {
             var c = l.p[i]; var r = l.r[i]; float top = c.y - 1.7f, low = -4; foreach (int k in new[] { -1, 1 }) { var f = new Vector3(c.x, low, c.z) + r * (k * 4.1f); Taper(Cast, f, r, 3.6f, 3.4f, 2.4f, 2.2f, top - low); }
-            pen.Box(Cast, new Vector3(c.x, top - 1.5f, c.z), r, 10.8f, 1.5f, 2.3f); pen.Box(Damp, new Vector3(c.x, low, c.z), r, 15f, 4.9f, 6.2f); foreach (int k in new[] { -1, 1 }) pen.Lathe(Damp, new Vector3(c.x, low, c.z) + r * (k * 7.5f), 14, 3.1f, 0, 3.1f, 4.9f, 0, 4.9f);
+            pen.Soft(Cast, new Vector3(c.x, top - 1.5f, c.z), r, 10.8f, 1.5f, 2.3f); pen.Soft(Damp, new Vector3(c.x, low, c.z), r, 15f, 4.9f, 6.2f); foreach (int k in new[] { -1, 1 }) pen.Lathe(Damp, new Vector3(c.x, low, c.z) + r * (k * 7.5f), 14, 3.1f, 0, 3.1f, 4.9f, 0, 4.9f);
         }
 
         // ------------------------------------------------------------------------------------------ where one thing becomes another
@@ -164,26 +164,26 @@ namespace HardGraft.Game.TownPlan
             if (was == On.Ground || now == On.Ground)
             {
                 // An abutment, with wings running back into the bank.
-                bool viaduct = was == On.Viaduct || now == On.Viaduct; float top = c.y - (viaduct ? 1.36f : 1.22f); pen.Box(Cast, new Vector3(c.x, low, c.z), r, 9.7f, top - low, 1.5f); pen.Box(Damp, new Vector3(c.x, top, c.z), r, 9.9f, 0.4f, 1.1f);
-                var back = now == On.Ground ? u : -u; foreach (int k in new[] { -1, 1 }) for (int s = 0; s < 3; s++) { var f = c + r * (k * 5.05f) + back * (1.5f + s * 2.9f); pen.Box(Cast, new Vector3(f.x, low, f.z), u, 2.95f, c.y + (s == 0 ? 0.98f : 0.55f) - low, 0.5f); pen.Box(Damp, new Vector3(f.x, c.y + (s == 0 ? 0.98f : 0.55f), f.z), u, 3.0f, 0.14f, 0.62f); }
+                bool viaduct = was == On.Viaduct || now == On.Viaduct; float top = c.y - (viaduct ? 1.36f : 1.22f); pen.Soft(Cast, new Vector3(c.x, low, c.z), r, 9.7f, top - low, 1.5f); pen.Soft(Damp, new Vector3(c.x, top, c.z), r, 9.9f, 0.4f, 1.1f);
+                var back = now == On.Ground ? u : -u; foreach (int k in new[] { -1, 1 }) for (int s = 0; s < 3; s++) { var f = c + r * (k * 5.05f) + back * (1.5f + s * 2.9f); pen.Soft(Cast, new Vector3(f.x, low, f.z), u, 2.95f, c.y + (s == 0 ? 0.98f : 0.55f) - low, 0.5f); pen.Soft(Damp, new Vector3(f.x, c.y + (s == 0 ? 0.98f : 0.55f), f.z), u, 3.0f, 0.14f, 0.62f); }
             }
             else
             {
                 // A viaduct handing over to a girder: a full-width pier with a bearing shelf.
-                float top = c.y - 1.22f; pen.Box(Cast, new Vector3(c.x, top - 1.5f, c.z), r, 9.6f, 1.5f, 1.7f); foreach (int k in new[] { -1, 1 }) Taper(Cast, new Vector3(c.x, low, c.z) + r * (k * 2.9f), r, 2.5f, 1.9f, 2.1f, 1.4f, Mathf.Max(0.1f, top - 1.5f - low));
+                float top = c.y - 1.22f; pen.Soft(Cast, new Vector3(c.x, top - 1.5f, c.z), r, 9.6f, 1.5f, 1.7f); foreach (int k in new[] { -1, 1 }) Taper(Cast, new Vector3(c.x, low, c.z) + r * (k * 2.9f), r, 2.5f, 1.9f, 2.1f, 1.4f, Mathf.Max(0.1f, top - 1.5f - low));
             }
         }
         /// <summary>A tunnel mouth: concrete ribbed like the 1980s left it, dark inside, a coping and a rail over it.</summary>
         void Portal(L l, int i, Vector3 into)
         {
             var c = l.p[i]; var r = l.r[i]; float floor = c.y - 1.2f, high = Mathf.Max(5.6f, Ground(l.p[i] + into * 9) - c.y + 1.0f), wide = 5.1f; Vector3 F(float a, float y, float b = 0) => c + r * a + Vector3.up * y + into * b;
-            foreach (int k in new[] { -1, 1 }) { pen.Box(Cast, F(k * (wide + 2.9f), -1.2f, 0.6f), r, 5.8f, high + 1.2f, 1.2f); for (int q = 0; q < 8; q++) pen.Box(Damp, F(k * (wide + 0.5f + q * 0.72f), -0.8f, -0.05f), r, 0.3f, high + 0.4f, 0.14f); }
-            pen.Box(Cast, F(0, 5.1f, 0.6f), r, wide * 2, Mathf.Max(0.5f, high - 5.1f), 1.2f); pen.Box(Damp, F(0, high, 0.6f), r, wide * 2 + 12.2f, 0.28f, 1.5f);
+            foreach (int k in new[] { -1, 1 }) { pen.Soft(Cast, F(k * (wide + 2.9f), -1.2f, 0.6f), r, 5.8f, high + 1.2f, 1.2f); for (int q = 0; q < 8; q++) pen.Soft(Damp, F(k * (wide + 0.5f + q * 0.72f), -0.8f, -0.05f), r, 0.3f, high + 0.4f, 0.14f); }
+            pen.Soft(Cast, F(0, 5.1f, 0.6f), r, wide * 2, Mathf.Max(0.5f, high - 5.1f), 1.2f); pen.Soft(Damp, F(0, high, 0.6f), r, wide * 2 + 12.2f, 0.28f, 1.5f);
             foreach (int k in new[] { -1, 1 }) Out(Damp, F(k * wide, -1.2f, 1.1f), F(k * wide, -1.2f, 11), F(k * wide, 5.2f, 11), F(k * wide, 5.2f, 1.1f), r * -k, 0);
             Out(Damp, F(-wide, 5.15f, 1), F(wide, 5.15f, 1), F(wide, 5.15f, 11), F(-wide, 5.15f, 11), Vector3.down, 0); Out(Ballast, F(-wide, -0.2f, 0), F(wide, -0.2f, 0), F(wide, -0.2f, 11), F(-wide, -0.2f, 11), Vector3.up, 0); Out(Black, F(-wide, -1.2f, 10.6f), F(wide, -1.2f, 10.6f), F(wide, 5.2f, 10.6f), F(-wide, 5.2f, 10.6f), -into, 0);
             // Its roof, till the ground has closed over it.
-            pen.Box(Damp, F(0, high - 0.4f, 6), into, 11, 0.4f, wide * 2 + 1.6f);
-            for (float a = -wide - 5.6f; a <= wide + 5.6f; a += 1.78f) pen.Box(Galv, F(a, high + 0.28f, 0.6f), r, 0.05f, 1.05f, 0.05f); foreach (float y in new[] { 0.75f, 1.28f }) pen.Box(Galv, F(0, high + y, 0.6f), r, wide * 2 + 11.4f, 0.05f, 0.05f);
+            pen.Soft(Damp, F(0, high - 0.4f, 6), into, 11, 0.4f, wide * 2 + 1.6f);
+            for (float a = -wide - 5.6f; a <= wide + 5.6f; a += 1.78f) pen.Soft(Galv, F(a, high + 0.28f, 0.6f), r, 0.05f, 1.05f, 0.05f); foreach (float y in new[] { 0.75f, 1.28f }) pen.Soft(Galv, F(0, high + y, 0.6f), r, wide * 2 + 11.4f, 0.05f, 0.05f);
         }
 
         // ------------------------------------------------------------------------------------------ masts
@@ -195,7 +195,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int k in new[] { -1, 1 })
             {
                 float r = l.on[i] == On.Ground ? 4.75f : 4.52f, foot = l.on[i] == On.Ground ? -0.9f : 0.98f; var at = l.At(i, k * r, foot); if (Netro.Shared(l, at)) continue;
-                if (l.on[i] == On.Ground) pen.Box(Cast, l.At(i, k * r, -1.1f), l.u[i], 0.6f, 0.75f, 0.6f); pen.Lathe(Galv, at, 10, 0.125f, 0, 0.115f, 6.9f - foot, 0, 6.95f - foot);
+                if (l.on[i] == On.Ground) pen.Soft(Cast, l.At(i, k * r, -1.1f), l.u[i], 0.6f, 0.75f, 0.6f); pen.Lathe(Galv, at, 10, 0.125f, 0, 0.115f, 6.9f - foot, 0, 6.95f - foot);
                 var arm = l.At(i, k * r, 6.35f); Beam(Galv, arm, l.At(i, k * 1.55f, 6.22f), 0.055f, 0.055f); Beam(Galv, l.At(i, k * r, 5.25f), l.At(i, k * 2.0f, 6.2f), 0.05f, 0.05f); Beam(Galv, l.At(i, k * 3.3f, 5.72f), l.At(i, k * 1.65f, Wire + 0.12f), 0.035f, 0.035f);
                 foreach (float a in new[] { 0.3f, 0.42f }) { var q = Vector3.Lerp(arm, l.At(i, k * 1.55f, 6.22f), a * 0.4f); pen.Lathe(StreetKit.Colour(new Color(0.30f, 0.13f, 0.08f), 0.6f), q - Vector3.up * 0.07f, 8, 0.03f, 0, 0.09f, 0.05f, 0.09f, 0.1f, 0.03f, 0.15f); }
             }
@@ -209,13 +209,13 @@ namespace HardGraft.Game.TownPlan
         readonly MeshPen pen = new MeshPen(), wires = new MeshPen();
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
-            var d = TownData.Load(); if (d == null || Netro.Lines.Count == 0) yield break; Netro.Settle(d); var o = new Vector3(cell.xMin, 0, cell.yMin); pen.Begin(o); wires.Begin(o); int n = 0; var sleeper = ModelStock.Tint(TownMaterials.Concrete, new Color(0.80f, 0.78f, 0.74f)); var clip = StreetKit.Colour(new Color(0.16f, 0.11f, 0.09f), 0.2f); var trough = TownMaterials.Concrete;
+            var d = TownData.Load(); if (d == null || Netro.Lines.Count == 0) yield break; Netro.Settle(d); var o = new Vector3(cell.xMin, 0, cell.yMin); pen.Begin(o); wires.Begin(o); int n = 0; var sleeper = NetroSkin.Precast; var clip = NetroSkin.Get("Rust"); var trough = NetroSkin.Precast;
             foreach (var (l, i) in Netro.In(cell))
             {
                 if (l.on[i] == On.Tunnel) continue;
                 for (int k = 0; k < 6; k++) foreach (int t in new[] { -1, 1 })
                 {
-                    float f = (k + 0.5f) / 6; var c = Vector3.Lerp(l.At(i, t * Netro.Track, -0.33f), l.At(i + 1, t * Netro.Track, -0.33f), f); var r = Vector3.Slerp(l.r[i], l.r[i + 1], f); pen.Box(sleeper, c, r, 2.42f, 0.17f, 0.25f, k); foreach (float q in new[] { -0.7525f, 0.7525f }) pen.Box(clip, c + r * q + Vector3.up * 0.17f, r, 0.30f, 0.025f, 0.13f, 0, false);
+                    float f = (k + 0.5f) / 6; var c = Vector3.Lerp(l.At(i, t * Netro.Track, -0.33f), l.At(i + 1, t * Netro.Track, -0.33f), f); var r = Vector3.Slerp(l.r[i], l.r[i + 1], f); pen.Soft(sleeper, c, r, 2.42f, 0.17f, 0.25f, k); foreach (float q in new[] { -0.7525f, 0.7525f }) pen.Box(clip, c + r * q + Vector3.up * 0.17f, r, 0.30f, 0.025f, 0.13f, 0, false);
                 }
                 Wires(l, i); if (l.on[i] == On.Ground) Edge(d, l, i, trough); if ((++n & 3) == 0) yield return null;
             }
@@ -242,7 +242,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int k in new[] { -1, 1 })
             {
                 // Lidded cable troughs along the cess.
-                if (k == 1 && !l.AtStop(i, 0) && !Netro.Shared(l, l.At(i, 4.6f, 0))) for (int q = 0; q < 4; q++) { var c = Vector3.Lerp(l.At(i, 4.3f, -0.34f), l.At(i + 1, 4.3f, -0.34f), (q + 0.5f) / 4); pen.Box(trough, c, l.u[i], 0.985f, 0.2f, 0.34f, q * 0.3f); }
+                if (k == 1 && !l.AtStop(i, 0) && !Netro.Shared(l, l.At(i, 4.6f, 0))) for (int q = 0; q < 4; q++) { var c = Vector3.Lerp(l.At(i, 4.3f, -0.34f), l.At(i + 1, 4.3f, -0.34f), (q + 0.5f) / 4); pen.Soft(trough, c, l.u[i], 0.985f, 0.2f, 0.34f, q * 0.3f); }
                 var f = k < 0 ? l.fenceL : l.fenceR; if (f[i] == 0 || i + 1 >= f.Length || f[i + 1] == 0) continue;
                 Vector3 a = l.At(i, k * f[i], 0), b = l.At(i + 1, k * f[i + 1], 0); var mid = (a + b) / 2; Vector3 G(Vector3 q) { q.y = Land.At(q.x, q.z); return q; } a = G(a); b = G(b); mid = G(mid); Pales(a, mid, i * 4); Pales(mid, b, i * 4 + 2);
             }
@@ -250,7 +250,7 @@ namespace HardGraft.Game.TownPlan
         void Pales(Vector3 a, Vector3 b, float u0)
         {
             const float h = 1.82f, tile = 1.55f; var m = TownMaterials.Get("Palisade"); float len = (b - a).magnitude, u = Mathf.Repeat(u0, tile); var up = Vector3.up * h; a.y -= 0.03f; b.y -= 0.03f;
-            pen.Face(m, a, b, b + up, a + up, new Vector2(u, 0), new Vector2(u + len, 0), new Vector2(u + len, tile * 0.998f), new Vector2(u, tile * 0.998f)); pen.Box(TownMaterials.Get("Steel"), a, (b - a).normalized, 0.07f, h - 0.1f, 0.07f);
+            pen.Face(m, a, b, b + up, a + up, new Vector2(u, 0), new Vector2(u + len, 0), new Vector2(u + len, tile * 0.998f), new Vector2(u, tile * 0.998f)); pen.Soft(NetroSkin.Galv, a, (b - a).normalized, 0.07f, h - 0.1f, 0.07f);
         }
     }
 

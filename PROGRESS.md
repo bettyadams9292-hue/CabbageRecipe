@@ -14,16 +14,25 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-1. **Launch the game once**: walk, drive and fight on the hills; walk up onto a platform, over a footbridge, down at Brack Central; watch a
-   train come in; frame rate. None of the hills or Netro has been played yet, only photographed in the editor. The PC ran out of memory
-   compiling on 26 Dec with Blender and Chrome open: close them first.
-2. **Rest of Netro**: people waiting and boarding, riding a train, next-train boards (`NetroTrains.Next` has the times), tickets, the seven
-   underground stations (still strips 62 m by 3.2 m), the depot's sidings, a safe way for the player to get back off the track.
-3. Lighting and weather (Part 14): station and train lights at night. 4. Stains under sills and gutters, if the pictures ask for them.
+1. **Finish the Netro polish** (Leeko, 26 Dec 13:33: "we gotta get this looking like the rest of the world"). Done: surfaces, glass, stairs, forecourts,
+   lamps, the seven underground stations. Still to look at closely: Kielder, Kirk Lane's bank and its rough grass, Ironbridge's yard, station
+   interiors above ground, the depot's sidings, the pitch of the footbridge undersides.
+2. **Launch the game once**: walk every new stair, ramp and terrace, the gates, an underground station; drive and fight on the hills; frame rate.
+   None of the hills or Netro has been played yet, only photographed in the editor.
+3. Boarding: "Board the train" prompts stand at the doors underground but nothing answers them yet. Lighting and weather (Part 14).
 The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **26 Dec 14:05, Netro brought up to the town's standard (editor pictures, not played):** sixteen textured surfaces of its own
+  (`Tools/Netro/surfaces.py`, then Hard Graft/Town/Make Netro materials): shuttered concrete, granite ballast, yellow tactile, ribbed copings,
+  glazed tile, terrazzo, slate, seat cloth and so on; `Netro/NetroSkin.cs` hands them out. Boxes have eased edges (`MeshPen.Soft`), curves are
+  smooth (`MeshPen.Smooth`). Glass carries a painted reflection, because the sky's own is a blank white, even at night. Station lamps join the
+  street lamps' pool after dark. **Stairs** (Leeko: "too steep"): one builder for all of them, `NetroStations.Stair`: risers about 150 mm, treads
+  300 to 350, never more than 12 between landings, guards, two handrails a side, marked edges, ribbed paving top and bottom; doors over 1.6 m up get
+  a terrace, stairs along the front and a lift, lower ones a flight and a 1 in 15 ramp. Footbridge stairs could not be reached (a railing ran
+  across them): opened. Hetton Heap's door was 1 m below the ground outside: bank dug back in `netro.py`. The seven underground stations rebuilt
+  (`Netro/NetroBelow.cs`, sizes and people in levels.json from `Tools/Netro/below.py`): longer (62 to 84 m) and wider, trains come and go.
 - **26 Dec 13:35, Netro above ground (editor pictures, not played):** a 6.7 km loop round the town and a second line over the river, almost all
   above ground, tunnel only under the middle. `Netro/NetroLine.cs` reads the route; `NetroWay.cs` draws track, viaducts on split piers,
   plate girder bridges, the teal truss over the river, abutments, tunnel mouths, masts, wires, fences; `NetroStations.cs` ten stations of

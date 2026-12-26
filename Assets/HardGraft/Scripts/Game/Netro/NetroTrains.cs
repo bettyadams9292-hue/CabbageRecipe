@@ -107,17 +107,27 @@ namespace HardGraft.Game.TownPlan
         /// <summary>For pictures in the editor: the trains near a point at a time, under a parent.</summary>
         public static GameObject Preview(float now, Vector3 eye) { var go = new GameObject("netro trains (preview)") { hideFlags = HideFlags.HideAndDontSave }; go.AddComponent<NetroTrains>().Run(now, eye, true); return go; }
 
+        /// <summary>A train moved by hand: the stations below ground run their own.</summary>
+        public sealed class Loose
+        {
+            readonly Train t; public Loose(Transform parent) { t = Assemble(parent, true); }
+            public void Show(bool on) { if (t.go.activeSelf != on) t.go.SetActive(on); }
+            /// <summary>Its middle and which way it faces, in its parent's space; its left-hand doors, 0 shut to 1 open.</summary>
+            public void Put(Vector3 mid, Vector3 to, float open) { float at = 29.98f; var turn = Quaternion.LookRotation(to); for (int i = 0; i < 5; i++) { t.car[i].localPosition = mid + to * (at - Long[i] / 2); t.car[i].localRotation = turn; at -= Long[i]; } foreach (var (leaf, way) in t.doors) leaf.localPosition = new Vector3(open > 0.001f ? -0.05f * Mathf.Clamp01(open * 6) : 0, 0, way * 0.66f * open); }
+        }
+
         // ------------------------------------------------------------------------------------------ building one
         static readonly Dictionary<string, GameObject> body = new Dictionary<string, GameObject>(); static readonly List<GameObject> stock = new List<GameObject>();
         static readonly float[] Two = { -3.35f, 2.05f }, TwoBack = { -2.05f, 3.35f }, One = { 0f }, Pair = { -2.9f, 2.9f };
         static float[] DoorsOf(int i) => i == 0 ? Two : i == 4 ? TwoBack : i == 2 ? Pair : One;   // eight a side
-        static Train Assemble(Transform parent)
+        static Train Assemble(Transform parent, bool under = false)
         {
             var t = new Train { go = new GameObject("netro train") }; t.go.transform.SetParent(parent, false); t.go.hideFlags = parent.gameObject.hideFlags;
+            below = under; string way = under ? "below " : "";
             for (int i = 0; i < 5; i++)
             {
-                var c = Copy("car" + i, () => Car(i), t.go.transform); t.car[i] = c.transform;
-                foreach (int k in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) { var leaf = Copy($"leaves{i}{k}{e}", () => Leaves(i, k, e), c.transform); if (k < 0) t.doors.Add((leaf.transform, e)); }
+                var c = Copy(way + "car" + i, () => Car(i), t.go.transform); t.car[i] = c.transform; foreach (float z in new[] { -3f, 3f }) { var lg = new GameObject("car light"); lg.transform.SetParent(c.transform, false); lg.transform.localPosition = V(0, 2.6f, z); var li = lg.AddComponent<Light>(); li.type = LightType.Point; li.range = 5.5f; li.intensity = 3.2f; li.color = new Color(1f, 0.95f, 0.87f); li.shadows = LightShadows.None; }
+                foreach (int k in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) { var leaf = Copy($"{way}leaves{i}{k}{e}", () => Leaves(i, k, e), c.transform); if (k < 0) t.doors.Add((leaf.transform, e)); }
             }
             return t;
         }
@@ -127,8 +137,8 @@ namespace HardGraft.Game.TownPlan
             var c = Instantiate(g, parent, false); c.name = id; c.hideFlags = parent.gameObject.hideFlags; c.transform.localPosition = Vector3.zero; c.transform.localRotation = Quaternion.identity; c.SetActive(true); return c;
         }
 
-        static Material Ink => StreetKit.Colour(Netro.Ink, 0.72f); static Material Cream => StreetKit.Colour(Netro.Cream, 0.62f); static Material Orange => StreetKit.Colour(Netro.Orange, 0.62f); static Material Under => StreetKit.Colour(new Color(0.045f, 0.045f, 0.05f), 0.15f); static Material Steel => StreetKit.Colour(new Color(0.42f, 0.42f, 0.44f), 0.6f);
-        static Material Pane => ModelStock.Tint(TownMaterials.Get("ClearGlass"), new Color(0.42f, 0.45f, 0.50f, 1.5f)); static Material Screen => StreetKit.Colour(new Color(0.02f, 0.025f, 0.032f), 0.93f); static Material Floor => StreetKit.Colour(new Color(0.20f, 0.21f, 0.23f), 0.25f); static Material Lamp => StreetKit.Colour(new Color(1f, 0.96f, 0.88f), 0.2f, true); static Material Red => StreetKit.Colour(new Color(0.95f, 0.06f, 0.04f), 0.3f, true); static Material Amber => StreetKit.Colour(new Color(1f, 0.55f, 0.10f), 0.2f, true); static Material Inner => StreetKit.Colour(new Color(0.80f, 0.79f, 0.76f), 0.3f);
+        static Material Ink => NetroSkin.Ink; static Material Cream => NetroSkin.Cream; static Material Orange => NetroSkin.Orange; static Material Under => NetroSkin.Paint(new Color(0.055f, 0.055f, 0.06f)); static Material Steel => NetroSkin.Get("Stainless");
+        static bool below; static Material Pane => NetroSkin.Get(below ? "TrainGlassBelow" : "TrainGlass"); static Material Screen => StreetKit.Colour(new Color(0.012f, 0.015f, 0.02f), 0.93f); static Material Floor => NetroSkin.Get("Rubber"); static Material Lamp => NetroSkin.Lamp; static Material Red => StreetKit.Colour(new Color(0.95f, 0.06f, 0.04f), 0.3f, true); static Material Amber => StreetKit.Colour(new Color(1f, 0.55f, 0.10f), 0.2f, true); static Material Inner => NetroSkin.Paint(new Color(0.82f, 0.81f, 0.78f)); static Material Roof => NetroSkin.Paint(new Color(0.62f, 0.62f, 0.60f)); static Material Cloth => NetroSkin.Get("Cloth");
 
         const float Sill = 1.62f, Head = 2.62f, Cant = 3.02f, W0 = 1.29f, W1 = 1.325f, W2 = 1.23f;
         static void Q(MeshPen pen, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 to) { if (Vector3.Dot(Vector3.Cross(d - a, b - a), to) < 0) pen.Face(m, b, a, d, c); else pen.Face(m, a, b, c, d); }
@@ -139,41 +149,45 @@ namespace HardGraft.Game.TownPlan
         {
             var pen = new MeshPen(); pen.Begin(Vector3.zero); float len = Long[i], z0 = -len / 2 + 0.06f, z1 = len / 2 - 0.06f; int cab = i == 0 ? 1 : i == 4 ? -1 : 0; float b0 = cab < 0 ? z0 + 2.1f : z0, b1 = cab > 0 ? z1 - 2.1f : z1; var doors = DoorsOf(i);
             void Side(Material m, int k, float a, float b, float x0, float y0, float x1, float y1) { if (b - a > 0.005f) Q(pen, m, V(k * x0, y0, a), V(k * x0, y0, b), V(k * x1, y1, b), V(k * x1, y1, a), V(k, 0.2f, 0)); }
+            void Round(Material m, int k, float a, float b, float x0, float y0, float nx0, float ny0, float x1, float y1, float nx1, float ny1) { if (b - a < 0.005f) return; Vector3 n0 = V(k * nx0, ny0, 0).normalized, n1 = V(k * nx1, ny1, 0).normalized; pen.Smooth(m, V(k * x0, y0, a), V(k * x0, y0, b), V(k * x1, y1, b), V(k * x1, y1, a), n0, n0, n1, n1, a); }
             foreach (int k in new[] { -1, 1 })
             {
                 // Between the doors: skirt, cream panel, stripe, a run of windows, then ink to the roof.
                 float a = b0; for (int n = 0; n <= doors.Length; n++)
                 {
-                    float b = n < doors.Length ? doors[n] - 0.70f : b1; Side(Ink, k, a, b, W0 - 0.02f, 0.36f, W0, 0.93f); Side(Cream, k, a, b, W0, 0.93f, W1, Sill - 0.13f); Side(Orange, k, a, b, W1, Sill - 0.13f, W1, Sill - 0.04f); Side(Ink, k, a, b, W1, Sill - 0.04f, W1, Sill); Side(Ink, k, a, b, W1, Head, W2, Cant);
-                    int w = Mathf.Max(1, Mathf.RoundToInt((b - a) / 1.45f)); float each = (b - a) / w; for (int q = 0; q < w; q++) { float p0 = a + each * q, p1 = p0 + each; Side(Ink, k, p0, p0 + 0.07f, W1, Sill, W1, Head); Side(Ink, k, p1 - 0.07f, p1, W1, Sill, W1, Head); if (p1 - p0 > 0.3f) { Side(Pane, k, p0 + 0.07f, p1 - 0.07f, W1 - 0.01f, Sill, W1 - 0.01f, Head); Q(pen, Pane, V(k * (W1 - 0.012f), Sill, p0 + 0.07f), V(k * (W1 - 0.012f), Sill, p1 - 0.07f), V(k * (W1 - 0.012f), Head, p1 - 0.07f), V(k * (W1 - 0.012f), Head, p0 + 0.07f), V(-k, 0, 0)); } }
+                    float b = n < doors.Length ? doors[n] - 0.70f : b1; Side(Ink, k, a, b, W0 - 0.02f, 0.36f, W0, 0.93f); Side(Cream, k, a, b, W0, 0.93f, W1, Sill - 0.13f); Side(Orange, k, a, b, W1, Sill - 0.13f, W1, Sill - 0.04f); Side(Ink, k, a, b, W1, Sill - 0.04f, W1, Sill); Round(Ink, k, a, b, W1, Head, 1, 0.06f, W2, Cant, 0.86f, 0.5f);
+                    int w = Mathf.Max(1, Mathf.RoundToInt((b - a) / 1.45f)); float each = (b - a) / w; for (int q = 0; q < w; q++) { float p0 = a + each * q, p1 = p0 + each; Side(Ink, k, p0, p0 + 0.07f, W1, Sill, W1, Head); Side(Ink, k, p1 - 0.07f, p1, W1, Sill, W1, Head); if (p1 - p0 > 0.3f) { { Vector3 g0 = V(k * (W1 - 0.01f), Sill, p0 + 0.07f), g1 = V(k * (W1 - 0.01f), Sill, p1 - 0.07f); if (k > 0) (g0, g1) = (g1, g0); var gh = Vector3.up * (Head - Sill); float gu = k * -g0.z + i * 11.3f, gw = Mathf.Abs(g1.z - g0.z); if (Vector3.Dot(Vector3.Cross(gh, g1 - g0), V(k, 0, 0)) < 0) (g0, g1) = (g1, g0); pen.Face(Pane, g0, g1, g1 + gh, g0 + gh, new Vector2(gu, 0), new Vector2(gu + gw, 0), new Vector2(gu + gw, Head - Sill), new Vector2(gu, Head - Sill)); } } }
+                    // Body panels are bolted on, and the skirt lifts off in lengths.
+                    for (float z = Mathf.Ceil(a / 1.45f) * 1.45f; z < b - 0.2f; z += 1.45f) if (z > a + 0.2f) { Side(NetroSkin.Rubber, k, z - 0.004f, z + 0.004f, W0 - 0.017f, 0.37f, W0 + 0.003f, 0.93f); Side(NetroSkin.Rubber, k, z - 0.003f, z + 0.003f, W0 + 0.003f, 0.93f, W1 + 0.003f, Sill - 0.13f); }
+                    if (n > 0) { pen.Soft(Under, V(k * (W1 - 0.005f), 1.28f, a + 0.16f), Vector3.forward, 0.12f, 0.17f, 0.03f); pen.Soft(Lamp, V(k * (W1 + 0.006f), 1.33f, a + 0.16f), Vector3.forward, 0.065f, 0.065f, 0.02f); }
                     // Inside: lining below the glass, a long seat with its back to the wall.
                     Q(pen, Inner, V(k * (W1 - 0.06f), 0.95f, a), V(k * (W1 - 0.06f), 0.95f, b), V(k * (W1 - 0.06f), Sill, b), V(k * (W1 - 0.06f), Sill, a), V(-k, 0, 0)); Q(pen, Inner, V(k * (W1 - 0.06f), Head, a), V(k * (W1 - 0.06f), Head, b), V(k * 0.98f, 2.96f, b), V(k * 0.98f, 2.96f, a), V(-k, -1, 0));
-                    if (b - a > 1.6f) { float mid = (a + b) / 2, run = b - a - 0.36f; pen.Box(Under, V(k * 1.0f, 0.95f, mid), Vector3.forward, run, 0.36f, 0.30f); int seats = Mathf.Max(1, Mathf.FloorToInt(run / 0.5f)); for (int q = 0; q < seats; q++) { float z = mid - run / 2 + run * (q + 0.5f) / seats; var cloth = q % 4 == 3 ? Orange : StreetKit.Colour(new Color(0.05f, 0.30f, 0.32f), 0.1f); pen.Box(cloth, V(k * 0.98f, 1.31f, z), Vector3.forward, run / seats - 0.03f, 0.09f, 0.46f); pen.Box(cloth, V(k * 1.2f, 1.40f, z), Vector3.forward, run / seats - 0.03f, 0.46f, 0.08f); } }
+                    if (b - a > 1.6f) { float mid = (a + b) / 2, run = b - a - 0.36f; pen.Soft(Under, V(k * 1.0f, 0.95f, mid), Vector3.forward, run, 0.36f, 0.30f); int seats = Mathf.Max(1, Mathf.FloorToInt(run / 0.5f)); for (int q = 0; q < seats; q++) { float z = mid - run / 2 + run * (q + 0.5f) / seats; var cloth = Cloth; pen.Soft(cloth, V(k * 0.98f, 1.31f, z), Vector3.forward, run / seats - 0.03f, 0.09f, 0.46f); pen.Soft(cloth, V(k * 1.2f, 1.40f, z), Vector3.forward, run / seats - 0.03f, 0.46f, 0.08f); } }
                     a = b + 1.40f;
                 }
                 foreach (float d in doors)
                 {
                     // Round each doorway: a dark step, a header with a light in it, and a pole and a glass screen each side.
-                    Side(Steel, k, d - 0.7f, d + 0.7f, W0, 0.86f, W0, 0.95f); Side(Ink, k, d - 0.7f, d + 0.7f, W0 - 0.02f, 0.36f, W0, 0.86f); Side(Ink, k, d - 0.7f, d + 0.7f, W1, 2.86f, W2, Cant); pen.Box(Amber, V(k * (W1 + 0.004f), 2.88f, d), Vector3.forward, 0.16f, 0.05f, 0.02f);
+                    Side(Steel, k, d - 0.7f, d + 0.7f, W0, 0.86f, W0, 0.95f); Side(Ink, k, d - 0.7f, d + 0.7f, W0 - 0.02f, 0.36f, W0, 0.86f); Side(Ink, k, d - 0.7f, d + 0.7f, W1, 2.86f, W2, Cant); pen.Soft(Amber, V(k * (W1 + 0.004f), 2.88f, d), Vector3.forward, 0.16f, 0.05f, 0.02f);
                     foreach (int e in new[] { -1, 1 }) { Q(pen, Ink, V(k * W1, 0.95f, d + e * 0.7f), V(k * (W1 - 0.14f), 0.95f, d + e * 0.7f), V(k * (W1 - 0.14f), 2.86f, d + e * 0.7f), V(k * W1, 2.86f, d + e * 0.7f), V(0, 0, -e)); pen.Lathe(Orange, V(k * 0.78f, 0.95f, d + e * 0.78f), 8, 0.018f, 0, 0.018f, 2.0f); }
                     pen.Lathe(Orange, V(0, 0.95f, d), 8, 0.02f, 0, 0.02f, 2.02f);
                 }
-                Side(Ink, k, b0, b1, W2, Cant, 0.86f, 3.33f); Side(Cream, k, b0, b1, 0.86f, 3.33f, 0, 3.43f);
+                Round(Ink, k, b0, b1, W2, Cant, 0.86f, 0.5f, 1.10f, 3.22f, 0.6f, 0.8f); Round(Ink, k, b0, b1, 1.10f, 3.22f, 0.6f, 0.8f, 0.86f, 3.33f, 0.3f, 0.95f); Round(Roof, k, b0, b1, 0.86f, 3.33f, 0.3f, 0.95f, 0, 3.43f, 0, 1);
             }
-            Q(pen, Floor, V(-1.26f, 0.95f, b0), V(1.26f, 0.95f, b0), V(1.26f, 0.95f, b1), V(-1.26f, 0.95f, b1), Vector3.up); Q(pen, Inner, V(-0.98f, 2.96f, b0), V(0.98f, 2.96f, b0), V(0.98f, 2.96f, b1), V(-0.98f, 2.96f, b1), Vector3.down); foreach (int k in new[] { -1, 1 }) pen.Box(Lamp, V(k * 0.55f, 2.925f, (b0 + b1) / 2), Vector3.forward, b1 - b0 - 0.5f, 0.03f, 0.11f);
+            Q(pen, Floor, V(-1.26f, 0.95f, b0), V(1.26f, 0.95f, b0), V(1.26f, 0.95f, b1), V(-1.26f, 0.95f, b1), Vector3.up); Q(pen, Inner, V(-0.98f, 2.96f, b0), V(0.98f, 2.96f, b0), V(0.98f, 2.96f, b1), V(-0.98f, 2.96f, b1), Vector3.down); foreach (int k in new[] { -1, 1 }) pen.Soft(Lamp, V(k * 0.55f, 2.925f, (b0 + b1) / 2), Vector3.forward, b1 - b0 - 0.5f, 0.03f, 0.11f);
             // Ends: a wall with a way through to the next car, in a rubber gangway.
             foreach (int e in new[] { -1, 1 })
             {
                 if (e == cab) continue; float z = e < 0 ? z0 : z1; foreach (int f in new[] { -1, 1 }) { foreach (int k in new[] { -1, 1 }) Q(pen, f == e ? Ink : Inner, V(k * 0.62f, 0.36f, z - (f == e ? 0 : e * 0.02f)), V(k * W1, 0.36f, z - (f == e ? 0 : e * 0.02f)), V(k * W2, Cant, z - (f == e ? 0 : e * 0.02f)), V(k * 0.62f, Cant, z - (f == e ? 0 : e * 0.02f)), V(0, 0, f)); Q(pen, f == e ? Ink : Inner, V(-W2, 2.95f, z), V(W2, 2.95f, z), V(0.8f, 3.36f, z), V(-0.8f, 3.36f, z), V(0, 0, f)); }
-                foreach (int k in new[] { -1, 1 }) pen.Box(Under, V(k * 0.70f, 0.75f, z + e * 0.03f), Vector3.forward, 0.18f, 2.25f, 0.14f); pen.Box(Under, V(0, 2.95f, z + e * 0.03f), Vector3.forward, 0.18f, 0.1f, 1.5f); pen.Box(Floor, V(0, 0.87f, z), Vector3.forward, 0.3f, 0.075f, 1.3f);
+                foreach (int k in new[] { -1, 1 }) pen.Soft(Under, V(k * 0.70f, 0.75f, z + e * 0.03f), Vector3.forward, 0.18f, 2.25f, 0.14f); pen.Soft(Under, V(0, 2.95f, z + e * 0.03f), Vector3.forward, 0.18f, 0.1f, 1.5f); pen.Soft(Floor, V(0, 0.87f, z), Vector3.forward, 0.3f, 0.075f, 1.3f);
             }
             if (cab != 0) Cab(pen, cab, cab > 0 ? b1 : b0, cab > 0 ? z1 : z0);
             // Underneath: boxes, bogies, wheels; on the roof: a cooler, and a pantograph on the middle car.
-            pen.Box(Under, V(0, 0.42f, 0), Vector3.forward, len * 0.36f, 0.46f, 2.3f); foreach (int e in new[] { -1, 1 })
+            pen.Soft(Under, V(0, 0.42f, 0), Vector3.forward, len * 0.36f, 0.46f, 2.3f); foreach (int e in new[] { -1, 1 })
             {
-                float c = e * len * 0.34f; foreach (int k in new[] { -1, 1 }) { pen.Box(Under, V(k * 1.02f, 0.26f, c), Vector3.forward, 2.3f, 0.26f, 0.16f); pen.Box(Under, V(k * 1.02f, 0.5f, c), Vector3.forward, 0.6f, 0.25f, 0.2f); foreach (float q in new[] { -0.85f, 0.85f }) Wheel(pen, V(k * 0.75f, 0.36f, c + q), k); }
+                float c = e * len * 0.34f; foreach (int k in new[] { -1, 1 }) { pen.Soft(Under, V(k * 1.02f, 0.26f, c), Vector3.forward, 2.3f, 0.26f, 0.16f); pen.Soft(Under, V(k * 1.02f, 0.5f, c), Vector3.forward, 0.6f, 0.25f, 0.2f); foreach (float q in new[] { -0.85f, 0.85f }) Wheel(pen, V(k * 0.75f, 0.36f, c + q), k); }
             }
-            pen.Box(Steel, V(0, 3.40f, -1.2f * (cab == 0 ? 1 : cab)), Vector3.forward, 2.6f, 0.24f, 1.5f); if (i == 2) Pantograph(pen);
+            pen.Soft(Steel, V(0, 3.40f, -1.2f * (cab == 0 ? 1 : cab)), Vector3.forward, 2.6f, 0.24f, 1.5f); if (i == 2) Pantograph(pen);
             // The name and the mark on the cream.
             float mark = i == 0 ? doors[0] - 1.6f : i == 4 ? doors[1] + 1.6f : 1.45f; if (i != 2) foreach (int k in new[] { -1, 1 }) Badge(pen, V(k * (W1 + 0.012f), 1.20f, mark), V(k, 0, 0), 0.46f);
             var go = pen.Finish("car", null, ShadowCastingMode.On); return go;
@@ -190,8 +204,8 @@ namespace HardGraft.Game.TownPlan
         }
         static void Pantograph(MeshPen pen)
         {
-            void Rod(Vector3 a, Vector3 b, float w) { var v = b - a; float l = v.magnitude; pen.Box(Steel, (a + b) / 2 - Vector3.up * w / 2, v / l, l, w, w); } foreach (int k in new[] { -1, 1 }) { pen.Lathe(Orange, V(k * 0.5f, 3.42f, -0.5f), 8, 0.05f, 0, 0.09f, 0.08f, 0.05f, 0.16f); pen.Lathe(Orange, V(k * 0.5f, 3.42f, 0.7f), 8, 0.05f, 0, 0.09f, 0.08f, 0.05f, 0.16f); Rod(V(k * 0.5f, 3.6f, -0.6f), V(k * 0.5f, 3.6f, 0.8f), 0.05f); Rod(V(k * 0.45f, 3.64f, 0.7f), V(k * 0.12f, 4.15f, -0.75f), 0.045f); Rod(V(k * 0.12f, 4.15f, -0.75f), V(k * 0.5f, 4.70f, 0.35f), 0.035f); }
-            foreach (float z in new[] { 0.25f, 0.45f }) pen.Box(Under, V(0, 4.70f, z), Vector3.right, 1.5f, 0.045f, 0.05f);
+            void Rod(Vector3 a, Vector3 b, float w) { var v = b - a; float l = v.magnitude; pen.Soft(Steel, (a + b) / 2 - Vector3.up * w / 2, v / l, l, w, w); } foreach (int k in new[] { -1, 1 }) { pen.Lathe(Orange, V(k * 0.5f, 3.42f, -0.5f), 8, 0.05f, 0, 0.09f, 0.08f, 0.05f, 0.16f); pen.Lathe(Orange, V(k * 0.5f, 3.42f, 0.7f), 8, 0.05f, 0, 0.09f, 0.08f, 0.05f, 0.16f); Rod(V(k * 0.5f, 3.6f, -0.6f), V(k * 0.5f, 3.6f, 0.8f), 0.05f); Rod(V(k * 0.45f, 3.64f, 0.7f), V(k * 0.12f, 4.15f, -0.75f), 0.045f); Rod(V(k * 0.12f, 4.15f, -0.75f), V(k * 0.5f, 4.70f, 0.35f), 0.035f); }
+            foreach (float z in new[] { 0.25f, 0.45f }) pen.Soft(Under, V(0, 4.70f, z), Vector3.right, 1.5f, 0.045f, 0.05f);
         }
         /// <summary>The front: an orange chin under one big dark screen that leans back into the roof.</summary>
         static void Cab(MeshPen pen, int f, float at, float tip)
@@ -202,9 +216,9 @@ namespace HardGraft.Game.TownPlan
             var to = V(0, 0.2f, f); Q(pen, Ink, N(-1, 0), N(1, 0), N(1, 1), N(-1, 1), to); Q(pen, Orange, N(-1, 1), N(1, 1), N(1, 2), N(-1, 2), to); Q(pen, Screen, N(-1, 2), N(1, 2), N(1, 3), N(-1, 3), V(0, 0.6f, f)); Q(pen, Ink, N(-1, 3), N(1, 3), N(1, 4), N(-1, 4), V(0, 0.8f, f)); Q(pen, Cream, N(-1, 4), N(1, 4), N(1, 5), N(-1, 5), V(0, 1, f * 0.4f));
             Q(pen, Inner, V(-W1, 0.95f, at - f * 0.01f), V(W1, 0.95f, at - f * 0.01f), V(W2, 2.96f, at - f * 0.01f), V(-W2, 2.96f, at - f * 0.01f), V(0, 0, -f));
             // Where it's going, in amber, and its lights: white in front, red behind.
-            var d = (N(-1, 3) + N(1, 3) + N(-1, 4) + N(1, 4)) / 4; pen.Box(Amber, d + V(0, -0.05f, f * 0.02f), Vector3.right, 0.95f, 0.12f, 0.03f);
-            foreach (int k in new[] { -1, 1 }) { pen.Box(f > 0 ? Lamp : Red, V(k * 0.76f, 1.30f, tip + f * 0.0f), Vector3.right, 0.40f, 0.09f, 0.05f); pen.Box(Screen, V(k * 0.76f, 1.27f, tip - f * 0.012f), Vector3.right, 0.48f, 0.15f, 0.045f); }
-            Badge(pen, V(0, 1.23f, tip + f * 0.02f), V(0, 0, f), 0.46f); pen.Box(Under, V(0, 0.42f, tip + f * 0.05f), Vector3.forward, 0.5f, 0.26f, 0.34f);
+            var d = (N(-1, 3) + N(1, 3) + N(-1, 4) + N(1, 4)) / 4; pen.Soft(Amber, d + V(0, -0.05f, f * 0.02f), Vector3.right, 0.95f, 0.12f, 0.03f);
+            foreach (int k in new[] { -1, 1 }) { pen.Soft(f > 0 ? Lamp : Red, V(k * 0.76f, 1.30f, tip + f * 0.0f), Vector3.right, 0.40f, 0.09f, 0.05f); pen.Soft(Screen, V(k * 0.76f, 1.27f, tip - f * 0.012f), Vector3.right, 0.48f, 0.15f, 0.045f); }
+            Badge(pen, V(0, 1.23f, tip + f * 0.02f), V(0, 0, f), 0.46f); pen.Soft(Under, V(0, 0.42f, tip + f * 0.05f), Vector3.forward, 0.5f, 0.26f, 0.34f);
         }
         /// <summary>All of one side's door leaves that slide the same way.</summary>
         static GameObject Leaves(int i, int k, int e)

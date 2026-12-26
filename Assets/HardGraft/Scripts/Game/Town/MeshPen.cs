@@ -91,6 +91,29 @@ namespace HardGraft.Game.TownPlan
             if (top) Face(m, d + h, c + h, b + h, a + h, u0, 0);
         }
 
+        /// <summary>A face with its own normal at each corner, for curves: which way round doesn't matter, the normals say where outside is.</summary>
+        public void Smooth(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd, float u0 = 0, float v0 = 0)
+        {
+            if (Vector3.Dot(Vector3.Cross(c - a, b - a) + Vector3.Cross(d - a, c - a), na + nb + nc + nd) < 0) { (a, b) = (b, a); (c, d) = (d, c); (na, nb) = (nb, na); (nc, nd) = (nd, nc); u0 = -u0; }
+            var p = Of(m); int k = p.v.Count; var along = (b - a).sqrMagnitude > 1e-9f ? (b - a).normalized : (c - d).normalized; float up = ((d - a).magnitude + (c - b).magnitude) / 2; var t = new Vector4(along.x, along.y, along.z, -1); float l0 = Vector3.Dot(b - a, along), s = Vector3.Dot(d - a, along), e = Vector3.Dot(c - a, along);
+            p.v.Add(a - origin); p.v.Add(b - origin); p.v.Add(c - origin); p.v.Add(d - origin); p.n.Add(na); p.n.Add(nb); p.n.Add(nc); p.n.Add(nd); for (int i = 0; i < 4; i++) p.t.Add(t); p.uv.Add(new Vector2(u0, v0)); p.uv.Add(new Vector2(u0 + l0, v0)); p.uv.Add(new Vector2(u0 + e, v0 + up)); p.uv.Add(new Vector2(u0 + s, v0 + up));
+            p.i.Add(k); p.i.Add(k + 2); p.i.Add(k + 1); p.i.Add(k); p.i.Add(k + 3); p.i.Add(k + 2);
+        }
+        /// <summary>The same box with its edges taken off, so they catch the light. Thin ones stay sharp.</summary>
+        public void Soft(Material m, Vector3 foot, Vector3 u, float length, float height, float thick, float u0 = 0, bool ends = true, bool top = true, float v0 = 0)
+        {
+            float least = Mathf.Min(length, Mathf.Min(height, thick)); if (least < 0.018f || !ends || !top) { Box(m, foot, u, length, height, thick, u0, ends, top, v0); return; }
+            float b = Mathf.Clamp(least * 0.16f, 0.003f, 0.022f); var side = Vector3.Cross(Vector3.up, u).normalized; float L = length / 2, T = thick / 2; Vector3 P(float x, float y, float z) => foot + u * x + Vector3.up * y + side * z; var n = Vector3.up; var cu = Vector3.Cross(side, Vector3.up).normalized; if (Vector3.Dot(cu, u) < 0) cu = -cu; var top1 = Vector3.Cross(u, side).normalized; if (top1.y < 0) top1 = -top1; float h = height - b;
+            foreach (int s in new[] { -1, 1 })
+            {
+                var ns = side * s; var ne = cu * s; Face2(m, P(-(L - b), 0, s * T), P(L - b, 0, s * T), P(L - b, h, s * T), P(-(L - b), h, s * T), ns, u0 + b, v0); Face2(m, P(s * L, 0, -(T - b)), P(s * L, 0, T - b), P(s * L, h, T - b), P(s * L, h, -(T - b)), ne, 0, v0);
+                Smooth(m, P(-(L - b), h, s * T), P(L - b, h, s * T), P(L - b, height, s * (T - b)), P(-(L - b), height, s * (T - b)), ns, ns, top1, top1, u0, v0 + h); Smooth(m, P(s * L, h, -(T - b)), P(s * L, h, T - b), P(s * (L - b), height, T - b), P(s * (L - b), height, -(T - b)), ne, ne, top1, top1, 0, v0 + h);
+                foreach (int e in new[] { -1, 1 }) { var nz = side * e; Vector3 a = P(s * (L - b), 0, e * T), c = P(s * L, 0, e * (T - b)), a1 = P(s * (L - b), h, e * T), c1 = P(s * L, h, e * (T - b)), t = P(s * (L - b), height, e * (T - b)); Smooth(m, a, c, c1, a1, nz, ne, ne, nz, u0, v0); Smooth(m, a1, c1, t, t, nz, ne, top1, top1, u0, v0 + h); }
+            }
+            Face2(m, P(-(L - b), height, -(T - b)), P(L - b, height, -(T - b)), P(L - b, height, T - b), P(-(L - b), height, T - b), top1, u0 + b, 0);
+        }
+        void Face2(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 to, float u0, float v0) { if (Vector3.Dot(Vector3.Cross(d - a, b - a), to) < 0) Face(m, b, a, d, c, -u0 - (b - a).magnitude, v0); else Face(m, a, b, c, d, u0, v0); }
+
         /// <summary>Something turned on a lathe: pairs of radius and height from the foot up.</summary>
         public void Lathe(Material m, Vector3 foot, int sides, params float[] rh)
         {

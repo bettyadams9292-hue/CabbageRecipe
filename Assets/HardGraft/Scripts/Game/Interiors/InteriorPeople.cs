@@ -21,7 +21,7 @@ namespace HardGraft.Game
 
         public static InteriorPeople Fill(LevelData.Level lv, GameObject root, Vector3 origin)
         {
-            if (lv?.raw?["house"]?["public"] == null || !(lv.raw["stations"] is JArray all)) return null;
+            bool netro = lv?.theme == "metro"; if (!netro && lv?.raw?["house"]?["public"] == null || !(lv.raw[netro ? "waiting" : "stations"] is JArray all)) return null;
             var lib = FindAnyObjectByType<CharacterLibrary>(); if (lib == null) return null; FightWorld.LoadMocap();
             var me = root.AddComponent<InteriorPeople>(); me.world = FindAnyObjectByType<FightWorld>(); int n = 0; var used = new HashSet<CharacterLibrary.Entry>();
             foreach (JObject s in all)

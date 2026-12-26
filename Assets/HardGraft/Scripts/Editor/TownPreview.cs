@@ -13,7 +13,16 @@ namespace HardGraft.EditorTools
     /// <summary>Pictures of the town without playing: builds the cells round each eye, photographs them, and clears up.</summary>
     public static class TownPreview
     {
-        public struct Shot { public string name; public Vector3 eye, look; public float fov, time; }
+        public struct Shot { public string name; public Vector3 eye, look; public float fov, time, hour; }
+        /// <summary>After dark, as DaylightSystem has it: moonlight, a dim sky, and the lamps round the eye lit. Gives back what puts the day back. (The town's own street lamps only light in the game.)</summary>
+        static System.Action Night(Vector3 eye)
+        {
+            var made = new List<GameObject>(); var suns = new List<(Light l, float i, Color c, Quaternion q)>(); foreach (var l in Object.FindObjectsByType<Light>()) if (l.type == LightType.Directional && l.enabled) { suns.Add((l, l.intensity, l.color, l.transform.rotation)); l.intensity *= 0.3f; l.color = new Color(0.55f, 0.62f, 0.85f); l.transform.rotation = Quaternion.Euler(35, l.transform.eulerAngles.y, 0); }
+            Color a = RenderSettings.ambientSkyColor, b = RenderSettings.ambientEquatorColor, c = RenderSettings.ambientGroundColor, f = RenderSettings.fogColor, al = RenderSettings.ambientLight; var tint = new Color(0.58f, 0.6f, 0.72f); RenderSettings.ambientSkyColor = a * tint; RenderSettings.ambientEquatorColor = b * tint; RenderSettings.ambientGroundColor = c * 0.7f; RenderSettings.ambientLight = al * tint; RenderSettings.fogColor = new Color(0.07f, 0.08f, 0.13f);
+            var sky = RenderSettings.skybox; float shine = sky != null && sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : 0; if (shine > 0) sky.SetFloat("_Exposure", shine * 0.1f); var near = new List<StreetLamp>(); foreach (var l in Resources.FindObjectsOfTypeAll<StreetLamp>()) if (l.gameObject.scene.IsValid() && (l.head - eye).sqrMagnitude < 80 * 80) near.Add(l); near.Sort((x, y) => (x.head - eye).sqrMagnitude.CompareTo((y.head - eye).sqrMagnitude));
+            for (int i = 0; i < Mathf.Min(12, near.Count); i++) { var g = new GameObject("night lamp") { hideFlags = HideFlags.HideAndDontSave }; made.Add(g); var l = g.AddComponent<Light>(); l.type = LightType.Spot; g.transform.position = near[i].head; g.transform.rotation = Quaternion.Euler(90, 0, 0); l.spotAngle = 140; l.innerSpotAngle = 60; l.color = new Color(1f, 0.914f, 0.81f); l.range = 16; l.intensity = 60; l.shadows = LightShadows.None; }
+            return () => { foreach (var g in made) Object.DestroyImmediate(g); foreach (var s in suns) { s.l.intensity = s.i; s.l.color = s.c; s.l.transform.rotation = s.q; } RenderSettings.ambientSkyColor = a; RenderSettings.ambientEquatorColor = b; RenderSettings.ambientGroundColor = c; RenderSettings.fogColor = f; RenderSettings.ambientLight = al; if (shine > 0) sky.SetFloat("_Exposure", shine); };
+        }
         /// <summary>From a street address: standing on the pavement opposite, or wherever asked, looking at the house.</summary>
         public static bool Address(string street, int no, out TownData.Plot plot)
         {
@@ -38,7 +47,7 @@ namespace HardGraft.EditorTools
                     if ((s.eye - built).sqrMagnitude > 60 * 60) { var sw = Stopwatch.StartNew(); cells = WorldStreaming.BuildAround(new Vector3(s.eye.x, 0, s.eye.z), within); built = s.eye; said.AppendLine($"{s.name}: built in {sw.Elapsed.TotalSeconds:0.0} s"); foreach (var l in cells.Stats) said.AppendLine($"   {l.name}: {l.built} cells, {l.failed} failed, {l.totalMs:0} ms, worst step {l.worstStepMs:0.0} ms"); }
                     if (far == null) { far = TownHorizon.Make(null); far.BuildNow(); said.AppendLine($"distant town: {far.Tiles} squares, {far.Triangles} triangles"); }
                     var cam = Eye(); far.See(cam); cam.targetTexture = rt; cam.transform.position = s.eye; cam.transform.LookAt(s.look); cam.fieldOfView = s.fov > 0 ? s.fov : 60;
-                    TownCars.Draw(cam, true); var trains = NetroTrains.Preview(s.time > 0 ? s.time : 400, s.eye); cam.Render(); Object.DestroyImmediate(trains); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
+                    TownCars.Draw(cam, true); var trains = NetroTrains.Preview(s.time > 0 ? s.time : 400, s.eye); var night = s.hour > 0 && (s.hour < 6 || s.hour >= 19) ? Night(s.eye) : null; cam.Render(); night?.Invoke(); Object.DestroyImmediate(trains); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
                     if (jpg) File.WriteAllBytes(Path.Combine(dir, s.name + ".jpg"), tex.EncodeToJPG(88)); else File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 }
             }
@@ -55,7 +64,7 @@ namespace HardGraft.EditorTools
         {
             const string list = "Logs/look/list.txt", to = "Logs/photos"; if (Application.isPlaying) { UnityEngine.Debug.LogWarning("[photos] stop the game first"); return; } if (!File.Exists(list)) return;
             var ci = System.Globalization.CultureInfo.InvariantCulture; var shots = new List<Shot>();
-            foreach (var line in File.ReadAllLines(list)) { var f = line.Split('|'); if (f.Length < 9 || line.StartsWith("#")) continue; float N(int i) => float.Parse(f[i], ci); var shot = At(f[0].Trim(), N(1), N(6), N(2), N(3), N(7), N(4), N(8));
+            foreach (var line in File.ReadAllLines(list)) { var f = line.Split('|'); if (f.Length < 9 || line.StartsWith("#")) continue; float N(int i) => float.Parse(f[i], ci); var shot = At(f[0].Trim(), N(1), N(6), N(2), N(3), N(7), N(4), N(8)); shot.hour = N(5);
                 // A tenth part asks for a train standing at that station: "at Northgate", or a railway time in seconds.
                 if (f.Length > 9) { var w = f[9].Trim(); if (float.TryParse(w, System.Globalization.NumberStyles.Float, ci, out float when)) shot.time = when; else foreach (var r in NetroTrains.Routes) foreach (var c in r.calls) if (shot.time == 0 && w == "at " + c.stop) shot.time = c.arrive + r.phase + 7 + r.every * 4; }
                 shots.Add(shot); }
