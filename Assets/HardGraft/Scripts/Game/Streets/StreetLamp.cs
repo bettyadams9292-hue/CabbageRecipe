@@ -81,7 +81,7 @@ namespace HardGraft.Game
         static Material Glow(Kind k)
         {
             if (glow[(int)k] != null) return glow[(int)k];
-            return glow[(int)k] = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "lamp glow " + k, enableInstancing = true, hideFlags = Application.isPlaying ? HideFlags.None : HideFlags.DontSave };
+            return glow[(int)k] = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "lamp glow " + k, enableInstancing = true, hideFlags = Application.isPlaying ? HideFlags.None : global::HardGraft.Game.Made.Kept };
         }
         /// <summary>For the editor's pictures: how brightly the lanterns themselves shine, and what colour a lamp's light is.</summary>
         public static void Lanterns(float on) { foreach (var k in new[] { Kind.Sodium, Kind.Led }) Glow(k).SetColor("_BaseColor", Color.Lerp(new Color(0.35f, 0.34f, 0.32f), Colour(k) * 4f, on)); }

@@ -15,14 +15,14 @@ namespace HardGraft.Game.TownPlan
         static Material mat, lit, mural;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { mat = null; lit = null; mural = null; }
         /// <summary>Each station's own enamel picture (Resources/World/NetroMurals.png, made by Tools/Netro/murals.py).</summary>
-        public static Material Murals { get { if (mural == null) { mural = new Material(StreetKit.Lit) { name = "netro murals", hideFlags = HideFlags.DontSave }; var t = Resources.Load<Texture2D>("World/NetroMurals"); if (t != null) t.anisoLevel = 8; mural.SetTexture("_BaseMap", t); mural.mainTexture = t; mural.SetFloat("_Smoothness", 0.72f); } return mural; } }
+        public static Material Murals { get { if (mural == null) { mural = new Material(StreetKit.Lit) { name = "netro murals", hideFlags = global::HardGraft.Game.Made.Kept }; var t = Resources.Load<Texture2D>("World/NetroMurals"); if (t != null) t.anisoLevel = 8; mural.SetTexture("_BaseMap", t); mural.mainTexture = t; mural.SetFloat("_Smoothness", 0.72f); } return mural; } }
         public static bool Mural(string n, out Rect uv) { int i = System.Array.IndexOf(names, n); uv = i >= 0 && i < 10 ? Px(i % 2 * 2048, i / 2 * 768, 2048, 768) : default; return i >= 0 && i < 10; }
         public static Material Printed { get { if (mat == null) mat = Make(false); return mat; } }
         /// <summary>The same, lit from behind: name boards, the map, the ticket machine's screen.</summary>
         public static Material Glowing { get { if (lit == null) lit = Make(true); return lit; } }
         static Material Make(bool glow)
         {
-            var t = Resources.Load<Texture2D>("World/NetroSigns"); if (t != null) { t.anisoLevel = 12; t.mipMapBias = -0.9f; } var m = new Material(StreetKit.Lit) { name = glow ? "netro signs, lit" : "netro signs", hideFlags = HideFlags.DontSave }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetFloat("_Smoothness", 0.45f);
+            var t = Resources.Load<Texture2D>("World/NetroSigns"); if (t != null) { t.anisoLevel = 12; t.mipMapBias = -0.9f; } var m = new Material(StreetKit.Lit) { name = glow ? "netro signs, lit" : "netro signs", hideFlags = global::HardGraft.Game.Made.Kept }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetFloat("_Smoothness", 0.45f);
             if (glow) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", new Color(0.42f, 0.42f, 0.42f)); } return m;
         }
         public static Rect Px(float x, float y, float w, float h) => new Rect((x + 1) / 4096, 1 - (y + h - 1) / 4096, (w - 2) / 4096, (h - 2) / 4096);

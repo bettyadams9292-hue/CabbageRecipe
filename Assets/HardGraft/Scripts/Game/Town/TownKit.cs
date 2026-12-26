@@ -103,7 +103,7 @@ namespace HardGraft.Game.TownPlan
         /// 0 give way, 1 zebra crossing ahead, 2 children, 3 parking. The plate is cut to its shape, 2.1 m up.</summary>
         static void Traffic(MeshPen p, int cell)
         {
-            if (traffic == null) { traffic = new Material(StreetKit.Lit) { name = "traffic signs", hideFlags = HideFlags.DontSave }; traffic.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/TrafficSigns")); traffic.SetFloat("_Smoothness", 0.45f); traffic.SetFloat("_AlphaClip", 1); traffic.SetFloat("_Cutoff", 0.5f); traffic.EnableKeyword("_ALPHATEST_ON"); traffic.SetOverrideTag("RenderType", "TransparentCutout"); traffic.renderQueue = 2450; }
+            if (traffic == null) { traffic = new Material(StreetKit.Lit) { name = "traffic signs", hideFlags = global::HardGraft.Game.Made.Kept }; traffic.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/TrafficSigns")); traffic.SetFloat("_Smoothness", 0.45f); traffic.SetFloat("_AlphaClip", 1); traffic.SetFloat("_Cutoff", 0.5f); traffic.EnableKeyword("_ALPHATEST_ON"); traffic.SetOverrideTag("RenderType", "TransparentCutout"); traffic.renderQueue = 2450; }
             float w = cell == 3 ? 0.50f : 0.64f, y = 2.05f, u0 = cell * 0.25f, u1 = u0 + 0.25f; p.Lathe(Paint(Grey, 0.4f), Vector3.zero, 10, 0.038f, 0, 0.038f, y + w * (cell == 0 ? 0.80f : 0.62f), 0, y + w * (cell == 0 ? 0.81f : 0.63f));
             foreach (int k in new[] { 1, -1 }) { float z = 0.044f + (k > 0 ? 0.006f : 0); Vector3 a = new Vector3(k * w / 2, y, z), b = new Vector3(-k * w / 2, y, z), up = Vector3.up * w; float v = k > 0 ? 0.5f : 0; p.Face(traffic, a, b, b + up, a + up, new Vector2(k > 0 ? u0 : u1, v), new Vector2(k > 0 ? u1 : u0, v), new Vector2(k > 0 ? u1 : u0, v + 0.5f), new Vector2(k > 0 ? u0 : u1, v + 0.5f)); }
             foreach (float q in new[] { 0.30f, 0.62f }) if (cell != 1 && cell != 2 || q < 0.5f) p.Box(Paint(Galv, 0.4f), new Vector3(0, y + w * q, 0.02f), Vector3.right, 0.10f, 0.03f, 0.045f);
@@ -113,7 +113,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>A shop's A-board, a metre high, chalked with what that trade has on (Resources/World/ShopBoards.png, eight across, two down).</summary>
         static void Chalkboard(MeshPen p, int cell)
         {
-            if (chalk == null) { chalk = new Material(StreetKit.Lit) { name = "chalkboards", hideFlags = HideFlags.DontSave }; chalk.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/ShopBoards")); chalk.SetFloat("_Smoothness", 0.12f); }
+            if (chalk == null) { chalk = new Material(StreetKit.Lit) { name = "chalkboards", hideFlags = global::HardGraft.Game.Made.Kept }; chalk.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/ShopBoards")); chalk.SetFloat("_Smoothness", 0.12f); }
             float u0 = cell % 8 / 8f, u1 = u0 + 0.125f, v0 = cell < 8 ? 0.5f : 0, v1 = v0 + 0.5f; var wood = TownMaterials.Get("Timber");
             foreach (int k in new[] { 1, -1 })
             {

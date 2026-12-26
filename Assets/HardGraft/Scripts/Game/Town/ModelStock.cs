@@ -28,7 +28,7 @@ namespace HardGraft.Game.TownPlan
             if (models.TryGetValue(id, out var m)) return m;
             if (id.StartsWith("made.")) return models[id] = TownKit.Make(id);
             if (id == "bramble" || id == "crop" || id.StartsWith("container.")) return models[id] = null;   // Cover/CoverMap.cs and TownContainers see to these
-            if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.prefab != null && !byId.ContainsKey(q.id)) byId[q.id] = q; }
+            if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.Has && !byId.ContainsKey(q.id)) byId[q.id] = q; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }
             m = new Model { id = id, entry = e, size = e.size };
             var norm = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale); var root = e.prefab.transform;
@@ -40,7 +40,8 @@ namespace HardGraft.Game.TownPlan
                 m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
             }
             if (Alive(e.role, id)) foreach (var p in m.parts) { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Living(p.mats[i], id); p.mats = ms; }
-            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw" or "ns051" or "ns052") Gateway(m, -2.16f, -1.24f); else if (id == "1g4et8iu") { Slab(m, 2.30f, 0.52f, (5.24f, 0.15f, 1.95f, 2.34f), (1.5f, 0.19f, 1.5f, 2.46f)); } else if (id == "ye9tf391") { Slab(m, 2.88f, 0.16f, (1.5f, 0.13f, 2.0f, 2.98f)); }
+            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw" or "ns051" or "ns052") Gateway(m, -2.16f, -1.24f); 
+            m.size.y = ModelFix.Y(id, m.size.y); foreach (var p in m.parts) { var x = Matrix4x4.TRS(p.at, p.turn, p.scale); p.mesh = ModelFix.Open(id, ModelFix.Storeys(id, p.mesh, x), x); }
             return models[id] = m;
         }
 
@@ -54,7 +55,7 @@ namespace HardGraft.Game.TownPlan
             {
                 if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var inside = new bool[v.Length]; float front = m.size.z / 2;
                 for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); inside[i] = q.x > x0 && q.x < x1 && q.y > 0.42f && q.y < 1.25f && q.z > front - 1.0f; }
-                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " gateway"; mesh.hideFlags = HideFlags.DontSave; bool any = false;
+                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " gateway"; mesh.hideFlags = global::HardGraft.Game.Made.Kept; bool any = false;
                 for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
                 {
                     var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) if (inside[t[i]] && inside[t[i + 1]] && inside[t[i + 2]]) { t[i + 1] = t[i + 2] = t[i]; any = true; }
@@ -74,7 +75,7 @@ namespace HardGraft.Game.TownPlan
             {
                 if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var low = new bool[v.Length]; var far = new bool[v.Length];
                 for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < top; far[i] = q.z > z; }
-                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " foot"; mesh.hideFlags = HideFlags.DontSave; bool any = false;
+                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " foot"; mesh.hideFlags = global::HardGraft.Game.Made.Kept; bool any = false;
                 for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
                 {
                     var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) { int a = t[i], b = t[i + 1], c = t[i + 2]; if (low[a] && low[b] && low[c] && (far[a] || far[b] || far[c])) { t[i + 1] = t[i + 2] = a; any = true; } }
@@ -95,7 +96,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var p in m.parts)
             {
                 var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var off = new bool[v.Length]; for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); off[i] = q.z > wall + 0.28f && q.y < m.size.y * 0.62f; }
-                var mesh = Object.Instantiate(p.mesh); mesh.name = Office + " cut"; mesh.hideFlags = HideFlags.DontSave;
+                var mesh = Object.Instantiate(p.mesh); mesh.name = Office + " cut"; mesh.hideFlags = global::HardGraft.Game.Made.Kept;
                 for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
                 {
                     var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) if (off[t[i]] || off[t[i + 1]] || off[t[i + 2]]) t[i + 1] = t[i + 2] = t[i];
@@ -129,7 +130,7 @@ namespace HardGraft.Game.TownPlan
                 if (!p.mesh.isReadable) { b.parts.Add(p); continue; }
                 var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var ring = new bool[v.Length]; var low = new bool[v.Length];
                 for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < 0.22f; ring[i] = low[i] && q.x * q.x + q.z * q.z > 0.36f * 0.36f; }
-                var mesh = Object.Instantiate(p.mesh); mesh.name = key; mesh.hideFlags = HideFlags.DontSave;
+                var mesh = Object.Instantiate(p.mesh); mesh.name = key; mesh.hideFlags = global::HardGraft.Game.Made.Kept;
                 // At every level of detail; a dropped triangle becomes a point, so the levels keep their places in the mesh.
                 for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
                 {
@@ -147,7 +148,7 @@ namespace HardGraft.Game.TownPlan
         {
             if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.IsKeywordEnabled("_ALPHATEST_ON") || m.renderQueue >= 2450) return m; if (aged.TryGetValue((m, age), out var a) && a != null) return a;
             if (building == null) building = Resources.Load<Shader>("Look/Building"); if (building == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise");
-            a = new Material(building) { name = m.name + " outside", hideFlags = HideFlags.DontSave, enableInstancing = true }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor"));
+            a = new Material(building) { name = m.name + " outside", hideFlags = global::HardGraft.Game.Made.Kept, enableInstancing = true }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor"));
             var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b); a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Age", age); a.SetTexture("_Noise", noise); return aged[(m, age)] = a;
         }
         static Shader living;
@@ -157,7 +158,7 @@ namespace HardGraft.Game.TownPlan
         {
             if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.renderQueue > 2450) return m; bool holes = m.IsKeywordEnabled("_ALPHATEST_ON"), ever = !id.StartsWith("nt") && id is not ("feci3pu0" or "ko64jaml") || id.StartsWith("ntyew") || id.StartsWith("ntpine") || id.StartsWith("ntholly"); float key = 4000 + (ever ? 1 : 0); if (aged.TryGetValue((m, key), out var a) && a != null) return a;
             if (living == null) living = Resources.Load<Shader>("Look/Living"); if (living == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise");
-            a = new Material(living) { name = m.name, hideFlags = HideFlags.DontSave, enableInstancing = true, renderQueue = m.renderQueue, doubleSidedGI = m.doubleSidedGI }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor")); var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b);
+            a = new Material(living) { name = m.name, hideFlags = global::HardGraft.Game.Made.Kept, enableInstancing = true, renderQueue = m.renderQueue, doubleSidedGI = m.doubleSidedGI }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor")); var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b);
             a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Cull", m.GetFloat("_Cull")); a.SetFloat("_Cutoff", m.GetFloat("_Cutoff")); a.SetFloat("_AlphaToMask", holes ? 1 : 0); if (holes) { a.EnableKeyword("_ALPHATEST_ON"); a.SetOverrideTag("RenderType", "TransparentCutout"); }
             // A tree all in one skin (bark and leaves on one sheet) shows by its colour which is which, so it turns too.
             bool whole = !holes && !id.StartsWith("nt"); a.SetFloat("_Turns", ever || !holes && !whole ? 0 : 1); a.SetFloat("_Flutter", holes ? 1 : whole ? 0.35f : 0); a.SetTexture("_Noise", noise); return aged[(m, key)] = a;
@@ -168,7 +169,7 @@ namespace HardGraft.Game.TownPlan
         {
             if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.renderQueue > 2450 || m.IsKeywordEnabled("_EMISSION") || m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")) return m; float key = 10 + Mathf.Round(rust * 20) + Mathf.Round(green * 20) * 100; if (aged.TryGetValue((m, key), out var a) && a != null) return a;
             if (worn == null) worn = Resources.Load<Shader>("Look/Worn"); if (worn == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise"); bool holes = m.IsKeywordEnabled("_ALPHATEST_ON");
-            a = new Material(worn) { name = m.name, hideFlags = HideFlags.DontSave, enableInstancing = true, renderQueue = m.renderQueue, doubleSidedGI = m.doubleSidedGI }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor")); var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b);
+            a = new Material(worn) { name = m.name, hideFlags = global::HardGraft.Game.Made.Kept, enableInstancing = true, renderQueue = m.renderQueue, doubleSidedGI = m.doubleSidedGI }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor")); var b = m.GetTexture("_BumpMap"); if (b != null) a.SetTexture("_BumpMap", b);
             a.SetFloat("_BumpScale", m.GetFloat("_BumpScale")); a.SetFloat("_Smoothness", m.GetFloat("_Smoothness")); a.SetFloat("_Cull", m.GetFloat("_Cull")); a.SetFloat("_Cutoff", m.GetFloat("_Cutoff")); a.SetFloat("_AlphaToMask", holes ? 1 : 0); if (holes) { a.EnableKeyword("_ALPHATEST_ON"); a.SetOverrideTag("RenderType", "TransparentCutout"); } a.SetFloat("_Rust", rust); a.SetFloat("_Green", green); a.SetTexture("_Noise", noise); return aged[(m, key)] = a;
         }
         /// <summary>What weather does to a sort of thing: how much it rusts and how green it goes; none for what's alive, new or glass.</summary>
@@ -187,7 +188,7 @@ namespace HardGraft.Game.TownPlan
             if (m == null || (c.r > 0.996f && c.g > 0.996f && c.b > 0.996f)) return m;
             var key = (m, (Color32)c);
             if (tints.TryGetValue(key, out var t) && t != null) return t;
-            t = new Material(m) { name = m.name + " tint", hideFlags = HideFlags.DontSave }; t.SetColor("_BaseColor", m.GetColor("_BaseColor") * c); t.enableInstancing = true;
+            t = new Material(m) { name = m.name + " tint", hideFlags = global::HardGraft.Game.Made.Kept }; t.SetColor("_BaseColor", m.GetColor("_BaseColor") * c); t.enableInstancing = true;
             return tints[key] = t;
         }
 

@@ -23,7 +23,7 @@ namespace HardGraft.Game.Cover
             public void Flat(Vector3 a, Vector3 b, Vector3 d, Vector3 outward) { var m = Vector3.Cross(b - a, d - a).normalized; if (Vector3.Dot(m, outward) < 0) { (b, d) = (d, b); m = -m; } Tri(Dot(a, m), Dot(b, m), Dot(d, m)); }
             public Mesh Done(string name)
             {
-                var m = new Mesh { name = name, hideFlags = HideFlags.DontSave, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; m.SetVertices(v); m.SetNormals(n); m.SetColors(c); m.SetUVs(0, r); m.SetTriangles(t, 0, false); m.bounds = new Bounds(Vector3.zero, Vector3.one * 10000); m.UploadMeshData(true); return m;
+                var m = new Mesh { name = name, hideFlags = global::HardGraft.Game.Made.Kept, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; m.SetVertices(v); m.SetNormals(n); m.SetColors(c); m.SetUVs(0, r); m.SetTriangles(t, 0, false); m.bounds = new Bounds(Vector3.zero, Vector3.one * 10000); m.UploadMeshData(true); return m;
             }
         }
         static System.Random rnd; static float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a); static float R() => (float)rnd.NextDouble();

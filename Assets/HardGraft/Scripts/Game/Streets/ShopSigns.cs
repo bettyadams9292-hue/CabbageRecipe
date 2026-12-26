@@ -91,144 +91,20 @@ namespace HardGraft.Game
 
         // ------------------------------------------------------------------------------------------ lettering
 
-        static readonly Dictionary<string, Material> signMats = new Dictionary<string, Material>();
-        static Font font;
-
         /// <summary>
-        /// A board with <paramref name="text"/> lettered on its face in the brand's colours, <paramref name="w"/> by
-        /// <paramref name="h"/> metres, centred at <paramref name="centre"/> (local), its face looking down local −Z (at the road).
+        /// A signboard <paramref name="w"/> by <paramref name="h"/> metres, centred at <paramref name="centre"/> (local) with its face looking down local −Z (at the road): a tray with its edges
+        /// folded back, a painted margin, and the words on it in letters that stand out (Town/Letters.cs), in the typeface the brand book gives.
         /// </summary>
-        public static GameObject Board(Transform parent, string text, Color bg, Color fg, Vector3 centre, float w, float h, float depth = 0.08f, bool glow = false, bool stripe = false, Color? accent = null)
+        public static GameObject Board(Transform parent, string text, Color bg, Color fg, Vector3 centre, float w, float h, float depth = 0.08f, bool glow = false, bool stripe = false, Color? accent = null, string typeface = null)
         {
-            var go = new GameObject("sign " + text);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = centre;
-            // The board itself.
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = "board";
-            Object.DestroyImmediate(box.GetComponent<Collider>());
-            box.transform.SetParent(go.transform, false);
-            box.transform.localScale = new Vector3(w, h, depth);
-            box.GetComponent<MeshRenderer>().sharedMaterial = StreetKit.Colour(bg * 0.8f, 0.3f);
-            // The lettered face, just proud of the board.
-            var face = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            face.name = "face";
-            Object.DestroyImmediate(face.GetComponent<Collider>());
-            face.transform.SetParent(go.transform, false);
-            face.transform.localPosition = new Vector3(0, 0, -depth / 2 - 0.004f);
-            // A quad faces −Z by default (its visible side looks down −Z), which is the road.
-            face.transform.localScale = new Vector3(w, h, 1);
-            face.GetComponent<MeshRenderer>().sharedMaterial = Lettered(text, bg, fg, w / Mathf.Max(0.05f, h), glow, stripe, accent ?? fg);
-            return go;
-        }
-
-        static Material Lettered(string text, Color bg, Color fg, float aspect, bool glow, bool stripe, Color accent)
-        {
-            string key = text + "|" + ColorUtility.ToHtmlStringRGB(bg) + ColorUtility.ToHtmlStringRGB(fg) + "|" + aspect.ToString("0.0") + glow + stripe;
-            if (signMats.TryGetValue(key, out var m) && m != null) return m;
-            var tex = Paint(text, bg, fg, aspect, stripe, accent);
-            m = new Material(StreetKit.Lit) { name = "sign " + text };
-            m.SetTexture("_BaseMap", tex);
-            m.mainTexture = tex;
-            m.SetColor("_BaseColor", Color.white);
-            m.SetFloat("_Smoothness", 0.35f);
-            if (glow)
-            {
-                m.EnableKeyword("_EMISSION");
-                m.SetTexture("_EmissionMap", tex);
-                m.SetColor("_EmissionColor", Color.white * 1.2f);
-            }
-            return signMats[key] = m;
-        }
-
-        /// <summary>Letter the text onto a texture: the builtin font's glyphs copied out of its atlas, centred, fitted to the board.</summary>
-        static Texture2D Paint(string text, Color bg, Color fg, float aspect, bool stripe, Color accent)
-        {
-            const int H = 96, Size = 64;
-            int W = Mathf.Clamp(Mathf.RoundToInt(H * aspect), 32, 2048);
-            var px = new Color32[W * H];
-            Color32 bgc = bg;
-            for (int i = 0; i < px.Length; i++) px[i] = bgc;
-            if (stripe) for (int y = 0; y < H / 9; y++) for (int x = 0; x < W; x++) px[y * W + x] = accent;
-
-            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font != null && !string.IsNullOrEmpty(text))
-            {
-                const FontStyle style = FontStyle.Bold;
-                font.RequestCharactersInTexture(text, Size, style);
-                var src = font.material != null ? font.material.mainTexture : null;
-                if (src != null)
-                {
-                    // The atlas isn't readable: copy it through a render texture.
-                    var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32);
-                    var prev = RenderTexture.active;
-                    Graphics.Blit(src, rt);
-                    RenderTexture.active = rt;
-                    var atlas = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
-                    atlas.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
-                    atlas.Apply();
-                    RenderTexture.active = prev;
-                    RenderTexture.ReleaseTemporary(rt);
-
-                    // Measure, then fit: as big as the board allows (letters may be condensed to 70% before shrinking).
-                    int adv = 0, top = 0, bottom = 0;
-                    var infos = new CharacterInfo[text.Length];
-                    for (int i = 0; i < text.Length; i++)
-                    {
-                        font.GetCharacterInfo(text[i], out infos[i], Size, style);
-                        adv += infos[i].advance;
-                        top = Mathf.Max(top, infos[i].maxY);
-                        bottom = Mathf.Min(bottom, infos[i].minY);
-                    }
-                    int glyphH = Mathf.Max(1, top - bottom);
-                    float scaleY = (H * 0.72f) / glyphH;
-                    float scaleX = scaleY;
-                    float room = W * 0.9f;
-                    if (adv * scaleX > room) scaleX = Mathf.Max(scaleY * 0.7f, room / adv);
-                    if (adv * scaleX > room) { float k = room / (adv * scaleX); scaleX *= k; scaleY *= k; }
-                    float penX = (W - adv * scaleX) / 2f;
-                    float baseY = (H - glyphH * scaleY) / 2f - bottom * scaleY + (stripe ? H / 18f : 0);
-                    bool alphaInA = AlphaChannelCarries(atlas);
-                    for (int i = 0; i < text.Length; i++)
-                    {
-                        var ci = infos[i];
-                        int gw = ci.maxX - ci.minX, gh = ci.maxY - ci.minY;
-                        if (gw > 0 && gh > 0)
-                        {
-                            int dx0 = Mathf.FloorToInt(penX + ci.minX * scaleX), dx1 = Mathf.CeilToInt(penX + ci.maxX * scaleX);
-                            int dy0 = Mathf.FloorToInt(baseY + ci.minY * scaleY), dy1 = Mathf.CeilToInt(baseY + ci.maxY * scaleY);
-                            for (int y = Mathf.Max(0, dy0); y < Mathf.Min(H, dy1); y++)
-                                for (int x = Mathf.Max(0, dx0); x < Mathf.Min(W, dx1); x++)
-                                {
-                                    float s = ((x + 0.5f - penX) / scaleX - ci.minX) / gw;
-                                    float t = ((y + 0.5f - baseY) / scaleY - ci.minY) / gh;
-                                    if (s < 0 || s > 1 || t < 0 || t > 1) continue;
-                                    var uv = Vector2.Lerp(Vector2.Lerp(ci.uvBottomLeft, ci.uvBottomRight, s), Vector2.Lerp(ci.uvTopLeft, ci.uvTopRight, s), t);
-                                    var c = atlas.GetPixelBilinear(uv.x, uv.y);
-                                    float a = alphaInA ? c.a : c.r;
-                                    if (a <= 0.01f) continue;
-                                    var d = (Color)px[y * W + x];
-                                    px[y * W + x] = Color.Lerp(d, fg, a);
-                                }
-                        }
-                        penX += ci.advance * scaleX;
-                    }
-                    if (Application.isPlaying) Object.Destroy(atlas); else Object.DestroyImmediate(atlas);
-                }
-            }
-            var tex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "sign " + text, wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 };
-            tex.SetPixels32(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
-        /// <summary>Whether the copied atlas carries coverage in alpha (else in red: some platforms copy Alpha8 as R8).</summary>
-        static bool AlphaChannelCarries(Texture2D atlas)
-        {
-            var p = atlas.GetPixels32();
-            int ones = 0, n = 0;
-            for (int i = 0; i < p.Length; i += 37) { n++; if (p[i].a > 250) ones++; }
-            return ones < n * 0.9f;
+            var go = new GameObject("sign " + text); go.transform.SetParent(parent, false); go.transform.localPosition = centre; go.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            var j = new TownPlan.Joinery(); float z = depth / 2; bool big = h >= 0.3f; j.Ink(bg, 0.45f, glow ? 0.25f : 0); j.Box(-w / 2, w / 2, -h / 2, h / 2, -z, z, big ? 0.012f : 0.003f);
+            // The back, for one that's seen from behind.
+            j.Quad(new Vector3(w / 2, -h / 2, -z), new Vector3(-w / 2, -h / 2, -z), new Vector3(-w / 2, h / 2, -z), new Vector3(w / 2, h / 2, -z), Vector3.back);
+            if (big) { float m = Mathf.Min(0.05f, h * 0.09f), t = 0.009f, a = w / 2 - m, b = h / 2 - m; j.Ink(Color.Lerp(bg, fg, 0.65f), 0.45f, glow ? 0.4f : 0); j.Box(-a, a, -b, -b + t, 0, z + 0.003f, 0.001f); j.Box(-a, a, b - t, b, 0, z + 0.003f, 0.001f); j.Box(-a, -a + t, -b, b, 0, z + 0.003f, 0.001f); j.Box(a - t, a, -b, b, 0, z + 0.003f, 0.001f); }
+            if (stripe) { j.Ink(accent ?? fg, 0.45f, glow ? 0.4f : 0); j.Box(-w / 2 + 0.01f, w / 2 - 0.01f, -h / 2 + 0.02f, -h / 2 + 0.02f + h * 0.09f, 0, z + 0.004f, 0.001f); }
+            var edge = fg.grayscale > 0.5f ? Color.Lerp(fg, bg, 0.55f) : Color.Lerp(fg, Color.white, 0.25f); TownPlan.Letters.Write(j, typeface ?? (big ? "heavy" : "plain"), text, 0, stripe ? h * 0.05f : 0, z, h * (big ? 0.50f : 0.58f), Mathf.Clamp(h * 0.05f, 0.001f, 0.03f), w * 0.90f, fg, edge, glow ? 1.1f : 0, big ? 0.03f : 0.06f);
+            j.Finish("board", go.transform, big); return go;
         }
     }
 }

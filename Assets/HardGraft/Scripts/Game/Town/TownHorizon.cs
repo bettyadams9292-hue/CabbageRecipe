@@ -81,7 +81,7 @@ namespace HardGraft.Game.TownPlan
         IEnumerator BuildAll()
         {
             var d = TownData.Load(); if (d == null) yield break;
-            if (mat == null) { var s = Resources.Load<Shader>("Look/Distant"); if (s == null) { Debug.LogWarning("[town] no Look/Distant shader"); yield break; } mat = new Material(s) { name = "distant town", hideFlags = HideFlags.DontSave }; }
+            if (mat == null) { var s = Resources.Load<Shader>("Look/Distant"); if (s == null) { Debug.LogWarning("[town] no Look/Distant shader"); yield break; } mat = new Material(s) { name = "distant town", hideFlags = global::HardGraft.Game.Made.Kept }; }
             var kinds = new Color[d.kinds.Length]; for (int i = 0; i < kinds.Length; i++) kinds[i] = Land(d.kinds[i]);
             var size = new Vector3[d.names.Length]; for (int i = 0; i < size.Length; i++) size[i] = new Vector3(-1, 0, 0);
             int x0 = Mathf.FloorToInt((d.gx - 700) / Tile), x1 = Mathf.FloorToInt((d.gx + d.gw + 700) / Tile), z0 = Mathf.FloorToInt((d.gz - 800) / Tile), z1 = Mathf.FloorToInt((d.gz + d.gh + 700) / Tile);

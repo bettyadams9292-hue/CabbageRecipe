@@ -26,18 +26,18 @@ namespace HardGraft.Game.TownPlan
         static Dictionary<string, List<Pane>> Panes()
         {
             if (panes != null) return panes; panes = new Dictionary<string, List<Pane>>(); var t = Resources.Load<TextAsset>("World/shopglass"); if (t == null) return panes;
-            foreach (var line in t.text.Split('\n')) { var f = line.Trim().Split(' '); if (f.Length < 6) continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); if (!panes.TryGetValue(f[0], out var l)) panes[f[0]] = l = new List<Pane>(); l.Add(new Pane { u0 = N(1), v0 = N(2), u1 = N(3), v1 = N(4), z = N(5) }); }
+            foreach (var line in t.text.Split('\n')) { var f = line.Trim().Split(' '); if (f.Length < 6) continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); if (!panes.TryGetValue(f[0], out var l)) panes[f[0]] = l = new List<Pane>(); l.Add(new Pane { u0 = N(1), v0 = ModelFix.Y(f[0], N(2)), u1 = N(3), v1 = ModelFix.Y(f[0], N(4)), z = N(5) }); }
             return panes;
         }
         static Material Make(string name)
         {
-            var tex = Resources.Load<Texture2D>("World/ShopDisplays"); var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name, hideFlags = HideFlags.DontSave }; m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", new Color(0.62f, 0.64f, 0.66f)); m.SetFloat("_Smoothness", 0.86f); m.SetFloat("_Metallic", 0);
+            var tex = Resources.Load<Texture2D>("World/ShopDisplays"); var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name, hideFlags = global::HardGraft.Game.Made.Kept }; m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", new Color(0.62f, 0.64f, 0.66f)); m.SetFloat("_Smoothness", 0.86f); m.SetFloat("_Metallic", 0);
             m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetTexture("_EmissionMap", tex); m.SetColor(Emission, new Color(0.22f, 0.21f, 0.19f)); return m;
         }
         /// <summary>The lights inside, by the hour (called with everybody else's windows).</summary>
         public static void Hour(float h, float dark)
         {
-            if (day == null) return; bool open = h >= 8 && h < 18.5f, evening = h >= 7 && h < 23.5f; float up = Mathf.Lerp(0.22f, 0.75f, dark);
+            Shader.SetGlobalFloat("_HGShops", dark * (h >= 6.5f && h < 23.5f ? 1 : 0.12f)); if (day == null) return; bool open = h >= 8 && h < 18.5f, evening = h >= 7 && h < 23.5f; float up = Mathf.Lerp(0.22f, 0.75f, dark);
             day.SetColor(Emission, new Color(1, 0.95f, 0.86f) * (open ? up : 0.015f)); late.SetColor(Emission, new Color(1, 0.93f, 0.80f) * (evening ? up : 0.015f));
         }
 
@@ -51,7 +51,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>What's in the window of a shop on the fight streets, put on the building itself.</summary>
         public static void Dress(Transform building, string id, string trade, uint seed, bool mirror)
         {
-            if (!Panes().TryGetValue(id, out var list)) { if (trade != null && told.Add(id)) Debug.Log("[shop windows] none measured on " + id); return; } if (day == null) { day = Make("shop window"); late = Make("late shop window"); } int k = id == "xxjwcyov" ? 16 + (int)(seed % 5) : string.IsNullOrEmpty(trade) ? seed % 7 == 0 ? 21 : (int)(seed / 7 % 16) : Display(trade); var pen = new MeshPen(); pen.Begin(Vector3.zero); int n = 0;
+            if (ModelFix.Shop(id)) return; if (!Panes().TryGetValue(id, out var list)) { if (trade != null && told.Add(id)) Debug.Log("[shop windows] none measured on " + id); return; } if (day == null) { day = Make("shop window"); late = Make("late shop window"); } int k = id == "xxjwcyov" ? 16 + (int)(seed % 5) : string.IsNullOrEmpty(trade) ? seed % 7 == 0 ? 21 : (int)(seed / 7 % 16) : Display(trade); var pen = new MeshPen(); pen.Begin(Vector3.zero); int n = 0;
             foreach (var q in list)
             {
                 float tall = q.v1 - q.v0, share = Mathf.Min(1, (q.u1 - q.u0) / tall * 0.75f), left = list.Count == 1 || k is 21 or 22 ? (1 - share) / 2 : n == 0 ? 0 : 1 - share, cx = (k % 4) * 0.25f, cy = 1 - (k / 4 + 1) / 6f; const float e = 0.002f; n++; float a = mirror ? -q.u1 : q.u0, b = mirror ? -q.u0 : q.u1;
@@ -59,6 +59,8 @@ namespace HardGraft.Game.TownPlan
             }
             var go = pen.Finish("shop window", building, ShadowCastingMode.Off); if (go != null) go.transform.localPosition = Vector3.zero;
         }
+        /// <summary>The sheet of shops as lit at this hour, for one of its pictures (ShopFit puts it behind the glass).</summary>
+        public static Material Lit(int cell) { if (day == null) { day = Make("shop window"); late = Make("late shop window"); } return Late(cell) ? late : day; }
         static bool Late(int cell) => cell is 2 or 5 or 9 or 14 or 3;
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
@@ -67,7 +69,7 @@ namespace HardGraft.Game.TownPlan
             pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool any = false;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; bool office = id == "xxjwcyov"; if (!all.TryGetValue(id, out var list)) continue;   // (one shop in fifteen stands empty, to let)
+                var p = d.plots[i]; string id = d.models[p.model]; bool office = id == "xxjwcyov"; if (ModelFix.Shop(id) || !all.TryGetValue(id, out var list)) continue;   // (one shop in fifteen stands empty, to let)
                 int k = office ? 16 + TownShopSigns.Office(p) : TownBuildings.Hash(p.seed, 421) % 100 < 7 ? 21 : Display(TownShopSigns.Trade(d, p) ?? "STORE"); var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, 0.01f, p.house.y); var m = Late(k) ? late : day; int n = 0;
                 foreach (var q in list)
                 {

@@ -135,7 +135,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>What was drawn, as a model for ModelStock.</summary>
         public ModelStock.Model Stock(string id, string role)
         {
-            var mesh = Mesh(id, out var mats); if (mesh == null) return null; mesh.hideFlags = HideFlags.DontSave; var b = mesh.bounds;
+            var mesh = Mesh(id, out var mats); if (mesh == null) return null; mesh.hideFlags = global::HardGraft.Game.Made.Kept; var b = mesh.bounds;
             var m = new ModelStock.Model { id = id, size = b.size, entry = new HGAssetLibrary.Entry { id = id, name = id, role = role, size = b.size } };
             m.parts.Add(new ModelStock.Part { mesh = mesh, mats = mats.ToArray(), at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return m;
         }

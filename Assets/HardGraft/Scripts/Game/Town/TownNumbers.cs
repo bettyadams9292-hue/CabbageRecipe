@@ -30,7 +30,7 @@ namespace HardGraft.Game.TownPlan
             {
                 var f = line.Trim().Split(' '); if (f.Length < 7) continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture);
                 if (!places.TryGetValue(f[0], out var l)) places[f[0]] = l = new List<Place>();
-                l.Add(new Place { doorX = N(1), at = new Vector3(N(2), N(3), N(4)), w = N(5), h = N(6) });
+                l.Add(new Place { doorX = N(1), at = new Vector3(N(2), ModelFix.Y(f[0], N(3)), N(4)), w = N(5), h = N(6) });
             }
             return places;
         }
@@ -44,7 +44,7 @@ namespace HardGraft.Game.TownPlan
             pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool drew = false; int n = 0;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; if (p.no <= 0 || !all.TryGetValue(d.models[p.model], out var list)) continue;
+                var p = d.plots[i]; if (p.no <= 0 || ModelFix.Shop(d.models[p.model]) || !all.TryGetValue(d.models[p.model], out var list)) continue;
                 var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y); var street = (p.f1 - p.f0).normalized; float width = (p.f1 - p.f0).magnitude;
                 doors.Clear(); foreach (var q in list) { var w = house + turn * new Vector3(q.doorX, 0, 0); float s = Vector2.Dot(new Vector2(w.x, w.z) - p.f0, street); if (p.half == 0 || (s > 0 && s < width)) doors.Add((s, q)); }
                 doors.Sort((a, b) => a.along.CompareTo(b.along));

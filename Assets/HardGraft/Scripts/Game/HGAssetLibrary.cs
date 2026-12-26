@@ -34,7 +34,26 @@ namespace HardGraft.Game
             /// <summary>What it is to the game ("facade.semi"); empty if it has no role yet (it can still be found by name).</summary>
             public string role;
             /// <summary>The imported model (the FBX's root).</summary>
-            public GameObject prefab;
+            public GameObject prefab
+            {
+                get
+                {
+                    if (direct != null) return direct; if (!stored) return null; if (loaded != null) return loaded;
+                    float from = Time.realtimeSinceStartup; var r = Resources.Load<HGModelRef>(HGModelRef.Folder + id); if (r == null) return null; loaded = r.prefab;
+                    float ms = (Time.realtimeSinceStartup - from) * 1000; if (Application.isPlaying) { Loads++; LoadMs += ms; if (ms > 12 && Time.timeSinceLevelLoad > 12) Debug.Log($"[models] {id} {name} loaded late: {ms:0} ms"); }
+                    return loaded;
+                }
+                set => direct = value;
+            }
+            /// <summary>The link itself, in the library as it's written (Resources/HGAssetLibrary.asset). The list the game opens has none: see <see cref="Load"/>.</summary>
+            [UnityEngine.Serialization.FormerlySerializedAs("prefab")] public GameObject direct;
+            /// <summary>There's a model, kept by itself in Resources/Models until it's asked for.</summary>
+            public bool stored;
+            [NonSerialized] GameObject loaded;
+            /// <summary>Whether there's a model at all, without loading it. Ask this, not prefab, when going through the whole list.</summary>
+            public bool Has => stored || direct != null;
+            /// <summary>Fetch it in the background, for something that'll want it soon.</summary>
+            public System.Collections.IEnumerator Fetch() { if (!stored || direct != null || loaded != null) yield break; var q = Resources.LoadAsync<HGModelRef>(HGModelRef.Folder + id); yield return q; if (q.asset is HGModelRef r && loaded == null) loaded = r.prefab; }
             /// <summary>Uniform scale to real-world metres.</summary>
             public float scale = 1f;
             /// <summary>Turn about Y, degrees, applied after scale, so the front faces +Z.</summary>
@@ -51,16 +70,23 @@ namespace HardGraft.Game
 
         public List<Entry> entries = new List<Entry>();
 
+        /// <summary>Models fetched on the spot this play, and how long that took.</summary>
+        public static int Loads; public static float LoadMs;
         static HGAssetLibrary cached;
         Dictionary<string, List<Entry>> byRole;
         Dictionary<string, Entry> byName;
 
-        /// <summary>The library (Resources/HGAssetLibrary).</summary>
+        /// <summary>
+        /// The list of models. The library as written links to all 888 with their textures, some 9 GB that come into memory as soon as it's opened, so the game
+        /// opens a copy of the list without the links (Resources/Models/index, made by Editor/ModelIndex.cs) and each model comes in when it's first wanted.
+        /// </summary>
         public static HGAssetLibrary Load()
         {
-            if (cached == null) cached = Resources.Load<HGAssetLibrary>("HGAssetLibrary");
+            if (cached == null) { cached = Resources.Load<HGAssetLibrary>(HGModelRef.Folder + "index"); if (cached == null) cached = Resources.Load<HGAssetLibrary>("HGAssetLibrary"); }
             return cached;
         }
+        public static void Forget() => cached = null;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { cached = null; Loads = 0; LoadMs = 0; }
 
         void Index()
         {
@@ -69,7 +95,7 @@ namespace HardGraft.Game
             byName = new Dictionary<string, Entry>();
             foreach (var e in entries)
             {
-                if (e == null || e.prefab == null || !e.usable) continue;
+                if (e == null || !e.Has || !e.usable) continue;
                 if (!string.IsNullOrEmpty(e.role))
                 {
                     if (!byRole.TryGetValue(e.role, out var l)) byRole[e.role] = l = new List<Entry>();
@@ -123,7 +149,7 @@ namespace HardGraft.Game
             norm.localRotation = Quaternion.Euler(0, e.yaw, 0);
             norm.localScale = Vector3.one * (e.scale * fit);
             var model = Instantiate(e.prefab, norm, false);
-            model.name = "model";
+            model.name = "model"; if (fit == 1f) TownPlan.ModelFix.On(holder.transform, e.id, false);   // storeys the right height
             return holder;
         }
     }

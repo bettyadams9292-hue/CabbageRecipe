@@ -195,7 +195,7 @@ namespace HardGraft.Game
                 var t = m.GetTriangles(0); for (int i = 0; i < t.Length; i++) t[i] += first; tris.Add(t); g.parts.Add(k);
             }
             if (g.parts.Count < 2 || w.Count != v.Count || !g.parts.Contains(System.Array.IndexOf(skins, body))) { g.parts.Clear(); return g; }
-            var mesh = new Mesh { name = body.sharedMesh.name + " (one skin)", hideFlags = HideFlags.DontSave, indexFormat = v.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            var mesh = new Mesh { name = body.sharedMesh.name + " (one skin)", hideFlags = global::HardGraft.Game.Made.Kept, indexFormat = v.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(tan); mesh.SetUVs(0, uv); mesh.SetColors(col); mesh.boneWeights = w.ToArray(); mesh.bindposes = bind; mesh.subMeshCount = tris.Count;
             for (int i = 0; i < tris.Count; i++) mesh.SetTriangles(tris[i], i, false);
             mesh.RecalculateBounds(); mesh.UploadMeshData(true); g.mesh = mesh; return g;

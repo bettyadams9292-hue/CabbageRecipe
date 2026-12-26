@@ -43,7 +43,7 @@ namespace HardGraft.Game.World
         /// <summary>Give the shaders the lie of the land, for what they stand on it themselves (Cover/Cover.shader).</summary>
         public static void Show()
         {
-            if (!Ready()) { Shader.SetGlobalVector(SheetSize, Vector4.zero); return; } if (sheet == null) { sheet = new Texture2D(nx, nz, TextureFormat.R16, false, true) { name = "lie of the land", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave }; sheet.SetPixelData(h, 0); sheet.Apply(false, true); }
+            if (!Ready()) { Shader.SetGlobalVector(SheetSize, Vector4.zero); return; } if (sheet == null) { sheet = new Texture2D(nx, nz, TextureFormat.R16, false, true) { name = "lie of the land", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = global::HardGraft.Game.Made.Kept }; sheet.SetPixelData(h, 0); sheet.Apply(false, true); }
             Shader.SetGlobalTexture(Sheet, sheet); Shader.SetGlobalVector(SheetAt, new Vector4(x0, z0, 1 / step, low)); Shader.SetGlobalVector(SheetSize, new Vector4(nx, nz, unit * 65535, step));
         }
         /// <summary>The level a canal's water keeps through a lock, whatever its banks do; elsewhere the ground's.</summary>
@@ -107,7 +107,7 @@ namespace HardGraft.Game.World
         public enum How { Flat, Ground, House }
         /// <summary>How what's drawn now is lifted: set round a layer's work by the streamer.</summary>
         public static How now;
-        static readonly HashSet<System.Type> onHouses = new HashSet<System.Type> { typeof(TownBuildings), typeof(TownWindows), typeof(TownWindowFrames), typeof(TownNumbers), typeof(TownShopSigns), typeof(TownShopfronts) };
+        static readonly HashSet<System.Type> onHouses = new HashSet<System.Type> { typeof(TownBuildings), typeof(TownWindows), typeof(TownWindowFrames), typeof(TownNumbers), typeof(TownShopSigns), typeof(TownShopfronts), typeof(TownShopFit), typeof(TownShopDetail) };
         public static How For(IWorldLayer l) => !Ready() ? How.Flat : l is ITrueHeight ? How.Flat : onHouses.Contains(l.GetType()) ? How.House : How.Ground;
 
         /// <summary>Lift what a layer has put under its parent since last time.</summary>

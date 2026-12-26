@@ -83,7 +83,7 @@ namespace HardGraft.Game
         }
         static Texture2D Make(string name, Color32[] px, int size)
         {
-            var t = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8, hideFlags = HideFlags.DontSave };
+            var t = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8, hideFlags = global::HardGraft.Game.Made.Kept };
             t.SetPixels32(px); t.Apply(true, true);
             return t;
         }

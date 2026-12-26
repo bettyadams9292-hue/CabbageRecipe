@@ -23,7 +23,7 @@ namespace HardGraft.Game
     {
         public TextAsset brackJson;
         /// <summary>The asset library (Resources/HGAssetLibrary when left empty).</summary>
-        public HGAssetLibrary library;
+        [System.NonSerialized] public HGAssetLibrary library;   // not kept in the scene: that link brings every model into memory
         public Transform focus;
         public float lotRadius = 420f;
         public float streetRadius = 520f;

@@ -817,13 +817,13 @@ namespace HardGraft.Game
             at = best > 90 ? x : x + way * (best + 0.12f); return best < 90;
         }
 
-        GameObject PlaceUnit(Unit u, Color tint, float setBack = 0f, bool backToRoad = false, string trade = null)
+        GameObject PlaceUnit(Unit u, Color tint, float setBack = 0f, bool backToRoad = false, string trade = null, TownPlan.ShopFit.Look? look = null, bool say = true)
         {
             var e = u.e;
             float kx = u.w / Mathf.Max(0.01f, Mathf.Max(1f, e.size.x));
             float line = -back + setBack; // local z of the building line
             var go = StreetKit.Spawn(e, buildings, new Vector3(u.cx, 0, line + e.size.z / 2), backToRoad ? Quaternion.identity : ToRoad, 1f);
-            if (go == null) return null;
+            if (go == null) return null; bool shop = TownPlan.ModelFix.Shop(e.id, out var front) && !backToRoad; if (shop) TownPlan.ModelFix.On(go.transform, e.id, true);
             go.transform.localScale = new Vector3(kx, 1, 1);
             if (u.mirror && go.transform.childCount > 0)
             {
@@ -838,6 +838,12 @@ namespace HardGraft.Game
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = TownPlan.ModelStock.Outside(ms[i], TownPlan.TownBuildings.Derelict(e.id) ? 1 : 0.55f); r.sharedMaterials = ms; }
             StreetKit.ApplyTint(go, tint); if (setBack < 0.5f && Edges.TryGetValue(e.id, out var ed)) { float s0 = u.mirror ? 1 : -1; Vector2 On(float l, float r) { float p = u.cx + s0 * l * kx, q = u.cx + s0 * r * kx; return new Vector2(Mathf.Min(p, q), Mathf.Max(p, q)); } stand.Add((On(ed.x, ed.y), On(ed.z, ed.w))); }
             var on = go.transform.position; TownPlan.TownWindows.Dress(go.transform, e.id, Mathf.RoundToInt(on.x * 3.1f) * 7919 + Mathf.RoundToInt(on.z * 3.1f) * 104729 + Mathf.RoundToInt(u.cx * 2), u.mirror); TownPlan.TownShopfronts.Dress(go.transform, e.id, trade, StreetRng.Hash(s.id + Mathf.RoundToInt(u.cx * 2)), u.mirror);
+            if (shop)
+            {
+                // A shopfront of its own, its door on the building's door.
+                uint seed = StreetRng.Hash(s.id + ":front:" + Mathf.RoundToInt(u.cx * 2)) & 0x7fffffff; float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(e)) if (q.Walk) { at = u.mirror ? q.x : -q.x; leaf = q.w; break; }
+                foreach (bool near in new[] { false, true }) { var j = new TownPlan.Joinery(); TownPlan.ShopFit.Draw(j, front, at, leaf, look ?? TownPlan.TownShopSigns.Local(seed), seed, !near, near, say, kx); var fit = j.Finish(near ? "shopfront lettering" : "shopfront", go.transform, !near); if (fit != null) fit.transform.localScale = new Vector3(1 / kx, 1, 1); }
+            }
             var bc = go.AddComponent<BoxCollider>();
             bc.center = new Vector3(0, e.size.y / 2, 0);
             bc.size = new Vector3(Mathf.Max(1f, e.size.x), e.size.y, Mathf.Max(0.5f, e.size.z));
@@ -1040,11 +1046,11 @@ namespace HardGraft.Game
                 if (gaps.Count > 0 && f.x1 - f.x0 < 7f) { foreach (var g in gaps) Passage(g.x, g.y, r); gaps.Clear(); }
                 gaps.Clear();
             }
-            float top = 0;
+            float top = 0; int fronts = 0; float middle = Middle(units);
             foreach (var u in units)
             {
                 // A terrace keeps one wash along the row; mixed rows vary house by house.
-                var go = PlaceUnit(u, same ? tint : TintFor(r, kind));
+                bool named = label.Length > 0 && TownPlan.ModelFix.Shop(u.e.id); if (named) fronts++; var go = PlaceUnit(u, same ? tint : TintFor(r, kind), look: named ? TownPlan.ShopFit.Of(ShopSigns.For(f.kind, label, f.colour)) : (TownPlan.ShopFit.Look?)null, say: u.cx == middle);
                 if (go != null) top = Mathf.Max(top, u.e.size.y);
             }
             foreach (var g in gaps) Passage(g.x, g.y, r);
@@ -1053,7 +1059,7 @@ namespace HardGraft.Game
             // A bank's ground floor carries its own name (BankFront): no second board over it.
             bool bank = false;
             foreach (var p in s.props) if (p.kind == "bank_front" && p.x > f.x0 && p.x < f.x1) bank = true;
-            if (label.Length > 0 && !bank)
+            if (label.Length > 0 && !bank && (fronts == 0 || fronts < units.Count))
             {
                 var brand = ShopSigns.For(f.kind, label, f.colour);
                 float w = Mathf.Min(f.x1 - f.x0 - 0.8f, Mathf.Max(3.2f, label.Length * 0.36f));
@@ -1061,9 +1067,11 @@ namespace HardGraft.Game
                 Color bg = brand.own ? brand.bg : !string.IsNullOrEmpty(f.colour) ? StreetKit.Hex(f.colour, brand.bg) : Hex("#20242c");
                 Color fg = brand.own ? brand.fg : !string.IsNullOrEmpty(f.colour) ? brand.fg : Hex("#e8e2d4");
                 float cx = doors.Count > 0 && kind == "tower" ? doors[0] : (f.x0 + f.x1) / 2;
-                if (KeepBuilding(cx)) ShopSigns.Board(signs, brand.own ? brand.text : label, bg, fg, new Vector3(cx, y, -back - 0.12f), w, 0.6f);
+                if (KeepBuilding(cx)) ShopSigns.Board(signs, brand.own ? brand.text : label, bg, fg, new Vector3(cx, y, -back - 0.12f), w, 0.6f, 0.08f, false, false, null, brand.face);
             }
         }
+        /// <summary>The building nearest the middle of a run: the one that carries the name.</summary>
+        static float Middle(List<Unit> units) { if (units.Count == 0) return 0; float a = float.MaxValue, b = float.MinValue; foreach (var u in units) { a = Mathf.Min(a, u.cx - u.w / 2); b = Mathf.Max(b, u.cx + u.w / 2); } float best = units[0].cx; foreach (var u in units) if (Mathf.Abs(u.cx - (a + b) / 2) < Mathf.Abs(best - (a + b) / 2) - 0.01f) best = u.cx; return best; }
 
         /// <summary>A gap between buildings: a ginnel behind a gate or a side passage, paved back from the pavement.</summary>
         void Passage(float a, float b, StreetRng r) { uint seed = r.U(); between.Add(() => PassageNow(a, b, new StreetRng(seed))); }
@@ -1122,17 +1130,18 @@ namespace HardGraft.Game
             float top = 0;
             if (units.Count == 0) PlainBlock(f.x0, f.x1, 8f, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.8f);
             else foreach (var g in GapsOf(units, f.x0, f.x1)) Passage(g.x, g.y, r);
+            var look = TownPlan.ShopFit.Of(brand); float middle = Middle(units); int fronts = 0; foreach (var u in units) if (TownPlan.ModelFix.Shop(u.e.id)) fronts++; bool own = units.Count > 0 && fronts == units.Count;   // every one has its own front, awning and name
             foreach (var u in units)
             {
                 if (!KeepBuilding(u.cx)) continue;
-                PlaceUnit(u, tint, trade: brand.text);
+                PlaceUnit(u, tint, trade: brand.text, look: look, say: u.cx == middle);
                 top = Mathf.Max(top, u.e.size.y);
 
             }
             var awningRng = new StreetRng(StreetRng.Hash(s.id + ":awning:" + Mathf.RoundToInt(f.x0 * 10)));
             float fasciaY = Mathf.Clamp(top > 0 ? top * 0.4f : 3.56f, 3.1f, 3.7f);
             // A striped awning over the glass of shops that would have one, in the shop's colour, clear of heads.
-            if (AwningInteriors.Contains(interior))
+            if (!own && AwningInteriors.Contains(interior))
             {
                 HGAssetLibrary.Entry aw = null;
                 foreach (var a in StreetKit.Stock(lib, "part.awning")) if (aw == null || a.size.y < aw.size.y) aw = a;
@@ -1154,7 +1163,7 @@ namespace HardGraft.Game
             if (!KeepBuilding(cx)) return;
             float w = Mathf.Min(f.x1 - f.x0 - 0.6f, Mathf.Max(3.4f, brand.text.Length * 0.42f));
             bool neon = interior == "club" || interior == "casino";
-            ShopSigns.Board(signs, brand.lower ? brand.text.ToLowerInvariant() : brand.text, brand.bg, brand.fg, new Vector3(cx, fasciaY, -back - 0.14f), w, 0.66f, 0.1f, neon, brand.stripe, brand.accent);
+            if (!own) ShopSigns.Board(signs, brand.lower ? brand.text.ToLowerInvariant() : brand.text, brand.bg, brand.fg, new Vector3(cx, fasciaY, -back - 0.14f), w, 0.66f, 0.1f, neon, brand.stripe, brand.accent, brand.face);
             shopSpans.Add((f.x0, f.x1));
         }
 

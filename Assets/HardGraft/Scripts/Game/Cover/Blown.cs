@@ -20,7 +20,7 @@ namespace HardGraft.Game.Cover
         {
             leaf = Bent("blown leaf", new[] { new Vector2(0, -0.5f), new Vector2(0.24f, -0.22f), new Vector2(0.30f, 0.08f), new Vector2(0.12f, 0.36f), new Vector2(0, 0.5f), new Vector2(-0.14f, 0.34f), new Vector2(-0.30f, 0.06f), new Vector2(-0.22f, -0.24f) }, 0.16f);
             sheet = Bent("blown paper", new[] { new Vector2(-0.35f, -0.5f), new Vector2(0.02f, -0.47f), new Vector2(0.35f, -0.5f), new Vector2(0.33f, 0), new Vector2(0.36f, 0.5f), new Vector2(0, 0.46f), new Vector2(-0.34f, 0.5f), new Vector2(-0.36f, 0.02f) }, 0.13f);
-            Material M(Color c, float s) { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.DontSave, enableInstancing = true }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", s); m.SetFloat("_Cull", 0); m.doubleSidedGI = true; return m; }
+            Material M(Color c, float s) { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = global::HardGraft.Game.Made.Kept, enableInstancing = true }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", s); m.SetFloat("_Cull", 0); m.doubleSidedGI = true; return m; }
             mats = new[] { M(new Color(0.42f, 0.24f, 0.09f), 0.15f), M(new Color(0.58f, 0.42f, 0.11f), 0.15f), M(new Color(0.70f, 0.69f, 0.65f), 0.1f), M(new Color(0.45f, 0.07f, 0.06f), 0.55f) }; for (int i = 0; i < rows.Length; i++) rows[i] = new Matrix4x4[Most];
             for (int i = 0; i < Most; i++) { bits[i].sort = i % 9 == 4 ? 2 : i % 15 == 7 ? 3 : i % 2; bits[i].at = Vector3.one * 1e5f; }
         }
@@ -30,7 +30,7 @@ namespace HardGraft.Game.Cover
         static Mesh Bent(string name, Vector2[] rim, float curl)
         {
             var v = new Vector3[rim.Length + 1]; var t = new int[rim.Length * 3]; for (int i = 0; i < rim.Length; i++) { v[i + 1] = new Vector3(rim[i].x, curl * (Mathf.Abs(rim[i].x) * 1.3f + rim[i].y * rim[i].y * 1.8f), rim[i].y); t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % rim.Length + 1; }
-            var m = new Mesh { name = name, hideFlags = HideFlags.DontSave, vertices = v, triangles = t }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
+            var m = new Mesh { name = name, hideFlags = global::HardGraft.Game.Made.Kept, vertices = v, triangles = t }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
         }
 
         float Floor(Vector3 at, out bool good) { good = Physics.RaycastNonAlloc(at + Vector3.up * 1.2f, Vector3.down, hits, 6, ~0, QueryTriggerInteraction.Ignore) > 0 && hits[0].normal.y > 0.8f; return good ? hits[0].point.y : Land.At(at.x, at.z); }

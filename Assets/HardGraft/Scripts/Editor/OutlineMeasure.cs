@@ -15,7 +15,7 @@ namespace HardGraft.EditorTools
         static void Measure()
         {
             var d = TownData.Load(); var ci = CultureInfo.InvariantCulture; var said = new StringBuilder(); const float cell = 0.1f; int bad = 0;
-            var ids = new System.Collections.Generic.List<string>(d.models); var edges = new StringBuilder(); foreach (var e in HGAssetLibrary.Load().entries) if (e != null && e.prefab != null && e.size.z >= 3 && e.size.x >= 3 && e.size.x <= 40 && e.size.y > 2.5f && !ids.Contains(e.id)) ids.Add(e.id);
+            var ids = new System.Collections.Generic.List<string>(d.models); var edges = new StringBuilder(); foreach (var e in HGAssetLibrary.Load().entries) if (e != null && e.Has && e.size.z >= 3 && e.size.x >= 3 && e.size.x <= 40 && e.size.y > 2.5f && !ids.Contains(e.id)) ids.Add(e.id);
             foreach (var id in ids)
             {
                 var m = ModelStock.Get(id); if (m == null) { said.AppendLine(id + " none"); continue; }

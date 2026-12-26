@@ -47,7 +47,7 @@ namespace HardGraft.Game.TownPlan
                 for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) { int x = i + a, z = j + b; if (x < 0 || z < 0 || x >= gw || z >= gh) continue; float f = 1f / (1 + (a * a + b * b) * 1.5f); s += sum[z * gw + x] * f; w += n[z * gw + x] * f; }
                 map[j * gw + i] = s / w;
             }
-            tex = new Texture2D(gw, gh, TextureFormat.RGBA32, false, true) { name = "town districts", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp }; tex.SetPixels(map); tex.Apply(false, true);
+            tex = new Texture2D(gw, gh, TextureFormat.RGBA32, false, true) { name = "town districts", hideFlags = global::HardGraft.Game.Made.Kept, wrapMode = TextureWrapMode.Clamp }; tex.SetPixels(map); tex.Apply(false, true);
         }
         /// <summary>What sort of houses a street mostly has ("" for none).</summary>
         public static string Street(TownData d, int street)

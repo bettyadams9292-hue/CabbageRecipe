@@ -39,7 +39,7 @@ namespace HardGraft.EditorTools
                         {
                             int c = 0; foreach (var e in HGAssetLibrary.Load().entries)
                             {
-                                if (e == null || e.prefab == null || !e.usable || e.name != n && !(e.name ?? "").StartsWith(n + "_") && !(e.name ?? "").StartsWith(n + " ")) continue;
+                                if (e == null || !e.Has || !e.usable || e.name != n && !(e.name ?? "").StartsWith(n + "_") && !(e.name ?? "").StartsWith(n + " ")) continue;
                                 var m = HGAssetLibrary.Spawn(e, root.transform, Vector3.zero, Quaternion.identity, 1f); m.transform.localPosition = new Vector3(c * 2.5f, 0, -row * 2.4f); InteriorKit.Text(root.transform, n + " " + e.id, new Vector3(c * 2.5f, 0.02f, -row * 2.4f + 1.05f), Vector3.up, 0.16f, Color.black).transform.localRotation = Quaternion.Euler(90, 180, 0); c++;
                             }
                             row++;

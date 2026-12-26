@@ -281,7 +281,7 @@ namespace HardGraft.Game
                 if (string.IsNullOrEmpty(n)) continue;
                 var e = lib.Named(n);
                 if (e != null && Spoilt.Contains(e.id)) { var others = Variants(lib, n); e = others.Count > 0 ? others[0] : null; }
-                if (e != null && e.prefab != null && e.usable) return e;
+                if (e != null && e.Has && e.usable) return e;
             }
             return null;
         }
@@ -318,7 +318,7 @@ namespace HardGraft.Game
             l = new List<HGAssetLibrary.Entry>();
             foreach (var e in lib.entries)
             {
-                if (e == null || e.prefab == null || !e.usable || e.name == null || Spoilt.Contains(e.id)) continue;
+                if (e == null || !e.Has || !e.usable || e.name == null || Spoilt.Contains(e.id)) continue;
                 if (e.name == n || e.name.StartsWith(n + " ", StringComparison.Ordinal) || e.name.StartsWith(n + "_", StringComparison.Ordinal)) l.Add(e);
             }
             variantCache[n] = l;

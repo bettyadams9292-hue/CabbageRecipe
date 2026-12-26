@@ -19,7 +19,10 @@ namespace HardGraft.Game.TownPlan
         {
             ["1qjlcx68"] = (3.62f, 0.56f, 0.76f), ["21xr9lyi"] = (3.62f, 0.52f, 0.80f), ["4byg2qcs"] = (3.34f, 0.66f, 0.94f), ["lj3vm7lz"] = (3.10f, 0.50f, 0.82f),
             ["uy0rfqr3"] = (3.10f, 0.46f, 0.76f), ["1g4et8iu"] = (3.68f, 0.62f, 0.76f), ["ye9tf391"] = (3.72f, 0.54f, 0.80f), ["ns006"] = (2.90f, 0.46f, 0.60f),
+            [Corner] = (3.10f, 0.50f, 0.80f),
         };
+        /// <summary>The green corner shops stood without a name till 26 December: they're dealt theirs after all the others, whose names stay as they were.</summary>
+        const string Corner = "vfkgffjv";
         static readonly string[] Trades = { "BAKERY", "BUTCHERS", "NEWS", "LAUNDERETTE", "PHARMACY", "CAFE", "HARDWARE", "DRY CLEANERS", "FLORIST", "BARBERS", "OPTICIANS", "PETS", "SHOE REPAIRS", "GREENGROCER", "TAILORS", "CARDS & GIFTS", "TRAVEL", "KEBABS", "PIZZA", "SEWING CENTRE" };
         static readonly (Color bg, Color fg)[] Looks =
         {
@@ -33,9 +36,9 @@ namespace HardGraft.Game.TownPlan
         {
             if (of == d && pick != null) return pick;
             of = d; pick = new Dictionary<int, int>(); var chains = ShopSigns.Chains; var last = new Dictionary<int, List<int>>();
-            foreach (var p in d.plots)
+            foreach (bool corner in new[] { false, true }) foreach (var p in d.plots)
             {
-                if (!Boards.ContainsKey(d.models[p.model])) continue;
+                string id = d.models[p.model]; if (!Boards.ContainsKey(id) || corner != (id == Corner)) continue;
                 if (!last.TryGetValue(p.street, out var l)) last[p.street] = l = new List<int>();
                 bool chain = TownBuildings.Hash(p.seed, 31) % 100 < 45; int v = 0;
                 for (uint k = 0; k < 24; k++) { v = chain ? (int)(TownBuildings.Hash(p.seed, 40 + k) % (uint)chains.Length) : -1 - (int)(TownBuildings.Hash(p.seed, 40 + k) % (uint)Trades.Length); if (!l.Contains(v)) break; }
@@ -67,9 +70,9 @@ namespace HardGraft.Game.TownPlan
             if (calledOf != d || called == null)
             {
                 calledOf = d; called = new Dictionary<int, string>(); var used = new Dictionary<string, int>();
-                foreach (var q in d.plots)
+                foreach (bool corner in new[] { false, true }) foreach (var q in d.plots)
                 {
-                    if (!names.TryGetValue(q.id, out int v) || v >= 0) continue; int t = -1 - v; uint roll = TownBuildings.Hash(q.seed, 61) % 100; string s = null;
+                    if (!names.TryGetValue(q.id, out int v) || v >= 0 || corner != (d.models[q.model] == Corner)) continue; int t = -1 - v; uint roll = TownBuildings.Hash(q.seed, 61) % 100; string s = null;
                     if (roll < 40) for (uint k = 0; k < 4 && s == null; k++) { var o = Own[t][(TownBuildings.Hash(q.seed, 63) + k) % 4]; used.TryGetValue(o, out int n); if (n < 2) { used[o] = n + 1; s = o; } }
                     if (s == null && roll < 88) { string f = Family[TownBuildings.Hash(q.seed, 65) % (uint)Family.Length], what = Trades[t]; s = (TownBuildings.Hash(q.seed, 67) % 4) switch { 0 when f.IndexOf('&') < 0 => f + " & SON " + what, 1 => "J. " + f + " " + what, 2 when f.IndexOf('&') < 0 => f + "’S " + what, _ => f + " " + what }; }
                     called[q.id] = s ?? Road(d.streets[q.street].name) + " " + Trades[t];
@@ -77,6 +80,16 @@ namespace HardGraft.Game.TownPlan
             }
             return called.TryGetValue(p.id, out var c) ? c : null;
         }
+
+        /// <summary>How a shop in the town presents itself, for its front (ShopFit). False if it isn't one.</summary>
+        public static bool Look(TownData d, TownData.Plot p, out ShopFit.Look look)
+        {
+            look = default; if (!Names(d).TryGetValue(p.id, out int v)) return false; bool let = TownBuildings.Hash(p.seed, 421) % 100 < 7;
+            if (v >= 0) look = ShopFit.Of(ShopSigns.For("shop", ShopSigns.Chains[v], null)); else { var (bg, fg) = Looks[TownBuildings.Hash(p.seed, 33) % (uint)Looks.Length]; look = ShopFit.Own(Text(d, p), -1 - v, TownShopfronts.Display(Trades[-1 - v]), bg, fg); }
+            if (let) look.inside = 21; return true;
+        }
+        /// <summary>A local shop for a building on the fight streets that the game has no name for.</summary>
+        public static ShopFit.Look Local(uint seed) { int t = (int)(TownBuildings.Hash((int)seed, 81) % (uint)Trades.Length); var (bg, fg) = Looks[TownBuildings.Hash((int)seed, 83) % (uint)Looks.Length]; return ShopFit.Own(TownBuildings.Hash((int)seed, 85) % 2 == 0 ? Own[t][TownBuildings.Hash((int)seed, 87) % 4] : Family[TownBuildings.Hash((int)seed, 89) % (uint)Family.Length] + "’S " + Trades[t], t, TownShopfronts.Display(Trades[t]), bg, fg); }
 
         /// <summary>A sign hung out over the pavement on an iron bracket, read from both ways along the street.</summary>
         static void Hanging(TownData d, TownData.Plot p, int v, Color bg, Color fg, float x, float y, float face, Transform parent)
@@ -120,14 +133,15 @@ namespace HardGraft.Game.TownPlan
                 if (id == "xxjwcyov")
                 {
                     var l = Offices[Office(p)]; string who = l[TownBuildings.Hash(p.seed, 77) % (uint)l.Length]; if (who == null) continue; var stone = new GameObject("office name").transform; stone.SetParent(parent, false); stone.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw + 180, 0));
-                    ShopSigns.Board(stone, who, new Color(0.60f, 0.53f, 0.43f), new Color(0.13f, 0.11f, 0.09f), new Vector3(0, 4.90f, -3.735f), Mathf.Min(7.4f, 0.27f * who.Length + 0.8f), 0.34f, 0.05f); yield return null; continue;
+                    ShopSigns.Board(stone, who, new Color(0.60f, 0.53f, 0.43f), new Color(0.13f, 0.11f, 0.09f), new Vector3(0, ModelFix.Y(id, 4.90f), -3.735f), Mathf.Min(7.4f, 0.27f * who.Length + 0.8f), 0.34f, 0.05f, false, false, null, "serif"); yield return null; continue;
                 }
-                if (!names.TryGetValue(p.id, out int v) || !Boards.TryGetValue(id, out var b)) continue; var m = ModelStock.Get(id); if (m == null) continue;
+                if (!names.TryGetValue(p.id, out int v) || !Boards.TryGetValue(id, out var b)) continue; var m = ModelStock.Get(id); if (m == null) continue; bool shop = ModelFix.Shop(id, out var f);
                 string text; Color bg, fg; bool stripe = false; Color? accent = null;
                 if (v >= 0) { var brand = ShopSigns.For("shop", ShopSigns.Chains[v], null); text = brand.lower ? brand.text.ToLowerInvariant() : brand.text; bg = brand.bg; fg = brand.fg; stripe = brand.stripe; accent = brand.accent; }
                 else { text = Text(d, p); (bg, fg) = Looks[TownBuildings.Hash(p.seed, 33) % (uint)Looks.Length]; }
                 var root = new GameObject("shop sign").transform; root.SetParent(parent, false); root.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw + 180, 0));   // a board reads from its −Z side
-                if (TownBuildings.Hash(p.seed, 73) % 100 < 38) Hanging(d, p, v, bg, fg, m.size.x * (TownBuildings.Hash(p.seed, 75) % 2 == 0 ? 0.40f : -0.40f), b.y + b.h / 2 + 0.42f, m.size.z / 2 - 0.12f, parent);
+                if (TownBuildings.Hash(p.seed, 73) % 100 < 38) Hanging(d, p, v, bg, fg, m.size.x * (TownBuildings.Hash(p.seed, 75) % 2 == 0 ? 0.40f : -0.40f), shop ? f.top + 0.52f : b.y + b.h / 2 + 0.42f, shop ? f.wall + 0.02f : m.size.z / 2 - 0.12f, parent);
+                if (shop) { yield return null; continue; }   // its name is on its own fascia
                 ShopSigns.Board(root, text, bg, fg, new Vector3(0, b.y, -m.size.z / 2 + 0.08f), m.size.x * b.wide, b.h, 0.18f, false, stripe, accent);
                 yield return null;
             }

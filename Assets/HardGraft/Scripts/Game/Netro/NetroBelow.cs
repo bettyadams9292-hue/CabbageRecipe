@@ -34,7 +34,7 @@ namespace HardGraft.Game.TownPlan
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { printed = null; lit = null; }
         static Material Print(bool glow)
         {
-            ref var m = ref printed; if (glow) m = ref lit; if (m != null) return m; var t = Resources.Load<Texture2D>("World/NetroBelow"); m = new Material(StreetKit.Lit) { name = "netro below" + (glow ? ", lit" : ""), hideFlags = HideFlags.DontSave }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetFloat("_Smoothness", 0.45f);
+            ref var m = ref printed; if (glow) m = ref lit; if (m != null) return m; var t = Resources.Load<Texture2D>("World/NetroBelow"); m = new Material(StreetKit.Lit) { name = "netro below" + (glow ? ", lit" : ""), hideFlags = global::HardGraft.Game.Made.Kept }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetFloat("_Smoothness", 0.45f);
             if (glow) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", new Color(0.55f, 0.55f, 0.55f)); } return m;
         }
         static Rect Px(float x, float y, float w, float h) => new Rect((x + 1) / 2048, 1 - (y + h - 1) / 2048, (w - 2) / 2048, (h - 2) / 2048);

@@ -30,7 +30,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var line in t.text.Split('\n'))
             {
                 var f = line.Trim().Split(' '); if (f.Length < 9) continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); string k = f[0] + " " + f[1]; if (!sides.TryGetValue(k, out var s)) sides[k] = s = new Side();
-                var p = new Pane { room = (int)N(2), u0 = N(3), v0 = N(4), u1 = N(5), v1 = N(6), z0 = N(7), z1 = N(8), across = f.Length > 10 ? (int)N(9) : 0, up = f.Length > 10 ? (int)N(10) : 0 }; s.panes.Add(p); var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1);
+                var p = new Pane { room = (int)N(2), u0 = N(3), v0 = N(4), u1 = N(5), v1 = N(6), z0 = N(7), z1 = N(8), across = f.Length > 10 ? (int)N(9) : 0, up = f.Length > 10 ? (int)N(10) : 0 }; if (f[1] == "f" && ModelFix.Shop(f[0], out var shop) && ModelFix.Y(f[0], (p.v0 + p.v1) / 2) < shop.top) continue; /* a shop's front is made new: ShopFit */ p.v0 = ModelFix.Y(f[0], p.v0); p.v1 = ModelFix.Y(f[0], p.v1); s.panes.Add(p); var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1);
                 while (s.rooms.Count <= p.room) s.rooms.Add(new Rect(0, 0, -1, 0)); var q = s.rooms[p.room]; s.rooms[p.room] = q.width < 0 ? r : Rect.MinMaxRect(Mathf.Min(q.xMin, r.xMin), Mathf.Min(q.yMin, r.yMin), Mathf.Max(q.xMax, r.xMax), Mathf.Max(q.yMax, r.yMax));
             }
             foreach (var s in sides.Values) Bays(s);
@@ -129,7 +129,7 @@ namespace HardGraft.Game.TownPlan
                 var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = true; mr.lightProbeUsage = LightProbeUsage.Off; return go;
             }
         }
-        static bool Ready() { if (mat != null) return true; var s = Resources.Load<Shader>("Look/LitWindow"); if (s == null) return false; mat = new Material(s) { name = "windows", hideFlags = HideFlags.DontSave }; return true; }
+        static bool Ready() { if (mat != null) return true; var s = Resources.Load<Shader>("Look/LitWindow"); if (s == null) return false; mat = new Material(s) { name = "windows", hideFlags = global::HardGraft.Game.Made.Kept }; return true; }
         static HashSet<string> trades;
         /// <summary>Windows for a building of the fight streets, which stand outside the plan: put on the building itself, in its own measure.</summary>
         public static void Dress(Transform building, string id, int seed, bool mirror)
