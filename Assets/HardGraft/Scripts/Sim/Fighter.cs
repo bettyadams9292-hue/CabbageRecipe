@@ -143,6 +143,8 @@ namespace HardGraft.Sim
         public bool anchored;
         public bool crew;
         public Fighter preferredTarget;
+        /// <summary>Set when this is a dog, not a person (Dogs.cs).</summary>
+        public DogBody dog;
 
         int chainDepth;
         bool airAttackUsed;
@@ -271,6 +273,7 @@ namespace HardGraft.Sim
 
         public bool CouldFinish(Fighter t = null)
         {
+            if ((t ?? target)?.dog != null) return false;
             t = t ?? target;
             if (t == null || t.IsKO || t.grapple != null || !IsFree || !unlockFinishers || weapon != null) return false;
             Relative(t, out float along, out float lateral);
@@ -330,6 +333,15 @@ namespace HardGraft.Sim
             var d = to - v;
             float l = d.Length;
             return l <= step ? to : v + d * (step / l);
+        }
+
+        /// <summary>Turn one way toward another by at most this many radians.</summary>
+        static V2 Turn(V2 from, V2 to, float most)
+        {
+            float a = (float)Math.Atan2(V2.Dot(to, from.Right), V2.Dot(to, from));
+            if (Math.Abs(a) <= most) return to.Normalized(from);
+            a = Math.Sign(a) * most;
+            return (from * (float)Math.Cos(a) + from.Right * (float)Math.Sin(a)).Normalized(from);
         }
 
         // ---- per-frame update -----------------------------------------------------
@@ -471,6 +483,14 @@ namespace HardGraft.Sim
                 case "walk":
                 case "block":
                 {
+                    if (dog != null)
+                    {
+                        want = dog.want * stats.Derived("moveSpeedMult");
+                        string gait = want.Length > 0.1f ? "walk" : "idle";
+                        if (state != gait) SetState(gait);
+                        running = want.Length > dog.breed.trot + 0.5f;
+                        break;
+                    }
                     if (cmd.Swap && TrySwap(frame, bus)) break;
                     if (cmd.Grab && weapon != null)
                     {
@@ -517,7 +537,11 @@ namespace HardGraft.Sim
             }
 
             // Facing: toward the squared-up target, else the way you're going. Sprinting faces where it's going.
-            if (yawOverride == null && (IsFree || (state == "jump" && stateFrame == 1)))
+            if (dog != null)
+            {
+                if (IsFree) fwd = Turn(fwd, dog.face, dog.breed.turn * dt);
+            }
+            else if (yawOverride == null && (IsFree || (state == "jump" && stateFrame == 1)))
             {
                 if (running) fwd = moveIn.Normalized(fwd);
                 else if (squared) { if (DistTo(target) > 0.05f) fwd = DirTo(target); }
@@ -531,7 +555,8 @@ namespace HardGraft.Sim
                 bool fight = team != "player" || vitals.IsInCombat(frame);
                 float up = fight ? WALK_ACCEL : ROAM_ACCEL;
                 float down = fight ? WALK_DECEL : ROAM_DECEL;
-                if (squared)
+                if (dog != null) flat = Approach(flat, want, dog.breed.accel * dt);
+                else if (squared)
                 {
                     // Squared up: each axis has its own weight (toward and away, and round), as moveX and moveZ had.
                     var right = axis.Right;
@@ -773,6 +798,8 @@ namespace HardGraft.Sim
                 SetState("stagger", JS.Round(hitstun * 1.6));
                 poise = stats.MaxPoise;
             }
+            // A heavy dog takes a light hit without breaking stride.
+            else if (dog != null && dog.breed.steady) return;
             else SetState("hitstun", hitstun);
             buffered = null;
             pendingGetupAttack = false;
@@ -801,6 +828,7 @@ namespace HardGraft.Sim
 
         public void KnockOut()
         {
+            if (dog != null) { dog.Beat(this); return; }
             DropWeapon();
             SetState("ko");
             knock = knock * 1.4f;

@@ -75,6 +75,8 @@ namespace HardGraft.Sim
         public readonly EventBus bus = new EventBus();
         public readonly Rng rng;
         public IArena arena;
+        /// <summary>Before the fighters move each step, with everyone's commands for it (dogs: <see cref="DogPack"/>).</summary>
+        public event Action<Dictionary<int, CommandFrame>> BeforeStep;
 
         public Simulation(IArena arena, uint seed = 12345)
         {
@@ -94,6 +96,8 @@ namespace HardGraft.Sim
                 var pt = f.preferredTarget;
                 f.target = pt != null && !pt.IsKO && pt.team != f.team && pt.team != "neutral" && f.team != "neutral" && fighters.Contains(pt) ? pt : NearestOpponent(f);
             }
+
+            BeforeStep?.Invoke(commands);
 
             foreach (var f in fighters) FreeIfHeldByNobody(f);
 

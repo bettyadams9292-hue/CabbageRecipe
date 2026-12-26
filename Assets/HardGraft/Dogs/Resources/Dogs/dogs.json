@@ -1,0 +1,94 @@
+{
+  "rules": {
+    "attackAtOnce": 2, "holdAtOnce": 1, "breathersFrames": 40,
+    "runOffSpeed": 6.5, "runOffFrames": 480, "runOffDistance": 28,
+    "leadLength": 1.8, "petFightRange": 9, "gritHealth": 90, "gritPoise": 30
+  },
+  "breeds": {
+    "german_shepherd": {
+      "name": "German Shepherd", "text": "Quick. Circles you, then goes for the arm.",
+      "model": "german_shepherd", "coats": ["black_tan", "sable", "black", "dark_red"], "adultKg": 36, "price": 900,
+      "attributes": { "strength": 5, "speed": 9, "endurance": 7, "agility": 9, "defence": 3, "technique": 5 }, "level": 4, "healthBonus": -50, "poiseBonus": -10,
+      "trot": 3.4, "run": 7.4, "turn": 9, "accel": 22,
+      "circle": 2.9, "circleSpeed": 3.2, "warnFrames": 34, "restFrames": [55, 110], "range": 2.5, "nerve": 0.35, "steady": false,
+      "lunge": { "startup": 15, "active": 7, "recovery": 26, "damage": 7, "reach": 0.5, "hitRadius": 0.28, "hitY": 0.95, "depthTolerance": 0.42, "hitstun": 16, "blockstun": 12, "knockback": 1.2, "poiseDamage": 14, "reaction": "flinch", "hitstop": 4, "lunge": 2.0 },
+      "hold": { "chance": 0.45, "frames": 110, "damagePerSecond": 3.5, "staminaPerSecond": 8, "grip": 5, "slow": 0.45 }
+    },
+    "cane_corso": {
+      "name": "Cane Corso", "text": "Heavy, and very hard to shift.",
+      "model": "cane_corso", "coats": ["black", "grey", "fawn", "brindle"], "adultKg": 48, "price": 1600,
+      "attributes": { "strength": 10, "speed": 4, "endurance": 10, "agility": 4, "defence": 10, "technique": 4 }, "level": 6, "healthBonus": -20, "poiseBonus": 45,
+      "trot": 2.7, "run": 5.8, "turn": 6, "accel": 14,
+      "circle": 2.3, "circleSpeed": 1.6, "warnFrames": 46, "restFrames": [80, 140], "range": 2.1, "nerve": 0.1, "steady": true,
+      "lunge": { "startup": 20, "active": 7, "recovery": 34, "damage": 12, "reach": 0.55, "hitRadius": 0.32, "hitY": 0.95, "depthTolerance": 0.45, "hitstun": 24, "blockstun": 17, "knockback": 3.2, "poiseDamage": 34, "reaction": "stagger", "hitstop": 6, "lunge": 1.35 },
+      "hold": { "chance": 0.3, "frames": 120, "damagePerSecond": 4.5, "staminaPerSecond": 10, "grip": 8, "slow": 0.25 }
+    },
+    "pit_bull": {
+      "name": "Pit Bull", "text": "Bites and hangs on. Shake it off quickly.",
+      "model": "pit_bull", "coats": ["blue", "red", "brindle", "black_white"], "adultKg": 27, "price": 700,
+      "attributes": { "strength": 7, "speed": 7, "endurance": 9, "agility": 7, "defence": 5, "technique": 5 }, "level": 5, "healthBonus": -45, "poiseBonus": 10,
+      "trot": 3.0, "run": 6.6, "turn": 8, "accel": 20,
+      "circle": 2.4, "circleSpeed": 2.2, "warnFrames": 36, "restFrames": [65, 120], "range": 2.2, "nerve": 0.15, "steady": false,
+      "lunge": { "startup": 16, "active": 7, "recovery": 28, "damage": 6, "reach": 0.5, "hitRadius": 0.28, "hitY": 0.8, "depthTolerance": 0.42, "hitstun": 16, "blockstun": 12, "knockback": 0.4, "poiseDamage": 14, "reaction": "flinch", "hitstop": 4, "lunge": 1.5 },
+      "hold": { "chance": 1, "frames": 240, "damagePerSecond": 4, "staminaPerSecond": 9, "grip": 11, "slow": 0.3 }
+    },
+    "xl_bully": {
+      "name": "XL Bully", "text": "Charges from a distance and knocks you down. Get out of the way.",
+      "model": "xl_bully", "coats": ["grey_white", "fawn", "black", "chocolate"], "adultKg": 55, "price": 1400,
+      "attributes": { "strength": 12, "speed": 5, "endurance": 7, "agility": 3, "defence": 8, "technique": 4 }, "level": 6, "healthBonus": -25, "poiseBonus": 25,
+      "trot": 2.8, "run": 6.4, "turn": 5, "accel": 15,
+      "circle": 4.2, "circleSpeed": 2.0, "warnFrames": 52, "restFrames": [110, 180], "range": 4.6, "nerve": 0.1, "steady": true,
+      "lunge": { "startup": 30, "active": 8, "recovery": 44, "damage": 14, "reach": 0.55, "hitRadius": 0.36, "hitY": 0.8, "depthTolerance": 0.5, "hitstun": 26, "blockstun": 20, "knockback": 5, "poiseDamage": 90, "reaction": "knockdown", "hitstop": 8, "lunge": 3.9 },
+      "hold": { "chance": 0, "frames": 0, "damagePerSecond": 0, "staminaPerSecond": 0, "grip": 0, "slow": 1 }
+    }
+  },
+  "packs": [
+    { "with": "the_boss", "waves": [
+      { "below": 1.01, "breeds": ["german_shepherd"] },
+      { "below": 0.7, "breeds": ["pit_bull", "german_shepherd"] },
+      { "below": 0.45, "breeds": ["cane_corso"] },
+      { "below": 0.25, "breeds": ["xl_bully", "pit_bull"] }
+    ] }
+  ],
+  "life": {
+    "monthsPerGameDay": 2,
+    "startMonths": 2,
+    "stages": [
+      { "id": "puppy", "name": "Puppy", "from": 0, "hungry": 8, "thirsty": 6, "pee": 4, "poo": 9, "tired": 5, "lonely": 10, "learns": 0 },
+      { "id": "young", "name": "Young dog", "from": 6, "hungry": 12, "thirsty": 8, "pee": 8, "poo": 14, "tired": 12, "lonely": 18, "learns": 1 },
+      { "id": "adult", "name": "Adult", "from": 18, "hungry": 18, "thirsty": 10, "pee": 12, "poo": 20, "tired": 14, "lonely": 26, "learns": 0.8 },
+      { "id": "old", "name": "Old dog", "from": 96, "hungry": 20, "thirsty": 9, "pee": 8, "poo": 18, "tired": 9, "lonely": 26, "learns": 0 }
+    ],
+    "growth": [
+      { "months": 2, "size": 0.36, "head": 1.42, "legs": 0.80, "muzzle": 0.70, "ears": 0.72 },
+      { "months": 4, "size": 0.55, "head": 1.24, "legs": 0.95, "muzzle": 0.84, "ears": 1.05 },
+      { "months": 6, "size": 0.74, "head": 1.12, "legs": 1.06, "muzzle": 0.93, "ears": 1.08 },
+      { "months": 10, "size": 0.91, "head": 1.03, "legs": 1.05, "muzzle": 0.99, "ears": 1.02 },
+      { "months": 18, "size": 1.0, "head": 1.0, "legs": 1.0, "muzzle": 1.0, "ears": 1.0 }
+    ],
+    "hoursToDirty": 96,
+    "sleepHoursToFull": 7,
+    "asksAt": 0.55,
+    "trainPerGoodGo": 0.09,
+    "foods": {
+      "s_biscuits": { "food": 0.15 },
+      "s_fruit": { "food": 0.08, "water": 0.03 },
+      "sausage_roll": { "food": 0.35 },
+      "m_sandwich": { "food": 0.3 },
+      "m_chicken_chips": { "food": 0.7 },
+      "m_sausage_mash": { "food": 0.8 },
+      "m_steak": { "food": 0.9 },
+      "water": { "water": 1.0 },
+      "s_chocolate": { "food": 0.05, "ill": 0.25 }
+    },
+    "dogFood": { "food": 0.85, "price": 3 },
+    "fight": { "training": 0.7, "trust": 0.6, "love": 0.6, "health": 0.35, "mood": 0.3 },
+    "drills": [
+      { "id": "stand", "name": "Stand your ground", "text": "It learns to stay put and face someone shouting.", "from": 0, "to": 0.3, "minutes": 20, "gain": 0.06, "tires": 0.12 },
+      { "id": "bark", "name": "Bark on your word", "text": "It learns to warn people off when you say.", "from": 0.2, "to": 0.5, "minutes": 20, "gain": 0.06, "tires": 0.14 },
+      { "id": "sleeve", "name": "Bite the sleeve", "text": "Padded sleeve on. It learns to go for the arm and hold.", "from": 0.4, "to": 0.75, "minutes": 30, "gain": 0.06, "tires": 0.22 },
+      { "id": "leave", "name": "Let go", "text": "The one that matters: it drops the sleeve the second you say.", "from": 0.55, "to": 0.9, "minutes": 25, "gain": 0.05, "tires": 0.18 },
+      { "id": "protect", "name": "Step in for you", "text": "Someone in padding squares up to you. It gets between you.", "from": 0.65, "to": 1, "minutes": 35, "gain": 0.05, "tires": 0.28 }
+    ]
+  }
+}

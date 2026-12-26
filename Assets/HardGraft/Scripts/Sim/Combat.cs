@@ -122,9 +122,13 @@ namespace HardGraft.Sim
             }
         }
 
+        /// <summary>Out of the fight: a person is knocked out, a dog has had enough and runs off.</summary>
+        static void Beaten(Fighter target, Fighter by, EventBus bus) =>
+            bus.Emit(new SimEvent(target.dog != null ? "dog:beaten" : "fighter:ko") { Fighter = target, Other = by });
+
         static void ResolveGrab(Fighter attacker, Fighter target, ActiveMove m, int frame, EventBus bus)
         {
-            if (target.grapple != null || !target.Grounded || frame < target.grabProtectUntil) return;
+            if (target.dog != null || target.grapple != null || !target.Grounded || frame < target.grabProtectUntil) return;
             if (target.style.defence == "sprawl" && target.IsBlocking)
             {
                 attacker.EnterParried(36);
@@ -144,6 +148,8 @@ namespace HardGraft.Sim
         {
             var move = m.data;
             V2 dir = attacker.DirTo(target);
+            // A dog is low: people reach down to hit it, so that's where the hit shows.
+            if (target.dog != null) at.c.y = Math.Min(at.c.y, 0.55f);
 
             attacker.vitals.MarkCombat(frame);
             target.vitals.MarkCombat(frame);
@@ -178,7 +184,7 @@ namespace HardGraft.Sim
                 fi.Damage = dmg; fi.Reaction = "ko"; fi.ComboHits = attacker.comboHits + 1;
                 bus.Emit(new SimEvent("hit:landed") { Hit = fi, Fighter = attacker, Other = target, Move = move });
                 bus.Emit(new SimEvent("fighter:finished") { Fighter = target, Other = attacker, Move = move });
-                bus.Emit(new SimEvent("fighter:ko") { Fighter = target, Other = attacker });
+                Beaten(target, attacker, bus);
                 return;
             }
 
@@ -230,7 +236,7 @@ namespace HardGraft.Sim
                     target.KnockOut();
                     bi.Reaction = "ko";
                     bus.Emit(new SimEvent("hit:blocked") { Hit = bi, Fighter = attacker, Other = target, Move = move });
-                    bus.Emit(new SimEvent("fighter:ko") { Fighter = target, Other = attacker });
+                    Beaten(target, attacker, bus);
                     return;
                 }
                 if (broke)
@@ -287,7 +293,7 @@ namespace HardGraft.Sim
                 attacker.hitstop = move.hitstop + 6;
                 target.hitstop = move.hitstop + 6;
                 bus.Emit(new SimEvent("hit:landed") { Hit = info, Fighter = attacker, Other = target, Move = move });
-                bus.Emit(new SimEvent("fighter:ko") { Fighter = target, Other = attacker });
+                Beaten(target, attacker, bus);
                 return;
             }
 
