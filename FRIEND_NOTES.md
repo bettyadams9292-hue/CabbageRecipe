@@ -21,6 +21,8 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
   `Scripts/Game/Bosses/BossLooks.cs` puts it on over the passer-by `FightWorld` picks.
 - **A result card** after each boss: what you won, which road it opened and what a shut road still needs (`BossStory.cs`).
 - Painted name plates come up for FIGHT! and for every boss.
+- **You see a boss change**: at each phase he squares up, there's a flash, dust, a sound, a shake and a short slow moment (`Feel/CombatFeel.cs`, `Told`). During a boss there are two message cards at
+  most, and the phase name sits below them (`UI/HudFeed.cs`).
 
 ### Tested in the real game (26 Dec 2026)
 `Hard Graft > Tests > Bosses`: the order and an old save, all six town bosses, and Micky's whole fight with his three phases, his crowbar and six dogs in waves. All passed.
@@ -61,13 +63,19 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 - Tested with a made-up pad pressing real buttons on 25 screens (`DogPlayTest.Run(folder, "pad")`, 35 checks). Not tested with a real pad in the hand.
 
 ### Not done
-- House sounds (fridge, shower…), the radio and its songs, voices, footsteps on grass.
+- House sounds (fridge, shower…): the home actions they belong to haven't been brought over from the web game yet. The radio and its songs, and voices.
+
+## Street sounds and credits
+- **Traffic can be heard** (`Sound/CarSounds.cs`): tyres and engine for the six nearest cars, changing with speed and as they pass. It only reads `Movers`; no traffic code was touched. Street volume in Settings.
+- **Footsteps follow the ground** (`Sound/Ground.cs`): grass on greens (not on their paths), carpet or boards in some rooms, hard ground elsewhere. Kenney, CC0.
+- **Credits** on the main menu (`Shell/CreditsScreen.cs`). The dogs' licence requires their line. Add to it when something new needs crediting.
+- Tests: `DogPlayTest.Run(folder, "street")`, `"breeds"`, `"newgame"`. Nobody has listened to the cars yet.
 
 ## Job 2: dogs
 
 ### Done
-- **Fighting rules** for four breeds, in one file: `Assets/HardGraft/Dogs/Resources/Dogs/dogs.json`. German Shepherd (quick, goes for the arm), Cane Corso
-  (heavy, hard to shift), Pit Bull (bites and holds; shake it off), XL Bully (charges and knocks you down). They growl before every lunge, two attack
+- **Fighting rules** for seven breeds, in one file: `Assets/HardGraft/Dogs/Resources/Dogs/dogs.json`. German Shepherd (quick, goes for the arm), Cane Corso
+  (heavy, hard to shift), Pit Bull (bites and holds; shake it off), XL Bully (charges and knocks you down), Rottweiler, Malinois and Staffie. They growl before every lunge, two attack
   at once at most, one holds on at most, and a beaten dog runs off. No dog is ever killed.
 - **Packs**: `packs` in the same file says whose dogs join and at what health. It's set for `the_boss`, the last boss's id, which Micky W keeps. Any boss or
   archetype can be given dogs there with no code.
@@ -75,6 +83,8 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
   Fight training starts at 6 months and is timing based; done badly it teaches little and costs trust. Until it's trained, trusts you and is loved enough, you drop the
   lead in a fight and it stands behind you barking.
 - **The lead** is a simulated strap: it sags, tightens, goes round legs, drops and trails.
+- **Every breed has its own body**: Cane Corso, Pit Bull, XL Bully, Rottweiler, Malinois and Staffie, 19 coats between them, puppies too. They're the shepherd's model reshaped in Blender
+  (`Dogs/Source~/breeds.py`) with coats painted by us (`shortcoats.py`), so all have the same animations, mouth and collar. CC BY 4.0: the maker must be credited in the game.
 - **German Shepherd model** with four coats, 25 animations, a working mouth, a puppy shape, three detail levels, and a separate collar and harness.
 
 ### Files
@@ -92,14 +102,22 @@ About 60 frames a second in the editor with a dog out.
 - Dogs on stairs, slopes or in tight rooms.
 
 ### Next
-- Only the German Shepherd has a model. Any other breed in a pack shows up as a shepherd until it has one.
-- Dog sounds (job 5).
+- Closer likenesses if somebody finds good, properly licensed models of each breed: put them in under the same names and nothing else changes.
 
 ### A trap to avoid
 Don't add an `AssetPostprocessor` for models or textures. Adding, changing or removing one makes Unity re-import every model and texture in the project, for
 everyone. The dogs' import settings are in their `.meta` files instead.
 
+## Speed (in the editor, 26 Dec 2026)
+Standing 66 frames a second, walking 65, Micky's fight 63; the slowest 1% take 20 to 41 ms. A dog costs about 0.3 ms. The street makes 6,500 to 7,000 draw calls, which is where time could be saved
+(buildings and street furniture, so yours). No build has been measured. Test: `DogPlayTest.Run(folder, "speed")`.
+
 ## Changes wanted in your files
+**First: the game can't be built until this is done.** `Scripts/Game/Validation/RecoveryCheck.Living.cs` is test code but isn't marked editor-only, so a real build stops with 71 errors. Put `#if UNITY_EDITOR` on its
+first line and `#endif` on its last, as `RecoveryCheck.cs` has. With that file left out, the rest of the game's code compiles for a build (26 Dec 2026).
+
 1. **`Scripts/Game/Hud.cs`, `Flash`**: where a hit lands it draws a plain white ball, which looks like a placeholder. When we add an impact effect of our own we'd like
    the calls to `Flash` taken out, so there aren't two.
 2. **`Resources/World/brack.json`** still says Hale House, Hale Park, Hale Way and Hale Lane; so do `Imported/Areas/hq/level.json` and any shop sign with HALE HOLDINGS on it.
+3. **Words that don't match the fight**: a phase says Rudd "throws the bar away" and Lenny "drops the chain", but nothing in the data takes the weapon off them. Either the line or the data wants changing.
+4. **Trees in the fight camera**: outside Micky's house a street tree can stand between the camera and the fight. If street trees had a thin collider on the trunk, the camera would step round them as it does walls.

@@ -34,7 +34,19 @@ namespace HardGraft.Game.Dogs
                 yield return null;
             }
             Release(Key.W); Release(Key.S); Say("  at most " + most + " movers within 9 m");
-            Check("it notices people or cars going by", seen.ContainsKey("person") || seen.ContainsKey("car"), string.Join(", ", seen.Select(kv => (kv.Key == "" ? "nothing" : kv.Key) + " " + kv.Value.ToString("0.0") + " s")));
+            Say("  on the walk: " + string.Join(", ", seen.Select(kv => (kv.Key == "" ? "nothing" : kv.Key) + " " + kv.Value.ToString("0.0") + " s")));
+            // Whoever happens to be about can't be counted on, so one made-up person walks past it, then one made-up car.
+            foreach (var (kind, what, side, pace) in new[] { (HardGraft.Game.World.MoverKind.Person, "person", 2.5f, 1.3f), (HardGraft.Game.World.MoverKind.Car, "car", 3.5f, 7f) })
+            {
+                yield return Secs(5.5f); v = D.PetView; if (v == null) { Check("a dog", false); yield break; }
+                var mid = v.transform.position + v.transform.right * side; var way = v.transform.forward; float at0 = -1.5f * pace, longest = 0; var from = v.Head.rotation; float turned = 0;
+                for (float g = 0; g < 3; g += Time.deltaTime)
+                {
+                    HardGraft.Game.World.Movers.Field.Report(new HardGraft.Game.World.Mover { id = -987654, kind = kind, at = mid + way * (at0 + g * pace), velocity = way * pace, radius = 0.3f, length = 0.6f });
+                    if (D.Noticing == what) { longest += Time.deltaTime; turned = Mathf.Max(turned, Quaternion.Angle(from, v.Head.rotation)); } yield return null;
+                }
+                HardGraft.Game.World.Movers.Field.Remove(-987654); Check("it notices a " + what + " going by, and its head goes to it", longest > 0.3f && turned > 10, longest.ToString("0.0") + " s, head turned " + turned.ToString("0") + "°");
+            }
             Check("it isn't staring all the time", seen.TryGetValue("", out float none) && none > 3);
 
             // Somebody who means it, but further off than a fight.

@@ -47,8 +47,9 @@ namespace HardGraft.Game.Dogs
             foreach (var s in GameSystems.All) { clock.Restart(); for (int i = 0; i < 200; i++) s.Tick(0); costs.Add((s.GetType().Name, clock.Elapsed.TotalMilliseconds / 200)); }
             Say("  systems, ms a turn: " + string.Join(", ", costs.OrderByDescending(x => x.Item2).Take(6).Select(x => x.Item1 + " " + x.Item2.ToString("0.000"))));
             foreach (var f in BEFORE_EAST) GameSession.Set(f); for (int i = 1; i <= 6; i++) GameSession.Set("boss_town" + i);
-            GameSession.Unset("boss_final"); GameSession.Unset("claimed:boss:the_boss"); GameSession.Set("cleared:hq:gate"); GameSession.Set("cleared:hq:courtyard");
-            yield return Meet("hq"); var b = HudModel.Boss?.fighter; if (b == null) { Check("a fight to measure", false); yield break; }
+            GameSession.Unset("boss_final"); GameSession.Unset("claimed:boss:the_boss"); GameSession.Unset("cleared:hq:hale"); GameSession.Unset("claimed:enc:hq:hale"); GameSystems.Get<Bosses.BossStory>().NewGame(); GameSession.Set("cleared:hq:gate"); GameSession.Set("cleared:hq:courtyard");
+            for (int i = 0; i < 40 && ctx.areas.FightOn; i++) { foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && !x.IsKO).ToList()) f.KnockOut(); yield return Secs(0.3f); }   // one it walked into
+            yield return Meet("hq"); var b = HudModel.Boss?.fighter; if (b == null) { Check("a fight to measure", false, "fight on " + ctx.areas.FightOn + ", in " + GameSession.Area + ", down " + P.IsKO + ", screen " + Hud.Current.ScreenOpen + ", beaten " + GameSession.Has("boss_final") + "/" + GameSession.Has("cleared:hq:hale") + ", others " + string.Join(" ", ctx.areas.HereFrame == null ? "no street" : ctx.areas.HereFrame.Local(GameData.ToUnity(P.pos)).ToString())); yield break; }
             b.vitals.health = b.vitals.MaxHealth * 0.24f; yield return Secs(2.5f);
             Say("  in the fight: " + ctx.world.Actors.Count + " people, " + D.Pack.dogs.Count + " dogs");
             var keep = StartCoroutine(Keep(b)); yield return Measure("Micky, his lot and the dogs", 12, 30); StopCoroutine(keep); Release(Key.J);

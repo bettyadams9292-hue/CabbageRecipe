@@ -4,7 +4,7 @@ Writes <breed>.fbx (LOD0-2 on the shared skeleton, every clip, a puppy and a sna
 import bpy, sys, os, json, math
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dogmesh as D, doganim as A, straps
+import dogmesh as D, doganim as A, straps, breeds
 from mathutils import Vector
 
 BREEDS = {
@@ -89,7 +89,8 @@ def lods(o, sk):
 
 def main():
     breed, src, out = sys.argv[sys.argv.index('--') + 1:][:3]
-    o, sk, S, line = load(breed, src); B = sk.data.bones
+    made = breed in breeds.SHAPES                       # out of the shepherd: see breeds.py
+    o, sk, S, line = load('german_shepherd' if made else breed, src); B = sk.data.bones; o.name = breed; mouth = Vector((0, S['front_y'], S['line_z']))
     collar, harness, rings = straps.make(o, sk, S, D)
     all_ = lods(o, sk)
     for x in all_:
@@ -103,6 +104,11 @@ def main():
         x.shape_key_add(name='Basis'); k = x.shape_key_add(name='puppy', from_mix=False); k.value = 0
         for i, v in enumerate(x.data.vertices): k.data[i].co = puppy(v.co, S, B)
         m = x.modifiers.new('a', 'ARMATURE'); m.object = sk; x.parent = sk
+    if made:
+        M = breeds.Morph(breed, sk, S, line)
+        for x in all_ + [collar, harness]: M.mesh(x)
+        rings = {'collarRing': M(rings['collarRing'], {'neck1': 1.0}), 'harnessRing': M(rings['harnessRing'], {'chest': 1.0})}; mouth = M(mouth, {'head': 1.0})
+        M.bones(sk); B = sk.data.bones
     info = A.bake(sk)
     sc = bpy.context.scene; sc.render.fps = A.FPS
     for x in bpy.context.selected_objects: x.select_set(False)
@@ -113,7 +119,7 @@ def main():
         mesh_smooth_type='OFF', use_mesh_modifiers=False, path_mode='STRIP')
     h = {b.name: b.head_local for b in B}
     json.dump(dict(breed=breed, triangles=[sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], withers=round(h['scapula_L'].z + .05, 3), legs=round(h['upperarm_L'].z, 3),
-                   nose=[round(-S['front_y'], 3), round(S['line_z'], 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)], clips=info), open(os.path.join(out, breed + '_clips.json'), 'w'), indent=1)
+                   nose=[round(-mouth.y, 3), round(mouth.z, 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)], clips=info), open(os.path.join(out, breed + '_clips.json'), 'w'), indent=1)
     print('BUILT', breed, [sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], 'clips', len(info))
 
 if __name__ == '__main__': main()

@@ -101,6 +101,7 @@ namespace HardGraft.Game.Shell
             Item("Saves", "Three slots, backups to download and bring back", "", () => HudModel.Raise("saves"));
             Item("Settings", "Sound, picture, difficulty", "", () => HudModel.Raise("settings"));
             Item("Controls", "Every button, on every pad", "", () => hud.ShowControls());
+            Item("Credits", "Who made what", "", () => CreditsScreen.Show(hud));
             g.root.Add(list);
             g.root.Add(ScreenKit.L("EARLY BUILD " + Version, "menu-footer f-ui-400"));
             // The main menu has nowhere to go back to.

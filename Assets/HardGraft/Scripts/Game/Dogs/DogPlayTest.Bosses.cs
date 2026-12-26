@@ -105,7 +105,7 @@ namespace HardGraft.Game.Dogs
             Check("Micky W turns up", b != null && HudModel.Boss.name == "Micky W", b == null ? "nobody" : b.vitals.MaxHealth.ToString("0") + " health"); if (b == null) yield break;
             yield return Picture("micky-arrives"); string Now() => Worn(ctx.world.Actors.First(x => x.fighter == b)); Check("drawn as himself", Now() == "the_boss", Now());
             var callouts = new List<string>(); Action<string, string> hear = (t, k) => callouts.Add(t); GameSession.Notified += hear;
-            var dogs = new HashSet<Fighter>(); int most = 0, growls = 0, lunges = 0; float lost = 0, his = 0; int last = 0; var showed = new HashSet<string>();
+            var dogs = new HashSet<Fighter>(); int most = 0, growls = 0, lunges = 0; float lost = 0, his = 0; int last = 0; string had = null; var showed = new HashSet<string>();
             void Count(SimEvent e) { if (e.Type == "dog:growl") growls++; if (e.Type == "dog:lunge") lunges++; }
             ctx.world.OnEvent += Count;
             float[] at = { 1f, 0.73f, 0.68f, 0.48f, 0.43f, 0.23f };
@@ -119,7 +119,7 @@ namespace HardGraft.Game.Dogs
                     most = Mathf.Max(most, mine.Count(x => x.dog.mode == "lunge" || x.dog.mode == "warn" || x.dog.mode == "hold"));
                     float down = hp - P.vitals.health; if (down > 0) lost += down; P.vitals.health = hp; b.vitals.health = bh;
                     if (P.IsKO) break;
-                    if (b.move != null) showed.Add(b.move.data.id);
+                    if (b.move != null) showed.Add(b.move.data.id); if (b.weapon != null) had = b.weapon.data.name;
                     if (!shot && Time.realtimeSinceStartup > end - 4.5f) { shot = true; yield return Picture("micky-" + (s + 1)); }
                     // Fight back a bit: a jab now and then.
                     if (Time.frameCount % 50 < 3) Press(UnityEngine.InputSystem.Key.J); else Release(UnityEngine.InputSystem.Key.J);
@@ -130,7 +130,7 @@ namespace HardGraft.Game.Dogs
             Release(UnityEngine.InputSystem.Key.J);
             Check("his coat's off", Now() == "the_boss_2", Now());
             Check("his phases all come", def.phases.All(p => callouts.Contains(p.name.ToUpperInvariant())), string.Join(", ", callouts));
-            Check("he has his crowbar out at the end", b.weapon != null, b.weapon?.data.name ?? "nothing");
+            Check("he has his crowbar out at the end", had != null, had ?? "nothing");
             Check("his dogs come in as it goes on", dogs.Count == 6, dogs.Count.ToString()); Check("two dogs at most go at once", most <= 2, most.ToString());
             Check("a growl before every lunge", lunges > 0 && growls >= lunges - 1, growls + " growls, " + lunges + " lunges"); Say("  his moves: " + string.Join(" ", showed));
             foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && x.dog == null).ToList()) f.KnockOut();

@@ -108,7 +108,7 @@ namespace HardGraft.Game.Dogs
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "walk" ? Walk() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "moves" ? Moves() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "speed" ? Speed() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
+                var run = part == "walk" ? Walk() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "moves" ? Moves() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "speed" ? Speed() : part == "breeds" ? Breeds() : part == "street" ? Street() : part == "newgame" ? NewGame() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
                 if (run == null) { Check("a part called " + part, false); continue; }
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
                 while (stack.Count > 0)
@@ -120,6 +120,9 @@ namespace HardGraft.Game.Dogs
                     if (cur is IEnumerator inner) stack.Push(inner); else yield return cur;
                 }
                 held.Clear(); Send(); Hud.Current.CloseAll();
+                // Leave nothing for the next part: no fight still on, nobody on the floor, no card about to come up.
+                for (int i = 0; i < 40 && (ctx.areas.FightOn || i < 2); i++) { foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && !x.IsKO).ToList()) f.KnockOut(); if (P.IsKO) P.Respawn(); P.vitals.Reset(); yield return Secs(0.3f); }
+                ctx.areas.Arrive("home", "start", false); yield return Secs(3); Hud.Current.CloseAll();
                 yield return Secs(0.1f);
             }
             Say($"\n{pass} passed, {fail} failed");

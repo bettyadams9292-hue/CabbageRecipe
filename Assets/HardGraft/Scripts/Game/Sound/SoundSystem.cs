@@ -15,6 +15,7 @@ namespace HardGraft.Game.Sound
         readonly List<Fighter> gone = new List<Fighter>();
         int cash;
         bool inside, arrived;
+        string room;
 
         public override void Boot() { cash = GameSession.Cash; walking.Clear(); }
         public override void NewGame() => cash = GameSession.Cash;
@@ -102,7 +103,7 @@ namespace HardGraft.Game.Sound
         {
             bool through = arrived && interior != inside;
             arrived = true;
-            inside = interior;
+            inside = interior; room = id;
             if (!through) return;
             Sounds.Play("door_open", 0.5f);
             Sounds.Play("door_close", 0.45f, 1, 0.55f);
@@ -143,7 +144,8 @@ namespace HardGraft.Game.Sound
         {
             float speed = new Vector2(f.vel.x, f.vel.z).magnitude;
             float run = Mathf.InverseLerp(1.6f, 5f, speed);
-            Sounds.Play("step", Mathf.Lerp(0.13f, 0.3f, run), Mathf.Lerp(1.02f, 0.92f, run), 0, 0.08f, At(f, 0));
+            string on = Ground.Step(GameData.ToUnity(f.pos), inside ? room : null);
+            Sounds.Play(on, Mathf.Lerp(0.13f, 0.3f, run) * (on == "step_grass" ? 0.8f : 1), Mathf.Lerp(1.02f, 0.92f, run), 0, 0.08f, At(f, 0));
             if (run > 0.4f) Sounds.Play("cloth", 0.06f, 1.1f, 0, 0.15f, At(f));
         }
     }

@@ -22,6 +22,7 @@ namespace HardGraft.Game.Dogs
 
         IEnumerator Feel()
         {
+            if (!Hud.Current.ScreenOpen) { GameSystems.Action("quit"); yield return Secs(0.5f); }
             Check("the title song on the main menu", Hud.Current.ScreenOpen && Sounds.Playing == "menu", Sounds.Playing); Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("alleys", "", false); yield return Secs(2.5f);
             Check("the street's song is on", Sounds.Playing == "street", Sounds.Playing);
             float loud = 0; for (int i = 0; i < 40; i++) { loud = Mathf.Max(loud, Loud()); yield return null; }

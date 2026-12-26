@@ -44,7 +44,7 @@ namespace HardGraft.Game.Dogs
                 var open = new List<(string, Action)>
                 {
                     ("pause", () => hud.OpenPause()), ("phone", () => GameSystems.Action("phone")), ("bag", () => GameSystems.Action("inventory")), ("map", () => GameSystems.Action("map")), ("you", () => GameSystems.Action("character")), ("crew", () => GameSystems.Action("crew")),
-                    ("saves", () => GameSystems.Action("saves")), ("settings", () => GameSystems.Action("settings")), ("controls", () => hud.ShowControls()), ("moves", () => hud.ShowMoves()), ("dog", () => GameSystems.Action("dog")),
+                    ("saves", () => GameSystems.Action("saves")), ("settings", () => GameSystems.Action("settings")), ("controls", () => hud.ShowControls()), ("credits", () => Shell.CreditsScreen.Show(hud)), ("moves", () => hud.ShowMoves()), ("dog", () => GameSystems.Action("dog")),
                     ("clothes", () => ShopScreens.Clothes()), ("barber", () => ShopScreens.BarberChair()), ("tattoos", () => ShopScreens.TattooBed()), ("bar", () => ShopScreens.Bar()), ("pawn shop", () => ShopScreens.Pawn(false)), ("jeweller", () => ShopScreens.Jeweller("ring")), ("safe", () => ShopScreens.Safe()),
                     ("tin", () => BankScreens.Tin()), ("slots", () => CasinoScreens.Slots("casino_slots")), ("roulette", () => CasinoScreens.Roulette()), ("blackjack", () => CasinoScreens.Blackjack()), ("cashier", () => CasinoScreens.Cashier()), ("darts", () => CasinoScreens.Darts()), ("pool", () => CasinoScreens.Pool()),
                 };
