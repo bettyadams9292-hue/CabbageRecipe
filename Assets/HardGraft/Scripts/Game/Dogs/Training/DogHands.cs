@@ -25,6 +25,10 @@ namespace HardGraft.Game.Dogs
         /// <summary>How quick the hands go where they're told: high for something in your grip that moves.</summary>
         public float quick = 14;
         float braced, leant, turned;
+        /// <summary>What the rope in your hands is fast to at its far end (the dog's teeth), and how much rope there is between: pulled tight, your fists can only be that far off, however quick it shakes its head.</summary>
+        public Transform tied; public float rope;
+        /// <summary>How far it's drawn you after it, over your feet, once your arms are out straight.</summary>
+        Vector3 drawn;
         /// <summary>Called once your body's where it's going to be this frame, to draw what's in your hands.</summary>
         public System.Action after;
 
@@ -51,7 +55,7 @@ namespace HardGraft.Game.Dogs
             return f.wrist.TransformPoint(f.path[f.path.Length - 5]);
         }
         public Transform Wrist(int i) => wrist[i];
-        /// <summary>How far a fist is from where it was wanted. For tests.</summary>
+        /// <summary>How far a fist is from where it was wanted, or from where a tight rope puts it. For tests.</summary>
         public float Off(int i) => off[i]; readonly float[] off = new float[2];
 
         void LateUpdate()
@@ -59,13 +63,18 @@ namespace HardGraft.Game.Dogs
             if (you == null) { Destroy(gameObject); return; }
             float dt = Time.deltaTime, e = 1 - Mathf.Exp(-9 * dt); braced = Mathf.Lerp(braced, brace, e); leant = Mathf.Lerp(leant, lean, e); turned = Mathf.Lerp(turned, turn, e); stooped = Mathf.MoveTowards(Mathf.Lerp(stooped, stoop, 1 - Mathf.Exp(-6 * dt)), stoop, dt * 0.05f);
             foreach (var f in fists) f?.Rest();
-            Stand(); Watch(dt);
+            Stand(); Watch(dt); Vector3 more = Vector3.zero;
             for (int i = 0; i < 2; i++)
             {
                 w[i] = Mathf.MoveTowards(w[i], to[i].HasValue ? 1 : 0, dt * 4.5f); if (wrist[i] == null || w[i] <= 0) continue;
                 off[i] = 0; if (to[i].HasValue) { at[i] = w[i] < 0.3f ? to[i].Value : Vector3.Lerp(at[i], to[i].Value, 1 - Mathf.Exp(-quick * dt)); going[i] = along[i]; }
-                Arm(i, at[i], going[i], Mathf.SmoothStep(0, 1, w[i]), dt); if (to[i].HasValue) off[i] = Vector3.Distance(Fist(i), to[i].Value);
+                if (tied != null && to[i].HasValue) { var o = (at[i] - tied.position).normalized; at[i] = tied.position + o * (rope + i * 0.15f); going[i] = -o; }
+                Arm(i, at[i], going[i], Mathf.SmoothStep(0, 1, w[i]), dt);
+                if (tied != null && to[i].HasValue) { var gone = at[i] - Fist(i); gone.y *= 0.5f; if (gone.sqrMagnitude > more.sqrMagnitude) more = gone; }
+                if (to[i].HasValue) off[i] = Vector3.Distance(Fist(i), tied != null ? at[i] : to[i].Value);
             }
+            // Out of arm: you go with it at once, and straighten up again slowly. Never more than you could stand.
+            drawn = more.magnitude > 0.004f ? Vector3.ClampMagnitude(drawn + more * Mathf.Min(1, dt * 30), 0.16f) : Vector3.Lerp(drawn, Vector3.zero, 1 - Mathf.Exp(-2.5f * dt));
             after?.Invoke();
         }
 
@@ -80,11 +89,12 @@ namespace HardGraft.Game.Dogs
 
         void Stand()
         {
-            if (root == null || braced < 0.01f && stooped < 0.01f && Mathf.Abs(leant) < 0.2f && Mathf.Abs(turned) < 0.2f) return;
+            if (root == null || braced < 0.01f && stooped < 0.01f && Mathf.Abs(leant) < 0.2f && Mathf.Abs(turned) < 0.2f && drawn.sqrMagnitude < 1e-6f) return;
             var b = you.transform; var ankles = new (Vector3 at, Quaternion turn)[2]; for (int i = 0; i < 2; i++) if (foot[i] != null) ankles[i] = (foot[i].position, foot[i].rotation);
             float h = you.fighter.bodyHeight;
             // Weight back and down, hips behind the feet, chest kept up over them.
             root.position += (Vector3.down * 0.085f - b.forward * 0.10f) * (braced * h) - b.forward * (Mathf.Sin(leant * Mathf.Deg2Rad) * 0.35f);
+            root.position += drawn;
             root.rotation = Quaternion.AngleAxis(-leant * 0.75f, b.right) * root.rotation;
             // Bending down: knees give, hips go back, and your back does the rest.
             if (stooped > 0) { root.position += (Vector3.down * 0.30f - b.forward * 0.16f) * (stooped * h); root.rotation = Quaternion.AngleAxis(stooped * 26, b.right) * root.rotation; }
@@ -105,9 +115,11 @@ namespace HardGraft.Game.Dogs
             var b = you.transform; var f = fists[i];
             for (int pass = 0; pass < 2; pass++)
             {
-                var off = f != null ? Fist(i) - wrist[i].position : Vector3.zero; var goal = Vector3.Lerp(wrist[i].position, fist - off, k);
+                var off = f != null ? Fist(i) - wrist[i].position : Vector3.zero; var set = wrist[i].rotation; var goal = Vector3.Lerp(wrist[i].position, fist - off, k);
                 Bones(upper[i], lower[i], wrist[i], goal, -b.up * 0.8f - b.forward * 0.5f + b.right * (i == 0 ? -0.55f : 0.55f));
                 if (f != null && pass == 0 && way != Vector3.zero) f.Hold(k, way, 0.6f, dt);
+                // The forearm's last bit of moving mustn't swing the hand that's been set: that left every fist 5 cm low.
+                if (f != null && pass == 1) wrist[i].rotation = set;
             }
         }
 

@@ -108,7 +108,7 @@ def shepherd(kind, s, own, base):
     nm = ss(.02, .30, s.leather)[:, None]; c = c * (1 - nm) + np.minimum(g, .15) * C(1, .95, .97) * nm      # its nose is its own photo, less a tan fleck on top of it
     P = Paint(s, c)
     if kind == 'sable': P.tips(.8)
-    s.leather = s.leather * .5; return P.done(.46)
+    whole = s.leather; s.leather = whole * .5; out = P.done(.46); s.leather = whole; return out      # put back, or each coat after the first has less nose
 
 B = lambda *c, **k: partial(bull, C(*c), **k)
 COLOURS = {

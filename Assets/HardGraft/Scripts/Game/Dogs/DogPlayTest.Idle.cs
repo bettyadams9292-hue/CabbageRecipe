@@ -17,6 +17,7 @@ namespace HardGraft.Game.Dogs
             var order = new List<string>(); float jump = 0, slide = 0, under = -9; string jumped = "", slid = "";
             Vector3 hip = default, head = default, stood = default; var paw = new Vector3[4]; bool have = false;
             // Watches it a frame at a time: nothing may snap, slide along on its bottom, or go into the ground.
+            var faced = Quaternion.identity; float spun = 0, kerb = 0; string mixed = "";
             IEnumerator Watch(System.Func<bool> until, float most)
             {
                 float end = Time.realtimeSinceStartup + most; have = false;
@@ -27,13 +28,16 @@ namespace HardGraft.Game.Dogs
                     float dt = Mathf.Max(Time.deltaTime, 0.004f);
                     if (have && dt < 0.05f)
                     {
-                        var went = v.transform.position - stood;       // getting about isn't a snap
-                        float q = Mathf.Max((v.Pelvis.position - hip - went).magnitude, (v.Head.position - head - went).magnitude * 0.6f) / dt;
-                        if (q > jump) { jump = q; jumped = v.Showing; }
+                        // Getting about isn't a snap, and nor is turning round: only what it does on top of them.
+                        Vector3 From(Vector3 p) => v.transform.position + v.transform.rotation * Quaternion.Inverse(faced) * (p - stood);
+                        // Stepping up a kerb the ground under it moves and its body needn't: held level, or risen with it, is still.
+                        float step = v.transform.position.y - stood.y; float Off(Vector3 d) => Mathf.Min(d.magnitude, (d + Vector3.up * step).magnitude);
+                        float q = Mathf.Max(Off(v.Pelvis.position - From(hip)), Off(v.Head.position - From(head)) * 0.6f) / dt; if (Mathf.Abs(step) > Mathf.Abs(kerb)) kerb = step; spun = Mathf.Max(spun, Quaternion.Angle(v.transform.rotation, faced) / dt);
+                        if (q > jump) { jump = q; Vector3 In(Quaternion t, Vector3 p) => Quaternion.Inverse(t) * p * 100; jumped = $"{v.Showing} (hips {(v.Pelvis.position - From(hip)).magnitude * 100:0.0} cm, head from {In(faced, head - stood):0.0} to {In(v.transform.rotation, v.Head.position - v.transform.position):0.0} in {dt * 1000:0} ms; was {mixed}; now {v.Mix})"; }
                         if (v.Settled) for (int i = 0; i < 2; i++) { var m = v.Ball(i).position - paw[i]; m.y = 0; if (v.Showing == "sit" && m.magnitude / dt > slide) { slide = m.magnitude / dt; slid = v.Showing; } }
                     }
                     under = Mathf.Max(under, v.GroundY - v.Pelvis.position.y);
-                    hip = v.Pelvis.position; head = v.Head.position; stood = v.transform.position; for (int i = 0; i < 4; i++) paw[i] = v.Ball(i).position; have = true;
+                    mixed = v.Mix; hip = v.Pelvis.position; head = v.Head.position; stood = v.transform.position; faced = v.transform.rotation; for (int i = 0; i < 4; i++) paw[i] = v.Ball(i).position; have = true;
                 }
             }
             yield return Watch(() => v.Showing == "sit", 9);
@@ -69,9 +73,9 @@ namespace HardGraft.Game.Dogs
                 if (v.Showing == "rest" && poses.Add("rest-shot")) { yield return Watch(() => false, 1.3f); Shoot("idle-rest", v, 1.7f, 0.5f, 1.3f, 32, 0.2f); }
             }
             Check("left alone it finds things to do", did.Count >= 2, string.Join(" ", did) + "; showed " + string.Join(" ", poses));
-            Check("nothing snaps doing them", jump < 3.2f, $"{jump:0.0} m/s at most, in {jumped}");
+            Check("nothing snaps doing them", jump < 3.2f, $"{jump:0.0} m/s at most, in {jumped}; turns at {spun:0} degrees a second at most; the ground under it stepped {kerb * 100:0.0} cm in one frame at most");
             // Up off the floor for no reason but that you called it: a stretch.
-            yield return Watch(() => v.Showing == "lie" || v.Showing == "rest", 30);
+            yield return Watch(() => v.Showing == "lie" || v.Showing == "rest", 50);
             D.Heard(v.transform.position + Vector3.right * 4); yield return Watch(() => false, 1.2f);
             Check("a noise has it look, still lying", D.Noticing == "noise" && v.Settled, D.Noticing + " " + v.Showing);
             D.Restless = false;

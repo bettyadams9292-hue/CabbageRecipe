@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +31,57 @@ namespace HardGraft.Game.Dogs
                 sum += 2 * System.Math.Atan2(Vector3.Dot(a, Vector3.Cross(b, c)), x * y * z + Vector3.Dot(a, b) * z + Vector3.Dot(b, c) * x + Vector3.Dot(c, a) * y);
             }
             return Mathf.Abs((float)(sum / (4 * System.Math.PI)));
+        }
+
+        /// <summary>How far the strap is inside your legs, as they're drawn: clothes and all, but not the hand that's holding it.</summary>
+        /// <summary>Times the strap was only tucked under a hem, not inside you.</summary>
+        static int tucked;
+        /// <summary>Inside you: whichever way it looks along the ground there's cloth between it and the open. Under a hem or between your legs there's a way out.</summary>
+        static bool Shut(Vector3 p, List<Vector3> tri)
+        {
+            for (int k = 0; k < 12; k++)
+            {
+                var d = Quaternion.Euler(0, k * 30 + 7, 0) * Vector3.forward; bool hit = false;
+                for (int i = 0; i + 2 < tri.Count && !hit; i += 3)
+                {
+                    Vector3 a = tri[i], e1 = tri[i + 1] - a, e2 = tri[i + 2] - a, h = Vector3.Cross(d, e2); float det = Vector3.Dot(e1, h); if (Mathf.Abs(det) < 1e-10f) continue;
+                    var s = p - a; float u = Vector3.Dot(s, h) / det; if (u < 0 || u > 1) continue; var q = Vector3.Cross(s, e1); float v = Vector3.Dot(d, q) / det; if (v < 0 || u + v > 1) continue;
+                    float t = Vector3.Dot(e2, q) / det; hit = t > 0 && t < 0.6f;
+                }
+                if (!hit) return false;
+            }
+            return true;
+        }
+
+        static (float deep, string where) InLegs(DogLeadView view)
+        {
+            List<Vector3> all = null;
+            List<Vector3> All()
+            {
+                if (all != null) return all; all = new List<Vector3>(); float low = view.lead.points.Min(x => x.y) - 0.02f, high = view.lead.points.Max(x => x.y) + 0.02f;
+                foreach (var s in view.You.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s => s.enabled))
+                {
+                    var m = new Mesh(); s.BakeMesh(m, true); var q = m.vertices.Select(x => s.transform.TransformPoint(x)).ToArray(); var t = m.triangles; DestroyImmediate(m);
+                    for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = q[t[i]], b = q[t[i + 1]], c = q[t[i + 2]]; if (Mathf.Max(a.y, b.y, c.y) > low && Mathf.Min(a.y, b.y, c.y) < high) { all.Add(a); all.Add(b); all.Add(c); } }
+                }
+                return all;
+            }
+            var bones = view.You.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("upperleg01") || t.name.StartsWith("lowerleg01") || t.name.StartsWith("foot.")).OrderBy(t => t.name.Substring(t.name.Length - 1)).ThenByDescending(t => t.position.y).ToArray();
+            var p = view.lead.points.Select(x => new Vector3(x.x, x.y, x.z)).ToArray(); var hand = view.Hand; float deep = 0; string where = "";
+            foreach (var s in view.You.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s => s.enabled))
+            {
+                var m = new Mesh(); s.BakeMesh(m, true); var q = m.vertices.Select(x => s.transform.TransformPoint(x)).ToArray(); var n = m.normals.Select(x => s.transform.TransformDirection(x)).ToArray(); DestroyImmediate(m);
+                float Off(Vector3 v, Vector3 a, Vector3 b) { var l = b - a; return Vector3.Distance(v, a + l * Mathf.Clamp01(Vector3.Dot(v - a, l) / l.sqrMagnitude)); }
+                var mine = Enumerable.Range(0, q.Length).Where(j => (q[j] - hand).magnitude > 0.13f && Enumerable.Range(0, 2).Any(k => bones.Length >= 6 && (Off(q[j], bones[k * 3].position, bones[k * 3 + 1].position) < 0.16f || Off(q[j], bones[k * 3 + 1].position, bones[k * 3 + 2].position) < 0.12f))).ToArray();
+                for (int i = 2; i < p.Length - 1; i++)
+                {
+                    int near = -1; float d = 9; foreach (int j in mine) { float e = (q[j] - p[i]).sqrMagnitude; if (e < d) { d = e; near = j; } }
+                    if (near < 0) continue; float into = -Vector3.Dot(p[i] - q[near], n[near]);
+                    if (into > 0.005f && into > deep && d < 0.012f && !Shut(p[i], All())) { if (into > 0.015f) tucked++; continue; }
+                    if (into > deep && d < 0.012f) { deep = into; where = $"point {i}, {p[i].y - view.You.transform.position.y:0.00} m up"; }
+                }
+            }
+            return (deep, where);
         }
 
         /// <summary>The lead against the dog's real skin: clipped to its ring, in your hand, never through it, slack when it can be, tight when it can't.</summary>
@@ -76,6 +128,22 @@ namespace HardGraft.Game.Dogs
                 Check(id + ": the test can tell inside from out", proof.chest > 0.8f && proof.neck > 0.8f && proof.above < 0.2f && proof.side < 0.2f, $"chest {proof.chest:0.00}, neck {proof.neck:0.00}, over its back {proof.above:0.00}, beside its head {proof.side:0.00}");
                 Check(id + ": it doesn't stretch", stretch < 1.06f, stretch.ToString("0.00") + " of its length at most");
                 Check(id + ": it hangs slack at heel", slack < 0.2f, slack.ToString("0.00"));
+                // It's got round the other side of you: the strap goes round your legs, not through them.
+                float leg = 0; string at2 = ""; var you = view.You.transform; D.Staying = true; float turn = -90;
+                foreach (var (name, to) in new[] { ("left", -90f), ("front", 20f), ("right", 90f), ("behind", 150f), ("front again", 0f), ("behind left", -150f) })
+                {
+                    // Walked round you a step at a time, as it goes itself.
+                    while (true)
+                    {
+                        turn = Mathf.MoveTowards(turn, to, 130 * Time.deltaTime); var way = Quaternion.Euler(0, turn, 0) * Vector3.forward; var w = you.TransformPoint(way * 0.85f);
+                        D.Pet.pos = new HardGraft.Sim.V3(w.x, D.Pet.pos.y, w.z); yield return new WaitForEndOfFrame(); if (turn == to) break;
+                        var (d1, s1) = Time.frameCount % 6 == 0 ? InLegs(view) : (0, ""); if (d1 > leg) { leg = d1; at2 = "going to " + name + " " + s1; }
+                    }
+                    yield return Secs(0.5f); yield return new WaitForEndOfFrame(); var (deep, spot) = InLegs(view); if (deep > leg) { leg = deep; at2 = name + " " + spot; }
+                    if (name != "left") Close("lead-round-" + name.Replace(" ", "") + "-" + id, you.position + Vector3.up * 0.75f, you.forward * (name.StartsWith("behind") ? -1.5f : 1.5f) + you.right * 0.5f + Vector3.up * 0.25f, 40);
+                }
+                D.Staying = false;
+                Check(id + ": it goes round your legs, not through them", leg < 0.015f, $"{leg * 100:0.0} cm in at most, {at2}; {tucked} times only under a hem or between your legs; legs {view.Legs} cm thick"); tucked = 0;
                 // Told to stay, and you walk to the end of it.
                 D.Staying = true; tight = 0; var stood = GameData.ToUnity(D.Pet.pos); Press(Key.W); bool shot = false; float end = Time.realtimeSinceStartup + 1.6f, far = 0;
                 while (Time.realtimeSinceStartup < end) { yield return new WaitForEndOfFrame(); tight = Mathf.Max(tight, view.lead.Tension); far = Mathf.Max(far, Apart); if (!shot && view.lead.Tension > 0.8f) { shot = true; Shoot("lead-tight-" + id, v, 2.2f, 0.6f, 1.2f, 46, 0.5f, true); } }

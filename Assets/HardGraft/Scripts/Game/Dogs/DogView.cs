@@ -332,12 +332,23 @@ namespace HardGraft.Game.Dogs
 
             foreach (var c in clips.Values) c.want = 0;
             float fade = Pick(f, d, dt);
+            // Nose on the ground: its head comes up in its own time, whatever it's off to do next. Not if it's been hit, or it's going for somebody.
+            if (lastAct == "sniff" || lastAct == "eat" || lastAct == "drink" || lastAct == "dig" || lastAct == "pickup") noseUp = 0.5f;
+            else if (noseUp > 0) { noseUp = Mathf.Max(noseUp - dt, Down() > 0.01f ? 0.01f : 0); if (lastAct != "lunge" && lastAct != "hold" && lastAct != "hit" && lastAct != "down" && lastAct != "jump") fade = Mathf.Max(fade, 0.5f); }
             Showing = null;
-            float total = 0, best = 0;
+            float total = 0, best = 0, step = dt / Mathf.Max(0.01f, fade), rise = 1, fall = 1;
+            if (noseUp > 0)
+            {
+                // Walk, turn and stand all come in at once: between them no faster than the sniffing goes out, or its head's flung up.
+                float had = 0, gone = 0, due = 0; foreach (var c in clips.Values) had += c.w;
+                if (had > 0.01f) foreach (var c in clips.Values) c.w /= had;
+                foreach (var c in clips.Values) if (c.w > c.want) gone += Mathf.Min(step, c.w - c.want); else due += Mathf.Min(step, c.want - c.w);
+                if (due > gone) rise = gone / due; else if (gone > 0) fall = due / gone;
+            }
             foreach (var kv in clips)
             {
                 var c = kv.Value;
-                c.w = Mathf.MoveTowards(c.w, c.want, dt / Mathf.Max(0.01f, fade));
+                c.w = Mathf.MoveTowards(c.w, c.want, c.want > c.w ? step * rise : step * fall);
                 total += c.w;
                 if (c.w > best) { best = c.w; Showing = kv.Key; }
             }
@@ -488,6 +499,12 @@ namespace HardGraft.Game.Dogs
         public float Lids => lids;
         public float Lean => lean;
 
+        float noseUp;
+        /// <summary>How much of it is still nose to the ground.</summary>
+        float Down() { float w = 0; foreach (var n in Noses) if (clips.TryGetValue(n, out var c)) w += c.w; return w; }
+        static readonly string[] Noses = { "sniff", "eat", "drink", "dig", "pickup" };
+        /// <summary>What it's a mix of just now, for tests.</summary>
+        public string Mix { get { string s = ""; foreach (var kv in clips) if (kv.Value.w > 0.004f) s += kv.Key + " " + kv.Value.w.ToString("0.00") + " "; return s; } }
         void Want(string n, float w, float t) { if (clips.TryGetValue(n, out var c)) { c.want = w; c.t = t; } }
 
         /// <summary>Which clips, how much of each and where in them. Returns how long to fade between, in seconds.</summary>

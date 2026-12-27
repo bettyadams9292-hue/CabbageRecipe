@@ -86,6 +86,7 @@ namespace HardGraft.Game.Dogs
         {
             // Your end: low, out in front. Tight, your hands go where the rope takes them.
             var f = body.transform; float h = you.bodyHeight; var rest = f.position + Vector3.up * (Held * h) + f.forward * stretch + f.right * 0.02f; var m = view.Mouth.position; Vector3 front, dir;
+            hands.tied = view.work == "tug" ? view.Mouth : null; hands.rope = R;
             if (view.work == "tug") { dir = (m - rest).normalized; front = m - dir * R; }
             else { dir = (f.forward * 0.55f + Vector3.down).normalized; front = f.position + Vector3.up * (0.86f * h) + f.forward * 0.42f - f.right * 0.05f; }
             hands.to[0] = front; hands.to[1] = front - dir * 0.15f; hands.along[0] = hands.along[1] = dir;
@@ -112,7 +113,7 @@ namespace HardGraft.Game.Dogs
         protected override void Draw()
         {
             // How far out in front your hands get, leaning as you are, with a bit of bend left in your arms.
-            { var sh = hands.Shoulder(0); float arm = (hands.Reach(0) + 0.05f) * 0.86f, dy = sh.y - body.transform.position.y - Held * you.bodyHeight, side = Vector3.Dot(sh - body.transform.position, body.transform.right); stretch = Mathf.Clamp(Vector3.Dot(sh - body.transform.position, body.transform.forward) + Mathf.Sqrt(Mathf.Max(0.01f, arm * arm - dy * dy - side * side)), 0.05f, 0.8f); }
+            { var sh = hands.Shoulder(0); float arm = (hands.Reach(0) + 0.05f) * 0.81f, dy = sh.y - body.transform.position.y - Held * you.bodyHeight, side = Vector3.Dot(sh - body.transform.position, body.transform.right); stretch = Mathf.Clamp(Vector3.Dot(sh - body.transform.position, body.transform.forward) + Mathf.Sqrt(Mathf.Max(0.01f, arm * arm - dy * dy - side * side)), 0.05f, 0.8f); }
             pts.Clear(); Vector3 a = hands.Fist(1), b = hands.Fist(0), back = (a - b).normalized; pts.Add(a + back * 0.13f + Vector3.down * 0.05f); pts.Add(a + back * 0.06f + Vector3.down * 0.008f); pts.Add(a); pts.Add(b);
             float ground = at.y + High + 0.014f;
             if (view.work == "tug")

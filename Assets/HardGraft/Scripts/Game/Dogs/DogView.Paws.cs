@@ -159,7 +159,8 @@ namespace HardGraft.Game.Dogs
             // On its feet its whole body comes down; sat, its haunches are down already, so it tips forward onto its front legs.
             bool sat = Showing == "sit";
             deep = sat ? 0 : Mathf.Min(deep, (Uneven ? 0.16f : 0.09f) * size);
-            sink = Mathf.Lerp(sink, deep, 1 - Mathf.Exp(-(deep > sink ? 45 : 10) * dt));
+            // Quick enough for the leg to get there, never a drop: a body has weight.
+            sink = Mathf.MoveTowards(sink, Mathf.Lerp(sink, deep, 1 - Mathf.Exp(-(deep > sink ? 45 : 10) * dt)), (Marked || deck != null ? 3.5f : 1) * size * dt);
             float length = Mathf.Max(0.1f, Vector3.Dot(chest.position - pelvis.position, transform.forward) + 0.05f * size);
             tip = Mathf.Lerp(tip, sat ? Mathf.Clamp(Mathf.Atan2(front, length) * Mathf.Rad2Deg, 0, 18) : 0, 1 - Mathf.Exp(-10 * dt));
             model.position += Vector3.down * sink;

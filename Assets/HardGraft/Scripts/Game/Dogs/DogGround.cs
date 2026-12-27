@@ -69,7 +69,7 @@ namespace HardGraft.Game.Dogs
         // ---- what's ground: the town's own ground meshes, and the game's streets, which pave themselves
         // Looking through the town for them takes several milliseconds, so what's in each piece of it is remembered: two new
         // pieces a turn at most, and only a list of boxes to go through after that.
-        sealed class Piece { public int children; public readonly List<MeshRenderer> meshes = new List<MeshRenderer>(); public readonly List<Bounds> boxes = new List<Bounds>(); }
+        sealed class Piece { public int children, looks; public float again; public readonly List<MeshRenderer> meshes = new List<MeshRenderer>(); public readonly List<Bounds> boxes = new List<Bounds>(); }
         static readonly Dictionary<Transform, Piece> pieces = new Dictionary<Transform, Piece>(); static readonly List<Transform> lost = new List<Transform>();
         static readonly List<MeshRenderer> found = new List<MeshRenderer>(); static WorldStreaming cells; static BrackWorld town; static Transform streets; static float next, tidy; static int left;
         readonly List<MeshRenderer> ground = new List<MeshRenderer>(); Vector3 from; float search;
@@ -91,12 +91,13 @@ namespace HardGraft.Game.Dogs
         }
         void Add(Transform t, Vector3 at)
         {
-            if (!pieces.TryGetValue(t, out var p) || p.children != t.childCount)
+            // A piece goes on being built after it turns up, so it's looked through again a few times, further and further apart.
+            if (!pieces.TryGetValue(t, out var p) || p.children != t.childCount || (p.looks < 5 && Time.time > p.again))
             {
                 if (--left < 0) { if (p == null) return; }
                 else
                 {
-                    if (p == null) pieces[t] = p = new Piece(); p.children = t.childCount; p.meshes.Clear(); p.boxes.Clear(); t.GetComponentsInChildren(true, found);
+                    if (p == null) pieces[t] = p = new Piece(); p.children = t.childCount; p.again = Time.time + (2 << p.looks++); p.meshes.Clear(); p.boxes.Clear(); t.GetComponentsInChildren(true, found);
                     foreach (var r in found) { var b = r.bounds; if (Mathf.Max(b.size.x, b.size.z) >= 2.5f) { p.meshes.Add(r); p.boxes.Add(b); } }
                 }
             }

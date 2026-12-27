@@ -22,7 +22,7 @@ namespace HardGraft.Game.Dogs
 
         public DogLead lead;
         DogView dog;
-        HumanRigView you;
+        HumanRigView you; public HumanRigView You => you;
         Transform upper, lower, wrist, grip, eye;
         LeadHand fist;
         readonly Transform[] knees = new Transform[2], ankles = new Transform[2], hips = new Transform[2];
@@ -177,7 +177,13 @@ namespace HardGraft.Game.Dogs
             // What it can't go through: your legs and the dog.
             lead.bodies.Clear();
             void Body(Transform a, Transform b, float r) { if (a != null && b != null) lead.bodies.Add(new DogLead.Capsule { a = S(a.position), b = S(b.position), r = r }); }
-            for (int i = 0; i < 2; i++) { Body(hips[i], knees[i], 0.075f); Body(knees[i], ankles[i], 0.055f); }
+            if (legs == null) MeasureLegs();
+            for (int i = 0; i + 1 < legs.Length; i++)
+            {
+                var (p, q) = (legs[i], legs[i + 1]); if (i % LEG == LEG - 1 || p.bone == null || q.bone == null) continue;
+                lead.bodies.Add(new DogLead.Capsule { a = S(p.bone.TransformPoint(p.at)), b = S(q.bone.TransformPoint(q.at)), r = (p.r + q.r) / 2 });
+            }
+            foreach (var s in seat) if (s.bone != null) lead.bodies.Add(new DogLead.Capsule { a = S(s.bone.TransformPoint(s.a)), b = S(s.bone.TransformPoint(s.b)), r = s.r });
             float z = dog.Size;
             if (girth == null || Mathf.Abs(girthFor - z) > 0.03f) Measure(z);
             for (int i = 0; i + 1 < girth.Length; i++)
@@ -220,6 +226,67 @@ namespace HardGraft.Game.Dogs
         /// <summary>Milliseconds spent on the hand and bodies, on the strap's physics, and on drawing it, and over how many frames. For tests.</summary>
         public static readonly double[] Took = new double[3]; public static int Frames;
 
+
+        // Your legs, from the top of the thigh to the ankle: where the middle of each is, and how thick, trousers and all.
+        const int LEG = 6; (Transform bone, Vector3 at, float r)[] legs;
+        /// <summary>Your hips and backside, and the bottom of your jacket: a round across you at each height.</summary>
+        readonly (Transform bone, Vector3 a, Vector3 b, float r)[] seat = new (Transform, Vector3, Vector3, float)[3]; static readonly float[] SEAT = { -0.08f, 0.01f, 0.13f };
+        static readonly float[] DOWN = { 0.22f, 0.58f, 0.92f, 1.15f, 1.5f, 1.85f };
+        void MeasureLegs()
+        {
+            legs = new (Transform, Vector3, float)[LEG * 2]; float h = Mathf.Max(0.5f, you.fighter.bodyHeight);
+            var low = new Vector2[LEG * 2]; var high = new Vector2[LEG * 2]; var seen = new int[LEG * 2]; var frame = new (Vector3 at, Vector3 side, Vector3 fore)[LEG * 2]; Matrix4x4[] into = null;
+            for (int k = 0; k < low.Length; k++) { low[k] = Vector2.positiveInfinity; high[k] = Vector2.negativeInfinity; }
+            var sl = new[] { Vector2.positiveInfinity, Vector2.positiveInfinity, Vector2.positiveInfinity }; var sh = new[] { Vector2.negativeInfinity, Vector2.negativeInfinity, Vector2.negativeInfinity }; Transform trunk = null; Matrix4x4 trunkIn = default; Vector3 sMid = default, sRight = default, sUp = default, sFore = default;
+            foreach (var skin in you.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!skin.enabled || skin.sharedMesh == null) continue;
+                var rig = skin.bones; var bind = skin.sharedMesh.bindposes; if (bind.Length != rig.Length) continue;
+                int No(Transform t) => System.Array.IndexOf(rig, t); Vector3 At(int n) => bind[n].inverse.MultiplyPoint3x4(Vector3.zero);
+                int[] hip = { No(hips[0]), No(hips[1]) }, knee = { No(knees[0]), No(knees[1]) }, foot = { No(ankles[0]), No(ankles[1]) };
+                if (hip[0] < 0 || hip[1] < 0 || knee[0] < 0 || knee[1] < 0 || foot[0] < 0 || foot[1] < 0) continue;
+                var mid = (At(hip[0]) + At(hip[1])) / 2; var here = new Matrix4x4[LEG * 2];
+                for (int k = 0; k < frame.Length; k++)
+                {
+                    int i = k / LEG; float t = DOWN[k % LEG]; bool shin = t > 1; int b = shin ? knee[i] : hip[i];
+                    Vector3 a = At(b), z = At(shin ? foot[i] : knee[i]), along = (z - a).normalized, side = Vector3.ProjectOnPlane(At(hip[i]) - mid, along).normalized;
+                    frame[k] = (Vector3.Lerp(a, z, shin ? t - 1 : t), side, Vector3.Cross(along, side)); here[k] = bind[b];
+                }
+                into ??= here;
+                sMid = mid; sRight = (At(hip[1]) - At(hip[0])).normalized; sUp = Vector3.ProjectOnPlane(mid - (At(foot[0]) + At(foot[1])) / 2, sRight).normalized; sFore = Vector3.Cross(sRight, sUp);
+                if (trunk == null) for (var t = hips[0].parent; t != null && trunk == null; t = t.parent) if (No(t) >= 0) { trunk = t; trunkIn = bind[No(t)]; }
+                foreach (var v in AtRest(skin, bind))
+                {
+                    for (int k = 0; k < 3; k++)
+                    {
+                        var d = v - sMid; float x = Vector3.Dot(d, sRight), y = Vector3.Dot(d, sFore); if (Mathf.Abs(Vector3.Dot(d, sUp) - SEAT[k] * h) > 0.03f * h || Mathf.Abs(x) > 0.26f * h || Mathf.Abs(y) > 0.3f * h) continue;
+                        sl[k] = Vector2.Min(sl[k], new Vector2(x, y)); sh[k] = Vector2.Max(sh[k], new Vector2(x, y));
+                    }
+                    for (int k = 0; k < frame.Length; k++)
+                    {
+                        var f = frame[k]; var d = v - f.at; float x = Vector3.Dot(d, f.side), y = Vector3.Dot(d, f.fore), along = Vector3.Dot(d, Vector3.Cross(f.side, f.fore));
+                        // Not the other leg's.
+                        if (Mathf.Abs(along) > 0.03f * h || x * x + y * y > 0.025f * h * h || Vector3.Dot(v - mid, f.side) < 0) continue;
+                        low[k] = Vector2.Min(low[k], new Vector2(x, y)); high[k] = Vector2.Max(high[k], new Vector2(x, y)); seen[k]++;
+                    }
+                }
+            }
+            for (int k = 0; k < 3; k++)
+            {
+                if (trunk == null || sh[k].x < sl[k].x) { seat[k] = default; continue; }
+                float r = Mathf.Clamp((sh[k].y - sl[k].y) / 2, 0.08f * h, 0.2f * h), out2 = Mathf.Max(0.01f, (sh[k].x - sl[k].x) / 2 - r); var c = sMid + sUp * (SEAT[k] * h) + sRight * ((sh[k].x + sl[k].x) / 2) + sFore * ((sh[k].y + sl[k].y) / 2);
+                seat[k] = (trunk, trunkIn.MultiplyPoint3x4(c - sRight * out2), trunkIn.MultiplyPoint3x4(c + sRight * out2), r);
+            }
+            for (int k = 0; k < legs.Length; k++)
+            {
+                int i = k / LEG; float t = DOWN[k % LEG]; bool shin = t > 1; var bone = shin ? knees[i] : hips[i]; var end = shin ? ankles[i] : knees[i]; if (bone == null || end == null) continue;
+                if (into == null || seen[k] < 6) { legs[k] = (bone, bone.InverseTransformPoint(Vector3.Lerp(bone.position, end.position, shin ? t - 1 : t)), (shin ? 0.060f : 0.095f) * h); continue; }
+                var c = (low[k] + high[k]) / 2; var wide = (high[k] - low[k]) / 2;
+                legs[k] = (bone, into[k].MultiplyPoint3x4(frame[k].at + frame[k].side * c.x + frame[k].fore * c.y), Mathf.Clamp(Mathf.Max(wide.x, wide.y), 0.035f * h, 0.14f * h));
+            }
+        }
+        /// <summary>How thick your legs were found to be, top to bottom, left then right. For tests.</summary>
+        public string Legs => legs == null ? "" : string.Join(" ", System.Array.ConvertAll(legs, l => (l.r * 100).ToString("0.0"))) + ", hips " + (seat[0].r * 100).ToString("0.0") + " " + (seat[1].r * 100).ToString("0.0") + " " + (seat[2].r * 100).ToString("0.0");
 
         (Transform bone, Vector3 at, Vector3 low, float r)[] girth; float girthFor; readonly (Vector3 at, Vector3 low, float r)[] skull = new (Vector3, Vector3, float)[3];
         readonly Transform[] ears = new Transform[4];

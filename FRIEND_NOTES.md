@@ -107,11 +107,14 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 - **Toes and claws** on every paw, the Shepherd's included, each claw on the middle of its toe.
 - **Leather collar**: stitched edges, buckle with its pin and keeper, eyeleted holes, rivets, D ring in a tab, name tag on a split ring. The rings and tag swing (`DogView.Gear.cs`). The skin under the collar moves
   with it, so a lifted head or an open jaw can't push the throat through.
+- **The lead goes round your legs and hips**, whatever size the player is: they're measured off the player's own body as it stands (`DogLeadView.MeasureLegs`). Before, the strap could cut through a thigh.
 - **The lead's hook goes round the D ring** with a swivel and a sewn end; **your hand holds the lead** as people are taught to (`LeadHand.cs`): loop over the wrist, strap across the palm and out by the forefinger, thumb over it,
   and what you've gathered up hangs in folds from your fist (`DogLeadView.Folds.cs`).
 - **Dogs stand on the ground you've drawn** (`DogGround.cs`). It only looks at your ground meshes, from above, and never changes them: see "Changes wanted", 5.
 - **You train it yourself** (`Dogs/Training/`): Phone > Dog > Training. Thirteen sessions out of doors. Strength: tug rope, weight pull, spring pole, flirt pole. Agility: hurdles, tyre and long jump, weave poles, tunnel,
   A-frame, dog walk and see-saw, the full course. Handling: stay and come, fetch. Each has its own youngest and oldest age, taken from what vets and clubs advise, and tires the dog; the numbers are in `dogs.json`, `life.activities`.
+- **Its head comes up smoothly** after sniffing, eating or digging. It could jump 20 cm in one frame. Its body also no longer drops up to 5 cm in one frame going from walk to trot (`DogView.Paws.cs`).
+- **It finds all the ground you've drawn**, including pieces of a street that finish building after the street first appears. Before, a dog on a freshly loaded street could stand 2.5 cm into the pavement (`DogGround.cs`).
 - **You let it off to train.** You stoop and unclip it, stand back and stay facing the kit while it works, then call it in and clip the lead back on (`DogRelease.cs`). You don't turn to follow it. Push the stick and you take over.
 - **Left standing, it wanders** (`DogWander.cs`): between half its lead and all of it, sniffing, digging, rolling, cocking its leg, going to the toilet, greeting whoever's near, sitting, lying, yawning, stretching.
   It keeps off its own mess, and comes away when you walk on.
@@ -131,18 +134,15 @@ Newer parts: `"idle"` (getting up and down, nothing snaps, what it does by itsel
 and up again on the lead, never through your legs), `"gear"` (collar fit, hook through the ring, strap in the fist, with close-ups), `"surfaces"` (paws on every kind of ground in the town, and across a kerb). A folder's old report is still there until the new run starts: use a new folder each time. Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
 
 **Training, letting off and wandering** (27 Dec 2026): `DogPlayTest.Run(folder, "drills")`, `"wander"`, `"endings"`. All seven breeds finished all thirteen sessions, and stopping a session early never left the player stuck. Wandering passed 112 of 112.
+Replayed on all seven after the last fixes: tug rope, weight pull, weave poles, A-frame, hurdles and the full course. Sled traces run outside the flank, no hop after a missed weave pole, paws at most 19 mm into the A-frame, hurdles cleared by 14 cm or
+more, and your fists within 17 mm of the tug rope (they were 5 to 9 cm off).
 
 **Slopes and stairs** (26 Dec 2026): dogs walk, stand and sit on ramps of 10, 20 and 30 degrees and on stairs, each paw on its own step, and the Shepherd runs them. Three breeds were tested, on ramps and stairs put up for the test (part `"hills"`).
 
-### Fixed, but not replayed yet
-- Sled traces cut through the dog's flank: they now follow its measured width.
-- A small sideways hop after missing a weave pole.
-- A paw dipping into the top of the A-frame, and the hurdle clearance measured paw by paw.
-- Menus, saves, walking on the lead and speed haven't been run again since the training work.
+**Final checks** (27 Dec 2026): idle behaviour and paws 49 of 49. Pavement, road, grass, slopes and stairs all pass. Lead on all seven breeds with one miss: 2.5 cm into the Rottweiler's ear at one reading in 450. Street, pack and Micky fights 23 of 23.
+Speed in the editor: 63 frames a second standing with a dog, 61 walking it, 59 in the Micky fight.
 
 ### Known faults
-- Tug rope: your hands are 5 to 9 cm from where they should be, on every breed.
-- The Shepherd has a small tan fleck on its nose. A repainted coat is made but not in the game yet.
 - Once in about ten goes the Cane Corso followed when told to stay, so its lead never went tight.
 - The player's fight gloves have thin pale cracks along their seams, seen only from very close. It's in the glove model.
 - In very close shots (30 cm) the longest fur shows a faint dotted grain where its layers are seen side on.
@@ -162,7 +162,7 @@ and up again on the lead, never through your legs), `"gear"` (collar fit, hook t
   teach the dogs to read `Land` once the copies are joined.
 
 ### Next
-- Tug rope hands, the Shepherd's nose, then replay the fixes above on all seven breeds.
+- The people, with **UMA 3** (MIT, the owner's choice; it'll come in under `Assets/UMA` and `Assets/UMAProjectData`). `Logs/human-overhaul` on our PC has the owner's brief. Bodies, faces, hair, clothes and movement of everyone, built to today's sizes so nothing of yours has to change.
 - The Staffie and XL Bully could have bodies of their own if good free ones turn up.
 
 ### A trap to avoid
