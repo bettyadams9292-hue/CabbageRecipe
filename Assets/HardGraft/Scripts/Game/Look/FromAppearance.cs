@@ -55,7 +55,7 @@ namespace HardGraft.Game.Look
             ["long"] = ("hair_long", "hair_long"), ["bob"] = ("hair_bob", "hair_bob_bangs"),
         };
         static readonly string[] ShortHair = { "buzz", "crop", "quiff", "curly", "afro", "cornrows", "mohawk" };
-        static readonly string[] Eyes = { "#3a2416", "#5a3a22", "#6a5a2a", "#3d6a8a", "#5a7da0", "#4a6a4a", "#6a7078" };
+        public static readonly string[] Eyes = { "#3a2416", "#5a3a22", "#6a5a2a", "#3d6a8a", "#5a7da0", "#4a6a4a", "#6a7078" };
 
         /// <summary>HumanSpec.eyeColour from the appearance alone (HumanBuilder: dark eyes on dark skin, else one of seven).</summary>
         public static string EyeColour(string skinTone, FaceShape f)
@@ -141,7 +141,7 @@ namespace HardGraft.Game.Look
             if (Has("snood")) Item("face_mask", a.headColour ?? "#1b1d22");
             s.browColour = Mix(Mix(a.hairColour, "#1a120c", 0.35), "#bdb8b0", a.greying * 0.7);
             s.browWeight = Math.Max(0, Math.Min(1, (female ? 0.3 : 0.65) + a.face.brow * 0.3));
-            s.eyeColour = EyeColour(a.skinTone, a.face);
+            s.eyeColour = a.eyeColour ?? EyeColour(a.skinTone, a.face);
             if (ink)
                 foreach (var slot in LookData.Current.options.tattooSlots)
                     if (a.tattoos.TryGetValue(slot, out var design) && design != "none") s.tattoos.Add(new InkSpot { slot = slot, design = design });

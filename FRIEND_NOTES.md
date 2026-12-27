@@ -10,6 +10,23 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
   to the toilet, sleeps and is trained to fight. There are still no strays.
 - We did job 2 (dogs) before job 1 (bosses), at the owner's request.
 
+## People: the new human body (started 27 Dec 2026, still going)
+
+### Done
+- **UMA 3.1.7 is in** (`Assets/UMA`, about 400 MB, MIT) at the owner's request. What we changed and left out is in `Assets/UMA/HARDGRAFT_CHANGES.md`; sources in `Assets/HardGraft/People/LICENCES.md`.
+- **The player has a new body**: skin, eyes that blink and look about, hair, beards and plain clothes of our own. It follows the same skeleton and moves as before, so fights, reach and
+  collision haven't changed. Code: `Assets/HardGraft/People`, joined to the game through `Scripts/Game/Look/PeopleBridge.cs`.
+- **A new "Create your fighter" screen** in the game's own style (`Scripts/Game/Shell/CreatorScreen.cs`), for a new game and for changing your look.
+- **Muscles grow with training**, group by group, and are saved (`Scripts/Sim/Muscles.cs`, `Scripts/Game/People/Body/MuscleSystem.cs`).
+- Everyone stands easier when idle (`FighterAnimator.cs`).
+
+### Good to know
+- After adding or deleting anything in `Assets/UMA` or `People/Clothes`, run **Hard Graft > People > Rebuild UMA's index**, or people come out undressed.
+- After changing the cut of a garment, run **Hard Graft > People > Hide the skin under clothes**.
+
+### Not done yet
+- Passers-by, opponents and bosses still have the old bodies. Tattoos, arm scars and accessories don't show on the new body yet.
+
 ## Job 1: bosses
 
 ### Done

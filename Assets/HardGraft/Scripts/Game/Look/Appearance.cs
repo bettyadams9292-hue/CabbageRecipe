@@ -33,6 +33,8 @@ namespace HardGraft.Game.Look
         public List<string> accessories = new List<string>();
         public string chainColour = "gold";
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string headColour;
+        /// <summary>Picked in the creator; not there, and the eyes go with the face as they always did.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string eyeColour;
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, double> detail;
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, JewelWorn> jewellery;
 
@@ -144,7 +146,7 @@ namespace HardGraft.Game.Look
                 shoes = One(raw["shoes"], O.shoes, d.shoes), shoesColour = Col(raw["shoesColour"], d.shoesColour),
                 accessories = raw["accessories"] is JArray l ? l.Select(Str).Where(x => x != null && Array.IndexOf(O.accessories, x) >= 0).ToList() : d.accessories,
                 chainColour = Str(raw["chainColour"]) == "silver" ? "silver" : "gold",
-                headColour = Col(raw["headColour"], null),
+                headColour = Col(raw["headColour"], null), eyeColour = Col(raw["eyeColour"], null),
             };
             if (raw["detail"] is JObject det)
             {

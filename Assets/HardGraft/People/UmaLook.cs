@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using HardGraft.Game.Look;
+using UMA;
+using UMA.CharacterSystem;
+using UnityEngine;
+
+namespace HardGraft.People
+{
+    /// <summary>
+    /// Turns the game's own look (<see cref="Appearance"/>: what saves, the barber, the tattooist and the clothes shops
+    /// hold) into a UMA character: its body and face sliders, skin, hair, beard, clothes and their colours. Nothing is
+    /// kept here: the same look always gives the same person.
+    /// </summary>
+    public static class UmaLook
+    {
+        public static string Race(Appearance a) => a.body == "female" ? "Human Female 3.0" : "Human Male 3.0";
+
+        static float C01(double v) => Mathf.Clamp01((float)v);
+        /// <summary>A slider that runs -1..1 in the game, 0.5 being UMA's average; `reach` is how far from average it may go.</summary>
+        static float S(double v, float reach = 0.4f) => Mathf.Clamp01(0.5f + Mathf.Clamp((float)v, -1, 1) * reach);
+
+        /// <summary>UMA's sliders for this look, by name.</summary>
+        public static Dictionary<string, float> Dna(Appearance a, Dictionary<string, float> grown) { var d = Dna(a); UmaMuscles.Bulk(d, grown); return d; }
+        public static Dictionary<string, float> Dna(Appearance a)
+        {
+            double D(string k) => a.detail != null && a.detail.TryGetValue(k, out var v) ? v : 0;
+            bool male = a.body != "female";
+            float mus = C01(a.muscle), fat = C01(a.weight);
+            var f = a.face ?? new FaceShape();
+            return new Dictionary<string, float>
+            {
+                // The body. Height is the avatar's own scale (UmaBody), so a door is the same size to everyone.
+                ["height"] = 0.5f,
+                ["upperMuscle"] = Mathf.Lerp(0.32f, male ? 0.86f : 0.66f, mus), ["lowerMuscle"] = Mathf.Lerp(0.36f, male ? 0.8f : 0.66f, mus),
+                ["upperWeight"] = Mathf.Lerp(0.3f, 0.74f, fat), ["lowerWeight"] = Mathf.Lerp(0.34f, 0.72f, fat),
+                ["belly"] = Mathf.Clamp01(Mathf.Lerp(0.34f, 0.74f, fat) - mus * 0.08f + (float)D("belly") * 0.22f),
+                ["waist"] = Mathf.Clamp01(Mathf.Lerp(0.4f, 0.66f, fat) + (float)D("hip-width") * 0.2f),
+                ["Fitness"] = Mathf.Clamp01(0.32f + mus * 0.62f - fat * 0.34f),
+                ["armWidth"] = Mathf.Clamp01(Mathf.Lerp(0.42f, 0.62f, mus) + (float)D("arm-muscle") * 0.2f), ["forearmWidth"] = Mathf.Clamp01(Mathf.Lerp(0.44f, 0.6f, mus) + (float)D("arm-muscle") * 0.14f),
+                ["chestSize"] = Mathf.Clamp01((male ? Mathf.Lerp(0.42f, 0.66f, mus) : 0.42f) + (float)D("chest-muscle") * 0.2f),
+                ["shoulderWidth"] = Mathf.Clamp01(Mathf.Lerp(0.44f, 0.6f, mus) + (float)D("torso-vshape") * 0.2f + (float)D("back-muscle") * 0.08f),
+                ["gluteusSize"] = S(D("glutes"), 0.3f), ["neckThickness"] = Mathf.Clamp01(Mathf.Lerp(0.42f, 0.66f, mus) + (float)D("neck-width") * 0.2f),
+                // The face.
+                ["headWidth"] = S(f.headWidth, 0.28f), ["jawsSize"] = S(f.jaw, 0.34f), ["mandibleSize"] = S(f.jaw, 0.26f),
+                ["noseSize"] = S(f.nose, 0.3f), ["noseWidth"] = S(f.nose, 0.22f), ["foreheadPosition"] = S(f.brow, 0.25f), ["BrowPosition"] = S(-f.brow, 0.2f),
+                ["eyeSpacing"] = S(f.eyeSpacing, 0.3f), ["earsSize"] = S(f.ears, 0.32f), ["earsRotation"] = S(D("ear-flap"), 0.4f),
+                ["foreheadSize"] = S(D("forehead-height"), 0.3f), ["cheekPronounced"] = S(D("cheekbones"), 0.4f), ["cheekSize"] = Mathf.Clamp01(S(D("cheek-volume"), 0.3f) + (fat - 0.3f) * 0.2f),
+                ["lowCheekPronounced"] = Mathf.Clamp01(S(D("head-fat"), 0.32f) + (fat - 0.3f) * 0.34f),
+                ["noseInclination"] = S(D("nose-tip"), 0.3f), ["nosePronounced"] = S(D("nose-length"), 0.32f), ["noseCurve"] = S(D("nose-hump"), 0.34f),
+                ["mouthSize"] = S(D("mouth-width"), 0.32f), ["lipsSize"] = S((D("lip-upper") + D("lip-lower")) / 2, 0.36f),
+                ["chinSize"] = S(D("chin-height"), 0.3f), ["chinPronounced"] = S(D("chin-prominent"), 0.36f),
+            };
+        }
+
+        // ------------------------------------------------------------------ what's worn: the game's id -> UMA recipes
+        // Our own clothes (Clothes/, made by ClothesMaker): one cut may stand for several of the shops' names until each has its own.
+        static Dictionary<string, string> Map(params string[] rows)
+        {
+            var d = new Dictionary<string, string>();
+            foreach (var r in rows) { int i = r.IndexOf(':'); foreach (var id in r.Substring(i + 1).Split(' ')) d[id] = r.Substring(0, i); }
+            return d;
+        }
+        static readonly Dictionary<string, string> Tops = Map("hg_hoodie:hoodie designer_hoodie jumper", "hg_tshirt:tshirt football polo shirt", "hg_vest:vest",
+            "hg_jacket:tracksuit bomber puffer leather denim coat workwear quarter_zip gilet windbreaker harrington");
+        static readonly Dictionary<string, string> TopsF = Map("hg_hoodie_f:hoodie designer_hoodie", "hg_jumper_f:jumper quarter_zip", "hg_tshirt_f:tshirt football polo shirt", "hg_vest_f:vest none");
+        static readonly Dictionary<string, string> Bottoms = Map("hg_trackies:trackies", "hg_joggers:joggers", "hg_jeans:jeans", "hg_chinos:chinos cargos workwear", "hg_shorts:shorts cargo_shorts denim_shorts");
+        static readonly Dictionary<string, string> BottomsF = Map("hg_joggers_f:trackies joggers cargos workwear chinos", "hg_leggings:jeans", "hg_shorts_f:shorts cargo_shorts denim_shorts");
+        static readonly Dictionary<string, string> Shoes = Map("hg_trainers:trainers runners", "hg_hitops:hitops boots");
+        static readonly Dictionary<string, string> ShoesF = Map("hg_trainers_f:trainers runners", "hg_hitops_f:hitops boots");
+
+        static string Of(Dictionary<string, string> d, string id, string or) => id != null && d.TryGetValue(id, out var r) ? r : or;
+
+        /// <summary>UMA's wardrobe slot -> recipe for this look; a null recipe means nothing there.</summary>
+        public static Dictionary<string, string> Wears(Appearance a)
+        {
+            bool male = a.body != "female";
+            return new Dictionary<string, string>
+            {
+                ["Chest"] = male ? (a.top == "none" ? null : Of(Tops, a.top, "hg_tshirt")) : Of(TopsF, a.top, "hg_jacket_f"),
+                ["Legs"] = male ? Of(Bottoms, a.bottoms, "hg_joggers") : Of(BottomsF, a.bottoms, "hg_joggers_f"),
+                ["Feet"] = male ? Of(Shoes, a.shoes, "hg_trainers") : Of(ShoesF, a.shoes, "hg_trainers_f"),
+                ["Hair"] = Of(Hair, a.hair, null), ["Beard"] = male ? Of(Beard, a.facialHair, null) : null,
+                ["Eyebrows"] = male ? "Eyebrows_Average_Average" : "Eyebrows_Thin_Average",
+                ["Face"] = a.faceScar != null && Scar.TryGetValue(a.faceScar, out var s) && (male || s.Contains("_U_")) ? s : "DetailedFace_Wardrobe",
+            };
+        }
+
+        // ------------------------------------------------------------------ hair, beards, faces
+        // UMA has no true curls, cornrows or mohawk: the nearest it has stands in for each until there's hair of our own.
+        static readonly Dictionary<string, string> Hair = new Dictionary<string, string>
+        {
+            { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "Hair_LeftPart_Recipe" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
+            { "cornrows", "Hair_UpwardBun_Recipe" }, { "mohawk", "Hair_Pointy_Recipe" }, { "bun", "Hair_Bun_Recipe" }, { "ponytail", "HairPonytail_Recipe" }, { "long", "Hair_LongSwept_Recipe" }, { "bob", "Hair_Bob_Recipe" },
+        };
+        static readonly Dictionary<string, string> Beard = new Dictionary<string, string>
+        {
+            { "none", null }, { "stubble", "hg_stubble" }, { "moustache", "Mustache_Chevron" }, { "goatee", "Beard_Goatee" }, { "short_beard", "Beard_Trimmed_Bushy" }, { "full_beard", "Beard_Neckbeard_Bushy" },
+        };
+        static readonly Dictionary<string, string> Scar = new Dictionary<string, string> { { "brow", "Scar4_U_Wardrobe" }, { "cheek", "Scar3_U_Wardrobe" }, { "chin", "Scar2_M_Wardrobe" } };
+
+        /// <summary>A new character on this object, building itself from the look. Listen to CharacterUpdated to know when.</summary>
+        public static DynamicCharacterAvatar Begin(GameObject go, Appearance a, Dictionary<string, float> grown = null)
+        {
+            go.SetActive(false);
+            var v = go.AddComponent<DynamicCharacterAvatar>();
+            v.RacePreset = Race(a); v.loadBlendShapes = true; v.applyRootMotion = false; v.editorTimeGeneration = false;
+            v.raceAnimationControllers.defaultAnimationController = null;
+            v.predefinedDNA = new UMAPredefinedDNA();
+            foreach (var kv in Dna(a, grown)) v.predefinedDNA.AddDNA(kv.Key, kv.Value);
+            v.CharacterCreated = new UMADataEvent(); v.CharacterUpdated = new UMADataEvent(); v.CharacterBegun = new UMADataEvent();
+            v.CharacterCreated.AddListener(_ => Dress(v, a, true, grown));
+            go.SetActive(true);
+            return v;
+        }
+
+        /// <summary>Everything about the look onto a character that exists, then built again.</summary>
+        public static void Dress(DynamicCharacterAvatar v, Appearance a, bool first, Dictionary<string, float> grown = null)
+        {
+            if (v.activeRace.name != Race(a)) v.ChangeRace(Race(a), DynamicCharacterAvatar.ChangeRaceOptions.none);
+            foreach (var kv in Wears(a)) if (kv.Value == null) v.ClearSlot(kv.Key); else v.SetSlot(kv.Key, kv.Value);
+            Colours(v, a);
+            var knows = v.GetDNA(); foreach (var kv in Dna(a, grown)) if (knows == null || knows.ContainsKey(kv.Key)) v.SetDNA(kv.Key, kv.Value);
+            v.BuildCharacter();
+        }
+
+        /// <summary>Skin, hair, brows and eyes.</summary>
+        public static void Colours(DynamicCharacterAvatar v, Appearance a)
+        {
+            var hair = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.72f, 0.71f, 0.69f), C01(a.greying)); float lum = hair.grayscale; hair = Color.Lerp(hair, new Color(lum, lum, lum), 0.22f);
+            v.SetRawColor("Top", Dye(Cloth(a.topColour, "#33363c")), false); v.SetRawColor("Bottoms", Dye(Cloth(a.bottomsColour, "#1e2024")), false); v.SetRawColor("Shoes", Dye(Cloth(a.shoesColour, "#e8e8e6")), false);
+            v.SetRawColor("Skin", With(Dye(SkinTint(Hex(a.skinTone, "#c68e6b"))), null, ("_OilLobeWeight", 0.04f), ("_OilSmoothness", 0.55f), ("_Skinmask_Amount", 1.2f)), false);
+            // Hair is darker at the root and catches the light at the ends; a beard and the brows take the plain colour.
+            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.35f), ("_Smoothness", 0.14f)), false); v.SetRawColor("Brows", Dye(hair), false);
+            v.SetRawColor("Eyes", With(Dye(Iris(Hex(a.eyeColour ?? FromAppearance.EyeColour(a.skinTone ?? "#c68e6b", a.face ?? new FaceShape())))), null, ("_Smoothness", 0.88f)), false);
+        }
+
+        /// <summary>The iris is painted a middling grey: dyed bright enough to come out at the colour picked.</summary>
+        static Color Iris(Color c) { float k = Mathf.Min(2.1f, 1 / Mathf.Max(0.05f, c.maxColorComponent)); return new Color(c.r * k, c.g * k, c.b * k, 1); }
+        static Color Shade(Color c, float times, float plus) => new Color(Mathf.Clamp01(c.r * times + plus), Mathf.Clamp01(c.g * times + plus * 0.9f), Mathf.Clamp01(c.b * times + plus * 0.8f), 1);
+
+        /// <summary>Numbers and colours that go straight onto the material this colour is used by.</summary>
+        static OverlayColorData With(OverlayColorData d, (string, Color)[] colours, params (string, float)[] numbers)
+        {
+            d.PropertyBlock = new UMAMaterialPropertyBlock { alwaysUpdate = true, shaderProperties = new List<UMAProperty>() };
+            if (colours != null) foreach (var (n, c) in colours) d.PropertyBlock.shaderProperties.Add(new UMAColorProperty { name = n, Value = c });
+            foreach (var (n, v) in numbers) d.PropertyBlock.shaderProperties.Add(new UMAFloatProperty { name = n, Value = v });
+            return d;
+        }
+
+        /// <summary>Our cloth is painted a pale grey: dyed to come out at the colour picked.</summary>
+        static Color Cloth(string hex, string or) { var c = Hex(hex, or); return new Color(Mathf.Min(1, c.r / 0.86f), Mathf.Min(1, c.g / 0.86f), Mathf.Min(1, c.b / 0.86f), 1); }
+
+        /// <summary>UMA's skin is already painted; this is what to multiply it by to come out at the tone picked.</summary>
+        public static Color SkinTint(Color tone)
+        {
+            var paint = new Color(0.80f, 0.61f, 0.51f);
+            return new Color(Mathf.Clamp01(tone.r / paint.r), Mathf.Clamp01(tone.g / paint.g), Mathf.Clamp01(tone.b / paint.b), 1);
+        }
+
+        /// <summary>A colour as UMA wants it: a multiply on the first channel, the other channels left alone.</summary>
+        public static OverlayColorData Dye(Color c, int channels = 3)
+        {
+            var d = new OverlayColorData(channels);
+            d.channelMask[0] = c;
+            return d;
+        }
+        public static Color Hex(string s, string or = "#808080") => ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(s) ? or : s, out var c) ? c : Color.grey;
+    }
+}

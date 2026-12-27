@@ -145,6 +145,7 @@ namespace HardGraft.Game.Shell
                 foreach (var a in new[] { "strength", "speed", "endurance", "agility", "defence", "technique" })
                     p.Bar(char.ToUpperInvariant(a[0]) + a.Substring(1), f.stats.Attr(a) / 20f, f.stats.Attr(a).ToString("0.#"));
             }
+            if (CreatorScreen.Can) p.Button("Change your look", () => { g.Close(); CreatorScreen.Edit(); });
             p.Section("Fighting styles");
             foreach (var s in GameSession.StyleRanks()) p.Row(GameData.Combat.Style(s.Key)?.name ?? s.Key, "Rank " + s.Value, null, null, null);
             p.Section("Condition");

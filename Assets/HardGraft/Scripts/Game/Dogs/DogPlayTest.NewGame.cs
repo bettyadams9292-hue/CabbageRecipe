@@ -12,15 +12,15 @@ namespace HardGraft.Game.Dogs
     {
         IEnumerator NewGame()
         {
-            var menu = GameSystems.All.First(s => s.GetType().Name == "MainMenu"); var start = menu.GetType().GetMethod("NewGame", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            Hud.Current.CloseAll(); start.Invoke(menu, null); yield return Secs(1.5f);
+            var menu = GameSystems.All.First(s => s.GetType().Name == "MainMenu"); var start = menu.GetType().GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            Hud.Current.CloseAll(); start.Invoke(menu, new object[] { null, null }); yield return Secs(1.5f);
             Check("a new game starts at home", GameSession.Area == "home", GameSession.Area); const string street = "estate"; ctx.areas.Arrive(street, "start", false); yield return Secs(1); var lv = LevelData.Get(street); var e = lv.encounters.FirstOrDefault(x => !x.optional);
             if (e == null) { Check("a fight on the first street", false); yield break; }
             yield return Cross(e); Check("the first street's fight starts", ctx.areas.FightOn);
             for (int i = 0; i < 40 && ctx.areas.FightOn; i++) { foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && !x.IsKO).ToList()) f.KnockOut(); P.vitals.Reset(); yield return Secs(0.3f); }
             Check("and is won", GameSession.Has("cleared:" + street + ":" + e.id)); yield return Secs(1);
             yield return Cross(e); Check("once won it doesn't start again", !ctx.areas.FightOn);
-            Hud.Current.CloseAll(); start.Invoke(menu, null); yield return Secs(1.5f);
+            Hud.Current.CloseAll(); start.Invoke(menu, new object[] { null, null }); yield return Secs(1.5f);
             Check("a new game forgets it", !GameSession.Has("cleared:" + street + ":" + e.id)); ctx.areas.Arrive(street, "start", false); yield return Secs(1);
             yield return Cross(e); Check("and the fight is there again", ctx.areas.FightOn);
             foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && !x.IsKO).ToList()) f.KnockOut(); yield return Secs(1);

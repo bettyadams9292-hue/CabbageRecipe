@@ -109,14 +109,23 @@ namespace HardGraft.Game.Shell
             hud.Open(g);
         }
 
-        /// <summary>Start the story again (Game.ts newGame; the creator comes first once it's ported).</summary>
+        /// <summary>Start the story again (Game.ts newGame): make your fighter first, and nothing's touched until they're made.</summary>
         void NewGame()
+        {
+            if (!CreatorScreen.Can) { Start(null, null); return; }
+            Hud.Current.CloseAll();
+            CreatorScreen.New(Start, () => Show());
+        }
+
+        void Start(PlayerCharacter made, Look.Appearance look)
         {
             Hud.Current?.CloseAll();
             // Chosen on purpose: saving is on again (an unreadable old save is already copied to RescuedSaves).
             GameSession.SaveBlocked = false;
-            GameSession.NewGame();
+            GameSession.NewGame(made);
             GameSystems.NewGame();
+            if (look != null) Look.PeopleBridge.Keep(look);
+            ShellState.CharacterName = GameSession.Character.name;
             var p = Ctx?.Player;
             if (p != null) { p.Respawn(); p.vitals.Reset(); }
             Ctx?.areas?.Arrive(GameSession.Area, GameSession.Entry, false);

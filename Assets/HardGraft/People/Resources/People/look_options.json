@@ -1,0 +1,499 @@
+{
+ "options": {
+  "hair": [
+   "bald",
+   "buzz",
+   "crop",
+   "quiff",
+   "curly",
+   "afro",
+   "cornrows",
+   "mohawk",
+   "bun",
+   "ponytail",
+   "long",
+   "bob"
+  ],
+  "facialHair": [
+   "none",
+   "stubble",
+   "moustache",
+   "goatee",
+   "short_beard",
+   "full_beard"
+  ],
+  "tops": [
+   "hoodie",
+   "designer_hoodie",
+   "tracksuit",
+   "tshirt",
+   "football",
+   "bomber",
+   "puffer",
+   "leather",
+   "denim",
+   "coat",
+   "workwear",
+   "vest",
+   "none",
+   "polo",
+   "shirt",
+   "jumper",
+   "quarter_zip",
+   "gilet",
+   "windbreaker",
+   "harrington"
+  ],
+  "bottoms": [
+   "trackies",
+   "joggers",
+   "jeans",
+   "cargos",
+   "workwear",
+   "shorts",
+   "chinos",
+   "cargo_shorts",
+   "denim_shorts"
+  ],
+  "shoes": [
+   "trainers",
+   "runners",
+   "hitops",
+   "boots"
+  ],
+  "tattooSlots": [
+   "leftUpperArm",
+   "rightUpperArm",
+   "leftForearm",
+   "rightForearm",
+   "chest",
+   "neck"
+  ],
+  "tattooDesigns": [
+   "none",
+   "tribal",
+   "rose",
+   "swallow",
+   "crown",
+   "geometric",
+   "sleeve",
+   "skull",
+   "anchor",
+   "star",
+   "dagger",
+   "lettering"
+  ],
+  "faceScars": [
+   "none",
+   "brow",
+   "cheek",
+   "chin"
+  ],
+  "armScars": [
+   "none",
+   "left",
+   "right",
+   "both"
+  ],
+  "accessories": [
+   "wraps",
+   "chain",
+   "cap",
+   "beanie",
+   "watch",
+   "earring",
+   "headguard",
+   "sunglasses",
+   "snood",
+   "ring",
+   "belt",
+   "mouthguard",
+   "bucket_hat",
+   "flat_cap",
+   "glasses"
+  ],
+  "starterTops": [
+   "hoodie",
+   "tracksuit",
+   "tshirt",
+   "vest",
+   "none"
+  ],
+  "starterBottoms": [
+   "trackies",
+   "jeans",
+   "shorts"
+  ],
+  "starterShoes": [
+   "trainers",
+   "hitops"
+  ],
+  "starterAccessories": [
+   "wraps",
+   "watch",
+   "earring"
+  ],
+  "skinTones": [
+   "#f6d7c3",
+   "#eac0a2",
+   "#e0ac87",
+   "#cf9670",
+   "#c68e6b",
+   "#b07752",
+   "#9a6440",
+   "#8d5a3b",
+   "#734a2e",
+   "#5e3b24",
+   "#4a2e1c",
+   "#3a2416"
+  ],
+  "hairColours": [
+   "#0e0b09",
+   "#2a1c12",
+   "#4a3020",
+   "#6b4527",
+   "#8c5a2e",
+   "#a8713c",
+   "#c99a5b",
+   "#e0c48f",
+   "#8e2a14",
+   "#b84a1f",
+   "#d9d6cf",
+   "#1f2a5c"
+  ],
+  "clothingColours": [
+   "#1b1d22",
+   "#2b2e35",
+   "#4a4d55",
+   "#8a8d93",
+   "#e8e6e1",
+   "#1f2a44",
+   "#24324f",
+   "#2f4a2d",
+   "#5b2e8c",
+   "#7d1a1a",
+   "#b3121b",
+   "#d4a017",
+   "#c75b12",
+   "#2f6fa8",
+   "#5b3a24",
+   "#a07850"
+  ],
+  "inkColours": [
+   "#1a2230",
+   "#0d0d0d",
+   "#2a3d5c",
+   "#5c1a1a",
+   "#1f3d2a"
+  ],
+  "detailFace": [
+   [
+    "forehead-height",
+    "Forehead"
+   ],
+   [
+    "cheekbones",
+    "Cheekbones"
+   ],
+   [
+    "cheek-volume",
+    "Cheeks"
+   ],
+   [
+    "eye-bags",
+    "Eye bags"
+   ],
+   [
+    "nose-length",
+    "Nose length"
+   ],
+   [
+    "nose-hump",
+    "Nose bridge"
+   ],
+   [
+    "nose-tip",
+    "Nose tip"
+   ],
+   [
+    "mouth-width",
+    "Mouth width"
+   ],
+   [
+    "lip-upper",
+    "Upper lip"
+   ],
+   [
+    "lip-lower",
+    "Lower lip"
+   ],
+   [
+    "chin-height",
+    "Chin length"
+   ],
+   [
+    "chin-prominent",
+    "Chin"
+   ],
+   [
+    "ear-flap",
+    "Ears stick out"
+   ],
+   [
+    "head-fat",
+    "Face fullness"
+   ]
+  ],
+  "detailBody": [
+   [
+    "torso-vshape",
+    "Shoulders"
+   ],
+   [
+    "chest-muscle",
+    "Chest"
+   ],
+   [
+    "back-muscle",
+    "Back"
+   ],
+   [
+    "arm-muscle",
+    "Arms"
+   ],
+   [
+    "belly",
+    "Belly"
+   ],
+   [
+    "hip-width",
+    "Hips"
+   ],
+   [
+    "glutes",
+    "Backside"
+   ],
+   [
+    "neck-width",
+    "Neck"
+   ]
+  ],
+  "labels": {
+   "male": "Male",
+   "female": "Female",
+   "bald": "Shaved",
+   "buzz": "Buzz cut",
+   "crop": "Short crop",
+   "quiff": "Quiff",
+   "curly": "Curly top",
+   "afro": "Afro",
+   "cornrows": "Cornrows",
+   "mohawk": "Mohawk",
+   "bun": "Bun",
+   "ponytail": "Ponytail",
+   "long": "Long",
+   "bob": "Bob",
+   "none": "None",
+   "stubble": "Stubble",
+   "moustache": "Moustache",
+   "goatee": "Goatee",
+   "short_beard": "Short beard",
+   "full_beard": "Full beard",
+   "hoodie": "Hoodie",
+   "designer_hoodie": "Designer hoodie",
+   "tracksuit": "Tracksuit top",
+   "tshirt": "T-shirt",
+   "football": "Football shirt",
+   "bomber": "Bomber jacket",
+   "puffer": "Puffer jacket",
+   "leather": "Leather jacket",
+   "denim": "Denim jacket",
+   "coat": "Long coat",
+   "workwear": "Workwear",
+   "vest": "Vest",
+   "polo": "Polo shirt",
+   "shirt": "Shirt",
+   "jumper": "Jumper",
+   "quarter_zip": "Quarter-zip",
+   "gilet": "Gilet",
+   "windbreaker": "Windbreaker",
+   "harrington": "Harrington jacket",
+   "trackies": "Trackies",
+   "joggers": "Joggers",
+   "jeans": "Jeans",
+   "cargos": "Cargos",
+   "shorts": "Fight shorts",
+   "chinos": "Chinos",
+   "cargo_shorts": "Cargo shorts",
+   "denim_shorts": "Denim shorts",
+   "trainers": "Trainers",
+   "runners": "Running trainers",
+   "hitops": "High-tops",
+   "boots": "Boots",
+   "tribal": "Tribal",
+   "rose": "Rose",
+   "swallow": "Swallow",
+   "crown": "Crown",
+   "geometric": "Geometric",
+   "sleeve": "Full sleeve",
+   "skull": "Skull",
+   "anchor": "Anchor",
+   "star": "Nautical star",
+   "dagger": "Dagger",
+   "lettering": "Lettering",
+   "brow": "Split eyebrow",
+   "cheek": "Cheek slash",
+   "chin": "Chin",
+   "left": "Left arm",
+   "right": "Right arm",
+   "both": "Both arms",
+   "wraps": "Hand wraps",
+   "chain": "Chain",
+   "cap": "Cap",
+   "beanie": "Beanie",
+   "watch": "Watch",
+   "earring": "Earring",
+   "headguard": "Head guard",
+   "sunglasses": "Sunglasses",
+   "snood": "Face covering",
+   "ring": "Ring",
+   "belt": "Belt",
+   "mouthguard": "Gumshield",
+   "bucket_hat": "Bucket hat",
+   "flat_cap": "Flat cap",
+   "glasses": "Glasses",
+   "leftUpperArm": "Left upper arm",
+   "rightUpperArm": "Right upper arm",
+   "leftForearm": "Left forearm",
+   "rightForearm": "Right forearm",
+   "chest": "Chest",
+   "neck": "Neck"
+  }
+ },
+ "defaults": {
+  "male": {
+   "version": 1,
+   "body": "male",
+   "muscle": 0.45,
+   "weight": 0.3,
+   "height": 1,
+   "skinTone": "#c68e6b",
+   "face": {
+    "headWidth": 0,
+    "jaw": 0,
+    "nose": 0,
+    "brow": 0,
+    "eyeSpacing": 0,
+    "ears": 0
+   },
+   "hair": "crop",
+   "hairColour": "#2a1c12",
+   "greying": 0,
+   "facialHair": "stubble",
+   "tattoos": {
+    "leftUpperArm": "none",
+    "rightUpperArm": "none",
+    "leftForearm": "none",
+    "rightForearm": "none",
+    "chest": "none",
+    "neck": "none"
+   },
+   "inkColour": "#1a2230",
+   "faceScar": "none",
+   "armScar": "none",
+   "top": "hoodie",
+   "topColour": "#2b2e35",
+   "bottoms": "trackies",
+   "bottomsColour": "#1b1d22",
+   "shoes": "trainers",
+   "shoesColour": "#e8e6e1",
+   "accessories": [
+    "wraps"
+   ],
+   "chainColour": "gold"
+  },
+  "female": {
+   "version": 1,
+   "body": "female",
+   "muscle": 0.45,
+   "weight": 0.3,
+   "height": 0.97,
+   "skinTone": "#c68e6b",
+   "face": {
+    "headWidth": 0,
+    "jaw": 0,
+    "nose": 0,
+    "brow": 0,
+    "eyeSpacing": 0,
+    "ears": 0
+   },
+   "hair": "ponytail",
+   "hairColour": "#2a1c12",
+   "greying": 0,
+   "facialHair": "none",
+   "tattoos": {
+    "leftUpperArm": "none",
+    "rightUpperArm": "none",
+    "leftForearm": "none",
+    "rightForearm": "none",
+    "chest": "none",
+    "neck": "none"
+   },
+   "inkColour": "#1a2230",
+   "faceScar": "none",
+   "armScar": "none",
+   "top": "hoodie",
+   "topColour": "#2b2e35",
+   "bottoms": "trackies",
+   "bottomsColour": "#1b1d22",
+   "shoes": "trainers",
+   "shoesColour": "#e8e6e1",
+   "accessories": [
+    "wraps"
+   ],
+   "chainColour": "gold"
+  },
+  "sparring": {
+   "version": 1,
+   "body": "male",
+   "muscle": 0.6,
+   "weight": 0.45,
+   "height": 1.03,
+   "skinTone": "#8d5a3b",
+   "face": {
+    "headWidth": 0.3,
+    "jaw": 0.5,
+    "nose": 0.3,
+    "brow": 0.4,
+    "eyeSpacing": 0,
+    "ears": 0.2
+   },
+   "hair": "buzz",
+   "hairColour": "#0e0b09",
+   "greying": 0,
+   "facialHair": "short_beard",
+   "tattoos": {
+    "leftUpperArm": "none",
+    "rightUpperArm": "none",
+    "leftForearm": "none",
+    "rightForearm": "none",
+    "chest": "none",
+    "neck": "none"
+   },
+   "inkColour": "#1a2230",
+   "faceScar": "none",
+   "armScar": "none",
+   "top": "vest",
+   "topColour": "#7d1a1a",
+   "bottoms": "shorts",
+   "bottomsColour": "#1b1d22",
+   "shoes": "hitops",
+   "shoesColour": "#1b1d22",
+   "accessories": [
+    "wraps",
+    "headguard"
+   ],
+   "chainColour": "gold"
+  }
+ }
+}

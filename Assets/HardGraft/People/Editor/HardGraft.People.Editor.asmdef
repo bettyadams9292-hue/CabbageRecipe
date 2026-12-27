@@ -1,0 +1,1 @@
+{ "name": "HardGraft.People.Editor", "rootNamespace": "HardGraft.People", "references": ["HardGraft.People", "HardGraft.Sim", "HardGraft.Game", "HardGraft.Anim", "UMA_Core", "UMA_Core_Editor"], "includePlatforms": ["Editor"], "autoReferenced": true, "overrideReferences": true, "precompiledReferences": ["Newtonsoft.Json.dll"] }

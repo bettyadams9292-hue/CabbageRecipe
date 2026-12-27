@@ -525,7 +525,9 @@ namespace HardGraft.Anim
             Tweak(Jn.RElbow, 0.32 * loose, 0, 0);
             pose.drop = style.drop * (0.85 + t.seed * 0.3) + (fatigue == "exhausted" ? 0.03 : 0);
             if (combat > 0.995) return pose;
-            var relaxed = Mocap.UalPose(Mocap.StateClips.RELAXED, now + (f.id % 7) * 0.37, m, 1) ?? Poses.RELAXED;
+            // The captured idle stands like a wrestler, feet wide and arms out: mostly the game's own easy stance, with the capture's sway left in it.
+            var idle = Mocap.UalPose(Mocap.StateClips.RELAXED, now + (f.id % 7) * 0.37, m, 1);
+            var relaxed = idle != null ? Poses.Lerp(idle, Poses.RELAXED, 0.75) : Poses.RELAXED;
             return Poses.Lerp(relaxed, pose, Poses.EaseInOut(combat));
         }
 
