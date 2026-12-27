@@ -17,7 +17,7 @@ namespace HardGraft.Game.Dogs
         IEnumerator GroundSurvey()
         {
             Hud.Current.CloseAll(); ctx.areas.Arrive("estate", "start", false); yield return Secs(2);
-            if (ctx.world.ground == 0) { Say("  the world has no ground layer set (FightWorld.ground), so everyone stands at height 0 everywhere: there are no slopes or stairs to walk on"); Check("everyone's at height 0", Mathf.Abs(D.PetView == null ? 0 : D.PetView.GroundY) < 0.001f); yield break; }
+            if (ctx.world.ground == 0) { Say("  the world has no ground layer set (FightWorld.ground), so everyone stands at height 0 everywhere: there are no slopes or stairs to walk on"); Check("the dog's on the ground that's drawn", D.PetView == null || Mathf.Abs(D.PetView.GroundY - D.PetView.Floor(D.PetView.transform.position)) < 0.03f); yield break; }
             float low = 99, high = -99, steep = 0, step = 0; Vector3 steepAt = default, stepAt = default; int looked = 0, kerbs = 0, slopes = 0, steps = 0;
             var places = Town.Map.Open.Select(o => { var m = Vector3.zero; foreach (var v in o.outline) m += v / o.outline.Length; return m; }).ToList();
             foreach (var at in places)

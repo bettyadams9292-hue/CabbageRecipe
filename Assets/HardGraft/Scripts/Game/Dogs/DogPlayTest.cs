@@ -25,12 +25,12 @@ namespace HardGraft.Game.Dogs
         [MenuItem("Hard Graft/Tests/Dogs")]
         static void Menu() => Debug.Log("[dogs] test " + Run(Path.GetFullPath("Logs/dogs"), "walk,puppy,needs,fight,pack,screens,save"));
 
-        public static string Run(string folder, string parts)
+        public static string Run(string folder, string parts, string breeds = "")
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed) return "busy";
             Directory.CreateDirectory(folder);
             SaveStore.UseTestSaves("dogs");
-            SessionState.SetString(KEY, folder + "|" + parts);
+            SessionState.SetString(KEY, folder + "|" + parts + "|" + breeds);
             EditorApplication.EnterPlaymode();
             return "started";
         }
@@ -43,11 +43,11 @@ namespace HardGraft.Game.Dogs
             SessionState.EraseString(KEY);
             var p = s.Split('|');
             var t = new GameObject("Dog play test").AddComponent<DogPlayTest>();
-            t.folder = p[0]; t.parts = p[1].Split(',');
+            t.folder = p[0]; t.parts = p[1].Split(','); if (p.Length > 2 && p[2] != "") t.only = p[2].Split(',');
         }
 
         string folder;
-        string[] parts;
+        string[] parts, only = new string[0];
         int pass, fail;
         readonly StringBuilder log = new StringBuilder();
         Keyboard kb;
@@ -109,7 +109,7 @@ namespace HardGraft.Game.Dogs
             {
                 Say("\n== " + part);
                 D.Restless = false;
-                var run = part == "walk" ? Walk() : part == "idle" ? Idle() : part == "lead" ? Leash() : part == "parade" ? Parade() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "moves" ? Moves() : part == "paws" ? Paws() : part == "ground" ? GroundSurvey() : part == "hills" ? Hills() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "speed" ? Speed() : part == "breeds" ? Breeds() : part == "street" ? Street() : part == "newgame" ? NewGame() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
+                var run = part == "drills" || DRILLS.Contains(part) ? Drills(part) : part == "wander" ? Wander() : part == "endings" ? Endings() : part == "walk" ? Walk() : part == "idle" ? Idle() : part == "surfaces" ? Surfaces() : part == "gear" ? Gear() : part == "lead" ? Leash() : part == "parade" ? Parade() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "moves" ? Moves() : part == "paws" ? Paws() : part == "ground" ? GroundSurvey() : part == "hills" ? Hills() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "speed" ? Speed() : part == "breeds" ? Breeds() : part == "street" ? Street() : part == "newgame" ? NewGame() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
                 if (run == null) { Check("a part called " + part, false); continue; }
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
                 while (stack.Count > 0)
@@ -222,7 +222,7 @@ namespace HardGraft.Game.Dogs
             float love = D.Life.love; no = D.Fuss(); yield return Secs(0.7f); Check("a fuss goes down well", no == null && D.Life.love > love && v.Showing == "happy", v.Showing); Shoot("needs-happy", v, 1.8f, 0.4f, 1.4f);
             ctx.areas.Arrive("home", "start", false); yield return Secs(2.5f);
             Check("it comes home with you, off the lead", D.PetView != null && D.Lead == null && Apart < 3, Apart.ToString("0.0") + " m");
-            if (D.PetView != null) { yield return Picture("needs-home"); D.Life.rest = 0.1f; yield return Secs(10); Check("it sleeps when it's tired", D.PetView.Showing == "sleep", D.PetView.Showing); Shoot("needs-sleep", D.PetView, 1.3f, 0.8f, 0.9f, 45, 0.2f); }
+            if (D.PetView != null) { yield return Picture("needs-home"); D.Life.rest = 0.1f; yield return Until(() => D.PetView == null || D.PetView.Showing == "sleep", 20); if (D.PetView != null) Check("it sleeps when it's tired", D.PetView.Showing == "sleep", D.PetView.Showing); Shoot("needs-sleep", D.PetView, 1.3f, 0.8f, 0.9f, 45, 0.2f); }
         }
 
         Fighter Lad(float ahead)

@@ -120,6 +120,18 @@ namespace HardGraft.Game.Dogs
 
                 }
                 if (tab == 2) {
+                p.Copy("Do it in the open: a park, a green, anywhere flat and clear. The kit’s set out in front of you.", true);
+                if (Session != null) p.Row(Session.what.name, "Going on now.", null, "Pack up", () => { g.Close(); EndSession("Packed up."); }, ScreenKit.Tone.Quiet);
+                foreach (var (kind, title, how, best) in new[] { ("strength", "Strength", L.strength, L.bestPull > 0 ? "Best pull " + L.bestPull.ToString("0.#") + " kg" : null), ("agility", "Agility", L.agility, L.bestRound > 0 ? "Best clear round " + L.bestRound.ToString("0.0") + " s" : null), ("handling", "Handling", L.handling, null) })
+                {
+                    p.Section(title); p.Bar(title, how, best);
+                    foreach (var x in L.data.activities)
+                    {
+                        if (x.kind != kind) continue; var a = x; var no = L.WontDo(a);
+                        p.Row(a.name, no ?? a.text, a.minutes + " min", no != null ? "Not yet" : "Train", no != null || Session != null ? (Action)null : () => { var w = Begin(a.id); if (w != null) Do(w, null); else g.Close(); });
+                    }
+                }
+                p.Section("Fight training");
                 p.Bar("Fight training", L.training);
                 p.Bar("Trust", L.trust);
                 foreach (var d in Data.life.drills)

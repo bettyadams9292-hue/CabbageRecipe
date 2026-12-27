@@ -57,18 +57,18 @@ namespace HardGraft.Game.Dogs
         /// <summary>Where a paw is in its stride: planted or not, how far through its swing, and how long it stays down, in seconds.</summary>
         bool Stride(int i, out bool planted, out float swing, out float stays)
         {
-            planted = true; swing = 0; stays = 0;
+            planted = true; swing = 0; stays = 0; bool run = false;
             float ph, duty, seconds;
             if (Showing == "turn") { ph = turnPhase + Walks[i]; duty = 0.68f; seconds = turnDegrees / Mathf.Max(30, Mathf.Abs(turnRate)); if (turnRate > 0) seconds = -seconds; }
-            else if (Showing == "walk" || Showing == "stalk" || Showing == "trot" || Showing == "run" || Showing == "flee")
+            else if (Showing == "walk" || Showing == "stalk" || Showing == "trot" || Showing == "run" || Showing == "flee" || Showing == "haul" || Showing == "pull" || Showing == "creep")
             {
-                bool trot = Showing == "trot", walk = Showing == "walk" || Showing == "stalk";
-                ph = phase + (walk ? Walks : trot ? Trots : Runs)[i]; duty = walk ? 0.62f : trot ? 0.38f : 0.24f;
+                bool trot = Showing == "trot" || Showing == "creep", walk = Showing == "walk" || Showing == "stalk" || Showing == "haul" || Showing == "pull"; run = !walk && !trot;
+                ph = phase + (walk ? Walks : trot ? Trots : Runs)[i]; duty = Showing == "haul" ? 0.66f : Showing == "pull" ? 0.70f : Showing == "creep" ? 0.44f : walk ? 0.62f : trot ? 0.38f : 0.24f;
                 var c = clips[Showing]; seconds = c.speed * growth.size * growth.legs * c.seconds / (Mathf.Abs(speed) < 0.1f ? 0.1f : speed);
             }
             else return false;
-            // (The clips set a paw down a touch before its stride says.)
-            ph = Mathf.Repeat(ph, 1); swing = Mathf.Clamp01((ph - duty) / (1 - duty)); planted = ph < duty || swing > 0.93f && seconds > 0;
+            // (The clips set a paw down a touch before its stride says; not at a run, when it would catch the ground flying.)
+            ph = Mathf.Repeat(ph, 1); swing = Mathf.Clamp01((ph - duty) / (1 - duty)); planted = ph < duty || swing > (run ? 0.985f : 0.93f) && seconds > 0;
             if (seconds < 0) swing = 1 - swing;
             stays = duty * Mathf.Abs(seconds);
             return true;
@@ -78,7 +78,7 @@ namespace HardGraft.Game.Dogs
         {
             going = Vector3.Lerp(going, moved, 1 - Mathf.Exp(-12 * dt));
             if (!HoldPaws || paws[0] == null) return;
-            bool stands = Showing == "idle" || Showing == "growl" || Showing == "bark" || Showing == "sit" || Showing == "eat" || Showing == "drink" || Showing == "sniff", steps = false;
+            bool stands = Showing == "idle" || Showing == "growl" || Showing == "bark" || Showing == "sit" || Showing == "eat" || Showing == "drink" || Showing == "sniff" || Showing == "tug" || Showing == "strain" || Showing == "greet" || Showing == "pickup" || Showing == "yawn", steps = false;
             float size = growth.size * foreH / 0.5f;
             // Leaning tips its body, not the ground under its paws.
             var pivot = model.position;
@@ -146,7 +146,9 @@ namespace HardGraft.Game.Dogs
                 float step = 0;
                 if (Uneven && (p.down || p.clear >= 0)) { step = p.down ? p.floor : Floor(goal); if (!p.down) step = Mathf.Max(step, Floor(goal + transform.forward * (Mathf.Sign(speed) * 0.10f * size))); step += p.tall * growth.size - ground; }
                 float want = step + (p.down ? -high : Mathf.Max(0, p.clear - high));
-                p.raise = Mathf.Lerp(p.raise, p.clear < 0 && !p.down ? 0 : want, 1 - Mathf.Exp(-(p.down || !Uneven ? 60 : 30) * dt)); goal.y += p.raise;
+                p.raise = Mathf.Lerp(p.raise, p.clear < 0 && !p.down ? 0 : want, 1 - Mathf.Exp(-(p.down || !Uneven || want > p.raise ? 60 : 30) * dt)); goal.y += p.raise;
+                // In the air, lying down or bowing its legs are the clip's, but never through the ground.
+                if (!p.down && p.clear < 0) { float through = Floor(goal) + p.tall * growth.size - goal.y; if (bar.HasValue && leap >= 0) { float by = Vector3.Dot(goal - bar.Value, transform.forward); through = Mathf.Max(through, bar.Value.y + 0.03f - 3 * by * by - goal.y); } if (through > 0) { goal.y += through; p.raise += through; } }
                 p.end = goal + roll * (p.c.position - p.ball.TransformPoint(p.sole)); p.below = roll * p.c.rotation;
                 if (!p.down) continue;
                 // How far down its shoulder or hip would have to be for a leg that long to get there.

@@ -1,5 +1,6 @@
-"""Blender: a collar and a harness cut to fit a breed, as separate pieces on the same skeleton: webbing with a woven face and
-rounded edges, a roller buckle with its pin and keeper, D rings held in their own tabs, a tag on a split ring; the harness has a
+"""Blender: a collar and a harness cut to fit a breed, as separate pieces on the same skeleton. The collar's leather: a roller buckle
+with its pin and keeper, a tapered end with eyeleted holes, rivets, D rings held in their own tabs, a tag on a split ring. The rings
+and the tag have bones of their own, so the game can let them swing. The harness is webbing with a woven face and rounded edges, a
 padded back plate with piping, a chest plate, sliders to adjust it, a side clip and a grab handle."""
 import bpy, bmesh, math
 from mathutils import Vector
@@ -65,7 +66,7 @@ def wire(bm, pts, r, mat=METAL, closed=True, m=8, flat=1):
 def arc(c, x, y, r, a0, a1, n): return [c + x * (r * math.cos(a)) + y * (r * math.sin(a)) for a in [a0 + (a1 - a0) * i / (n - 1) for i in range(n)]]
 def dring(bm, c, bar, out, w, r):
     """A D: its straight side along 'bar' at c, its bow standing 'out'."""
-    pts = [c + bar * (w * (i / 4 - .5)) for i in range(5)]; pts += [c + bar * (w * .5) + out * (w * .12)] + arc(c + out * (w * .30), bar, out, w * .56, 0, math.pi, 13) + [c - bar * (w * .5) + out * (w * .12)]; wire(bm, pts, r, m=10); return c + out * (w * .80)
+    pts = [c + bar * (w * (i / 4 - .5)) for i in range(5)]; pts += [c + bar * (w * .5) + out * (w * .12)] + arc(c + out * (w * .30), bar, out, w * .56, 0, math.pi, 13) + [c - bar * (w * .5) + out * (w * .12)]; wire(bm, pts, r, m=10); return c + out * (w * .86)
 def rounded(c, x, y, a, b, r, n=4): return [p for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for p in arc(c + x * (sx * (a - r)) + y * (sy * (b - r)), x, y, r, math.pi / 2 * q, math.pi / 2 * (q + 1), n)]
 
 def slab(bm, c, x, y, z, a, b, h, r, mat, bev=.25):
@@ -94,8 +95,25 @@ def tab(bm, at, i, n, th, half_n=3):
     def a2(j, w): p, o = at((i - half_n + j) % n, w * .80); return p + o * (th * .9 + .0032 * math.exp(-((j - half_n) / 1.1) ** 2)), o
     strip(bm, a2, half_n * 2 + 1, .0018, STRAP)
 
-def finish(bm, name, body, mats, bones=None):
-    uv = bm.loops.layers.uv.verify(); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.normal_update()
+def disc(bm, c, x, y, r, mat, n=12):
+    f = bm.faces.new([bm.verts.new(c + x * (r * math.cos(a)) + y * (r * math.sin(a))) for a in [math.tau * i / n for i in range(n)]]); f.material_index = mat
+def eyelet(bm, p, x, y, o, r=.0023):
+    """A punched hole with a pressed metal rim."""
+    disc(bm, p + o * .0003, x, y, r, TRIM); wire(bm, arc(p + o * .0004, x, y, r * 1.18, 0, math.tau * 13 / 14, 14), r * .30, METAL, m=6)
+def rivet(bm, p, x, y, o, r=.0030):
+    """A domed cap."""
+    g = [[bm.verts.new(p + (x * math.cos(a) + y * math.sin(a)) * (r * c) + o * (r * s)) for a in [math.tau * i / 12 for i in range(12)]] for c, s in ((1, 0), (.96, .22), (.74, .44), (.38, .56))]
+    for a, b in zip(g, g[1:]):
+        for i in range(12): f = bm.faces.new((a[i], a[(i + 1) % 12], b[(i + 1) % 12], b[i])); f.material_index = METAL; f.smooth = True
+    f = bm.faces.new(g[-1]); f.material_index = METAL; f.smooth = True
+
+def bone(sk, n, a, b, z, parent):
+    """A bone for something that swings: a its hinge, b its far end, z the way its pin lies."""
+    for x in bpy.context.selected_objects: x.select_set(False)
+    bpy.context.view_layer.objects.active = sk; sk.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); e = sk.data.edit_bones.new(n); e.head = a; e.tail = b; e.align_roll(z); e.parent = sk.data.edit_bones[parent]; bpy.ops.object.mode_set(mode='OBJECT')
+
+def finish(bm, name, body, mats, bones=None, swings=(), held=None):
+    uv = bm.loops.layers.uv.verify(); own = bm.faces.layers.int.get('own') or bm.faces.layers.int.new('own'); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.normal_update()
     # facing outward, piece by piece; and which bits are one stiff piece
     left = set(bm.faces); stiff = []
     while left:
@@ -106,8 +124,8 @@ def finish(bm, name, body, mats, bones=None):
                     if g in left: left.remove(g); isl.append(g); q.append(g)
         bmesh.ops.recalc_face_normals(bm, faces=isl)
         if sum(f.calc_center_median().dot(f.normal) * f.calc_area() for f in isl) - sum((f.normal * f.calc_area() for f in isl), Vector()).dot(isl[0].verts[0].co) < 0: bmesh.ops.reverse_faces(bm, faces=isl)
-        if all(f.material_index in (METAL, TRIM) for f in isl): stiff.append({v for f in isl for v in f.verts})
-    bm.verts.index_update(); stiff = [[v.index for v in s] for s in stiff]
+        if all(f.material_index in (METAL, TRIM) for f in isl): stiff.append((isl[0][own], {v for f in isl for v in f.verts}))
+    bm.verts.index_update(); stiff = [(k, [v.index for v in s]) for k, s in stiff]
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.uv_layers[0].name = 'UVMap'
     for m in mats: me.materials.append(m)
     names = {g.index: g.name for g in body.vertex_groups}; kd = KDTree(len(body.data.vertices))
@@ -124,33 +142,72 @@ def finish(bm, name, body, mats, bones=None):
                     w[n] = w.get(n, 0) + g.weight
             if sum(w.values()) > .5: break
         t = sum(w.values()) or 1; return {n: x / t for n, x in w.items()}
+    # What's fixed to the leather goes as the leather under it does, not as the skin nearest itself might: a tag was left hanging in the air.
+    hard = {i for _, s in stiff for i in s}; soft = [v.index for v in me.vertices if v.index not in hard]; own_ = {i: weigh(me.vertices[i].co) for i in soft}; near = KDTree(len(soft))
+    for i in soft: near.insert(me.vertices[i].co, i)
+    near.balance()
+    def leather(c):
+        w = {}; l = near.find_n(c, 8)
+        for _, i, d in l:
+            for n, x in own_[i].items(): w[n] = w.get(n, 0) + x / (d + .002)
+        t = sum(w.values()) or 1; return {n: x / t for n, x in w.items()}
     whole = {}
-    for s in stiff:
-        w = weigh(sum((me.vertices[i].co for i in s), Vector()) / len(s))
+    for k, s in stiff:
+        w = leather(sum((me.vertices[i].co for i in s), Vector()) / len(s)) if not k else {swings[k - 1][0]: 1.0}
         for i in s: whole[i] = w
+    for n, at in swings:                                                # what each hinge is fixed to
+        w = sorted(leather(at).items(), key=lambda q: -q[1])[:4]; t = sum(x for _, x in w); held[n] = {a: round(x / t, 4) for a, x in w}
     for v in me.vertices:
-        for n, x in (whole.get(v.index) or weigh(v.co)).items(): add.setdefault(n, []).append((v.index, x))
+        for n, x in (whole.get(v.index) or own_[v.index]).items(): add.setdefault(n, []).append((v.index, x))
     for n, l in add.items():
         g = o.vertex_groups.new(name=n)
         for i, x in l: g.add([i], x, 'REPLACE')
     return o
 
+def under(body, collar, k):
+    """The skin under the collar and just either side goes with the collar: an open jaw or a lifted head can't push the throat out through it.
+    The lining of its mouth goes with the skin over it, or it shows through under the chin."""
+    band = collar.data.materials.find('Leather'); vs = sorted({v for p in collar.data.polygons if p.material_index == band for v in p.vertices}); tree = KDTree(len(vs))
+    for i in vs: tree.insert(collar.data.vertices[i].co, i)
+    tree.balance(); cn = {g.index: g.name for g in collar.vertex_groups}; bn = {g.index: g.name for g in body.vertex_groups}; ci = {body.data.materials.find(m) for m in ('Coat', 'Mouth', 'Tongue')}; n = 0
+    for i in {v for p in body.data.polygons if p.material_index in ci for v in p.vertices}:
+        v = body.data.vertices[i]; near = tree.find_n(v.co, 6); d = near[0][2]; f = max(0, min(1, (.052 * k - d) / (.030 * k))); f = f * f * (3 - 2 * f)
+        if f <= 0 or any(bn[g.group][:3] == 'ear' and g.weight > .02 for g in v.groups): continue
+        w = {bn[g.group]: g.weight * (1 - f) for g in v.groups}; s = sum(1 / (q[2] + .002) for q in near)
+        for _, j, e in near:
+            for g in collar.data.vertices[j].groups: w[cn[g.group]] = w.get(cn[g.group], 0) + f * g.weight / (e + .002) / s
+        for g in list(v.groups): body.vertex_groups[g.group].remove([i])
+        for b, x in w.items():
+            if x > .004: (body.vertex_groups.get(b) or body.vertex_groups.new(name=b)).add([i], x, 'REPLACE')
+        n += 1
+    print('UNDER', n)
+
 def make(body, sk, S, D, fur=(0, 0)):
     """fur: how thick the coat stands on the neck and on the body, metres; the straps bed into it."""
-    B = sk.data.bones; h = lambda n: B[n].head_local; K = B['pelvis'].head_local.z / .466; s_ = max(.82, min(1.15, K))
+    B = sk.data.bones; h = lambda n: B[n].head_local.copy(); K = B['pelvis'].head_local.z / .466; s_ = max(.82, min(1.15, K))
     ci = body.data.materials.find('Coat'); tree = BVHTree.FromPolygons([v.co for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons if p.material_index == ci])
-    mats = [D.new_mat('Strap', (.05, .05, .055), .55), D.new_mat('Metal', (.62, .60, .56), .28), D.new_mat('Pad', (.03, .03, .032), .8), D.new_mat('Trim', (.02, .02, .02), .4)]; mats[1].node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1
+    mats = [D.new_mat('Strap', (.05, .05, .055), .55), D.new_mat('Metal', (.62, .60, .56), .28), D.new_mat('Pad', (.03, .03, .032), .8), D.new_mat('Trim', (.02, .02, .02), .4)]; swing = {}
+    def begin(bm): return len(bm.faces)
+    def owned(bm, n0, k):
+        l = bm.faces.layers.int.get('own') or bm.faces.layers.int.new('own'); bm.faces.ensure_lookup_table()
+        for f in bm.faces[n0:]: f[l] = k
+    mats.append(D.new_mat('Leather', (.12, .06, .03), .5)); mats[1].node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1
     # Collar: half way up the neck, square to it.
-    n1, hd = h('neck1'), h('head'); ax = (hd - n1).normalized(); c = n1.lerp(hd, S.get('collar', .52)); c.x = 0; half = .0145 * s_; N = 60
-    bm = bmesh.new(); rows = fit(tree, c, ax, Vector((0, 1, 1)), half, off=.0030 + fur[0] * .8); at = band(bm, rows, .0034)
+    n1, hd = h('neck1'), h('head'); ax = (hd - n1).normalized(); c = n1.lerp(hd, S.get('collar', .52)); c.x = 0; half = .0155 * s_; N = 60
+    bm = bmesh.new(); rows = fit(tree, c, ax, Vector((0, 1, 1)), half, off=.0030 + fur[0] * .8); at = band(bm, rows, .0038)
     def spot(at, i, lift=0): p, o = at(i % N, 0); a = (at((i + 1) % N, 0)[0] - at((i - 1) % N, 0)[0]).normalized(); w = (at(i % N, 1)[0] - at(i % N, -1)[0]).normalized(); return p + o * lift, a, w, o
-    p, a, w, o = spot(at, 0, .0052); ring = dring(bm, p, w, o, .026 * s_, .0021); tab(bm, at, 0, N, .0034)                              # the ring the lead clips to: on top
-    p, a, w, o = spot(at, 15); buckle(bm, p + o * .0030, a, w, o, half)
-    def over(j, w_): p, o = at((17 + j) % N, w_ * .94); return p + o * .0030, o
-    strip(bm, over, 8, .0026, STRAP)                                                                                                      # its loose end, over the top
-    p, a, w, o = spot(at, N // 2, .0052); low = dring(bm, p, w, o, .018 * s_, .0015); tab(bm, at, N // 2, N, .0034, 2)
-    dn = Vector((0, -.12, -1)).normalized(); wire(bm, arc(low + dn * .0035, a, dn, .0062, 0, math.tau * 15 / 16, 16), .0009, m=6); t = low + dn * .0235; slab(bm, t, a, dn, a.cross(dn).normalized(), .0135, .0135, .0009, .0134, METAL)
-    collar = finish(bm, body.name + '_collar', body, mats, ('neck1', 'neck2', 'head', 'chest'))
+    p, a, w, o = spot(at, 0, .0056); n0 = begin(bm); ring = dring(bm, p, w, o, .026 * s_, .0021); owned(bm, n0, 1); hinge = p.copy(); bone(sk, 'ring', p, ring, w, 'neck1'); tab(bm, at, 0, N, .0038)      # the ring the lead clips to: on top
+    for i in (4, N - 4): q, a, w, o = spot(at, i, .0037); rivet(bm, q, a, w, o)
+    p, a, w, o = spot(at, 15); buckle(bm, p + o * .0032, a, w, o, half); q, a, w, o = spot(at, 11, .0037); rivet(bm, q + w * half * .45, a, w, o, .0025); rivet(bm, q - w * half * .45, a, w, o, .0025)
+    END = 13                                                                                                                              # its loose end over the top, tapered, with the holes in it
+    def over(j, w_): p, o = at((17 + j) % N, w_ * .94 * (1 if j < END - 3 else (.96, .80, .42)[j - END + 3])); return p + o * (.0033 * (1 if j < END - 4 else .92)), o
+    strip(bm, over, END, .0030, STRAP)
+    for j in (2, 5, 8): q, a, w, o = spot(at, 17 + j, .0033 + .0030); eyelet(bm, q, a, w, o)
+    q, a, w, o = spot(at, 17 + END + 2, .0038); eyelet(bm, q, a, w, o)
+    p, a, w, o = spot(at, N // 2, .0056); low = dring(bm, p, w, o, .018 * s_, .0015); tab(bm, at, N // 2, N, .0038, 2)
+    dn = Vector((0, -.12, -1)).normalized(); n0 = begin(bm); wire(bm, arc(low + dn * .0035, a, dn, .0062, 0, math.tau * 15 / 16, 16), .0009, m=6); t = low + dn * .0235; slab(bm, t, a, dn, a.cross(dn).normalized(), .0135, .0135, .0009, .0134, METAL); owned(bm, n0, 2)
+    bone(sk, 'tag', low, low + dn * .035, a, 'neck1')
+    collar = finish(bm, body.name + '_collar', body, [mats[4]] + mats[1:4], ('neck1', 'neck2', 'head', 'chest'), (('ring', hinge), ('tag', low)), swing); mats.pop()
     # Harness: round the chest behind the front legs, round the base of the neck, joined along the back and the breastbone.
     ch, el = h('chest'), h('forearm_L'); gy = el.y + .075 * K; lift = .0035 + fur[1] * .8
     bm = bmesh.new(); mid = lambda y: (lambda a, b: (a[0].z + b[0].z) / 2)(tree.ray_cast(Vector((0, y, 2)), Vector((0, 0, -1))), tree.ray_cast(Vector((0, y, .12 * K)), Vector((0, 0, 1))))
@@ -192,7 +249,7 @@ def make(body, sk, S, D, fur=(0, 0)):
     for i in range(15): t = (hp[min(14, i + 1)] - hp[max(0, i - 1)]).normalized(); hn.append(Vector((1, 0, 0)).cross(t).normalized() * (1 if Vector((1, 0, 0)).cross(t).z > 0 else -1))
     ribbon(bm, hp, hn, .0105 * s_, .0050)
     for q, d in (a_, b_): slab(bm, q + d * .0012, Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)), .0125 * s_, .009, .0012, .0012, STRAP)
-    q, d = spine[-2]; ribbon(bm, [spine[i][0] + spine[i][1] * .0012 for i in (nu - 5, nu - 4, nu - 3, nu - 2, nu - 1)], [spine[i][1] for i in range(nu - 5, nu)], .0125 * s_, .0026); back = dring(bm, q + d * .0050, Vector((1, 0, 0)), (d + Vector((0, .35, 0))).normalized(), .028 * s_, .0024)
+    q, d = spine[-2]; ribbon(bm, [spine[i][0] + spine[i][1] * .0012 for i in (nu - 5, nu - 4, nu - 3, nu - 2, nu - 1)], [spine[i][1] for i in range(nu - 5, nu)], .0125 * s_, .0026); n0 = begin(bm); hold = q + d * .0050; back = dring(bm, hold, Vector((1, 0, 0)), (d + Vector((0, .35, 0))).normalized(), .028 * s_, .0024); owned(bm, n0, 1); bone(sk, 'hring', hold, back, Vector((1, 0, 0)), 'chest')
     # the chest plate, from the neck strap down between the legs to the girth
     a0, b0 = na(N // 2, 0), ga(N // 2, 0); pts, nr = [], []; dr = Vector((0, .5, .8)).normalized()
     for i in range(15):
@@ -204,5 +261,5 @@ def make(body, sk, S, D, fur=(0, 0)):
     for at_, i in ((ga, 13), (ga, N - 13), (na, 13), (na, N - 13)): p, a, w, o = spot(at_, i); slider(bm, p, a, w, o, hw)
     for i in (20, N - 20):                                                                                                                   # side clips
         p, a, w, o = spot(ga, i, .0052); slab(bm, p, a, w, o, .0200, hw * .98, .0042, .005, TRIM); slab(bm, p + a * .0215, a, w, o, .0060, hw * 1.08, .0036, .002, TRIM)
-    harness = finish(bm, body.name + '_harness', body, mats, ('spine2', 'chest', 'neck1', 'spine1'))
-    return collar, harness, dict(collarRing=ring, harnessRing=back)
+    harness = finish(bm, body.name + '_harness', body, mats, ('spine2', 'chest', 'neck1', 'spine1'), (('hring', hold),), swing)
+    return collar, harness, dict(collarRing=ring, harnessRing=back, swing=swing)

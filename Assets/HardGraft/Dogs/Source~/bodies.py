@@ -3,7 +3,7 @@ placed by hand from measured drawings, skin weights, a mouth that opens along th
 shared resting pose. Gives build.py what the shepherd gives it. Lengths are metres; a dog faces -Y."""
 import bpy, bmesh, math, os
 from mathutils import Vector, Matrix
-import dogmesh as D, mouth as MO, face
+import dogmesh as D, mouth as MO, face, head
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sm = D.smooth
 def mix(a, b, t): return a + (b - a) * t
@@ -36,9 +36,9 @@ BASE = {
 # Which body each breed is made on, its height, and how it's reshaped. wide: trunk; leg: length; head: size; muzzle: length;
 # ear: (length, bend of the tip in degrees forward and out): British dogs keep their ears, so the bull breeds' fold over.
 BREEDS = {
-    'xl_bully': dict(base='pit_bull', size=1.20, wide=1.05, leg=.90, head=1.03, muzzle=1, ear=(1.0, 0, 0), tail=1.7),
-    'pit_bull': dict(base='pit_bull', size=.98, wide=.80, leg=1.26, head=.88, muzzle=1.06, ear=(1.05, 95, 25), tuck=.020, tail=1.9),
-    'staffie': dict(base='pit_bull', size=.80, wide=.90, leg=1.08, head=.96, muzzle=.92, ear=(1.05, 70, 75), tuck=.010, tail=1.8),
+    'xl_bully': dict(base='cane_corso', size=.98, wide=1.28, leg=.80, head=1.06, muzzle=.86, ear=(1.0, 75, 40), tail=.8, jaw_back=.013),
+    'pit_bull': dict(base='cane_corso', size=.80, wide=1.02, leg=1.08, head=.93, muzzle=1.0, ear=(1.0, 75, 40), tuck=.020, tail=.85, jaw_back=.013),
+    'staffie': dict(base='cane_corso', size=.66, wide=1.16, leg=.98, head=1.05, muzzle=.84, ear=(1.0, 75, 40), tuck=.012, tail=.85, jaw_back=.013),
     'rottweiler': dict(base='rottweiler', size=1.12),
     'cane_corso': dict(base='cane_corso', size=1.10, jaw_back=.013),
     'malinois': dict(base='malinois', size=1.02),
@@ -252,6 +252,7 @@ def load(breed):
     return o, sk, S, line
 
 def finish_face(o, sk, S, where):
+    head.sculpt(o, sk, S, o.name, where)
     S['eyes'] = face.add(o, sk, S, where, [D.new_mat('Eye', (.25, .12, .04), .05), D.new_mat('Lid', (.03, .022, .02), .3)])
     D.join(o, [face.whiskers(o, sk, S, S['eyes'], D.new_mat('Whisker', (.05, .045, .04), .5))])
 

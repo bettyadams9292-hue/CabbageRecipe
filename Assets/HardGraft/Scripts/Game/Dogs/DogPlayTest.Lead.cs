@@ -35,7 +35,7 @@ namespace HardGraft.Game.Dogs
         /// <summary>The lead against the dog's real skin: clipped to its ring, in your hand, never through it, slack when it can be, tight when it can't.</summary>
         IEnumerator Leash()
         {
-            foreach (var id in new[] { "german_shepherd", "staffie", "cane_corso" })
+            foreach (var id in only.Length > 0 ? only : new[] { "german_shepherd", "staffie", "cane_corso" })
             {
                 Hud.Current.CloseAll(); ctx.areas.Arrive("estate", "start", false); yield return Secs(0.8f);
                 D.Adopt(id, D.Data.breeds[id].coats[0], "Rex"); D.Life.months = 30; D.Life.food = D.Life.water = D.Life.rest = 0.9f;

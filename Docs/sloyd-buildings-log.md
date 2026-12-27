@@ -1,5 +1,7 @@
 # Sloyd buildings run (from BUILDINGS_WANTED.md)
 
+**24 December 2026:** every model listed here (rows 1 to 8, first pass) has been deleted from Sloyd. The approved replacements are in house-quality-log.md.
+
 | N | Name | Sloyd id | Result |
 |---|---|---|---|
 | 1 | Semi1930sBay | vym0km19 | wrong: 9,998 tris, clean front and back, but gabled with single-storey bays and end chimneys, not hipped with two-storey curved bays. Keep as a spare house; rerun |

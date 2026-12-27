@@ -1,0 +1,437 @@
+[
+ {
+  "id": "m_light",
+  "gender": "male",
+  "tone": 0.367,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_m_light.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (toigo_light_skin_male_bronze), CC0"
+ },
+ {
+  "id": "m_freckles",
+  "gender": "male",
+  "tone": 0.138,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_m_freckles.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (toigo_light_skin_male_freckles), CC0"
+ },
+ {
+  "id": "m_ginger",
+  "gender": "male",
+  "tone": 0.162,
+  "age": "young",
+  "tags": [
+   "ginger"
+  ],
+  "diffuse": "skin_m_ginger.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (toigo_light_skin_male_ginger), CC0"
+ },
+ {
+  "id": "m_aksel",
+  "gender": "male",
+  "tone": 0.25,
+  "age": "middle",
+  "tags": [],
+  "diffuse": "skin_m_aksel.webp",
+  "normal": "skin_m_aksel_n.webp",
+  "source": "MakeHuman skin pack (mindfront_aksel_skin), CC0"
+ },
+ {
+  "id": "m_african",
+  "gender": "male",
+  "tone": 0.898,
+  "age": "middle",
+  "tags": [],
+  "diffuse": "skin_m_african.webp",
+  "normal": "skin_m_african_n.webp",
+  "source": "MakeHuman skin pack (mindfront_skin_male_african_middleage), CC0"
+ },
+ {
+  "id": "m_eurasian_old",
+  "gender": "male",
+  "tone": 0.291,
+  "age": "old",
+  "tags": [],
+  "diffuse": "skin_m_eurasian_old.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (onlytheghosts_old_eurasian_male), CC0"
+ },
+ {
+  "id": "m_tattooed",
+  "gender": "male",
+  "tone": 0.267,
+  "age": "middle",
+  "tags": [
+   "tattoos"
+  ],
+  "diffuse": "skin_m_tattooed.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (ken1138_caucasian_male_tattooed_skin), CC0"
+ },
+ {
+  "id": "m_viking",
+  "gender": "male",
+  "tone": 0.611,
+  "age": "middle",
+  "tags": [
+   "tattoos",
+   "boss"
+  ],
+  "diffuse": "skin_m_viking.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (rehmanpolanski_skin_viking_tattoos), CC0"
+ },
+ {
+  "id": "f_light",
+  "gender": "female",
+  "tone": 0.338,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_light.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (toigo_light_skin_female_freckles), CC0"
+ },
+ {
+  "id": "f_natural",
+  "gender": "female",
+  "tone": 0.437,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_natural.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (toigo_light_skin_with_natural_makeup), CC0"
+ },
+ {
+  "id": "f_caucasian",
+  "gender": "female",
+  "tone": 0.297,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_caucasian.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (darthfurby_caucasian_female), CC0"
+ },
+ {
+  "id": "f_redhead",
+  "gender": "female",
+  "tone": 0.302,
+  "age": "young",
+  "tags": [
+   "ginger"
+  ],
+  "diffuse": "skin_f_redhead.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (flower-angel_red_head_skin), CC0"
+ },
+ {
+  "id": "f_creamy",
+  "gender": "female",
+  "tone": 0.666,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_creamy.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (skalldyrssuppe_creamy_female), CC0"
+ },
+ {
+  "id": "f_midtoned",
+  "gender": "female",
+  "tone": 0.697,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_midtoned.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (callharvey3d_midtoned_female), CC0"
+ },
+ {
+  "id": "f_indian",
+  "gender": "female",
+  "tone": 0.571,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_indian.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (cutoff3d_indian_female_skin), CC0"
+ },
+ {
+  "id": "f_eurasian_young",
+  "gender": "female",
+  "tone": 0.256,
+  "age": "young",
+  "tags": [],
+  "diffuse": "skin_f_eurasian_young.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (onlytheghosts_young_eurasian_female), CC0"
+ },
+ {
+  "id": "f_eurasian_middle",
+  "gender": "female",
+  "tone": 0.203,
+  "age": "middle",
+  "tags": [],
+  "diffuse": "skin_f_eurasian_middle.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (onlytheghosts_middle_aged_eurasian_female), CC0"
+ },
+ {
+  "id": "f_eurasian_old",
+  "gender": "female",
+  "tone": 0.259,
+  "age": "old",
+  "tags": [],
+  "diffuse": "skin_f_eurasian_old.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (onlytheghosts_old_eurasian_female), CC0"
+ },
+ {
+  "id": "uniform",
+  "gender": "any",
+  "tone": 0.43,
+  "age": "any",
+  "tags": [
+   "tintable"
+  ],
+  "diffuse": "skin_uniform.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (blindsaypatten_uniform_skin_texture), CC0"
+ },
+ {
+  "id": "d_young_african_male",
+  "gender": "male",
+  "tone": 0.935,
+  "age": "young",
+  "tags": [
+   "default",
+   "african"
+  ],
+  "diffuse": "skin_d_young_african_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (young_african_male), CC0"
+ },
+ {
+  "id": "d_young_african_female",
+  "gender": "female",
+  "tone": 0.922,
+  "age": "young",
+  "tags": [
+   "default",
+   "african"
+  ],
+  "diffuse": "skin_d_young_african_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (young_african_female), CC0"
+ },
+ {
+  "id": "d_young_asian_male",
+  "gender": "male",
+  "tone": 0.295,
+  "age": "young",
+  "tags": [
+   "default",
+   "asian"
+  ],
+  "diffuse": "skin_d_young_asian_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (young_asian_male), CC0"
+ },
+ {
+  "id": "d_young_asian_female",
+  "gender": "female",
+  "tone": 0.264,
+  "age": "young",
+  "tags": [
+   "default",
+   "asian"
+  ],
+  "diffuse": "skin_d_young_asian_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (young_asian_female), CC0"
+ },
+ {
+  "id": "d_young_caucasian_male",
+  "gender": "male",
+  "tone": 0.138,
+  "age": "young",
+  "tags": [
+   "default",
+   "caucasian"
+  ],
+  "diffuse": "skin_d_young_caucasian_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (young_caucasian_male), CC0"
+ },
+ {
+  "id": "d_young_caucasian_female",
+  "gender": "female",
+  "tone": 0.261,
+  "age": "young",
+  "tags": [
+   "default",
+   "caucasian"
+  ],
+  "diffuse": "skin_d_young_caucasian_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (young_caucasian_female), CC0"
+ },
+ {
+  "id": "d_middleage_african_male",
+  "gender": "male",
+  "tone": 0.923,
+  "age": "middle",
+  "tags": [
+   "default",
+   "african"
+  ],
+  "diffuse": "skin_d_middleage_african_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (middleage_african_male), CC0"
+ },
+ {
+  "id": "d_middleage_african_female",
+  "gender": "female",
+  "tone": 0.926,
+  "age": "middle",
+  "tags": [
+   "default",
+   "african"
+  ],
+  "diffuse": "skin_d_middleage_african_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (middleage_african_female), CC0"
+ },
+ {
+  "id": "d_middleage_asian_male",
+  "gender": "male",
+  "tone": 0.215,
+  "age": "middle",
+  "tags": [
+   "default",
+   "asian"
+  ],
+  "diffuse": "skin_d_middleage_asian_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (middleage_asian_male), CC0"
+ },
+ {
+  "id": "d_middleage_asian_female",
+  "gender": "female",
+  "tone": 0.173,
+  "age": "middle",
+  "tags": [
+   "default",
+   "asian"
+  ],
+  "diffuse": "skin_d_middleage_asian_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (middleage_asian_female), CC0"
+ },
+ {
+  "id": "d_middleage_caucasian_male",
+  "gender": "male",
+  "tone": 0.249,
+  "age": "middle",
+  "tags": [
+   "default",
+   "caucasian"
+  ],
+  "diffuse": "skin_d_middleage_caucasian_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (middleage_caucasian_male), CC0"
+ },
+ {
+  "id": "d_middleage_caucasian_female",
+  "gender": "female",
+  "tone": 0.244,
+  "age": "middle",
+  "tags": [
+   "default",
+   "caucasian"
+  ],
+  "diffuse": "skin_d_middleage_caucasian_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (middleage_caucasian_female), CC0"
+ },
+ {
+  "id": "d_old_african_male",
+  "gender": "male",
+  "tone": 0.921,
+  "age": "old",
+  "tags": [
+   "default",
+   "african"
+  ],
+  "diffuse": "skin_d_old_african_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (old_african_male), CC0"
+ },
+ {
+  "id": "d_old_african_female",
+  "gender": "female",
+  "tone": 0.95,
+  "age": "old",
+  "tags": [
+   "default",
+   "african"
+  ],
+  "diffuse": "skin_d_old_african_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (old_african_female), CC0"
+ },
+ {
+  "id": "d_old_asian_male",
+  "gender": "male",
+  "tone": 0.505,
+  "age": "old",
+  "tags": [
+   "default",
+   "asian"
+  ],
+  "diffuse": "skin_d_old_asian_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (old_asian_male), CC0"
+ },
+ {
+  "id": "d_old_asian_female",
+  "gender": "female",
+  "tone": 0.379,
+  "age": "old",
+  "tags": [
+   "default",
+   "asian"
+  ],
+  "diffuse": "skin_d_old_asian_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (old_asian_female), CC0"
+ },
+ {
+  "id": "d_old_caucasian_male",
+  "gender": "male",
+  "tone": 0.05,
+  "age": "old",
+  "tags": [
+   "default",
+   "caucasian"
+  ],
+  "diffuse": "skin_d_old_caucasian_male.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (old_caucasian_male), CC0"
+ },
+ {
+  "id": "d_old_caucasian_female",
+  "gender": "female",
+  "tone": 0.137,
+  "age": "old",
+  "tags": [
+   "default",
+   "caucasian"
+  ],
+  "diffuse": "skin_d_old_caucasian_female.webp",
+  "normal": null,
+  "source": "MakeHuman skin pack (old_caucasian_female), CC0"
+ }
+]

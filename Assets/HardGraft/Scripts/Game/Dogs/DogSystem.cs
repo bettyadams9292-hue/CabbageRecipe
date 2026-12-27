@@ -35,7 +35,9 @@ namespace HardGraft.Game.Dogs
 
         readonly Dictionary<Fighter, FightWorld.Actor> drawn = new Dictionary<Fighter, FightWorld.Actor>();
         readonly Dictionary<Fighter, int> waves = new Dictionary<Fighter, int>();
-        sealed class Mess { public GameObject go; public bool poo, indoors; public float until; }
+        sealed class Mess { public GameObject go; public bool poo, indoors, wet; public float until, born = Time.time; Vector3 full; static MaterialPropertyBlock block;
+            /// <summary>Spreads as it goes in, and dries up.</summary>
+            public void Dry() { if (full == Vector3.zero) full = go.transform.localScale; go.transform.localScale = full * Mathf.Lerp(0.35f, 1, Mathf.Clamp01((Time.time - born) / 1.8f)); block ??= new MaterialPropertyBlock(); block.SetFloat("_Fade", Mathf.Clamp01((until - Time.time) / 25)); go.GetComponent<Renderer>().SetPropertyBlock(block); } }
         readonly List<Mess> messes = new List<Mess>();
         readonly HashSet<string> told = new HashSet<string>();
 
@@ -123,6 +125,7 @@ namespace HardGraft.Game.Dogs
 
         void SendHome()
         {
+            EndSession(); Reined_Off();
             if (Lead != null) UnityEngine.Object.Destroy(Lead.gameObject);
             Lead = null;
             if (bowl != null) UnityEngine.Object.Destroy(bowl);
@@ -139,7 +142,8 @@ namespace HardGraft.Game.Dogs
             Packs();
             foreach (var f in new List<Fighter>(Pack.dogs)) if (f.dog.gone) Drop(f);
             for (int i = messes.Count - 1; i >= 0; i--)
-                if (messes[i].go == null || Time.time > messes[i].until) { if (messes[i].go != null) UnityEngine.Object.Destroy(messes[i].go); messes.RemoveAt(i); }
+                if (messes[i].go != null && Time.time < messes[i].until) { if (messes[i].wet) messes[i].Dry(); }
+                else if (messes[i].go == null || Time.time > messes[i].until) { if (messes[i].go != null) UnityEngine.Object.Destroy(messes[i].go); messes.RemoveAt(i); }
             if (Life != null) MyDog(dt); else clock = GameSession.Clock;
         }
 
@@ -239,14 +243,15 @@ namespace HardGraft.Game.Dogs
 
             var g = Life.data.Growth(Life.months);
             PetView.growth = g;
-            PetView.Harness = WearsHarness;
+            PetView.Harness = WearsHarness || Session is DragSession;
             p.size = g.size;
             p.hurt = p.hurt && Life.health < 0.6f || Life.health < Data.life.fight.health;
             if (!p.inTrouble) p.willFight = Life.WillFight;
             p.grit = Life.training;
 
             // The lead: off at home, on when you go out, unless you've let it off.
-            bool want = !home && !OffLead;
+            p.strong = Life.strength; p.nimble = Life.agility;
+            bool want = !home && !OffLead && Reined;
             if (!p.inTrouble && p.lead != want) { p.lead = want; p.held = want; }
             if (p.lead && Lead == null) Clip();
             else if (!p.lead && Lead != null) { UnityEngine.Object.Destroy(Lead.gameObject); Lead = null; }
@@ -254,6 +259,8 @@ namespace HardGraft.Game.Dogs
             p.settled = PetView.Settled && !p.inTrouble;
             PetView.spry = Life.Stage.id == "puppy" ? 1.25f : Life.Stage.id == "old" ? 0.72f : 1;
             Senses(inside);
+            if (Releasing(dt)) { fidget = null; return; }
+            if (Training(dt, inside)) { fidget = null; return; }
             if (p.inTrouble) { still = 0; fidget = null; PetView.hurry = false; return; }
             var vel = Ctx.Player.vel;
             bool moving = new Vector2(vel.x, vel.z).magnitude > 0.4f;
@@ -263,6 +270,7 @@ namespace HardGraft.Game.Dogs
             Ask(inside);
             Stretch(moving);
             if (job == "nose" && moving) StopJob();
+            if (job == "roam" && Roam(dt, moving, inside)) return;
             if (job != null) { Work(dt, inside); return; }
 
             // It goes when it needs to and can.
@@ -274,6 +282,7 @@ namespace HardGraft.Game.Dogs
             bool late = h >= 22 || h < 6;
             if (home && still > 8 && (Life.rest < 0.3f || late && Life.rest < 0.97f)) Life.asleep = true;
             else if (!home || still < 0.1f || Life.rest >= 0.99f) Life.asleep = false;
+            if (Bored(inside)) { Roam(dt, moving, inside); return; }
             p.doing = AtEase(dt, inside);
         }
 
@@ -355,7 +364,7 @@ namespace HardGraft.Game.Dogs
             float before = busy;
             if (busy < 0) { still = 0; if (!p.arrived && (busy -= dt) > -7) return; busy = 0; before = 0; }
             busy += dt;
-            const float SNIFF = 1.8f;
+            const float SNIFF = 1.8f, KICK = 1.55f;
             switch (job)
             {
                 case "pee":
@@ -372,7 +381,10 @@ namespace HardGraft.Game.Dogs
                         Life.Went(!poo, !inside);
                         if (inside) GameSession.Toast(Life.name + " has " + (poo ? "messed" : "weed") + " on the floor.", "warn");
                     }
-                    if (busy > SNIFF + takes) StopJob();
+                    // Then a few kicks at the grass behind it, looking pleased with itself.
+                    bool kicks = poo && !inside && PetView.Knows("scuff") && Life.Stage.id != "puppy" && Sound.Ground.OnGrass(PetView.transform.position);
+                    if (kicks && busy > SNIFF + takes) p.doing = "scuff";
+                    if (busy > SNIFF + takes + (kicks ? KICK : 0)) StopJob();
                     break;
                 }
                 case "eat":
@@ -400,7 +412,7 @@ namespace HardGraft.Game.Dogs
         void Leave(bool poo, Vector3 at, bool inside)
         {
             float size = Life.data.Growth(Life.months).size;
-            messes.Add(new Mess { go = poo ? DogProps.Poo(at, size) : DogProps.Puddle(at, size), poo = poo, indoors = inside, until = Time.time + (poo ? 1800 : inside ? 1800 : 60) });
+            messes.Add(new Mess { go = poo ? DogProps.Poo(at, size) : inside ? DogProps.Puddle(at, size) : DogProps.Wet(at, size), poo = poo, indoors = inside, wet = !poo && !inside, until = Time.time + (poo ? 1800 : inside ? 1800 : 60) });
         }
 
         /// <summary>Put a bowl down in front of you: food, or water if `food` is null.</summary>
@@ -463,6 +475,9 @@ namespace HardGraft.Game.Dogs
             foreach (var m in messes.ToArray())
                 if (m.go != null)
                     yield return new WorldInteraction { at = m.go.transform.position, range = 1.1f, what = m.poo ? "Dog mess" : "Puddle", verb = m.poo ? "Bag it" : "Mop it up", use = () => { UnityEngine.Object.Destroy(m.go); messes.Remove(m); GameSession.Toast(m.poo ? "Bagged." : "Mopped up.", "info"); } };
+            // Training: E is the word you'd give it now, wherever you're stood.
+            if (Session != null) { var word = Session.Word; if (word != null && rein == Rein.None) yield return new WorldInteraction { at = GameData.ToUnity(Ctx.Player.pos), range = 3, what = Life.name, verb = word, use = () => Session?.Use() }; yield break; }
+            if (rein != Rein.None) { if (rein == Rein.Call && !called) yield return new WorldInteraction { at = GameData.ToUnity(Ctx.Player.pos), range = 3, what = Life.name, verb = "“Come here”", use = () => { if (rein == Rein.Call && !called) { called = true; reinT = 0; } } }; yield break; }
             // Your dog, when you turn to it.
             if (Pet == null || Life == null || Pet.dog.pet.inTrouble) yield break;
             var to = Ctx.Player.DirTo(Pet);

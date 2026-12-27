@@ -34,14 +34,15 @@ namespace HardGraft.Game.Dogs
             yield return Measure("standing with the dog", 6, 30);
             Press(Key.W); yield return Measure("walking the dog", 8, 30); Release(Key.W);
             // What the dog costs: the same spot, three ways, turn and turn about (so a passing car can't be blamed on it).
-            var pet = D.PetView; yield return Secs(1); var took = new[] { new List<float>(), new List<float>(), new List<float>() }; var drawn = pet.GetComponentsInChildren<Renderer>(true).Where(x => x.enabled).ToArray();
-            for (int turn = 0; turn < 15; turn++)
+            var pet = D.PetView; yield return Secs(1); var took = new[] { new List<float>(), new List<float>(), new List<float>(), new List<float>() }; var strap = D.Lead; var drawn = pet.GetComponentsInChildren<Renderer>(true).Where(x => x.enabled).ToArray();
+            for (int turn = 0; turn < 20; turn++)
             {
-                int way = turn % 3; pet.gameObject.SetActive(way != 2); foreach (var x in drawn) x.enabled = way == 0; yield return Secs(0.25f);
+                int way = turn % 4; pet.gameObject.SetActive(way < 2); if (strap != null) strap.gameObject.SetActive(way != 3); foreach (var x in drawn) x.enabled = way == 0; yield return Secs(0.25f);
                 float end = Time.realtimeSinceStartup + 0.9f; while (Time.realtimeSinceStartup < end) { yield return null; took[way].Add(Time.unscaledDeltaTime * 1000); }
             }
-            pet.gameObject.SetActive(true); foreach (var x in drawn) x.enabled = true; foreach (var l in took) l.Sort(); float Mid(int w) => took[w][took[w].Count / 2];
-            Say("  same spot: dog out " + Mid(0).ToString("0.00") + " ms, not drawn " + Mid(1).ToString("0.00") + ", not there " + Mid(2).ToString("0.00")); Check("a dog costs under 1.5 ms", Mid(0) - Mid(2) < 1.5f, (Mid(0) - Mid(2)).ToString("0.00"));
+            if (strap != null) strap.gameObject.SetActive(true); pet.gameObject.SetActive(true); foreach (var x in drawn) x.enabled = true; foreach (var l in took) l.Sort(); float Mid(int w) => took[w][took[w].Count / 2];
+            Say("  same spot: dog out " + Mid(0).ToString("0.00") + " ms, not drawn " + Mid(1).ToString("0.00") + ", not there " + Mid(2).ToString("0.00") + ", nor its lead " + Mid(3).ToString("0.00")); Check("a dog costs under 1.5 ms", Mid(0) - Mid(2) < 1.5f, (Mid(0) - Mid(2)).ToString("0.00")); Check("its lead costs under 2 ms", Mid(2) - Mid(3) < 2, (Mid(2) - Mid(3)).ToString("0.00"));
+            System.Array.Clear(DogLeadView.Took, 0, 3); DogLeadView.Frames = 0; yield return Secs(2); { var tk = DogLeadView.Took; float nf = Mathf.Max(1, DogLeadView.Frames); Say($"  the lead, ms a frame: hand and bodies {tk[0] / nf:0.00}, physics {tk[1] / nf:0.00}, drawing {tk[2] / nf:0.00}"); }
             // And each system's turn, by the clock.
             var clock = new System.Diagnostics.Stopwatch(); var costs = new List<(string, double)>();
             foreach (var s in GameSystems.All) { clock.Restart(); for (int i = 0; i < 200; i++) s.Tick(0); costs.Add((s.GetType().Name, clock.Elapsed.TotalMilliseconds / 200)); }

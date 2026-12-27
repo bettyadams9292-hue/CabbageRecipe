@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+*.log
+.DS_Store
+tools/visual/out/
+tools/visual/report/
+__pycache__/
+tools/phone/out/
+tools/phone/report/
+tools/phone/out-webkit/
+tools/phone/report-webkit/

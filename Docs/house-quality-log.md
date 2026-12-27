@@ -7,7 +7,7 @@ category, exported, and the exported file has been inspected. Anything that coul
 The town buildings (rows 18 to 26) wait until these are done.
 
 **Earlier results:** the first pass (sloyd-buildings-log.md) was judged to a lower standard. None of those models counts as
-approved, including CouncilSemi1920s, which was marked "usable". They are kept in Sloyd for comparison.
+approved, including CouncilSemi1920s, which was marked "usable". They were deleted from Sloyd on 24 December 2026 (see the clean-up note at the end).
 
 ## House 01: Semi1930sBay
 
@@ -19,7 +19,7 @@ approved, including CouncilSemi1920s, which was marked "usable". They are kept i
 |---|---|---|---|
 | Reference | fm3hbhmf (picture) | none | New route: approve a picture first, then turn it into 3D. Hipped roof, two-storey bow bays, arched porches, central chimney all correct |
 | 1 | gmfl076f | 9,836 tris, 4k. Front, roof shape and proportions good. FAILS on: rear wall completely blank (no windows or doors); cream render fades into brick on the left side; ragged steps under the doors; chimney pots merged into a lump; brick on the back and sides smoother than on the front | First 3D version from the picture |
-| 2 | rwee68xf | REJECTED (kept in Sloyd). Better: crisp windows on every side, separate chimney pots. Worse: no front doors, middle front window lost, back doors on the side walls, cream patches on one side, footprint nearly square instead of 13.2 x 8.5 | Edit Model on gmfl076f, rear openings sketched to scale, then Make 3D. **Lesson: Make 3D rebuilds the whole model, it is not a local fix.** Round 1 stays the best version |
+| 2 | rwee68xf | REJECTED (deleted 24 December 2026). Better: crisp windows on every side, separate chimney pots. Worse: no front doors, middle front window lost, back doors on the side walls, cream patches on one side, footprint nearly square instead of 13.2 x 8.5 | Edit Model on gmfl076f, rear openings sketched to scale, then Make 3D. **Lesson: Make 3D rebuilds the whole model, it is not a local fix.** Round 1 stays the best version |
 | 3 | "SuburbanHouse - rear windows and back doors" (in agent chat piqy162f) | 10,823 tris, 27 parts. Rear wall now correct: 6 casements with sills and lintels, 2 half-glazed green doors, real recesses; front unchanged. STILL FAILS on: render fading into brick on one side wall; ragged front steps; lumpy chimney pots; 27 separate parts | Sloyd "Fix with Agent": local Blender operation on a copy of round 1, 0 AI credits, sizes given in metres |
 | 4 | "SuburbanHouse - side wall, steps, chimney pots, finish" (agent chat) | 11,285 tris, 8 meshes. Steps, four chimney pots, scale and roof shape now right. FAILS on: patched side wall has a ragged cream strip under the eaves and visible patch edges; texture now reads 2048 instead of 4096; rear glass too light; brick on the plain walls smeary close up; greenish stain on the front roof slope below the chimney | Agent, 0 credits: side wall brick, two stone steps, four pots, 13.2 m scale, origin at ground centre |
 | 5 | "SuburbanHouse - new brickwork, darker glass, roof stain fix" (agent chat) | EXPORT CHECKED in Blender: 13.2 x 8.37 m, origin and ground contact right, 11,803 tris, one object, all textures present. FAILS on: 12.05 m tall instead of 8.5; main maps 2048 (shrunk in round 4); triangular holes behind both front steps; torn seams at both rear corners; old brick strips round the side windows; ragged glass edges and specks on the bays | Agent, 0 credits: new brick on the three plain walls, darker glass, roof stain covered |
@@ -138,3 +138,175 @@ one stone bay downstairs on the left, black and dark green doors side by side, t
 - Checked by eye: front, four corners, offshoot side, roof from above, base from below. Brick bond, one tone per brick, sash and glass checked close up on step D. Front door panels seen at corner distance only.
 - Scores: architecture 9, geometry 9, materials 9, texture 9, windows and doors 9, roof 9, overall polish 9. Unity readiness: unverified.
 - Check at export: open edges (step C reported 193 boundary and 271 non-manifold; not measured again on D), copies joining in a row, roughness and specular in Unity.
+
+## 24 December: two at a time, built from approved houses
+
+My Stuff read in full (1,432 items) and matched with Leeko's log (last entry 23 Dec 23:34): nothing of his falls in our rows. He now has 30 to 58, 63 and 123 to 244.
+Method: open an approved house's output page, "Fix with Agent" (a new chat each time), and build the next one from its walls, brick and slate. No picture, no 3D generation, 0 credits.
+Keep each brief under 2,000 characters: the Agent shortens anything longer.
+
+| Row | Built from | Chat | Round | Result |
+|---|---|---|---|---|
+| 5 TerraceEndGable | 04 D `uuyxexbk` | `z6hafljm` | 1 | (running) |
+| 6 CornerShopVictorian | 04 D `uuyxexbk` | `3h2bvz1j` | 1 | (running) |
+
+**HOUSE 06 CornerShopVictorian: APPROVED IN SLOYD** (24 December)
+- Version: "06 CornerShopVictorian C", chat `3h2bvz1j`. 3 rounds, 0 credits.
+- Reported 7.0 x 9.0 x 9.0 m; viewer shows 7,034 triangles, 4 materials' worth of meshes (4), 2K texture.
+- Corrected: House 04 left in the file, flat shopfront, no gutters, no back door lintel, fifth material, no ridge tiles or chimney flashing.
+- Looked at: front, both front corners, both rear corners, above, below. Clean.
+- Not checked: export, Unity, joining to a neighbour, open edges.
+
+Lessons:
+- "Original kept" makes the Agent leave the old house in the new file. Say "the result must contain ONLY the new house".
+- Colours show lighter in the viewer than the numbers given. Stone 192,176,144, white 206,206,200, pots 150,80,56 are about right.
+- Put ridge tiles, chimney flashing and gutters in the first brief.
+- The Agent's reports named missing pilasters and ridge tiles that were there. Look before acting on them.
+
+**HOUSE 05 TerraceEndGable: APPROVED IN SLOYD** (24 December)
+- Version: "05 TerraceEndGable D", chat `z6hafljm`. 4 rounds, 0 credits.
+- Reported 5.6 x 8.5 x 8.5 m at round C; viewer shows 2,310 triangles, 4 meshes, 2K texture.
+- Corrected: House 04 left in the file, scrambled colours, slates and offshoot brick too big, colours too dark then too bright, no ridge, flashing or back door lintel.
+- Looked at: front, front right, both rear corners, above. Clean.
+- Not checked: export, Unity, joining to a neighbour, open edges.
+
+**HOUSE 07 CouncilTerrace1950s: APPROVED IN SLOYD** (24 December)
+- Version: "07 CouncilTerrace1950s D", chat `ikkguxa9`, built from 03 C `fpb2xs4q`. 4 rounds, 0 credits.
+- Reported 6.0 x 7.8 x 7.5 m at round B; viewer shows 7,192 triangles, 4 meshes, 2K texture.
+- Corrected: pale blue glass, brick with no mortar and striping, colours too bright, plain lintels, one frosted pane, chunky flashing, faint door panels.
+- Looked at: front, both front corners, both rear corners, below. Clean.
+- Not checked: export, Unity, open edges (286 reported at round B), and whether the white roof edges stick out past the side walls when copies are joined.
+
+Lessons:
+- Mortar must differ clearly from the brick: 70,63,54 on buff brick works, 118,110,96 disappears.
+- Say "one base colour times ONE random number for all three channels", or the bricks come out green, purple and pink.
+- Say "plain sRGB pixel values, no linear conversion", or dark colours turn black.
+
+**HOUSE 08 Terrace1970s: APPROVED IN SLOYD** (24 December)
+- Version: "08 Terrace1970s D", chat `tdie1y20`, built from 05 D. 4 rounds, 0 credits.
+- Reported 5.6 x 7.4 x 8.0 m at round B; viewer shows 1,468 triangles, 4 meshes, 2K texture.
+- Corrected: near-black brick and roof, multicoloured brick, cladding boards that did not show, saw-toothed window sides, white frames where the list says brown, no visible ridge.
+- Looked at: front, both front corners, both rear corners, below. Clean.
+- Small limit: the Agent says the ridge is one continuous strip, not separate tiles. Not noticeable at normal distance.
+- Not checked: export, Unity, joining copies in a row, open edges.
+
+**HOUSE 10 ModernSemi: APPROVED IN SLOYD** (24 December)
+- Version: "10 ModernSemi B", chat `qshs4tec`, built from 07 D. 2 rounds, 0 credits.
+- Reported 10.6 x 8.4 x 9.2 m; viewer shows 3,372 triangles, 5 meshes (asked for 4), textures up to 2K.
+- Corrected: brick too bright a yellow, faint vertical seams, plain red band, flat doors, windows without bars, plain lintels.
+- Looked at: front, all four corners, below. Clean. Both houses are present.
+- The Agent says the door colours are slightly off its numbers. They read as sage green and grey, which is what the list asks for.
+- Not checked: export, Unity, open edges.
+
+**HOUSE 09 ModernDetachedGarage: APPROVED IN SLOYD** (24 December)
+- Version: "09 ModernDetachedGarage D", chat `fn015kr3`, built from 06 C. 4 rounds, 0 credits.
+- Reported 8.73 x 8.40 x 9.03 m (13 cm wider than the list, all gutter); 5,135 triangles, 4 meshes, 2K texture.
+- Corrected: salmon brick, garage door panels not showing, dotted line at the front eaves, missing ridge tiles, valleys and lintels, old brick lintel showing behind the white one, rear gutter hidden after a size trim.
+- Looked at: front, all four corners, above, below (corners and below on rounds B and C; D changed gutters only). Clean.
+- Not checked: export, Unity, open edges.
+
+Lesson: asking for an exact outside size after the gutters are on can push them behind the fascia. Allow about 15 cm for gutters.
+
+**HOUSE 11 Bungalow: APPROVED IN SLOYD** (24 December)
+- Version: "11 Bungalow C", chat `r1tql1qs`, built from 10 B. 3 rounds, 0 credits.
+- Reported 10.0 x 6.2 x 8.5 m (5.4 m to the ridge, 6.2 m to the chimney); 4,234 triangles, 4 meshes, 2K texture.
+- Corrected: stark pale mortar, ragged brick and render edge, squashed bay roof, flat hip tiles, chimney on the hip corner, cream porch walls with loose bits of ledge.
+- Looked at: front and front corners on C; both rear corners and below on B (C changed the porch only). Clean.
+- Not checked: export, Unity, open edges (the Agent says the seams between meshes are not watertight).
+
+**HOUSE 12 DetachedEdwardian: APPROVED IN SLOYD** (24 December)
+- Version: "12 DetachedEdwardian C", chat `i5qaqr98`, built from 09 D. 3 rounds, 0 credits.
+- Reported 9.5 x 11.0 x 9.5 m (9.5 m to the ridge, 11 m to the chimney pots); 5,612 triangles, 4 meshes, 2K texture.
+- Corrected: pale blue glass, blank white gable, yellow stone, orange ridge, missing rear lintels, rear window touching the downpipe, then orange lintels.
+- Looked at: front, all four corners, below on B; front and rear corner on C (C changed lintel colour only). Clean.
+- Not checked: export, Unity, open edges.
+
+**HOUSE 13 GarageBrickSingle: APPROVED IN SLOYD** (24 December)
+- Version: "13 GarageBrickSingle B", chat `7okeyjgk`, built from 11 C. 2 rounds, 0 credits.
+- Asked for 3.2 x 3.3 x 5.8 m (size on B not read back); viewer shows 1,697 triangles, 4 meshes, 2K texture.
+- Corrected: garage door black instead of white, pale gutters, side door and glass, white concrete base, missing lintel and glazing bar.
+- Looked at: front, all four corners, below on B. Clean.
+- Small limit: the dirt along the garage door is a flat tan strip with a hard edge. It reads as a weather strip.
+- Not checked: export, Unity, open edges.
+
+**HOUSE 14 GarageConcreteSingle: APPROVED IN SLOYD** (24 December)
+- Version: "14 GarageConcreteSingle C", chat `ccofym1x`, built from 12 C. 3 rounds, 0 credits.
+- 3.1 x 5.4 x 2.4 m overall as the Agent reports it (order not stated), 3,369 triangles, 4 meshes, 2K textures.
+- Corrected: beige concrete, door ribs that did not show, window with no frame, no visible rear gutter, 4 cm stones, zigzag rust, blocky moss.
+- Looked at on C: front left, right side, left side, rear, roof, below. Clean. Moss on C is very faint; the roof reads as plain weathered sheet.
+- The Agent says the gutter meets the downpipe but is not welded to it. Not visible as a gap.
+- Not checked: export, Unity, open edges.
+
+**HOUSE 15 GarageDouble: APPROVED IN SLOYD** (24 December)
+- Version: "15 GarageDouble C", chat `6recl3pl`, built from 13 B. 3 rounds, 0 credits.
+- 6.19 x 6.30 x 3.81 m overall with eaves (walls 5.6 x 5.8), 3,989 triangles, 5 meshes, 2K textures.
+- Corrected: invisible mortar, missing brick lintels, uneven tile scale, lump at the ridge, white line above the gutter, lost hip tiles.
+- Looked at on C: front, front right, rear left, roof, below. Clean. The right side door was seen on C from the front right; rear right corner seen on A only.
+- The Agent reports open edges, including under the roof. Not checked in Unity.
+- Not checked: export, Unity.
+
+**HOUSE 16 RearOffshoot: APPROVED IN SLOYD** (24 December)
+- Version: "16 RearOffshoot B", chat `ohiqfe6h`, built from 05 D so brick and slate match. 2 rounds, 0 credits.
+- 2.94 x 5.60 x 3.89 m overall with eaves and step (walls 2.6 x 3.8), 2,158 triangles, 4 meshes, 2K textures.
+- Corrected: slates running up the slope, downpipe hanging off the wall, white line above the gutter, open eaves.
+- Looked at on B: front right, rear right, roof, below. Clean. The plain left wall was seen on A only.
+- The blank 2.6 m wall that joins the house faces the front.
+- The Agent reports open mesh edges. Slates stop 4.3 cm short of the gutter centre; no white shows.
+- Not checked: export, Unity, fit against row 5.
+
+**HOUSE 17 Conservatory: APPROVED IN SLOYD** (24 December)
+- Version: "17 Conservatory B", chat `64oaw98e`, brick from 15 C. 2 rounds, 0 credits.
+- 3.6 x 2.8 x 3.17 m, 3,310 triangles, 4 meshes, 2K texture. Rear side open where it joins the house.
+- Corrected: floor colour held in vertex colours (Unity's standard materials ignore them), doors that looked like one slab, no seals round the glass.
+- Looked at on B: front, front right, rear right, rear left from above. Clean. Below not looked at.
+- Glass and roof are see-through: check they import as Transparent in Unity.
+- The Agent reports some open seams, and side top lights still recessed behind the posts.
+- Not checked: export, Unity.
+
+**HOUSE 27 VictorianDetached: APPROVED IN SLOYD** (24 December)
+- Version: "27 VictorianDetached C", chat `ozygc8q6`, built from 05 D. 3 rounds, 0 credits.
+- 6.8 x 10.11 x 6.7 m including chimney (ridge asked at 8.5 m), 4,509 triangles, 4 meshes, 2K textures.
+- Corrected: tiny blank dormers, chimney on the front slope, lost ridge tiles, white line above the gutter, bay open underneath, porch posts without bases.
+- Looked at on C: front, front right, rear left from above, below. Clean.
+- The Agent reports some open seams.
+- Not checked: export, Unity.
+- Row 5, where the bay came from, was checked again the same day: bay closed, no white line.
+
+**HOUSE 29 BrickCottage: APPROVED IN SLOYD** (24 December)
+- Version: "29 BrickCottage B", chat `0vkbgbtg`, built from 27 C. 2 rounds, 0 credits.
+- Walls 5.9 x 6.0 m, ridge 8.5 m. Overall 6.20 x 9.70 x 6.87 m with chimney, eaves and steps. 2,630 triangles, 4 meshes, 2K textures.
+- Corrected: grey bargeboards and fascias, ridge one plain slab, brick contrast too harsh.
+- Looked at on B: front, front right, rear left from above, below. Clean.
+- The Agent reports open boundaries and intersecting parts left over from the parts kit. It also said ridge tiles, gutters and white bargeboards were missing; the model shows all three.
+- Not checked: export, Unity.
+
+**HOUSE 28 BrickTenement: APPROVED IN SLOYD** (24 December)
+- Version: "28 BrickTenement C", chat `axu10uzc`, built from 27 B. 3 rounds, 0 credits.
+- 11.4 x 14.2 x 10.5 m to the pots, ridge 13 m, 9,888 triangles, 4 meshes, 2K textures.
+- Corrected: every stone, frame and door near-black; brick too light; no ridge tiles; white gutters and a white line at the eaves.
+- Looked at: front and below on B; front right and rear left from above on C. Clean.
+- The Agent reports open boundaries left over from the parts kit.
+- Not checked: export, Unity.
+
+**HOUSE 68 SemiCouncil1950s: APPROVED IN SLOYD** (24 December)
+- Version: "68 SemiCouncil1950s B", chat `7ujsk6ek`, built from 03 C. 2 rounds, 0 credits.
+- 12.6 x 7.8 m ridge (8.75 m to the pots) x 7.5 m, 6,554 triangles, 4 meshes, 2K textures.
+- Corrected: invisible mortar so brick read as stone, pale blue glass, no lintels, white ticks on the ridge, giant bricks under the base.
+- Looked at on B: front, front right, rear left from above, below. Clean.
+- Roof is steeper than "low-pitched" because the listed height and depth need it.
+- Not checked: export, Unity.
+
+**HOUSE 62 TerraceFlatFront: APPROVED IN SLOYD** (24 December)
+- Version: "62 TerraceFlatFront B", chat `o5okjd3t`, built from 29 B. 2 rounds, 0 credits.
+- Walls 5.0 x 8.0 m, ridge 8.2 m. Overall 5.0 x 9.1 x 8.64 m with chimney, gutters and steps. 2,632 triangles, 4 meshes, 2K textures.
+- Corrected: flat ridge, gutters that hardly showed, bright white dentils, flat door panels.
+- Looked at: front, front right, rear left from above on B; below on A. Side walls blank and flat, for joining in a row.
+- The Agent reports open seams left over from the parts kit.
+- Not checked: export, Unity, two houses actually placed side by side.
+
+## My Stuff clean-up (24 December 2026)
+
+With the user's yes, 74 old versions and rejected first tries of rows 1 to 17, 27, 28, 29, 62 and 68 were permanently deleted from
+Sloyd. Only the approved version of each row is left, so the ids of earlier rounds in this log no longer open. Reference pictures,
+rows 70 and 71, and all of Leeko's items were left alone. Checked by id after a reload: 74 gone, 22 approved still there.
+The ids are in `HARD_GRAFT_ASSETS/sloyd-cleanup-list.md`.

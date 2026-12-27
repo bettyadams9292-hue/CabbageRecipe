@@ -124,6 +124,10 @@ namespace HardGraft.Sim
         public bool inTrouble;
         /// <summary>It's sat or lying down: it has to get up before it can go anywhere.</summary>
         public bool settled;
+        /// <summary>0..1, what training's built up: a strong dog is hard to shift and bites harder, a nimble one is quicker on its feet.</summary>
+        public float strong, nimble;
+        /// <summary>You're training it: called each step to say where it goes (its `want` and `face`). Dropped the moment there's trouble.</summary>
+        public Action<Fighter> drill;
         /// <summary>People and things to go round, not through (set by the game).</summary>
         public readonly List<V3> around = new List<V3>();
     }
@@ -402,7 +406,7 @@ namespace HardGraft.Sim
         static readonly float[] ROUND = { 0.7f, -0.7f, 1.4f, -1.4f, 2.2f, -2.2f };
 
         /// <summary>Head that way, going round anything solid.</summary>
-        void Go(Fighter f, V2 dir, float speed)
+        public void Go(Fighter f, V2 dir, float speed)
         {
             var arena = sim.arena;
             if (arena != null && speed > 0)
@@ -459,7 +463,7 @@ namespace HardGraft.Sim
             if (foe != null && !p.inTrouble)
             {
                 p.inTrouble = true;
-                p.errand = p.toward = null; p.doing = null; p.stay = false;
+                p.errand = p.toward = null; p.doing = null; p.stay = false; p.drill = null;
                 // Hands free: you let go of the lead.
                 if (p.lead && p.held) { p.held = false; Emit("dog:lead_dropped", f, you); }
                 if (p.willFight && !p.hurt)
@@ -467,7 +471,10 @@ namespace HardGraft.Sim
                     // What it's been taught, and that it's yours: it takes more to put it off than a stranger's dog.
                     f.stats.RemoveModifier(GRIT); f.stats.RemoveModifier(GRIT + "_poise");
                     f.stats.AddModifier(new Modifier { id = GRIT, source = "training", flat = "maxHealth", add = data.rules.gritHealth * p.grit });
-                    f.stats.AddModifier(new Modifier { id = GRIT + "_poise", source = "training", flat = "maxPoise", add = data.rules.gritPoise * p.grit });
+                    f.stats.AddModifier(new Modifier { id = GRIT + "_poise", source = "training", flat = "maxPoise", add = data.rules.gritPoise * (p.grit + 0.5f * p.strong) });
+                    f.stats.RemoveModifier(GRIT + "_jaws"); f.stats.RemoveModifier(GRIT + "_feet");
+                    f.stats.AddModifier(new Modifier { id = GRIT + "_jaws", source = "training", stat = "damageMult", mul = 1 + 0.18f * p.strong });
+                    f.stats.AddModifier(new Modifier { id = GRIT + "_feet", source = "training", stat = "moveSpeedMult", mul = 1 + 0.08f * p.nimble });
                     f.vitals.Reset();
                     f.poise = f.stats.MaxPoise;
                     f.team = you.team; f.crew = true;
@@ -492,6 +499,8 @@ namespace HardGraft.Sim
             if (!f.IsFree) return false;
 
             if (p.inTrouble) { Behind(f, foe); return false; }
+
+            if (p.drill != null) { d.Mode("drill"); d.watching = you; p.arrived = true; p.drill(f); return false; }
 
             float dist = f.DistTo(you);
             d.watching = you;

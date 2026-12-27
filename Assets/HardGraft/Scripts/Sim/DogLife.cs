@@ -19,6 +19,15 @@ namespace HardGraft.Sim
 
     public sealed class DogFood { public float food, water, ill; public int price; }
     public sealed class DogDrill { public string id, name, text; public float from, to, gain, tires; public int minutes; }
+    /// <summary>Something you train it at outdoors: a rope, a sled, a jump. `from` and `upto` are months old; `needs` is how much of that skill it wants first.</summary>
+    public sealed class DogActivity
+    {
+        public string id, kind, name, text;
+        public float from, upto = 999, needs, gain = 0.05f, tires = 0.1f, love = 0.1f;
+        public int minutes = 15;
+        /// <summary>What it says when the dog's too young.</summary>
+        public string young;
+    }
     public sealed class DogFightNeeds { public float training = 0.7f, trust = 0.6f, love = 0.6f, health = 0.35f, mood = 0.3f; }
 
     public sealed class DogLifeData
@@ -31,6 +40,10 @@ namespace HardGraft.Sim
         public DogFood dogFood = new DogFood { food = 0.85f, price = 3 };
         public DogFightNeeds fight = new DogFightNeeds();
         public DogDrill[] drills;
+        public DogActivity[] activities;
+        /// <summary>How old before it jumps at its full height: its bones are still growing until then.</summary>
+        public float fullHeightAt = 15;
+        public DogActivity Activity(string id) { foreach (var a in activities) if (a.id == id) return a; return null; }
 
         public DogStage Stage(float months)
         {
@@ -81,6 +94,13 @@ namespace HardGraft.Sim
         public bool asleep;
         /// <summary>Sessions done today: a dog learns less from each one after the first.</summary>
         public int sessions, sessionDay = -1;
+        /// <summary>What you've built up in it: pulling and hanging on; jumps, poles and planks; doing as it's told.</summary>
+        public float strength, agility, handling;
+        public int workouts, workoutDay = -1;
+        /// <summary>Its best clear round of the course, in seconds. 0: none yet.</summary>
+        public float bestRound;
+        /// <summary>The most it's pulled 8 metres, kg.</summary>
+        public float bestPull;
 
         [JsonIgnore] public DogLifeData data;
 
@@ -229,6 +249,47 @@ namespace HardGraft.Sim
             water = C(water - d.tires * 0.6f);
             food = C(food - d.tires * 0.3f);
             return training - before;
+        }
+
+        // ------------------------------------------------------------ strength, agility, handling
+
+        public float Skill(string kind) => kind == "strength" ? strength : kind == "agility" ? agility : handling;
+
+        /// <summary>Why it won't (or shouldn't) do this just now, or null.</summary>
+        public string WontDo(DogActivity a)
+        {
+            if (months < a.from) return a.young != null ? a.young.Replace("{name}", name) : name + " is too young. From " + (int)a.from + " months.";
+            if (months >= a.upto) return name + " is too old for this: its joints won’t thank you.";
+            if (health < 0.5f) return name + " isn’t well enough.";
+            if (rest < Math.Max(0.15f, a.tires * 0.8f)) return name + " is worn out. Let it sleep.";
+            if (food < 0.12f || water < 0.15f) return name + " needs feeding and a drink first.";
+            if (love < a.love) return name + " isn’t bothered about playing with you yet. Spend some time with it.";
+            if (Skill(a.kind) < a.needs) return "Get its " + a.kind + " up first.";
+            return null;
+        }
+
+        /// <summary>The share of its full jumping height it's old enough for: low poles for a youngster, and an old dog.</summary>
+        [JsonIgnore] public float JumpHeight => months < data.fullHeightAt ? 0.35f + 0.35f * C(months / data.fullHeightAt) : months > 84 ? 0.6f : 1;
+
+        /// <summary>One go at something. `quality` 0..1 is how it went; `apt` is how much its breed takes to it (1 is ordinary). Returns what it gained.</summary>
+        public float Work(DogActivity a, float quality, float apt, int day)
+        {
+            quality = C(quality);
+            int done = workoutDay == day ? workouts : 0;
+            if (workoutDay != day) { workoutDay = day; workouts = 0; }
+            workouts++;
+            float age = Stage.id == "puppy" ? 0.6f : Stage.id == "young" ? 1 : Stage.id == "old" ? 0.4f : 0.9f, had = Skill(a.kind);
+            // The better it is the slower it comes, and the third session of a day does it little good.
+            float got = a.gain * 2 * quality * (0.3f + 0.7f * Mood) * (0.35f + 0.65f * love) * age * apt * (1 - 0.65f * had) / (1 + 0.5f * done);
+            got = Math.Min(got, 1 - had);
+            if (a.kind == "strength") strength += got; else if (a.kind == "agility") agility += got; else handling += got;
+            // It's a game to the dog: it thinks more of you after a good one, and trusts you for letting it win.
+            love = C(love + 0.02f * quality);
+            trust = C(trust + (quality >= 0.4f ? 0.02f * quality : -0.01f));
+            rest = C(rest - a.tires * (1 - 0.3f * had));
+            water = C(water - a.tires * 0.7f);
+            food = C(food - a.tires * 0.3f);
+            return got;
         }
 
         /// <summary>What's still missing before it'll step in for you, worst first; null when it will.</summary>

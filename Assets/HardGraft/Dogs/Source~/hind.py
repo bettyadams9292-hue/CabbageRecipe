@@ -5,7 +5,7 @@ from mathutils import Vector
 
 #                  hip (y, z)      knee (y, z)
 JOINTS = dict(german_shepherd=((.272, .455), (.213, .276)), malinois=((.195, .445), (.150, .275)), rottweiler=((.290, .462), (.248, .283)), cane_corso=((.298, .487), (.262, .303)),
-              staffie=((.158, .284), (.134, .178)), pit_bull=((.192, .386), (.172, .250)), xl_bully=((.236, .380), (.196, .228)))
+              staffie=((.179, .289), (.157, .178)), pit_bull=((.217, .372), (.190, .238)), xl_bully=((.266, .377), (.233, .216)))
 
 def sm(a, b, x): t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 
@@ -83,7 +83,7 @@ def folded(o, sk, solver, pose, apply, full=.014):
         for g in v.groups:
             if names[g.group] in idx: W[v.index, idx[names[g.group]]] = g.weight
     W /= np.maximum(1e-6, W.sum(1, keepdims=True))
-    apply(sk, solver.solve(*pose)); M = np.array([np.array(solver._m[b.name] @ solver.rest[b.name].inverted()) for b in sk.data.bones])
+    apply(sk, solver.solve(*pose)); M = np.array([np.array(solver._m[b.name] @ solver.rest[b.name].inverted() if b.name in solver._m else Matrix()) for b in sk.data.bones])
     T = np.einsum('vb,bij->vij', W, M); at = np.einsum('vij,vj->vi', T[:, :3, :3], rest) + T[:, :3, 3]
     # Smoothed as it's bent, with the bumps it has standing put back.
     E = np.array([e.vertices[:] for e in me.edges]); deg = np.bincount(E.ravel(), minlength=n).astype(float); deg[deg == 0] = 1
@@ -109,7 +109,7 @@ def folded(o, sk, solver, pose, apply, full=.014):
 
 # How each breed sits: how steep its back gets, how rounded it is against the shepherd's, how far ahead its front paws go.
 SITS = dict(malinois=dict(steep=-60, hunch=-22, reach=.03), rottweiler=dict(steep=-52, hunch=0, reach=.008), cane_corso=dict(steep=-53, hunch=-5, reach=.012),
-            staffie=dict(steep=-54, hunch=-6, reach=.012), pit_bull=dict(steep=-57, hunch=-8, reach=.014), xl_bully=dict(steep=-50, hunch=4, reach=.004))
+            staffie=dict(steep=-53, hunch=-5, reach=.012), pit_bull=dict(steep=-55, hunch=-7, reach=.013), xl_bully=dict(steep=-51, hunch=-2, reach=.008))
 
 def midline(o):
     """Unity takes four bones a point. Down the middle, both shoulder blades pull alike and it was the neck that got dropped, which left a spike there when the

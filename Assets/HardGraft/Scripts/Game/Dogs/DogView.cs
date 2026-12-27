@@ -128,7 +128,8 @@ namespace HardGraft.Game.Dogs
                 {
                     m = new Material(shader) { name = key };
                     m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Dogs/" + model + "/" + model + "_" + coat));
-                    m.SetTexture("_FurMap", map);
+                    m.SetTexture("_FurMap", map); m.SetTexture("_SurfaceMap", Resources.Load<Texture2D>("Dogs/" + model + "/" + model + "_surface"));
+                    if (i == 0) m.SetTexture("_BumpMap", Resources.Load<Texture2D>("Dogs/" + model + "/" + model + "_normal"));
                     m.SetTexture("_Strands", Resources.Load<Texture2D>("Dogs/fur/fur_strands"));
                     m.SetFloat("_Layer", i / (layers - 1f));
                     m.SetFloat("_Root", Mathf.Lerp(0.88f, 0.66f, Mathf.InverseLerp(0.006f, 0.024f, longest)));
@@ -143,7 +144,11 @@ namespace HardGraft.Game.Dogs
             return all;
         }
 
-        static Material Eye(string colour) => Lit("eye:" + colour, m => { m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Dogs/fur/eye_" + colour)); m.SetFloat("_Smoothness", 0.93f); /* a glint of the sun, not a film of sky over the lot */ m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); });
+        static Material Eye(string colour)
+        {
+            string key = "eye:" + colour; if (mats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(Resources.Load<Shader>("Dogs/fur/Eye")) { name = key }; m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Dogs/fur/eye_" + colour)); return mats[key] = m;
+        }
 
         /// <summary>What a dog's body is drawn with, piece by piece, at a level of detail; then the fur.</summary>
         public static Material[] Skins(string model, string coat, JObject info, int lod)
@@ -184,7 +189,7 @@ namespace HardGraft.Game.Dogs
         public static Material[] GearSkins(JObject info, int which, Color strap)
         {
             var its = new List<Material>();
-            foreach (var n in info["gear"][which]) its.Add((string)n switch { "Metal" => Metal, "Pad" => Pad, "Trim" => Trim, _ => Strap(strap) });
+            foreach (var n in info["gear"][which]) its.Add((string)n switch { "Metal" => Metal, "Pad" => Pad, "Trim" => Trim, "Leather" => Leather(strap), _ => Strap(strap) });
             return its.ToArray();
         }
 
@@ -233,6 +238,7 @@ namespace HardGraft.Game.Dogs
                 g.RecalculateBounds();
             }
 
+            var stood = Fitted(); FindSwingers(B, info);
             Transform RingAt(string key, Transform bone)
             {
                 var r = new GameObject(key).transform;
@@ -240,8 +246,9 @@ namespace HardGraft.Game.Dogs
                 r.SetParent(bone, true);
                 return r;
             }
-            CollarRing = RingAt("collarRing", neck1);
-            HarnessRing = RingAt("harnessRing", chest);
+            CollarRing = RingAt("collarRing", collarRing != null ? collarRing.bone : neck1);
+            HarnessRing = RingAt("harnessRing", harnessRing != null ? harnessRing.bone : chest);
+            foreach (var (t, at, turn) in stood) { t.localPosition = at; t.localRotation = turn; }
             Harness = false;
 
             var an = go.GetComponent<Animator>();
@@ -279,7 +286,7 @@ namespace HardGraft.Game.Dogs
             return -1;
         }
 
-        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+        void OnDestroy() { seen?.Done(); if (graph.IsValid()) graph.Destroy(); }
 
         /// <summary>One bark, now.</summary>
         public void Bark() => barkT = 0;
@@ -299,16 +306,18 @@ namespace HardGraft.Game.Dogs
             var d = f.dog;
             // Up and down a kerb it steps, not jumps.
             Lie(ref groundY, out float tilt);
-            groundAt = Mathf.Abs(groundY - groundAt) > 0.6f || dt <= 0 ? groundY : Mathf.Lerp(groundAt, groundY, 1 - Mathf.Exp(-16 * dt));
+            groundAt = Mathf.Abs(groundY - groundAt) > 0.6f || dt <= 0 ? groundY : Mathf.Lerp(groundAt, groundY, 1 - Mathf.Exp(-(deck != null ? 60 : 16) * dt));
             GroundY = groundY = groundAt; tilted = tilt;
             var p = Vector3.Lerp(GameData.ToUnity(f.prevPos), GameData.ToUnity(f.pos), alpha);
-            p.y += groundY;
+            p.y += groundY + air;
             transform.position = p;
             transform.localScale = Vector3.one * growth.size;
             // It has to step round, so it comes about no faster than its feet can; a lunge it throws itself into.
             float to = Mathf.DeltaAngle(yaw, (f.yawOverride ?? f.fwd.Yaw) * Mathf.Rad2Deg) * (1 - Mathf.Exp(-14 * dt));
             float most = (f.state == "attack" || f.state == "bite" ? 1400 : Mathf.Abs(speed) < 0.4f ? 300 : 520) * dt;
             to = Mathf.Clamp(to, -most, most);
+            // Bent in and out of poles or along a plank, it's told exactly how it lies.
+            if (steered && f.yawOverride.HasValue) to = Mathf.DeltaAngle(yaw, f.yawOverride.Value * Mathf.Rad2Deg);
             yaw += to;
             if (dt > 0) turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(to / dt, -500, 500), 1 - Mathf.Exp(-12 * dt));
             transform.rotation = Quaternion.Euler(0, yaw, 0);
@@ -346,9 +355,11 @@ namespace HardGraft.Game.Dogs
             for (int i = 0; i < 2; i++) if (eyes[i] != model) eyes[i].localRotation = eyeRest[i];   // no clip moves them, so nothing else puts them back
             Grow();
             Swing(dt);
+            Bend(dt);
             Plant(moved, dt);
             Look(f, d, dt);
             Breathe(snarl, dt);
+            SwingGear(dt);
             float chestful = (0.5f - 0.5f * Mathf.Cos(breathPhase * 2 * Mathf.PI)) * Mathf.Lerp(0.6f, 1, puffed);
             float foldL = Shut(2), foldR = Shut(3);
             foreach (var s in skins)
@@ -386,7 +397,7 @@ namespace HardGraft.Game.Dogs
         /// <summary>When its back end's up, getting up: from there it can walk off.</summary>
         float ShiftFeet => shift == "lieup" ? Mathf.Lerp(upBy, 1, hurry ? 0.36f : 0.60f) : hurry ? 0.45f : 0.60f;
         public bool Knows(string clip) => clips.ContainsKey(clip);
-        static int PostureOf(string act) => act == "sit" || act == "scratch" ? 1 : act == "lie" || act == "rest" || act == "sleep" ? 2 : 0;
+        static int PostureOf(string act) => act == "sit" || act == "scratch" ? 1 : act == "lie" || act == "rest" || act == "sleep" || act == "roll" ? 2 : 0;
 
         /// <summary>True while it's getting up or down.</summary>
         bool Shift(string act, float dt)
@@ -415,7 +426,7 @@ namespace HardGraft.Game.Dogs
             float round = turnRate * Mathf.Deg2Rad * speed / 9.81f;
             bool up = Showing != "down" && Showing != "getup" && Showing != "hit";
             lean = Mathf.Lerp(lean, up ? Mathf.Clamp(-Mathf.Atan(round) * Mathf.Rad2Deg * 0.75f, -13, 13) : 0, 1 - Mathf.Exp(-8 * dt));
-            slope = Mathf.Lerp(slope, tilted, 1 - Mathf.Exp(-9 * dt));
+            slope = Mathf.Lerp(slope, tilted, 1 - Mathf.Exp(-(deck != null ? 16 : 9) * dt));
             model.localRotation = Quaternion.Euler(slope, 0, lean) * facing;
             // The tail's a weight on a spring.
             float step = Mathf.Min(dt, 0.05f), goal = Mathf.Clamp(-turnRate * 0.13f, -34, 34);
@@ -426,8 +437,14 @@ namespace HardGraft.Game.Dogs
         float groundAt, slope, tilted;
         static FightWorld world;
         /// <summary>The ground under a point near it. Where there's none marked it's at 0, as FightWorld has it.</summary>
-        static bool Uneven => world != null && world.ground != 0;
-        float Floor(Vector3 p) => Physics.Raycast(new Vector3(p.x, transform.position.y + 1.2f, p.z), Vector3.down, out var h, 3, world.ground, QueryTriggerInteraction.Ignore) ? h.point.y : 0;
+        static bool Marked => world != null && world.ground != 0;
+        bool Uneven => Marked || seen != null || deck != null;
+        /// <summary>The ground as it's drawn round it, where the game marks none. Only near enough to see.</summary>
+        DogGround seen; float level;
+        public DogGround Seen => seen;
+        const float SEE = 28;
+        public float Floor(Vector3 p) { float y = Bare(p); return deck != null ? Mathf.Max(y, deck(p)) : y; }
+        float Bare(Vector3 p) => !Marked ? seen != null && seen.At(p, out float y) ? y : level : Physics.Raycast(new Vector3(p.x, transform.position.y + 1.2f, p.z), Vector3.down, out var h, 3, world.ground, QueryTriggerInteraction.Ignore) ? h.point.y : 0;
 
         /// <summary>The line of the ground from its back paws to its front: how high under its middle, and how it tips, degrees
         /// (+ is downhill). Over stairs that's the line of the flight, not each step.</summary>
@@ -435,6 +452,12 @@ namespace HardGraft.Game.Dogs
         {
             tilt = 0;
             if (world == null) world = FindAnyObjectByType<FightWorld>();
+            level = y;
+            if (!Marked)
+            {
+                var cam = Camera.main; bool near = cam != null && (cam.transform.position - transform.position).sqrMagnitude < SEE * SEE;
+                if (near) (seen ??= new DogGround()).Look(GameData.ToUnity(fighter.pos), transform.forward * speed, y); else if (seen != null) { seen.Done(); seen = null; }
+            }
             if (!Uneven) return;
             float reach = 0.42f * growth.size, sum = 0, up = 0, across = 0; const int N = 4;
             var mid = Vector3.Lerp(GameData.ToUnity(fighter.prevPos), GameData.ToUnity(fighter.pos), 1);
@@ -450,7 +473,7 @@ namespace HardGraft.Game.Dogs
             blinkT += dt;
             if (blinkT > blinkIn + 0.20f) { blinkT = 0; blinkIn = Random.value < 0.15f ? 0.15f : Random.Range(1.6f, 6.5f); }
             float b = Mathf.Clamp01((blinkT - blinkIn) / 0.20f), blink = blinkT > blinkIn ? Mathf.Sin(Mathf.PI * Mathf.Sqrt(b)) : 0;
-            float rest = Showing == "sleep" ? 1 : Showing == "lie" || Showing == "rest" ? 0.22f : Showing == "happy" ? 0.35f : Showing == "hit" ? 0.7f : 0.28f * Mathf.Clamp01(snarl);
+            float rest = Showing == "sleep" ? 1 : Showing == "yawn" ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(clips["yawn"].t)) * 0.95f : Showing == "roll" ? 0.6f : Showing == "tug" || Showing == "haul" || Showing == "hang" ? 0.3f : Showing == "lie" || Showing == "rest" ? 0.22f : Showing == "happy" ? 0.35f : Showing == "hit" ? 0.7f : 0.28f * Mathf.Clamp01(snarl);
             resting = Mathf.MoveTowards(resting, rest, dt * (Showing == "hit" ? 9 : 1.4f));
             // Something's got its attention: they lift.
             lids = Mathf.Max(resting, blink, hood * (1 - 0.6f * Mathf.Clamp01(earNow)));
@@ -460,7 +483,7 @@ namespace HardGraft.Game.Dogs
         public Vector3 pull;
         Vector3 tug;
         /// <summary>How far its top lids sit over its eyes at rest: a bull breed's are heavy, and wide open it looks startled.</summary>
-        public static float Hood(string model) => model == "staffie" || model == "pit_bull" || model == "xl_bully" ? 0.24f : model == "cane_corso" || model == "rottweiler" ? 0.14f : 0.06f;
+        public static float Hood(string model) => model == "staffie" || model == "pit_bull" || model == "xl_bully" ? 0.24f : model == "cane_corso" || model == "rottweiler" || model == "malinois" ? 0.16f : 0.09f;
         /// <summary>How shut its eyes are, 0..1; how far it's leaning, degrees. For tests.</summary>
         public float Lids => lids;
         public float Lean => lean;
@@ -480,6 +503,8 @@ namespace HardGraft.Game.Dogs
                 case "hitstun": case "stagger": case "guardbreak": case "parried": case "blockstun": act = "hit"; break;
             }
             bool still = Mathf.Abs(speed) < 0.22f;
+            if (act == null && leap >= 0 && clips.ContainsKey("jump")) act = "jump";
+            if (act == null && work != null && (work == "hang" || Mathf.Abs(speed) < 0.10f)) { string at = work == "tow" ? "strain" : work; if (at != "creep" && clips.ContainsKey(at)) act = at; }
             if (act == null && still)
             {
                 if (d.mode == "warn") act = "growl";
@@ -487,12 +512,14 @@ namespace HardGraft.Game.Dogs
                 else if (d.pet != null && d.pet.doing != null && (d.pet.errand == null || d.pet.arrived) && clips.ContainsKey(d.pet.doing)) act = d.pet.doing;
                 if (barkT < clips["bark"].seconds && (act == null || act == "growl" || act == "idle")) act = "bark";
             }
+            // On its back it has to get itself the right way up again before anything else, quick if it's wanted.
+            if (lastAct == "roll" && act != "roll" && posture == 2 && shift == null && act != "lunge" && act != "hold" && act != "hit" && act != "down" && act != "getup") { float over = actT / clips["roll"].seconds; if (over > 0.05f && over < 0.96f) { act = "roll"; actT += dt * (hurry ? 3 : 1.6f); } }
             // It gets up to turn round, and it's done turning before it sits.
             turning = Mathf.Abs(turnRate) > 14 ? 0.35f : turning - dt;
             if (turning > 0 && posture == 0 && shift == null && PostureOf(act) != 0) act = null;
             turnPhase = Mathf.Repeat(turnPhase - turnRate * dt / turnDegrees, 1);
             if (act == "idle" || act == "sit" && Mathf.Abs(turnRate) > 45) act = null;
-            if (act == "lunge" || act == "hold" || act == "hit" || act == "down" || act == "getup") { posture = 0; shift = null; }
+            if (act == "lunge" || act == "hold" || act == "hit" || act == "down" || act == "getup" || act == "jump" || act == "hang" || act == "tug" || act == "strain") { posture = 0; shift = null; }
             else if (Shift(act, dt)) { if (lastAct != shift) shiftFade = lastAct == "sniff" || lastAct == "eat" || lastAct == "drink" || lastAct == "shake" ? 0.45f : 0.18f; lastAct = shift; actT = 0; return shiftFade; }
             if (act != lastAct) { lastAct = act; actT = 0; }
             actT += dt;
@@ -511,6 +538,10 @@ namespace HardGraft.Game.Dogs
                 else if (act == "hit") { t = f.stateFrame / (float)Mathf.Max(14, f.stateDuration); fade = 0.05f; }
                 else if (act == "down") { t = f.stateFrame / 26f; fade = 0.07f; }
                 else if (act == "getup") t = f.stateFrame / (float)Mathf.Max(1, f.stateDuration);
+                else if (act == "jump") { t = leap; fade = 0.07f; }
+                else if (act == "tug" || act == "hang" || act == "strain") fade = 0.22f;
+                else if (act == "roll") fade = 0.5f;
+                else if (act == "dig" || act == "greet" || act == "yawn" || act == "scuff" || act == "pickup") fade = 0.25f;
                 else if (act == "sit") fade = 0.30f;
                 else if (act == "lie" || act == "rest" || act == "sleep") fade = 0.9f;
                 else if (act == "scratch" || act == "stretch") fade = 0.22f;
@@ -526,14 +557,19 @@ namespace HardGraft.Game.Dogs
             if (gait < 2 && v > 1.25f * size) gait = 2; else if (gait == 2 && v < 1.0f * size) gait = 1;
             if (gait == 2 && v > 3.3f * size) gait = 3; else if (gait == 3 && v < 2.8f * size) gait = 2;
             string name = gait == 1 ? low ? "stalk" : "walk" : gait == 2 ? "trot" : d.mode == "off" ? "flee" : "run";
+            // Pulling, being pulled, or under something: a gait of its own, whatever the speed.
+            string own = work == "tug" ? "haul" : work == "tow" ? "pull" : work == "creep" ? "creep" : null;
+            if (own != null && clips.ContainsKey(own)) name = own; else own = null;
             var g = clips[name];
             phase = Mathf.Repeat(phase + speed / Mathf.Max(0.05f, g.speed * scale * g.seconds) * dt, 1);
             // Standing, or coming about on the spot with its paws stepping round under it.
-            float k = gait > 1 ? 1 : Mathf.Clamp01((v - 0.05f) / 0.25f);
+            float k = own != null ? Mathf.Clamp01((v - 0.02f) / 0.10f) : gait > 1 ? 1 : Mathf.Clamp01((v - 0.05f) / 0.25f);
             float spin = clips.ContainsKey("turn") ? Mathf.Clamp01((Mathf.Abs(turnRate) - 14) / 40) * (1 - k) : 0;
             Want(name, k, phase); Want("turn", spin, turnPhase);
             Want("idle", 1 - k - spin, Time.time / clips["idle"].seconds + f.id * 0.37f);
+            if (own != null && !leapt) return 0.14f;
             if (spin > 0) return 0.09f;
+            if (leapt) { leapt = leap >= 0; return 0.07f; }
             return 0.18f;
         }
 
@@ -575,6 +611,7 @@ namespace HardGraft.Game.Dogs
             void Turn(Transform b, float share) => b.rotation = Quaternion.AngleAxis(nose * share, transform.up) * Quaternion.AngleAxis(lookPitch * share, transform.right) * b.rotation;
             Turn(neck1, 0.3f); Turn(neck2, 0.3f); Turn(head, 0.4f);
             // The lead's gone tight: its neck gives that way, and it holds its head level against it.
+            if (gape > 0.1f) jaw.rotation = Quaternion.AngleAxis(gape, transform.right) * jaw.rotation;
             tug = Vector3.Lerp(tug, pull, 1 - Mathf.Exp(-9 * dt));
             if (tug.sqrMagnitude > 0.0004f)
             {
@@ -588,7 +625,7 @@ namespace HardGraft.Game.Dogs
             eyeYaw = Mathf.Lerp(eyeYaw, wantYaw != 0 ? Mathf.Clamp(wantYaw - lookYaw, -20, 20) : glance, quick);
             eyePitch = Mathf.Lerp(eyePitch, Mathf.Clamp(wantPitch - lookPitch, -9, 9), quick);
             foreach (var eye in eyes) if (eye != model) eye.rotation = Quaternion.AngleAxis(eyeYaw, transform.up) * Quaternion.AngleAxis(eyePitch, transform.right) * eye.rotation;
-            earNow = Mathf.Lerp(earNow, d.mode == "warn" || d.mode == "behind" ? -0.6f : earWant, 1 - Mathf.Exp(-9 * dt));
+            earNow = Mathf.Lerp(earNow, d.mode == "warn" || d.mode == "behind" ? -0.6f : (work == "creep" || leap >= 0 ? -1 : earWant), 1 - Mathf.Exp(-9 * dt));
             // An ear goes round to a sound before its head does.
             float cock = Mathf.Clamp(wantYaw - lookYaw, -45, 45) * 0.55f;
             for (int i = 0; i < 2; i++) { earTurn[i] = Mathf.Lerp(earTurn[i], cock * (cock < 0 == (i == 0) ? 1 : 0.35f), 1 - Mathf.Exp(-16 * dt)); if (Mathf.Abs(earTurn[i]) > 0.5f) ears[i].rotation = Quaternion.AngleAxis(earTurn[i], head.up) * ears[i].rotation; }

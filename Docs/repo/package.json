@@ -1,0 +1,28 @@
+{
+  "name": "street-fight-uk",
+  "private": true,
+  "version": "0.4.0",
+  "description": "Hard Graft by Leeko: a gritty 2.5D street-fighting action RPG set in modern Britain.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "balance": "tsx tests/balance.ts",
+    "test": "tsx tests/jewelleryOne.test.ts && tsx tests/encounterScale.test.ts && tsx tests/waiting.test.ts && tsx tests/clockScale.test.ts && tsx tests/weapons.test.ts && tsx tests/movement.test.ts && tsx tests/phoneApps.test.ts && tsx tests/radio.test.ts && tsx tests/firm.test.ts && tsx tests/upstairs.test.ts && tsx tests/reputation.test.ts && tsx tests/firms.test.ts && tsx tests/shifts.test.ts && tsx tests/bailPeds.test.ts && tsx tests/sim.test.ts && tsx tests/saves.test.ts && tsx tests/doors.test.ts && tsx tests/character.test.ts && tsx tests/stage3.test.ts && tsx tests/world.test.ts && tsx tests/stage5.test.ts && tsx tests/stage6.test.ts && tsx tests/stage7.test.ts && tsx tests/stage8.test.ts && tsx tests/stage9.test.ts && tsx tests/stage10.test.ts && tsx tests/stage11.test.ts && tsx tests/stage12.test.ts && tsx tests/stage13.test.ts && tsx tests/assets.test.ts && tsx tests/look.test.ts && tsx tests/street.test.ts && tsx tests/npc.test.ts && tsx tests/city.test.ts && tsx tests/humans.test.ts && tsx tests/strip.test.ts && tsx tests/towns.test.ts && tsx tests/kerb.test.ts && tsx tests/rokoko.test.ts && tsx tests/gameplay.test.ts && tsx tests/furniture.test.ts && tsx tests/titles.test.ts && tsx tests/property.test.ts && tsx tests/icons.test.ts && tsx tests/itemIcons.test.ts && tsx tests/pickups.test.ts && tsx tests/textures.test.ts && tsx tests/ual.test.ts && tsx tests/vehicles.test.ts && tsx tests/weaponModels.test.ts && tsx tests/propertyKit.test.ts && tsx tests/bossProgress.test.ts && tsx tests/materialLibrary.test.ts && tsx tests/clothing.test.ts && tsx tests/textureLogic.test.ts && tsx tests/economy.test.ts && tsx tests/approvedAssets.test.ts && tsx tests/mugging.test.ts && tsx tests/police.test.ts && tsx tests/noMashing.test.ts && tsx tests/trainingGames.test.ts && tsx tests/manhunt.test.ts && tsx tests/tutorial.test.ts && tsx tests/phoneEmbed.test.ts && tsx tests/hotbar.test.ts && tsx tests/pubFights.test.ts && tsx tests/hireLeavesPub.test.ts && tsx tests/fridge.test.ts && tsx tests/jobs.test.ts && tsx tests/gearBonus.test.ts && tsx tests/dealing.test.ts && tsx tests/fightClub.test.ts && tsx tests/clock.test.ts && tsx tests/daylight.test.ts && tsx tests/hours.test.ts && tsx tests/humanLod.test.ts && tsx tests/compressedBins.test.ts && tsx tests/assetQueue.test.ts && tsx tests/levelAssets.test.ts && tsx tests/requests.test.ts && tsx tests/scheduler.test.ts && tsx tests/barber.test.ts && tsx tests/streetLife.test.ts && tsx tests/banking.test.ts && tsx tests/travel.test.ts && tsx tests/mapOverhaul.test.ts && tsx tests/shopTiers.test.ts && tsx tests/brands.test.ts && tsx tests/streetCollision.test.ts && tsx tests/subway.test.ts && tsx tests/metro.test.ts && npx tsx tests/audioFiles.test.ts && npx tsx tests/streetGraph.test.ts && npx tsx tests/crewSpacing.test.ts && npx tsx tests/turnIn.test.ts && npx tsx tests/interp.test.ts && npx tsx tests/seats.test.ts && npx tsx tests/streetFolk.test.ts && npx tsx tests/events.test.ts && npx tsx tests/pubGames.test.ts",
+    "visual": "playwright test -c tools/visual/playwright.config.ts",
+    "visual:update": "playwright test -c tools/visual/playwright.config.ts --update-snapshots=all",
+    "phone": "playwright test -c tools/phone/playwright.config.ts"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "meshoptimizer": "~0.18.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0"
+  }
+}

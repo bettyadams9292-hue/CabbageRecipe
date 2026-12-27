@@ -224,6 +224,27 @@ namespace HardGraft.Sim
                 int good = Train(0.9f, 0.8f, out _), poor = Train(0.3f, 0.8f, out var p), cold = Train(0.9f, 0.3f, out var c);
                 Say(good >= 3 && good <= 9 && poor == 99 && cold == 99, "Has to be trained well and loved",
                     $"trained well and loved: ready in {good} days. Trained badly: never ({p.WontFight()}). Trained well but unloved: never ({c.WontFight()})");
+
+                // Strength, agility, handling: how long it takes, and what a puppy and an old dog are kept off.
+                int Build(string id, float quality, out DogLife d)
+                {
+                    d = new DogLife(l, "german_shepherd", null, "Rex") { months = 20, love = 0.8f, health = 1, strength = 0.3f, agility = 0.3f };
+                    var a = l.Activity(id);
+                    for (int day = 0; day < 60; day++)
+                    {
+                        for (int s = 0; s < 3; s++) { d.food = d.water = 0.9f; d.rest = Math.Max(d.rest, 0.8f); d.pee = d.poo = 0.1f; if (d.WontDo(a) == null) d.Work(a, quality, 1, day); }
+                        if (d.Skill(a.kind) >= 0.8f) return day + 1;
+                    }
+                    return 99;
+                }
+                int pulled = Build("drag", 0.9f, out var strong), jumped = Build("course", 0.9f, out _), idle = Build("drag", 0.15f, out _);
+                Say(pulled >= 4 && pulled <= 14 && jumped >= 3 && jumped <= 14 && idle > pulled * 2, "Strength and agility build over days", $"0.3 to 0.8 pulling well {pulled} days, running the course well {jumped}, pulling badly {idle}");
+                var pup = new DogLife(l, "german_shepherd", null, "Rex") { months = 4, love = 1 }; var grey = new DogLife(l, "german_shepherd", null, "Rex") { months = 120, love = 1 };
+                Say(l.activities.All(a => a.kind == "strength" || a.kind == "agility" || a.kind == "handling") && pup.WontDo(l.Activity("drag")) != null && pup.WontDo(l.Activity("hurdles")) != null && pup.WontDo(l.Activity("tunnel")) == null && pup.WontDo(l.Activity("tug")) == null
+                    && grey.WontDo(l.Activity("drag")) != null && grey.WontDo(l.Activity("fetch")) == null && pup.JumpHeight < 0.5f && strong.JumpHeight == 1, "A puppy and an old dog are only asked for what's good for them", pup.WontDo(l.Activity("drag")) + " / " + grey.WontDo(l.Activity("drag")));
+                var kept = Newtonsoft.Json.Linq.JObject.FromObject(strong).ToObject<DogLife>();
+                Say(Math.Abs(kept.strength - strong.strength) < 1e-5f && kept.workouts == strong.workouts, "What it's built up is saved", kept.strength.ToString("0.00"));
+
                 var old = new DogLife(l, "german_shepherd", null, "Rex") { months = 120, love = 1 };
                 Say(old.Train(l.drills[0], 1, 0) == 0 && new DogLife(l, "german_shepherd", null, "Rex") { love = 1 }.Train(l.drills[0], 1, 0) == 0, "Puppies and old dogs can't be fight trained", old.WontTrain(l.drills[0]));
             }

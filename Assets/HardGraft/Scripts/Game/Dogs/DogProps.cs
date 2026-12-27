@@ -73,6 +73,14 @@ namespace HardGraft.Game.Dogs
             return g;
         }
 
+        /// <summary>Soaking into the grass or the road: a dark patch, soft at the edges.</summary>
+        public static GameObject Wet(Vector3 at, float size)
+        {
+            if (!mats.TryGetValue("dog wet", out var m) || m == null) { var s = Resources.Load<Shader>("Dogs/fur/Wet"); if (s == null) return Puddle(at, size); mats["dog wet"] = m = new Material(s) { name = "dog wet" }; }
+            var q = new Mesh { name = "Wet patch" }; q.vertices = new[] { new Vector3(-.5f, 0, -.5f), new Vector3(-.5f, 0, .5f), new Vector3(.5f, 0, .5f), new Vector3(.5f, 0, -.5f) }; q.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) }; q.triangles = new[] { 0, 1, 2, 0, 2, 3 }; q.RecalculateNormals(); q.RecalculateBounds();
+            var g = Part("Dog puddle", q, m); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; g.transform.position = at + Vector3.up * .012f; g.transform.rotation = Quaternion.Euler(0, at.x * 977 % 360, 0); g.transform.localScale = new Vector3(1, 1, .8f) * Mathf.Lerp(.32f, .62f, size); return g;
+        }
+
         public static GameObject Puddle(Vector3 at, float size)
         {
             float a0 = at.x * 3, a1 = at.z * 5;

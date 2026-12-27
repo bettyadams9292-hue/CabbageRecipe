@@ -24,7 +24,7 @@ class Solver:
         self.shape = shape or dict(seat=.10, keel=.29)
         self.sk = sk; B = sk.data.bones
         self.h = {b.name: Vector(b.head_local) for b in B}; self.t = {b.name: Vector(b.tail_local) for b in B}
-        self.order = [b.name for b in B]; self.par = {b.name: b.parent.name if b.parent else None for b in B}
+        self.order = [b.name for b in B if b.name not in ('ring', 'tag', 'hring')]; self.par = {b.name: b.parent.name if b.parent else None for b in B}
         self.rest = {b.name: b.matrix_local.copy() for b in B}
         self.c = Vector((0, (self.h['pelvis'].y + self.h['chest'].y) / 2, (self.h['pelvis'].z + self.h['chest'].z) / 2))
         self.legh = self.h['upperarm_L'].z + .1
@@ -178,18 +178,18 @@ class Solver:
 
 # ---------------------------------------------------------------- how they move
 
-def step(ph, duty, A, lift, fold):
+def step(ph, duty, A, lift, fold, early=1.08):
     """One leg of a gait at phase ph: on the ground for `duty` of the stride, then up and forward."""
     ph %= 1
     if ph < duty: t = ph / duty; return dict(f=mix(A, -A, t), a=max(0, t - .8) / .2 * fold * .45)
     t = (ph - duty) / (1 - duty)
-    return dict(f=mix(-A, A, t * t * (3 - 2 * t) * .75 + t * .25), u=lift * math.sin(pi * min(1, t * 1.08) ** .8), a=fold * (math.sin(pi * min(1, t ** .65)) if t > .02 else .45) * (1 - .15 * t))
+    return dict(f=mix(-A, A, t * t * (3 - 2 * t) * .75 + t * .25), u=lift * math.sin(pi * min(1, t * early) ** .8), a=fold * (math.sin(pi * min(1, t ** .65)) if t > .02 else .45) * (1 - .15 * t))
 
-def gait(t, ph, duty, A, lift, fold, hA=None, hl=None, hf=None):
+def gait(t, ph, duty, A, lift, fold, hA=None, hl=None, hf=None, early=1.08):
     o = {}
     for l in LEGS:
         hind = l[0] == 'H'
-        o[l] = step(t + ph[l], duty, (hA or A) if hind else A, (hl or lift) if hind else lift, (hf or fold) if hind else fold)
+        o[l] = step(t + ph[l], duty, (hA or A) if hind else A, (hl or lift) if hind else lift, (hf or fold) if hind else fold, early)
     return o
 
 WALK = dict(HL=0, FL=.75, HR=.5, FR=.25)
@@ -235,7 +235,7 @@ def trot(t):
 
 def run(t):
     c = math.cos(tau * (t - .06))      # gathered at 0, stretched at .5
-    ft = gait(t, GALLOP, .24, .25, .13, 82, hA=.27, hl=.12, hf=50)
+    ft = gait(t, GALLOP, .24, .25, .14, 82, hA=.27, hl=.13, hf=50, early=1.0)      # (at this pace a paw set down early scuffs)
     return dict(dz=.012 + .030 * math.sin(tau * (t + .12)), pitch=6 * math.sin(tau * (t + .05)), sp=6 + 17 * c, neck=32 - 9 * c, head=-22 + 5 * c, jaw=13, tongue=-5, ear=24, tail=-30 + 8 * c, tailc=6), ft
 
 def flee(t):
@@ -397,16 +397,113 @@ def shake(t):
     st = sm(t / .12) * sm((1 - t) / .12); w = math.sin(tau * 9 * t)
     return dict(dz=-.02 * st, roll=13 * w * st, headr=-26 * w * st, neck=11 * st, ear=20 * w * st, taily=18 * w * st, tail=-9 * st), {k: dict(s=.02 * st) for k in LEGS}
 
+# ---- being trained, and what it finds to do with itself
+
+def tug(t):
+    """On the end of a rope: sat back against it, front feet braced ahead, wrenching from side to side in bursts. Its mouth stays low and its back level."""
+    g = .5 - .5 * math.cos(tau * t); s = math.sin(tau * 4 * t) * (.25 + .75 * g); c = math.cos(tau * 4 * t) * (.25 + .75 * g); h = math.sin(tau * 2 * t)
+    return dict(dz=-.105 - .010 * g, dy=-.105 - .020 * g + .008 * h, pitch=-7 - 2 * g, sp=8 + 2 * g, neck=16 - 3 * g, head=-7 + 2 * c, heady=15 * s, necky=9 * s, headr=8 * c, sy=-5 * s, yaw=-2 * s, tw=3 * s, jaw=6, snarl=.35, ear=24, tail=-66, tailc=-8, taily=16 * math.sin(tau * 3 * t)), \
+        dict(FL=dict(f=.125, s=.030), FR=dict(f=.085, s=.030), HL=dict(f=.095, s=.035), HR=dict(f=.040, s=.035))
+
+def haul(t):
+    """The same, going back a step at a time. (The game runs it backwards.)"""
+    s = math.sin(tau * t); c2 = math.cos(tau * 2 * t)
+    F = gait(t, WALK, .66, .105, .040, 34)
+    for l in LEGS: F[l] = {**F[l], 'f': F[l]['f'] + (.085 if l[0] == 'F' else .055), 's': .03}
+    return dict(dz=-.100 + .006 * c2, dy=-.095, pitch=-7, sp=8, neck=16, head=-7 + 2 * c2, heady=7 * s, necky=5 * s, headr=5 * c2, sy=-3 * s, tw=3 * s, jaw=6, snarl=.35, ear=24, tail=-64, tailc=-8, taily=12 * s), F
+
+def pull(t):
+    """In harness with a weight behind it: head down, shoulders into it, each back leg driving right out behind."""
+    s = math.sin(tau * t); c2 = math.cos(tau * 2 * t)
+    F = gait(t, WALK, .70, .150, .042, 46, hA=.170, hl=.038)
+    for l in LEGS: F[l] = {**F[l], 'f': F[l]['f'] - (.045 if l[0] == 'F' else .060), 's': .012}
+    return dict(dz=-.062 + .006 * c2, dy=.030 + .006 * c2, pitch=5, sp=5 + 1.5 * c2, dx=.012 * s, roll=2.2 * s, tw=7 * math.cos(tau * t + .5), sy=4 * math.cos(tau * t), neck=33 + 4 * c2, head=-20 - 2 * c2, jaw=15, tongue=-5, ear=18, tail=4, taily=6 * s), F
+
+def strain(t):
+    """It won't budge: leaning on the harness, back feet dug in behind, shoving."""
+    g = .5 - .5 * math.cos(tau * 2 * t); s = math.sin(tau * t); q = math.sin(tau * 9 * t) * .4 * g
+    return dict(dz=-.075 - .012 * g, dy=.045 + .022 * g, pitch=6 + g, sp=7 + 3 * g, dx=.008 * s, tw=3 * s, neck=38 + 4 * g + q, head=-24 - 2 * g, jaw=8 + 5 * g, ear=24, tail=6, taily=4 * s), \
+        dict(FL=dict(f=-.045, s=.018), FR=dict(f=.020, s=.018), HL=dict(f=-.115, s=.022), HR=dict(f=-.050, s=.022))
+
+def jump(t):
+    """Over something, 0..1 from its front feet leaving the ground to its back ones coming down. The game carries it up and along."""
+    p = keys(t, (0, dict(pitch=-13, dz=-.020, sp=-3, neck=12, head=-6, jaw=6, ear=18, tail=-6)),
+             (.16, dict(pitch=-25, dz=.0, sp=-9, neck=14, head=2, jaw=6, ear=24, tail=6)),
+             (.46, dict(pitch=-2, dz=.0, sp=9, neck=27, head=-13, jaw=7, ear=14, tail=-14)),
+             (.76, dict(pitch=17, dz=.0, sp=3, neck=2, head=-9, jaw=7, ear=-4, tail=-32)),
+             (.90, dict(pitch=15, dz=-.022, sp=10, neck=-6, head=-3, jaw=8, ear=8, tail=-30)),
+             (1, dict(pitch=5, dz=-.026, sp=19, neck=14, head=-10, jaw=9, ear=16, tail=-26)))
+    F = keys(t, (0, dict(f=.06, u=.05, a=50, b=1)), (.18, dict(f=.12, u=.190, a=78, b=1)), (.48, dict(f=.13, u=.200, a=80, b=1)), (.68, dict(f=.18, u=.085, a=24, b=1)), (.84, dict(f=.15, u=0, a=-4, b=.75)), (.93, dict(f=.02, u=0, a=6)), (1, dict(f=-.15, u=.02, a=34)))
+    H = keys(t, (0, dict(f=.02)), (.14, dict(f=-.20, a=30)), (.24, dict(f=-.27, u=.02, a=48, b=1)), (.48, dict(f=-.13, u=.150, a=56, b=1)), (.72, dict(f=-.06, u=.200, a=42, b=1)), (.90, dict(f=.13, u=.110, a=12, b=.8)), (1, dict(f=.21, u=0, a=-4)))
+    return p, dict(FL=F, FR={**F, 'f': F.get('f', 0) - .030}, HL=H, HR={**H, 'f': H.get('f', 0) + .025})
+
+def creep(t):
+    """Running with something just over its head: down on bent legs, its back flat and its nose out in front."""
+    c2 = math.cos(tau * 2 * t + .6); s = math.sin(tau * t)
+    return dict(dz=-.150 + .010 * c2, pitch=1.5, tw=5 * math.sin(tau * t + .4), sp=5 + 2 * c2, sy=3 * s, neck=43 - 2 * c2, head=-34, jaw=6, tail=16, taily=4 * s, ear=26), gait(t, TROT, .44, .185, .050, 60)
+
+def pickup(t):
+    """Something off the ground, in its front teeth, and up with it."""
+    d = span(t, 0, .40) * (1 - span(t, .58, 1)); o = span(t, .16, .38) * (1 - span(t, .44, .54))
+    p = dict(dz=-.03 * d, pitch=4 * d, neck=36 * d, head=-13 * d, jaw=26 * o + 5 * span(t, .5, .6), tongue=-4 * o, ear=8, tail=-10, taily=12 * math.sin(tau * 2 * t))
+    if d > .02: p['nose'] = mix(.46, .035, d)
+    return p, dict(FL=dict(f=.05 * d), FR=dict(f=-.01 * d))
+
+def greet(t):
+    """Somebody it wants to know: up on its toes, nose going over them, tail and back end wagging."""
+    c = math.sin(tau * 5 * t); s = math.sin(tau * t); w = math.sin(tau * 4 * t)
+    return dict(dz=.002, dy=.022, pitch=-2.5, sy=6 * w, neck=-9 + 5 * s, necky=9 * s, head=-13 + 1.6 * c + 4 * s, heady=8 * math.sin(tau * t + .6), headr=5 * math.sin(tau * 2 * t), jaw=2.5 + 1.5 * c, ear=22, tail=-20, taily=32 * w), dict(FL=dict(f=.02), FR=dict(f=.0), HL=dict(f=-.02), HR=dict(f=-.035))
+
+def dig(t):
+    """Both front paws going, one after the other, its nose at the hole."""
+    F = {}
+    for l, o in (('FL', 0), ('FR', .5)):
+        x = (t * 3 + o) % 1; back = sm(x / .42); fwd = sm((x - .42) / .58)
+        F[l] = dict(f=mix(.165, -.035, back) if x < .42 else mix(-.035, .165, fwd), u=0 if x < .42 else .085 * math.sin(pi * fwd), a=mix(-8, 40, back) if x < .42 else mix(40, -8, fwd))
+    s = math.sin(tau * 3 * t)
+    return dict(nose=.085 + .010 * math.sin(tau * 6 * t), dz=-.055, dy=-.012, pitch=9, sp=6, dx=.006 * s, roll=2.5 * s, tw=4 * s, neck=32, head=-8, ear=10, jaw=3, tail=-26, taily=12 * math.sin(tau * 2 * t)), {**F, 'HL': dict(f=.05, s=.035), 'HR': dict(f=.01, s=.035)}
+
+def scuff(t):
+    """Done its business: a few good kicks back with its back feet, head up."""
+    st = sm(t / .10) * sm((1 - t) / .12); F = {}
+    for l, o in (('HL', 0), ('HR', .5)):
+        x = (t * 4 + o) % 1; back = sm(x / .34); fwd = sm((x - .34) / .66)
+        F[l] = {k: v * st for k, v in dict(f=mix(.10, -.17, back) if x < .34 else mix(-.17, .10, fwd), u=(.010 + .045 * back * back) if x < .34 else mix(.055, 0, fwd) + .055 * math.sin(pi * fwd), a=mix(-6, 46, back) if x < .34 else mix(46, -6, fwd), s=.02).items()}
+    s = math.sin(tau * 4 * t)
+    return dict(dz=-.022 * st, dy=.030 * st, pitch=2.5 * st, roll=2 * s * st, tw=6 * s * st, neck=-8 * st, head=-4 * st, ear=10, tail=-32 * st, tailc=-5 * st, taily=6 * s * st), {**F, 'FL': dict(f=.045 * st), 'FR': dict(f=.015 * st)}
+
+def yawn(t):
+    """A great big one."""
+    o = span(t, .10, .40) * (1 - span(t, .62, .80)); q = math.sin(tau * 11 * t) * .6 * span(t, .40, .48) * (1 - span(t, .56, .64))
+    return dict(dz=-.006 * o, neck=-13 * o, head=-13 * o + q, headr=5 * o, jaw=42 * o + 3 * math.exp(-((t - .88) / .03) ** 2), tongue=-15 * o, ear=30 * o, tail=-4 - 6 * o, taily=5 * math.sin(tau * t)), {}
+
+def roll(t):
+    """Over on its back for a good wriggle, all four feet in the air, and down again the way it came."""
+    A, FA = lie_pose(0); w = span(t, .05, .26) * (1 - span(t, .76, .95)); k = span(t, .24, .34) * (1 - span(t, .68, .78)); s = math.sin(tau * 5 * t) * k; c = math.cos(tau * 5 * t) * k
+    B = dict(keel=0, dz=-.385, roll=168 + 9 * s, dx=.05, sp=7, sy=15 * s, tw=-9 * s, neck=62 + 6 * c, head=-26, heady=16 * s, headr=9 * s, jaw=15, tongue=5, ear=-14, tail=22, taily=20 * s, tlie=0)
+    p = both(A, B, w); p['keel'] = 1 - span(w, 0, .35); up = math.sin(pi * w) * .025; p['dz'] = mix(-.31, -.385, w) * (1 - p['keel']) + A['dz'] * p['keel'] + up * (1 - p['keel']); p['tlie'] = 1 - span(w, .05, .5)
+    def air(g, a, i): q = both(g, a, w); q['b'] = span(w, 0, .30); q['fl'] = g.get('fl', 0) * (1 - span(w, 0, .4)); q['pd'] = g.get('pd', 0) * (1 - span(w, 0, .4)); q['f'] = q.get('f', 0) + .030 * math.sin(tau * 5 * t + i) * k; q['u'] = q.get('u', 0) + .020 * math.cos(tau * 5 * t + i * 2) * k; return q
+    return p, dict(FL=air(FA['FL'], dict(f=.07, u=.19, a=88, s=.03), 0), FR=air(FA['FR'], dict(f=.03, u=.16, a=84, s=.03), 2), HL=air(FA['HL'], dict(f=.03, u=.15, a=34, s=.09, ko=.5), 1), HR=air(FA['HR'], dict(f=-.02, u=.12, a=38, s=.09, ko=.5), 3))
+
+def hang(t):
+    """A spring pole: up on its back legs with its jaws round the rope, shaking it."""
+    g = .5 - .5 * math.cos(tau * t); s = math.sin(tau * 4 * t) * (.3 + .7 * g); c = math.cos(tau * 4 * t) * (.3 + .7 * g)
+    return dict(dz=-.030 - .020 * g, dy=.015 - .020 * g, pitch=-34 - 3 * g, sp=2 + 3 * g, neck=-6, head=8 + 2 * c, heady=15 * s, necky=9 * s, headr=9 * c, sy=-8 * s, yaw=-4 * s, tw=5 * s, jaw=7, snarl=.4, ear=26, tail=-100, tailc=-10, taily=16 * math.sin(tau * 3 * t)), \
+        dict(FL=dict(f=.09, u=.07 + .02 * c, a=38, b=1), FR=dict(f=.05, u=.05 - .02 * c, a=44, b=1), HL=dict(f=.060, s=.045), HR=dict(f=.015, s=.045))
+
 #        frames, loops, function, metres a second it's made for (0: on the spot)
 CLIPS = dict(idle=(240, 1, idle, 0), turn=(22, 1, turn, 0), walk=(20, 1, walk, 0), trot=(15, 1, trot, 0), run=(13, 1, run, 0), flee=(13, 1, flee, 0),
              growl=(60, 1, growl, 0), stalk=(24, 1, stalk, 0), bark=(15, 0, bark, 0), lunge=(30, 0, lunge, 0), hold=(36, 1, hold, 0),
              hit=(16, 0, hit, 0), down=(24, 0, down, 0), getup=(26, 0, getup, 0), sit=(90, 1, sit, 0), lie=(90, 1, lie, 0), rest=(90, 1, rest, 0),
              sitdown=(29, 0, sitdown, 0), situp=(26, 0, situp, 0), liedown=(56, 0, liedown, 0), lieup=(46, 0, lieup, 0), scratch=(90, 0, scratch, 0), stretch=(105, 0, stretch, 0), sleep=(110, 1, sleep, 0),
              eat=(48, 1, eat, 0), drink=(48, 1, drink, 0), sniff=(50, 1, sniff, 0), poo=(110, 0, poo, 0), pee=(90, 0, pee, 0), squat=(90, 0, squat, 0),
-             happy=(45, 1, happy, 0), playbow=(50, 0, playbow, 0), shake=(34, 0, shake, 0))
+             happy=(45, 1, happy, 0), playbow=(50, 0, playbow, 0), shake=(34, 0, shake, 0),
+             tug=(66, 1, tug, 0), haul=(24, 1, haul, 0), pull=(27, 1, pull, 0), strain=(60, 1, strain, 0), jump=(18, 0, jump, 0), creep=(14, 1, creep, 0), pickup=(26, 0, pickup, 0),
+             greet=(60, 1, greet, 0), dig=(36, 1, dig, 0), scuff=(48, 0, scuff, 0), yawn=(66, 0, yawn, 0), roll=(165, 0, roll, 0), hang=(60, 1, hang, 0))
 FPS = 30
 # How fast the ground goes by under a planted paw: 2 x reach / (share of the stride it's planted x how long a stride takes).
-SPEED = dict(walk=2 * .165 / (.62 * 20 / FPS), stalk=2 * .165 / (.62 * 24 / FPS), trot=2 * .20 / (.38 * 15 / FPS), run=2 * .26 / (.24 * 13 / FPS), flee=2 * .26 / (.24 * 13 / FPS))
+SPEED = dict(walk=2 * .165 / (.62 * 20 / FPS), stalk=2 * .165 / (.62 * 24 / FPS), trot=2 * .20 / (.38 * 15 / FPS), run=2 * .26 / (.24 * 13 / FPS), flee=2 * .26 / (.24 * 13 / FPS),
+             haul=2 * .105 / (.66 * 24 / FPS), pull=2 * .16 / (.70 * 27 / FPS), creep=2 * .185 / (.44 * 14 / FPS))
 
 def pose_at(name, t):
     p, f = CLIPS[name][2](t); return {**REST, **p}, f
@@ -414,7 +511,7 @@ def pose_at(name, t):
 def apply(sk, mats):
     for n, m in mats.items(): sk.pose.bones[n].matrix_basis = m
 
-GAITS = ('walk', 'trot', 'run', 'flee', 'stalk')
+GAITS = ('walk', 'trot', 'run', 'flee', 'stalk', 'pull', 'creep')
 def follow(name, t, p, floppy):
     """What trails behind: the tail's swing runs down it late, and hanging ears bounce as the body does."""
     n, loop = CLIPS[name][:2]; at = lambda s: pose_at(name, (t - s * FPS / n) % 1 if loop else max(0, min(1, t - s * FPS / n)))[0]

@@ -102,6 +102,9 @@ def add(o, sk, S, places, mats):
             s, t = flat[v]; q = E.edge(s, t); d = math.hypot(q[0] - s, q[1] - t); onball = E.ball(s, t, .0011 * k)
             w = sm(.0075 * k, 0, d); lift = .0007 * k * math.exp(-((d - .002 * k) / .0015 / k) ** 2)     # lids lie on the ball, a soft roll round them
             p = v.co + E.s * (s - E.st(v.co)[0]) + E.t * (t - E.st(v.co)[1]); v.co = p.lerp(onball, w) + E.n * lift
+        # points that came to the same place on the edge are one point
+        bmesh.ops.remove_doubles(bm, verts=[v for v in zone if v.is_valid], dist=.00007 * k); zone = [v for v in zone if v.is_valid]
+        loop = [e for e in bm.edges if e.is_boundary and all(v in Z and v.is_valid for v in e.verts)]; edge = {v for e in loop for v in e.verts}
         # the lids' thickness, turned in on to the ball
         r = {}
         for v in edge:
@@ -147,12 +150,12 @@ def whiskers(o, sk, S, eyes, mat):
     for side in (1, -1):
         for y, z, L, drop in jobs:
             h = tree.ray_cast(Vector((side * .3, y + rnd.uniform(-.002, .002) * k, z + rnd.uniform(-.0015, .0015) * k)), Vector((-side, 0, 0)))
-            if h[0]: hair(bm, h[0], (h[1] * .9 + Vector((side * .5, .55, -.25 - drop * .3))).normalized(), L * k * rnd.uniform(.8, 1.15), .00022 * k, rnd)
+            if h[0]: hair(bm, h[0], (h[1] * .9 + Vector((side * .5, .55, -.25 - drop * .3))).normalized(), L * k * rnd.uniform(.6, 1.25), .00016 * k, rnd)
         E = [e for e in eyes if e.side == side]
         for e in E:
             for i in range(3):
                 h = tree.ray_cast(e.at + e.t * .017 * k + e.s * (-.004 + .004 * i) * k + e.n * .05, -e.n)
-                if h[0]: hair(bm, h[0], (e.n + e.t * .9 + e.s * .3).normalized(), .024 * k * rnd.uniform(.8, 1.1), .0002 * k, rnd)
+                if h[0]: hair(bm, h[0], (e.n * .7 + e.t * .6 + e.s * .6 + Vector((0, .5, 0))).normalized(), .017 * k * rnd.uniform(.7, 1.2), .00011 * k, rnd)
     me = bpy.data.meshes.new('whiskers'); bm.to_mesh(me); bm.free(); me.uv_layers.new(name=o.data.uv_layers[0].name); me.materials.append(mat); w = bpy.data.objects.new('whiskers', me); bpy.context.scene.collection.objects.link(w)
     w.vertex_groups.new(name='head').add(range(len(me.vertices)), 1, 'REPLACE'); return w
 

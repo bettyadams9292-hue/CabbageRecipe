@@ -24,7 +24,7 @@ namespace HardGraft.Sim
         /// </summary>
         public float Out { get; private set; }
         /// <summary>The least you'd hold it at.</summary>
-        public float shortest = 0.42f;
+        public float shortest = 0.20f;
         float segment;
         /// <summary>0 hanging slack .. 1 bar tight, eased so an arm or a neck can follow it.</summary>
         public float Tension { get; private set; }
@@ -86,7 +86,7 @@ namespace HardGraft.Sim
 
         void Settle() { were.Clear(); were.AddRange(bodies); }
 
-        float Gather(float span) => Math.Max(shortest, Math.Min(length, span * 1.12f + 0.12f));
+        float Gather(float span) => Math.Max(shortest, Math.Min(length, span * 1.05f + 0.07f));
 
         public void Drop() => Held = false;
         public void PickUp() { raising = !Held; Held = true; }
@@ -147,6 +147,7 @@ namespace HardGraft.Sim
                 last[i] = p;
                 points[i] = new V3(p.x + v.x, p.y + v.y + GRAVITY * STEP * STEP, p.z + v.z);
             }
+            Near();
             for (int k = 0; k < PASSES; k++)
             {
                 Pin();
@@ -154,7 +155,7 @@ namespace HardGraft.Sim
                 if ((k & 1) == 0) for (int i = 0; i < n - 1; i++) Join(i, i + 1, segment, 1, false);
                 else for (int i = n - 2; i >= 0; i--) Join(i, i + 1, segment, 1, false);
                 for (int i = 0; i < n - 2; i++) Join(i, i + 2, segment * 1.96f, BEND, true);
-                for (int i = 0; i < n; i++) Outside(ref points[i]);
+                for (int i = 0; i < n; i++) Outside(ref points[i], i);
             }
             Pin();
         }
@@ -179,10 +180,32 @@ namespace HardGraft.Sim
             points[j] = new V3(b.x - x * wb, b.y - y * wb, b.z - z * wb);
         }
 
-        void Outside(ref V3 p)
+        // What each point could touch in this small step, and the ground under it: gone over once, not on every pass.
+        const float CLOSE = 0.05f; int[] close; int[] from; float[] floor;
+        void Near()
         {
-            foreach (var c in now)
+            int n = points.Length, m = now.Count, c = 0;
+            if (from == null) { from = new int[n + 1]; floor = new float[n]; }
+            if (close == null || close.Length < n * m) close = new int[n * m];
+            for (int i = 0; i < n; i++)
             {
+                var p = points[i]; from[i] = c; floor[i] = ground(p.x, p.z) + radius;
+                for (int j = 0; j < m; j++)
+                {
+                    var b = now[j]; float x = b.b.x - b.a.x, y = b.b.y - b.a.y, z = b.b.z - b.a.z, l = x * x + y * y + z * z;
+                    float t = l < 1e-8f ? 0 : ((p.x - b.a.x) * x + (p.y - b.a.y) * y + (p.z - b.a.z) * z) / l; t = t < 0 ? 0 : t > 1 ? 1 : t;
+                    float dx = p.x - (b.a.x + x * t), dy = p.y - (b.a.y + y * t), dz = p.z - (b.a.z + z * t), r = b.r + radius + CLOSE;
+                    if (dx * dx + dy * dy + dz * dz < r * r) close[c++] = j;
+                }
+            }
+            from[n] = c;
+        }
+
+        void Outside(ref V3 p, int i)
+        {
+            for (int q = from[i]; q < from[i + 1]; q++)
+            {
+                var c = now[close[q]];
                 float x = c.b.x - c.a.x, y = c.b.y - c.a.y, z = c.b.z - c.a.z;
                 float l = x * x + y * y + z * z;
                 float t = l < 1e-8f ? 0 : ((p.x - c.a.x) * x + (p.y - c.a.y) * y + (p.z - c.a.z) * z) / l;
@@ -193,8 +216,7 @@ namespace HardGraft.Sim
                 float k = r / d - 1;
                 p.x += dx * k; p.y += dy * k; p.z += dz * k;
             }
-            float g = ground(p.x, p.z) + radius;
-            if (p.y < g) p.y = g;
+            if (p.y < floor[i]) p.y = floor[i];
         }
 
         /// <summary>How long it is now, point to point (it shouldn't stretch).</summary>

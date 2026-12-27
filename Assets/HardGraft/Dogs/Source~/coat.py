@@ -105,12 +105,28 @@ class Skin:
         # where on it
         ring = lambda n: B[n][0]
         self.k, self.B, self.nose = k, B, nose; self.eye = np.min([np.linalg.norm(self.pos - np.array(e, F), axis=1) for e in I['eyes']], 0)
+        flat = lambda L: np.array([[a, b] for c in L for a, b in zip(c[:-1], c[1:])], F)
+        self.lid = near_edges(self.pos, flat(I['lids'])); self.lipd = near_edges(self.pos, np.array(I['lipline'], F)); self.M = I['M']
+        # the rolled edge of the lower lip, out at the sides of the chin: bare and dark on a heavy-jawed dog
+        self.low = np.zeros(len(self.pos), F); i = np.nonzero(self.lipd < .030 * k)[0]; lm = np.array(I['lipline'], F).mean(1)
+        for c in np.array_split(i, max(1, len(i) // 20000)):
+            if not len(c): continue
+            q = self.pos[c]; dz = q[:, 2] - lm[np.argmin(((q[:, None] - lm[None]) ** 2 * np.array([1, 1, .25], F)).sum(2), 1), 2]
+            self.low[c] = ss(-.0005 * k, -.0025 * k, dz) * ss(.028 * k, .016 * k, self.lipd[c]) * ss(.16 * self.M, .26 * self.M, np.abs(q[:, 0]))
+        if I['body'] in ('german_shepherd', 'malinois'): self.low *= 0
+        # hollows of the shape itself, broad and fine: less light gets in, and more dirt and grease stays
+        hol = np.zeros(len(V), F); co_, no = V.copy(), Nn
+        for r in range(9):
+            z = np.zeros_like(co_); np.add.at(z, E[:, 0], co_[E[:, 1]]); np.add.at(z, E[:, 1], co_[E[:, 0]]); co_ = co_ * .4 + z / np.maximum(deg, 1)[:, None] * .6
+        hol = ((co_ - V) * no).sum(1) / (.0011 * k); self.hollow = np.clip(lerp(np.clip(hol, -1.5, 1.5)), -1, 1)
         gw = {n: np.zeros(len(V), F) for n in ('head', 'ear', 'leg', 'tail', 'jaw')}
         for v_ in me.vertices:
             for g in v_.groups:
                 n = names[g.group]; h = 'ear' if n[:3] == 'ear' else 'leg' if n[:-2] in ('forearm', 'pastern', 'toes', 'shin', 'hock', 'hindpaw') else n[:4] if n[:4] in ('head', 'tail') else 'jaw' if n == 'jaw' else None
                 if h: gw[h][v_.index] += g.weight
         self.w = {n: lerp(a) for n, a in gw.items()}; self.at_skin = V, Nn
+        # (not on its paws: across its knuckles, on a white foot, it was a smudge)
+        self.hollow = np.where(self.hollow > 0, self.hollow * (1 - .80 * ss(.16 * k, .10 * k, self.pos[:, 2]) * np.clip(self.w['leg'], 0, 1)), self.hollow)
         self.hid = lerp(hidden(o, V, Nn, gw['head'] + gw['jaw'])) if I['open'] else np.zeros(len(self.pos), F)
         print('SKIN', breed, 'texel %.3f mm' % (self.texel * 1000), 'on %.2f' % self.on.mean(), flush=True)
 
@@ -149,7 +165,7 @@ class Skin:
         return a[self.on]
 
 from coats import COLOURS
-import detail
+import head as HD
 
 def main():
     a = sys.argv[sys.argv.index('--') + 1:]; breed, maps, blends, out = a[:4]; N = int(a[4]) if len(a) > 4 else 4096; os.makedirs(out, exist_ok=True)
@@ -167,24 +183,28 @@ def main():
     # hair: fine strands, and the locks they fall in
     mm = .001 / s.texel; hair = s.hairs(1, int(np.clip(4.5 * mm, 8, 22))); lock = s.hairs(2, int(np.clip(3.2 * mm, 6, 14)), 4); print('HAIR', breed, flush=True)
     p = s.pos; head = np.clip(s.w['head'] + s.w['jaw'], 0, 1); nz = Noise(3); I = s.info
-    q = (p - s.nose - C(0, .009, -.001) * k) / ((C(.0205, .0160, .0150) if s.info['open'] else C(.0235, .0185, .0175)) * k); leather = ss(1.0, .88, np.linalg.norm(q, axis=1)) * ss(.5, .9, head); hole = detail.dip(p[:, 0], p[:, 2] - s.nose[2] + .001 * k, k) * leather if s.info['open'] else 0 * leather
-    lipz = np.array(I['lip'], F); lip = s.lip = ss(.0050 * k, .0015 * k, dist_to(p, lipz)) if len(lipz) else np.zeros(len(p), F)
-    pads = ss(.010 * k, .004 * k, p[:, 2]) * ss(-.45, -.8, s.n[:, 2]); rim = ss(.0145 * k, .0118 * k, s.eye) if s.info['open'] else ss(.0165 * k, .0125 * k, s.eye); gob = s.gob = mouth_inside(s, own)
+    cy, cz, W, up, dn = I['pad']; ahead = ss(cy + 1.05 * W, cy + .25 * W, p[:, 1]) * ss(.5, .9, head); leather, hole, line, wing = (np.asarray(a, F) for a in HD.nose_marks(p[:, 0], p[:, 2] - cz, W, up, dn)); inpad = HD.nose_marks(p[:, 0] * .97, (p[:, 2] - cz) * .97, W, up, dn)[0] * ss(cy + 2.7 * W, cy + 2.2 * W, p[:, 1]) * ss(.5, .9, head) * np.maximum(ss(.25, .0, s.n[:, 2]), ss(cy + 1.5 * W, cy + 1.0 * W, p[:, 1])); ahead = np.maximum(ahead, inpad); leather, hole, line = leather * ahead, hole * ahead, line * ahead * ss(.0, .3, -s.n[:, 1]); hole = hole * leather
+    lip = s.lip = ss(.0042 * k, .0012 * k, s.lipd + .0010 * k * (nz(p, 260 / k) - .5))
+    pads = ss(.010 * k, .004 * k, p[:, 2]) * ss(-.45, -.8, s.n[:, 2]); rim = ss(.0026 * k, .0008 * k, s.lid + .0008 * k * (nz(p, 420 / k) - .5)); gob = s.gob = mouth_inside(s, own)
     inner = s.inner = s.w['ear'] * ss(.15, .5, -s.n[:, 1] * .8 + np.sign(p[:, 0]) * s.n[:, 0] * 0) * ss(.6, .95, s.w['ear'])
-    bare = np.clip(np.maximum.reduce([leather, lip, pads, ss(.0145 * k, .0118 * k, s.eye), gob]), 0, 1); s.leather, s.pads, s.rim = leather, pads, rim
-    ln = s.len * (1 - bare) * (1 - .55 * inner) * (1 - .6 * ss(.030 * k, .015 * k, s.eye)) * (1 - .5 * ss(.040 * k, .020 * k, np.linalg.norm(p - s.nose, axis=1))) * ss(.0, .035 * k, p[:, 2] + .012 * k); ln = np.maximum(ln, 0); s.ln = ln; top = float(FUR[breed]['tail'] if FUR[breed]['tail'] > FUR[breed]['neck'] else FUR[breed]['neck'])
+    bare = np.clip(np.maximum.reduce([leather, lip, pads, rim, gob, line * .5, inpad]), 0, 1); s.leather, s.pads, s.rim = leather, pads, rim
+    ln = s.len * (1 - bare) * (1 - .55 * inner) * (1 - .55 * ss(.016 * k, .002 * k, s.lid)) * (1 - .45 * ss(.014 * k, .003 * k, s.lipd)) * (1 - .5 * ss(.040 * k, .020 * k, np.linalg.norm(p - s.nose, axis=1))) * ss(.0, .035 * k, p[:, 2] + .012 * k); ln = np.maximum(ln, 0); s.ln = ln; top = float(FUR[breed]['tail'] if FUR[breed]['tail'] > FUR[breed]['neck'] else FUR[breed]['neck'])
+    # where the whiskers grow: rows of dark pinpricks along the lip
+    M = s.M; row = s.lipd / (.0068 * k); r_ = np.rint(row); col_ = p[:, 1] / (.0078 * k) + .5 * (r_ % 2) + .25 * (nz(p, 60 / k) - .5); jit = .22 * (nz(p, 120 / k) - .5); bed = ss(.010 * k, .016 * k, np.abs(p[:, 0])) * ss(cy + .06 * M, cy + .16 * M, p[:, 1]) * ss(cy + .92 * M, cy + .62 * M, p[:, 1]) * ss(.8, 1.2, row) * ss(5.6, 4.6, row) * ss(.5, .9, head) * (p[:, 2] > np.interp(p[:, 1], *lip_height(I)))
+    dot = s.dots = np.exp(-(np.hypot((row - r_ + jit) * .0068, (col_ - np.rint(col_)) * .0078) / .00085) ** 2) * bed; s.bed = bed; s.philtrum = line
+    crease = nz(p * C(1, 1, 2.4), 330 / k); lidfold = .5 + .5 * np.sin(s.lid / k * 2 * np.pi / .0021 + 2 * nz(p, 200 / k)); near_lid = ss(.0095 * k, .0025 * k, s.lid) * (1 - rim)
     # the height of the surface, for its bumps: hair where there's hair, pebbles on the nose and pads
-    peb = nearest_cell(p, 1 / (.0017 * k), 5) if True else 0; big = np.clip(s.len / 14, .25, 1); furry = 1 - bare
-    H = (hair * .62 + lock * (.35 + .75 * big)) * furry + (1 - np.clip(peb, 0, 1)) * .9 * np.maximum(leather, pads) + .25 * nz(p, 900 / k) * np.maximum(lip, gob * .4)
+    peb = nearest_cell(p, 1 / (.0013 * k), 5) if True else 0; big = np.clip(s.len / 14, .25, 1); furry = 1 - bare
+    H = (hair * .62 + lock * (.35 + .75 * big)) * furry + (1 - np.clip(peb, 0, 1)) * .9 * np.maximum(leather, pads) + .55 * crease * np.maximum(lip, gob * .4) - .8 * dot + .35 * lidfold * near_lid - .6 * hole + .10 * nz(p, 1500 / k) * leather
     G = s.full(H); fill = s.on
     def slope(ax): a, b = np.roll(G, -1, ax), np.roll(G, 1, ax); ma, mb = np.roll(fill, -1, ax), np.roll(fill, 1, ax); return (np.where(ma, a, G) - np.where(mb, b, G))[s.on] * .5
     amp = (.75 + .5 * big) * furry + 1.1 * (1 - furry); nx, ny = shape[:, 0] - slope(1) * amp, shape[:, 1] - slope(0) * amp; n = unit(np.stack([nx, ny, np.ones_like(nx)], 1)); flat = np.array([.5, .5, 1], F)
     im = np.broadcast_to(flat, (N, N, 3)).copy(); im[s.on] = n * .5 + .5; write(s.pad(im, 6), os.path.join(out, breed + '_normal.jpg'), 92)
-    smooth = np.clip((.20 + .22 * hair + .10 * lock) * (1.15 - .45 * big) * furry + leather * .62 * (1 - hole) + lip * .55 + gob * .30 + pads * .25, 0, .9); occ = np.clip(.35 + .65 * ao[:, 0], 0, 1) * (.80 + .20 * hair * furry + .20 * (1 - furry)) if ao.ndim > 1 else np.clip(.35 + .65 * ao, 0, 1) * (.80 + .20 * hair * furry + .20 * (1 - furry))
-    im = np.zeros((N, N, 4), F); im[..., 1] = 1; im[..., 3] = .3; im[s.on] = np.stack([0 * occ, occ, 0 * occ, smooth], 1); im = s.pad(im, 6); write(im.reshape(N // 2, 2, N // 2, 2, 4).mean((1, 3)), os.path.join(out, breed + '_surface.png'))
+    smooth = np.clip((.16 + .26 * hair + .12 * lock) * (1.15 - .45 * big) * furry * (1 - .35 * np.clip(s.hollow, 0, 1)) + leather * (.44 + .22 * np.clip(peb, 0, 1)) * (1 - hole) + rim * .55 + lip * .30 + gob * .30 + pads * .25, 0, .9); occ = np.clip(.35 + .65 * ao[:, 0], 0, 1) * (.80 + .20 * hair * furry + .20 * (1 - furry)) if ao.ndim > 1 else np.clip(.35 + .65 * ao, 0, 1) * (.80 + .20 * hair * furry + .20 * (1 - furry))
+    im = np.zeros((N, N, 4), F); im[..., 1] = 1; im[..., 3] = .3; occ = np.clip(occ * (1 - (.18 if breed == 'malinois' else .42) * np.clip(s.hollow, 0, 1)) * (1 - .8 * hole), 0, 1); im[s.on] = np.stack([0 * occ, occ, 0 * occ, smooth], 1); im = s.pad(im, 6); write(im.reshape(N // 2, 2, N // 2, 2, 4).mean((1, 3)), os.path.join(out, breed + '_surface.png'))
     im = np.zeros((N, N, 3), F); im[..., :2] = .5; im[s.on] = np.stack([(s.dir * s.T).sum(1) * .5 + .5, (s.dir * s.Bt).sum(1) * .5 + .5, ln / top], 1); im = s.pad(im, 12); write(im.reshape(N // 4, 4, N // 4, 4, 3).mean((1, 3)), os.path.join(out, breed + '_fur.png'))
     json.dump(dict(longest=round(top / 1000, 4), flat=FUR[breed]['flat'], texel=round(s.texel * 1000, 4)), open(os.path.join(out, breed + '_fur_about.json'), 'w'))
-    s.hair, s.lock, s.furry = hair, lock, furry; L = own @ C(.3, .59, .11); s.nostril = np.clip((L / max(1e-3, float(np.median(L[leather > .6])))) ** 1.3, .15, 1.35) if (leather > .6).any() else np.ones(len(L), F); s.nostril = s.nostril * (1 - .90 * np.clip(hole * 1.3, 0, 1))
+    occ_ = 0; s.odd = s.hairs(4, int(np.clip(2.6 * mm, 5, 12))); s.clump = s.hairs(9, int(np.clip(5 * mm, 8, 18)), 8); s.hair, s.lock, s.furry = hair, lock, furry; s.nostril = (1 - .93 * np.clip(hole * 1.4, 0, 1)) * (.82 + .36 * np.clip(peb, 0, 1)) * (1 - .25 * np.clip(s.hollow, 0, 1))
     for name, paint in COLOURS[breed].items():
         c = paint(s, own, base).astype(F); mean = np.median(c[::101], 0); im = np.broadcast_to(mean, (N, N, 3)).astype(F).copy(); im[s.on] = c; write(s.pad(im, 10), os.path.join(out, '%s_%s.jpg' % (breed, name)), 88); print('COAT', breed, name, flush=True)
 
@@ -197,6 +217,21 @@ def hidden(o, V, Nn, head):
     for v in np.nonzero(head > .5)[0]:
         n = Nn[v]; at = Vector(V[v] + n * .0006); up = D[D @ n > .15]; out[v] = np.mean([t.ray_cast(at, Vector(d), .25)[0] is not None for d in up])
     return ss(.72, .90, out)
+
+def lip_height(I):
+    """How high the parting of the lips is, front to back."""
+    L = np.array(I['lipline'], F).reshape(-1, 3); y = np.linspace(L[:, 1].min(), L[:, 1].max(), 24); return y, np.array([L[np.argsort(np.abs(L[:, 1] - v))[:8], 2].mean() for v in y])
+
+def near_edges(p, seg, far=.035):
+    """How far each point is from the nearest of these short lines."""
+    out = np.full(len(p), 9, F)
+    if not len(seg): return out
+    lo, hi = seg.min((0, 1)) - far, seg.max((0, 1)) + far; i = np.nonzero((p > lo).all(1) & (p < hi).all(1))[0]; q = p[i]; b = np.full(len(i), 9, F)
+    for a, c in seg:
+        m = np.nonzero((np.abs(q - (a + c) * .5) < far).all(1))[0]
+        if not len(m): continue
+        d = c - a; r = q[m] - a; t = np.clip(r @ d / max(1e-12, float(d @ d)), 0, 1); b[m] = np.minimum(b[m], np.linalg.norm(r - t[:, None] * d, axis=1))
+    out[i] = b; return out
 
 def dist_to(p, pts):
     best = np.full(len(p), 9, F); near = np.nonzero((p > pts.min(0) - .02).all(1) & (p < pts.max(0) + .02).all(1))[0]; q = p[near]; b = np.full(len(near), 9, F)

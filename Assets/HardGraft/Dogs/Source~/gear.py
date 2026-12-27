@@ -27,6 +27,22 @@ save('web.jpg', tone / 1.25); save('web_normal.jpg', normal(h, 5.0 * N / 2048, 5
 # Air mesh: rows of little holes, a step on each row.
 n = 26; rr = np.floor(v * n); q = (u * n + .5 * (rr % 2)) % 1 - .5; y = v * n - rr - .5; d = np.sqrt((q * 1.0) ** 2 + (y * 1.15) ** 2); hole = 1 / (1 + np.exp((d - .27) * 40)); fib = .5 + .5 * np.sin(2 * np.pi * (u + v) * n * 7)
 h = 1 - hole + .10 * fib * (1 - hole); save('pad.jpg', (.80 + .1 * fib) * (1 - .75 * hole) * (.93 + .14 * noise(12))); save('pad_normal.jpg', normal(h, 6, 6))
+# Leather, 10 cm along by about 3 cm across: pebbled grain with creases, burnished edges, two rows of waxed stitches sunk in a groove, scuffs along the high parts.
+X, Y = u * 100, v * 31                                                               # millimetres
+def cells(s, seed):
+    """The nearest and next nearest of a scatter of points: grain is the ridge between them. Joins up end to end."""
+    g = np.random.default_rng(seed); nx, ny = int(round(100 / s)), int(np.ceil(31 / s)) + 1; pt = g.random((ny + 2, nx, 2)).astype(F); fx, fy = X / 100 * nx, Y / s; ix, iy = np.floor(fx).astype(int), np.floor(fy).astype(int); a = np.full(fx.shape, 9, F); b = a.copy()
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            q = pt[np.clip(iy + j + 1, 0, ny + 1), (ix + i) % nx]; d = np.hypot(ix + i + q[..., 0] - fx, iy + j + q[..., 1] - fy).astype(F); b = np.where(d < a, a, np.minimum(b, d)); a = np.minimum(a, d)
+    return a, b
+a1, b1 = cells(.85, 11); a2, b2 = cells(2.6, 12); grain = np.clip((b1 - a1) * 2.6, 0, 1) ** .7; fold = np.clip((b2 - a2) * 5, 0, 1) ** .5
+rough = noise(300); h = .30 * grain + .16 * fold + .05 * rough; edge = np.clip(np.minimum(Y, 31 - Y) / 1.6, 0, 1); h *= .35 + .65 * edge; wear = np.clip((noise(14) - .52) * 3, 0, 1) * np.clip(noise(90) * 1.6 - .4, 0, 1)
+tone = .60 + .16 * grain + .08 * fold + .10 * (noise(7) - .5) + .05 * (rough - .5); tone = tone * (.55 + .45 * edge ** .6) + .16 * wear * edge
+for y0 in (3.2, 27.8):
+    n = 28; p = (u * n) % 1; d = (Y - y0) / .52; groove = np.exp(-(d / 1.7) ** 2); inn = np.clip((.41 - abs(p - .5)) * 12, 0, 1); r = np.sqrt(np.clip(1 - (d - .25 * (p - .5)) ** 2, 0, 1)) * inn; hole = np.exp(-((np.minimum(p, 1 - p) * 100 / n / .45) ** 2) - (d / .9) ** 2)
+    h = np.where(r > .05, .42 + .38 * r + .05 * np.sin(2 * np.pi * (p * 7 + d)), h - .30 * groove - .4 * hole); tone = np.where(r > .05, 1.0 + .16 * r, tone * (1 - .38 * groove) * (1 - .6 * hole))
+save('leather.jpg', tone / 1.25); save('leather_normal.jpg', normal(h, 6.0, 1.9))
 # Metal: fine scratches, in the smoothness (alpha) of a metallic map.
 sc = noise(6) * .10 + noise(300) * .06; a = np.ones((1024, 1024, 4), F); k = np.zeros((1024, 1024), F)
 for _ in range(900):

@@ -4,7 +4,7 @@ Writes <breed>.fbx (LOD0-2 on the shared skeleton, every clip, a puppy and a sna
 import bpy, bmesh, sys, os, json, math
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dogmesh as D, doganim as A, straps, bodies, face, skin, detail, hind
+import dogmesh as D, doganim as A, straps, bodies, face, skin, detail, head, hind
 from coat import FUR
 from mathutils import Vector
 import numpy as np
@@ -38,11 +38,14 @@ def order(o):
     for n in ORDER: me.materials.append(mats[n])
     me.polygons.foreach_set('material_index', idx); me.update()
 
+def nose_tip(o, S):
+    me = o.data; i = me.materials.find('Coat'); near = [me.vertices[a].co for p in me.polygons if p.material_index == i for a in p.vertices if abs(me.vertices[a].co.x) < .012 * S['k'] and me.vertices[a].co.z > S['line_z'] + .012 * S['k']]
+    return list(min(near, key=lambda c: c.y))
+
 def facts(o, sk, S, breed):
     """What the coat painter needs to know, kept on the object."""
-    me = o.data; i = me.materials.find('Coat'); near = [me.vertices[a].co for p in me.polygons if p.material_index == i for a in p.vertices if abs(me.vertices[a].co.x) < .012 * S['k'] and me.vertices[a].co.z > S['line_z'] + .012 * S['k']]
-    nose = min(near, key=lambda c: c.y); o['skin'] = json.dumps(dict(k=S['k'], body='german_shepherd' if breed in BREEDS else bodies.BREEDS[breed]['base'], nose=list(nose), eyes=[list(e.at) for e in S['eyes']], lip=[list(p) for p in S.get('lip', [])],
-        corner_y=S['corner_y'], line_y=S['line_y'], line_z=S['line_z'], slope=S['slope'], open=S['open']))
+    o['skin'] = json.dumps(dict(k=S['k'], body='german_shepherd' if breed in BREEDS else bodies.BREEDS[breed]['base'], nose=S['nose'], eyes=[list(e.at) for e in S['eyes']], lip=[list(p) for p in S.get('lip', [])],
+        corner_y=S['corner_y'], line_y=S['line_y'], line_z=S['line_z'], slope=S['slope'], open=S['open'], **head.facts(o, S)))
 
 def puppy(v, S, B):
     """Where a point of the grown dog goes on a puppy: short muzzle, round head, pot belly, thick legs, big soft paws."""
@@ -146,9 +149,12 @@ def lods(o, sk):
 
 def main():
     breed, src, out, keep = sys.argv[sys.argv.index('--') + 1:][:4]
-    o, sk, S, line = load(breed, src); order(o); facts(o, sk, S, breed); S['nose'] = json.loads(o['skin'])['nose']
-    if S['open']: detail.nose(o, S)
-    if breed != 'german_shepherd': detail.paws(o, sk, S, breed not in ('cane_corso', 'rottweiler'))      # (their paws came with toes; the shepherd's with claws too)
+    o, sk, S, line = load(breed, src); order(o)
+    if breed == 'german_shepherd':                      # its body came with the biggest faces of them all, and it's the one you're nearest to
+        hd = sk.data.bones['head'].head_local; paw = lambda c: c.z < .10; behind = lambda c: c.y > hd.y + .01 or c.z < hd.z - .13
+        detail.rounder(o, behind, .0115); detail.rounder(o, paw, .0055, 3)
+    S['nose'] = nose_tip(o, S); head.nose(o, S, breed); S['nose'] = nose_tip(o, S); facts(o, sk, S, breed)
+    detail.paws(o, sk, S, breed != 'german_shepherd' and bodies.BREEDS[breed]['base'] not in ('cane_corso', 'rottweiler'), .056 if breed == 'german_shepherd' else .034)      # (theirs and the shepherd's came with toes)
     skin.lay_out(o, sk, S, o.data.materials.find('Coat'))
     ci = o.data.materials.find('Coat'); new, old = o.data.uv_layers['UVMap'].data, o.data.uv_layers['Old'].data       # only the coat's laid out afresh
     for p in o.data.polygons:
@@ -156,10 +162,11 @@ def main():
             for l in p.loop_indices: new[l].uv = old[l].uv
     # the coat painter works from this very mesh and layout
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(keep, breed + '.blend'), compress=True, copy=True)
+    if os.environ.get('SKIN_ONLY'): return
     hind.midline(o); hind.fix(o, sk, breed); shape = hind.measure(o, sk, breed)
     o.data.uv_layers.remove(o.data.uv_layers['Old']); B = sk.data.bones; o.name = breed; mouth = Vector((0, S['front_y'], S['line_z']))
     collar, harness, rings = straps.make(o, sk, S, D, [FUR[breed][n] / 1000 * (1 - FUR[breed]['flat']) for n in ('neck', 'body')])
-    all_ = lods(o, sk)
+    straps.under(o, collar, S['k']); all_ = lods(o, sk)
     for x in all_:
         shapes(x, S, line, B)
         # At most four bones a point, adding up to one.
@@ -193,7 +200,7 @@ def main():
         mesh_smooth_type='OFF', use_mesh_modifiers=False, path_mode='STRIP')
     h = {b.name: b.head_local for b in B}; tip = B['hindpaw_L'].tail_local - B['hindpaw_L'].head_local
     json.dump(dict(breed=breed, triangles=[sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], withers=round(h['scapula_L'].z + .05, 3), legs=round(h['upperarm_L'].z, 3),
-                   nose=[round(-mouth.y, 3), round(mouth.z, 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)],
+                   nose=[round(-mouth.y, 3), round(mouth.z, 3)], thigh=round(h['thigh_L'].z, 3), collarRing=[round(-rings['collarRing'].y, 4), round(rings['collarRing'].z, 4)], swing=rings['swing'], harnessRing=[round(-rings['harnessRing'].y, 4), round(rings['harnessRing'].z, 4)], neck=[round(-h['neck1'].y, 3), round(h['neck1'].z, 3)],
                    hindTip=[round(tip.x, 4), round(tip.z, 4), round(-tip.y, 4)], knee=KNEE, sat=A.SATBY, up=A.UPBY, clips=info, parts=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in all_],
                    gear=[[x.data.materials[i].name.split('.')[0] for i in sorted({p.material_index for p in x.data.polygons})] for x in (collar, harness)]), open(os.path.join(out, breed + '_clips.json'), 'w'), indent=1)
     print('BUILT', breed, [sum(len(p.vertices) - 2 for p in x.data.polygons) for x in all_], 'clips', len(info))

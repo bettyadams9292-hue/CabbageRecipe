@@ -6,7 +6,7 @@ using UnityEngine;
 namespace HardGraft.Game.Dogs
 {
     /// <summary>Pictures of one dog on its own, for checking its body, coat and gear by eye without playing. Editor only; leaves nothing behind.</summary>
-    public static class DogStudio
+    public static partial class DogStudio
     {
         /// <summary>views: side, face, front, back, close, neck, harness. gear: 0 none, 1 collar, 2 both.</summary>
         public static string Shoot(string folder, string model, string coat, string views, int gear = 1, string clip = "idle", float at = 0, int w = 960, int h = 720, string shape = null)

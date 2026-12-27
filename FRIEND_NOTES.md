@@ -87,7 +87,7 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
   body. All seven have eyes that move and blink, eyelids, whiskers, nostrils, toes and claws, lips that open along their own line, teeth and tongue.
 - **4K coats**, 23 of them, painted hair by hair to fit each body, and **real fur**: 16 layers of hairs close up, 5 further off, none far away (`Dogs/Resources/Dogs/fur/Fur.shader`;
   `DogView.FurNear` and `FurMid` set how many).
-- **Movement**: 33 clips. New standing about and stepping round on the spot; walk, trot and run have hips and shoulders working against each other; tails and ears follow through. On top of
+- **Movement**: 46 clips. New standing about and stepping round on the spot; walk, trot and run have hips and shoulders working against each other; tails and ears follow through. On top of
   that the game leans them into turns, tips them on slopes, and makes them breathe, blink and look about.
 - **Paws hold the ground** (`DogView.Paws.cs`): a planted paw stays where it came down until its stride lifts it, the leg bending to reach and the body sinking to suit; it's put down where a turn
   is taking the dog, and picked up early if it's left too far behind. A sitting dog tips forward onto its front legs. `DogView.HoldPaws = false` shows the clips without it.
@@ -100,6 +100,19 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 - **The lead keeps off the dog**: it goes round the dog's real shape (body, head, ears, front legs), measured off the model standing at rest. Your hand lets more run when it's caught
   round something, so it doesn't stretch. When it goes tight the dog's neck gives to it.
 - **Short coats repainted**: darker along the back, paler underneath and inside the legs, no blotches. Lids sit over the eyes so none stares.
+- **Heads rebuilt** (`Source~/head.py`): each breed's own skull, stop, muzzle, brow, lips and jaw, worked from photos of adult dogs, so none looks like a puppy or a cartoon. New eyes (`fur/Eye.shader`: the
+  iris sits behind a wet dome, shaded by the lid), real nostrils, dark lips, bare damp skin on nose, lips and eye rims lit apart from the fur (`Fur.shader`, `Skin`). The Shepherd's body is rounder too: 48,000 triangles close up.
+- **Toes and claws** on every paw, the Shepherd's included, each claw on the middle of its toe.
+- **Leather collar**: stitched edges, buckle with its pin and keeper, eyeleted holes, rivets, D ring in a tab, name tag on a split ring. The rings and tag swing (`DogView.Gear.cs`). The skin under the collar moves
+  with it, so a lifted head or an open jaw can't push the throat through.
+- **The lead's hook goes round the D ring** with a swivel and a sewn end; **your hand holds the lead** as people are taught to (`LeadHand.cs`): loop over the wrist, strap across the palm and out by the forefinger, thumb over it,
+  and what you've gathered up hangs in folds from your fist (`DogLeadView.Folds.cs`).
+- **Dogs stand on the ground you've drawn** (`DogGround.cs`). It only looks at your ground meshes, from above, and never changes them: see "Changes wanted", 5.
+- **You train it yourself** (`Dogs/Training/`): Phone > Dog > Training. Thirteen sessions out of doors. Strength: tug rope, weight pull, spring pole, flirt pole. Agility: hurdles, tyre and long jump, weave poles, tunnel,
+  A-frame, dog walk and see-saw, the full course. Handling: stay and come, fetch. Each has its own youngest and oldest age, taken from what vets and clubs advise, and tires the dog; the numbers are in `dogs.json`, `life.activities`.
+- **You let it off to train.** You stoop and unclip it, stand back and stay facing the kit while it works, then call it in and clip the lead back on (`DogRelease.cs`). You don't turn to follow it. Push the stick and you take over.
+- **Left standing, it wanders** (`DogWander.cs`): between half its lead and all of it, sniffing, digging, rolling, cocking its leg, going to the toilet, greeting whoever's near, sitting, lying, yawning, stretching.
+  It keeps off its own mess, and comes away when you walk on.
 - To look at one without playing: `DogStudio.Round(folder, "pit_bull", "blue", "sit@0,walk@0.25")` gives six sides of each pose; or `HardGraft.Game.Dogs.DogStudio.Shoot(folder, "pit_bull", "blue", "side,face,close")`.
 
 ### Files
@@ -113,14 +126,21 @@ puppy to adult sizes, toilet, eating, drinking, sleeping, coming home, dropping 
 and coat (`"breeds"`), Micky's six dogs (`"micky"`). Part `"paws"` measures whether planted paws slide and whether they touch the ground, for every breed and a puppy: 1 to 5 cm/s
 running round tight corners (about 100 without the hold), 1 walking or running straight, and sitting paws within 1 cm of the ground. It fails over 20 (15 in a straight line). 
 Newer parts: `"idle"` (getting up and down, nothing snaps, what it does by itself), `"lead"` (clipped on, never through the dog, slack at heel, tight at the end), `"parade"` (every breed off, running, turning, stopping, sitting
-and up again on the lead, never through your legs). A folder's old report is still there until the new run starts: use a new folder each time. Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
+and up again on the lead, never through your legs), `"gear"` (collar fit, hook through the ring, strap in the fist, with close-ups), `"surfaces"` (paws on every kind of ground in the town, and across a kerb). A folder's old report is still there until the new run starts: use a new folder each time. Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
 
-### Known faults (being worked on)
-- The lead can cut 3 to 4 cm through the Shepherd's upright ears for a moment as it turns (part `"lead"` fails on it about half the time). The other breeds pass.
+### Known faults
 - Once in about ten goes the Cane Corso followed when told to stay, so its lead never went tight.
-- Next: closer detail for heads, fur, collars, the clip and how your hand holds the lead.
+- The player's fight gloves have thin pale cracks along their seams, seen only from very close. It's in the glove model.
+- In very close shots (30 cm) the longest fur shows a faint dotted grain where its layers are seen side on.
+- From some angles the lead crosses in front of the dog's face, as a real one does when it hangs slack.
+
+- The flat bar of the collar's D ring beds into the leather, so from some angles the ring looks like an open C.
+- With the lead on the harness and pulling forward, the hook passes through the harness's grab handle.
+- Not the dogs: `Scripts/Game/HumanRigView.cs`, `ForgetMerged` forgets the people's merged meshes without destroying them, so each Play in the editor leaves about 20 behind. After a long day of testing that was 5.5 GB and
+  the editor ran at half speed. Restarting Unity clears it. The fix: destroy each mesh in `merged.Values` before `merged.Clear()`. Not done, as we were keeping to dogs. It doesn't affect a build.
 
 ### Not tested yet
+- The sounds: nobody has listened to them. And a real pad.
 - A real build: `Validation/RecoveryCheck.Living.cs` (yours) stops one being made, see below. Everything above ran in the editor.
 - Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
 - Dogs in tight rooms.
@@ -135,7 +155,7 @@ Don't add an `AssetPostprocessor` for models or textures. Adding, changing or re
 everyone. The dogs' import settings are in their `.meta` files instead.
 
 ## Speed (in the editor, 26 Dec 2026)
-With the remodelled dogs: standing 58 frames a second, walking 59, Micky's fight 57 (66, 65 and 63 with the old ones); the slowest 1% take 24 to 45 ms. A dog costs 0.2 to 0.9 ms from run to run, mostly fur (`DogView.FurNear`). The street makes 6,500 to 7,000 draw calls, which is where time could be saved
+With the new heads, coats and lead: standing 57 frames a second, walking 54, Micky's fight 54. A dog costs about 0.6 ms, mostly fur (`DogView.FurNear`), and its lead about 1.4 ms (it was 10 before it was tightened up). The street makes 6,500 to 7,000 draw calls, which is where time could be saved
 (buildings and street furniture, so yours). No build has been measured. Test: `DogPlayTest.Run(folder, "speed")`.
 
 ## Changes wanted in your files
@@ -147,3 +167,6 @@ first line and `#endif` on its last, as `RecoveryCheck.cs` has. With that file l
 2. **`Resources/World/brack.json`** still says Hale House, Hale Park, Hale Way and Hale Lane; so do `Imported/Areas/hq/level.json` and any shop sign with HALE HOLDINGS on it.
 3. **Words that don't match the fight**: a phase says Rudd "throws the bar away" and Lenny "drops the chain", but nothing in the data takes the weapon off them. Either the line or the data wants changing.
 4. **Trees in the fight camera**: outside Micky's house a street tree can stand between the camera and the fight. If street trees had a thin collider on the trunk, the camera would step round them as it does walls.
+5. **People float over roads and sink into pavements.** Everyone walks at height 0, but the road is drawn at -0.08 and the pavement at +0.025 (`TownGround`, `StreetGround.roadY`), so shoes hover 8 cm over tarmac and go 2.5 cm
+   into the slabs. Dogs now look up the drawn height (`DogGround`), so next to a dog it shows. Either set `FightWorld.ground` to a layer with the real heights on it, or have `FightWorld` use `DogGround` for people near the camera:
+   `ground.Look(at, going, 0)` each frame, then `ground.At(foot, out y)`. When `FightWorld.ground` is set the dogs use that instead, with nothing to change.
