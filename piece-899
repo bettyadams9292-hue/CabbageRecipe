@@ -1,0 +1,3 @@
+/** The scenes the visual tests photograph. Kept apart from shots.ts so the test runner can read the names without loading the game. */
+export const SHOT_NAMES = ['menu', 'stance', 'jab', 'cross', 'kick', 'blocked', 'spar', 'group', 'home', 'estate', 'estate_terrace', 'estate_fight', 'estate_garages', 'subway_stairs', 'estate_gym', 'high_street', 'city', 'industrial', 'residential', 'precinct', 'nightlife', 'docks', 'market', 'ind_estate', 'alleys', 'props', 'creator', 'creator_face', 'seam', 'seam_crossed', 'high_shops', 'city_shops', 'mall', 'hq', 'town1_quay', 'town2_works', 'town3_plaza', 'town4_suburb', 'town5_terraces', 'town6_strip', 'inside_pub', 'inside_shop', 'inside_pawn'] as const;
+export type ShotName = (typeof SHOT_NAMES)[number];
