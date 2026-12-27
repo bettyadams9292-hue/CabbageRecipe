@@ -1,0 +1,179 @@
+# Progress: The Real World Immersion Project
+
+The brief is `prompt1.md`. Rules on top of it: work alone, local commits only (never push), finish one thing before the next,
+nothing is "done" until it has been tested in Play mode.
+
+## Checking rule (Leeko, 24 Dec 19:35 and 19:39)
+**World production first. No routine gameplay tests and no launching the game after a batch.** Check with: compile and Console, the town
+check, and photographs in the editor (Hard Graft > Audit > Photograph the list in the editor, no game). Editor pictures are never
+presented as player pictures. Full test only when movement, camera, collision or navigation changes, at a big milestone, or if he asks.
+After each batch: pictures to Leeko, local commit, this file, straight on to the next.
+
+## The brief now
+The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's visual identity. No model goes in without being looked
+at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
+
+## Next step
+1. **Ground overhaul, what's left:** rushes at the ponds' edges, real planting in the bigger beds, and a full audit of the map by pictures (30 places
+   looked at so far, all sorts of ground). Then a walk round it in the game when a gameplay test is next allowed.
+2. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
+3. Lighting and weather (Part 14 of the master directive).
+The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
+until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
+
+## Development log
+- **26 Dec 15:40, ground tuned and measured:** `Logs/perf-20261226-1446.json` before, `-1527.json` after. Estate 94 to 88 frames a second, Hollins 92
+  to 87, high street 114 to 88, town centre 101 to 91, rooftops 109 to 94, 60 s walk 104 to 91; graphics card 4 to 6.5 ms before, 5 to 9 after. No errors.
+  Bare earth and roots under trees, soft edges between sorts of ground, grey granite ballast, tended allotments.
+- **26 Dec 15:40, a leak in the editor:** meshes made for photographs were never let go (`OwnMesh` didn't run outside play), some gigabytes a day.
+  Mended, and each photo report now says how much memory is held. It only affected the editor, not the game.
+- **26 Dec 15:20, the ground made real (editor pictures; game launched once for the "before" figures only):** `Scripts/Game/Cover`.
+  `GroundLog` takes down every triangle of ground as it's drawn, so `CoverMap` knows what each quarter metre is (14 kinds), how it's kept (by plot
+  and district), what falls on it from trees and hedges and how near a wall it is. `GroundCover` draws grass blades, gravel, ballast, odd stones,
+  soil, leaves, twigs, bark, clover, daisies, dandelions, meadow flowers, grass in ear and weeds straight from the graphics card, one call for each
+  sort and distance, no GameObjects; brambles, rocks and tree roots stand by themselves and cast shadows. Every piece is modelled in
+  `CoverModels` and finds its own place in `Resources/Cover/Cover.shader`, always the same one. The old grass cards and bramble lumps are gone.
+- **26 Dec 14:50, Netro finished off:** passengers, live departure boards, a mural and accent colour for each station; the gap in the cab roof and
+  beside the doors closed, departure boards hung properly, line maps readable, Kirk Lane's bank cut back so its way in is level.
+- **26 Dec 14:46, first launch since the hills and Netro:** no errors, saves untouched, 92 to 114 frames a second, graphics 4.3 to 6.5 ms.
+- **26 Dec 14:05, Netro brought up to the town's standard (editor pictures, not played):** sixteen textured surfaces of its own
+  (`Tools/Netro/surfaces.py`, then Hard Graft/Town/Make Netro materials): shuttered concrete, granite ballast, yellow tactile, ribbed copings,
+  glazed tile, terrazzo, slate, seat cloth and so on; `Netro/NetroSkin.cs` hands them out. Boxes have eased edges (`MeshPen.Soft`), curves are
+  smooth (`MeshPen.Smooth`). Glass carries a painted reflection, because the sky's own is a blank white, even at night. Station lamps join the
+  street lamps' pool after dark. **Stairs** (Leeko: "too steep"): one builder for all of them, `NetroStations.Stair`: risers about 150 mm, treads
+  300 to 350, never more than 12 between landings, guards, two handrails a side, marked edges, ribbed paving top and bottom; doors over 1.6 m up get
+  a terrace, stairs along the front and a lift, lower ones a flight and a 1 in 15 ramp. Footbridge stairs could not be reached (a railing ran
+  across them): opened. Hetton Heap's door was 1 m below the ground outside: bank dug back in `netro.py`. The seven underground stations rebuilt
+  (`Netro/NetroBelow.cs`, sizes and people in levels.json from `Tools/Netro/below.py`): longer (62 to 84 m) and wider, trains come and go.
+- **26 Dec 13:35, Netro above ground (editor pictures, not played):** a 6.7 km loop round the town and a second line over the river, almost all
+  above ground, tunnel only under the middle. `Netro/NetroLine.cs` reads the route; `NetroWay.cs` draws track, viaducts on split piers,
+  plate girder bridges, the teal truss over the river, abutments, tunnel mouths, masts, wires, fences; `NetroStations.cs` ten stations of
+  six sorts (brick house, 1980s hall, glass pavilion, halt, high stairs, the hall over the cutting at Brack Central) with canopies,
+  footbridges, lifts, gates, machines and signs; `NetroTrains.cs` five-car trains with real interiors, sliding doors and a timetable
+  worked out from the line; `NetroFloors.cs` what you can stand on. Our own name, mark, colours, map and posters
+  (`Tools/Netro/signs.py`; Archivo type, Open Font Licence). Trees, hedges, cars and grass on the line are cleared as the plan is read.
+- **26 Dec 12:45, hills switched on and seen (editor pictures, not played):** river 0 m to about 40 m, half of all streets under 2.7%, the
+  steepest about 10% (High Street West, down into the dene and out again). Burn Dene is a proper valley. Four ponds clear of paths, pitches
+  and trees. Eleven canal locks with gates, balance beams and wing walls; the water stays level through them. A far bank across the river
+  with terraces. Fixed: the ground ran out of memory in four places (slivers cut for ever in `Land.Bend`), lock sides standing up like a
+  cliff, a pond laid over a path and a goal. To go flat again, take `land.bytes`, `waters.txt` and `netro.txt` out of `Resources/World`.
+- **24 Dec 23:00, hills (switched off, not seen, not played):** `Land.cs` gives the ground its height and every street, house, gate, car,
+  person and hedge sits on it; `TownWater.cs` draws four ponds and eleven canal locks. By the numbers: river 0 m to about 35 m, half of
+  all streets under 2.4%, the steepest 9.5% (Staith Street). Compiles clean. Metro reference looked at in the browser: `Docs/NETRO.md`.
+- **24 Dec 23:00, desks and chairs (Leeko's report), landings, gate locks:** every computer desk used the library's `DeskWorkstation`, a bench
+  for two with a divider down the middle, so the computer stood on the divider; and each desk brings its own chair, so a chair placed by
+  hand stood inside it. All 10 computer desks are now a single desk built in `InteriorFittings.ComputerDesk` (wooden at home). `houses.py`
+  and `places.py` now fault any plan that puts something in a desk's own chair. Estate agents sit behind their desks, chairs for you in front.
+  The 10 flats and apartments open onto a shared landing (`houses.py` shared(), `HouseBuilder.SharedLanding`): next door's front door, stairs
+  up and down, or a lift in the dearer blocks; you leave by the stairs or lift. High flats look over the roofs. Every gate has a lock state
+  (`GateLocks`: Unlocked, Lockable, Locked, Always, Restricted), saved with the game, with one hook (`Allowed`) for keys and ownership;
+  none is locked yet, and the side gates that were bolted now open. Checked in the editor, not played: older saves' gates, the landings' exits.
+- **24 Dec 22:40, public places (21: pub, its cellar and upstairs room, 11 shops, casino, three gyms, police station, fight club, basement):**
+  each was one long strip. Every one now has a laid-out plan (`Tools/Interiors/places.py` writes `public_plans.json`): counters with room
+  behind, stock rooms, changing cubicles, a snug and a back room in the pub, a custody corridor with a cell. Shop windows look onto a
+  street, by day or night. 30 named staff and contacts stand or sit at their places (`InteriorPeople.cs`; nobody was drawn before).
+  Every station, till, pickup and exit kept. Rejected: the library reception desk (reads INK FLOW), the round table (split top), the
+  storage bench, the full-height booth. Checked in the editor: every room, use and exit reached in all 21, pictures looked at.
+  **Not played:** staff, the cell, the pub and cellar fights, the camera indoors. Delete `public_plans.json` to go back.
+- **24 Dec 21:50, homes (your own house and all 20 for sale):** each was a corridor-like row of rooms 7.4 m deep. Every one now has a
+  floor plan of its own on a believable footprint (`Tools/Interiors/houses.py` writes `house_plans.json`; plans drawn to `Logs/interiors`):
+  terraces with stairs in the hall, back room and offshoot kitchen; a semi with three bedrooms; detached houses and mansions round a stair
+  hall; flats on one level. Real stairs, landings and balustrades you walk up (`Storeys.cs` gives the flat sim its floors), doors, curtains,
+  radiators, daylight at the windows by the clock, only your own floor lit. 14 Tanner Road keeps every station, save key and exit: gym in
+  the back bedroom, garage off the kitchen, cellar door under the stairs. Before this, every house for sale opened on 9 Tanner Road.
+  Seven broken library models set aside (`InteriorProps.Spoilt`). Signs indoors no longer show through walls. Checked without the game:
+  **Hard Graft > Audit > Walk every home** (every room, every use, every exit reached in all 21) and **Photograph the rooms in the list**.
+  Not yet played: climbing the stairs and the camera on them. The original level data is untouched; delete `house_plans.json` to go back.
+- **24 Dec 21:20, boundaries (whole map: 5,511 hedges, 9,614 fences, 13,000 walls):** privet, beech and leylandii with loose growth on top,
+  close-board, waney-lap and hit-and-miss fences on gravel boards with timber or concrete posts, saddle copings on yard walls, brick piers
+  on low front walls, cock-and-hen stone walls, 131 new iron bollards. Leaves and panels taken at true size off models 143, 144, 145, 174,
+  175 and laid along the plan's exact lines (whole 2 m models would not fit the plots). Rejected: 177 and 179 (blurred brick), 180's face
+  (its top was kept as an idea), 173 (same as the boards we have). 24 zebra, 66 give way, school and parking signs placed and looked at.
+- **24 Dec 21:00, shopping streets and road signs (whole map):** 24 shop and office windows built as small lit rooms and rendered
+  (`Tools/Shops/windows.py`: needs Blender's Python and a font; `ShopDisplays.png`) in place of flat drawn ones; independents named by the
+  town (a third with a name of their own, each at most twice, most a family's); hanging signs on 38 in 100; chalkboards by trade
+  (`ShopBoards.png`); offices named over the arches, with the room to match; empty shops say To Let. Red blister paving at all 14 zebra
+  crossings. Traffic signs with the Department for Transport's own faces (`TrafficSigns.png`, Open Government Licence v3.0, from the
+  library's sign-faces): give way, zebra ahead, children by schools, parking.
+- **24 Dec 20:20, industrial areas (all 162 works plots, whole map):** the yards were bare concrete. Each now holds what its firm deals in
+  (tyres, scaffold tubes and boards, tanks, pallets, trailers, gas cages, stillages; `Tools/Town/yards.mjs`, `TownYard.cs`), about 1,300
+  things, with the way round from the gate kept clear. Sheds and units have gutters, downpipes, shutter housings and guides, door posts,
+  rooflights, vents or a flue, a fire door and extractor at the back. Drawn here because the library's pallets, skip and forklift are in
+  its Removed_Not_Realistic folder. Straw-coloured oblongs on open yards replaced by brambles. Commit 13c334ba carries an old title.
+- **24 Dec 20:00, walls, yards and gardens (whole map):** photographed brick, sandstone, setts, boards, steel sheet and shutters from the
+  library in place of the drawn ones, at true size; duller lawns; 491 garages behind drives with nothing across their doors; 196
+  conservatories; outdoor pots for the indoor plants. Town check 27 of 27, looked at in the editor. "Make surface library" sets these
+  materials; "Make materials" would put the old drawn ones back, so run the first after the second.
+
+## Done and tested
+- **Phase 1:** every street photographed in the running game: 511 sheets, 8 views each, `Logs/look/1-start/<sort of street>/`.
+  In about the last 150, the first two views look at the ground (the player had been knocked out in the game); the other six are fine.
+- Reference library started: `Docs/audit/REFERENCES.md`.
+- **Traffic jam in the west:** cars waiting over 45 s went from 11 to 0, jams broken from 7 to 1.
+- **Town check:** 27 of 27 clean with the 16 new park, school and cemetery gates in.
+- **Street lights:** the light and its glow now sit in the lantern, found from each model's own shape. On main roads they were
+  about 0.6 m too far out and 0.2 m too high, with the lantern itself dark. Columns on main roads are half as thick as they were.
+  White light nearly everywhere, as in North Tyneside; a few streets still orange.
+- **Lit windows:** 1,266 panes measured on 31 buildings. Rooms come on and go off by the hour; none by day.
+- **Shop windows:** 16 painted displays, matched to the name over the door, lit in opening hours.
+- **Gates (Phase 4):** walled, fenced or hedged fronts without a gate went from 1,748 to none left to add: the last 18 were corner shops, which now open
+  straight onto the pavement. 9,119 gates, none in the wrong place, blocked or opening over a pavement. New kinds: flat-topped iron, slatted, framed, steel
+  for works. Front gates 1.0 to 1.15 m, side gates as high as their fence, works 2.0 m to match the palisade. The melted gate is
+  cut out of two house models as the game loads them; the model files are untouched. Every home's access: `Logs/town/garden-access.csv`.
+- **Paving** laid square to its street and its house.
+- Play test after the gates: 26 passed, 0 failed (24 Dec).
+- **Street furniture (Phase 5):** see `Docs/audit/STREET-FURNITURE.md`. Telegraph poles with wires to the houses, green cabinets, grit
+  bins, cycle stands, planters, boards outside shops. 3,842 pieces checked, none in the road or in the way.
+- **Pavements** outside shops were 1.9 m, as on a house street: now 2.6 m, 3.2 m on the high street, 2.4 m at offices.
+- **Lamps:** 95 more, filling dark stretches; none put within 13 m of another.
+- **Melted slabs** on two shop models cut off as the game loads them, with clean stone steps instead.
+- **Accidents (Phases 6 and 7):** people hit by a car or run into by you stagger or fall by how hard it was, lie clear of walls, get
+  up shaken; someone nearby goes to help; drivers brake, wait and use the horn. Nobody was left on the ground.
+- **Comparison reports (Phase 2):** 14, one for each sort of street, in `Docs/audit/compare/`.
+- Town check with the new plan: 27 of 27 clean.
+- **Full play test, 24 Dec 16:28: 139 passed, 4 failed.** The four were single tries that depend on luck (someone sitting down
+  within 25 seconds, one car, one run at somebody); three had passed in earlier runs. The tests now get several tries; being run again.
+- Tests run again after that: people and accidents 22 of 22, the living town 16 of 16.
+- **Performance (24 Dec, 1080p, RTX 3060, in the editor):** 85 to 104 frames a second standing in five places, 101 on a one-minute
+  walk from the estate to the market, worst single frame 38 ms, no errors. `Logs/perf-20261224-1648.json`. No earlier figure from this PC to
+  compare with. The tool now runs without Node, which this PC doesn't have.
+- **Batch 2 (24 Dec):** boarded-up houses are properly empty (298 of them: dark, no bins, washing, toys, cars, phone wire, and nobody
+  answers); kerbs and pavements ease into the game's own streets over 7 m instead of jogging; street trees where houses have gardens,
+  stone gate piers at villas, firms' names on works; For Sale boards, scaffolding, skips, and bins out on each street's bin day.
+  Town check 27 of 27. Full play test: 141 passed, 2 failed, both from people starting too far off when you arrive on a street.
+  Fixed (they may start from 25 m for the first two seconds); the people section then passed 9 of 9. Weeds on the eased pavement and a
+  skip across a garden path fixed after the pictures: compiled and town-checked, not looked at yet.
+- Quality dashboard (Hard Graft > Audit), 24 Dec: scale, properties, roads and performance find nothing wrong; no front garden without a
+  gate; no dark gap on a street with houses.
+- People on park benches have their feet on the ground. Four bus stops no bus could reach are gone.
+
+- **New buildings (24 Dec, evening):** all 84 new Sloyd models opened, measured and looked at: 69 approved, 15 rejected or held with
+  reasons. 41 houses now stand in the streets: Tyneside flats, pit cottages, sooty and plum terraces, stone bays, 1930s and council
+  pairs, four-in-a-blocks, bungalows, a corner shop. Shapes and colours in use went from 30 to 70; the commonest house from 1,025
+  copies to 314. A street is the work of one to three builders; the odd house is painted or rendered. Boarded-up houses 298 to 76, singly.
+  Import corrects glare on flat glass and inside-out roofs and gables. Doors, numbers and lit windows measured for every new shape.
+- **Trees and gardens:** 6,258 trees of four lumpy models (846 bright red maples) replaced by eleven British ones grown for the game
+  (`Tools/Trees/grow.py`); shrubs in gardens are laurel, hydrangea, rhododendron, rose, lavender, forsythia.
+- Checked: town check 27 of 27; photographs front and back, day and night; 86 to 96 frames a second in five places, 93 on the walk
+  (`Logs/perf-20261224-1922.json`). Memory in the editor is up from about 12 to 15.5 GB: look again after a restart of Unity.
+- Last full play test before the new rule: 144 passed, 2 failed, left for when play is worked on again: in a very shallow front garden
+  "Knock" is offered instead of "Shut the gate" behind you; nobody happened to turn at a horn.
+
+## Made, not yet tested
+- Bench seat moved back so nobody perches on the front edge.
+- Person-for-scale view (Hard Graft > Audit).
+
+## Problems found in the pictures, still to do
+1. Done: whole rows of boarded-up council houses are gone.
+2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
+
+## Decisions for Leeko
+- Most of the 30 staff indoors wear passer-by bodies, because only a few (Kez, Dodgy Del, Nails, Bev Okafor) have exported models of
+  their own. Export the rest from the browser game and they'll be used by name.
+- Roof terraces in the penthouse, Linden House and the Glasshouse are garden rooms for now (indoors has no outside yet). Garage and gym at 14 Tanner Road
+  moved: gym upstairs at the back, garage behind the kitchen, basement through the door under the stairs.
+1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.
+2. The new buildings have come and are in. Older house models stay where they still look right.
+3. Dogs are in after all (Leeko, 25 Dec): Micky W's, several breeds. His friend is making them.
+3a. **Leeko's rule, 24 Dec:** boarded-up, derelict and abandoned houses are never lit and never have curtains, a working door or anything lived-in.
+4. Shop displays, windows and new street furniture are drawn by the game's own code or painted for it, so there are no licences to check.
