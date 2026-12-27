@@ -52,18 +52,19 @@ namespace HardGraft.EditorTools
 
         /// <summary>
         /// A checkpoint on this computer only: the files named in Logs/git/files.txt, with the message in Logs/git/message.txt,
-        /// on the branch real-world-immersion. It never pushes, fetches or touches a remote. What git said: Logs/git/result.txt.
+        /// and only while the folder is on the branch leeko: it never changes branch, pushes, fetches or touches a remote. What git
+        /// said: Logs/git/result.txt. Sending work to GitHub is "Save my work to GitHub.cmd" in the project folder.
         /// </summary>
         [MenuItem("Hard Graft/Audit/Save a local commit")]
         static void Commit()
         {
-            const string files = "Logs/git/files.txt", message = "Logs/git/message.txt", branch = "real-world-immersion"; var said = new StringBuilder();
+            const string files = "Logs/git/files.txt", message = "Logs/git/message.txt", branch = "leeko"; var said = new StringBuilder();
             if (!File.Exists(files) || !File.Exists(message)) { Debug.LogWarning("[commit] no " + files + " or " + message); return; }
             AssetDatabase.SaveAssets();
             bool Git(string args) { var i = new System.Diagnostics.ProcessStartInfo("git", "-c gc.auto=0 -c maintenance.auto=false " + args) { WorkingDirectory = Path.GetFullPath("."), UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }; using var p = System.Diagnostics.Process.Start(i); var err = p.StandardError.ReadToEndAsync(); string o = p.StandardOutput.ReadToEnd(); p.WaitForExit(); said.AppendLine($"> git {args}  [{p.ExitCode}]\n{o}{err.Result}"); return p.ExitCode == 0; }
             try
             {
-                bool on = Git("switch " + branch) || Git("switch -c " + branch); string who = Git("config user.name") && Git("config user.email") ? "" : "-c user.name=\"Hard Graft\" -c user.email=hardgraft@localhost ";
+                bool on = File.ReadAllText(".git/HEAD").Trim() == "ref: refs/heads/" + branch; if (!on) { said.AppendLine("Not on " + branch + ": nothing saved."); Debug.LogWarning("[commit] the folder isn't on " + branch + ", so nothing was saved"); } string who = Git("config user.name") && Git("config user.email") ? "" : "-c user.name=\"Hard Graft\" -c user.email=hardgraft@localhost ";
                 if (on && Git("add -A --pathspec-from-file=" + files) && Git(who + "commit -F " + message)) Git("log --oneline -3"); Git("status --short --untracked-files=normal");
             }
             catch (System.Exception e) { said.AppendLine(e.ToString()); }

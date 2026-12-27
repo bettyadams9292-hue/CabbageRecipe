@@ -1,6 +1,6 @@
 # Progress: The Real World Immersion Project
 
-The brief is `prompt1.md`. Rules on top of it: work alone, local commits only (never push), finish one thing before the next,
+The brief is `prompt1.md`. Rules on top of it: `CLAUDE.md` (who does what, and how work is saved), work alone, finish one thing before the next,
 nothing is "done" until it has been tested in Play mode.
 
 ## Checking rule (Leeko, 24 Dec 19:35 and 19:39)
@@ -18,10 +18,19 @@ at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 1. **World proportions and shopfronts** (`Docs/prompts/world-proportion.md`; register: `Docs/audit/PROPORTIONS.md`): batches 1 to 3 done. Left: each district's own palette, more signs of life, a close look at each street in turn.
 2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
 3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
-The friend is working on bosses, dogs, fight animation, menus and sound on GitHub's `friend-gameplay` branch. **Don't pull, push or merge
-until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
+Derek is on GitHub's `derek` branch: people, dogs, fighting, bosses, their animation, sound, menus and controller. **Don't edit those, and
+don't bring his branch or `main` into `leeko` until he and Leeko decide to merge** (how: `CLAUDE.md`).
+
+## Needed from Derek
+- Nothing yet.
+
+## Shared files changed since the upload of 27 Dec 02:34
+- `.gitattributes`: line endings for the double-click files and scripts. Nothing else.
 
 ## Development log
+- **27 Dec 03:15, the move to `leeko` (no game changes):**
+  - `CLAUDE.md` holds the new rules. "Switch to leeko" (once) and "Save my work to GitHub" (end of every session) are in the project folder; what they do is in `Tools/Git`. Tested 36 ways on a pretend project here, **not yet run on this PC**.
+  - Unity's Hard Graft > Audit > Save a local commit used to change the branch to `real-world-immersion`, which would have put old files back. It now saves only on `leeko` and never changes branch (`HandoverTools.cs`). **Not compiled yet**: Unity is closed.
 - **27 Dec 02:15, stopped safely at Leeko's request. Car 1's boot and roof lining (Blender only, Unity not touched):**
   - `hatch_boot.py`: load floor over a spare wheel, side trims, ribbed sill and latch, painted frame with its seal, split seat boards, shelf, gas struts that follow the tailgate, tailgate trim; shaped lining, visors with mirrors, console, grab handles, rear lamp, back belts. 154 modelled parts. Boot and roof looked at in daylight and good; under the boot floor not looked at yet.
   - Lamps are on separate circuits (daylight strips, dipped, main, tail, brake, indicators by side, reverse, number plate, cabin) in `finish.py` `lights()`. The British dipped pattern was right in a bare test; its brightness on the car is still to be checked.
@@ -250,7 +259,7 @@ until Leeko says "merge and clean up".** Dogs are back in the game (his job, not
   their own. Export the rest from the browser game and they'll be used by name.
 - Roof terraces in the penthouse, Linden House and the Glasshouse are garden rooms for now (indoors has no outside yet). Garage and gym at 14 Tanner Road
   moved: gym upstairs at the back, garage behind the kitchen, basement through the door under the stairs.
-1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. Undo: `git switch main`.
+1. Commits go on a local branch, `real-world-immersion`, so `main` stays as downloaded. (Replaced 27 Dec: work is on `leeko`, see `CLAUDE.md`. Don't switch branch to undo things.)
 2. The new buildings have come and are in. Older house models stay where they still look right.
 3. Dogs are in after all (Leeko, 25 Dec): Micky W's, several breeds. His friend is making them.
 3a. **Leeko's rule, 24 Dec:** boarded-up, derelict and abandoned houses are never lit and never have curtains, a working door or anything lived-in.
