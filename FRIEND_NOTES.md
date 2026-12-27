@@ -1,4 +1,6 @@
-# Notes from the gameplay side (branch `friend-gameplay`)
+# Notes from the gameplay side (branch `derek`)
+
+Since 27 December 2026 this side works on `derek`. It holds everything `friend-gameplay` had, plus the dog work done after it. `WHATS_NEXT.md` still names the old branch.
 
 For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
 
@@ -128,7 +130,19 @@ running round tight corners (about 100 without the hold), 1 walking or running s
 Newer parts: `"idle"` (getting up and down, nothing snaps, what it does by itself), `"lead"` (clipped on, never through the dog, slack at heel, tight at the end), `"parade"` (every breed off, running, turning, stopping, sitting
 and up again on the lead, never through your legs), `"gear"` (collar fit, hook through the ring, strap in the fist, with close-ups), `"surfaces"` (paws on every kind of ground in the town, and across a kerb). A folder's old report is still there until the new run starts: use a new folder each time. Run `"speed"` on its own: it leaves a fight on, which upsets the parts after it.
 
+**Training, letting off and wandering** (27 Dec 2026): `DogPlayTest.Run(folder, "drills")`, `"wander"`, `"endings"`. All seven breeds finished all thirteen sessions, and stopping a session early never left the player stuck. Wandering passed 112 of 112.
+
+**Slopes and stairs** (26 Dec 2026): dogs walk, stand and sit on ramps of 10, 20 and 30 degrees and on stairs, each paw on its own step, and the Shepherd runs them. Three breeds were tested, on ramps and stairs put up for the test (part `"hills"`).
+
+### Fixed, but not replayed yet
+- Sled traces cut through the dog's flank: they now follow its measured width.
+- A small sideways hop after missing a weave pole.
+- A paw dipping into the top of the A-frame, and the hurdle clearance measured paw by paw.
+- Menus, saves, walking on the lead and speed haven't been run again since the training work.
+
 ### Known faults
+- Tug rope: your hands are 5 to 9 cm from where they should be, on every breed.
+- The Shepherd has a small tan fleck on its nose. A repainted coat is made but not in the game yet.
 - Once in about ten goes the Cane Corso followed when told to stay, so its lead never went tight.
 - The player's fight gloves have thin pale cracks along their seams, seen only from very close. It's in the glove model.
 - In very close shots (30 cm) the longest fur shows a faint dotted grain where its layers are seen side on.
@@ -142,12 +156,13 @@ and up again on the lead, never through your legs), `"gear"` (collar fit, hook t
 ### Not tested yet
 - The sounds: nobody has listened to them. And a real pad.
 - A real build: `Validation/RecoveryCheck.Living.cs` (yours) stops one being made, see below. Everything above ran in the editor.
-- Buying a puppy and the training game by hand. The pages open, but nobody has clicked through a whole session.
+- Buying a puppy and a whole training session by hand: the tests play them, nobody has with a mouse or pad.
 - Dogs in tight rooms.
-- Slopes and stairs in the town itself: there aren't any yet. `FightWorld.ground` is empty, so everyone moves at height 0. Dogs are ready for them: part `"hills"` puts up ramps (10, 20, 30 degrees)
-  and stairs for the test and takes them down again; three breeds walk them, the Shepherd runs them, and they stand and sit on them. When you have raised ground, give it a layer and set `FightWorld.ground` to it.
+- Your new hills. Dogs do handle slopes and stairs (see above), but they find them through `FightWorld.ground`, and your hills use `Land`. Either set `FightWorld.ground` to a layer with the hills on it, or we
+  teach the dogs to read `Land` once the copies are joined.
 
 ### Next
+- Tug rope hands, the Shepherd's nose, then replay the fixes above on all seven breeds.
 - The Staffie and XL Bully could have bodies of their own if good free ones turn up.
 
 ### A trap to avoid
