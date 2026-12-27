@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 515972e2f2b3c414395e39b0912413ca, type: 3}
+  m_Name: HGPeople
+  m_EditorClassIdentifier: HardGraft.Game::HardGraft.Game.People.PeopleLibrary
+  people:
+  - slug: dodgy_del
+    area: alleys
+    entry:
+      prefab: {fileID: 7552191184178356975, guid: 38aaac9e6cf0c144ca70b77bce3099a3, type: 3}
+      info: {fileID: 4900000, guid: 9774ac6a954ef5149b7f329bb0dc1dd4, type: 3}
+  - slug: nails
+    area: alleys
+    entry:
+      prefab: {fileID: 3086900033019044588, guid: 21758570c2ab4d94fb32937eaa3c900b, type: 3}
+      info: {fileID: 4900000, guid: 78daaf8889033f949825552648ba9fec, type: 3}
+  - slug: shot
+    area: alleys
+    entry:
+      prefab: {fileID: 1714458718216182725, guid: 25745cdea0a7ec8439a6d1b05d9c49b9, type: 3}
+      info: {fileID: 4900000, guid: 4c48df9cf0c93bb4f80db496d5141159, type: 3}
+  - slug: shot
+    area: city
+    entry:
+      prefab: {fileID: 5502964086636044145, guid: 329f6aa9239fc8947aca7d0d6606d83d, type: 3}
+      info: {fileID: 4900000, guid: 38b5c1a9803c32449866a2977e2d6c5f, type: 3}
+  - slug: shot
+    area: docks
+    entry:
+      prefab: {fileID: 4787755522013424639, guid: 40366cc7909aa214fb9a903c316b5a76, type: 3}
+      info: {fileID: 4900000, guid: 6ec9846c40146a847875f4c8e2e05d93, type: 3}
+  - slug: shot
+    area: estate
+    entry:
+      prefab: {fileID: 8693067555713090513, guid: 344d2655a51be624091f7d4f5845a33f, type: 3}
+      info: {fileID: 4900000, guid: f1c2bff109f99654e8d6a95e13a1ad33, type: 3}
+  - slug: bev_okafor
+    area: high_street
+    entry:
+      prefab: {fileID: 8797927725178227593, guid: 5c8f4c2c916eec545a5085cdf84d1258, type: 3}
+      info: {fileID: 4900000, guid: 0a864d3eb2e29134987c5959d83f0f8e, type: 3}
+  - slug: shot
+    area: high_street
+    entry:
+      prefab: {fileID: 3298029727964019060, guid: 738f6c56d1c49e949982f336d6e81e4f, type: 3}
+      info: {fileID: 4900000, guid: 10f10346a10f4a04b9b8807bd9fb86f6, type: 3}
+  - slug: shot
+    area: leisure
+    entry:
+      prefab: {fileID: 7311100722892557789, guid: 5d1db9c5a5ae2f246a11f19e00a1aac8, type: 3}
+      info: {fileID: 4900000, guid: 9b5d6bc22115fcb46850dc0f005200bf, type: 3}
+  - slug: shot
+    area: mall
+    entry:
+      prefab: {fileID: 5042018814954681925, guid: c6ed1589b2eace649a64ec11135ce087, type: 3}
+      info: {fileID: 4900000, guid: 9d7987844eeb6a44f8d72f21361940bf, type: 3}
+  - slug: shot
+    area: market
+    entry:
+      prefab: {fileID: 6398862716731960379, guid: be79d6282ebb64a478667fa3b4c96e2a, type: 3}
+      info: {fileID: 4900000, guid: e5ecd32d759b64f4c94ba881adf1f85a, type: 3}
+  - slug: shot
+    area: nightlife
+    entry:
+      prefab: {fileID: 9157957142352960828, guid: 6f556877517e34f44a20a59d02c985a5, type: 3}
+      info: {fileID: 4900000, guid: 33ffffe4baf2767469460591a7c08a75, type: 3}
+  - slug: shot
+    area: precinct
+    entry:
+      prefab: {fileID: 3089973762485388696, guid: cdc7f4829172d6b49958c29f81ce0f6d, type: 3}
+      info: {fileID: 4900000, guid: f12322f050096ce409d676810ba4a2ef, type: 3}
+  - slug: kez
+    area: residential
+    entry:
+      prefab: {fileID: 678341584406747825, guid: cf65795332449a14b93122ac85024364, type: 3}
+      info: {fileID: 4900000, guid: 56d252c057242f6408f6f7780fc7cc65, type: 3}
+  - slug: shot
+    area: residential
+    entry:
+      prefab: {fileID: 1871504968548659471, guid: 71c01c319ff2c3743a0f1a9df6c60f31, type: 3}
+      info: {fileID: 4900000, guid: 96f7a33c244a42b4f838a0f02bdd0a22, type: 3}
+  - slug: shot
+    area: subway
+    entry:
+      prefab: {fileID: 8323747275851260956, guid: 98497833c4f3ca2489deb7f12ade1f2e, type: 3}
+      info: {fileID: 4900000, guid: 61c6f4a6c7b3abf4f9d5becf2ef124d0, type: 3}
