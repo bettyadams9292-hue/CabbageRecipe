@@ -14,7 +14,7 @@ The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's 
 at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
 ## Next step
-0. **Vehicle overhaul** (`Docs/prompts/vehicles.md`, Leeko, 26 Dec 22:50: start once the batch below is saved). New models for the whole library, wheels, lamps, paint, levels of detail; the traffic system stays as it is.
+0. **Vehicles, Car 1 first** (`Docs/prompts/vehicle-realism.md`, `vehicle-customisation.md`, `vehicle-fleet.md`; register `Docs/vehicles/FLEET.md`). **Nothing goes into the game until Leeko has approved that car**, and he is only asked once it is finished inside and out. Car 1 is in `Tools/Vehicles/Blender/vehicles.blend`; it is built by `Tools/Vehicles/workshop/make_hatch.py`. Next: render the lamps at night (`LIT=DRL,HEAD,TAIL python3 look.py nightf,nightr,beam,cockn 32 paint`; the brightened beam has not been seen on the car yet) and put right what shows, check under the boot floor and the unseen custom parts, a last comparison with the 20 reference photographs, then ask him. After approval: levels of detail, export, `Tools/Vehicles/unity-pending/VehicleCustomisation.cs` into Assets and compiled, the part that puts a car together from its configuration, a garage test, traffic.
 1. **World proportions and shopfronts** (`Docs/prompts/world-proportion.md`; register: `Docs/audit/PROPORTIONS.md`): batches 1 to 3 done. Left: each district's own palette, more signs of life, a close look at each street in turn.
 2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
 3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
@@ -22,6 +22,14 @@ The friend is working on bosses, dogs, fight animation, menus and sound on GitHu
 until Leeko says "merge and clean up".** Dogs are back in the game (his job, not ours).
 
 ## Development log
+- **27 Dec 02:15, stopped safely at Leeko's request. Car 1's boot and roof lining (Blender only, Unity not touched):**
+  - `hatch_boot.py`: load floor over a spare wheel, side trims, ribbed sill and latch, painted frame with its seal, split seat boards, shelf, gas struts that follow the tailgate, tailgate trim; shaped lining, visors with mirrors, console, grab handles, rear lamp, back belts. 154 modelled parts. Boot and roof looked at in daylight and good; under the boot floor not looked at yet.
+  - Lamps are on separate circuits (daylight strips, dipped, main, tail, brake, indicators by side, reverse, number plate, cabin) in `finish.py` `lights()`. The British dipped pattern was right in a bare test; its brightness on the car is still to be checked.
+- **27 Dec 02:00, Car 1 rebuilt as separate parts (Blender only; nothing in Unity changed, Unity closed):**
+  - 134 modelled parts and 24 fixing points, each named and on its own hinge or hub: panels, glass, lamps, cabin, engine bay, wheels, tyres, brakes, exhaust, skirts, splitter, diffuser. Doors, boot and bonnet open. Fixing points use the same names for every vehicle to come.
+  - Wheel shop (`rims.py`): seven designs, any diameter and width. Also 5 exhausts, 4 spoilers, 3 each of splitters, skirts and diffusers, all measured to this car. Looked at so far: the standard car, a street build and a race build. The rest have not been looked at on the car.
+  - `VehicleCustomisation.cs` (configurations, what fits what, prices, trying on and undoing, plates, saving under "garage") is written but **not compiled or tested**. It is kept outside Assets so it can't stop the project building.
+  - Not there yet: exhaust sound (the project has no engine recordings) and driving (there is no player driving in this copy, so changes to handling have nothing to act on until the friend's work is merged).
 - **26 Dec 22:55, wet streets, worn paint, memory:**
   - **Memory:** 10.8 GB held in the game down to 8.4; graphics 6.1 down to 4.8; textures 4.3 down to 1.9 (`perf-20261226-2246.json`, saves unchanged, no errors). The 74 exported people carried 1,025 pictures, 68 of them
     different: `Editor/PeopleSlim.cs` (Hard Graft > People > Share their textures) writes each once, compressed, and a prefab for each person that uses them (`Imported/PeopleShared`), and points the scene's list and
