@@ -35,6 +35,8 @@ namespace HardGraft.Game.Look
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string headColour;
         /// <summary>Picked in the creator; not there, and the eyes go with the face as they always did.</summary>
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string eyeColour;
+        /// <summary>At work: the uniform they're in over whatever else it says they wear (Uniforms). Never the player's.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string uniform;
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, double> detail;
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, JewelWorn> jewellery;
 
@@ -159,6 +161,7 @@ namespace HardGraft.Game.Look
                 }
                 if (o.Count > 0) a.detail = o;
             }
+            if (Str(raw["uniform"]) is string on) Uniforms.PutOn(a, on);
             return a;
         }
 

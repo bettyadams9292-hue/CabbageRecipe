@@ -55,7 +55,7 @@ namespace HardGraft.People
         {
             var an = d.gameObject.GetComponentInChildren<Animator>(); if (an != null) an.enabled = false;
             bool dressed = UmaLook.Dressed(d, shown ?? want); foreach (var r in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceRenderingOff = !dressed; if (!dressed) { bone.Clear(); building = false; return; }
-            bone.Clear(); foreach (var t in avatar.GetComponentsInChildren<Transform>(true)) if (!bone.ContainsKey(t.name)) bone[t.name] = t;
+            UmaCloth.Weave(d, "stage"); bone.Clear(); foreach (var t in avatar.GetComponentsInChildren<Transform>(true)) if (!bone.ContainsKey(t.name)) bone[t.name] = t;
             if (rest.Count == 0) foreach (var kv in bone) rest[kv.Key] = kv.Value.localRotation;
             foreach (var r in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.updateWhenOffscreen = true;
             foreach (var kv in rest) { var t = B(kv.Key); if (t != null) t.localRotation = kv.Value; }

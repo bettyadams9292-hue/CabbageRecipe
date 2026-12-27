@@ -32,21 +32,22 @@ namespace HardGraft.People
             {
                 // The body. Height is the avatar's own scale (UmaBody), so a door is the same size to everyone.
                 ["height"] = 0.5f,
-                ["upperMuscle"] = Mathf.Lerp(0.32f, male ? 0.86f : 0.66f, mus), ["lowerMuscle"] = Mathf.Lerp(0.36f, male ? 0.8f : 0.66f, mus),
-                ["upperWeight"] = Mathf.Lerp(0.3f, 0.74f, fat), ["lowerWeight"] = Mathf.Lerp(0.34f, 0.72f, fat),
-                ["belly"] = Mathf.Clamp01(Mathf.Lerp(0.34f, 0.74f, fat) - mus * 0.08f + (float)D("belly") * 0.22f),
-                ["waist"] = Mathf.Clamp01(Mathf.Lerp(0.4f, 0.66f, fat) + (float)D("hip-width") * 0.2f),
-                ["Fitness"] = Mathf.Clamp01(0.32f + mus * 0.62f - fat * 0.34f),
-                ["armWidth"] = Mathf.Clamp01(Mathf.Lerp(0.42f, 0.62f, mus) + (float)D("arm-muscle") * 0.2f), ["forearmWidth"] = Mathf.Clamp01(Mathf.Lerp(0.44f, 0.6f, mus) + (float)D("arm-muscle") * 0.14f),
+                // Weight goes on the belly, back, arms, neck and jaw of a man, and more on the hips and legs of a woman.
+                ["upperMuscle"] = Mathf.Clamp01(Mathf.Lerp(0.32f, male ? 0.86f : 0.66f, mus) + (fat - 0.25f) * (male ? 0.16f : 0.04f)), ["lowerMuscle"] = Mathf.Lerp(0.36f, male ? 0.8f : 0.66f, mus),
+                ["upperWeight"] = Mathf.Lerp(0.3f, 0.66f, fat), ["lowerWeight"] = Mathf.Lerp(0.34f, male ? 0.57f : 0.66f, fat),
+                ["belly"] = Mathf.Clamp01(Mathf.Lerp(0.34f, male ? 0.7f : 0.66f, fat) - mus * 0.08f + (float)D("belly") * 0.22f),
+                ["waist"] = Mathf.Clamp01(Mathf.Lerp(0.4f, male ? 0.48f : 0.58f, fat) + (float)D("hip-width") * 0.2f),
+                ["Fitness"] = Mathf.Clamp01(0.32f + mus * 0.62f - fat * 0.12f),
+                ["armWidth"] = Mathf.Clamp01(Mathf.Lerp(0.42f, 0.62f, mus) + (fat - 0.25f) * 0.2f + (float)D("arm-muscle") * 0.2f), ["forearmWidth"] = Mathf.Clamp01(Mathf.Lerp(0.44f, 0.6f, mus) + (fat - 0.25f) * 0.13f + (float)D("arm-muscle") * 0.14f),
                 ["chestSize"] = Mathf.Clamp01((male ? Mathf.Lerp(0.42f, 0.66f, mus) : 0.42f) + (float)D("chest-muscle") * 0.2f),
-                ["shoulderWidth"] = Mathf.Clamp01(Mathf.Lerp(0.44f, 0.6f, mus) + (float)D("torso-vshape") * 0.2f + (float)D("back-muscle") * 0.08f),
-                ["gluteusSize"] = S(D("glutes"), 0.3f), ["neckThickness"] = Mathf.Clamp01(Mathf.Lerp(0.42f, 0.66f, mus) + (float)D("neck-width") * 0.2f),
+                ["shoulderWidth"] = Mathf.Clamp01(Mathf.Lerp(0.44f, 0.6f, mus) + (fat - 0.25f) * (male ? 0.18f : 0.06f) + (float)D("torso-vshape") * 0.2f + (float)D("back-muscle") * 0.08f),
+                ["gluteusSize"] = S(D("glutes"), 0.3f), ["neckThickness"] = Mathf.Clamp01(Mathf.Lerp(0.42f, 0.66f, mus) + (fat - 0.25f) * (male ? 0.28f : 0.2f) + (float)D("neck-width") * 0.2f),
                 // The face.
-                ["headWidth"] = S(f.headWidth, 0.28f), ["jawsSize"] = S(f.jaw, 0.34f), ["mandibleSize"] = S(f.jaw, 0.26f),
+                ["headWidth"] = Mathf.Clamp01(S(f.headWidth, 0.28f) + (fat - 0.25f) * 0.14f), ["jawsSize"] = Mathf.Clamp01(S(f.jaw, 0.34f) + (fat - 0.25f) * 0.14f), ["mandibleSize"] = S(f.jaw, 0.26f),
                 ["noseSize"] = S(f.nose, 0.3f), ["noseWidth"] = S(f.nose, 0.22f), ["foreheadPosition"] = S(f.brow, 0.25f), ["BrowPosition"] = S(-f.brow, 0.2f),
                 ["eyeSpacing"] = S(f.eyeSpacing, 0.3f), ["earsSize"] = S(f.ears, 0.32f), ["earsRotation"] = S(D("ear-flap"), 0.4f),
-                ["foreheadSize"] = S(D("forehead-height"), 0.3f), ["cheekPronounced"] = S(D("cheekbones"), 0.4f), ["cheekSize"] = Mathf.Clamp01(S(D("cheek-volume"), 0.3f) + (fat - 0.3f) * 0.2f),
-                ["lowCheekPronounced"] = Mathf.Clamp01(S(D("head-fat"), 0.32f) + (fat - 0.3f) * 0.34f),
+                ["foreheadSize"] = S(D("forehead-height"), 0.3f), ["cheekPronounced"] = S(D("cheekbones"), 0.4f), ["cheekSize"] = Mathf.Clamp01(S(D("cheek-volume"), 0.3f) + (fat - 0.25f) * 0.3f),
+                ["lowCheekPronounced"] = Mathf.Clamp01(S(D("head-fat"), 0.32f) + (fat - 0.25f) * 0.48f),
                 ["noseInclination"] = S(D("nose-tip"), 0.3f), ["nosePronounced"] = S(D("nose-length"), 0.32f), ["noseCurve"] = S(D("nose-hump"), 0.34f),
                 ["mouthSize"] = S(D("mouth-width"), 0.32f), ["lipsSize"] = S((D("lip-upper") + D("lip-lower")) / 2, 0.36f),
                 ["chinSize"] = S(D("chin-height"), 0.3f), ["chinPronounced"] = S(D("chin-prominent"), 0.36f),
@@ -61,13 +62,18 @@ namespace HardGraft.People
             foreach (var r in rows) { int i = r.IndexOf(':'); foreach (var id in r.Substring(i + 1).Split(' ')) d[id] = r.Substring(0, i); }
             return d;
         }
-        static readonly Dictionary<string, string> Tops = Map("hg_hoodie:hoodie designer_hoodie jumper", "hg_tshirt:tshirt football polo shirt", "hg_vest:vest",
-            "hg_jacket:tracksuit bomber puffer leather denim coat workwear quarter_zip gilet windbreaker harrington");
-        static readonly Dictionary<string, string> TopsF = Map("hg_hoodie_f:hoodie designer_hoodie", "hg_jumper_f:jumper quarter_zip", "hg_tshirt_f:tshirt football polo shirt", "hg_vest_f:vest none");
-        static readonly Dictionary<string, string> Bottoms = Map("hg_trackies:trackies", "hg_joggers:joggers", "hg_jeans:jeans", "hg_chinos:chinos cargos workwear", "hg_shorts:shorts cargo_shorts denim_shorts");
-        static readonly Dictionary<string, string> BottomsF = Map("hg_joggers_f:trackies joggers cargos workwear chinos", "hg_leggings:jeans", "hg_shorts_f:shorts cargo_shorts denim_shorts");
-        static readonly Dictionary<string, string> Shoes = Map("hg_trainers:trainers runners", "hg_hitops:hitops boots");
-        static readonly Dictionary<string, string> ShoesF = Map("hg_trainers_f:trainers runners", "hg_hitops_f:hitops boots");
+        static readonly Dictionary<string, string> Tops = Own("", TOPS, "hg_hoodie:designer_hoodie", "hg_vest:vest", "hg_hivis:workwear");
+        const string TOPS = "hoodie tshirt jumper football polo shirt tracksuit bomber puffer leather denim coat quarter_zip gilet windbreaker harrington hivis police_vest police_top police_coat medic_shirt medic_coat fire_coat post_polo post_coat courier_polo courier_coat warden_coat council_coat hivis_vest guard_vest bus_shirt",
+            LEGS = "trackies joggers jeans chinos cargos shorts cargo_shorts denim_shorts workbottoms fire_bottoms";
+        /// <summary>Each its own garment (ClothesRack), and the odd ones out.</summary>
+        static Dictionary<string, string> Own(string end, string ids, params string[] rows) { var d = Map(rows); foreach (var id in ids.Split(' ')) d[id] = "hg_" + id + end; return d; }
+        static readonly Dictionary<string, string> TopsF = Own("_f", TOPS, "hg_hoodie_f:designer_hoodie", "hg_vest_f:vest none", "hg_hivis_f:workwear");
+        static readonly Dictionary<string, string> Bottoms = Own("", LEGS, "hg_workbottoms:workwear");
+        static readonly Dictionary<string, string> BottomsF = Own("_f", LEGS, "hg_workbottoms_f:workwear", "hg_leggings:leggings");
+        static readonly Dictionary<string, string> Shoes = Own("", "trainers runners hitops boots trainers_in runners_in hitops_in boots_in");
+        static readonly Dictionary<string, string> ShoesF = Own("_f", "trainers runners hitops boots trainers_in runners_in hitops_in boots_in");
+        /// <summary>Trousers that come down over the shoe; shorts, leggings and a jogger's cuff stop above it.</summary>
+        static bool Over(Appearance a) => a.bottoms is "chinos" or "cargos" or "workwear" or "workbottoms" or "fire_bottoms" || (a.body == "female" ? a.bottoms is "joggers" or "trackies" : a.bottoms is "jeans" or "trackies");
 
         static string Of(Dictionary<string, string> d, string id, string or) => id != null && d.TryGetValue(id, out var r) ? r : or;
 
@@ -79,7 +85,7 @@ namespace HardGraft.People
             {
                 ["Chest"] = male ? (a.top == "none" ? null : Of(Tops, a.top, "hg_tshirt")) : Of(TopsF, a.top, "hg_jacket_f"),
                 ["Legs"] = male ? Of(Bottoms, a.bottoms, "hg_joggers") : Of(BottomsF, a.bottoms, "hg_joggers_f"),
-                ["Feet"] = male ? Of(Shoes, a.shoes, "hg_trainers") : Of(ShoesF, a.shoes, "hg_trainers_f"),
+                ["Feet"] = male ? Of(Shoes, a.shoes + (Over(a) ? "_in" : ""), "hg_trainers") : Of(ShoesF, a.shoes + (Over(a) ? "_in" : ""), "hg_trainers_f"),
                 ["Hair"] = UmaKit.Hat(a) != null && a.hair != "bald" && !Long.Contains(a.hair) ? "Hair_VeryShort_Recipe" : Of(Hair, a.hair, null), ["Beard"] = male ? Of(Beard, a.facialHair, null) : null,
                 ["Eyebrows"] = male ? "Eyebrows_Average_Average" : "Eyebrows_Thin_Average",
                 ["Face"] = a.faceScar != null && Scar.TryGetValue(a.faceScar, out var s) && (male || s.Contains("_U_")) ? s : "DetailedFace_Wardrobe",

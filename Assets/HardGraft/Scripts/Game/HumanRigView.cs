@@ -25,6 +25,28 @@ namespace HardGraft.Game
         /// <summary>Everyone there is, and what each looks like (their saved look, as JSON): for whatever draws them (Look/PeopleBridge).</summary>
         public static readonly List<HumanRigView> All = new List<HumanRigView>();
         public string Look { get; private set; }
+        string own; string[] partOf; Material[] ownMats;
+        /// <summary>Into a uniform (Look/Uniforms), or null, back in their own clothes. What draws them close up reads it from their look; the body for far off has its own clothes dyed the same colours.</summary>
+        public void Wear(string uniform)
+        {
+            own ??= Look; if (own == null) return; var u = HardGraft.Game.Look.Uniforms.Of(uniform); if (u == null && Look == own) return; Look = u == null ? own : HardGraft.Game.Look.Uniforms.Onto(own, uniform);
+            SkinnedMeshRenderer s = null; foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.enabled && partOf != null && r.sharedMaterials.Length == partOf.Length) { s = r; break; }
+            if (s == null) return; ownMats ??= s.sharedMaterials; if (u == null) { s.sharedMaterials = ownMats; return; }
+            Recolour(s, u.topColour, u.bottomsColour, u.shoesColour);
+        }
+        void Recolour(SkinnedMeshRenderer s, string top, string bottoms, string shoes)
+        {
+            var m = (Material[])ownMats.Clone(); for (int i = 0; i < m.Length; i++) { string c = HardGraft.Game.Look.Uniforms.Part(partOf[i]) switch { "top" => top, "bottoms" => bottoms, "shoes" => shoes, _ => null }; if (c != null && ColorUtility.TryParseHtmlString(c, out var d)) m[i] = HardGraft.Game.Look.LookMaterials.Dyed(m[i], d); } s.sharedMaterials = m;
+        }
+        /// <summary>Their look as it came, whoever's using this body now.</summary>
+        public string Own { get { own ??= Look; return own; } }
+        /// <summary>Somebody else's clothes, build and face on the same person's bones (People/Lives): a whole look. The far-off body is dyed to match.</summary>
+        public void Dress(string look)
+        {
+            own ??= Look; if (own == null || look == null) return; Look = look; var a = Newtonsoft.Json.Linq.JObject.Parse(look); var u = HardGraft.Game.Look.Uniforms.Of((string)a["uniform"]);
+            SkinnedMeshRenderer s = null; foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.enabled && partOf != null && r.sharedMaterials.Length == partOf.Length) { s = r; break; }
+            if (s == null) return; ownMats ??= s.sharedMaterials; Recolour(s, u?.topColour ?? (string)a["topColour"], u?.bottomsColour ?? (string)a["bottomsColour"], u?.shoesColour ?? (string)a["shoesColour"]);
+        }
         void Awake() => All.Add(this);
         void OnDestroy() => All.Remove(this);
         Transform pitch, container;
@@ -177,6 +199,7 @@ namespace HardGraft.Game
             foreach (var s in skins) if (s.rootBone != null) { s.updateWhenOffscreen = false; s.localBounds = box; }
             if (g.mesh == null) return;
             var mats = new List<Material>();
+            partOf = g.parts.ConvertAll(i => skins[i].name).ToArray();
             foreach (int i in g.parts) { mats.Add(skins[i].sharedMaterial); if (skins[i] != body) skins[i].enabled = false; }
             body.sharedMesh = g.mesh; body.sharedMaterials = mats.ToArray(); body.localBounds = box;
         }

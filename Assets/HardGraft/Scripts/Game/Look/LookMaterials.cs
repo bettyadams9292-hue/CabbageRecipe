@@ -37,7 +37,7 @@ namespace HardGraft.Game.Look
         /// destroyed materials, and hair, hands and shoes came out magenta on the second play.
         /// </summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { means.Clear(); dyedTex.Clear(); irisTex.Clear(); done.Clear(); }
+        static void ResetStatics() { means.Clear(); dyedTex.Clear(); irisTex.Clear(); done.Clear(); recoloured.Clear(); }
 
         public const string DefaultEye = "#5a3a22";
 
@@ -120,6 +120,15 @@ namespace HardGraft.Game.Look
             if (dyed.HasProperty(BaseCol)) dyed.SetColor(BaseCol, want);
             if (dyed.HasProperty(UrpCol)) dyed.SetColor(UrpCol, want);
             return dyed;
+        }
+
+        static readonly Dictionary<(Material, Color), Material> recoloured = new Dictionary<(Material, Color), Material>();
+        /// <summary>The same garment in another colour (somebody's uniform, seen from a way off).</summary>
+        public static Material Dyed(Material m, Color c)
+        {
+            if (m == null || Bake == null) return m; if (recoloured.TryGetValue((m, c), out var had) && had != null) return had;
+            var tex = TexOf(m); var o = new Material(m) { name = m.name + " (uniform)" }; bool baked = tex != null && tex.name.EndsWith("(dye)"); if (tex != null && !baked) SetTex(o, DyedOf(tex));
+            var lin = c.linear; float k = tex != null ? 1.8f : 1; var want = new Color(lin.r * k, lin.g * k, lin.b * k, 1).gamma; if (o.HasProperty(BaseCol)) o.SetColor(BaseCol, want); if (o.HasProperty(UrpCol)) o.SetColor(UrpCol, want); return recoloured[(m, c)] = o;
         }
 
         static void SetTex(Material m, Texture t)

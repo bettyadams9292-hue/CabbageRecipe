@@ -3,7 +3,9 @@
 | What | Source | Licence |
 |---|---|---|
 | Bodies, faces, skin, eyes, hair, beards, eyebrows, and the cut (mesh and fabric relief) of the clothes | UMA 3.1.7, https://github.com/umasteeringgroup/UMA/releases, in `Assets/UMA` | MIT (`Assets/UMA/LICENSE.md`, `CONTENT_LICENSE.md`) |
-| Cloth on every garment (`Clothes/hg_*_D.png`, `hg_cloth_SG.png`) | Made for Hard Graft by `Source~/cloth.py` | Ours |
+| Cloth, weave, creases, seams, words and stripes on every garment and shoe (`Clothes/hg_*`, `Resources/People/Fabric`) | Made for Hard Graft by `Source~/details.py`, `garments.py`, `shoes.py`, `fabric.py` and `cloth.py` | Ours |
+| New cuts of garments (`hg_cut_*`) | Re-cut from UMA's sample garments by `Editor/Tailor.cs`; collars, hoods and neckbands are new | MIT (UMA), our changes |
+| Hats, helmets, masks, hand wraps, jewellery, bags, belts, radios, badges, tattoos and scars | Drawn and built by the code in this folder | Ours |
 | Code in this folder | Written for Hard Graft | Ours |
 | Movement | The project's own captures and clips, already in the game. UMA's sample clips are not used: they aren't MIT | See the animation folder |
 

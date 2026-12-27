@@ -70,7 +70,7 @@ namespace HardGraft.Game.People
         public Hotspot spot;
         public sealed class Stand { public double x, z; public int face; }
         public Stand standAt;
-        public readonly string temper; // nervy | nosy | steady
+        public string temper; // nervy | nosy | steady
         public string kind = "ordinary";
         public CivBody seek;
         public readonly double space;
@@ -84,6 +84,8 @@ namespace HardGraft.Game.People
         public sealed class Goal { public double x, z; }
         public Goal goal;
         public bool arrived;
+        /// <summary>3D only: what they're doing stood at a "work" spot (one of the animator's activities), if anything.</summary>
+        public string doing;
         public readonly HashSet<double> considered = new HashSet<double>();
         sealed class Detour { public double? z; public double pastX; }
         Detour detour;
@@ -127,7 +129,7 @@ namespace HardGraft.Game.People
         /// <summary>Go to a hotspot and stay a while.</summary>
         public void claim(Hotspot s, int index, int frame)
         {
-            spot = s;
+            spot = s; doing = null;
             s.taken++;
             activity = s.kind;
             pass = null;
@@ -141,7 +143,7 @@ namespace HardGraft.Game.People
         public void release()
         {
             if (spot != null) spot.taken = Math.Max(0, spot.taken - 1);
-            spot = null;
+            spot = null; doing = null;
             standAt = null;
             activity = "walk";
         }
@@ -252,7 +254,7 @@ namespace HardGraft.Game.People
                 if (standAt == null) return null;
                 bool at = Math.Abs(self.x - standAt.x) < 0.2 && Math.Abs(self.z - standAt.z) < 0.2;
                 if (!at) return null;
-                return activity == "queue" ? null : activity == "sit" ? "sit" : activity == "browse" ? "browse" : "talk";
+                return activity == "work" ? doing : activity == "queue" ? null : activity == "sit" ? "sit" : activity == "browse" ? "browse" : "talk";
             }
         }
 
@@ -334,8 +336,10 @@ namespace HardGraft.Game.People
                     me.facing = danger != null ? (danger > me.x ? 1 : -1) : standAt.face;
                     if (frame >= until)
                     {
+                        // On a round, they carry on the way they were going (3D).
+                        bool round = activity == "work";
                         release();
-                        dir = rng.Next() < 0.5 ? 1 : -1;
+                        if (!round) dir = rng.Next() < 0.5 ? 1 : -1;
                     }
                     return;
                 }
@@ -360,6 +364,8 @@ namespace HardGraft.Game.People
             double lo = arena.MinZ + 0.2, hi = ZMax - 0.2;
             double speed = paceAt(frame);
             var lead = follow;
+            // 3D: your mate's stopped to see to something on their round. You wait.
+            if (lead != null && lead.activity is "work" or "chat" && !lead.self.isKO && activity == "walk" && Math.Abs(lead.self.x - me.x) < 1.6) { me.cmdX = me.cmdZ = 0; waitUntil = frame + 12; return; }
             if (lead != null)
             {
                 if (lead.self.isKO || lead.activity != "walk" || lead.standAt != null || lead.arrived || activity != "walk") parted();

@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Linq;
 using UMA;
 using UnityEngine;
 using System.Collections.Generic;
@@ -36,6 +38,29 @@ namespace HardGraft.People
             for (int i = 0; i < m.bindPoses.Length; i++) { var p = m.bindPoses[i].inverse.GetColumn(3); o += " " + (names.TryGetValue(m.boneNameHashes[i], out var n) ? n : "?") + ((Vector3)p).ToString("F3"); }
             return o;
         }
+        /// <summary>Every garment's mesh as numbers (points, where each lies on the cloth, triangles), for Source~/details.py to paint zips, pockets and stitching where they'd be on the body.</summary>
+        static string Flat(string folder)
+        {
+            Directory.CreateDirectory(folder); var o = new System.Text.StringBuilder();
+            foreach (var path in Directory.GetFiles("Assets/HardGraft/People/Clothes", "hg_*.asset"))
+            {
+                var rec = AssetDatabase.LoadAssetAtPath<UMA.CharacterSystem.UMAWardrobeRecipe>(path); if (rec == null || rec.name == "hg_stubble") continue; int n = 0;
+                foreach (var slot in (JArray)JObject.Parse(rec.recipeString)["slotsV3"])
+                {
+                    var a = UMAAssetIndexer.Instance.GetAsset<SlotDataAsset>((string)slot["id"]); if (a == null) { o.Append(rec.name + " no slot " + slot["id"] + "\n"); continue; } var m = a.meshData; Vector3 lo = Vector3.one * 9, hi = -lo; foreach (var p in m.vertices) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+                    var first = (JArray)slot["overlays"]; var od = UMAAssetIndexer.Instance.GetAsset<OverlayDataAsset>((string)first[0]["id"]); string maps = od == null ? "" : string.Join(" ", od.textureList.Select(x => x == null ? "-" : AssetDatabase.GetAssetPath(x)));
+                    var tris = m.submeshes[a.subMeshIndex].GetBaseTriangles(); using (var w = new BinaryWriter(File.Create(folder + "/" + rec.name + (n == 0 ? "" : "_" + n) + ".bin"))) { w.Write(m.vertices.Length); w.Write(tris.Length); foreach (var p in m.vertices) { w.Write(p.x); w.Write(p.y); w.Write(p.z); } foreach (var p in m.uv) { w.Write(p.x); w.Write(p.y); } foreach (int i in tris) w.Write(i); }
+                    o.Append($"{rec.name}{(n == 0 ? "" : "_" + n)} {(string)slot["id"]} over {(string)first[0]["id"]} x{first.Count} {m.vertices.Length} {lo.ToString("F3")} {hi.ToString("F3")} mat {(od != null && od.material != null ? od.material.name : "")} {maps}\n"); n++;
+                }
+            }
+            foreach (var path in Directory.GetFiles("Assets/HardGraft/People/Clothes", "hg_cut_*_slot.asset"))
+            {
+                var a = AssetDatabase.LoadAssetAtPath<SlotDataAsset>(path); if (a == null) continue; var m = a.meshData; var tris = m.submeshes[0].GetBaseTriangles();
+                using (var w = new BinaryWriter(File.Create(folder + "/" + a.name.Replace("_slot", "") + ".bin"))) { w.Write(m.vertices.Length); w.Write(tris.Length); foreach (var p in m.vertices) { w.Write(p.x); w.Write(p.y); w.Write(p.z); } foreach (var p in m.uv) { w.Write(p.x); w.Write(p.y); } foreach (int i in tris) w.Write(i); }
+                o.Append(a.name + " " + m.vertices.Length + "\n");
+            }
+            return o.ToString();
+        }
         static string Layout(string raceName)
         {
             var o = new System.Text.StringBuilder(); var race = UMAAssetIndexer.Instance.GetAsset<RaceData>(raceName);
@@ -50,6 +75,27 @@ namespace HardGraft.People
             return o.ToString();
         }
 
+        /// <summary>A cut or a piece of the body written out as it's kept (z up, facing -y), to measure it outside Unity.</summary>
+        static string Dump(string slot, string to)
+        {
+            var a = ClothesMaker.Find<SlotDataAsset>(slot); if (a == null) return "no " + slot; var m = a.meshData; var o = new System.Text.StringBuilder(); var c = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var v in m.vertices) o.Append(string.Format(c, "v {0:0.00000} {1:0.00000} {2:0.00000}\n", v.x, v.y, v.z)); foreach (var v in m.uv) o.Append(string.Format(c, "vt {0:0.00000} {1:0.00000}\n", v.x, v.y)); foreach (var v in m.normals) o.Append(string.Format(c, "vn {0:0.000} {1:0.000} {2:0.000}\n", v.x, v.y, v.z));
+            var t = m.submeshes[Math.Min(a.subMeshIndex, m.submeshes.Length - 1)].GetBaseTriangles(); for (int i = 0; i + 2 < t.Length; i += 3) o.Append($"f {t[i] + 1} {t[i + 1] + 1} {t[i + 2] + 1}\n");
+            System.IO.File.WriteAllText(to, o.ToString()); return $"{slot}: {m.vertices.Length} points, {t.Length / 3} triangles, bones {string.Join(" ", Enumerable.Range(0, 0))}";
+        }
+
+        /// <summary>The weaves and creases (Source~/fabric.py): one picture each, a layer to a kind.</summary>
+        static string Fabric()
+        {
+            var said = ""; foreach (var (n, rows) in new[] { ("fabric", 10), ("creases", 4) })
+            {
+                string p = "Assets/HardGraft/People/Resources/People/Fabric/" + n + ".png"; var i = AssetImporter.GetAtPath(p) as TextureImporter; if (i == null) return "no " + p; var t = new TextureImporterSettings(); i.ReadTextureSettings(t);
+                t.textureType = TextureImporterType.Default; t.textureShape = TextureImporterShape.Texture2DArray; t.flipbookColumns = 1; t.flipbookRows = rows; t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.mipmapEnabled = true; t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.aniso = 8; t.npotScale = TextureImporterNPOTScale.None;
+                i.SetTextureSettings(t); i.maxTextureSize = 8192; i.textureCompression = TextureImporterCompression.CompressedHQ; i.SaveAndReimport(); var a = AssetDatabase.LoadAssetAtPath<Texture2DArray>(p); said += a == null ? n + ": not an array; " : $"{n}: {a.width}x{a.height}, {a.depth} layers, {a.format}; ";
+            }
+            return said;
+        }
+
         public static string Do(string json)
         {
             try
@@ -62,6 +108,11 @@ namespace HardGraft.People
                     case "hides": return ClothesMaker.Hides();
                     case "layers": return Layers(Appearance.Sanitise(j["look"] as JObject));
                     case "kit": { var said = new System.Text.StringBuilder(); UmaKit.Tell = x => said.Append(x); try { PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), "face", null, null, 300, 300); } finally { UmaKit.Tell = null; } return said.ToString(); }
+                    case "cut": return Tailor.Make("Assets/HardGraft/People/Clothes/");
+                    case "dump": return Dump((string)j["slot"], (string)j["to"]);
+                    case "fabric": return Fabric();
+                    case "rack": return ClothesRack.Make();
+                    case "flat": return Flat((string)j["folder"]);
                     case "layout": return Layout((string)j["race"]);
                     case "about": return ClothesMaker.About((string)j["what"]);
                     case "shoot": return PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), (string)j["views"] ?? "full,face", Map<float>(j["dna"]), Map<string>(j["wear"]), (int?)j["w"] ?? 900, (int?)j["h"] ?? 1200, (bool?)j["tpose"] ?? false, Map<float>(j["grown"]));

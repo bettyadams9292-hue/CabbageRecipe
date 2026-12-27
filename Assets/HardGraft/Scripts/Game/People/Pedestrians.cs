@@ -20,6 +20,11 @@ namespace HardGraft.Game.People
         public HumanRigView view;
         public PersonLook look;
         public bool mugged, folkDone;
+        /// <summary>What they do, if they're at work (Workers): how far to their next stop, and where they were when that was last counted.</summary>
+        public string job; public double nextStop = -1, roundX;
+        /// <summary>Who they are (Person), what they're out for, and what they've noticed about you. Pedestrians.Lives.cs.</summary>
+        public Person who; public Errand errand; public string moment, why; public Hotspot skipped; public Walkway last; public Ped with; public Pedestrians.Stopping stopping;
+        public bool home, spoke, sawYou, patched, dogSaid; public int nextMoment, greeted, bumped, bumps, near, noticed, ringing, told; public float suspects;
         /// <summary>An addict after you: when they started, when they next ask (World.addicts).</summary>
         public int addictSince = -1, nextAsk;
         public Vector3 prevAt, at;
@@ -49,7 +54,7 @@ namespace HardGraft.Game.People
     /// in its walkway's own frame at the game's 60 Hz by the ported CivilianBrain, posed less often far off, and not
     /// posed at all behind the camera. Their characters are pooled.
     /// </summary>
-    public sealed class Pedestrians : GameSystem
+    public sealed partial class Pedestrians : GameSystem
     {
         static double C(string n) => PeopleData.Num("civilians", n);
         static readonly double PAIR_SHARE = C("PAIR_SHARE"), SHOP_IN = C("SHOP_IN"), SHOP_OUT = C("SHOP_OUT"), SPAWN_MIN = C("SPAWN_MIN"), SPAWN_MAX = C("SPAWN_MAX"), DESPAWN = C("DESPAWN");
@@ -68,6 +73,10 @@ namespace HardGraft.Game.People
         Rng rng = new Rng(77);
         /// <summary>Its own dice, so the street folk never shift loot or a fight (World.folkRng).</summary>
         Rng folkRng = new Rng(4242);
+        /// <summary>And the workers' own, for the same reason.</summary>
+        Rng workRng = new Rng((uint)(Environment.TickCount * 31 + 7));
+        /// <summary>A patrol's on, or there's an officer near enough to see.</summary>
+        public bool Patrolled => footPatrol || civilians.Any(c => c.job == "police" && (c.at - Ctx.PlayerPos).sqrMagnitude < 25 * 25);
         int nextId = 50000;
         public int frame { get; private set; }
         float acc;
@@ -273,9 +282,11 @@ namespace HardGraft.Game.People
                 if (known && calm && nearMe && frame % 15 == c.b.id % 15 && c.brain.temper != "steady" && c.brain.activity != "flee" && Math.Abs(c.b.x - pl.x) < 2.4 && Math.Abs(c.b.z - pl.y) < 1.6) c.brain.react(pl.x, frame);
                 if (c.brain.seek != null) { c.brain.seek.x = pl.x; c.brain.seek.z = pl.y; }
                 if (nearMe || c.addictSince >= 0) folk(c, pl, calm);
-                Stop(c);
+                if (c.who == null && c.job == null) Stop(c); else if (c.job != null && calm && c.stopping == null) Workers.Tick(c, frame, workRng.Next); Live(c, pl, calm);
                 c.brain.think(frame);
             }
+            if (squareUp != null) { var c = squareUp; squareUp = null; if (civilians.Contains(c)) Mugs.Square(c); }
+            Natter(); Ringing(); SayDue(); Patrol(calm);
 
             foreach (var c in civilians)
             {
@@ -301,10 +312,12 @@ namespace HardGraft.Game.People
                 // Gone into a shop: through the door and off the street.
                 if (c.brain.arrived)
                 {
+                    GoneIn(c);
                     foreach (var o in civilians) if (o.brain.follow == c.brain) o.brain.parted();
                     remove(i);
                     continue;
                 }
+                if (c.home && c.brain.standAt == null && !Seen(c.at, 1)) { remove(i); continue; }
                 if ((c.b.x <= c.way.MinX + 0.3 && c.brain.dir < 0) || (c.b.x >= c.way.MaxX - 0.3 && c.brain.dir > 0)) if (EndOfWay(c)) remove(i);
             }
 
@@ -313,7 +326,7 @@ namespace HardGraft.Game.People
                 foreach (var c in civilians)
                 {
                     var br = c.brain;
-                    if (c.crossTo != null || br.activity != "walk" || br.goal != null || br.standAt != null || br.follow != null || br.kind == "addict") continue;
+                    if (c.crossTo != null || br.activity != "walk" || br.goal != null || br.standAt != null || br.follow != null || br.kind == "addict" || c.job != null || c.who != null) continue;
                     foreach (var d in c.way.Doors)
                     {
                         double ahead = (d.x - c.b.x) * br.dir;
@@ -496,7 +509,7 @@ namespace HardGraft.Game.People
             }
             Walkway best = null;
             double bx = 0;
-            float bd = 22;
+            float bs = float.MaxValue;
             var from = c.at + Vector3.up;
             foreach (var w in ways)
             {
@@ -507,19 +520,19 @@ namespace HardGraft.Game.People
                 {
                     var to = w.World(x, w.lanes[0]);
                     float d = Vector3.Distance(to, c.at);
-                    if (d >= bd || d < 0.2f) continue;
+                    if (d < 0.2f || d >= 22) continue; float score = Suits(c, w, x, d); if (score >= bs) continue;
                     // On, not back past where they came from.
                     if (Vector3.Dot(to - c.at, c.way.Along(c.b.x) * c.brain.dir) < -4) continue;
                     if (Physics.Linecast(from, to + Vector3.up, Ctx.world.solid, QueryTriggerInteraction.Ignore)) continue;
-                    bd = d; best = w; bx = x;
+                    bs = score; best = w; bx = x;
                 }
             }
-            if (best == null || (c.brain.activity != "flee" && rng.Next() < 0.15))
+            if (best == null || (c.brain.activity != "flee" && c.errand?.to == null && rng.Next() < 0.15))
             {
                 c.brain.dir = -c.brain.dir;
                 return false;
             }
-            int dir = bx < best.MinX + 1 ? 1 : bx > best.MaxX - 1 ? -1 : rng.Next() < 0.5 ? 1 : -1;
+            int dir = c.errand?.to != null ? Nearer(best, bx, c.errand.to.Value) : bx < best.MinX + 1 ? 1 : bx > best.MaxX - 1 ? -1 : rng.Next() < 0.5 ? 1 : -1;
             double z = best.lanes[(int)(rng.Next() * best.lanes.Length)];
             var mate = c.brain.friend != null ? civilians.FirstOrDefault(q => q.b == c.brain.friend) : null;
             Send(c, best, bx, z, dir);
@@ -529,7 +542,7 @@ namespace HardGraft.Game.People
 
         static void Send(Ped c, Walkway to, double x, double z, int dir)
         {
-            c.brain.release();
+            c.brain.release(); c.last = c.way;
             c.crossTo = to; c.crossX = x; c.crossZ = z; c.crossDir = dir;
         }
 
@@ -577,23 +590,29 @@ namespace HardGraft.Game.People
         void spawn(bool arriving)
         {
             if (ways.Count == 0) return;
+            if (ComeOut()) return;
             var me = Ctx.PlayerPos;
+            string work = null;
             float near = Indoors ? (arriving ? 3 : 6) : Settings.spawnNear, far = Indoors ? 200 : Settings.spawnFar;
             for (int attempt = 0; attempt < 10; attempt++)
             {
                 var way = PickWay();
                 double x, z;
                 Hotspot spot = null;
+                string job = Indoors ? null : work ??= Workers.Pick(workRng.Next, civilians, footPatrol) ?? "";
+                if (job == "") job = null;
                 // Some are out for the bus: a stop anywhere about, not only on the pavement that came up.
-                if (!Indoors && rng.Next() < 0.2)
+                if (!Indoors && ((rng.Next() < 0.2 && job == null) || Workers.At(job) == "queue"))
                 {
                     int seen = 0;
                     foreach (var w in ways) foreach (var h in w.hotspots) if (h.kind == "queue" && h.taken < h.slots && InRange(w.World(h.x, h.z), me, near, far, arriving) && rng.Next() * ++seen < 1) { way = w; spot = h; }
                 }
                 (double x, double z)? door = null;
                 var free = way.hotspots.Where(h => h.taken < h.slots && InRange(way.World(h.x, h.z), me, near, far, arriving)).ToList();
-                if (spot == null && free.Count > 0 && rng.Next() < 0.5) spot = free[(int)(rng.Next() * free.Count)];
-                if (spot == null && rng.Next() < SHOP_OUT)
+                if (Workers.At(job) == "door" && (spot = Workers.Post(way, workRng.Next)) == null) { if (attempt > 6) work = ""; continue; }
+                if (spot != null && spot.kind == "work" && !InRange(way.World(spot.x, spot.z), me, near, far, arriving)) continue;
+                if (spot == null && job == null && free.Count > 0 && rng.Next() < 0.5) spot = free[(int)(rng.Next() * free.Count)];
+                if (spot == null && job == null && rng.Next() < SHOP_OUT)
                 {
                     // Out of a shop door, near enough to see them step out: they come through it, so being seen is fine.
                     var doors = way.Doors.Where(d => { float q = Vector3.Distance(way.World(d.x, d.z), me); return q > 2.5f && q < 60; }).ToList();
@@ -610,10 +629,12 @@ namespace HardGraft.Game.People
                 if (spot?.kind != "sit" && way.Blocked(x, z, 0.3)) continue;
                 var at = way.World(x, z);
                 if (civilians.Any(o => (o.at - at).sqrMagnitude < 0.8f * 0.8f)) continue;
-                var c = Make(way, x, z, null);
+                string wear = Workers.Wears(job, workRng.Next());
+                // The bus queue's for people catching one, and a bench for whoever's time is their own.
+                var c = Make(way, x, z, job == null ? null : "ordinary", job, wear);
                 if (c == null) return;
                 var br = c.brain;
-                if (spot != null) br.claim(spot, spot.taken, frame);
+                if (spot != null) { br.claim(spot, spot.taken, frame); if (spot.kind == "work") br.until = frame + 60 * Workers.Stay(job, workRng.Next); }
                 else if (door != null)
                 {
                     br.dir = rng.Next() < 0.5 ? 1 : -1;
@@ -621,13 +642,13 @@ namespace HardGraft.Game.People
                 }
                 if (Ctx.areas.FightOn) br.react(way.Local(me).x, frame);
                 // Some are out together: a friend walking alongside, at their pace.
-                if (spot == null && door == null && br.kind != "addict" && civilians.Count < Cap() && rng.Next() < PAIR_SHARE)
+                if (spot == null && door == null && br.kind != "addict" && civilians.Count < Cap() + (job != null ? 1 : 0) && (job != null ? Workers.Pairs(job) : rng.Next() < PAIR_SHARE))
                 {
                     int side = z + 0.58 < way.lanes[way.lanes.Length - 1] + 0.3 ? 1 : -1;
                     double z2 = z + side * 0.58;
                     if (!way.Blocked(x, z2, 0.3) && z2 < way.civMaxZ && z2 > way.MinZ + 0.25)
                     {
-                        var c2 = Make(way, x, z2, br.kind == "rough" ? "rough" : "ordinary");
+                        var c2 = Make(way, x, z2, br.kind == "rough" ? "rough" : "ordinary", job, job == "works" ? Workers.Wears(job, workRng.Next()) : wear, Mate(c));
                         if (c2 != null)
                         {
                             c2.b.stroll = c.b.stroll;
@@ -662,12 +683,13 @@ namespace HardGraft.Game.People
 
         static double Weight(Walkway w) => w.Length * (w is StreetWay ? 2.5 : 1) * Math.Max(1, Density(w.area));
 
-        Ped Make(Walkway way, double x, double z, string kind)
+        Ped Make(Walkway way, double x, double z, string kind, string job = null, string wear = null, Person who = null)
         {
             int seed = (int)Math.Floor(rng.Next() * 1e6);
+            who ??= Cast(job, way.World(x, z), way.area, roughShare > 0 && rng.Next() < roughShare); if (who != null) seed = 7000 + who.id;
             var r = new Rng((uint)seed);
             // One of the regulars: somebody not about already, if there is one.
-            var look = PeopleLooks.Passer(Looks, seed, l => !about.Contains(l)) ?? PeopleLooks.Passer(Looks, seed);
+            var look = who?.look ?? PeopleLooks.Passer(Looks, seed, l => !about.Contains(l)) ?? PeopleLooks.Passer(Looks, seed);
             if (look == null) return null;
             // Who they are (streetFolk.ts), from their own seed so it never shifts anyone else's walk.
             kind ??= !PeopleGlue.EssentialDone ? "ordinary"
@@ -675,7 +697,7 @@ namespace HardGraft.Game.People
                 : PeopleData.hash01("addict:" + seed) < addictShare ? "addict"
                 : StreetFolk.folkKind(way.district, PeopleData.hash01("folk:" + seed));
             var (lo, hi) = StreetFolk.STROLL(kind);
-            var c = new Ped { way = way, look = look };
+            var c = new Ped { way = way, look = look, job = job, roundX = x, who = who };
             if (pool.TryGetValue(look, out var spare) && spare.Count > 0)
             {
                 (c.f, c.view, c.mover) = spare.Pop();
@@ -693,9 +715,13 @@ namespace HardGraft.Game.People
                 c.view = HumanRigView.Create(c.f, look.entry.prefab, look.entry.info.text);
                 c.view.transform.SetParent(root, true);
             }
+            if (who != null) { c.f.name = who.name; c.view.Dress(who.Dressed(c.view.Own, wear, GameClock.clockOf(), Rain)); } else { var names = PeopleGlue.GruntNames(look.Female); c.f.name = names[c.f.id % names.Length]; c.view.Wear(wear); }
             c.b = new CivBody { id = c.f.id, x = x, z = z, stroll = lo + r.Next() * (hi - lo) };
+            if (job != null) c.b.stroll *= Workers.Pace(job);
             c.brain = new CivilianBrain(c.b, c, r, way.lanes, "walk", () => c.way.bodies, way.civMaxZ) { kind = kind };
-            c.at = c.prevAt = way.World(x, z);
+            // Trouble's an officer's business: they don't run from it.
+            if (job == "police") c.brain.temper = "nosy"; else if (job == "guard") c.brain.temper = "steady";
+            c.at = c.prevAt = way.World(x, z); SetOff(c, c.at);
             var fwd = way.Along(x) * c.brain.dir;
             c.f.fwd = new V2(fwd.x, fwd.z);
             Place(c, c.at);
@@ -944,7 +970,7 @@ namespace HardGraft.Game.People
             float bd = 1.05f;
             foreach (var c in civilians)
             {
-                if (c.mugged || c.brain.activity == "flee" || c.crossTo != null) continue;
+                if (c.mugged || c.brain.activity == "flee" || c.crossTo != null || c.job == "police") continue;   // nobody mugs a copper
                 float d = Vector3.Distance(c.at, me);
                 if (d >= bd || Physics.Linecast(me + Vector3.up, c.at + Vector3.up, Ctx.world.solid, QueryTriggerInteraction.Ignore)) continue;
                 best = c;
@@ -959,10 +985,10 @@ namespace HardGraft.Game.People
             if (Ctx.areas.Peeking || Ctx.Player.IsKO || GameSession.Locked || PeopleGlue.Busy || Fighting) yield break;
             Ped addict = null;
             foreach (var c in civilians) if (c.addictSince >= 0 && Vector3.Distance(c.at, near) <= 1.5f) { addict = c; break; }
-            var mug = addict == null ? FindMuggable(near) : null;
+            var mug = addict == null && stop == null ? FindMuggable(near) : null;
             if ((addict == null && mug == null) || Ctx.areas.SomethingToUse()) yield break;
             if (addict != null) yield return new WorldInteraction { at = addict.at, what = "Talk to " + addict.look.Him + ": after money or gear", verb = "Talk", use = () => FolkUI.OpenAddict(Ctx, this, addict) };
-            else yield return new WorldInteraction { at = mug.at, what = "Mug " + mug.look.Him, verb = "Mug", use = () => Mugs.mug(mug) };
+            else yield return new WorldInteraction { at = mug.at, what = "Mug " + Known(mug), verb = "Mug", use = () => Mugs.mug(mug) };
         }
 
     }

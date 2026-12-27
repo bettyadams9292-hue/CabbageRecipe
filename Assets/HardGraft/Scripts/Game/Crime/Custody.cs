@@ -36,6 +36,7 @@ namespace HardGraft.Game.Crime
             + (GameSession.Held != null && GameSession.Held.stolen ? CrimeHost.Value(GameSession.Held.id) : 0);
 
         /// <summary>A blade (knife, machete, a broken bottle) is something you're carrying, not just something you're holding.</summary>
+        public static bool Blade(string id) => id != null && isBlade(id);
         static bool isBlade(string id)
         {
             var w = ItemData.Get(id)?.weapon;

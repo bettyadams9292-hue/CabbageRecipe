@@ -81,6 +81,8 @@ namespace HardGraft.Game.Crime
                 var spot = door != null ? door.Value + new Vector2((i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.8f, i / 2 * 0.6f) : areas.ArriveSpot(i, ARRIVE);
                 var f = areas.SpawnCard("police:" + cop.name, c, areas.HereFrame.World(spot.x, spot.y), "police");
                 f.tag = "Police";
+                // In uniform, whoever they're drawn as.
+                foreach (var a in s.Ctx.world.Actors) if (a.fighter == f && a.human != null) a.human.Wear("police");
                 foreach (var m in PoliceForce.officerMods(heat, you.stats, manhunt)) f.stats.AddModifier(m);
                 f.vitals.health = f.vitals.MaxHealth;
                 copOf[f] = cop;
@@ -91,6 +93,18 @@ namespace HardGraft.Game.Crime
             bool talk = !more && !areas.FightOn && !you.IsKO;
             s.P.save.police.known.TryGetValue(lead.name, out var known);
             s.PoliceArrived(n, lead.name, known, talk, more, manhunt, leadF);
+        }
+
+        /// <summary>Officers who were on the street already, at you (Pedestrians.Patrol): the same as the ones who're sent for, from here on.</summary>
+        public void StepIn(IReadOnlyList<(Fighter f, Cop cop)> lot, bool talk)
+        {
+            var you = s.Ctx.Player; bool manhunt = s.P.manhunt; bool more = officers.Count > 0;
+            foreach (var (f, cop) in lot)
+            {
+                s.TurnHostile(f, "police", "police"); f.name = cop.name; f.tag = "Police"; foreach (var m in PoliceForce.officerMods(s.P.save.heat, you.stats, manhunt)) f.stats.AddModifier(m);
+                f.vitals.health = f.vitals.MaxHealth; copOf[f] = cop; officers.Add(f);
+            }
+            spawned = true; if (due != null && !manhunt) due = null; s.P.save.police.known.TryGetValue(lot[0].cop.name, out var known); s.PoliceArrived(lot.Count, lot[0].cop.name, known, talk, more, manhunt, lot[0].f);
         }
 
         public int bungPrice() => Cops.bungPrice(s.P.save.heat, Mathf.Max(1, standing().Count()));

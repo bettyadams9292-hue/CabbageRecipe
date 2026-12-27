@@ -16,11 +16,11 @@ namespace HardGraft.People
     public static partial class UmaKit
     {
         const string NAME = "kit ";
-        static readonly string[] Hats = { "cap", "beanie", "bucket_hat", "flat_cap", "headguard" };
-        static readonly string[] Made = Hats.Concat(new[] { "sunglasses", "glasses", "snood", "chain", "watch", "ring", "earring", "belt", "wraps" }).ToArray();
+        static readonly string[] Hats = new[] { "cap", "beanie", "bucket_hat", "flat_cap", "headguard" }.Concat(Uniforms.Hats).ToArray();
+        static readonly string[] Made = Hats.Concat(new[] { "sunglasses", "glasses", "snood", "chain", "watch", "ring", "earring", "belt", "wraps" }).Concat(Uniforms.Kit).ToArray();
         /// <summary>For the people tools: what was measured.</summary>
         public static Action<string> Tell;
-        static readonly string[] Trousers = { "chinos", "jeans", "joggers", "leggings", "shorts" };
+        static readonly string[] Trousers = { "chinos", "jeans", "joggers", "leggings", "shorts", "cargos", "bottoms", "trackies" };
         public static string Hat(Appearance a) => a.accessories == null ? null : Hats.FirstOrDefault(a.accessories.Contains);
 
         // ------------------------------------------------------------------ the body, measured
@@ -134,14 +134,17 @@ namespace HardGraft.People
             public Piece Sheet(int nu, int nw, bool loop, Func<float, float, Vector3> at, Func<Vector3, Vector3> face, float tileU = 20, float tileW = 6)
             {
                 var p = new Vector3[nu + 1, nw + 1]; for (int i = 0; i <= nu; i++) for (int j = 0; j <= nw; j++) p[i, j] = i == nu && loop ? p[0, j] : at(i / (float)nu, j / (float)nw);
+                // Where a crown closes, it closes on one point.
+                bool shut = false; if (loop && nw > 3) { var mid = Vector3.zero; for (int i = 0; i < nu; i++) mid += p[i, nw] / nu; float far = 0; for (int i = 0; i < nu; i++) far = Mathf.Max(far, (p[i, nw] - mid).magnitude); float wide = 0; for (int i = 0; i < nu; i++) wide = Mathf.Max(wide, (p[i, nw / 2] - p[0, nw / 2]).magnitude); if (far < 0.010f && wide > 0.06f) { shut = true; for (int i = 0; i <= nu; i++) { p[i, nw] = mid; p[i, nw - 1] = Vector3.Lerp(p[i, nw - 1], new Vector3(p[i, nw - 1].x, mid.y, p[i, nw - 1].z), 0.6f); } } }
                 var q = new Vector3[nu + 1, nw + 1]; float sum = 0;
                 for (int i = 0; i < nu; i++) for (int j = 0; j < nw; j++)
                 {
                     var c = Vector3.Cross(p[i, j + 1] - p[i, j], p[i + 1, j] - p[i, j]) + Vector3.Cross(p[i + 1, j] - p[i + 1, j + 1], p[i, j + 1] - p[i + 1, j + 1]);
                     q[i, j] += c; q[i + 1, j] += c; q[i, j + 1] += c; q[i + 1, j + 1] += c; sum += Vector3.Dot(c, face((p[i, j] + p[i + 1, j + 1]) / 2));
                 }
+                if (shut) { var all = Vector3.zero; for (int i = 0; i <= nu; i++) all += q[i, nw]; for (int i = 0; i <= nu; i++) q[i, nw] = all; }
                 float flip = sum < 0 ? -1 : 1; if (loop) for (int j = 0; j <= nw; j++) q[0, j] = q[nu, j] = q[0, j] + q[nu, j]; int b = v.Count;
-                for (int i = 0; i <= nu; i++) for (int j = 0; j <= nw; j++) { v.Add(p[i, j]); n.Add(q[i, j].normalized * flip); uv.Add(new Vector2(i / (float)nu * tileU, j / (float)nw * tileW)); }
+                for (int i = 0; i <= nu; i++) for (int j = 0; j <= nw; j++) { v.Add(p[i, j]); n.Add((q[i, j] * 1e7f).normalized * flip) /* tiny ones too: Unity calls anything under a hundredth of a millimetre nothing */; uv.Add(new Vector2(i / (float)nu * tileU, j / (float)nw * tileW)); }
                 for (int i = 0; i < nu; i++) for (int j = 0; j < nw; j++)
                 {
                     int a = b + i * (nw + 1) + j, c = a + nw + 1; if (flip > 0) t.AddRange(new[] { a, a + 1, c, c, a + 1, c + 1 }); else t.AddRange(new[] { a, c, a + 1, c, c + 1, a + 1 });
@@ -169,6 +172,7 @@ namespace HardGraft.People
                 for (int k = 0; k < prof.Length - 1; k++) { if (prof[k] == prof[k + 1]) continue; var a = prof[k]; var c = prof[k + 1]; Sheet(28, 1, true, (u, w) => { var z = Vector2.Lerp(a, c, w); float g = u * Mathf.PI * 2; return at + q * new Vector3(Mathf.Cos(g) * z.x, z.y, Mathf.Sin(g) * z.x); }, p => p - at - axis.normalized * thick * 0.4f); }
                 return this;
             }
+            public string Wrong { get { int i = v.FindIndex(q => float.IsNaN(q.x + q.y + q.z) || float.IsInfinity(q.x + q.y + q.z)); return i < 0 ? null : "point " + i + " of " + v.Count + " is nowhere"; } }
             public Mesh Mesh() { var m = new Mesh { name = "kit", hideFlags = HideFlags.DontSave }; if (v.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateTangents(); m.RecalculateBounds(); return m; }
         }
 
@@ -212,7 +216,7 @@ namespace HardGraft.People
         }
 
         static void Hang(Shape s, string bone, string name, Piece p, Material m)
-        {
+        { string wrong = p.Wrong; if (wrong != null) Debug.LogWarning("[HG] kit " + name + " on " + bone + ": " + wrong);
             if (!s.b.TryGetValue(bone, out var on) || on == null) return;
             var go = new GameObject(NAME + name) { layer = s.me.gameObject.layer, hideFlags = Application.isPlaying ? HideFlags.None : HideFlags.DontSave }; go.transform.SetParent(s.me, false); go.transform.SetParent(on, true);
             go.AddComponent<MeshFilter>().sharedMesh = p.Mesh(); go.AddComponent<MeshRenderer>().sharedMaterial = m; go.AddComponent<Scrap>();
@@ -230,14 +234,14 @@ namespace HardGraft.People
             // The hair's own swell, in case it had a hat on before.
             foreach (var r in me.GetComponentsInChildren<SkinnedMeshRenderer>()) foreach (var m in r.sharedMaterials) if (m != null && m.name.Contains("Hair") && m.HasProperty("_Displace")) m.SetFloat("_Displace", a != null && a.hair == "crop" ? 0.009f : 0.005f);   // the crop lies so close the scalp shows through it
             if (a?.accessories == null || !a.accessories.Any(Made.Contains)) return;
-            var watch = System.Diagnostics.Stopwatch.StartNew(); bool Has(string x) => a.accessories.Contains(x); var s = Shape.Of(b, me, Has("wraps") || Has("watch") || Has("ring"), Has("chain") || Has("snood") || Has("belt")); if (s == null) return; Tell?.Invoke($"measuring took {watch.ElapsedMilliseconds} ms\n" + s.Say());
+            var watch = System.Diagnostics.Stopwatch.StartNew(); bool Has(string x) => a.accessories.Contains(x); var s = Shape.Of(b, me, Has("wraps") || Has("watch") || Has("ring"), Has("chain") || Has("snood") || Has("belt") || Uniforms.Kit.Any(Has)); if (s == null) return; Tell?.Invoke($"measuring took {watch.ElapsedMilliseconds} ms\n" + s.Say());
             var cloth = UmaLook.Hex(a.headColour, "#2b2e35"); string hat = Hat(a);
             if (Has("wraps")) { watch.Restart(); Wraps(s); Tell?.Invoke($"wraps took {watch.ElapsedMilliseconds} ms"); } watch.Restart();
             if (hat == "beanie") Beanie(s, cloth); else if (hat == "cap") Cap(s, cloth); else if (hat == "bucket_hat") Bucket(s, cloth); else if (hat == "flat_cap") Flat(s, UmaLook.Hex(a.headColour, "#4a4038")); else if (hat == "headguard") Guard(s, UmaLook.Hex(a.headColour, "#9b1c1c"));
             if (Has("snood")) Snood(s, UmaLook.Hex(a.headColour, "#1b1d22"), Has("sunglasses") || Has("glasses"), hat != null);
             if (Has("sunglasses")) Glasses(s, true, hat == "beanie"); else if (Has("glasses")) Glasses(s, false, hat == "beanie");
             var metal = a.chainColour == "silver" ? new Color(0.82f, 0.83f, 0.85f) : new Color(0.95f, 0.72f, 0.32f);
-            if (Has("chain")) Chain(s, metal); if (Has("watch")) Watch(s); if (Has("ring")) Ring(s, metal); if (Has("earring")) Earring(s, metal, a.body == "female"); if (Has("belt")) Belt(s); Tell?.Invoke($"the rest took {watch.ElapsedMilliseconds} ms");
+            if (Has("chain")) Chain(s, metal); if (Has("watch")) Watch(s); if (Has("ring")) Ring(s, metal); if (Has("earring")) Earring(s, metal, a.body == "female"); if (Has("belt")) Belt(s); Work(s, a, hat); Tell?.Invoke($"the rest took {watch.ElapsedMilliseconds} ms");
         }
 
         // ------------------------------------------------------------------ hats

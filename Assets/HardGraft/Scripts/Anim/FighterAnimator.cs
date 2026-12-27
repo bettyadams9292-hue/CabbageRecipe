@@ -254,9 +254,21 @@ namespace HardGraft.Anim
 
         /// <summary>How far through what it's doing the body is to be, seconds, when something else is keeping time (a rep in a workout); null: it goes by itself.</summary>
         public double? activityAt;
+        /// <summary>How far down the hips are for what is kept to its keyed pose (activityPoses.ts): without it, someone sat on a bench floats over it.</summary>
+        static Pose Low(string act, Pose p)
+        {
+            if (p == null) return null;
+            switch (act)
+            {
+                case "sit": case "sit_back": case "sit_phone": case "sit_talk": case "sit_arms": case "sit_drink": case "sit_edge": case "eat": p.drop = 0.47; break;
+                case "cycle": p.drop = 0.32; break; case "lie": p.drop = 0.31; break;
+            }
+            return p;
+        }
+
         Pose Activity(double time)
         {
-            if (activityAt.HasValue && f.activity != null && !f.IsKO) return Mocap.ActivityClipPose(f.activity, activityAt.Value, m, null);
+            if (activityAt.HasValue && f.activity != null && !f.IsKO) return Low(f.activity, Mocap.ActivityClipPose(f.activity, activityAt.Value, m, null));
             bool still = Math.Sqrt(vx * vx + vz * vz) < 0.15;
             string act = f.activity ?? (still && f.IsFree ? f.ambientPose : null);
             if (act == null || f.IsKO) return null;
@@ -266,7 +278,7 @@ namespace HardGraft.Anim
                 var p = Mocap.Pose(ara[f.id % ara.Length], time + (f.id % 11) * 0.53, m);
                 if (p != null) return p;
             }
-            return Mocap.ActivityClipPose(act, time + (f.id % 7) * 0.37, m, null);
+            return Low(act, Mocap.ActivityClipPose(act, time + (f.id % 7) * 0.37, m, null));
         }
 
         // ---- walking about: the foot on the ground stays where it was put ----

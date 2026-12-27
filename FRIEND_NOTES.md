@@ -24,8 +24,20 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
 - After adding or deleting anything in `Assets/UMA` or `People/Clothes`, run **Hard Graft > People > Rebuild UMA's index**, or people come out undressed.
 - After changing the cut of a garment, run **Hard Graft > People > Hide the skin under clothes**.
 
-### Not done yet
-- Passers-by, opponents and bosses still have the old bodies. Tattoos, arm scars and accessories don't show on the new body yet.
+### Clothes, uniforms and working people (27 Dec 2026)
+- **New cloth shader** (`People/Resources/People/HardGraftCloth.shader`): denim, fleece, twill, knit and leather have their own weave and creases close up.
+- **Every top recut to fit the body** (`People/Editor/Tailor.cs`, `ClothesRack.cs`), with proper collars, hoods, ribbed necks and zips. All paintwork is ours, with no real brand's marks.
+- **Heavy builds** carry their weight like real people: belly, back, arms, neck and jaw.
+- **19 uniforms**, for men and women: police, paramedics, firefighters, posties, couriers, bus drivers, street and road crews, builders, engineers, wardens and guards (`Look/Uniforms.cs`).
+- **Passers-by have names, jobs, tempers and days of their own** (`People/Lives`). Police can stop and search you; posties can be robbed.
+
+Tested: all 36 outfits and 38 uniformed people looked at one by one, standing. In the street: 45 checks passed, 61 frames a second in the editor.
+Still in progress: people's lives (24 checks passed, 2 failed: some have no name at 3 in the morning, and nobody minds being walked into).
+Not tested yet: stop and search, robbing posties, the new clothes on people running and fighting.
+Known faults: the tallest men stand 4 to 5 cm into the ground; most people look the same age (next job).
+
+### Who does what (from the game's owner, 27 Dec 2026)
+Animation, mechanics and everything to do with NPCs are Derek's side. The world and vehicles are Leeko's. The two are merged only when Leeko says so, once Derek's side is finished.
 
 ## Job 1: bosses
 
@@ -189,6 +201,24 @@ everyone. The dogs' import settings are in their `.meta` files instead.
 ## Speed (in the editor, 26 Dec 2026)
 With the new heads, coats and lead: standing 57 frames a second, walking 54, Micky's fight 54. A dog costs about 0.6 ms, mostly fur (`DogView.FurNear`), and its lead about 1.4 ms (it was 10 before it was tightened up). The street makes 6,500 to 7,000 draw calls, which is where time could be saved
 (buildings and street furniture, so yours). No build has been measured. Test: `DogPlayTest.Run(folder, "speed")`.
+
+## Crews for your vehicles (planned, 27 Dec 2026)
+We're making uniformed people to match your vehicle list. Vehicles stay yours: nothing in Traffic has been touched. The uniforms carry plain words only, no real force's, service's or firm's badge or name; the marked vehicles want doing the same way, so they match.
+
+| Your vehicle | Our crew | Uniform |
+|---|---|---|
+| Marked response estate, police SUV, police van | two police officers | black top, police vest with chequers, or the yellow police coat |
+| Unmarked police vehicle | plain clothes | everyday clothes with a police vest over |
+| Emergency ambulance, rapid-response car | paramedics (two, or one in the car) | green shirt and trousers, or the yellow ambulance coat |
+| Fire engine, fire support vehicle | firefighters | fire coat and trousers with yellow and silver tape, helmet |
+| Refuse lorry | council crew, three | orange council coat or vest, work trousers |
+| Highways van, road maintenance truck, gritter | road workers | orange hi-vis, work trousers, hard hat |
+| Breakdown recovery truck, utility van | mechanic or engineer | yellow hi-vis vest or coat, work trousers |
+| Sprinter, Crafter, Transit, Transporter, Vivaro, Trafic | courier drivers | courier shirt or coat, parcel |
+| Caddy, Berlingo, Partner, Transit Connect | posties or tradespeople | post shirt or coat and bag, or work clothes |
+| All eight buses | bus drivers | shirt and tie |
+
+They walk the pavements on their own until the vehicles are in. To pair them up we'll need from you, per vehicle: where the driver's door and any crew doors are (metres from its middle), where the seats are, and something to say it has parked up.
 
 ## Changes wanted in your files
 **First: the game can't be built until this is done.** `Scripts/Game/Validation/RecoveryCheck.Living.cs` is test code but isn't marked editor-only, so a real build stops with 71 errors. Put `#if UNITY_EDITOR` on its

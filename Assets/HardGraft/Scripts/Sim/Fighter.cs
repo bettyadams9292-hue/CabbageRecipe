@@ -80,7 +80,7 @@ namespace HardGraft.Sim
         public const float SQUARE_UP_RANGE = 6f;
 
         public readonly int id;
-        public readonly string name;
+        public string name;
         public string tag;
         public bool background;
         public string team;

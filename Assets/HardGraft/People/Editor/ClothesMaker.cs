@@ -42,6 +42,7 @@ namespace HardGraft.People
             var front = Front(said);
             foreach (var (name, from, cloth, dye) in List)
             {
+                if (ClothesRack.Names.Contains(name) && AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(DIR + name + ".asset") != null) continue; // painted properly since: ClothesRack makes it
                 var src = Find<UMAWardrobeRecipe>(from) ?? AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(DIR + name + ".asset"); /* UMA's printed originals aren't kept: ours carries the cut on */ if (src == null) { said.Add("no recipe " + from); continue; }
                 var png = DIR + "hg_" + cloth + "_D.png"; var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(png); if (tex == null) { said.Add("no cloth " + png); continue; }
                 var j = JObject.Parse(src.recipeString); var colours = (JArray)j["fColors"]; int n = 0;
@@ -93,7 +94,7 @@ namespace HardGraft.People
         public static string Hides()
         {
             var said = new List<string>(); var ix = UMAAssetIndexer.Instance;
-            var ours = List.Select(l => AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(DIR + l.name + ".asset")).Where(r => r != null && r.compatibleRaces.Count > 0);
+            var ours = List.Select(l => l.name).Concat(ClothesRack.Names).Distinct().Select(n => AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(DIR + n + ".asset")).Where(r => r != null && r.compatibleRaces.Count > 0);
             foreach (var g in ours.GroupBy(r => r.compatibleRaces[0]))
             {
                 var race = ix.GetAsset<RaceData>(g.Key); if (race == null) { said.Add("no race " + g.Key); continue; }
@@ -182,8 +183,11 @@ namespace HardGraft.People
         public static string Index()
         {
             var ix = UMAAssetIndexer.Instance; if (ix == null) return "no index";
-            ix.Clear(); ix.BuildStringTypes(); ix.AddEverything(false); Make(); // UMA's own sweep leaves ours out, and everyone would come out undressed
-            return $"{ix.GetAssetItems<RaceData>().Count} races, {ix.GetAssetItems<SlotDataAsset>().Count} slots, {ix.GetAssetItems<OverlayDataAsset>().Count} overlays, {ix.GetAssetItems<UMAWardrobeRecipe>().Count} recipes";
+            ix.Clear(); ix.BuildStringTypes(); ix.AddEverything(false);
+            foreach (var g in AssetDatabase.FindAssets("t:SlotDataAsset", new[] { "Assets/HardGraft/People" })) { var a = AssetDatabase.LoadAssetAtPath<SlotDataAsset>(AssetDatabase.GUIDToAssetPath(g)); if (a != null) ix.EvilAddAsset(typeof(SlotDataAsset), a); }
+            foreach (var g in AssetDatabase.FindAssets("t:MeshHideAsset", new[] { "Assets/HardGraft/People" })) { var a = AssetDatabase.LoadAssetAtPath<MeshHideAsset>(AssetDatabase.GUIDToAssetPath(g)); if (a != null) ix.EvilAddAsset(typeof(MeshHideAsset), a); }
+            Make(); ClothesRack.Make(); // UMA's own sweep leaves ours out, and everyone would come out undressed
+            return $"{ix.GetAssetItems<RaceData>().Count} races, {ix.GetAssetItems<SlotDataAsset>().Count} slots, {ix.GetAssetItems<OverlayDataAsset>().Count} overlays, {ix.GetAssetItems<UMAWardrobeRecipe>().Count} recipes, {ix.GetAssetItems<MeshHideAsset>().Count} hides";
         }
 
         public static string About(string overlay)

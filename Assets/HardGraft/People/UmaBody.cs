@@ -90,7 +90,7 @@ namespace HardGraft.People
             uma.Clear();
             foreach (var t in transform.GetComponentsInChildren<Transform>(true)) if (!uma.ContainsKey(t.name)) uma[t.name] = t;
             if (rest.Count == 0) foreach (var kv in uma) rest[kv.Key] = kv.Value.localRotation;
-            measured = false; swell = true;
+            UmaCloth.Weave(d, rig != null ? rig.name : name); measured = false; swell = true;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { r.updateWhenOffscreen = false; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
         }
 
@@ -124,7 +124,7 @@ namespace HardGraft.People
             var me = transform; me.localScale = Vector3.one; me.SetPositionAndRotation(rig.transform.position, rig.transform.rotation);
             foreach (var kv in rest) if (uma.TryGetValue(kv.Key, out var t)) t.localRotation = kv.Value;
             Face.Take(uma, rest, me.rotation);
-            if (swell) { swell = false; UmaMuscles.Apply(uma, me.rotation, grown); var clock = System.Diagnostics.Stopwatch.StartNew(); UmaKit.Put(uma, me, look); PeopleBridge.Said?.Invoke($"fitted {rig.name}: {string.Join(" ", look.accessories ?? new List<string>())} {clock.Elapsed.TotalMilliseconds:0} ms"); }
+            if (swell) { swell = false; UmaMuscles.Apply(uma, me.rotation, grown); var clock = System.Diagnostics.Stopwatch.StartNew(); UmaKit.Put(uma, me, look); var grip = UmaKit.Grip(look); if (grip.left >= 0) gripL = grip.left; if (grip.right >= 0) gripR = grip.right; PeopleBridge.Said?.Invoke($"fitted {rig.name}: {string.Join(" ", look.accessories ?? new List<string>())} {clock.Elapsed.TotalMilliseconds:0} ms"); }
             var back = Quaternion.Inverse(me.rotation);
             Quaternion Rest(Transform t) => back * t.rotation;
             Vector3 At(string n) => me.InverseTransformPoint(U(n).position);
