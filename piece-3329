@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace HardGraft.Game.TownPlan
+{
+    /// <summary>
+    /// Library models ready to stand in the town many times over: their meshes with one placing each, instead of a copy of
+    /// the whole imported family tree. Front to +Z, base at 0, centred, real metres; a shared tint per colour variant.
+    /// </summary>
+    public static class ModelStock
+    {
+        public sealed class Part { public UnityEngine.Mesh mesh; public Material[] mats; public Vector3 at, scale; public Quaternion turn; }
+        public sealed class Model { public string id; public HGAssetLibrary.Entry entry; public Vector3 size; public readonly List<Part> parts = new List<Part>(); }
+
+        static readonly Dictionary<string, Model> models = new Dictionary<string, Model>();
+        static readonly Dictionary<(Material, Color32), Material> tints = new Dictionary<(Material, Color32), Material>();
+        static Dictionary<string, HGAssetLibrary.Entry> byId;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Forget() { models.Clear(); tints.Clear(); byId = null; }
+
+        /// <summary>Everyday names in the plan for things that aren't one library model.</summary>
+        static string Real(string id) => id switch { "bin.green" => "x8vi0erb", "bin.blue" => "6tfuhqly", "bin.trade" => Role("prop.dumpster"), "postbox" => "ns193", _ => id };
+        static string Role(string role) { var l = HGAssetLibrary.Load(); var r = l != null ? l.Role(role) : null; return r != null && r.Count > 0 ? r[0].id : ""; }
+
+        public static Model Get(string id)
+        {
+            if (models.TryGetValue(id, out var m)) return m;
+            if (id.StartsWith("made.")) return models[id] = TownKit.Make(id);
+            if (id == "bramble" || id == "crop" || id.StartsWith("container.")) return models[id] = null;   // Cover/CoverMap.cs and TownContainers see to these
+            if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.prefab != null && !byId.ContainsKey(q.id)) byId[q.id] = q; }
+            if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }
+            m = new Model { id = id, entry = e, size = e.size };
+            var norm = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale); var root = e.prefab.transform;
+            foreach (var r in e.prefab.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || !r.enabled) continue;
+                // As Instantiate leaves it: the root keeps its own turn and size too.
+                var x = norm * Matrix4x4.TRS(root.localPosition, root.localRotation, root.localScale) * root.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                m.parts.Add(new Part { mesh = f.sharedMesh, mats = r.sharedMaterials, at = x.GetColumn(3), turn = x.rotation, scale = x.lossyScale });
+            }
+            if (id == Office) Porch(m); else if (id is "1wziw98c" or "dfcrutfw" or "ns051" or "ns052") Gateway(m, -2.16f, -1.24f); else if (id == "1g4et8iu") { Slab(m, 2.30f, 0.52f, (5.24f, 0.15f, 1.95f, 2.34f), (1.5f, 0.19f, 1.5f, 2.46f)); } else if (id == "ye9tf391") { Slab(m, 2.88f, 0.16f, (1.5f, 0.13f, 2.0f, 2.98f)); }
+            return models[id] = m;
+        }
+
+        /// <summary>
+        /// Two of the terraced houses came with a melted black bar across the opening in their front wall, where a gate had
+        /// been. A copy without it stands in the town (the model itself is untouched) and a real gate hangs there (detail.mjs).
+        /// </summary>
+        static void Gateway(Model m, float x0, float x1)
+        {
+            foreach (var p in m.parts)
+            {
+                if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var inside = new bool[v.Length]; float front = m.size.z / 2;
+                for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); inside[i] = q.x > x0 && q.x < x1 && q.y > 0.42f && q.y < 1.25f && q.z > front - 1.0f; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " gateway"; mesh.hideFlags = HideFlags.DontSave; bool any = false;
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) if (inside[t[i]] && inside[t[i + 1]] && inside[t[i + 2]]) { t[i + 1] = t[i + 2] = t[i]; any = true; }
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                if (any) p.mesh = mesh; else Object.DestroyImmediate(mesh);
+            }
+        }
+
+        /// <summary>
+        /// Two shops came with a rough brown slab melted onto their foot. The copy that stands in the town loses whatever is
+        /// further out than <paramref name="z"/> and lower than <paramref name="top"/>, and has cut stone there: width, height, back, front.
+        /// </summary>
+        static void Slab(Model m, float z, float top, params (float w, float h, float back, float front)[] stones)
+        {
+            foreach (var p in m.parts)
+            {
+                if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var low = new bool[v.Length]; var far = new bool[v.Length];
+                for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < top; far[i] = q.z > z; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = m.id + " foot"; mesh.hideFlags = HideFlags.DontSave; bool any = false;
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) { int a = t[i], b = t[i + 1], c = t[i + 2]; if (low[a] && low[b] && low[c] && (far[a] || far[b] || far[c])) { t[i + 1] = t[i + 2] = a; any = true; } }
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                if (any) p.mesh = mesh; else Object.DestroyImmediate(mesh);
+            }
+            var pen = new MeshPen(); pen.Begin(Vector3.zero); foreach (var s in stones) pen.Box(TownMaterials.Get("Concrete"), new Vector3(0, 0, (s.back + s.front) / 2), Vector3.right, s.w, s.h, s.front - s.back); m.parts.AddRange(pen.Stock(m.id + " step", "building").parts);
+        }
+
+        const string Office = "rl5wrk3s";
+        /// <summary>The office block's entrance came out of the modeller melted: the wall behind it is kept and a plain step and canopy stand there instead.</summary>
+        static void Porch(Model m)
+        {
+            float half = m.size.x / 2, wall = -99;
+            foreach (var p in m.parts) { if (!p.mesh.isReadable) return; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); foreach (var v in p.mesh.vertices) { var q = x.MultiplyPoint3x4(v); if (Mathf.Abs(q.x) > half * 0.62f && q.y > 1.2f && q.y < m.size.y - 1.2f) wall = Mathf.Max(wall, q.z); } }
+            if (wall < 0) return;
+            foreach (var p in m.parts)
+            {
+                var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var off = new bool[v.Length]; for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); off[i] = q.z > wall + 0.28f && q.y < m.size.y * 0.62f; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = Office + " cut"; mesh.hideFlags = HideFlags.DontSave;
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) if (off[t[i]] || off[t[i + 1]] || off[t[i + 2]]) t[i + 1] = t[i + 2] = t[i];
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                p.mesh = mesh;
+            }
+            // Under the glazed bay (measured off the model), and as wide as the gap.
+            const float mid = -0.9f, wide = 4.6f; float top = m.size.y * 0.55f;
+            var pen = new MeshPen(); pen.Begin(Vector3.zero); var stone = TownMaterials.Get("Concrete"); var steel = TownMaterials.Get("DarkIron"); var glass = Tint(TownMaterials.Get("White"), new Color(0.10f, 0.17f, 0.21f));
+            Vector3 At(float x, float y, float z) => new Vector3(x, y, z);
+            pen.Box(glass, At(mid, 0.15f, wall + 0.24f), Vector3.right, wide, top - 0.15f, 0.12f);
+            // Two leaves in the middle, a light each side, a rail over the doors.
+            foreach (float x in new[] { -wide / 2 + 0.04f, -0.95f, 0, 0.95f, wide / 2 - 0.04f }) pen.Box(steel, At(mid + x, 0.15f, wall + 0.31f), Vector3.right, 0.08f, top - 0.15f, 0.07f);
+            foreach (float y in new[] { 0.15f, 2.2f, top - 0.1f }) pen.Box(steel, At(mid, y, wall + 0.31f), Vector3.right, wide, 0.09f, 0.07f); foreach (int s in new[] { -1, 1 }) pen.Box(stone, At(mid + s * 0.13f, 0.95f, wall + 0.38f), Vector3.right, 0.035f, 0.45f, 0.05f);
+            pen.Box(stone, At(mid, 0, wall + 0.8f), Vector3.right, wide + 0.3f, 0.15f, 1.7f); pen.Box(stone, At(mid, top - 0.08f, wall + 0.78f), Vector3.right, wide + 0.5f, 0.34f, 1.75f);
+            foreach (int s in new[] { -1, 1 }) pen.Box(steel, At(mid + s * (wide / 2 - 0.05f), 0.15f, wall + 1.45f), Vector3.right, 0.11f, top - 0.23f, 0.11f);
+            // A brick planter each side, over what's left of the melted base.
+            foreach (var (x, w) in new[] { (3.2f, 3.4f), (-4.6f, 2.6f) }) { pen.Box(TownMaterials.Get("BrickRed"), At(x, 0, wall + 0.3f), Vector3.right, w, 0.72f, 0.62f); pen.Box(stone, At(x, 0.72f, wall + 0.3f), Vector3.right, w + 0.08f, 0.06f, 0.7f); }
+            m.parts.AddRange(pen.Stock(Office + " porch", "building").parts);
+        }
+
+        /// <summary>A tree as it grows in open ground: without the ring of soil and edging it was modelled standing in.</summary>
+        public static Model Bare(string id)
+        {
+            if (id != "feci3pu0" && id != "ko64jaml" && id != "bg1ifblr") return Get(id);
+            string key = id + " bare"; if (models.TryGetValue(key, out var b)) return b;
+            var m = Get(id); if (m == null) return null; b = new Model { id = key, entry = m.entry, size = m.size };
+            foreach (var p in m.parts)
+            {
+                if (!p.mesh.isReadable) { b.parts.Add(p); continue; }
+                var x = Matrix4x4.TRS(p.at, p.turn, p.scale); var v = p.mesh.vertices; var ring = new bool[v.Length]; var low = new bool[v.Length];
+                for (int i = 0; i < v.Length; i++) { var q = x.MultiplyPoint3x4(v[i]); low[i] = q.y < 0.22f; ring[i] = low[i] && q.x * q.x + q.z * q.z > 0.36f * 0.36f; }
+                var mesh = Object.Instantiate(p.mesh); mesh.name = key; mesh.hideFlags = HideFlags.DontSave;
+                // At every level of detail; a dropped triangle becomes a point, so the levels keep their places in the mesh.
+                for (int k = 0; k < mesh.subMeshCount; k++) for (int lod = 0; lod < Mathf.Max(1, p.mesh.lodCount); lod++)
+                {
+                    var t = p.mesh.GetTriangles(k, lod, false); for (int i = 0; i < t.Length; i += 3) { int a = t[i], c = t[i + 1], e = t[i + 2]; if (low[a] && low[c] && low[e] && (ring[a] || ring[c] || ring[e])) t[i + 1] = t[i + 2] = a; }
+                    mesh.SetIndices(t, MeshTopology.Triangles, k, lod, false, 0);
+                }
+                b.parts.Add(new Part { mesh = mesh, mats = p.mats, at = p.at - Vector3.up * 0.12f, turn = p.turn, scale = p.scale });
+            }
+            return models[key] = b;
+        }
+
+        public static Material Tint(Material m, Color c)
+        {
+            if (m == null || (c.r > 0.996f && c.g > 0.996f && c.b > 0.996f)) return m;
+            var key = (m, (Color32)c);
+            if (tints.TryGetValue(key, out var t) && t != null) return t;
+            t = new Material(m) { name = m.name + " tint", hideFlags = HideFlags.DontSave }; t.SetColor("_BaseColor", m.GetColor("_BaseColor") * c); t.enableInstancing = true;
+            return tints[key] = t;
+        }
+
+        /// <summary>Stand a model in the world: its own middle on <paramref name="at"/>, front along +Z turned by yaw, stretched by <paramref name="s"/>.</summary>
+        public static void Put(Model m, Transform parent, Vector3 at, float yaw, Vector3 s, Color tint, ShadowCastingMode shadows, float gone = 0)
+        {
+            if (m == null) return;
+            var turn = Quaternion.Euler(0, yaw, 0);
+            foreach (var p in m.parts)
+            {
+                var go = new GameObject(m.id); var t = go.transform; t.SetParent(parent, false);
+                t.SetPositionAndRotation(at + turn * Vector3.Scale(p.at, s), turn * p.turn);
+                // The stretch is along the model's own front; most are even, or turned by quarters, so this is exact for those.
+                var k = Quaternion.Inverse(p.turn) * s; t.localScale = Vector3.Scale(p.scale, new Vector3(Mathf.Abs(k.x) < 1e-3f ? 1 : Mathf.Abs(k.x), Mathf.Abs(k.y) < 1e-3f ? 1 : Mathf.Abs(k.y), Mathf.Abs(k.z) < 1e-3f ? 1 : Mathf.Abs(k.z)));
+                go.AddComponent<MeshFilter>().sharedMesh = p.mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = shadows;
+                if (tint == Color.white) r.sharedMaterials = p.mats; else { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Tint(p.mats[i], tint); r.sharedMaterials = ms; }
+            }
+        }
+    }
+}
