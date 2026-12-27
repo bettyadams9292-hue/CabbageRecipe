@@ -1,0 +1,634 @@
+Area,Name,Game id,Asset needed,How it is made now,Got it
+Items: Weapons,Glass bottle,w_bottle,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Broken bottle,w_broken_bottle,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Cricket bat,w_bat,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Baseball bat,w_baseball_bat,Inventory icon,Icon painted by code; 3D model: yours,TRUE
+Items: Weapons,Lead pipe,w_pipe,Inventory icon,Icon painted by code; 3D model: yours,TRUE
+Items: Weapons,Metal bar,w_metal_bar,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Crowbar,w_crowbar,Inventory icon,Icon painted by code; 3D model: yours,TRUE
+Items: Weapons,Claw hammer,w_hammer,Inventory icon,Icon painted by code; 3D model: yours,TRUE
+Items: Weapons,Machete,w_machete,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Kitchen knife,w_knife,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Bike chain,w_chain,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Pipe wrench,w_wrench,Inventory icon,Icon painted by code; 3D model: yours,TRUE
+Items: Weapons,Wooden club,w_club,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Pool cue,w_pool_cue,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Scaffold pole,w_pole,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Heavy torch,w_torch,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Mop,w_mop,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Broom,w_broom,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Road sign,w_road_sign,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Traffic cone,w_cone,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Wooden plank,w_plank,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Chair leg,w_chair_leg,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Table leg,w_table_leg,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Pub chair,w_chair,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Old telly,w_tv,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Computer monitor,w_monitor,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Skateboard,w_skateboard,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Golf umbrella,w_umbrella,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Shelving upright,w_shelf_bar,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Shovel,w_shovel,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Garden fork,w_garden_fork,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Garden rake,w_rake,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Half brick,w_brick,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Frying pan,w_frying_pan,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Golf club,w_golf_club,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Weapons,Bin lid,w_dustbin_lid,Inventory icon + 3D weapon model (held and dropped),Icon painted by code; 3D model built from boxes and cylinders in code,TRUE
+Items: Clothing,Grey hoodie,hoodie_grey,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Black hoodie,hoodie_black,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Designer hoodie,designer_hoodie,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Tracksuit top,tracksuit_top,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Red tracksuit top,tracksuit_top_red,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,White T-shirt,tshirt_white,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Clothing,Black T-shirt,tshirt_black,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Clothing,Football shirt (home),football_home,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Football shirt (away),football_away,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Bomber jacket,bomber_jacket,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Black puffer jacket,puffer_black,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Red puffer jacket,puffer_red,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Leather jacket,leather_jacket,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Denim jacket,denim_jacket,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Long wool coat,long_coat,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,White vest,vest_white,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Hi-vis work jacket,workwear_hivis,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Black trackies,trackies_black,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Grey joggers,joggers_grey,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Blue jeans,jeans_blue,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Black jeans,jeans_black,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Cargo trousers,cargos_khaki,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Clothing,Fight shorts,shorts_black,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,Work trousers,work_trousers,Inventory icon + 3D clothing model (rigged to the body),Icon painted by code; Garment made in code from the body mesh,FALSE
+Items: Clothing,White trainers,trainers_white,Inventory icon + 3D shoe model (rigged),Icon painted by code; No matching model: shows plimsolls instead,FALSE
+Items: Clothing,Running trainers,runners,Inventory icon + 3D shoe model (rigged),Icon painted by code; No matching model: shows plimsolls instead,FALSE
+Items: Clothing,High-tops,hitops_black,Inventory icon + 3D shoe model (rigged),Icon painted by code; No matching model: shows ankle boots instead,FALSE
+Items: Clothing,Work boots,boots_work,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Clothing,Steel toecap boots,steel_toecaps,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Clothing,Limited trainers,rare_trainers_worn,Inventory icon + 3D shoe model (rigged),Icon painted by code; No matching model: shows plimsolls instead,FALSE
+Items: Accessories,Hand wraps,wraps,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Accessories,Gumshield,mouthguard,Inventory icon + 3D worn model (rigged),Icon painted by code; Not shown on the character at all,FALSE
+Items: Accessories,Head guard,headguard,Inventory icon + 3D worn model (rigged),Icon painted by code; Not shown on the character at all,FALSE
+Items: Accessories,Black cap,cap_black,Inventory icon + 3D worn model (rigged),Icon painted by code; No matching model: shows a flat cap instead,FALSE
+Items: Accessories,Red cap,cap_red,Inventory icon + 3D worn model (rigged),Icon painted by code; No matching model: shows a flat cap instead,FALSE
+Items: Accessories,Beanie,beanie,Inventory icon + 3D worn model (rigged),Icon painted by code; No matching model: shows a flat cap instead,FALSE
+Items: Accessories,Sunglasses,sunglasses,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Accessories,Face covering,snood,Inventory icon,Icon painted by code; Worn model: yours,FALSE
+Items: Accessories,Lucky gold chain,lucky_chain,Inventory icon + better 3D worn model,Icon painted by code; Shown on the character as a code-built piece since #20 (render/jewellery.ts): needs a proper model,FALSE
+Items: Accessories,Silver chain,chain_silver,Inventory icon + better 3D worn model,Icon painted by code; Shown on the character as a code-built piece since #20 (render/jewellery.ts): needs a proper model,FALSE
+Items: Accessories,Gold chain,chain_gold,Inventory icon + better 3D worn model,Icon painted by code; Shown on the character as a code-built piece since #20 (render/jewellery.ts): needs a proper model,FALSE
+Items: Accessories,Digital watch,watch_basic,Inventory icon + better 3D worn model,Icon painted by code; Shown on the character as a code-built piece since #20 (render/jewellery.ts): needs a proper model,FALSE
+Items: Accessories,Silver earring,earring_silver,Inventory icon + 3D worn model (rigged),Icon painted by code; Not shown on the character at all,FALSE
+Items: Accessories,Signet ring,ring_signet,Inventory icon + better 3D worn model,Icon painted by code; Shown on the character as a code-built piece since #20 (render/jewellery.ts): needs a proper model,FALSE
+Items: Accessories,Leather belt,belt_leather,Inventory icon + 3D worn model (rigged),Icon painted by code; Not shown on the character at all,FALSE
+Items: Food & first aid,Chips,chips,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Kebab,kebab,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Pasty,pasty,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Sausage roll,sausage_roll,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Meal deal,meal_deal,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Bacon butty,bacon_butty,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Curry,curry,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Full English,fry_up,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Protein bar,protein_bar,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Energy drink,energy_drink,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Can of pop,can_of_pop,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Bottle of water,water,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Flask of tea,flask_tea,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Loaf of bread,g_bread,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Butter,g_butter,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Cheddar,g_cheese,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Sliced ham,g_ham,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Eggs,g_eggs,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Milk,g_milk,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Cereal,g_cereal,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Baked beans,g_beans,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Bacon,g_bacon,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Sausages,g_sausages,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Potatoes,g_potatoes,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Chicken breasts,g_chicken,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Sirloin steak,g_steak,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Pasta,g_pasta,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Pasta sauce,g_sauce,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Beef mince,g_mince,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Burger buns,g_buns,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Curry sauce,g_curry_sauce,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Rice,g_rice,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Onions,g_onions,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Mushrooms,g_mushrooms,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Tomatoes,g_tomatoes,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Frozen peas,g_peas,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Oven chips,g_oven_chips,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Crisps,s_crisps,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Chocolate bar,s_chocolate,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Apple,s_fruit,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Biscuits,s_biscuits,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Ham and cheese sandwich,m_sandwich,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Buttered toast,m_toast,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Bowl of cereal,m_cereal,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Beans on toast,m_beans_toast,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Scrambled eggs on toast,m_scrambled,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Home-cooked full English,m_full_english,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Sausage and mash,m_sausage_mash,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Chicken and chips,m_chicken_chips,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Steak and potatoes,m_steak,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Pasta bake,m_pasta,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Homemade cheeseburger,m_burger,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Chicken curry and rice,m_curry,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,Plasters,plasters,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Food & first aid,First aid kit,first_aid,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Valuables,Prestige diver watch,watch_diver,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Gold dress watch,watch_gold,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Silver watch,watch_silver,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Fashion watch,watch_cheap,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Cuban-link chain,chain_cuban,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Gold rope chain,chain_rope,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Plated chain,chain_cheap,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Gold bracelet,bracelet_gold,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Silver bracelet,bracelet_silver,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Gold ring,ring_gold,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Diamond-style ring,ring_diamond,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Diamond studs,earrings_diamond,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Flagship smartphone,phone_flagship,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Budget smartphone,phone_cheap,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Tablet,tablet,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Wireless headphones,headphones,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Games console,console,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Handheld console,handheld,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Smartwatch,smartwatch,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Digital camera,camera,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Gold sovereign,coin_sovereign,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Silver coin,coin_silver,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Rare 50p,coin_rare,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Old white fiver,old_fiver,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Bundle of cash,cash_bundle,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Hardware crypto wallet,crypto_wallet,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Designer sunglasses,sunglasses_designer,Inventory icon,Icon painted by code; Pickup model: yours,FALSE
+Items: Valuables,Designer handbag,handbag_designer,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Valuables,Rare trainers (boxed),trainers_boxed,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,FALSE
+Items: Collectibles,Signed football shirt,signed_shirt,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,1966 final programme,programme_1966,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,Vintage match ball,vintage_football,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,Antique pocket watch,pocket_watch,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,Toby jug,toby_jug,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,Silver candlestick,candlestick,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,Rare vinyl record,vinyl_rare,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Collectibles,Old match ticket,match_ticket,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Quest items,The Gaffer’s ledger,gaffer_ledger,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Quest items,Lock-up key,lockup_key,Inventory icon,Icon painted by code; Pickup model: yours,TRUE
+Items: Quest items,VIP pass,vip_pass,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Quest items,Dunc’s burner phone,dunc_phone,Inventory icon,Icon painted by code; Pickup model: yours,TRUE
+Items: Quest items,Stadium service key,stadium_key,Inventory icon,Icon painted by code; Pickup model: yours,TRUE
+Items: Groceries & materials,Scrap metal,scrap_metal,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Duct tape,duct_tape,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Nuts and bolts,bolts,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Leather strip,leather_strip,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Steel bar stock,steel_bar,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Spring steel,spring_steel,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Carbon fibre sheet,carbon_fibre,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Zippo lighter,lighter,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Bus pass,bus_pass,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Bum bag,bag_bumbag,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Rucksack,bag_rucksack,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Items: Groceries & materials,Gym holdall,bag_holdall,Inventory icon + 3D pickup model (lying on the ground),Icon painted by code; No model of its own when dropped,TRUE
+Character: hair,Buzz cut,buzz,3D hair model,No model of its own: uses the crop model,FALSE
+Character: hair,Quiff,quiff,3D hair model,No model of its own: uses the swept model,FALSE
+Character: hair,Curly,curly,3D hair model,No model of its own: uses short messy / shaggy,FALSE
+Character: hair,Afro,afro,3D hair model,Built in code from the scalp like a hat (garments.ts afro): a rounded shell in the hair colour,FALSE
+Character: hair,Cornrows,cornrows,3D hair model,No model of its own: uses crop / braid,FALSE
+Character: hair,Mohawk,mohawk,3D hair model,No model of its own: uses the swept model,FALSE
+Character: hair,Ponytail,ponytail,3D hair model,No model of its own: uses the braid model,FALSE
+Character: facial hair,Stubble,stubble,Stubble texture or model,Shading painted onto the skin in code,FALSE
+Character: facial hair,Goatee,goatee,3D facial hair model,No model of its own: uses the scruffy beard,FALSE
+Character: facial hair,Short beard,short_beard,3D facial hair model,No model of its own: uses the scruffy beard,FALSE
+Character: tattoos,Tribal tattoo,tribal,Tattoo decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: tattoos,Rose tattoo,rose,Tattoo decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: tattoos,Swallow tattoo,swallow,Tattoo decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: tattoos,Crown tattoo,crown,Tattoo decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: tattoos,Geometric tattoo,geometric,Tattoo decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: tattoos,Sleeve tattoo,sleeve,Tattoo decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: scars,Brow scar (face),brow,Scar decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: scars,Cheek scar (face),cheek,Scar decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: scars,Chin scar (face),chin,Scar decal texture,Drawn in code (only shown on the old rig),FALSE
+Character: scars,Arm scars,arm_scars,Scar decal texture,Drawn in code (only shown on the old rig),FALSE
+Home furniture,"65"" wall TV",tv_65,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Standing mirror,mirror_stand,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Round bathroom mirror,bath_mirror,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Heated towel rail,towel_rail,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Laundry basket,laundry,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Landscape painting,painting,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Abstract canvas,canvas_art,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Framed gig poster,poster_frame,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Station clock,wall_clock,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Floating shelf,wall_shelf,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Floor vase,vase,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Trophy cabinet,trophy_cab,3D model + shop icon,Built from boxes in code,FALSE
+Home furniture,Neon sign,neon_sign,3D model + shop icon,Built from boxes in code,FALSE
+Home finishes (floor),Oak boards,f_oak,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Walnut boards,f_walnut,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Grey carpet,f_grey_carpet,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Cream carpet,f_cream_carpet,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Plum carpet,f_plum_carpet,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Red carpet,f_red_carpet,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Black & white tiles,f_check_tiles,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Stone tiles,f_stone_tiles,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (floor),Slate tiles,f_slate_tiles,Tileable floor texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Magnolia paint,w_magnolia,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Brilliant white,w_white,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Sage green paint,w_sage,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Navy paint,w_navy,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Charcoal paint,w_charcoal,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Blush pink paint,w_blush,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Slate blue paint,w_slate_blue,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Stone paint,w_stone,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Regency stripe wallpaper,w_stripes,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Exposed brick slips,w_brick,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),Wood panelling,w_panelling,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Home finishes (wall),White metro tiles,w_tiles,Tileable wall texture (colour + normal),Flat colour or pattern drawn in code,TRUE
+Grow business: equipment,Lockable steel cabinet,cabinet,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Air handling unit,air_handler,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Industrial air system,air_system,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Portable cooling unit,cooler,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Climate control unit,climate,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Environment monitor,sensor,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Security monitor desk,monitors,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: equipment,Floor safe,safe,3D model + shop icon,Built from boxes in code,FALSE
+Grow business: unit upgrades,Epoxy floor coating,epoxy_floor,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Painted walls,white_walls,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Tiled walls,tiled_walls,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,LED ceiling lighting,led_lighting,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Ceiling ducting,ducting,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Reinforced steel door,security_door,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Electrical upgrade,electrics,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Three-phase supply,three_phase,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Grow business: unit upgrades,Office lounge,lounge,Textures / 3D model for the upgrade,Drawn in code,FALSE
+Vehicles: cars,Vauxford Corvo 1.2,corvo,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Mintie Pixie Cooper,pixie,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Fordley Monarch,monarch,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Bavaria Regent 520,regent,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Lotte Vixen S,vixen,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Kestrel GT Roadster,kestrel,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Kiyo Tundra,tundra,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Range Sovereign,sovereign,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Landmark Warden 110,warden,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Ironhill Brute Pickup,brute,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Hornet RS Evo,hornet,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: cars,Velocita Phantom V12,phantom,3D car model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Kawa Pup 85,pup85,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Hondo Trail 125,trail125,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Yamo YZ 250F,mx250,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Kato SX 350,mx350,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Kawa KX 450R,mx450r,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Hondo CRF 450 Works,mx450f,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Husk TE 300,enduro300,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Beta RR 500,enduro500,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Kato Factory Edition 450,factory450,3D bike model (+ colour variants),Built from boxes in code,TRUE
+Vehicles: off-road bikes,Suzu RM-Z GP Replica,gp500,3D bike model (+ colour variants),Built from boxes in code,TRUE
+World props,Pallet stack,pallets,3D model,Built from boxes in code,FALSE
+World props,Post box,postbox,3D model,Built from boxes in code,FALSE
+World props,Scrap heap,scrap,3D model,Built from boxes in code,FALSE
+World props,Free weights (old set),weights,3D model,Built from boxes in code,FALSE
+World props,Car on your drive,homecar,3D model,Built from boxes in code,FALSE
+World props,Storage rack,rack,3D model,Built from boxes in code,FALSE
+World props,Chest / trunk,chest,3D model,Built from boxes in code,FALSE
+World props,Rubbish bags,rubbish_bags,3D model,Built from boxes in code,FALSE
+World props,Shipping container,container,3D model,Built from boxes in code,FALSE
+World props,Forklift,forklift,3D model,Built from boxes in code,FALSE
+World props,Dock crane leg,crane_leg,3D model,Built from boxes in code,FALSE
+World props,Escalator,escalator,3D model,Built from boxes in code,FALSE
+World props,Pool table,pool_table,3D model,Built from boxes in code,FALSE
+World props,Fruit machine,fruit_machine,3D model,Built from boxes in code,FALSE
+World props,DJ booth,dj_booth,3D model,Built from boxes in code,FALSE
+World props,Wash basin,basin,3D model,Built from boxes in code,FALSE
+World props,Slot machine,slot_machine,3D model,Built from boxes in code,FALSE
+World props,Casino prize podium,prize_podium,3D model,Built from boxes in code,FALSE
+World props,Tyre stack,tyre_stack,3D model,Built from boxes in code,FALSE
+World props,Bike display stand,bike_stand,3D model,Built from boxes in code,FALSE
+World props,Terminal desk,terminal_desk,3D model,Built from boxes in code,FALSE
+World props,Junk pile,junk,3D model,Built from boxes in code,FALSE
+World props,Computer desk,computer_desk,3D model,Built from boxes in code,FALSE
+World props,Coach whiteboard,coach_board,3D model,Built from boxes in code,FALSE
+World props,Stairwell (garage floor),stairwell,3D model,Built from boxes in code,FALSE
+World props,Boxing ring,boxing_ring,3D model,Built from boxes in code,FALSE
+World props,Dojo mat,dojo_mat,3D model,Built from boxes in code,FALSE
+World props,Wrestling mat,wrestling_mat,3D model,Built from boxes in code,FALSE
+Breakable props,Crate,crate,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Breakable props,Pallet,pallet,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Breakable props,Chair,chair,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Breakable props,Table,table,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Breakable props,Telly,tv,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Breakable props,Cardboard boxes,boxes,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Breakable props,Window pane,window,"3D model, whole + broken pieces","Built from boxes in code, debris too",FALSE
+Buildings & backdrops,Lock-up garages,garages,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Fence,fence,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Building-site hoarding,hoarding,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Subway entrance,subway,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Football stand,stand,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Container yard wall,containers,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Multi-storey car park,car_park,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Ruined building,ruin,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Underground platform,platform,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Final boss fortress,fortress,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Shopping centre front,mall,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Interior room walls,room,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Interior back wall,interior,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,Basement walls,basement,3D building / wall model (modular),Built from boxes in code,FALSE
+Buildings & backdrops,City skyline (off-strip areas),skyline,Skyline backdrop model or image,Built from boxes in code,FALSE
+Textures,Brick,brickTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Concrete,concreteTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Corrugated metal,corrugatedTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Graffiti,graffitiTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Road markings,markingsTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Paving slabs,pavingTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Plaster,plasterTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Posters,posterTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Road,roadTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Shop shutters,shutterTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Tiles,tileTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Windows,windowsTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Window grid,windowGridTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Lit windows at night,litWindowTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Wood floor,woodFloorTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Wood (furniture),woodTex,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Fabric weave (sofas),weaveTex,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Brushed metal,brushTex,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Fabric,fabricTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Drips / grime,dripTexture,Texture (colour + normal map),Drawn on a canvas in code,FALSE
+Textures,Shop and street sign boards,signTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Ground (kit streets),kitGroundTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Eyebrows,browTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Textures,Eyelashes,lashTexture,Texture (colour + normal map),Drawn on a canvas in code,TRUE
+Animations: fighting moves,Hook,hook,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Uppercut,uppercut,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Haymaker,haymaker,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Body shot,body_shot,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Overhand,overhand,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Elbow,elbow,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Knee,knee,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Low kick,low_kick,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Roundhouse,roundhouse,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Side kick,side_kick,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Axe kick,axe_kick,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Teep,teep,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Spin backfist,spin_backfist,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Headbutt,headbutt,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Shove,shove,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Grab,grab,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Takedown,takedown,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Shoot,shoot,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Submission,submission,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Ground punch,ground_punch,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Getup kick,getup_kick,Mocap / keyframed animation clip,Keyframed by hand in code,FALSE
+Animations: fighting moves,Finisher,finisher,Mocap / keyframed animation clip,Keyframed by hand in code,TRUE
+Animations: reactions & stances,Guard (per style stance),GUARD (per style stance),Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Relaxed,RELAXED,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Block,BLOCK,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Block low,BLOCK_LOW,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Guard break,GUARD_BREAK,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Parried,PARRIED,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Dodge back,DODGE_BACK,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Dodge side,DODGE_SIDE,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Slip,SLIP,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Fall back,FALL_BACK,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Fall front,FALL_FRONT,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Land back,LAND_BACK,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Lying,LYING,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Lying front,LYING_FRONT,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Sit up,SIT_UP,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Crouch up,CROUCH_UP,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Push up,PUSH_UP,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Jump fall,JUMP_FALL,Mocap / keyframed animation clip,Pose keyed by hand in code,TRUE
+Animations: reactions & stances,Clinch hold,CLINCH_HOLD,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Clinched,CLINCHED,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: reactions & stances,Mount,MOUNT,Mocap / keyframed animation clip,Pose keyed by hand in code,FALSE
+Animations: everyday,Arms,arms,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Bag,bag,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Browse,browse,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Brush,brush,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Chop,chop,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Curl,curl,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Cycle,cycle,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Drink,drink,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Eat,eat,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Laugh,laugh,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Lean,lean,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Lie,lie,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Look,look,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Phone,phone,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Plate,plate,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Press,press,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Reach,reach,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Reach low,reach_low,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Shower,shower,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Sit arms,sit_arms,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Sit back,sit_back,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Sit drink,sit_drink,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Sit edge,sit_edge,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Sit phone,sit_phone,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Sit talk,sit_talk,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Skip,skip,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Speedball,speedball,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Stir,stir,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Stretch,stretch,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Talk,talk,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Wait,wait,Mocap / keyframed animation clip,Moved by sine waves in code,TRUE
+Animations: everyday,Wash face,wash_face,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Animations: everyday,Wash hands,wash_hands,Mocap / keyframed animation clip,Moved by sine waves in code,FALSE
+Sound,Big shot charging (warning swell),danger,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Parry tell (scrape),tell,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Swing whoosh,swing,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Menu move,uiMove,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Menu confirm,uiConfirm,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Night city ambience,ambience,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Oven hum (loop),oven,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Shower (loop),shower,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Frying pan sizzle (loop),sizzle,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Running tap (loop),tap,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Fridge open,fridge_open,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Fridge close,fridge_close,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Cupboard,cupboard,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Chopping,chop,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Plate / glass clink,clink,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Eating,eat,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Toilet flush,flush,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Tap on,tap_on,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+Sound,Light switch,switch,Sound effect (.mp3/.ogg),Synthesised in code,TRUE
+UI icons,Home,home,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Mission,mission,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Boss,boss,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Side,side,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Shop,shop,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Clothes,clothes,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Pawn,pawn,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Gym,gym,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Pub,pub,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Casino,casino,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Cars,cars,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Bikes,bikes,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Property,property,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Contact,contact,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Street,street,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Parked,parked,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Lock,lock,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Map,map,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Bag,bag,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Close,close,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Play,play,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Save,save,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Settings,settings,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Controls,controls,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Quit,quit,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Phone,phone,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Pin,pin,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,You,you,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Plus,plus,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Minus,minus,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Target,target,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Route,route,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Cab,cab,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Walk,walk,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Weapon,weapon,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Consumable,consumable,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Material,material,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Valuable,valuable,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Misc,misc,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Equipment,equipment,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,All,all,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Check,check,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Coin,coin,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Back,back,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Info,info,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Food,food,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Sleep,sleep,UI icon (SVG),Line icon drawn in code,FALSE
+UI icons,Shower,shower,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Tooth,tooth,UI icon (SVG),Line icon drawn in code,TRUE
+UI icons,Toilet,toilet,UI icon (SVG),Line icon drawn in code,TRUE
+Effects,Hit spark,burst_hit,Particle texture / VFX,Drawn in code,TRUE
+Effects,Heavy hit burst,burst_heavy,Particle texture / VFX,Drawn in code,TRUE
+Effects,Block spark,burst_block,Particle texture / VFX,Drawn in code,TRUE
+Effects,Weapon glint,burst_glint,Particle texture / VFX,Drawn in code,TRUE
+Effects,Danger flash,burst_danger,Particle texture / VFX,Drawn in code,TRUE
+Effects,Rain,rain,Particle texture / VFX,Drawn in code,TRUE
+Jewellery: Rings,Ashworth Court Band,r_court_silver,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Kingsley Flat Band,r_flat_gold,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Oval Signet,r_signet_oval,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Halden Onyx Signet,r_signet_onyx,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Full Sovereign Ring,r_sovereign,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Velloni Solitaire,r_solitaire,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Marchetti Halo,r_halo,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Eternity Band,r_eternity,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Crane Ruby Cluster,r_ruby_cluster,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Crane Sapphire Cluster,r_sapphire_cluster,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Ostrander Statement Ring,r_statement,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Montague Link Ring,r_designer,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Rings,Champion’s Ring,r_champion,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Kasio Digital,w_digital,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Halden Sport Diver,w_sport,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Ashworth Chronograph,w_chrono,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Kingsley Dress Watch,w_dress_leather,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Montague Tank,w_square,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Velloni Presidente,w_gold_president,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Crane Oyster-style,w_silver_bracelet,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Marchetti Diamond Bezel,w_diamond_bezel,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Fully Iced Ostrander,w_iced,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Ostrander Tonneau Skeleton,w_tonneau,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Field Watch,w_nato,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Watches,Smart Square,w_square_digital,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Silver Curb Chain,n_curb_silver,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Gold Curb Chain,n_curb_gold,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Cuban Link 8 mm,n_cuban_8,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Cuban Link 14 mm,n_cuban_14,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Iced Cuban,n_cuban_iced,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Fine Rope Chain,n_rope_3,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Chunky Rope Chain,n_rope_6,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Figaro Chain,n_figaro,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Box Chain,n_box,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Tennis Necklace,n_tennis,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Cross Pendant,n_cross,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Crucifix on Rope,n_crucifix,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Sovereign Medallion,n_medallion,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Heart Locket,n_heart,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Solitaire Pendant,n_diamond_pendant,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Dog Tag,n_dogtag,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Gold Boxing Glove,n_glove,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Necklaces,Initial Pendant,n_initial,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Single Cap,g_single,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Fang Caps,g_fangs,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Top Six,g_top6,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Open-Face Top Six,g_top6_outline,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Iced Top Eight,g_top8_diamond,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Full Set,g_full,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Two-Tone Full Set,g_full_twotone,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Cut-Out Stars,g_cutout,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Grills,Fully Iced Set,g_full_iced,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: materials,"Metals (9ct and 18ct gold, white and rose gold, silver, platinum, black, steel, titanium, two-tone)",FINISHES,Metal material / matcap textures,Flat colour and roughness in code,FALSE
+Jewellery: materials,"Gemstones (diamond, ruby, sapphire, emerald, onyx, amethyst)",STONES,Gem material / textures,Flat colour in code,FALSE
+Jeweller (Halden & Crane),Necklace display bust,jewel_bust,3D model,Built from boxes in code,TRUE
+Estate agent (Keys & Co),"Estate agent boards (FOR SALE, TO LET, SOLD, LET BY)",agent_board,3D board-on-post model + board artwork,"Built in code, words drawn on a canvas",TRUE
+Estate agent (Keys & Co),Window display of listings,agent_window,3D window display model,Built in code,TRUE
+Ashcombe Park: mansions,"Georgian mansion (with lawn, railings, gate piers and lamps)",mansion:georgian,"3D mansion model, plus gates and railings",Built from boxes in code,TRUE
+Ashcombe Park: mansions,"Stone mansion (with lawn, railings, gate piers and lamps)",mansion:stone,"3D mansion model, plus gates and railings",Built from boxes in code,TRUE
+Ashcombe Park: mansions,"Brick mansion (with lawn, railings, gate piers and lamps)",mansion:brick,"3D mansion model, plus gates and railings",Built from boxes in code,TRUE
+Ashcombe Park: mansions,"Modern mansion (with lawn, railings, gate piers and lamps)",mansion:modern,"3D mansion model, plus gates and railings",Built from boxes in code,TRUE
+Property interiors,Staircase with banister,staircase,3D model,Built from boxes in code,TRUE
+Property interiors,Swimming pool,room:pool,"3D pool model (water, tiles, steps, loungers)","Pool room has no pool: just plants, a fountain and a bench",TRUE
+Property interiors,"Home cinema (screen, projector, cinema seats)",room:cinema,3D models,"Made from sofas, a 65"" TV and a neon sign",TRUE
+Property interiors,Conservatory (glass walls and roof),room:conservatory,3D model,An ordinary room with plants and armchairs,TRUE
+Property interiors,"Roof terrace (outdoor furniture, glass balustrade)",room:terrace,3D models,"An ordinary room with plants, a bench and a lamp",TRUE
+Property interiors,"Dressing room (wardrobe wall, island)",room:dressing,3D models,"Made from a wardrobe, mirror, drawers and trophy cabinet",TRUE
+Property listing photos,9 Tanner Road,h_tanner_9,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,27 Hollins Road,h_hollins_27,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,6 Parkside Avenue,h_parkside_6,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"The Beeches, 4 Ashcombe Rise",h_ashcombe_beeches,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Linden House, 11 Ashcombe Rise",h_ashcombe_linden,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Flat 3, Lowry House",f_lowry_3,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Flat 41, Hollins House",f_hollins_41,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Flat 12, Fairclough Court",f_fairclough_12,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Flat B, 58 Kirkgate Street",f_kirkgate_58b,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Flat 7, Kingsway Point",f_kingsway_7,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Apartment 4, Bonded Wharf",a_bonded_4,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Apartment 9, Shaw’s Wharf",a_shaws_9,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Apartment 1806, Ashcombe Tower",a_ashcombe_tower,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"Apartment 2, Belgrave Mansions",a_belgrave_2,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,"The Penthouse, The Pinnacle",a_pinnacle_ph,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,Wyvern Hall,m_wyvern_hall,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,Ashcombe Manor,m_ashcombe_manor,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,The Glasshouse,m_glasshouse,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,Heathfield House,m_heathfield,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Property listing photos,Kensington Lodge,m_kensington_lodge,Exterior photo / render for the listing,Picture painted in code (ui/propertyPhoto.ts),TRUE
+Jewellery: Bracelets,Curb Bracelet,b_curb,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Plain Bangle,b_bangle,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Figaro Bracelet,b_figaro,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Cuban Bracelet,b_cuban,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Rope Bracelet,b_rope,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Snake Bracelet,b_snake,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Tennis Bracelet,b_tennis,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Bracelets,Iced Cuban Bracelet,b_cuban_iced,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Plain Studs,e_stud_plain,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Sleeper Hoops,e_hoop_small,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Big Hoops,e_hoop_large,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Huggies,e_huggie,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Bar Drops,e_drop_plain,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Diamond Studs,e_stud_diamond,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Marchetti Drops,e_drop_diamond,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Jewellery: Earrings,Iced Hoops,e_hoop_iced,"3D model (worn on the body, in each metal) + shop icon","Built in code (render/jewellery.ts); the shop shows it on a 3D turntable, no icon",FALSE
+Characters: Police,Police officer uniform,police (archetype),"3D outfit: hi-vis jacket, stab vest, peaked cap or custodian helmet, radio, duty belt",Officers wear a code-built dark top and trousers (archetypeAppearance),FALSE
+World: Police,Police station front and blue lamp,"police_door (City Centre, x 25.5)",Station frontage no deeper than about 0.4 m (the walking lanes are in front) with the blue POLICE lamp and doors,Kit office building with a POLICE sign; the approved policeStationFront is 1.9 m deep and stands in the walking lanes,FALSE
+World: Police,Cell door that opens,police_station cells,"Holding cell door that swings open, for being let out in the morning",Approved holding cells with their doors shut; you’re let out standing in front of them,FALSE
+Characters: Police,"Custody sergeant looks (Kerrigan, Okonjo, Hollis)",police_station desk NPCs,Shirt-and-epaulettes police look for desk sergeants,Sgt Hollis is a code-built man in a white shirt; Kerrigan and Okonjo are only named on the charge sheet,FALSE
+World: Barber,Barber's chair,barber_chair (prop),"3D hydraulic barber's chair: chrome pedestal and footrest, leather seat, arms, back and headrest",Built from boxes and cylinders in code (LevelView buildProp),FALSE
+World: Barber,Barber's station,barber_station (prop),"Worktop cabinet under the mirror with clippers, sprays, tubs of product and a towel",Built from boxes and cylinders in code (LevelView buildProp); the mirrors are the approved gym mirror,FALSE
+World: Barber,Barber's pole,barber_pole (prop),"Wall-mounted spinning barber's pole: glass case, chrome caps, red, white and blue stripes",Code-built cylinder with a canvas-drawn stripe texture turned by LevelView's spinners,FALSE
+World: Tattoo studio,Tattoo bed,tattoo_bed (prop),"3D adjustable tattoo bed: padded black top with a raised back, chrome column and base, an arm rest",Built from boxes and cylinders in code (LevelView buildProp),FALSE
+World: Tattoo studio,Flash wall,flash_wall (prop),"Wall of tattoo flash sheets: painted design sheets pinned in rows",Canvas texture drawn in code from the game's tattoo designs (LevelView flashTexture),FALSE
+Characters,Tattoo designs,tattoos (appearance),"Hand-drawn tattoo artwork (11 designs) as transparent textures laid on the skin: tribal, rose, swallow, crown, geometric, sleeve, skull, anchor, star, dagger, lettering",Drawn with canvas paths in code (render/skinPainter.ts drawDesign) onto the skin texture (render/human/tattooSkin.ts),FALSE
+Characters,Street dealer look,Street dealer (World.setUpDealer),"A street dealer's look: hoodie or puffer, cap, a bum bag; ideally a model or outfit of his own",A random passer-by look with a dark hoodie or puffer and a cap,FALSE
+Metro,Station entrance,metro_entrance (docs/SUBWAY_PLAN.md),"Stairs down with railings and a lit roundel on a post, for a gap in the frontage",Not in the game yet (planned),FALSE
+Metro,Ticket hall,station_<id> (planned),"Ticket machine, paddle-barrier gate line that opens, staff booth",Not in the game yet (planned),FALSE
+Metro,Platform,metro platform (planned),"Tiled wall panels, platform edge with the yellow line, benches, dot-matrix departure board, tunnel mouths",Not in the game yet (planned),FALSE
+Metro,Train,metro train (planned),"Carriage outside with sliding doors, and its inside: seats, poles, grab handles, line-map strip",Not in the game yet (planned),FALSE
+Metro,Transport police and inspector,btp / revenue inspector (planned),A British Transport Police officer look and a revenue inspector look,Not in the game yet (planned),FALSE
+Metro,Metro sounds,metro sfx (planned),"Barrier beep, gate, train arriving and leaving, doors, mind the gap, carriage rumble",Not in the game yet (planned),FALSE
+Radio,CaliLabs micro hi-fi,radio (furniture),"3D model: micro hi-fi on a low stand (unit with display, two speakers)",Built from boxes and cylinders in code (render/propModels.ts); display drawn on a canvas,FALSE
+Radio,CaliPods earbuds,calipods,Inventory icon; a worn model in the ears,Icon painted by code (ui/itemIcons.ts earbuds); not drawn on the character,FALSE
+Radio,Kilowatt presenter lines,public/audio/radio/presenter/*.mp3,"Recorded voice: 60 lines (idents, intros, outros, chat, late night, districts, news); script in docs/radio/SCRIPTS.md",Recorded in ElevenLabs (voice Kilowatt) and cut by tools/radio/split_takes.py,TRUE
+Radio,CaliLabs FM adverts,public/audio/radio/ads/*.mp3,Recorded adverts: 14 fictional brands with jingles and effects; script in docs/radio/SCRIPTS.md,Recorded in ElevenLabs (voice Kilowatt) and cut by tools/radio/split_takes.py,TRUE
+Radio,CaliLabs FM idents,public/audio/radio/jingles/*.mp3,A produced station ident package (voiced and instrumental),Two instrumental stings synthesised by tools/radio/sting.py,FALSE
