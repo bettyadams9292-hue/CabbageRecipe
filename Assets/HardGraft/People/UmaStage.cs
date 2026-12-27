@@ -54,10 +54,12 @@ namespace HardGraft.People
         void Built(UMAData d)
         {
             var an = d.gameObject.GetComponentInChildren<Animator>(); if (an != null) an.enabled = false;
+            bool dressed = UmaLook.Dressed(d, shown ?? want); foreach (var r in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceRenderingOff = !dressed; if (!dressed) { bone.Clear(); building = false; return; }
             bone.Clear(); foreach (var t in avatar.GetComponentsInChildren<Transform>(true)) if (!bone.ContainsKey(t.name)) bone[t.name] = t;
             if (rest.Count == 0) foreach (var kv in bone) rest[kv.Key] = kv.Value.localRotation;
             foreach (var r in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.updateWhenOffscreen = true;
-            face.Take(bone, rest, stand.rotation); building = false; quiet = Time.frameCount + 2; Pose();
+            foreach (var kv in rest) { var t = B(kv.Key); if (t != null) t.localRotation = kv.Value; }
+            face.Take(bone, rest, stand.rotation); UmaKit.Put(bone, avatar.transform, shown); building = false; quiet = Time.frameCount + 2; Pose();
         }
 
         void LateUpdate()

@@ -45,11 +45,14 @@ namespace HardGraft.People
         Quaternion wristRestL, wristRestR;
         Vector3 armAtL, armAtR;             // where each upper arm hangs on its collarbone
         float shutL, shutR;
+        Quaternion flatL, flatR;            // a hand's own turn, fingers forward and palm down
+        float downL, downR;                 // how much of each hand is on the floor
 
         public IDictionary<string, Transform> Bones => uma;
         public UmaFace Face { get; } = new UmaFace();
 
-        public static UmaBody Create(HumanRigView rig, Appearance look, Dictionary<string, float> grown = null)
+        /// <summary>`detail`: how much of its full texture size it's painted at (the crowd need less).</summary>
+        public static UmaBody Create(HumanRigView rig, Appearance look, Dictionary<string, float> grown = null, float detail = 1)
         {
             var go = new GameObject("Uma " + rig.name);
             var b = go.AddComponent<UmaBody>();
@@ -57,6 +60,7 @@ namespace HardGraft.People
             go.transform.SetPositionAndRotation(rig.transform.position, rig.transform.rotation);
             b.avatar = UmaLook.Begin(go, look, grown);
             b.avatar.CharacterUpdated.AddListener(b.Built);
+            if (detail < 1) b.avatar.CharacterBegun.AddListener(d => d.atlasResolutionScale = detail);
             return b;
         }
 
@@ -64,6 +68,11 @@ namespace HardGraft.People
         public void Wear(Appearance a) { look = a; if (avatar != null) UmaLook.Dress(avatar, a, false, grown); }
 
         void OnDestroy() { if (rig != null) Hide(false); }
+
+        /// <summary>Taken off whoever's wearing it, and kept: they're drawn as they were.</summary>
+        public void Park() { if (rig != null) Hide(false); rig = null; Ready = measured = false; old.Clear(); System.Array.Clear(joint, 0, joint.Length); gameObject.SetActive(false); }
+        /// <summary>Put on someone who looks the same.</summary>
+        public void Onto(HumanRigView who) { rig = who; hiding = false; transform.SetPositionAndRotation(who.transform.position, who.transform.rotation); gameObject.SetActive(true); }
 
         void Hide(bool on)
         {
@@ -75,6 +84,8 @@ namespace HardGraft.People
         void Built(UMAData d)
         {
             var an = d.gameObject.GetComponentInChildren<Animator>(); if (an != null) an.enabled = false;
+            bool dressed = UmaLook.Dressed(d, look); foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceRenderingOff = !dressed;
+            if (!dressed) { PeopleBridge.Said?.Invoke("UNDRESSED, kept out of sight: " + (rig != null ? rig.name : "?")); if (Ready) { Ready = false; if (rig != null) Hide(false); } return; }
             // Back to how UMA holds it (arms out, palms down), with this body's own bone lengths.
             uma.Clear();
             foreach (var t in transform.GetComponentsInChildren<Transform>(true)) if (!uma.ContainsKey(t.name)) uma[t.name] = t;
@@ -113,7 +124,7 @@ namespace HardGraft.People
             var me = transform; me.localScale = Vector3.one; me.SetPositionAndRotation(rig.transform.position, rig.transform.rotation);
             foreach (var kv in rest) if (uma.TryGetValue(kv.Key, out var t)) t.localRotation = kv.Value;
             Face.Take(uma, rest, me.rotation);
-            if (swell) { swell = false; UmaMuscles.Apply(uma, me.rotation, grown); }
+            if (swell) { swell = false; UmaMuscles.Apply(uma, me.rotation, grown); var clock = System.Diagnostics.Stopwatch.StartNew(); UmaKit.Put(uma, me, look); PeopleBridge.Said?.Invoke($"fitted {rig.name}: {string.Join(" ", look.accessories ?? new List<string>())} {clock.Elapsed.TotalMilliseconds:0} ms"); }
             var back = Quaternion.Inverse(me.rotation);
             Quaternion Rest(Transform t) => back * t.rotation;
             Vector3 At(string n) => me.InverseTransformPoint(U(n).position);
@@ -162,6 +173,13 @@ namespace HardGraft.People
                     var d = tip != null ? tip.position - t.position : was != null ? t.position - was.position : Vector3.zero; if (d.sqrMagnitude < 1e-8f) continue;
                     fingers.Add(new Finger { bone = t, local = t.localRotation, axis = Quaternion.Inverse(t.rotation) * Vector3.Cross(d.normalized, -me.up).normalized, left = left, open = 0, shut = 0 });
                 }
+                // The back of the hand is square to its knuckles.
+                Transform wrist = U(side + "Hand"), middle = U(side + "HandFinger03_01"), index = U(side + "HandFinger04_01"), little = U(side + "HandFinger01_01");
+                if (middle != null && index != null && little != null)
+                {
+                    var along = middle.position - wrist.position; var top = Vector3.Cross(along, little.position - index.position).normalized; if (Vector3.Dot(top, me.up) < 0) top = -top;
+                    var q = Quaternion.Inverse(Quaternion.LookRotation(along, top)) * wrist.rotation; if (left) flatL = q; else flatR = q;
+                }
                 // Which chain is the thumb: the one that starts nearest the wrist, off to the side.
                 Transform hand = U(side + "Hand"); int thumb = 0; float near = 9;
                 for (int f = 1; f <= 5; f++) { var t = U($"{side}HandFinger0{f}_01"); if (t == null) continue; float q = Vector3.Distance(t.position, hand.position); if (q < near) { near = q; thumb = f; } }
@@ -195,6 +213,7 @@ namespace HardGraft.People
                     l.bone.position += want - (U("LeftUpLeg").position + U("RightUpLeg").position) / 2;
                 }
             }
+            downL = OnFloor("." + L); downR = OnFloor("." + R); if (downL + downR > 0) Lean();
             Leg("Left", "." + L, ankleL.y); Leg("Right", "." + R, ankleR.y);
             Arm("Left", "." + L, wristRestL); Arm("Right", "." + R, wristRestR);
             Fingers();
@@ -233,12 +252,41 @@ namespace HardGraft.People
             up.localPosition = side == "Left" ? armAtL : armAtR;
             var line = ow.position - up.position; float over = line.magnitude - (Vector3.Distance(up.position, el.position) + Vector3.Distance(el.position, hand.position)) * 0.985f;
             if (over > 0) up.position += line.normalized * Mathf.Min(over, 0.06f);
-            Reach(up, el, hand, ow.position, up.position + Bend(O("upperarm01" + rs).position, O("lowerarm01" + rs).position, ow.position), 0.997f);
+            // On the floor for a press-up: the palm goes flat to it.
+            var to = ow.position; float down = side == "Left" ? downL : downR;
+            if (down > 0) to.y = Mathf.Lerp(to.y, rig.transform.position.y + PALM, down);
+            Reach(up, el, hand, to, up.position + Bend(O("upperarm01" + rs).position, O("lowerarm01" + rs).position, ow.position), 0.997f);
             // Whatever has turned the rig's wrist (a lead, a weight) turns this one.
             hand.localRotation = rest.TryGetValue(hand.name, out var q) ? q : hand.localRotation;
             var straight = ow.parent.rotation * wristRest;
             hand.rotation = ow.rotation * Quaternion.Inverse(straight) * hand.rotation;
+            if (down > 0) { var ahead = Vector3.ProjectOnPlane(U("Head").position - U("Hips").position, Vector3.up); if (ahead.sqrMagnitude > 0.01f) hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(ahead, Vector3.up) * (side == "Left" ? flatL : flatR), down); }
         }
+
+        /// <summary>How much of a hand should be on the floor for what it's doing, 0..1.</summary>
+        float OnFloor(string rs)
+        {
+            string act = rig.fighter?.activity; if (act == "pushup") return 1; if (act != "burpee") return 0;
+            return 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.26f, 0.42f, O("wrist" + rs).position.y - rig.transform.position.y));
+        }
+
+        /// <summary>Hands on the floor and arms too short to get there: the whole body tips about its toes until they do.</summary>
+        void Lean()
+        {
+            Transform hips = U("Hips"), al = U("LeftArm"), ar = U("RightArm"); float floor = rig.transform.position.y + PALM;
+            float Short(Transform arm, string side, string rs)
+            {
+                float reach = (Vector3.Distance(arm.position, U(side + "ForeArm").position) + Vector3.Distance(U(side + "ForeArm").position, U(side + "Hand").position)) * 0.985f;
+                var w = O("wrist" + rs).position - arm.position; w.y = 0; return arm.position.y - floor - Mathf.Sqrt(Mathf.Max(0.01f, reach * reach - w.sqrMagnitude));
+            }
+            float gap = Mathf.Max(Short(al, "Left", "." + L) * downL, Short(ar, "Right", "." + R) * downR); if (gap <= 0) return;
+            var toes = (O("foot." + L).position + O("foot." + R).position) / 2; var ahead = (al.position + ar.position) / 2 - toes; ahead.y = 0; if (ahead.magnitude < 0.5f) { hips.position += Vector3.down * Mathf.Min(gap, 0.2f); return; }
+            var turn = Quaternion.AngleAxis(Mathf.Atan2(Mathf.Min(gap, 0.3f), ahead.magnitude) * Mathf.Rad2Deg, Vector3.Cross(Vector3.up, ahead.normalized));
+            hips.position = toes + turn * (hips.position - toes); hips.rotation = turn * hips.rotation;
+        }
+
+        /// <summary>The wrist's height over a palm flat on the floor.</summary>
+        const float PALM = 0.045f;
 
         /// <summary>How far, and which way, the middle joint stands off the line from end to end.</summary>
         static Vector3 Bend(Vector3 a, Vector3 b, Vector3 c) => Vector3.ProjectOnPlane(b - a, (c - a).normalized);
@@ -260,10 +308,10 @@ namespace HardGraft.People
 
         void Fingers()
         {
-            var f = rig.fighter; bool fight = f != null && (f.IsAttacking || f.IsBlocking || f.IsReeling || f.SquaredUp);
+            var f = rig.fighter; bool fight = f != null && (f.IsAttacking || f.IsBlocking || f.IsReeling || f.SquaredUp || f.activity == "curl" || f.activity == "raises" || f.activity == "bag");
             float dt = Time.deltaTime, k = 1 - Mathf.Exp(-9 * dt);
             shutL = Mathf.Lerp(shutL, gripL >= 0 ? gripL : fight ? 1 : 0, k); shutR = Mathf.Lerp(shutR, gripR >= 0 ? gripR : fight ? 1 : 0, k);
-            foreach (var g in fingers) { float s = g.left ? shutL : shutR; g.bone.localRotation = g.local * Quaternion.AngleAxis(Mathf.Lerp(g.open, g.shut, s), g.axis); }
+            foreach (var g in fingers) { float s = g.left ? shutL : shutR; g.bone.localRotation = g.local * Quaternion.AngleAxis(Mathf.Lerp(g.open, g.shut, s) * (1 - (g.left ? downL : downR)), g.axis); }
         }
     }
 }

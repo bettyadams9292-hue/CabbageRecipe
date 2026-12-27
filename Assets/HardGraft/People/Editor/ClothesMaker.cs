@@ -98,17 +98,51 @@ namespace HardGraft.People
             {
                 var race = ix.GetAsset<RaceData>(g.Key); if (race == null) { said.Add("no race " + g.Key); continue; }
                 foreach (var r in g) { r.MeshHideAssets.Clear(); EditorUtility.SetDirty(r); }
+                var bodies = UMARigRestPose.TryFromRace(race, out var rig, out var why) ? UMA.Editors.UMAMeshHideAutoGenerator.CollectBodySlots(race, rig) : new List<UMA.Editors.UMAMeshHideAutoGenerator.BodySlot>(); if (why != null && bodies.Count == 0) said.Add(why);
                 var notes = new List<string>(); var set = new UMA.Editors.UMAMeshHideOcclusionSettings { outwardDistance = 0.09f, inwardDistance = 0.02f };
                 foreach (var one in UMA.Editors.UMAMeshHideAutoGenerator.GenerateAll(g.Cast<UMATextRecipe>().ToList(), race, null, set, notes))
                 {
                     // Head, neck and mouth stay whole: a collar covers them only until the head turns.
                     foreach (var s in one.Slots.Where(s => s.Asset != null && !Body(s.SlotName)).ToList()) { ((UMAWardrobeRecipe)one.Recipe).MeshHideAssets.Remove(s.Asset); EditorUtility.SetDirty(one.Recipe); AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(s.Asset)); one.Slots.Remove(s); }
+                    Edges(one, bodies);
                     foreach (var s in one.Slots) if (s.Asset != null) ix.EvilAddAsset(typeof(MeshHideAsset), s.Asset);
                     said.Add(one.Recipe.name + " " + string.Join(" ", one.Slots.Where(s => s.HiddenTriangles > 0).Select(s => s.SlotName + ":" + s.HiddenTriangles + "/" + s.TotalTriangles)) + (one.Messages.Count > 0 ? " (" + string.Join("; ", one.Messages) + ")" : ""));
                 }
                 said.AddRange(notes);
             }
             AssetDatabase.SaveAssets(); ix.ForceSave(); return string.Join("\n", said);
+        }
+
+        /// <summary>The skin just inside a collar, a cuff or a hem stays: hidden right up to the edge, you'd see past it into nothing.</summary>
+        static void Edges(UMA.Editors.UMAMeshHideAutoGenerator.RecipeResult one, List<UMA.Editors.UMAMeshHideAutoGenerator.BodySlot> bodies)
+        {
+            const float In = 0.022f; var seen = new Dictionary<Vector3Int, List<Vector3>>();
+            Vector3Int Cell(Vector3 p) => new Vector3Int(Mathf.FloorToInt(p.x / In), Mathf.FloorToInt(p.y / In), Mathf.FloorToInt(p.z / In));
+            MeshHideAsset On(UMA.Editors.UMAMeshHideAutoGenerator.BodySlot b) { var s = one.Slots.FirstOrDefault(q => q.SlotName == b.BaseSlot.slotName); return s != null && Body(s.SlotName) ? s.Asset : null; }
+            foreach (var b in bodies)
+            {
+                var hide = On(b);
+                for (int m = 0; m < b.Triangles.Length; m++) for (int i = 0; i < b.Triangles[m].Length; i += 3)
+                {
+                    if (hide != null && hide.triangleFlags[m][i / 3]) continue;
+                    for (int k = 0; k < 3; k++) { var p = b.Positions[b.Triangles[m][i + k]]; var c = Cell(p); if (!seen.TryGetValue(c, out var l)) seen[c] = l = new List<Vector3>(); l.Add(p); }
+                }
+            }
+            foreach (var b in bodies)
+            {
+                var hide = On(b); if (hide == null) continue;
+                var flags = hide.triangleFlags.Select(f => new System.Collections.BitArray(f)).ToArray(); int back = 0;
+                for (int m = 0; m < b.Triangles.Length; m++) for (int i = 0; i < b.Triangles[m].Length; i += 3)
+                {
+                    if (!flags[m][i / 3]) continue;
+                    var p = (b.Positions[b.Triangles[m][i]] + b.Positions[b.Triangles[m][i + 1]] + b.Positions[b.Triangles[m][i + 2]]) / 3; var c = Cell(p); bool near = false;
+                    for (int x = -1; x < 2 && !near; x++) for (int y = -1; y < 2 && !near; y++) for (int z = -1; z < 2 && !near; z++)
+                        if (seen.TryGetValue(c + new Vector3Int(x, y, z), out var l)) foreach (var q in l) if ((q - p).sqrMagnitude < In * In) { near = true; break; }
+                    if (near) { flags[m][i / 3] = false; back++; }
+                }
+                hide.SaveSelectionForLOD(flags, 0); hide.UpdateEditorHashAndUVMaskFromFlags(b.BaseSlot); EditorUtility.SetDirty(hide);
+                one.Messages.Add(b.BaseSlot.slotName.Substring(b.BaseSlot.slotName.Length - 4) + " edge " + back);
+            }
         }
 
         /// <summary>The vest's front panel on its own: worn under something hanging open, there's then nothing at the back to show through.</summary>

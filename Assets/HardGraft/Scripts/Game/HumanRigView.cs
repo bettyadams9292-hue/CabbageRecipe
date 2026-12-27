@@ -22,6 +22,11 @@ namespace HardGraft.Game
         public FighterAnimator animator;
         /// <summary>This body's measurements, as the web game took them (the animator's Metrics).</summary>
         public Metrics Metrics { get; private set; }
+        /// <summary>Everyone there is, and what each looks like (their saved look, as JSON): for whatever draws them (Look/PeopleBridge).</summary>
+        public static readonly List<HumanRigView> All = new List<HumanRigView>();
+        public string Look { get; private set; }
+        void Awake() => All.Add(this);
+        void OnDestroy() => All.Remove(this);
         Transform pitch, container;
         readonly Transform[] joints = new Transform[Jn.Count];
         Vector3 hipsRest;   // Unity frame
@@ -66,6 +71,7 @@ namespace HardGraft.Game
             var hr = info["hipsRest"];
             hipsRest = new Vector3(-(float)hr[0], (float)hr[1], (float)hr[2]);
             var a = info["appearance"] as JObject;
+            Look = a?.ToString(Newtonsoft.Json.Formatting.None);
             float height = a?["height"] != null ? (float)a["height"] : 1f;
             fighter.bodyHeight = height;
             var traits = new Traits
@@ -84,9 +90,9 @@ namespace HardGraft.Game
             // The export lost HumanBuilder's garment dye and eye colour shaders: bake them back (Look/LookMaterials).
             var face = a?["face"] as JObject;
             string eyeHex = a?["skinTone"] != null && face != null
-                ? Look.FromAppearance.EyeColour((string)a["skinTone"], face.ToObject<Look.FaceShape>())
-                : Look.LookMaterials.DefaultEye;
-            Look.LookMaterials.Apply(gameObject, body, eyeHex);
+                ? HardGraft.Game.Look.FromAppearance.EyeColour((string)a["skinTone"], face.ToObject<HardGraft.Game.Look.FaceShape>())
+                : HardGraft.Game.Look.LookMaterials.DefaultEye;
+            HardGraft.Game.Look.LookMaterials.Apply(gameObject, body, eyeHex);
             var boneSet = new HashSet<Transform>(bones);
 
             // The joints, by name among what isn't a bone (MakeHuman has a bone called "head" too); the group they hang

@@ -80,7 +80,7 @@ namespace HardGraft.People
                 ["Chest"] = male ? (a.top == "none" ? null : Of(Tops, a.top, "hg_tshirt")) : Of(TopsF, a.top, "hg_jacket_f"),
                 ["Legs"] = male ? Of(Bottoms, a.bottoms, "hg_joggers") : Of(BottomsF, a.bottoms, "hg_joggers_f"),
                 ["Feet"] = male ? Of(Shoes, a.shoes, "hg_trainers") : Of(ShoesF, a.shoes, "hg_trainers_f"),
-                ["Hair"] = Of(Hair, a.hair, null), ["Beard"] = male ? Of(Beard, a.facialHair, null) : null,
+                ["Hair"] = UmaKit.Hat(a) != null && a.hair != "bald" && !Long.Contains(a.hair) ? "Hair_VeryShort_Recipe" : Of(Hair, a.hair, null), ["Beard"] = male ? Of(Beard, a.facialHair, null) : null,
                 ["Eyebrows"] = male ? "Eyebrows_Average_Average" : "Eyebrows_Thin_Average",
                 ["Face"] = a.faceScar != null && Scar.TryGetValue(a.faceScar, out var s) && (male || s.Contains("_U_")) ? s : "DetailedFace_Wardrobe",
             };
@@ -93,6 +93,8 @@ namespace HardGraft.People
             { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "Hair_LeftPart_Recipe" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
             { "cornrows", "Hair_UpwardBun_Recipe" }, { "mohawk", "Hair_Pointy_Recipe" }, { "bun", "Hair_Bun_Recipe" }, { "ponytail", "HairPonytail_Recipe" }, { "long", "Hair_LongSwept_Recipe" }, { "bob", "Hair_Bob_Recipe" },
         };
+        /// <summary>Hair that shows below a hat; the rest is flattened under it.</summary>
+        static readonly HashSet<string> Long = new HashSet<string> { "ponytail", "long", "bob" };
         static readonly Dictionary<string, string> Beard = new Dictionary<string, string>
         {
             { "none", null }, { "stubble", "hg_stubble" }, { "moustache", "Mustache_Chevron" }, { "goatee", "Beard_Goatee" }, { "short_beard", "Beard_Trimmed_Bushy" }, { "full_beard", "Beard_Neckbeard_Bushy" },
@@ -109,9 +111,25 @@ namespace HardGraft.People
             v.predefinedDNA = new UMAPredefinedDNA();
             foreach (var kv in Dna(a, grown)) v.predefinedDNA.AddDNA(kv.Key, kv.Value);
             v.CharacterCreated = new UMADataEvent(); v.CharacterUpdated = new UMADataEvent(); v.CharacterBegun = new UMADataEvent();
-            v.CharacterCreated.AddListener(_ => Dress(v, a, true, grown));
+            // Dressed from the very first build: nobody's ever put together without their clothes on.
+            v.preloadWardrobeRecipes.loadDefaultRecipes = true;
+            foreach (var kv in Wears(a))
+            {
+                if (kv.Value == null) continue; var r = UMAAssetIndexer.Instance.GetAsset<UMAWardrobeRecipe>(kv.Value);
+                if (r != null) v.preloadWardrobeRecipes.recipes.Add(new DynamicCharacterAvatar.WardrobeRecipeListItem(r)); else Debug.LogWarning("[people] no recipe " + kv.Value);
+            }
+            Colours(v, a); UmaInk.On(v, a);
             go.SetActive(true);
             return v;
+        }
+
+        /// <summary>Has what was just built got its clothes on? If not it isn't to be drawn: not for one frame.</summary>
+        public static bool Dressed(UMAData d, Appearance a)
+        {
+            bool legs = false, chest = a.body != "female" && a.top == "none"; if (d == null || d.umaRecipe == null) return false;
+            var on = Wears(a); string top = on["Chest"], bottoms = on["Legs"]; bool Is(string slot, string recipe) => recipe != null && slot.StartsWith(recipe, System.StringComparison.OrdinalIgnoreCase);
+            foreach (var s in d.umaRecipe.GetAllSlots()) { if (s == null) continue; foreach (var o in s.GetOverlayList()) { if (o == null || o.overlayName == null) continue; legs |= Is(o.overlayName, bottoms); chest |= Is(o.overlayName, top); } }
+            return legs && chest;
         }
 
         /// <summary>Everything about the look onto a character that exists, then built again.</summary>
@@ -119,7 +137,7 @@ namespace HardGraft.People
         {
             if (v.activeRace.name != Race(a)) v.ChangeRace(Race(a), DynamicCharacterAvatar.ChangeRaceOptions.none);
             foreach (var kv in Wears(a)) if (kv.Value == null) v.ClearSlot(kv.Key); else v.SetSlot(kv.Key, kv.Value);
-            Colours(v, a);
+            Colours(v, a); UmaInk.On(v, a);
             var knows = v.GetDNA(); foreach (var kv in Dna(a, grown)) if (knows == null || knows.ContainsKey(kv.Key)) v.SetDNA(kv.Key, kv.Value);
             v.BuildCharacter();
         }

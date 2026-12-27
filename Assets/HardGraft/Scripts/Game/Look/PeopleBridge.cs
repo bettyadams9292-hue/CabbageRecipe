@@ -34,6 +34,10 @@ namespace HardGraft.Game.Look
         public static Func<IStage> NewStage;
         /// <summary>The body worn over a rig, by bone name; null while it's being put together or if there isn't one.</summary>
         public static Func<HumanRigView, System.Collections.Generic.IDictionary<string, Transform>> Body;
+        /// <summary>Has the body over this rig got its top and bottoms on? Asked before anyone's pictured.</summary>
+        public static Func<HumanRigView, bool> Clothed;
+        /// <summary>What building someone took, for the play tests to write down.</summary>
+        public static Action<string> Said;
 #if UNITY_EDITOR
         /// <summary>The people tools' own jobs (making clothes, studio pictures, measuring), asked for as JSON. Set by HardGraft.People.Editor.</summary>
         public static Func<string, string> Job;
@@ -69,6 +73,6 @@ namespace HardGraft.Game.Look
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { NewStage = null; Body = null; }
+        static void Forget() { NewStage = null; Body = null; Said = null; Clothed = null; }
     }
 }

@@ -8,8 +8,8 @@ using UnityEngine;
 namespace HardGraft.Game.People.Body
 {
     /// <summary>
-    /// The player's own muscles, kept in the save. They start at the build the fighter was made with, grow with the ranks
-    /// bought at the gym, with every fight and with working a dog, and anything else that trains calls <see cref="Train"/>.
+    /// The player's own muscles, kept in the save. They start untrained and only training puts
+    /// anything on them: whatever trains calls <see cref="Train"/> (<see cref="WorkoutSystem"/>). Fighting doesn't.
     /// </summary>
     public sealed class MuscleSystem : GameSystem
     {
@@ -17,7 +17,7 @@ namespace HardGraft.Game.People.Body
         /// <summary>They've changed enough to see: draw the body again.</summary>
         public static event Action Changed;
         public Muscles Mine { get; private set; } = new Muscles();
-        readonly Dictionary<string, int> ranks = new Dictionary<string, int>(); double day = -1, blows; float look; Muscles shown;
+        readonly Dictionary<string, int> ranks = new Dictionary<string, int>(); double day = -1; float look; Muscles shown;
 
         public override string SaveKey => "muscles";
         static double Today => GameSession.Data.clock / (24 * 60.0);
@@ -30,7 +30,7 @@ namespace HardGraft.Game.People.Body
             // A save from before this was kept: the ranks already bought count, a few sessions to a rank, on different days.
             foreach (var u in GameSession.Data.upgrades) { Earn(u.Key, u.Value, true); ranks[u.Key] = u.Value; }
         }
-        static double Build() { try { return GameSession.Character?.appearance is JObject a ? (double?)a["muscle"] ?? 0.4 : 0.4; } catch (Exception) { return 0.4; } }
+        static double Build() { try { return GameSession.Character?.appearance is JObject a ? (double?)a["muscle"] ?? 0.2 : 0.2; } catch (Exception) { return 0.2; } }
 
         void Earn(string track, int n, bool past)
         {
@@ -43,13 +43,13 @@ namespace HardGraft.Game.People.Body
         /// <summary>The player has trained. kind: one of <see cref="Muscles.Uses"/>. amount: 1 is a full session done well.</summary>
         public static void Train(string kind, double amount) { if (Current == null) return; Current.Mine.Work(kind, amount, Today); Current.Show(); }
 
-        public override void OnSim(SimEvent e) { if ((e.Type == "hit:landed" || e.Type == "hit:blocked") && Ctx.Player != null && e.Fighter == Ctx.Player) blows++; }
+        /// <summary>A rank that's been worked for, its muscle already counted: don't count it again.</summary>
+        public static void Known(string track, int rank) { if (Current != null) Current.ranks[track] = rank; }
 
         public override void Tick(float dt)
         {
             if ((look -= dt) > 0) return; look = 2;
             double now = Today; if (now > day) { Mine.Pass(day, now); day = now; }
-            if (blows >= 10) { Mine.Work("fight", blows / 120, now); blows = 0; }
             foreach (var u in GameSession.Data.upgrades) { ranks.TryGetValue(u.Key, out var had); if (u.Value != had) { if (u.Value > had) Earn(u.Key, u.Value - had, false); ranks[u.Key] = u.Value; } }
             Show();
         }

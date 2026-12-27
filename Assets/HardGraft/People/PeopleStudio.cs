@@ -31,7 +31,7 @@ namespace HardGraft.People
                 if (r == null) { Debug.LogWarning("[people] no recipe " + kv.Value); continue; }
                 v.preloadWardrobeRecipes.recipes.Add(new DynamicCharacterAvatar.WardrobeRecipeListItem(r));
             }
-            UmaLook.Colours(v, a);
+            UmaLook.Colours(v, a); UmaInk.On(v, a);
             go.SetActive(true);
             v.InitialStartup(); v.BuildNow();
             // Built out of play, it takes no notice of the sliders it was given: set them on the body there is, and build it again.
@@ -82,7 +82,7 @@ namespace HardGraft.People
             var spot = new Vector3(0, 400, 0);
             var go = Make(a, spot, extra, wear, grown);
             UmaMuscles.Apply(Bones(go), go.transform.rotation, grown);
-            if (!tpose) Stand(go);
+            UmaKit.Put(Bones(go), go.transform, a); if (!tpose) Stand(go);
             var b = Bones(go);
             Vector3 B(string n) => b.TryGetValue(n, out var t) ? t.position : spot + Vector3.up;
             float top = 0; int tris = 0, points = 0, mats = 0;

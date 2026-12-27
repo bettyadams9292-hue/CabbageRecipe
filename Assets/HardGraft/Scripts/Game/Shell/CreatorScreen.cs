@@ -23,7 +23,7 @@ namespace HardGraft.Game.Shell
         static readonly string[] Attrs = { "strength", "speed", "endurance", "agility", "defence", "technique" };
         static readonly Dictionary<string, string> Hints = new Dictionary<string, string>
         {
-            { "strength", "Damage and knocking opponents off balance" }, { "speed", "Attack and movement speed" }, { "endurance", "Stamina, its recovery, and health" },
+            { "strength", "Damage, and knocking people off balance. Only training raises it" }, { "speed", "Attack and movement speed" }, { "endurance", "Stamina, its recovery, and health" },
             { "agility", "Side-stepping, and getting up faster" }, { "defence", "Damage taken, blocking cost, health" }, { "technique", "Clean hits and counter timing" },
         };
         static readonly string[][] Clash = { new[] { "cap", "beanie", "bucket_hat", "flat_cap", "headguard" }, new[] { "sunglasses", "glasses", "snood" } };
@@ -63,6 +63,7 @@ namespace HardGraft.Game.Shell
             Current = this;
             this.making = making; this.done = done; this.cancelled = cancelled; Look = look;
             foreach (var a in Attrs) spent[a] = 0;
+            if (making) Untrained(look);
             ids = making ? new[] { "body", "face", "hair", "skin", "clothes", "fighter" } : new[] { "body", "face", "hair", "skin", "clothes" };
             names = making ? new[] { "Body", "Face", "Hair", "Skin & ink", "Clothes", "Fighter" } : new[] { "Body", "Face", "Hair", "Skin & ink", "Clothes" };
 
@@ -152,7 +153,7 @@ namespace HardGraft.Game.Shell
 
         void Build()
         {
-            tabs.Clear(); body.Clear(); foot.Clear(); g.ClearItems();
+            tabs.Clear(); body.Clear(); foot.Clear(); g.ClearItems(); if (status != null && Left == 0 && status.text.StartsWith("Spend your last")) status.text = "";
             for (int i = 0; i < ids.Length; i++)
             {
                 int k = i; bool on = ids[i] == tab;
@@ -170,7 +171,7 @@ namespace HardGraft.Game.Shell
             foreach (var e in body.Children()) e.style.flexShrink = 0;
             Views();
             FootButton(making && tab != ids[0] ? "Previous" : "Back", Back, false);
-            FootButton("Random look", () => { var worn = Look; Look = Appearance.Random(() => UnityEngine.Random.value * 0.999999, Look.body); KeepOwned(worn); Changed(true); }, false);
+            FootButton("Random look", () => { var worn = Look; Look = Appearance.Random(() => UnityEngine.Random.value * 0.999999, Look.body); Untrained(Look, making ? null : worn); KeepOwned(worn); Changed(true); }, false);
             FootButton(!making ? "Save look" : tab == "fighter" ? "Create fighter" : "Next", Forward, true);
             person.text = making ? (name.Length > 0 ? name : "") : GameSession.Character != null ? GameSession.Character.name : "";
             g.Refresh();
@@ -181,7 +182,8 @@ namespace HardGraft.Game.Shell
         /// <summary>For tests: is the person still being dressed.</summary>
         public bool Busy => stage != null && stage.Busy;
         public void Dress(Action<Appearance> change) { change(Look); Changed(true); }
-        public void Spend(string attr, float n) { spent[attr] = n; Build(); }
+        public void Spend(string attr, float n) { if (attr != "strength") spent[attr] = n; Build(); }
+        public float Put(string attr) => spent[attr];
         public void Call(string who) { name = who; Build(); }
 
         /// <summary>Under the picture: how close, which side, what light.</summary>
@@ -239,6 +241,13 @@ namespace HardGraft.Game.Shell
                 return owned;
             }
         }
+        /// <summary>Nobody starts with muscle, and changing your look doesn't change what you've got.</summary>
+        public const double UNTRAINED = 0.2;
+        static void Untrained(Appearance a, Appearance was = null)
+        {
+            a.muscle = was != null ? was.muscle : UNTRAINED; if (a.detail == null && was?.detail == null) return; a.detail = a.detail ?? new Dictionary<string, double>();
+            foreach (var k in new[] { "chest-muscle", "back-muscle", "arm-muscle" }) if (was?.detail != null && was.detail.TryGetValue(k, out var v)) a.detail[k] = v; else a.detail.Remove(k);
+        }
         /// <summary>The dice may dress you in things you can't have yet: those go back to what you had on.</summary>
         void KeepOwned(Appearance was)
         {
@@ -256,11 +265,10 @@ namespace HardGraft.Game.Shell
                 var d = Appearance.Default(v); Look.height = d.height; Look.body = v; if (v == "female") { Look.facialHair = "none"; if (Look.top == "none") Look.top = "vest"; }
                 Changed(true);
             });
-            Slide("Muscle", () => Look.muscle, v => Look.muscle = v, 0, 1, 0.05, v => Mathf.RoundToInt((float)v * 100) + "%");
             Slide("Weight", () => Look.weight, v => Look.weight = v, 0, 1, 0.05, v => Mathf.RoundToInt((float)v * 100) + "%");
             Slide("Height", () => Look.height, v => Look.height = v, 0.93, 1.07, 0.01, v => Mathf.RoundToInt(177 * (float)v) + " cm");
-            Heading("Shape"); Details(O.detailBody);
-            Say("Height and build are only looks: your attributes decide how you fight.");
+            Heading("Shape"); Details(O.detailBody.Where(d => !d[0].EndsWith("-muscle")).ToArray());
+            Say("Height and build are only looks. Muscle and strength can’t be picked: you train for them.");
         }
         void FacePage()
         {
@@ -348,7 +356,7 @@ namespace HardGraft.Game.Shell
             {
                 var a = x; float extra = mine != null && mine.bonus.TryGetValue(a, out var e) ? e : 0;
                 Step(char.ToUpperInvariant(a[0]) + a.Substring(1), Hints[a], () => (Base + spent[a]) / Cap, () => (Base + spent[a] + extra).ToString("0") + (extra > 0 ? "  (+" + extra + ")" : ""),
-                    spent[a] > 0 ? () => { spent[a]--; Build(); } : (Action)null, Left > 0 && Base + spent[a] < Cap ? () => { spent[a]++; Build(); } : (Action)null, null);
+                    spent[a] > 0 ? () => { spent[a]--; Build(); } : (Action)null, a != "strength" && Left > 0 && Base + spent[a] < Cap ? () => { spent[a]++; Build(); } : (Action)null, null);
             }
         }
 

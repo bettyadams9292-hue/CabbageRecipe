@@ -252,8 +252,11 @@ namespace HardGraft.Anim
 
         static double Sq(double v) => v * v;
 
+        /// <summary>How far through what it's doing the body is to be, seconds, when something else is keeping time (a rep in a workout); null: it goes by itself.</summary>
+        public double? activityAt;
         Pose Activity(double time)
         {
+            if (activityAt.HasValue && f.activity != null && !f.IsKO) return Mocap.ActivityClipPose(f.activity, activityAt.Value, m, null);
             bool still = Math.Sqrt(vx * vx + vz * vz) < 0.15;
             string act = f.activity ?? (still && f.IsFree ? f.ambientPose : null);
             if (act == null || f.IsKO) return null;
