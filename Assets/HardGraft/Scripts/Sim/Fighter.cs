@@ -41,6 +41,8 @@ namespace HardGraft.Sim
         public int dir;      // 1 from the front, -1 from behind
         public int side;     // +1 came round the fighter's left, -1 the right, 0 straight on
         public bool blocked;
+        /// <summary>What kind of blow, and which side it landed on: what they're seen to do about it (Blows).</summary>
+        public string how;
     }
 
     /// <summary>
@@ -117,6 +119,8 @@ namespace HardGraft.Sim
         public int comboHits;
         public Fighter target;
         public GrappleLink grapple;
+        /// <summary>Put down or got up somewhere other than where they stood (Sim/Holds.cs).</summary>
+        public Laid laid;
         public bool ghost;
 
         public string lastMoveId = "";
@@ -124,6 +128,8 @@ namespace HardGraft.Sim
         public int lastHitTakenFrame = -9999;
         public int hitSeq, moveSeq;
         public LastHit lastHit;
+        /// <summary>Just been hit off their feet: Simulation lays them down the way that blow would (Grapple.Drop).</summary>
+        public bool falling;
         public int lastBlockPressFrame = -9999;
         public bool running;
         public int holdFrames;
@@ -154,7 +160,7 @@ namespace HardGraft.Sim
         bool pendingGetupAttack;
         bool wasBlockHeld;
 
-        sealed class Buffered { public string button; public bool special, toward; public int expires; }
+        sealed class Buffered { public string button, way; public bool special, toward; public int expires; }
         Buffered buffered;
         readonly int bufferFrames;
         string lastFatigue = "fresh";
@@ -288,6 +294,9 @@ namespace HardGraft.Sim
 
         // ---- state changes ------------------------------------------------------
 
+        /// <summary>Just finished throwing somebody, which has turned them round: Simulation puts them where that's left them.</summary>
+        internal MoveData thrownRound; internal V2 thrownFacing;
+
         public void SetState(string s, int duration = 0)
         {
             state = s;
@@ -369,7 +378,7 @@ namespace HardGraft.Sim
                     flailing = true;
                     bus.Emit(new SimEvent("fighter:flail") { Fighter = this });
                 }
-                buffered = flailing ? null : new Buffered { button = b, special = cmd.Special, toward = V2.Dot(cmd.Move, fwd) > 0.5f, expires = frame + bufferFrames };
+                buffered = flailing ? null : new Buffered { button = b, special = cmd.Special, toward = V2.Dot(cmd.Move, fwd) > 0.5f, way = WayOf(cmd.Move), expires = frame + bufferFrames };
             }
             if (buffered != null && frame > buffered.expires) buffered = null;
 
@@ -417,6 +426,7 @@ namespace HardGraft.Sim
                 {
                     var m = move;
                     m.frame++;
+                    if (m.data.kind == "throw" && m.frame == m.startup) ThrowWeapon(frame, bus);
                     if (m.frame < m.startup && m.data.lunge > 0)
                     {
                         pos.x += fwd.x * m.data.lunge / m.startup;
@@ -426,7 +436,7 @@ namespace HardGraft.Sim
                     if (buffered != null && m.frame >= m.CancelFrame && grapple == null && Grounded) TryAttack(buffered.button, buffered.special, frame, bus);
                     if (state == "attack" && move == m && m.frame >= m.Total - 1)
                     {
-                        bool flailed = flailing;
+                        bool flailed = flailing; if (grapple == null && m.data.hold != null) { thrownRound = m.data; thrownFacing = fwd; }
                         SetState(grapple != null ? (grapple.phase == "ground" ? "ground_top" : "clinch_hold") : "idle");
                         if (flailed) holdFrames = Math.Max(holdFrames, K.FLAIL_RECOVERY);
                     }
@@ -494,7 +504,8 @@ namespace HardGraft.Sim
                     if (cmd.Swap && TrySwap(frame, bus)) break;
                     if (cmd.Grab && weapon != null)
                     {
-                        if (!ThrowWeapon(frame, bus)) DropWeapon();
+                        // Wound up and let go (Thrown.Move), not gone the moment you press it.
+                        if (weapon.data.throwable) StartMove(Thrown.Move(weapon.data), frame, bus); else DropWeapon();
                         break;
                     }
                     if (cmd.Grab && TryGrab(frame, bus)) break;
@@ -618,35 +629,53 @@ namespace HardGraft.Sim
 
         // ---- actions ---------------------------------------------------------------
 
+        /// <summary>Which way the stick was held as the button went down, from where they stand.</summary>
+        internal string WayOf(V2 stick)
+        {
+            float along = V2.Dot(stick, fwd), across = V2.Dot(stick, fwd.Right);
+            return along > 0.5f && along >= Math.Abs(across) ? "toward" : along < -0.5f && -along >= Math.Abs(across) ? "away" : Math.Abs(across) > 0.5f ? "side" : null;
+        }
+
+        /// <summary>How much of a style's bigger move list they have: what they've learned at the gym, or for everyone else what their level says.</summary>
+        public int KnowsMoves(string styleId) => styleLevels != null ? TechLevel(styleId) : Math.Min(5, 1 + stats.level / 2);
+
         bool TryAttack(string button, bool special, int frame, EventBus bus)
         {
-            var st = style;
-            bool toward = buffered?.toward ?? false;
-            if (!unlockSpecials || TechLevel(st.id) < 2) special = special && button == "hp" && CanFinish();
-            if (weapon != null && !(special && button == "hp" && CanFinish()))
-            {
-                if (state == "attack") return false;
-                buffered = null;
-                return StartMove(button == "lp" || button == "lk" ? weapon.data.light : weapon.data.heavy, frame, bus);
-            }
-            string moveId;
-            int depth = 0;
-            if (!special && button == "hp" && toward && state != "attack") moveId = st.dash;
-            else if (special && button == "hp" && state != "attack" && CanFinish()) moveId = st.finisher;
-            else if (state == "attack" && move != null)
-            {
-                moveId = special ? st.Special(button) : (move.data.next != null && move.data.next.TryGetValue(button, out var n) ? n : null);
-                if (moveId == null) return false;
-                depth = special ? 0 : chainDepth + 1;
-                if (depth >= 2 && TechLevel(st.id) < 3) return false;
-            }
-            else moveId = (special ? st.Special(button) : null) ?? st.Starter(button);
-            var data = st.Move(moveId);
+            var data = Choose(button, special, state == "attack", out int depth);
             if (data == null) return false;
             buffered = null;
             bool started = StartMove(data, frame, bus);
-            if (started) chainDepth = depth;
+            if (started && weapon == null) chainDepth = depth;
             return started;
+        }
+
+        /// <summary>What they've already pressed for and will throw as soon as this one lets them: they're on their way into it as they come back from this.</summary>
+        public MoveData Coming => buffered == null || state != "attack" || move == null || grapple != null || !Grounded ? null : Choose(buffered.button, buffered.special, true, out _) ?? Choose(buffered.button, buffered.special, false, out _);
+
+        MoveData Choose(string button, bool special, bool midMove, out int depth)
+        {
+            var st = style; depth = 0;
+            bool toward = buffered?.toward ?? false;
+            string way = buffered?.way; int knows = st.ways != null ? KnowsMoves(st.id) : 0;
+            if (!unlockSpecials || TechLevel(st.id) < 2) special = special && button == "hp" && CanFinish();
+            if (weapon != null && !(special && button == "hp" && CanFinish())) return midMove ? null : button == "lp" || button == "lk" ? weapon.data.light : weapon.data.heavy;
+            string moveId;
+            if (!special && button == "hp" && toward && !midMove) moveId = st.dash;
+            else if (special && button == "hp" && !midMove && CanFinish()) moveId = st.finisher;
+            else if (midMove && move != null)
+            {
+                var nx = move.data.next; moveId = special ? st.Way("sp:" + button, way, knows) ?? st.Special(button) : nx == null ? null : st.ways != null && way != null && nx.TryGetValue(button + ":" + way, out var nw) && (st.Move(nw)?.tech ?? 0) <= knows ? nw : nx.TryGetValue(button, out var n) ? n : null;
+                if (moveId != null && (st.Move(moveId)?.tech ?? 0) > knows) moveId = null;
+                if (moveId == null) return null;
+                depth = special ? 0 : chainDepth + 1;
+                if (depth >= 2 && TechLevel(st.id) < 3) return null;
+            }
+            else
+            {
+                string sp = special ? st.Way("sp:" + button, way, knows) ?? st.Special(button) : null; if (sp != null && (st.Move(sp)?.tech ?? 0) > knows) sp = null;
+                moveId = sp ?? st.Way(button, way, knows) ?? st.Starter(button);
+            }
+            return st.Move(moveId);
         }
 
         public bool StartMoveById(string moveId, int frame, EventBus bus)
@@ -745,7 +774,7 @@ namespace HardGraft.Sim
 
             if (cmd.Grab && style.defence == "guard_pull" && t != null && !t.IsInvulnerable && t.grapple == null && t.Grounded && DistTo(t) < 1.2f)
             {
-                t.EnterHitReaction("knockdown", 0);
+                t.hitSeq++; t.lastHit = new LastHit { height = "low", power = 0.85f, dir = 1, how = "sweep" }; t.EnterHitReaction("knockdown", 0); t.falling = true;
                 t.knock = DirTo(t) * 1.5f;
                 dodgeVel = default;
                 SetState("getup", 14);
@@ -787,6 +816,7 @@ namespace HardGraft.Sim
 
         public void EnterHitReaction(string kind, int hitstun)
         {
+            laid = null;
             if (kind == "knockdown")
             {
                 DropWeapon();
@@ -829,6 +859,7 @@ namespace HardGraft.Sim
         public void KnockOut()
         {
             if (dog != null) { dog.Beat(this); return; }
+            laid = null;
             DropWeapon();
             SetState("ko");
             knock = knock * 1.4f;

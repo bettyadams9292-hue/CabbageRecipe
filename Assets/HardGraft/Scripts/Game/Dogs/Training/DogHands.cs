@@ -24,6 +24,10 @@ namespace HardGraft.Game.Dogs
         public float brace, lean, turn;
         /// <summary>How quick the hands go where they're told: high for something in your grip that moves.</summary>
         public float quick = 14;
+        /// <summary>What each hand's closed round while it's wanted somewhere.</summary>
+        public readonly Look.GripShape[] on = { Look.GripShape.Bar(0.011f), Look.GripShape.Bar(0.011f) };
+        readonly Vector3?[] reach = new Vector3?[2];   // from the wrist to the middle of what the hand people see has hold of, in the rig's wrist
+        int Side(int i) => wrist[i].name.EndsWith(".L") ? 0 : 1;
         float braced, leant, turned;
         /// <summary>What the rope in your hands is fast to at its far end (the dog's teeth), and how much rope there is between: pulled tight, your fists can only be that far off, however quick it shakes its head.</summary>
         public Transform tied; public float rope;
@@ -43,7 +47,7 @@ namespace HardGraft.Game.Dogs
                 bool l = i == 0; h.upper[i] = Side("upperarm01", l); h.lower[i] = Side("lowerarm01", l); h.wrist[i] = Side("wrist", l); h.thigh[i] = Side("upperleg01", l); h.shin[i] = Side("lowerleg01", l); h.foot[i] = Side("foot", l);
                 if (h.wrist[i] != null) { h.fists[i] = new LeadHand(you.transform, h.lower[i], h.wrist[i], h.wrist[i].name.Substring(h.wrist[i].name.Length - 2)); if (!h.fists[i].Ready) h.fists[i] = null; }
             }
-            return h;
+            you.posed += h.Seen; return h;
         }
 
         public Vector3 Shoulder(int i) => upper[i] != null ? upper[i].position : you.transform.position + Vector3.up * 1.4f;
@@ -51,6 +55,7 @@ namespace HardGraft.Game.Dogs
         /// <summary>The middle of a closed fist.</summary>
         public Vector3 Fist(int i)
         {
+            if (you.Worn && reach[i].HasValue && wrist[i] != null) return wrist[i].position + wrist[i].rotation * reach[i].Value;
             var f = fists[i]; if (f == null) return wrist[i] != null ? wrist[i].position : you.transform.position + Vector3.up;
             return f.wrist.TransformPoint(f.path[f.path.Length - 5]);
         }
@@ -69,12 +74,19 @@ namespace HardGraft.Game.Dogs
                 w[i] = Mathf.MoveTowards(w[i], to[i].HasValue ? 1 : 0, dt * 4.5f); if (wrist[i] == null || w[i] <= 0) continue;
                 off[i] = 0; if (to[i].HasValue) { at[i] = w[i] < 0.3f ? to[i].Value : Vector3.Lerp(at[i], to[i].Value, 1 - Mathf.Exp(-quick * dt)); going[i] = along[i]; }
                 if (tied != null && to[i].HasValue) { var o = (at[i] - tied.position).normalized; at[i] = tied.position + o * (rope + i * 0.15f); going[i] = -o; }
+                you.exact[Side(i)] = Mathf.SmoothStep(0, 1, w[i]); if (to[i].HasValue) you.holding[Side(i)] = on[i];
                 Arm(i, at[i], going[i], Mathf.SmoothStep(0, 1, w[i]), dt);
                 if (tied != null && to[i].HasValue) { var gone = at[i] - Fist(i); gone.y *= 0.5f; if (gone.sqrMagnitude > more.sqrMagnitude) more = gone; }
                 if (to[i].HasValue) off[i] = Vector3.Distance(Fist(i), tied != null ? at[i] : to[i].Value);
             }
             // Out of arm: you go with it at once, and straighten up again slowly. Never more than you could stand.
             drawn = more.magnitude > 0.004f ? Vector3.ClampMagnitude(drawn + more * Mathf.Min(1, dt * 30), 0.16f) : Vector3.Lerp(drawn, Vector3.zero, 1 - Mathf.Exp(-2.5f * dt));
+            if (!you.Worn) after?.Invoke();
+        }
+        void Seen()
+        {
+            if (this == null || you == null) return;
+            for (int i = 0; i < 2; i++) { var h = wrist[i] != null ? you.hands[Side(i)] : null; if (h == null) continue; var r = Quaternion.Inverse(wrist[i].rotation) * (h.At(on[i]) - h.wrist.position); reach[i] = reach[i].HasValue ? Vector3.Lerp(reach[i].Value, r, 0.5f) : r; }
             after?.Invoke();
         }
 
@@ -124,13 +136,13 @@ namespace HardGraft.Game.Dogs
         }
 
         /// <summary>Two bones to a point, their joint kept toward `pole`.</summary>
-        static void Bones(Transform a, Transform b, Transform c, Vector3 to, Vector3 pole)
+        internal static void Bones(Transform a, Transform b, Transform c, Vector3 to, Vector3 pole)
         {
             float l1 = Vector3.Distance(a.position, b.position), l2 = Vector3.Distance(b.position, c.position); var d = to - a.position; float far = Mathf.Clamp(d.magnitude, Mathf.Abs(l1 - l2) + 0.01f, (l1 + l2) * 0.996f); var dir = d.normalized;
             var side = Vector3.ProjectOnPlane(pole, dir).normalized; float cos = Mathf.Clamp((l1 * l1 + far * far - l2 * l2) / (2 * l1 * far), -1, 1); var joint = a.position + dir * (l1 * cos) + side * (l1 * Mathf.Sqrt(1 - cos * cos));
             a.rotation = Quaternion.FromToRotation(b.position - a.position, joint - a.position) * a.rotation; b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + dir * far - b.position) * b.rotation;
         }
 
-        void OnDestroy() { if (you != null) foreach (var f in fists) f?.Rest(); }
+        void OnDestroy() { if (you == null) return; you.posed -= Seen; foreach (var f in fists) f?.Rest(); }
     }
 }

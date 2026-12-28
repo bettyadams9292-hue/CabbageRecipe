@@ -174,8 +174,12 @@ namespace HardGraft.Game
         /// <summary>Raise a menu action from on-screen UI (e.g. a pause button).</summary>
         public void MenuFromScreen(MenuAction a) => Emit(a, LastDevice, false);
 
+        /// <summary>Somebody's on you (set every frame by the hotbar): the keys shared with a fight are the fight's alone (Game.ts onMenuAction).</summary>
+        public static bool Fighting;
+
         void Emit(MenuAction a, InputSource src, bool fightKey)
         {
+            if (fightKey && Fighting && !ControlMode.MenuOpen) return;
             menuThisFrame[(int)a] = true;
             OnMenu?.Invoke(a, src, fightKey);
         }

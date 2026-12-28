@@ -64,6 +64,8 @@ namespace HardGraft.Anim
         public double drop, pitch, shiftX, shiftZ;
         public FootSpec? footL, footR;
         public double ik = 1;
+        /// <summary>How each wrist is bent against its forearm (left, right).</summary>
+        public readonly D3[] hand = new D3[2];
 
         public D3 J(int i) => has[i] ? j[i] : default;
         public void Set(int i, D3 v) { j[i] = v; has[i] = true; }
@@ -75,6 +77,7 @@ namespace HardGraft.Anim
             var p = new Pose { drop = drop, pitch = pitch, shiftX = shiftX, shiftZ = shiftZ, footL = footL, footR = footR, ik = ik };
             Array.Copy(j, p.j, Jn.Count);
             Array.Copy(has, p.has, Jn.Count);
+            p.hand[0] = hand[0]; p.hand[1] = hand[1];
             return p;
         }
 
@@ -182,7 +185,8 @@ namespace HardGraft.Anim
         public static readonly Pose SLIP = G(new Jx { hips = V(0, -0.55, 0.08), spine = V(0.4, -0.5, 0.35), head = V(0.2, 0.7, -0.25) }, 0.22, -0.06, 0.02);
 
         // ---- attacks ----
-        public sealed class AnimPair { public Pose chamber, strike; }
+        public sealed class AnimPair { public Pose chamber, strike; /// <summary>Where the arm carries on to, if it does.</summary>
+            public Pose past; }
         static AnimPair Mp(Pose c, Pose s) => new AnimPair { chamber = c, strike = s };
         static readonly FootSpec PivotR = new FootSpec(-0.16, -0.24, -0.15, 0.08);
         static readonly FootSpec LeadPivotL = new FootSpec(0.15, 0.24, -0.85, 0.07);
@@ -216,6 +220,13 @@ namespace HardGraft.Anim
         static readonly AnimPair OVERHAND = Mp(
             G(new Jx { hips = V(0, -0.6, 0), spine = V(0.0, -0.55, -0.15), head = V(0.1, 1.05, 0), rShoulder = V(-1.9, 0.2, -0.75), rElbow = V(-1.6, 0, 0) }, 0.08, 0, -0.04),
             Pivot(G(LG(new Jx { hips = V(0, 0.3, 0), spine = V(0.42, 0.5, 0.22), head = V(-0.05, -0.75, -0.1), rShoulder = V(-1.6, 0.8, -0.2), rElbow = V(-0.6, 0, 0) }), 0.17, 0.04, 0.14)));
+        /// <summary>Something thrown: back behind the head with the front arm out at them, over the top, and down across the body.</summary>
+        static readonly AnimPair HURL = new AnimPair
+        {
+            chamber = G(new Jx { hips = V(0, -0.75, 0), spine = V(-0.16, -0.60, -0.12), head = V(0.12, 1.25, 0), rShoulder = V(-2.0, 0.1, -0.95), rElbow = V(-1.85, 0, 0), lShoulder = V(-1.40, 0.15, 0.10), lElbow = V(-0.45, 0, 0) }, 0.10, 0, -0.10),
+            strike = Pivot(G(LG(new Jx { hips = V(0, 0.25, 0), spine = V(0.26, 0.40, 0.10), head = V(0.0, -0.60, -0.05), rShoulder = V(-2.15, 0.30, -0.12), rElbow = V(-0.35, 0, 0) }), 0.13, 0.02, 0.14)),
+            past = Pivot(G(LG(new Jx { hips = V(0, 0.45, 0), spine = V(0.52, 0.62, 0.12), head = V(-0.22, -0.90, -0.05), rShoulder = V(-0.75, 0.75, 0.05), rElbow = V(-0.45, 0, 0) }), 0.17, 0.02, 0.17)),
+        };
         static readonly AnimPair BODY_SHOT = Mp(
             G(new Jx { hips = V(0, -0.2, 0), spine = V(0.34, -0.05, 0.12), head = V(0.0, 0.2, 0), lShoulder = V(-0.2, -0.3, 0.45), lElbow = V(-1.6, 0, 0) }, 0.22, 0.04, 0.03),
             LeadPivot(G(RG(new Jx { hips = V(0, -0.75, 0), spine = V(0.34, -0.6, 0.1), head = V(0.0, 1.2, 0), lShoulder = V(-0.85, -1.1, 0.15), lElbow = V(-1.55, 0, 0) }), 0.2, 0, 0.05)));
@@ -284,6 +295,7 @@ namespace HardGraft.Anim
             ["haymaker"] = HAYMAKER,
             ["uppercut"] = UPPERCUT,
             ["overhand"] = OVERHAND,
+            ["hurl"] = HURL,
             ["overhand:leadHand"] = Mp(BODY_SHOT.chamber, LEAD_HOOK.strike),
             ["body_shot"] = BODY_SHOT,
             ["front_kick"] = FRONT_KICK,
@@ -344,6 +356,7 @@ namespace HardGraft.Anim
             var o = new Pose();
             for (int i = 0; i < Jn.Count; i++) o.Set(i, Sk.Turn(a.J(i), b.J(i), t));
             o.drop = a.drop + (b.drop - a.drop) * t;
+            for (int i = 0; i < 2; i++) o.hand[i] = a.hand[i] + (b.hand[i] - a.hand[i]) * t;
             o.pitch = a.pitch + (b.pitch - a.pitch) * t;
             o.shiftX = a.shiftX + (b.shiftX - a.shiftX) * t;
             o.shiftZ = a.shiftZ + (b.shiftZ - a.shiftZ) * t;
@@ -373,6 +386,10 @@ namespace HardGraft.Anim
 
         public static double EaseOut(double t) => 1 - (1 - t) * (1 - t);
         public static double EaseIn(double t) => t * t;
+        /// <summary>Into something you go straight on out of: it's still moving as it gets there, so nobody stops dead between one thing and the next.</summary>
+        public static double Settle(double t) => t * t * (3 - 2 * t) + 0.9 * t * t * (t - 1);
+        /// <summary>Out of something you were still moving in: under way from the first frame.</summary>
+        public static double Load(double t) => t * t * (3 - 2 * t) + 0.9 * t * (1 - t) * (1 - t);
         public static double EaseInOut(double t) => t < 0.5 ? 2 * t * t : 1 - Math.Pow(-2 * t + 2, 2) / 2;
     }
 }

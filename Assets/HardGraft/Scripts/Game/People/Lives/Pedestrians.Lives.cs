@@ -64,6 +64,7 @@ namespace HardGraft.Game.People
             var p = c.who; if (p == null || Folk == null) return; c.errand = c.job != null ? new Errand { kind = "round" } : Folk.Out(p, c.way, at, Rain, R);
             c.brain.temper = c.job == "police" ? "nosy" : c.job == "guard" || c.job == "fire" || c.job == "medic" ? "steady" : p.brave > 0.62 ? "steady" : p.nosy > 0.62 ? "nosy" : p.brave < 0.3 ? "nervy" : c.brain.temper;
             c.b.stroll *= p.legs * (c.errand.kind == "run" ? 1.95 : c.errand.kind == "work" ? 1.1 : c.errand.kind == "stroll" || c.errand.kind == "sit" ? 0.92 : 1) * (Rain > 0.15f && c.job == null ? 1.12 : 1); c.b.stroll = Math.Max(0.5, Math.Min(2.2, c.b.stroll));
+            Gaits.Give(c.view, p, c.job, c.errand.kind, GameClock.clockOf() / 60.0 % 24);
             if (c.errand.to is Vector3 to) c.brain.dir = Nearer(c.way, c.b.x, to); c.nextMoment = frame + (int)(60 * (12 + R() * 50));
         }
         /// <summary>Which way along this pavement gets them closer.</summary>

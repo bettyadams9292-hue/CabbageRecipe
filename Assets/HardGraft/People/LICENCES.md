@@ -12,3 +12,12 @@
 UMA's release carries a real clothing brand on its sample garments. Every one of those garments' pictures, recipes and
 icons has been left out, and the brand's name moulded in the two shoe soles has been smoothed away. Don't copy
 `Wearables` over from a fresh UMA download: that would bring them back.
+
+## Movement and fighting (captured motion, turned into our own data files)
+
+- **100STYLE Dataset**, Ian Mason, Sebastian Starke, Taku Komura. Licence CC BY 4.0. https://zenodo.org/records/8127870. Cut, retimed and fitted to our skeleton in `Resources/Anim/gait_mocap.json`.
+- **CMU Graphics Lab Motion Capture Database**, in `Resources/Anim/fight_mocap.json`. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." BVH conversion by Bruce Hahne, from github.com/una-dinosauria/cmu-mocap.
+
+## Weapons and gym kit
+
+- Some models and textures start from **Poly Haven** (https://polyhaven.com), licence CC0. The rest are made by `People/Source~/weapons`.

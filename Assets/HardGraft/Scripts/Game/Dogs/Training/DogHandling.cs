@@ -62,7 +62,7 @@ namespace HardGraft.Game.Dogs
 
         public override void Tick(float dt)
         {
-            t += dt; string of = Mathf.Min(go + 1, GOES) + " of " + GOES; strip.Bar(-1, 0, 0); hands.to[1] = null; float ground = at.y + High + R; var f = body.transform; float h = you.bodyHeight;
+            t += dt; string of = Mathf.Min(go + 1, GOES) + " of " + GOES; strip.Bar(-1, 0, 0); hands.to[1] = null; hands.on[1] = hold == "hand" ? HardGraft.Game.Look.GripShape.Ball(R) : HardGraft.Game.Look.GripShape.Easy; float ground = at.y + High + R; var f = body.transform; float h = you.bodyHeight;
             if (Phase == "throw")
             {
                 // Back over your shoulder, and away.

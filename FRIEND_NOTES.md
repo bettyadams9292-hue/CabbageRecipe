@@ -232,3 +232,9 @@ first line and `#endif` on its last, as `RecoveryCheck.cs` has. With that file l
 5. **People float over roads and sink into pavements.** Everyone walks at height 0, but the road is drawn at -0.08 and the pavement at +0.025 (`TownGround`, `StreetGround.roadY`), so shoes hover 8 cm over tarmac and go 2.5 cm
    into the slabs. Dogs now look up the drawn height (`DogGround`), so next to a dog it shows. Either set `FightWorld.ground` to a layer with the real heights on it, or have `FightWorld` use `DogGround` for people near the camera:
    `ground.Look(at, going, 0)` each frame, then `ground.At(foot, out y)`. When `FightWorld.ground` is set the dogs use that instead, with nothing to change.
+6. **Shiny things reflect a bright blue sky that isn't there.** The scene's reflections come from Unity's stock skybox (`RenderSettings.defaultReflectionMode` is Skybox, the skybox is `Default-Skybox`), so under your grey sky every
+   shutter, pole and bit of chrome turns blue. Either give the scene your own sky as its skybox and bake it, or set `RenderSettings.defaultReflectionMode = Custom` and `RenderSettings.customReflectionTexture` to a cubemap taken in a street.
+   Our weapons have their own finish (`HardGraft/Kit`) that works the street out from the ambient light instead; you're welcome to use it.
+7. **Weapons on the ground**: `Resources/Weapons/<id>` now holds a proper model of all 36. We dress the "Item w_..." boxes with them from our side (`ThrownThings.cs`), so nothing needs changing, but `PickupViews` could load them itself.
+8. **The boxing ring model** (`InteriorProps`, "BoxingRing") is crumpled. A new one is made in `People/Weapons/Resources/Weapons/ring_*`; we mean to stand it in the gym from our side while the game runs, so nothing needs changing.
+9. **Fight prompts** in `Areas/AreaRuntime.Hooks.cs` (lines 58 to 85) still list the old clinch buttons. Holds now have their own moves, listed in `Resources/Data/holds.json`.

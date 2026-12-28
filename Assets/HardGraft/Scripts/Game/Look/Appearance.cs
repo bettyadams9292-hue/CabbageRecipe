@@ -37,6 +37,11 @@ namespace HardGraft.Game.Look
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string eyeColour;
         /// <summary>At work: the uniform they're in over whatever else it says they wear (Uniforms). Never the player's.</summary>
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string uniform;
+        /// <summary>How old they are, in years; 0 is not said, and it goes by the grey in their hair (Years).</summary>
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public int age;
+        /// <summary>How much of his hair has gone, 0 to 1: back at the temples, thin on top, then only round the sides.</summary>
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public double hairLoss;
+        [JsonIgnore] public int Years => age > 0 ? age : (int)Math.Round(27 + greying * 45);
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, double> detail;
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, JewelWorn> jewellery;
 
@@ -149,6 +154,7 @@ namespace HardGraft.Game.Look
                 accessories = raw["accessories"] is JArray l ? l.Select(Str).Where(x => x != null && Array.IndexOf(O.accessories, x) >= 0).ToList() : d.accessories,
                 chainColour = Str(raw["chainColour"]) == "silver" ? "silver" : "gold",
                 headColour = Col(raw["headColour"], null), eyeColour = Col(raw["eyeColour"], null),
+                age = (int)Num(raw["age"], 0, 95, 0) is int years && years >= 18 ? years : 0, hairLoss = Num(raw["hairLoss"], 0, 1, 0),
             };
             if (raw["detail"] is JObject det)
             {

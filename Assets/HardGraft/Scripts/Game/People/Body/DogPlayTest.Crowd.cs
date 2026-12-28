@@ -15,11 +15,25 @@ namespace HardGraft.Game.Dogs
         /// <summary>Got cloth on, top and bottom (never a picture of anyone who hasn't).</summary>
         static bool Clothed(HumanRigView who) => PeopleBridge.Body?.Invoke(who) is var b && b != null && Cloth(b["Hips"]) >= 1 && PeopleBridge.Clothed(who);
         static int Cloth(Transform bone) { var top = bone; while (top.parent != null && !top.name.StartsWith("Uma ")) top = top.parent; return top.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => !r.forceRenderingOff).SelectMany(r => r.sharedMaterials).Count(m => m != null && m.name.Contains("hg_")); }
+        /// <summary>The game's own colours in a test picture, not the bare light.</summary>
+        static void Graded(GameObject go) { var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp == null) return; var c = go.GetComponent(urp); if (c == null) c = go.AddComponent(urp); urp.GetProperty("renderPostProcessing").SetValue(c, true); }
+        /// <summary>Where to stand for it: where it was asked for, or the nearest way round from there with nothing in between.</summary>
+        Vector3 Seat(HumanRigView who, Vector3 at, float right, float up, float fwd)
+        {
+            var want = who.transform.right * right + who.transform.forward * fwd; var hall = ctx.world.Sim.arena;
+            for (int i = 0; i < 13; i++)
+            {
+                var d = Quaternion.Euler(0, (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 14, 0) * want; bool clear = true;
+                for (float k = 0.45f; k <= 1.01f && clear; k += 0.11f) { var q = at + d * k; clear = !hall.Blocked(q.x, q.z, 0.12f) && !Physics.CheckSphere(q + Vector3.up * up * k, 0.1f, ~0, QueryTriggerInteraction.Ignore); }
+                if (clear) return at + d + Vector3.up * up;
+            }
+            return at + want + Vector3.up * up;
+        }
         void Them(HumanRigView who, string name, float right, float up, float fwd, float aim, float fov)
         {
             if (!Clothed(who)) { Check(who.name + " is dressed", false, "not pictured"); return; }
             var go = new GameObject("people camera"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = fov; cam.nearClipPlane = 0.05f; var at = who.transform.position + Vector3.up * aim;
-            go.transform.position = at + who.transform.right * right + Vector3.up * up + who.transform.forward * fwd; go.transform.LookAt(at); const int W = 600, H = 800;
+            go.transform.position = Seat(who, at, right, up, fwd); Graded(go); go.transform.LookAt(at); const int W = 600, H = 800;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; var t = new Texture2D(W, H, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, W, H), 0, 0);
             File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), t.EncodeToJPG(90)); RenderTexture.active = null; cam.targetTexture = null; DestroyImmediate(rt); DestroyImmediate(t); DestroyImmediate(go);
         }

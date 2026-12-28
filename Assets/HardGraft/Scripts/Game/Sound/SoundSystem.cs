@@ -60,6 +60,9 @@ namespace HardGraft.Game.Sound
                     Sounds.Play("thump_ko", 0.6f, 1, 0, 0.04f, at);
                     break;
                 }
+                case "grapple:shift": case "grapple:slipped": case "grapple:reversed": Sounds.Play("cloth", 0.42f, 0.78f, 0, 0.12f, At(e.Fighter, 0.6f)); if (e.Type != "grapple:slipped") Sounds.Play("step", 0.24f, 0.75f, 0.12f, 0.1f, At(e.Fighter, 0)); break;
+                case "grapple:escape_failed": Sounds.Play("cloth", 0.26f, 0.95f, 0, 0.12f, At(e.Other ?? e.Fighter, 0.5f)); break;
+                case "submission:start": Sounds.Play("cloth", 0.5f, 0.7f, 0, 0.1f, At(e.Fighter, 0.5f)); Sounds.Play("step", 0.3f, 0.7f, 0.05f, 0.08f, At(e.Fighter, 0)); break;
                 case "grapple:start": Impact(0.3f, false, At(e.Fighter), false); Sounds.Play("cloth", 0.4f, 0.8f, 0, 0.1f, At(e.Fighter)); break;
                 case "fighter:dodge": Sounds.Play("cloth", 0.3f, 1, 0, 0.1f, At(e.Fighter)); Sounds.Play("step", 0.2f, 0.9f, 0.05f, 0.08f, At(e.Fighter, 0)); break;
                 case "fighter:jump": Sounds.Play("cloth", 0.22f, 1.1f, 0, 0.1f, At(e.Fighter)); break;

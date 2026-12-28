@@ -409,6 +409,7 @@ namespace HardGraft.Game
 
         // Moves (moveList.ts): what each attack button is called on the keyboard.
         static readonly Dictionary<string, string> Buttons = new Dictionary<string, string> { { "lp", "J" }, { "hp", "I" }, { "lk", "K" }, { "hk", "L" } };
+        static readonly Dictionary<string, string> Leans = new Dictionary<string, string> { { "toward", "Towards" }, { "away", "Away" }, { "side", "Side" } };
         const string SpecialKey = "O", GrabKey = "U";
 
         /// <summary>The move list: your style, and your second style if you have one (moveList.ts moveListScreen).</summary>
@@ -480,7 +481,7 @@ namespace HardGraft.Game
             void Walk(List<MoveData> path)
             {
                 var last = path[path.Count - 1];
-                var nexts = (last.next ?? new Dictionary<string, string>()).Values.Select(id => style.Move(id)).Where(m => m != null && !path.Contains(m)).ToList();
+                var nexts = (last.next ?? new Dictionary<string, string>()).Where(n => !n.Key.Contains(":")).Select(n => style.Move(n.Value)).Where(m => m != null && m.tech == 0 && !path.Contains(m)).ToList();
                 if (nexts.Count == 0 || path.Count >= 5)
                 {
                     if (path.Count >= 2) routes.Add(path);
@@ -510,6 +511,20 @@ namespace HardGraft.Game
             return outp;
         }
 
+        static readonly (string, string, string)[] HOLDS =
+        {
+            ("clinch", "In the clinch", "Hands behind each other's heads. Hold a direction as you press for something else. " + GrabKey + " lets go."),
+            ("body_lock", "Body lock", "Both arms round their middle."),
+            ("rear", "Behind them, standing", "You've got their back. They can't see it coming."),
+            ("headlock", "Front headlock", "Their head's under your arm."),
+            ("guard_top", "In their guard", "They're on their back with their legs round you. Get past them."),
+            ("side", "Side control", "Chest to chest, across them."),
+            ("knee", "Knee on belly", "Your weight on one knee, right in their middle."),
+            ("mount", "Mount", "Sat on top of them. The best place to be."),
+            ("back", "On their back", "Behind them with your legs hooked in. Go for the neck."),
+            ("guard", "Your own guard", "You're on your back with your legs round them, and it's far from over."),
+        };
+
         static void StyleSection(VisualElement body, StyleData style, int tech)
         {
             string B(string b) => Buttons.TryGetValue(b, out var k) ? k : b;
@@ -525,7 +540,14 @@ namespace HardGraft.Game
             H4("Single hits", "One press, one move. Fast moves are hard to punish; slow ones hit harder but leave you open if they miss or get blocked.");
             Table(openers);
             var specials = (style.specials ?? new Dictionary<string, string>()).Select(kv => (SpecialKey + " + " + B(kv.Key), style.Move(kv.Value))).Where(x => x.Item2 != null).ToList();
-            if (specials.Count > 0) { H4("Specials", "Hold " + SpecialKey + " and press the button."); Table(specials); }
+            void Learned(IEnumerable<(string input, MoveData m)> rows)
+            {
+                body.Add(TableHead());
+                foreach (var (input, m) in rows.OrderBy(x => x.m.tech)) body.Add(MoveRow(input, m, m.tech > tech ? "unlocks at " + style.name + " rank " + m.tech : null));
+            }
+            var ways = (style.ways ?? new Dictionary<string, Dictionary<string, string>>()).SelectMany(w => w.Value.Select(v => ((w.Key.StartsWith("sp:") ? SpecialKey + " + " : "") + Leans[v.Key] + " + " + B(w.Key.Replace("sp:", "")), style.Move(v.Value)))).Where(x => x.Item2 != null).ToList();
+            if (ways.Count > 0) { H4("Leaning into it", "Hold a direction as you press and the same button throws something else: towards them, away from them, or off to either side."); Learned(ways); }
+            if (specials.Count > 0) { H4("Specials", "Hold " + SpecialKey + " and press the button."); Learned(specials); }
             var combos = ComboRoutes(style);
             if (combos.Count > 0)
             {
@@ -550,6 +572,14 @@ namespace HardGraft.Game
                 var clinch = new List<(string, MoveData)> { (GrabKey + ", then " + B("lp"), style.Move(style.clinch.strike)), (GrabKey + ", then " + B("lk"), style.Move(style.clinch.throwMove)), (GrabKey + ", then " + B("hk"), style.Move(style.clinch.power)) }.Where(x => x.Item2 != null).ToList();
                 H4("Up close", GrabKey + " to grab them, then a button for what to do with them.");
                 Table(clinch);
+            }
+            // Everything there is from a hold (Sim/Holds.cs), hold by hold.
+            string From(string b) { int c = b.IndexOf(':'); string k = c < 0 ? b : b.Substring(0, c), w = c < 0 ? "" : Leans[b.Substring(c + 1)] + " + "; return w + (k == "esc" ? GrabKey : B(k)); }
+            string Does(MoveData m) => m.hold == null ? "" : m.hold.act == "submission" ? (m.hold.choke ? "a choke: hold on till they tap" : m.hold.leg ? "a leg lock: they'll limp after" : "a joint lock: hold on till they tap") : m.hold.act == "throw" ? "throws them" : m.hold.act == "takedown" ? "takes them down" : m.hold.act == "shift" ? "a better hold" : m.hold.act == "escape" ? (m.hold.swap ? "turns it round on them" : "gets you out") : "";
+            foreach (var (hold, title, what) in HOLDS)
+            {
+                var rows = Grapple.Taught(style, hold); if (rows.Count == 0) continue; H4(title, what); body.Add(TableHead());
+                foreach (var (b, m, rank) in rows.OrderBy(x => x.rank)) body.Add(MoveRow(From(b), m, m.hold.held || m.hold.act == "escape" ? "when it's you who's held" + (Does(m) != "" ? ": " + Does(m) : "") : rank > tech ? "unlocks at " + style.name + " rank " + rank : Does(m)));
             }
             var fin = style.Move(style.finisher);
             if (fin != null)

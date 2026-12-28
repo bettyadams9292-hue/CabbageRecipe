@@ -28,7 +28,7 @@ namespace HardGraft.Game.Dogs
         {
             if (folds == null) return;
             float each = Gathered / FOLDS; bool on = each > 0.03f; if (folds.activeSelf != on) folds.SetActive(on); if (!on) { bob = Vector3.zero; return; }
-            var w = fist.wrist; Vector3 at = w.TransformPoint(fist.tail), along = w.TransformDirection(fist.along).normalized, palm = w.TransformDirection(fist.palm).normalized;
+            var fist = Fist; var w = fist.wrist; Vector3 at = w.TransformPoint(fist.tail), along = w.TransformDirection(fist.along).normalized, palm = w.TransformDirection(fist.palm).normalized;
             // They swing as one, and lie against your leg.
             const float HANG = 0.15f;
             if (bob == Vector3.zero || (at - held).sqrMagnitude > 0.25f) { bob = bobWas = at + Vector3.down * HANG; held = at; }

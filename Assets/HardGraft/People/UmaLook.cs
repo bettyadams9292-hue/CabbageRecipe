@@ -28,7 +28,9 @@ namespace HardGraft.People
             bool male = a.body != "female";
             float mus = C01(a.muscle), fat = C01(a.weight);
             var f = a.face ?? new FaceShape();
-            return new Dictionary<string, float>
+            // Age: old is 0 at 40 and 1 at 80; young is 1 at 18 and gone by 27.
+            float years = a.Years, old = Mathf.InverseLerp(40, 80, years), young = 1 - Mathf.InverseLerp(18, 27, years);
+            var d = new Dictionary<string, float>
             {
                 // The body. Height is the avatar's own scale (UmaBody), so a door is the same size to everyone.
                 ["height"] = 0.5f,
@@ -52,6 +54,13 @@ namespace HardGraft.People
                 ["mouthSize"] = S(D("mouth-width"), 0.32f), ["lipsSize"] = S((D("lip-upper") + D("lip-lower")) / 2, 0.36f),
                 ["chinSize"] = S(D("chin-height"), 0.3f), ["chinPronounced"] = S(D("chin-prominent"), 0.36f),
             };
+            void Add(string k, float by) => d[k] = Mathf.Clamp01((d.TryGetValue(k, out var v) ? v : 0.5f) + by);
+            // Ears and nose go on growing, lips thin, cheeks sink and slip down to the jaw; arms, shoulders and neck waste and the middle spreads.
+            Add("earsSize", old * 0.24f); Add("noseSize", old * 0.12f); Add("noseWidth", old * 0.1f); Add("noseInclination", -old * 0.12f); Add("lipsSize", -old * 0.24f + young * 0.06f); Add("cheekSize", -old * 0.2f * (1 - fat * 0.6f) + young * 0.12f); Add("lowCheekPronounced", old * 0.34f - young * 0.06f); Add("cheekPronounced", old * 0.1f - young * 0.06f); Add("jawsSize", old * 0.05f - young * 0.07f); Add("BrowPosition", -old * 0.06f);
+            Add("upperMuscle", -old * 0.13f); Add("lowerMuscle", -old * 0.2f); Add("Fitness", -old * 0.16f); Add("armWidth", -old * 0.07f); Add("forearmWidth", -old * 0.08f); Add("shoulderWidth", -old * 0.03f - young * 0.03f); Add("neckThickness", -old * 0.12f * (1 - fat) - young * 0.06f); Add("belly", 0.09f * Mathf.Sin(Mathf.InverseLerp(35, 95, years) * Mathf.PI)); Add("gluteusSize", -old * 0.12f);
+            // A woman's face: finer in the jaw and nose, fuller in the lips, the eyes larger and the brows set higher.
+            if (!male) { Add("jawsSize", -0.12f); Add("mandibleSize", -0.1f); Add("noseWidth", -0.07f); Add("noseSize", -0.05f); Add("lipsSize", 0.12f); Add("eyeSize", 0.08f); Add("BrowPosition", 0.14f); Add("foreheadPosition", -0.06f); Add("neckThickness", -0.05f); }
+            return d;
         }
 
         // ------------------------------------------------------------------ what's worn: the game's id -> UMA recipes
@@ -86,8 +95,8 @@ namespace HardGraft.People
                 ["Chest"] = male ? (a.top == "none" ? null : Of(Tops, a.top, "hg_tshirt")) : Of(TopsF, a.top, "hg_jacket_f"),
                 ["Legs"] = male ? Of(Bottoms, a.bottoms, "hg_joggers") : Of(BottomsF, a.bottoms, "hg_joggers_f"),
                 ["Feet"] = male ? Of(Shoes, a.shoes + (Over(a) ? "_in" : ""), "hg_trainers") : Of(ShoesF, a.shoes + (Over(a) ? "_in" : ""), "hg_trainers_f"),
-                ["Hair"] = UmaKit.Hat(a) != null && a.hair != "bald" && !Long.Contains(a.hair) ? "Hair_VeryShort_Recipe" : Of(Hair, a.hair, null), ["Beard"] = male ? Of(Beard, a.facialHair, null) : null,
-                ["Eyebrows"] = male ? "Eyebrows_Average_Average" : "Eyebrows_Thin_Average",
+                ["Hair"] = Head(a), ["Beard"] = male ? Of(Beard, a.facialHair, null) : null,
+                ["Eyebrows"] = Brow(a),
                 ["Face"] = a.faceScar != null && Scar.TryGetValue(a.faceScar, out var s) && (male || s.Contains("_U_")) ? s : "DetailedFace_Wardrobe",
             };
         }
@@ -99,6 +108,21 @@ namespace HardGraft.People
             { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "Hair_LeftPart_Recipe" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
             { "cornrows", "Hair_UpwardBun_Recipe" }, { "mohawk", "Hair_Pointy_Recipe" }, { "bun", "Hair_Bun_Recipe" }, { "ponytail", "HairPonytail_Recipe" }, { "long", "Hair_LongSwept_Recipe" }, { "bob", "Hair_Bob_Recipe" },
         };
+        /// <summary>The hair there is to wear: some of it gone, or flat under a hat.</summary>
+        static string Head(Appearance a)
+        {
+            bool hat = UmaKit.Hat(a) != null, longer = Long.Contains(a.hair); if (a.hair == "bald" || a.hair == null) return null;
+            if (a.body != "female" && a.hairLoss > 0.2 && !longer) return a.hairLoss > 0.72 ? "hg_hair_horseshoe" : a.hairLoss > 0.45 ? "hg_hair_thinning" : hat ? "Hair_VeryShort_Recipe" : "hg_hair_receding";
+            return hat && !longer ? "Hair_VeryShort_Recipe" : Of(Hair, a.hair, null);
+        }
+        /// <summary>Everyone has their own brows, by the shape of their face; an old man's grow out bushy.</summary>
+        static string Brow(Appearance a)
+        {
+            var f = a.face ?? new FaceShape(); double k = f.brow * 3.7 + f.nose * 5.1 + f.jaw * 2.3; int n = Mathf.Abs((int)(k * 7)) % 4;
+            // UMA's arched and bushy shapes scowl, so nobody's given them.
+            if (a.body == "female") return "Eyebrows_Thin_Average";
+            return a.Years > 58 ? (n < 2 ? "Eyebrows_Average_Bushy" : "Eyebrows_Thin_Bushy") : n == 0 ? "Eyebrows_Average_Bushy" : n == 1 ? "Eyebrows_Thin_Bushy" : n == 2 ? "Eyebrows_Thin_Average" : "Eyebrows_Average_Average";
+        }
         /// <summary>Hair that shows below a hat; the rest is flattened under it.</summary>
         static readonly HashSet<string> Long = new HashSet<string> { "ponytail", "long", "bob" };
         static readonly Dictionary<string, string> Beard = new Dictionary<string, string>
@@ -151,16 +175,16 @@ namespace HardGraft.People
         /// <summary>Skin, hair, brows and eyes.</summary>
         public static void Colours(DynamicCharacterAvatar v, Appearance a)
         {
-            var hair = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.72f, 0.71f, 0.69f), C01(a.greying)); float lum = hair.grayscale; hair = Color.Lerp(hair, new Color(lum, lum, lum), 0.22f);
+            var hair = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.72f, 0.71f, 0.69f), C01(a.greying)); float lum = hair.grayscale; hair = Color.Lerp(hair, new Color(lum, lum, lum), 0.08f) * Mathf.Lerp(0.72f, 1, (float)a.greying); hair.a = 1;
             v.SetRawColor("Top", Dye(Cloth(a.topColour, "#33363c")), false); v.SetRawColor("Bottoms", Dye(Cloth(a.bottomsColour, "#1e2024")), false); v.SetRawColor("Shoes", Dye(Cloth(a.shoesColour, "#e8e8e6")), false);
-            v.SetRawColor("Skin", With(Dye(SkinTint(Hex(a.skinTone, "#c68e6b"))), null, ("_OilLobeWeight", 0.04f), ("_OilSmoothness", 0.55f), ("_Skinmask_Amount", 1.2f)), false);
+            v.SetRawColor("Skin", With(Dye(SkinTint(Hex(a.skinTone, "#c68e6b"))), null, ("_OilLobeWeight", 0.04f), ("_OilSmoothness", 0.55f), ("_Skinmask_Amount", 1.2f), ("_TransmissionStrength", 0.04f), ("_ThicknessMinMM", 5f)), false);
             // Hair is darker at the root and catches the light at the ends; a beard and the brows take the plain colour.
-            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.35f), ("_Smoothness", 0.14f)), false); v.SetRawColor("Brows", Dye(hair), false);
+            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.22f), ("_Smoothness", 0.14f)), false); var brow = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.62f, 0.61f, 0.59f), C01(a.greying * 0.7)); if (a.body == "female") brow = Color.Lerp(brow, Hex(a.skinTone, "#c68e6b") * 0.7f, 0.3f); v.SetRawColor("Brows", Dye(brow * 0.86f), false);
             v.SetRawColor("Eyes", With(Dye(Iris(Hex(a.eyeColour ?? FromAppearance.EyeColour(a.skinTone ?? "#c68e6b", a.face ?? new FaceShape())))), null, ("_Smoothness", 0.88f)), false);
         }
 
         /// <summary>The iris is painted a middling grey: dyed bright enough to come out at the colour picked.</summary>
-        static Color Iris(Color c) { float k = Mathf.Min(2.1f, 1 / Mathf.Max(0.05f, c.maxColorComponent)); return new Color(c.r * k, c.g * k, c.b * k, 1); }
+        static Color Iris(Color c) { c = Color.Lerp(new Color(c.grayscale, c.grayscale, c.grayscale), c, 0.58f); float k = Mathf.Min(2.1f, 1 / Mathf.Max(0.05f, c.maxColorComponent)); return new Color(c.r * k, c.g * k, c.b * k, 1); }
         static Color Shade(Color c, float times, float plus) => new Color(Mathf.Clamp01(c.r * times + plus), Mathf.Clamp01(c.g * times + plus * 0.9f), Mathf.Clamp01(c.b * times + plus * 0.8f), 1);
 
         /// <summary>Numbers and colours that go straight onto the material this colour is used by.</summary>

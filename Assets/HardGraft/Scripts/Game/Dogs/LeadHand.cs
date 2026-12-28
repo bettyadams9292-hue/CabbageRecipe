@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HardGraft.Game.Look;
 using UnityEngine;
 
 namespace HardGraft.Game.Dogs
@@ -40,6 +41,17 @@ namespace HardGraft.Game.Dogs
             foreach (var t in f) t.localRotation = was[t];
         }
 
+        /// <summary>The same, on the hand people see: the body worn over the rig has its own, a different shape.</summary>
+        public LeadHand(HandGrip hand, Transform body)
+        {
+            lower = hand.forearm; wrist = hand.wrist; wristRest = wrist.localRotation; var was = new Quaternion[15]; var on = hand.On(GripShape.Strap);
+            for (int n = 0; n < 15; n++) { f[n / 3, n % 3] = hand.f[n]; was[n] = hand.f[n].localRotation; hand.f[n].localRotation = on.q[n]; }
+            along = hand.along; away = hand.away; palm = hand.palm; through = (on.at, on.turn * Vector3.up); Lay(body);
+            for (int n = 0; n < 15; n++) hand.f[n].localRotation = was[n];
+        }
+        /// <summary>The line through the closed fist that the strap follows, if the hand knows it.</summary>
+        readonly (Vector3 at, Vector3 way)? through;
+
         Vector3 L(Transform t) => wrist.InverseTransformPoint(t.position);
         void Axes()
         {
@@ -71,15 +83,19 @@ namespace HardGraft.Game.Dogs
             float k = wrist.lossyScale.x; if (k <= 0) k = 1;
             // The hollow of each closed finger, little finger to first.
             var hollow = new Vector3[4]; for (int i = 0; i < 4; i++) hollow[3 - i] = (L(f[i + 1, 0]) + L(f[i + 1, 1]) + L(f[i + 1, 2]) + L(f[i + 1, 0]) * 0.62f) / 4;
+            if (through.HasValue) for (int i = 0; i < 4; i++) hollow[i] = through.Value.at + through.Value.way * Vector3.Dot(hollow[i] - through.Value.at, through.Value.way);
             tail = hollow[0] - along * 0.010f;
             // Round the heel of the hand, as thick as it is there, sleeve or glove and all.
             const int N = 28; var c = away * 0.020f + (L(f[2, 0]) - away * Vector3.Dot(L(f[2, 0]), away)) * 0.2f; var far = new float[N];
             foreach (var s in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!s.enabled) continue;
-                var m = new Mesh(); s.BakeMesh(m, true); var to = wrist.worldToLocalMatrix * s.transform.localToWorldMatrix; var v = m.vertices;
-                foreach (var p0 in v)
+                var m = new Mesh(); s.BakeMesh(m, true); var to = wrist.worldToLocalMatrix * s.transform.localToWorldMatrix; var v = m.vertices; var bw = s.sharedMesh.isReadable ? s.sharedMesh.boneWeights : null; var bones = s.bones; bool[] mine = null;
+                // Only what goes with this arm: a hand hanging down is up against a coat or a hip.
+                if (bw != null && bw.Length == v.Length && bones.Length > 0) { mine = new bool[bones.Length]; for (int b = 0; b < bones.Length; b++) mine[b] = bones[b] != null && bones[b].IsChildOf(lower); }
+                for (int n0 = 0; n0 < v.Length; n0++)
                 {
+                    if (mine != null && !mine[bw[n0].boneIndex0]) continue; var p0 = v[n0];
                     var p = to.MultiplyPoint3x4(p0) - c; float y = Vector3.Dot(p, away); if (y < -0.014f || y > 0.012f) continue;
                     float x = Vector3.Dot(p, palm), z = Vector3.Dot(p, along), r = Mathf.Sqrt(x * x + z * z); if (r > 0.075f) continue;
                     int a = Mathf.RoundToInt(Mathf.Atan2(z, x) / (2 * Mathf.PI) * N + N) % N; far[a] = Mathf.Max(far[a], r);

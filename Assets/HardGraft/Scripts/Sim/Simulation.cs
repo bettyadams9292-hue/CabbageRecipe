@@ -75,6 +75,8 @@ namespace HardGraft.Sim
         public readonly EventBus bus = new EventBus();
         public readonly Rng rng;
         public IArena arena;
+        /// <summary>Weapons that have left somebody's hand and haven't come to rest.</summary>
+        public readonly List<Thrown> thrown = new List<Thrown>();
         /// <summary>Before the fighters move each step, with everyone's commands for it (dogs: <see cref="DogPack"/>).</summary>
         public event Action<Dictionary<int, CommandFrame>> BeforeStep;
 
@@ -104,11 +106,21 @@ namespace HardGraft.Sim
             foreach (var f in fighters.ToArray())
                 f.Update(commands.TryGetValue(f.id, out var c) ? c : CommandFrame.Empty(), frame, bus);
 
+            foreach (var f in fighters)
+            {
+                if (f.thrownWeapon != null) { thrown.Add(Thrown.From(f, f.thrownWeapon)); f.thrownWeapon = null; }
+                if (f.droppedWeapon != null) { thrown.Add(Thrown.Dropped(f, f.droppedWeapon)); f.droppedWeapon = null; }
+            }
+
+            foreach (var f in fighters) if (f.thrownRound != null) { var t = f.thrownRound; f.thrownRound = null; if (f.state == "idle") Grapple.Stand(f, t, arena); }
             Grapple.Update(fighters, commands, frame, bus, rng, arena);
-            Separate();
+            Separate(); if (CombatData.Current?.Holds != null) StepOver();
             foreach (var f in fighters) if (!f.anchored) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
 
             CombatSystem.Resolve(fighters, frame, bus, rng, arena);
+            for (int i = thrown.Count - 1; i >= 0; i--) { thrown[i].Step(fighters, frame, bus, rng, arena); if (thrown[i].Over) thrown.RemoveAt(i); }
+            foreach (var f in fighters) if (f.laid != null && f.stateFrame > 22 && (f.state == "knockdown" || f.state == "ko")) f.knock = f.knock * 0.8f;
+            foreach (var f in fighters) if (f.falling) { f.falling = false; Grapple.Drop(f, arena); }
             foreach (var f in fighters)
                 if (!f.anchored && arena.Blocked(f.pos.x, f.pos.z, K.BODY_RADIUS * 0.7f)) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
 
@@ -141,6 +153,22 @@ namespace HardGraft.Sim
             }
             return best;
         }
+
+        /// <summary>Nobody stands on somebody who's down: they're as long as they are tall, lying the way they face, and feet go round them. A nudge a step, never a teleport.</summary>
+        void StepOver()
+        {
+            foreach (var d in fighters)
+            {
+                if (d.grapple != null || !(d.IsKO || d.state == "knockdown" && (d.laid != null || d.stateFrame > 20))) continue; var way = d.fwd.Normalized(new V2(0, 1));
+                foreach (var f in fighters)
+                {
+                    if (f == d || f.grapple != null || f.anchored || f.ghost || f.IsKO || f.state == "knockdown" || Math.Abs(f.pos.y - d.pos.y) > 0.5f) continue;
+                    float x = f.pos.x - d.pos.x, z = f.pos.z - d.pos.z, along = Math.Max(-LONG, Math.Min(LONG, x * way.x + z * way.z)), ox = x - way.x * along, oz = z - way.z * along, off = (float)Math.Sqrt(ox * ox + oz * oz), gap = ROUND - off; if (gap <= 0) continue;
+                    if (off < 1e-3f) { ox = way.Right.x; oz = way.Right.z; off = 1; } float by = Math.Min(gap, 0.022f) / off; f.pos.x += ox * by; f.pos.z += oz * by;
+                }
+            }
+        }
+        const float LONG = 0.62f, ROUND = 0.46f;
 
         /// <summary>
         /// Stop bodies walking through each other. 2.5D pushed fighters on the same line apart along x; in 3D every
@@ -190,6 +218,8 @@ namespace HardGraft.Sim
                     // Fighters: solid bodies, split the overlap (2.5D's same-line rule, all the way round).
                     float overlap = PUSH_DISTANCE - d;
                     if (overlap <= 0) continue;
+                    // Getting up off one another: eased apart, not flung.
+                    if (a.laid != null && a.state == "getup" || b.laid != null && b.state == "getup") overlap = Math.Min(overlap, 0.03f);
                     // Stood in exactly the same spot: apart along the way the first one faces.
                     if (d <= 1e-4f) { nx = a.fwd.x; nz = a.fwd.z; }
                     a.pos.x -= nx * overlap / 2; a.pos.z -= nz * overlap / 2;

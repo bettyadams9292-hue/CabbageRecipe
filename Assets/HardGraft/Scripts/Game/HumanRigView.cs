@@ -20,6 +20,20 @@ namespace HardGraft.Game
     {
         public Fighter fighter;
         public FighterAnimator animator;
+        /// <summary>How much each hand (".L", ".R") is wanted exactly where the rig has it, 0..1: on a lead, a rope, a tool. Said afresh every frame by whoever has the hand; a hand nobody has just hangs off its own arm.</summary>
+        public readonly float[] exact = new float[2];
+        /// <summary>What's in each hand (".L", ".R"), said afresh every frame like <see cref="exact"/>; null for nothing.</summary>
+        public readonly HardGraft.Game.Look.GripShape[] holding = new HardGraft.Game.Look.GripShape[2];
+        /// <summary>How far each wrist's let drop by what's in it, degrees, and how far out from the leg a hanging hand's kept for it, metres; said afresh every frame.</summary>
+        public readonly float[] droop = new float[2], wide = new float[2];
+        /// <summary>Which way what's in that hand should point (in the world), how much, and which way that is of the grip.</summary>
+        public readonly Vector3[] aim = new Vector3[2], aimBy = new Vector3[2]; public readonly float[] aimed = new float[2];
+        /// <summary>The hands of the body worn over this rig, once there is one, by the same sides; and the frame it was last put in place.</summary>
+        public readonly HardGraft.Game.Look.HandGrip[] hands = new HardGraft.Game.Look.HandGrip[2]; public int wornAt = -9;
+        /// <summary>There's a body over it that people see: whatever's drawn in its hands waits for <see cref="posed"/>.</summary>
+        public bool Worn => wornAt >= Time.frameCount - 1 && hands[0] != null && hands[1] != null;
+        /// <summary>That body's where it's going to be this frame, hands and all.</summary>
+        public System.Action posed;
         /// <summary>This body's measurements, as the web game took them (the animator's Metrics).</summary>
         public Metrics Metrics { get; private set; }
         /// <summary>Everyone there is, and what each looks like (their saved look, as JSON): for whatever draws them (Look/PeopleBridge).</summary>
@@ -54,6 +68,7 @@ namespace HardGraft.Game
         Vector3 hipsRest;   // Unity frame
         double metricsHipsY;
 
+        readonly Transform[] wrist = new Transform[2]; readonly Quaternion[] wristRest = new Quaternion[2], wristFix = new Quaternion[2]; readonly bool[] wasBent = new bool[2];
         sealed class Follow { public int joint; public float share; public Quaternion correction = Quaternion.identity; }
         Transform[] bones;
         int[] parentIdx;
@@ -72,6 +87,8 @@ namespace HardGraft.Game
             go.name = f.name;
             var v = go.AddComponent<HumanRigView>();
             v.fighter = f;
+            if (Mocap.Clip("cm_jab") == null) { var t = Resources.Load<TextAsset>("Anim/fight_mocap"); if (t != null) Mocap.Register(t.text); t = Resources.Load<TextAsset>("Anim/fight_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/grapple_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/react_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/grapple_clear"); if (t != null) Keyed.RegisterClear(t.text); }
+            if (!Walker.Ready) { var t = Resources.Load<TextAsset>("Anim/gait_mocap"); if (t != null) Mocap.Register(t.text); }
             v.Init(JObject.Parse(json));
             return v;
         }
@@ -177,6 +194,7 @@ namespace HardGraft.Game
             follows = new Follow[bones.Length];
             for (int i = 0; i < bones.Length; i++) follows[i] = list.TryGetValue(bones[i].name, out var fo) ? fo : null;
 
+            for (int i = 0; i < 2; i++) { wrist[i] = System.Array.Find(bones, b => b != null && b.name == "wrist." + Sd(i == 0)); if (wrist[i] != null) { wristRest[i] = wrist[i].localRotation; int up = System.Array.IndexOf(bones, wrist[i].parent); wristFix[i] = up >= 0 && follows[up] != null ? follows[up].correction : Quaternion.identity; } }
             animator = new FighterAnimator(fighter, m, traits, height);
             Merge(body);
         }
@@ -244,7 +262,7 @@ namespace HardGraft.Game
             return new Quaternion((float)x, (float)-y, (float)-z, (float)w);
         }
 
-        public void Render(float dt, float time, float groundY) => Show(animator.Update(dt, time), groundY);
+        public void Render(float dt, float time, float groundY) { Show(animator.Update(dt, time), groundY); HardGraft.Game.Look.HeldThing.See(this); }
 
         /// <summary>Put an animator output on the rig (Render does this every frame; tools can pose it directly).</summary>
         public void Show(AnimOutput o, float groundY)
@@ -261,6 +279,10 @@ namespace HardGraft.Game
             }
             var hp = new Vector3(hipsRest.x - (float)o.hips.x, hipsRest.y + (float)(o.hips.y - metricsHipsY), hipsRest.z + (float)o.hips.z);
             joints[Jn.Hips].localPosition = hp;
+            for (int i = 0; i < 2; i++)
+            {
+                if (wrist[i] == null) continue; var h = o.hands[i]; bool bent = Sk.Len(h) > 1e-3; if (bent || wasBent[i]) wrist[i].localRotation = bent ? Quaternion.Inverse(wristFix[i]) * FromRh(h) * wristFix[i] * wristRest[i] : wristRest[i]; wasBent[i] = bent;
+            }
             // Pitch about the feet (mirrored: x rotations keep their sign), raised so the body rests on the floor.
             pitch.localRotation = FromRh(new D3(o.pitch, 0, 0));
             pitch.localPosition = new Vector3(0, (float)o.lift, 0);

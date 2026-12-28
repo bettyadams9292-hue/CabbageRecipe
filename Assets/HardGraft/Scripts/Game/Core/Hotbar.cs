@@ -240,7 +240,7 @@ namespace HardGraft.Game.Core
 
         public override void Tick(float dt)
         {
-            now += dt;
+            now += dt; PlayerInput.Fighting = InFight;
             var input = PlayerInput.Current;
             var s = GameSession.Data;
             var pressed = new List<string>();

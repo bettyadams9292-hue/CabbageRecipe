@@ -71,7 +71,7 @@ namespace HardGraft.Sim
         sealed class Punish { public ActiveMove move; public string button; public float reach; public int until; }
         Punish punishing;
         double knockdownChoice = -1;
-        int grappleActAt, nextSwapAt;
+        int grappleActAt, nextSwapAt, tieUpUntil;
         readonly float hover;
         int detour;
         readonly float skill;
@@ -209,13 +209,19 @@ namespace HardGraft.Sim
                 if (link.role == "held")
                 {
                     if (link.submitting) cmd.Block = true;
-                    if (frame >= link.escapeReadyAt && rng.Chance(0.25)) cmd.Grab = true;
+                    if (link.tie != null) { if (frame >= link.escapeReadyAt && rng.Chance(0.12)) { cmd.Hold = Grapple.Pick(me, rng); cmd.Grab = cmd.Hold == null; } }
+                    else if (frame >= link.escapeReadyAt && rng.Chance(0.25)) cmd.Grab = true;
                     return cmd;
                 }
                 if (me.state == "attack" || frame < grappleActAt) return cmd;
                 grappleActAt = frame + 18 + (int)Math.Floor(rng.Next() * 20);
                 double r = rng.Next();
-                if (link.phase == "ground")
+                if (link.tie != null)
+                {
+                    if (link.phase != "ground" && me.vitals.stamina / me.vitals.MaxStamina < 0.08f) cmd.Grab = true;
+                    else if (!link.submitting) cmd.Hold = Grapple.Pick(me, rng);
+                }
+                else if (link.phase == "ground")
                 {
                     bool foeTired = foe.vitals.stamina / foe.vitals.MaxStamina < 0.5f;
                     if (!link.submitting && (foeTired || r < 0.35)) cmd.Hp = true;
@@ -231,6 +237,14 @@ namespace HardGraft.Sim
             float dist = me.DistTo(foe);
             // Lined up with them: in 3D I always aim straight at them.
             const float dz = 0;
+
+            // Made my mind up to get hold of them: in close, hands on.
+            if (frame < tieUpUntil && me.IsFree && foe.grapple == null && !foe.IsKO)
+            {
+                var to = me.DirTo(foe); cmd.MoveX = to.x; cmd.MoveZ = to.z;
+                if (dist < 0.72f) { cmd.Grab = true; tieUpUntil = 0; Tell("grab"); }
+                return cmd;
+            }
 
             // ---- how's it going? ----
             if (me.hitSeq != myHitSeq)
@@ -269,7 +283,7 @@ namespace HardGraft.Sim
                 var m = me.move;
                 if (plan.Count > 0 && m.frame >= m.startup + m.active - 1)
                 {
-                    if (m.connected || rng.Chance(0.3)) { cmd.Press(plan[0]); plan.RemoveAt(0); }
+                    if (m.connected || rng.Chance(0.3)) { Throw(cmd, plan[0]); plan.RemoveAt(0); }
                     else plan.Clear();
                 }
                 return cmd;
@@ -491,10 +505,16 @@ namespace HardGraft.Sim
                 return cmd;
             }
             var style = me.style;
-            if (rng.Chance(a.grabChance))
+            if (rng.Chance(a.grabChance + (CombatData.Current?.Holds != null && style.id == "muay_thai" ? 0.1f : 0)))
             {
                 bool shoot = style.Move(style.Starter("lk"))?.kind == "grab";
-                if (shoot && dist < 1.2f) cmd.Lk = true;
+                // A wrestler ties up as often as they dive for the legs, now there's something to do from there.
+                if (CombatData.Current?.Holds != null && dist < 1.4f && rng.Chance(shoot ? 0.6 : 0.8)) tieUpUntil = frame + 30;
+                else if (shoot && dist < 1.2f)
+                {
+                    cmd.Lk = true;
+                    if (CombatData.Current?.Holds != null) { var lean = rng.Next(); if (lean < 0.55) { var to = me.DirTo(foe); var v = lean < 0.2 ? to : lean < 0.38 ? -to : to.Right; cmd.MoveX = v.x; cmd.MoveZ = v.z; } }
+                }
                 else if (dist < 0.8f) cmd.Grab = true;
                 else lx = 1;
                 if (cmd.Lk || cmd.Grab) Tell("grab");
@@ -504,7 +524,8 @@ namespace HardGraft.Sim
             if (specials.Count > 0 && rng.Chance(a.specialChance + (enraged ? 0.15 : 0)) && stamina > 0.3f)
             {
                 cmd.Special = true;
-                cmd.Press(specials[(int)Math.Floor(rng.Next() * specials.Count)]);
+                string sp = specials[(int)Math.Floor(rng.Next() * specials.Count)];
+                Throw(cmd, sp, PickWay("sp:" + sp, dist));
                 Tell("special");
                 return cmd;
             }
@@ -522,10 +543,30 @@ namespace HardGraft.Sim
             if (a.buttonBias == null && ls.Count >= 2 && ls[ls.Count - 1] == starter && ls[ls.Count - 2] == starter) starter = PickStarter();
             ls.Add(starter);
             if (ls.Count > 3) ls.RemoveAt(0);
-            cmd.Press(starter);
+            string way = PickWay(starter, dist);
+            Throw(cmd, starter, way);
             if (starter == "hp" || starter == "hk") Tell("heavy");
-            SetPlan(PlanCombo(starter, a.comboLength - 1));
+            SetPlan(PlanCombo(starter, a.comboLength - 1, way));
             return cmd;
+        }
+
+        /// <summary>Press a button, leaning the way that makes it another move ("hk:side").</summary>
+        void Throw(CommandFrame cmd, string button, string way = null)
+        {
+            int c = button.IndexOf(':'); if (c > 0) { way = button.Substring(c + 1); button = button.Substring(0, c); }
+            cmd.Press(button);
+            if (way == null) return;
+            lx = way == "toward" ? 1 : way == "away" ? -1 : 0; lz = way == "side" ? (self.id % 2 == 0 ? 1 : -1) : 0;
+        }
+
+        /// <summary>Which of a button's moves to go for: one they've learned, that would get there from here. The better they are, the more they mix it up.</summary>
+        string PickWay(string button, float dist)
+        {
+            var style = self.style;
+            if (style.ways == null || !style.ways.TryGetValue(button, out var ways) || !rng.Chance(0.4 + skill * 0.4)) return null;
+            int knows = self.KnowsMoves(style.id);
+            var can = ways.Where(w => { var d = style.Move(w.Value); return d != null && d.tech <= knows && dist <= d.reach + d.lunge + K.BODY_RADIUS * 2 - 0.12f; }).Select(w => w.Key).ToList();
+            return can.Count == 0 ? null : can[(int)Math.Floor(rng.Next() * can.Count)];
         }
 
         void SetPlan(List<string> p) { plan.Clear(); plan.AddRange(p); }
@@ -669,22 +710,24 @@ namespace HardGraft.Sim
             return tired ? "lk" : "hk";
         }
 
-        List<string> PlanCombo(string starter, int length)
+        List<string> PlanCombo(string starter, int length, string way = null)
         {
             var style = self.style;
             var result = new List<string>();
-            var current = style.Move(style.Starter(starter));
+            int knows = style.ways != null ? self.KnowsMoves(style.id) : 5;
+            var current = style.Move(way != null ? style.Way(starter, way, knows) : style.Starter(starter));
             for (int i = 0; i < length && current != null; i++)
             {
                 // Keys in the order the web game's object literal had them (JSON keeps that order).
-                var options = current.next.Keys.ToList();
+                if (current.next == null) break;
+                var options = current.next.Where(n => (style.Move(n.Value)?.tech ?? 0) <= knows).Select(n => n.Key).ToList();
                 if (options.Count == 0) break;
                 var bias = archetype.buttonBias;
                 if (bias != null)
                 {
-                    if (bias.kick < 0) options = options.Where(o => o == "lp" || o == "hp").ToList();
+                    if (bias.kick < 0) options = options.Where(o => o[1] == 'p').ToList();
                     bool heavy = rng.Next() < bias.heavy;
-                    var pref = options.Where(o => (o == "hp" || o == "hk") == heavy).ToList();
+                    var pref = options.Where(o => (o[0] == 'h') == heavy).ToList();
                     if (pref.Count > 0) options = pref;
                     if (options.Count == 0) break;
                 }

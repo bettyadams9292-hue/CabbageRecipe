@@ -14,7 +14,7 @@ namespace HardGraft.Game.Dogs
         void CloseUp(string name, Vector3 look, Vector3 from, float fov = 30, int w = 1200, int h = 900)
         {
             var go = new GameObject("dog camera"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = fov; cam.nearClipPlane = 0.02f;
-            go.transform.position = look + from; go.transform.LookAt(look);
+            go.transform.position = look + from; go.transform.LookAt(look); Graded(go);
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), t.EncodeToJPG(90));
             RenderTexture.active = null; cam.targetTexture = null; DestroyImmediate(rt); DestroyImmediate(t); DestroyImmediate(go);

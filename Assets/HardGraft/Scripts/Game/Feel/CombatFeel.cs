@@ -49,6 +49,7 @@ namespace HardGraft.Game.Feel
             Slow(0.4f, 0.4f);
         }
 
+        int balls;
         /// <summary>How many times a boss has changed (the tests).</summary>
         public static int Changes;
         public override void NewGame() => EndSlow();
@@ -68,7 +69,7 @@ namespace HardGraft.Game.Feel
                 {
                     var h = e.Hit;
                     bool heavy = h.Move.kind == "heavy" || h.Move.kind == "finisher";
-                    ImpactFx.Hit(GameData.ToUnity(h.At), Away(h), heavy, h.Clean);
+                    ImpactFx.Hit(GameData.ToUnity(h.At), Away(h), heavy, h.Clean); balls = 2;
                     if (h.Reaction == "knockdown" || h.Reaction == "ko") ImpactFx.Dust(At(h.Target, 0.05f), 1f, 0.3f);
                     bool dealt = Mine(h.Attacker), took = Mine(h.Target);
                     if (!dealt && !took) break;
@@ -83,7 +84,7 @@ namespace HardGraft.Game.Feel
                     break;
                 }
                 case "hit:blocked":
-                    ImpactFx.Block(GameData.ToUnity(e.Hit.At), Away(e.Hit));
+                    ImpactFx.Block(GameData.ToUnity(e.Hit.At), Away(e.Hit)); balls = 2;
                     if (Mine(e.Hit.Attacker) || Mine(e.Hit.Target)) Rumble(0.1f, 0.3f, 30);
                     break;
                 case "hit:parried": ImpactFx.Block(At(e.Other ?? e.Fighter, 1.4f) + Fwd(e.Other ?? e.Fighter) * 0.4f, Fwd(e.Other ?? e.Fighter)); break;
@@ -139,6 +140,8 @@ namespace HardGraft.Game.Feel
 
         public override void Tick(float dt)
         {
+            // The first stand-in for a hit was a solid white ball, and the HUD still drops one: these effects took its place.
+            if (balls > 0) { balls--; foreach (var b in Object.FindObjectsByType<HitFlash>(FindObjectsSortMode.None)) b.GetComponent<Renderer>().enabled = false; }
             if (!slowed) return;
             // Held, then eased back to normal over about a third of a second.
             float real = Time.unscaledDeltaTime;

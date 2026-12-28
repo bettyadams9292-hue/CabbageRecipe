@@ -51,7 +51,7 @@ namespace HardGraft.Game.People
         {
             T("office", "works in an office", 9, 9, 17, "smart"), T("shop", "works in a shop", 9, 9, 18, "plain", true), T("nurse", "a nurse", 4, 7, 19, "plain", true, 22), T("nights", "works nights at the warehouse", 5, 22, 30, "warm", true),
             T("teacher", "a teacher", 3, 8, 16, "smart", false, 24), T("carer", "a carer", 4, 7, 15, "plain", true, 20), T("mechanic", "a mechanic", 4, 8, 17, "work"), T("barber", "cuts hair", 3, 9, 18, "sharp", true), T("bar", "works behind a bar", 5, 16, 25, "plain", true, 19, 55),
-            T("cook", "a cook", 4, 10, 22, "plain", true), T("cleaner", "a cleaner", 4, 4, 10, "plain", false, 20), T("student", "at college", 8, 10, 15, "young", false, 18, 24), T("retired", "retired", 9, 0, 0, "older", false, 66, 82, false),
+            T("cook", "a cook", 4, 10, 22, "plain", true), T("cleaner", "a cleaner", 4, 4, 10, "plain", false, 20), T("student", "at college", 8, 10, 15, "young", false, 18, 24), T("retired", "retired", 18, 0, 0, "older", false, 64, 87, false),
             T("looking", "between jobs", 9, 0, 0, "track", false, 19, 58, false), T("parent", "looks after the kids", 5, 0, 0, "plain", false, 24, 48, false), T("taxi", "drives a taxi", 3, 14, 26, "warm", true, 25, 66, false), T("gym", "a gym instructor", 3, 6, 14, "track", true, 21, 45),
             T("bookie", "works in the bookie's", 2, 10, 20, "smart", true), T("sparky", "an electrician", 3, 8, 16, "work", false, 20),
         };
@@ -90,7 +90,7 @@ namespace HardGraft.Game.People
 
         Person Born(int i, PersonLook l, string on, List<(string area, Vector3 at)> places, List<(string area, Vector3 at)> homes)
         {
-            id = i; look = l; street = on != null; job = on; int lo = 21, hi = 60, lean = (int)(Roll("age") * 1000); Trade t = null;
+            id = i; look = l; street = on != null; job = on; int lo = 20, hi = 63, lean = (int)(Roll("age") * 1000); Trade t = null;
             if (!street) { double q = Roll("job") * Trades.Sum(x => x.share); foreach (var x in Trades) { t = x; q -= x.share; if (q <= 0) break; } job = t.id; lo = t.lo; hi = t.hi; }
             age = lo + (int)((hi - lo) * Roll("age")); calls = street ? Calls(job) : t.calls;
             var names = age >= 60 ? (Woman ? OLDER_F : OLDER_M) : Woman && age >= 38 ? MIDDLE_F : PeopleGlue.GruntNames(Woman); name = names[(int)(Roll("name") * names.Length)]; surname = SURNAMES[(int)(Roll("surname") * SURNAMES.Length)];
@@ -164,9 +164,20 @@ namespace HardGraft.Game.People
             if (look == null) return null; var j = JObject.Parse(look); int day = GameClock.dayOf(clock), hour = GameClock.hourOf(clock); double R(string k) => PeopleData.hash01("wear:" + id + ":" + day + ":" + k); string P(string k, string[] l) => l[(int)(R(k) * l.Length)];
             string kind = street ? "plain" : Trades.First(t => t.id == job).wear; if (Out(clock, 0).kind == "run") kind = "running"; bool cold = rain > 0.08f || hour < 8 || hour >= 20;
             // Their own build and face: the same bones for everyone cast from this face, but nobody's double.
-            double V(string k, double by) => (Roll("build:" + k) - 0.5) * 2 * by; j["weight"] = Mathf.Clamp((float)((double?)j["weight"] ?? 0) + (float)V("weight", 0.28) + (age > 45 ? 0.1f : 0), 0.02f, 0.85f); j["muscle"] = Mathf.Clamp((float)((double?)j["muscle"] ?? 0) + (float)V("muscle", 0.2) - (age > 60 ? 0.15f : 0), 0.05f, 0.7f); j["height"] = Mathf.Clamp((float)((double?)j["height"] ?? 1) * (1 + (float)V("height", 0.022)), 0.93f, 1.07f);
+            double V(string k, double by) => (Roll("build:" + k) - 0.5) * 2 * by; j["weight"] = Mathf.Clamp((float)((double?)j["weight"] ?? 0) + (float)V("weight", 0.28) + (age > 45 ? 0.1f : 0), 0.02f, 0.85f); j["muscle"] = Mathf.Clamp((float)((double?)j["muscle"] ?? 0) + (float)V("muscle", 0.2) - (age > 60 ? 0.15f : 0), 0.05f, 0.7f); j["height"] = Mathf.Clamp((float)((double?)j["height"] ?? 1) * (1 - Mathf.InverseLerp(55, 88, age) * 0.022f) * (1 + (float)V("height", 0.022)), 0.93f, 1.07f);
             var d = j["detail"] as JObject ?? new JObject(); foreach (var k in new[] { "cheekbones", "cheek-volume", "eye-bags", "nose-length", "nose-hump", "nose-tip", "mouth-width", "lip-upper", "lip-lower", "chin-height", "chin-prominent", "forehead-height", "ear-flap" }) d[k] = Math.Round(Math.Max(-1, Math.Min(1, ((double?)d[k] ?? 0) + V(k, 0.55) + (k == "eye-bags" ? Math.Max(0, age - 40) * 0.02 : 0))), 3); j["detail"] = d;
-            j["greying"] = age < 38 ? 0 : Math.Round(Math.Min(1, (age - 38) / 34.0 * (0.6 + Roll("grey") * 0.8)), 2); if (Roll("beard") < 0.4 && !Woman && age > 21) j["facialHair"] = Of("beardkind", "stubble", "short_beard", "stubble", "full_beard", "goatee");
+            j["age"] = age; j["greying"] = age < 33 ? 0 : Math.Round(Math.Min(1, Math.Max(0, (age - 33 - Roll("grey") * 14) / 30.0)), 2);
+            // Hair by their time of life: men lose it, some early and some never; women's gets shorter, and plenty cover the grey.
+            if (!Woman)
+            {
+                double goes = Roll("hairline"), loss = goes < 0.35 ? 0 : Math.Max(0, Math.Min(1, (age - (goes > 0.85 ? 22 : 30)) / 42.0 * (0.5 + goes))); j["hairLoss"] = Math.Round(loss, 2); double h = Roll("hairdo");
+                if (loss > 0.4 && h < 0.45) { j["hair"] = "bald"; j["hairLoss"] = 0; } else if (loss > 0.2) j["hair"] = "crop"; else if (age > 55) j["hair"] = h < 0.65 ? "crop" : "buzz"; else if (age > 32) j["hair"] = h < 0.45 ? "crop" : h < 0.7 ? "buzz" : h < 0.88 ? "quiff" : "curly"; else if (h < 0.35) j["hair"] = "quiff"; else if (h < 0.55) j["hair"] = "curly";
+            }
+            else
+            {
+                double h = Roll("hairdo"); if (age > 62) j["hair"] = h < 0.55 ? "bob" : h < 0.75 ? "curly" : h < 0.9 ? "bun" : "ponytail"; else if (age > 42) j["hair"] = h < 0.35 ? "bob" : h < 0.6 ? "ponytail" : h < 0.8 ? "bun" : "long";
+                if (Roll("dye") < (age < 70 ? 0.5 : 0.22)) { j["greying"] = Math.Round((double)j["greying"] * 0.12, 2); if (age > 45) j["hairColour"] = Of("dyecolour", "#6b4a32", "#8a5a34", "#b08a5a", "#4a3222", "#7a3b28"); }
+            } if (Roll("beard") < 0.4 && !Woman && age > 21) j["facialHair"] = Of("beardkind", "stubble", "short_beard", "stubble", "full_beard", "goatee");
             var acc = new JArray(((j["accessories"] as JArray) ?? new JArray()).Where(x => (string)x is "chain" or "watch" or "earring" or "ring")); if (age > 48 && Roll("specs") < 0.55 || Roll("specs") < 0.12) acc.Add("glasses");
             if (uniform != null) { j["accessories"] = acc; j["uniform"] = uniform; return j.ToString(Newtonsoft.Json.Formatting.None); }
             j.Remove("uniform"); string top, bottoms, shoes;

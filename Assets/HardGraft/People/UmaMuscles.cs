@@ -38,6 +38,32 @@ namespace HardGraft.People
             if (dna.TryGetValue("waist", out var w)) dna["waist"] = Mathf.Clamp01(w - 0.1f * G("abs"));
         }
 
+        /// <summary>
+        /// UMA's arms come six centimetres short of a person's, mostly below the elbow, and hardly thicker above it than under. Set against
+        /// the length of the leg: joint to joint a man's upper arm is 0.186 of his height, the forearm 0.146, and thigh and shin 0.491 between them.
+        /// Safe to do twice for the lengths; the widths only once to a build.
+        /// </summary>
+        public static void Arms(IDictionary<string, Transform> bones, bool male, float muscle, bool widen)
+        {
+            Transform B(string n) => bones.TryGetValue(n, out var t) ? t : null; float Len(string a, string b) => Vector3.Distance(B(a).position, B(b).position);
+            // Across the shoulders, joint to joint: a man's 0.2 of his height, a woman's 0.185. UMA's slighter builds come five centimetres under.
+            if (B("LeftArm") != null && B("RightArm") != null && B("LeftUpLeg") != null && B("LeftLeg") != null && B("LeftFoot") != null)
+            {
+                float leg = Len("LeftUpLeg", "LeftLeg") + Len("LeftLeg", "LeftFoot"), want = leg * (male ? 0.408f : 0.374f); var across = B("LeftArm").position - B("RightArm").position; float more = Mathf.Clamp(want - across.magnitude, 0, 0.055f) / 2;
+                if (more > 0.001f) { B("LeftArm").position += across.normalized * more; B("RightArm").position -= across.normalized * more; }
+            }
+            foreach (var side in new[] { "Left", "Right" })
+            {
+                if (B(side + "Arm") == null || B(side + "ForeArm") == null || B(side + "Hand") == null || B(side + "UpLeg") == null) return;
+                float leg = Len(side + "UpLeg", side + "Leg") + Len(side + "Leg", side + "Foot");
+                Longer(B(side + "Arm"), leg * (male ? 0.372f : 0.366f) / Mathf.Max(0.01f, Len(side + "Arm", side + "ForeArm"))); Longer(B(side + "ForeArm"), leg * (male ? 0.290f : 0.284f) / Mathf.Max(0.01f, Len(side + "ForeArm", side + "Hand")));
+                if (!widen) continue; float up = Mathf.Lerp(1.15f, 1.03f, muscle), low = Mathf.Lerp(1.07f, 1f, muscle);
+                foreach (var (n, k) in new[] { ("ArmAdjust", up), ("ForeArmAdjust", low), ("ForeArmTwistAdjust", Mathf.Lerp(1.08f, 1.03f, muscle)) }) { var t = B(side + n); if (t != null) { var s = t.localScale; t.localScale = new Vector3(s.x * k, s.y, s.z * k); } }
+            }
+        }
+        /// <summary>Everything that hangs off this bone, that much further along it.</summary>
+        static void Longer(Transform bone, float k) { k = Mathf.Clamp(k, 0.9f, 1.22f); if (Mathf.Abs(k - 1) < 0.003f) return; foreach (Transform c in bone) c.localPosition *= k; }
+
         /// <summary>grown: 0..1 for each group, over the build they were made with. facing: the way the body looks.</summary>
         public static void Apply(IDictionary<string, Transform> bones, Quaternion facing, IDictionary<string, float> grown)
         {

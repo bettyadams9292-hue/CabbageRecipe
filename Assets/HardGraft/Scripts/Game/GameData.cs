@@ -14,6 +14,8 @@ namespace HardGraft.Game
                 {
                     string Read(string n) => Resources.Load<TextAsset>("Data/" + n).text;
                     CombatData.Load(Read("styles"), Read("weapons"), Read("archetypes"), Read("bosses"));
+                    var more = Resources.Load<TextAsset>("Data/moves_more"); if (more != null) CombatData.Current.AddMoves(more.text);
+                    var holds = Resources.Load<TextAsset>("Data/holds"); if (holds != null) CombatData.Current.AddHolds(holds.text);
                 }
                 return CombatData.Current;
             }

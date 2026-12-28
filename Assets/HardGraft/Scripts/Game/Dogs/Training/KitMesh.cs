@@ -5,7 +5,7 @@ using UnityEngine;
 namespace HardGraft.Game.Dogs
 {
     /// <summary>Builds training kit out of pipe, planks, turned and bent shapes, with rounded edges and real thicknesses, one mesh with a part for each material.</summary>
-    public sealed class KitMesh
+    public sealed partial class KitMesh
     {
         readonly List<Vector3> v = new List<Vector3>(); readonly List<Vector3> n = new List<Vector3>(); readonly List<Vector2> uv = new List<Vector2>();
         readonly List<Material> mats = new List<Material>(); readonly List<List<int>> tris = new List<List<int>>();

@@ -7,18 +7,18 @@ using UnityEngine;
 namespace HardGraft.People
 {
     /// <summary>
-    /// What's on the skin itself: tattoos (the game's own drawings, in the ink picked), scars on the arms, and the lines that come with age.
+    /// What's on the skin itself: the life in it (UmaInk.Skin: redness, moles, veins, age, the roots of the hair), tattoos (the game's own drawings, in the ink picked), scars on the arms, and the lines that come with age.
     /// Each is laid on as one more layer of UMA's skin whenever the body is put together, from the look it was dressed in.
     /// Everybody with the same ink on the same arm shares one picture; the few last used are kept.
     /// </summary>
     public sealed class UmaInk : MonoBehaviour
     {
         const string Head = "UMA30_Body_UDIM1001", Torso = "UMA30_Body_UDIM1002", Neck = "UMA30_Body_UDIM1003", Arms = "UMA30_Body_UDIM1005";
-        const int Keep = 24; const float Dark = 0.86f;
+        const int Keep = 40; const float Dark = 0.86f;
 
         /// <summary>One drawing at a place on the body, in the body's own measure: x across (the left arm is at -x), -y the front, z up.</summary>
         sealed class Mark { public string slot, drawing; public Vector3 at, up, face; public bool round; public Vector2 size; public float radius, strength = 1, soft; public Color colour; }
-        sealed class Sheet { public OverlayDataAsset asset; public RenderTexture picture; public List<Mark> marks; public string slot; public int used; }
+        sealed class Sheet { public OverlayDataAsset asset; public RenderTexture picture; public List<Mark> marks; public string slot; public int used; public RenderTexture second; public System.Action draw; }
 
         static readonly Dictionary<string, Sheet> sheets = new Dictionary<string, Sheet>();
         static readonly Dictionary<string, Mesh> flats = new Dictionary<string, Mesh>();
@@ -38,25 +38,116 @@ namespace HardGraft.People
         void Lay(UMAData d)
         {
             if (look == null || d == null || d.umaRecipe == null) return;
-            var marks = Marks(look);
+            var marks = Marks(look); var hair = Hair(d); bool small = d.atlasResolutionScale < 0.6f;
             foreach (var s in d.umaRecipe.slotDataList)
             {
                 if (s == null || s.asset == null || s.OverlayCount == 0) continue;
                 // A man's pieces are the same ones baked to his build, and named for it.
                 string piece = s.slotName.StartsWith("UMA30_Body_UDIM") && s.slotName.Length >= Head.Length ? s.slotName.Substring(0, Head.Length) : null; if (piece == null) continue;
                 if (piece == Head) Age(s);
+                Life(s, piece, hair, small);
                 var here = marks.FindAll(m => m.slot == piece); if (here.Count == 0) continue;
                 var sheet = For(s, piece, here); if (sheet != null) s.AddOverlay(new OverlayData(sheet.asset));
             }
         }
 
         // ------------------------------------------------------------------ age
-        /// <summary>Lines and slack come with the grey: nothing under a fifth, then deeper as the hair goes.</summary>
+        /// <summary>
+        /// UMA's older faces, one over the next as the years go by: lines from the middle thirties, folds in the fifties, slack from the
+        /// sixties. Each was painted from somebody with other colouring, so each is put right to the skin it's going on.
+        /// </summary>
         void Age(SlotData s)
         {
-            float g = Mathf.Clamp01((float)look.greying); var tone = UmaLook.SkinTint(UmaLook.Hex(look.skinTone, "#c68e6b"));
-            Layer(s, "MatureFace_1_Overlay", Mathf.InverseLerp(0.15f, 0.5f, g) * 0.8f, tone);
-            Layer(s, "Aged_U_Overlay", Mathf.InverseLerp(0.5f, 1, g) * 0.8f, tone);
+            float y = look.Years, k = Of(look, 3); var tone = UmaLook.SkinTint(UmaLook.Hex(look.skinTone, "#c68e6b")); float Up(float a, float b) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, y + (k - 0.5f) * 5));
+            Color Right(float r, float g, float b) => new Color(tone.r * r, tone.g * g, tone.b * b, 1);
+            Layer(s, k < 0.5f ? "MatureFace_2_Overlay" : "MatureFace_1_Overlay", Up(26, 39) * 0.85f, k < 0.5f ? Right(1.015f, 1.042f, 1.06f) : Right(0.94f, 0.98f, 0.985f));
+            Layer(s, "MatureFace_3_Overlay", Up(38, 50), Right(0.977f, 1.01f, 1.013f));
+            Layer(s, "Aged_U_Overlay", Up(49, 61) * (0.8f + 0.2f * k), Right(1.05f, 1.12f, 1.2f));
+            Layer(s, "Senior_U_Overlay", Up(60, 74) * 0.95f, Right(1.06f, 1.13f, 1.22f));
+        }
+        /// <summary>A number of their own from 0 to 1, the same every time: what it's for, and who.</summary>
+        static float Of(Appearance a, int what)
+        {
+            var f = a.face ?? new FaceShape(); double n = what * 12.9898 + f.headWidth * 78.233 + f.jaw * 37.719 + f.nose * 53.17 + f.brow * 91.31 + f.eyeSpacing * 17.77 + f.ears * 29.41 + Sum(a.skinTone) * 0.0137; if (a.detail != null) foreach (var kv in a.detail) n += kv.Value * (kv.Key.Length * 7.13); n = System.Math.Sin(n) * 43758.5453; return (float)(n - System.Math.Floor(n));
+        }
+
+        static int Sum(string s) { int n = 0; if (s != null) foreach (char c in s) n = (n * 31 + c) % 9973; return n; }
+
+        // ------------------------------------------------------------------ the life in it
+        /// <summary>The hair they've on, if it's short enough to see the scalp through.</summary>
+        static SlotDataAsset Hair(UMAData d)
+        {
+            foreach (var s in d.umaRecipe.slotDataList) if (s != null && s.asset != null && s.slotName.IndexOf("hair", System.StringComparison.OrdinalIgnoreCase) >= 0 && s.asset.meshData != null) return s.asset; return null;
+        }
+        void Life(SlotData s, string piece, SlotDataAsset hair, bool small)
+        {
+            if (piece != Head && piece != Neck && piece != Arms && !(piece == Torso && look.Years > 44)) return;
+            float years = look.Years, old = Mathf.InverseLerp(38, 82, years); bool man = look.body != "female"; var tint = UmaLook.SkinTint(UmaLook.Hex(look.skinTone, "#c68e6b")); var tone = new Color(tint.r * 0.80f, tint.g * 0.615f, tint.b * 0.535f, 1); float hue = UmaLook.Hex(look.hairColour, "#2a1c12").r; var hairColour = Color.Lerp(UmaLook.Hex(look.hairColour, "#2a1c12"), new Color(0.55f, 0.54f, 0.52f), (float)look.greying * 0.8f) * 0.8f; hairColour.a = 1;
+            float fair = Mathf.Clamp01((tone.grayscale - 0.45f) * 3), tired = Mathf.Clamp01(0.25f + 0.6f * Of(look, 11) * Of(look, 12) + old * 0.35f + (look.detail != null && look.detail.TryGetValue("eye-bags", out var bags) ? Mathf.Max(0, (float)bags) * 0.5f : 0)), muscle = (float)look.muscle;
+            var a = new Vector4(old, 0.45f + 0.75f * Of(look, 5) * Of(look, 6) + old * 0.25f, Mathf.InverseLerp(48, 80, years) * (0.4f + 0.6f * fair), Of(look, 7) * 7);
+            var b = new Vector4(Mathf.Clamp01((man ? 0.3f : 0.12f) + muscle * 0.35f + old * 0.55f - (float)look.weight * 0.3f), man ? 0.35f + 0.65f * Of(look, 8) : 0.05f, fair > 0.4f && Of(look, 9) < (hue > 0.45f ? 0.5f : 0.16f) ? 0.5f + 0.5f * Of(look, 10) : 0, tired);
+            bool relief = piece == Torso || piece == Head && !small && years > 38 || piece == Arms && (!small || years > 50); var c = new Vector4(piece == Head ? 0 : piece == Torso ? 1 : piece == Neck ? 2 : 3, 1, man ? 1 : 0, 1);
+            var under = s.GetOverlay(0); if (under == null || under.asset == null) return; var hairOn = piece == Head || piece == Neck ? hair : null;
+            string key = "life" + piece + small + a.ToString("F3") + b.ToString("F3") + ColorUtility.ToHtmlStringRGB(tone) + ColorUtility.ToHtmlStringRGB(hairColour) + (hairOn != null ? hairOn.name : "");
+            if (!sheets.TryGetValue(key, out var sheet) || sheet.asset == null || sheet.picture == null)
+            {
+                sheet = Blank(under.asset.GetMaterial(), small ? 512 : piece == Arms ? 2048 : 1024, "skin"); if (sheet == null) return; sheet.slot = piece; sheets[key] = sheet;
+                sheet.draw = () => Paint(sheet, 0, piece, hairOn, tone, hairColour, a, b, c, null, sheet.picture);
+                sheet.draw();
+            }
+            else if (!sheet.picture.IsCreated()) sheet.draw();
+            sheet.used = ++turn; s.AddOverlay(new OverlayData(sheet.asset));
+            if (relief)
+            {
+                key = "relief" + key;
+                if (!sheets.TryGetValue(key, out var deep) || deep.asset == null || deep.picture == null)
+                {
+                    deep = Blank(under.asset.GetMaterial(), small ? 256 : 1024, "relief"); if (deep == null || deep.asset.textureList.Length < 2) return; deep.slot = piece; sheets[key] = deep; int n = small ? 512 : piece == Arms ? 2048 : 1024;
+                    deep.second = new RenderTexture(n, n, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "relief", useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave }; deep.asset.textureList[1] = deep.second; deep.asset.overlayBlend[0] = OverlayDataAsset.OverlayBlend.Multiply;
+                    var had = under.asset.textureList.Length > 1 ? under.asset.textureList[1] : null;
+                    deep.draw = () => { Paint(deep, 1, piece, null, tone, hairColour, a, b, c, null, deep.picture); Paint(deep, 2, piece, null, tone, hairColour, a, b, c, had, deep.second); };
+                    deep.draw();
+                }
+                else if (!deep.picture.IsCreated() || !deep.second.IsCreated()) deep.draw();
+                deep.used = ++turn; s.AddOverlay(new OverlayData(deep.asset));
+            }
+            Trim();
+        }
+        static Material skin;
+        static void Paint(Sheet sheet, int pass, string piece, SlotDataAsset hair, Color tone, Color hairColour, Vector4 a, Vector4 b, Vector4 c, Texture under, RenderTexture to)
+        {
+            if (skin == null) skin = new Material(Resources.Load<Shader>("People/HardGraftSkin")) { hideFlags = HideFlags.DontSave };
+            var flat = Rooted(piece, hair); var was = RenderTexture.active; to.Create(); Graphics.SetRenderTarget(to); GL.Clear(false, true, pass == 2 ? new Color(0.5f, 0.5f, 1, 1) : new Color(tone.r, tone.g, tone.b, 0));
+            skin.SetVector("_Tone", tone.linear); skin.SetVector("_HairC", hairColour.linear); skin.SetVector("_A", a); skin.SetVector("_B", b); skin.SetVector("_C", c); if (under != null) skin.SetTexture("_Base", under); else skin.SetTexture("_Base", null);
+            skin.SetPass(pass); Graphics.DrawMeshNow(flat, Matrix4x4.identity); RenderTexture.active = was; to.GenerateMips();
+        }
+        static Sheet Blank(UMAMaterial of, int n, string what)
+        {
+            if (of == null) return null;
+            var t = new RenderTexture(n, n, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = what, useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave };
+            var asset = ScriptableObject.CreateInstance<OverlayDataAsset>(); asset.hideFlags = HideFlags.DontSave; asset.name = what + " " + (++turn); asset.material = of; asset.materialName = of.name; asset.rect = new Rect(0, 0, 0, 0);
+            int channels = Mathf.Max(1, of.channels.Length); asset.textureList = new Texture[channels]; asset.textureList[0] = t; asset.overlayBlend = new OverlayDataAsset.OverlayBlend[channels]; return new Sheet { asset = asset, picture = t, marks = new List<Mark>(), used = turn };
+        }
+        /// <summary>The skin laid flat, and how thick the hair grows out of it at each point: what a crop's scalp is shaded by.</summary>
+        static Mesh Rooted(string piece, SlotDataAsset hair)
+        {
+            string key = hair == null ? piece : piece + "|" + hair.name; if (flats.TryGetValue(key, out var m) && m != null) return m;
+            m = Flat(UMAAssetIndexer.Instance.GetAsset<SlotDataAsset>(piece).meshData);
+            if (hair != null)
+            {
+                const float R = 0.012f; var cells = new Dictionary<Vector3Int, List<Vector3>>(); Vector3Int C(Vector3 p) => Vector3Int.FloorToInt(p / R); var h = hair.meshData.vertices; var used = new HashSet<int>(); foreach (var i in hair.meshData.submeshes[Mathf.Clamp(hair.subMeshIndex, 0, hair.meshData.submeshes.Length - 1)].GetBaseTriangles()) used.Add(i);
+                foreach (var i in used) { var c = C(h[i]); if (!cells.TryGetValue(c, out var l)) cells[c] = l = new List<Vector3>(); l.Add(h[i]); }
+                var at = m.vertices; var colours = new Color[at.Length];
+                for (int i = 0; i < at.Length; i++)
+                {
+                    float sum = 0; var c = C(at[i]); for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) if (cells.TryGetValue(c + new Vector3Int(x, y, z), out var l)) foreach (var p in l) { float d = 1 - (p - at[i]).magnitude / R; if (d > 0) sum += d * d; }
+                    // Only where hair can grow: over the brow, over and behind the ears, and down in front of them as far as a sideburn.
+                    float may = Mathf.Max(Mathf.SmoothStep(0, 1, (at[i].z - 1.915f) / 0.012f), Mathf.SmoothStep(0, 1, (at[i].y + 0.07f) / 0.016f)) * Mathf.SmoothStep(0, 1, (at[i].z - 1.785f) / 0.012f); colours[i] = new Color(Mathf.Clamp01(sum / 7) * may, 0, 0, 1);
+                }
+                m.colors = colours;
+            }
+            else m.colors = new Color[m.vertexCount];
+            return flats[key] = m;
         }
         static void Layer(SlotData s, string name, float strength, Color tone)
         {
@@ -119,7 +210,7 @@ namespace HardGraft.People
             var key = new System.Text.StringBuilder(piece);
             foreach (var m in marks) key.Append('|').Append(m.drawing).Append(m.at.ToString("F3")).Append(m.size.ToString("F3")).Append(m.soft).Append(ColorUtility.ToHtmlStringRGB(m.colour));
             var k = key.ToString();
-            if (sheets.TryGetValue(k, out var had) && had.asset != null && had.picture != null) { had.used = ++turn; if (!had.picture.IsCreated()) Draw(had); return had; }
+            if (sheets.TryGetValue(k, out var had) && had.asset != null && had.picture != null && had.draw == null) { had.used = ++turn; if (!had.picture.IsCreated()) Draw(had); return had; }
             var under = s.GetOverlay(0); if (under == null || under.asset == null) return null;
             var skin = under.asset.GetMaterial(); if (skin == null) { Debug.LogWarning("[people] no skin material for " + s.slotName); return null; }
             int n = piece == Arms ? 2048 : 1024;
@@ -161,7 +252,7 @@ namespace HardGraft.People
             while (sheets.Count > Keep)
             {
                 string old = null; int least = int.MaxValue; foreach (var kv in sheets) if (kv.Value.used < least) { least = kv.Value.used; old = kv.Key; }
-                var s = sheets[old]; sheets.Remove(old); if (s.picture != null) s.picture.Release();
+                var s = sheets[old]; sheets.Remove(old); if (s.picture != null) s.picture.Release(); if (s.second != null) s.second.Release();
             }
         }
     }

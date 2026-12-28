@@ -10,7 +10,7 @@ using UnityEngine;
 namespace HardGraft.People
 {
     /// <summary>Pictures of one person on their own, for checking body, face, hair and clothes by eye without playing. Editor only; leaves nothing behind.</summary>
-    public static class PeopleStudio
+    public static partial class PeopleStudio
     {
 
         /// <summary>Put a person together at edit time. Destroy it when done.</summary>
@@ -47,9 +47,8 @@ namespace HardGraft.People
             void Aim(string n, string next, Vector3 to) { if (b.TryGetValue(n, out var t) && b.TryGetValue(next, out var q)) t.rotation = Quaternion.FromToRotation(q.position - t.position, root * to) * t.rotation; }
             foreach (var (side, x) in new[] { ("Left", Mathf.Sign(go.transform.InverseTransformPoint(b["LeftArm"].position).x)), ("Right", Mathf.Sign(go.transform.InverseTransformPoint(b["RightArm"].position).x)) })
             {
-                Aim(side + "Arm", side + "ForeArm", new Vector3(x * 0.24f, -1, -0.03f)); Aim(side + "ForeArm", side + "Hand", new Vector3(x * 0.1f, -1, 0.2f));
+                Aim(side + "Arm", side + "ForeArm", new Vector3(x * 0.15f, -1, -0.05f)); Aim(side + "ForeArm", side + "Hand", new Vector3(x * 0.19f, -1, 0.2f));
                 if (b.TryGetValue(side + "Foot", out var foot)) { var keep = foot.rotation; Aim(side + "UpLeg", side + "Leg", new Vector3(x * 0.035f, -1, 0.02f)); Aim(side + "Leg", side + "Foot", new Vector3(x * 0.03f, -1, -0.04f)); foot.rotation = keep; }
-                foreach (var f in new[] { 1, 2, 3, 4, 5 }) for (int k = 1; k < 3; k++) if (b.TryGetValue($"{side}HandFinger0{f}_0{k}", out var j) && b.TryGetValue($"{side}HandFinger0{f}_0{k + 1}", out var n)) { var d = (n.position - j.position).normalized; if (Vector3.Dot(d, root * Vector3.down) > 0.8f) j.rotation = Quaternion.AngleAxis(12, Vector3.Cross(d, root * new Vector3(-x, 0, 0))) * j.rotation; }
             }
         }
 
@@ -96,8 +95,8 @@ namespace HardGraft.People
             // Anybody left standing here by one that went wrong would be in every picture after it.
             foreach (var x in Resources.FindObjectsOfTypeAll<DynamicCharacterAvatar>()) if (x != null && x.name == "studio person") Object.DestroyImmediate(x.gameObject);
             var go = Make(a, spot, extra, wear, grown);
-            UmaMuscles.Apply(Bones(go), go.transform.rotation, grown); string cloth = ""; UmaCloth.Tell = x => cloth += x; UmaCloth.Weave(go.GetComponent<DynamicCharacterAvatar>().umaData, name); UmaCloth.Tell = null;
-            UmaKit.Put(Bones(go), go.transform, a); if (!tpose) Stand(go); UmaKit.Level(go.transform);
+            UmaMuscles.Arms(Bones(go), a.body != "female", (float)a.muscle, true); UmaMuscles.Apply(Bones(go), go.transform.rotation, grown); string cloth = ""; UmaCloth.Tell = x => cloth += x; UmaCloth.Weave(go.GetComponent<DynamicCharacterAvatar>().umaData, name); UmaCloth.Tell = null;
+            UmaKit.Put(Bones(go), go.transform, a); HandGrip hl = HandOf(go, true), hr = HandOf(go, false); if (!tpose) { Stand(go); if (hl.Ready) hl.Set(GripShape.Easy); if (hr.Ready) hr.Set(GripShape.Easy); } UmaKit.Level(go.transform);
             var b = Bones(go);
             Vector3 B(string n) => b.TryGetValue(n, out var t) ? t.position : spot + Vector3.up;
             float top = 0; int tris = 0, points = 0, mats = 0;
@@ -133,6 +132,7 @@ namespace HardGraft.People
             }
             for (int i = 0; i < others.Length; i++) if (others[i] != null) others[i].enabled = was[i];
             string said = $"{name}: {top:0.000} m tall; hip {B("LeftUpLeg").y - spot.y:0.000}, knee {B("LeftLeg").y - spot.y:0.000}, ankle {B("LeftFoot").y - spot.y:0.000}, shoulders {Vector3.Distance(B("LeftArm"), B("RightArm")):0.000}, head bone {head.y - spot.y:0.000}; {points} points, {tris} triangles, {mats} materials";
+            said += $"; upper arm {Vector3.Distance(B("RightArm"), B("RightForeArm")):0.000}, forearm {Vector3.Distance(B("RightForeArm"), B("RightHand")):0.000}, hand {Vector3.Distance(B("RightHand"), B("RightHandFinger03_03")):0.000}";
             said += " | " + cloth;
             if (views.Contains("mesh")) File.WriteAllText(Path.Combine(folder, name + "-mesh.txt"), Baked(go));
             if (views.Contains("materials")) File.WriteAllText(Path.Combine(folder, name + "-materials.txt"), Materials(go));

@@ -87,11 +87,11 @@ namespace HardGraft.Sim
             foreach (var attacker in fighters)
             {
                 var m = attacker.move;
-                if (m == null || attacker.state != "attack" || attacker.hitstop > 0 || !m.IsActiveFrame) continue;
+                if (m == null || attacker.state != "attack" || attacker.hitstop > 0 || !m.IsActiveFrame || m.data.kind == "throw") continue;
 
                 if (m.data.kind == "clinch")
                 {
-                    if (!m.connected && attacker.grapple != null && attacker.grapple.role == "holder")
+                    if (!m.connected && attacker.grapple != null && (attacker.grapple.role == "holder" || attacker.grapple.tie?.doing == m.data))
                     {
                         m.connected = true;
                         Grapple.ResolveMove(attacker, m.data, frame, bus, arena);
@@ -138,6 +138,7 @@ namespace HardGraft.Sim
             }
             attacker.hitstop = m.data.hitstop;
             target.hitstop = m.data.hitstop;
+            if (Grapple.Shot(attacker, target, m.data, frame, bus)) return;
             Grapple.Start(attacker, target, m.data.anim == "shoot" ? "ground" : "clinch", frame, bus);
         }
 
@@ -166,6 +167,7 @@ namespace HardGraft.Sim
                 dir = front ? 1 : -1,
                 side = round ? (rear == front ? 1 : -1) : 0,
                 blocked = false,
+                how = Blows.How(move, front),
             };
 
             if (target.grapple != null) Grapple.End(target, bus, "hit");
@@ -177,7 +179,7 @@ namespace HardGraft.Sim
                 float dmg = target.vitals.health;
                 target.vitals.TakeDamage(dmg, frame);
                 target.knock = dir * move.knockback;
-                target.KnockOut();
+                target.KnockOut(); target.falling = true;
                 attacker.hitstop = move.hitstop;
                 target.hitstop = move.hitstop;
                 var fi = Info(attacker, target, move, at);
@@ -227,13 +229,14 @@ namespace HardGraft.Sim
                 target.vitals.SpendStamina(staminaCost, frame);
                 target.vitals.TakeDamage(chip, frame, true);
                 target.knock = dir * (move.knockback * 0.5f);
+                if (checkedKick) target.lastHit.how = "check";
                 if (checkedKick && attacker.move != null) attacker.move.recovery += 10;
                 var bi = Info(attacker, target, move, at);
                 bi.Damage = chip; bi.Blocked = true; bi.Reaction = checkedKick ? "check" : "block";
 
                 if (target.vitals.IsKnockedOut)
                 {
-                    target.KnockOut();
+                    target.KnockOut(); target.falling = true;
                     bi.Reaction = "ko";
                     bus.Emit(new SimEvent("hit:blocked") { Hit = bi, Fighter = attacker, Other = target, Move = move });
                     Beaten(target, attacker, bus);
@@ -288,7 +291,7 @@ namespace HardGraft.Sim
 
             if (target.vitals.IsKnockedOut)
             {
-                target.KnockOut();
+                target.KnockOut(); target.falling = true;
                 info.Reaction = "ko";
                 attacker.hitstop = move.hitstop + 6;
                 target.hitstop = move.hitstop + 6;
@@ -298,7 +301,7 @@ namespace HardGraft.Sim
             }
 
             target.EnterHitReaction(reaction, ComboStun(move.hitstun + (caught ? COUNTER_HIT_STUN : 0), attacker.comboHits));
-            info.Reaction = reaction;
+            info.Reaction = reaction; target.falling = reaction == "knockdown";
             int stop = Math.Max(MIN_HITSTOP, move.hitstop) + (counter ? 3 : 0);
             attacker.hitstop = stop;
             target.hitstop = stop;
@@ -317,10 +320,12 @@ namespace HardGraft.Sim
         public float subProgress;
         public bool submitting;
         public int escapeReadyAt;
+        /// <summary>The bigger game's side of it, shared by the two of them (Sim/Holds.cs). Null: the original's.</summary>
+        public HoldTie tie;
     }
 
     /// <summary>Port of combat/Grapple.ts: clinches, throws, takedowns, the ground game and submissions.</summary>
-    public static class Grapple
+    public static partial class Grapple
     {
         const int CLINCH_MAX_FRAMES = 150;
         const int GROUND_MAX_FRAMES = 300;
@@ -334,6 +339,7 @@ namespace HardGraft.Sim
         {
             holder.grapple = new GrappleLink { partner = held, role = "holder", phase = phase };
             held.grapple = new GrappleLink { partner = holder, role = "held", phase = phase, escapeReadyAt = frame + 20 };
+            var tie = Tie(holder, held); if (tie != null) { tie.hold = phase == "ground" ? "guard_top" : "clinch"; holder.grapple.tie = held.grapple.tie = tie; }
             holder.SetState(phase == "ground" ? "ground_top" : "clinch_hold");
             held.SetState(phase == "ground" ? "ground_bottom" : "clinched");
             held.knock = default;
@@ -354,7 +360,12 @@ namespace HardGraft.Sim
             holder.grapple = null;
             held.grapple = null;
             V2 dir = holder.DirTo(held);
-            if (reason == "escape")
+            if (link.tie != null && link.phase == "ground" && Data != null)
+            {
+                // Broken up by somebody else: they both get up from where they lay.
+                foreach (var x in new[] { holder, held }) if (!x.IsKO) Lay(x, x == holder ? held : holder, link.tie, link.tie.hold, x == holder, "getup", 30, 2, 0, Open);
+            }
+            else if (reason == "escape")
             {
                 holder.EnterParried(22);
                 holder.knock = -dir * 1.6f;
@@ -389,6 +400,7 @@ namespace HardGraft.Sim
                     continue;
                 }
                 if (holder.hitstop > 0 || held.hitstop > 0) continue;
+                if (link.tie != null && Data != null) { Hold(holder, link.tie, commands, frame, bus, rng, arena); continue; }
                 link.frames++;
                 held.grapple.frames = link.frames;
 
@@ -492,6 +504,7 @@ namespace HardGraft.Sim
         public static bool ResolveMove(Fighter holder, MoveData data, int frame, EventBus bus, IArena arena)
         {
             var link = holder.grapple;
+            if (link?.tie != null && data.hold != null) return Land(holder, data, frame, bus, arena);
             if (link == null || link.role != "holder") return false;
             var held = link.partner;
             float baseDmg = Damage.Compute(data.damage, holder.stats, held.stats, 1, 1, holder.MasteryMultiplier(holder.style.id));

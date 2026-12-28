@@ -396,12 +396,33 @@ namespace HardGraft.People
             ("hg_cut_short", "male_jacket_hive_slot", false, s => { s.Fit(.012f, .014f, .014f, .36f, false); s.Sleeve(.19f); s.Collar(HIS.By(.004f, 0), .028f, .044f, .020f, .12f); }), ("hg_cut_short_f", "jacket_hive.001_slot", true, s => { s.Fit(.012f, .014f, .014f, .36f, false); s.Sleeve(.17f); s.Collar(HERS.By(.004f, 0), .025f, .038f, .018f, .13f); }),
             ("hg_cut_armour", "male_jacket_hive_slot", false, s => { s.Fit(.020f, .02f, .02f, .5f, false); s.Lie(.024f, HIS.By(.040f, -.026f), .05f); s.Round(HIS.By(.040f, -.026f), .020f); s.Armhole(-.006f); s.Cut(v => 1.075f - v.z); }), ("hg_cut_armour_f", "jacket_hive.001_slot", true, s => { s.Fit(.020f, .02f, .02f, .5f, false); s.Lie(.024f, HERS.By(.038f, -.026f), .05f); s.Round(HERS.By(.038f, -.026f), .020f); s.Armhole(-.006f); s.Cut(v => 1.185f - v.z); }),
             ("hg_cut_tabard", "male_jacket_hive_slot", false, s => { s.Fit(.023f, .02f, .02f, .55f, false); s.Lie(.027f, HIS.By(.030f, -.022f), .3f); s.Round(HIS.By(.030f, -.022f), 0); s.Cut(v => v.y < .01f ? v.z - 1.50f - Mathf.Abs(v.x) * 2.0f : -1); s.Armhole(.012f); }), ("hg_cut_tabard_f", "jacket_hive.001_slot", true, s => { s.Fit(.023f, .02f, .02f, .55f, false); s.Lie(.027f, HERS.By(.030f, -.022f), .3f); s.Round(HERS.By(.030f, -.022f), 0); s.Cut(v => v.y < .01f ? v.z - 1.52f - Mathf.Abs(v.x) * 2.0f : -1); s.Armhole(.012f); }),
+            ("hg_hair_receding", "Hair_LeftPart_slot", false, s => s.Thin(c => Back(c, -.058f, -.018f, .35f))),
+            ("hg_hair_thinning", "Hair_VeryShort_slot", false, s => s.Thin(c => Back(c, -.034f, .012f, .8f) * (c.z > 1.93f ? .6f : 1))),
+            ("hg_hair_horseshoe", "Hair_VeryShort_slot", false, s => s.Thin(c => { float top = Mathf.Lerp(1.902f, 1.918f, Up(.06f, .12f, c.y)); return Up(top + .012f, top - .008f, c.z) * Up(-.034f, -.02f, c.y); })),
             ("hg_cut_open", "male_sportpants_alt_black_slot", false, s => s.Open(.36f, .045f)),
             // Shoes as they are under a trouser leg, and shorts as they are under a jacket: drawn in where they're covered.
             ("hg_cut_shoe_in", "male_shoe_low_white.001_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_shoe_in_f", "shoe_low_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f)),
             ("hg_cut_boot_in", "male_shoes_tall_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_boot_in_f", "shoes_tall_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f)),
             ("hg_cut_shorts", "male_shorts_white_slot", false, s => { s.Within(TOPS, .80f, 1.16f, .006f, false, 0); s.Proud(.0065f); }),
         };
+        // ------------------------------------------------------------------ hair
+        /// <summary>Hair is thousands of loose locks: each stays or goes whole, by how thick it still grows where it stands.</summary>
+        void Thin(Func<Vector3, float> thick)
+        {
+            var at = Enumerable.Range(0, p.Count).ToArray(); int Find(int i) { while (at[i] != i) i = at[i] = at[at[i]]; return i; } var same = new Dictionary<Vector3Int, int>();
+            foreach (int i in new HashSet<int>(tri)) { var k = Vector3Int.RoundToInt(p[i] * 20000); if (same.TryGetValue(k, out int o)) at[Find(i)] = Find(o); else same[k] = i; }
+            for (int i = 0; i < tri.Count; i += 3) { at[Find(tri[i])] = Find(tri[i + 1]); at[Find(tri[i + 1])] = Find(tri[i + 2]); }
+            var sum = new Dictionary<int, (Vector3 s, int n)>(); foreach (int i in new HashSet<int>(tri)) { int r = Find(i); sum.TryGetValue(r, out var q); sum[r] = (q.s + p[i], q.n + 1); }
+            var stay = new HashSet<int>(); foreach (var kv in sum) { var c = kv.Value.s / kv.Value.n; double roll = Math.Abs(Math.Sin(c.x * 9187.3 + c.y * 5231.7 + c.z * 7717.1) * 43758.5453) % 1; if (roll < thick(c)) stay.Add(kv.Key); }
+            var keep = new List<int>(); for (int i = 0; i < tri.Count; i += 3) if (stay.Contains(Find(tri[i]))) { keep.Add(tri[i]); keep.Add(tri[i + 1]); keep.Add(tri[i + 2]); } tri = keep; note += $"; {stay.Count} of {sum.Count} locks left";
+        }
+        static float Up(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
+        /// <summary>Gone back at the temples first, the middle of the front holding out longest, and wearing thin at the crown.</summary>
+        static float Back(Vector3 c, float middle, float temple, float crown)
+        {
+            float x = Mathf.Abs(c.x), line = Mathf.Lerp(middle, temple, Up(.012f, .055f, x)), k = c.z > 1.878f ? Up(line - .006f, line + .016f, c.y) : 1; float d = new Vector2(c.x, c.y - .055f).magnitude; return k * (c.z > 1.94f ? 1 - crown * Up(.062f, .028f, d) : 1);
+        }
+
         /// <summary>Where the neck comes up out of the shoulders, on the cut itself.</summary>
         static readonly Ring HIS = new Ring(.066f, 1.656f, .067f, 1.700f, .081f, 1.722f), HERS = new Ring(.052f, 1.668f, .057f, 1.702f, .083f, 1.722f);
         static float M(Vector3 v) => v.z - 1.690f - (v.y - .02f) * .42f;

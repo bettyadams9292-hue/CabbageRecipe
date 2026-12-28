@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HardGraft.People
+{
+    /// <summary>What a body can do and what it can't: elbows and knees are hinges, a wrist turns so far and no further. The hinge is put right whatever the arm's been asked to do; the rest is measured, for the tests.</summary>
+    public sealed partial class UmaBody
+    {
+        readonly Dictionary<string, Quaternion> bare = new Dictionary<string, Quaternion>();
+        static readonly string[] Sides = { "Left", "Right" };
+        readonly Transform[,] chain = new Transform[4, 3]; readonly Quaternion[,] chainRest = new Quaternion[4, 3]; bool jointed;
+
+        /// <summary>Arms out, palms down: how every bone lies then, against which all of this is reckoned.</summary>
+        void Joints0(Quaternion back)
+        {
+            bare.Clear(); foreach (var n in new[] { "Hips", "Spine1", "Head", "LeftHand", "RightHand", "LeftFoot", "RightFoot" }) if (U(n) != null) bare[n] = back * U(n).rotation;
+            jointed = true;
+            for (int i = 0; i < 4; i++) { string s = Sides[i & 1]; var names = i < 2 ? new[] { "Arm", "ForeArm", "Hand" } : new[] { "UpLeg", "Leg", "Foot" }; for (int k = 0; k < 3; k++) { var t = U(s + names[k]); chain[i, k] = t; if (t == null) jointed = false; else chainRest[i, k] = back * t.rotation; } }
+        }
+
+        /// <summary>How a limb's middle joint is bent: how far round its hinge, and how far off to the side of it.</summary>
+        (float bend, float off, Vector3 line, Vector3 inside) HingeOf(int i)
+        {
+            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; var line = (b.position - a.position).normalized; var to = (c.position - b.position).normalized;
+            var inside = Vector3.ProjectOnPlane(a.rotation * Quaternion.Inverse(chainRest[i, 0]) * (i < 2 ? Vector3.forward : Vector3.back), line).normalized;
+            var pin = Vector3.Cross(line, inside); return (Mathf.Atan2(Vector3.Dot(to, inside), Vector3.Dot(to, line)) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(Vector3.Dot(to, pin), -1, 1)) * Mathf.Rad2Deg, line, inside);
+        }
+
+        /// <summary>The upper arm or thigh rolled in its socket until the elbow or knee bends on its hinge and nowhere else. Nothing changes place.</summary>
+        void Hinge(int i)
+        {
+            if (!jointed) return; Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; var (_, _, line, inside) = HingeOf(i); var to = c.position - b.position; var side = Vector3.ProjectOnPlane(to, line); float how = side.magnitude / Mathf.Max(0.01f, to.magnitude);
+            // All but straight there's nothing to say which way it bends: it's left as it was.
+            how = Mathf.InverseLerp(0.06f, 0.3f, how); if (how <= 0) return; float turn = Vector3.SignedAngle(inside, side, line) * how; if (Mathf.Abs(turn) < 0.2f) return;
+            Quaternion lower = b.rotation, end = c.rotation; Vector3 at = c.position; a.rotation = Quaternion.AngleAxis(turn, line) * a.rotation;
+            // The forearm comes round with it, and the hand stays as it was: what's between them is the forearm's own twist.
+            var along = to.normalized; b.rotation = Quaternion.AngleAxis(turn * Mathf.Clamp01(Vector3.Dot(line, along) * 0.5f + 0.5f), along) * lower; c.rotation = end; _ = at;
+        }
+
+        /// <summary>A hand goes so far back or forward on its wrist and stops.</summary>
+        void Wrist(int i, float most = 74)
+        {
+            if (!jointed) return; Transform b = chain[i, 1], c = chain[i, 2]; var fore = (c.position - b.position).normalized; var point = c.rotation * Quaternion.Inverse(chainRest[i, 2]) * new Vector3((i & 1) == 0 ? -1 : 1, 0, 0);
+            float bent = Vector3.Angle(fore, point); if (bent <= most) return; var round = Vector3.Cross(point, fore); if (round.sqrMagnitude < 1e-6f) return; c.rotation = Quaternion.AngleAxis(bent - most, round.normalized) * c.rotation;
+        }
+
+        /// <summary>A foot goes so far round on its ankle: past that it's the foot that comes round, as it does when you pivot.</summary>
+        void Ankle(int i)
+        {
+            if (!jointed) return; var shin = chain[i, 1].rotation * Quaternion.Inverse(chainRest[i, 1]); var foot = Quaternion.Inverse(shin) * (chain[i, 2].rotation * Quaternion.Inverse(chainRest[i, 2])); var toe = foot * Vector3.forward;
+            float dip = -Mathf.Asin(Mathf.Clamp(toe.y, -1, 1)) * Mathf.Rad2Deg, round = Mathf.Atan2(toe.x, toe.z) * Mathf.Rad2Deg; if (Mathf.Abs(dip) > 80) round = 0; float d = Mathf.Clamp(dip, -38, 66), r = Mathf.Clamp(round, -40, 40); if (Mathf.Abs(d - dip) < 0.1f && Mathf.Abs(r - round) < 0.1f) return;
+            var to = Quaternion.Euler(d, r, 0) * Vector3.forward; chain[i, 2].rotation = shin * Quaternion.FromToRotation(toe, to) * foot * chainRest[i, 2];
+        }
+
+        static float Over(float x, float lo, float hi) => x < lo ? lo - x : x > hi ? x - hi : 0;
+        /// <summary>How the upper arm or thigh lies in its socket: ahead or behind, out or across, and rolled how far from swinging there the shortest way.</summary>
+        static (float a, float b, float roll) Socket(int i, Quaternion trunk, Vector3 line, Vector3 inside)
+        {
+            bool arm = i < 2; float outward = (i & 1) == 0 ? -1 : 1; var d = Quaternion.Inverse(trunk) * line; float outTo = d.x * outward; var was = arm ? new Vector3(outward, 0, 0) : Vector3.down;
+            var way = trunk * Quaternion.FromToRotation(was, d) * (arm ? Vector3.forward : Vector3.back); float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(way, line), inside, line) * outward;
+            if (arm) return (Mathf.Asin(Mathf.Clamp(-d.z, -1, 1)) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(outTo, -1, 1)) * Mathf.Rad2Deg, roll);
+            float ahead = Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg; if (ahead < -110) ahead += 360; return (ahead, Mathf.Asin(Mathf.Clamp(outTo, -1, 1)) * Mathf.Rad2Deg, roll);
+        }
+        /// <summary>Degrees past what that socket does, each way.</summary>
+        static (float a, float b, float roll) Past(int i, (float a, float b, float roll) s) => i < 2
+            ? (Over(s.a, -91, Mathf.Lerp(62, 15, Mathf.InverseLerp(0, -20, s.b))), Over(s.b, -52, 91), Over(s.roll, -100, 100))
+            : (Mathf.Abs(s.b) < 70 ? Over(s.a, -30, 140) : 0, Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.InverseLerp(20, 70, s.a))), Over(s.roll, -58, 66));
+
+        readonly float[] swung = new float[12];
+        /// <summary>The elbow or knee swung round between the shoulder and the hand to where a body could have it, if it isn't: the least that does it. The hand or foot stays put.</summary>
+        void Swivel(int i, int pass)
+        {
+            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; Vector3 A = a.position, B = b.position, C = c.position; var axis = C - A; int at = pass * 4 + i; if (axis.sqrMagnitude < 1e-5f) return; axis.Normalize(); var off = Vector3.ProjectOnPlane(B - A, axis); float want = 0;
+            if (off.magnitude > 0.03f)
+            {
+                var trunk = (i < 2 ? bRibsOf : bHipsOf).rotation * Quaternion.Inverse(bare[i < 2 ? "Spine1" : "Hips"]); var foot = B - A - off; float best = float.MaxValue;
+                for (int n = 0; n <= 36; n++)
+                {
+                    float turn = (n & 1) == 0 ? n / 2 * 10 : -(n + 1) / 2 * 10; if (best < turn * turn * 0.02f) break; var e = A + foot + Quaternion.AngleAxis(turn, axis) * off; var line = (e - A).normalized; var inside = Vector3.ProjectOnPlane(C - e, line).normalized; var p = Past(i, Socket(i, trunk, line, inside));
+                    float cost = p.a * p.a + p.b * p.b + p.roll * p.roll + turn * turn * 0.02f + (turn - swung[at]) * (turn - swung[at]) * 0.004f; if (cost < best) { best = cost; want = turn; }
+                }
+            }
+            swung[at] = Mathf.Abs(want - swung[at]) < 0.05f ? want : Mathf.Lerp(swung[at], want, 1 - Mathf.Exp(-30 * Time.deltaTime)); if (Mathf.Abs(swung[at]) < 0.2f) return;
+            var end = c.rotation; a.rotation = Quaternion.AngleAxis(swung[at], axis) * a.rotation; c.rotation = end;
+        }
+        Transform bRibsOf, bHipsOf;
+        /// <summary>How far anything had to be stopped short this time, degrees.</summary>
+        internal float stopped;
+
+        /// <summary>What's wanted of a hand or foot can't be done from here however the elbow or knee goes: the arm or leg stops where the socket does, and the hand comes short.</summary>
+        void Stop(int i, float give)
+        {
+            for (int n = 0; n < 2; n++)
+            {
+                Transform a = chain[i, 0]; var trunk = (i < 2 ? bRibsOf : bHipsOf).rotation * Quaternion.Inverse(bare[i < 2 ? "Spine1" : "Hips"]); var (bend, _, line, inside) = HingeOf(i); var s = Socket(i, trunk, line, inside); var p = Past(i, s); p = (Mathf.Max(0, p.a - give), Mathf.Max(0, p.b - give), Mathf.Max(0, p.roll - give)); if (p.a + p.b < 0.5f && p.roll < 0.5f) return;
+                float outward = (i & 1) == 0 ? -1 : 1; Quaternion turn = Quaternion.identity;
+                if (p.a + p.b >= 0.5f)
+                {
+                    Vector3 d; if (i < 2) { var was = Quaternion.Inverse(trunk) * line; float z = Mathf.Max(was.z, -Mathf.Sin((s.a - p.a) * Mathf.Deg2Rad)), x = Mathf.Max(was.x * outward, -Mathf.Sin((52 + give) * Mathf.Deg2Rad)) * outward, y = Mathf.Sqrt(Mathf.Max(0.0025f, 1 - x * x - z * z)) * (was.y > 0.02f ? 1 : -1); d = new Vector3(x, y, z).normalized; }
+                    else { float h = (s.a > 140 ? s.a - p.a : s.a < -30 ? s.a + p.a : s.a) * Mathf.Deg2Rad, b = (s.b < 0 ? s.b + p.b : s.b - p.b) * Mathf.Deg2Rad; d = new Vector3(outward * Mathf.Sin(b), -Mathf.Cos(b) * Mathf.Cos(h), Mathf.Cos(b) * Mathf.Sin(h)); }
+                    turn = Quaternion.FromToRotation(line, trunk * d);
+                }
+                else if (bend > 12) turn = Quaternion.AngleAxis((s.roll > 0 ? -p.roll : p.roll) * outward * Mathf.InverseLerp(12, 25, bend), line);
+                a.rotation = turn * a.rotation; turn.ToAngleAxis(out float far, out _); stopped = Mathf.Max(stopped, Mathf.Min(far, 360 - far));
+            }
+        }
+
+        /// <summary>All four limbs as a body's go.</summary>
+        void Jointed(bool fighting, int pass)
+        {
+            if (!jointed) return; bRibsOf = U("Spine1"); bHipsOf = U("Hips"); for (int i = 0; i < 4; i++) { if (fighting) Swivel(i, pass); else swung[pass * 4 + i] = 0; Hinge(i); if (fighting) Stop(i, pass == 0 ? 0 : 7); } if (fighting) { Wrist(0, Mathf.Lerp(74, 14, stiff[0])); Wrist(1, Mathf.Lerp(74, 14, stiff[1])); Ankle(2); Ankle(3); }
+        }
+
+        static (float swing, float twist) Split(Quaternion q, Vector3 axis) { if (q.w < 0) q = new Quaternion(-q.x, -q.y, -q.z, -q.w); float d = q.x * axis.x + q.y * axis.y + q.z * axis.z; float tw = 2 * Mathf.Atan2(d, q.w) * Mathf.Rad2Deg; if (tw > 180) tw -= 360; if (tw < -180) tw += 360; return (Quaternion.Angle(q, Quaternion.AngleAxis(tw, axis)), tw); }
+
+        /// <summary>For the tests: every joint that's further than a body goes, degrees past it.</summary>
+        internal void Strained(List<(string joint, float over)> into)
+        {
+            into.Clear(); if (!jointed) return; void Say(string n, float at, float lo, float hi) { float o = at < lo ? lo - at : at > hi ? at - hi : 0; if (o > 0.5f) into.Add((n + " " + at.ToString("0"), o)); }
+            Quaternion D(string n) => U(n).rotation * Quaternion.Inverse(bare[n]); Quaternion hips = D("Hips"), ribs = D("Spine1"), head = D("Head");
+            void Trunk(string n, Quaternion q, float fwd, float back, float lean, float twist) { var (_, t) = Split(q, Vector3.up); var up = q * Vector3.up; Say(n + " turned", t, -twist, twist); Say(n + " bent", Mathf.Atan2(up.z, up.y) * Mathf.Rad2Deg, -back, fwd); Say(n + " sideways", Mathf.Asin(Mathf.Clamp(up.x, -1, 1)) * Mathf.Rad2Deg, -lean, lean); }
+            Trunk("waist", Quaternion.Inverse(hips) * ribs, 95, 40, 45, 55); Trunk("neck", Quaternion.Inverse(ribs) * head, 65, 65, 50, 85);
+            for (int i = 0; i < 4; i++)
+            {
+                string s = Sides[i & 1] + " "; bool arm = i < 2; float outward = (i & 1) == 0 ? -1 : 1; var (bend, off, line, inside) = HingeOf(i); Say(s + (arm ? "elbow" : "knee") + " bent", bend < -100 ? bend + 360 : bend, -10, arm ? 156 : 160); if (bend > 15 || bend < -10) Say(s + (arm ? "elbow" : "knee") + " sideways", off, -13, 13);
+                var on = arm ? ribs : hips; float outTo = (Quaternion.Inverse(on) * line).x * outward; var was = new Vector3(outward, 0, 0); var so = Socket(i, on, line, inside); var past = Past(i, so); void Sock(string n, float v, float o) { if (o > 0.5f) into.Add((s + n + " " + v.ToString("0"), o)); }
+                Sock(arm ? "shoulder back" : "hip bent", so.a, past.a); Sock(arm ? "shoulder across" : "hip apart", so.b, past.b); if (bend > 20) Sock(arm ? "shoulder rolled" : "hip rolled", so.roll, past.roll);
+                if (arm)
+                {
+                    var hand = chain[i, 2].rotation * Quaternion.Inverse(chainRest[i, 2]); var fore = (chain[i, 2].position - chain[i, 1].position).normalized; var point = hand * was; Say(s + "wrist bent", Vector3.Angle(fore, point), 0, 82);
+                    // Palm down with the elbow out in front is as far as a forearm rolls one way; palm up is nearly as far as it rolls the other.
+                    var top = Vector3.Cross(line, inside) * outward; if (Vector3.Dot(top, on * Vector3.up) == 0) top = on * Vector3.up; var back = Quaternion.FromToRotation(point, fore) * (hand * Vector3.up); var zero = Quaternion.AngleAxis(bend, Vector3.Cross(line, inside)) * a0(i); float rolled = Vector3.SignedAngle(Vector3.ProjectOnPlane(zero, fore), Vector3.ProjectOnPlane(back, fore), fore) * outward; if (bend > 20) Say(s + "forearm rolled", rolled, -200, 200); rolls[i] = rolled;
+                }
+                else
+                {
+                    var shin = chain[i, 1].rotation * Quaternion.Inverse(chainRest[i, 1]); var foot = Quaternion.Inverse(shin) * (chain[i, 2].rotation * Quaternion.Inverse(chainRest[i, 2])); var toe = foot * Vector3.forward; Say(s + "ankle bent", -Mathf.Asin(Mathf.Clamp(toe.y, -1, 1)) * Mathf.Rad2Deg, -42, 72); Say(s + "ankle turned", Mathf.Atan2(toe.x, Mathf.Max(0.05f, toe.z)) * Mathf.Rad2Deg, -48, 48);
+                }
+            }
+            Vector3 a0(int i) => chain[i, 0].rotation * Quaternion.Inverse(chainRest[i, 0]) * Vector3.up;
+        }
+        internal readonly float[] rolls = new float[2];
+    }
+}

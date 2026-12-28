@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using System.Linq;
+using HardGraft.Anim;
+using HardGraft.Game;
+using HardGraft.Game.Look;
+using UnityEngine;
+
+namespace HardGraft.People
+{
+    /// <summary>
+    /// Nobody goes through anybody. Once every body's been put where its fight wants it, whoever's near enough to touch is worked
+    /// out as solid (<see cref="Flesh"/>), each as thick as they really are, and their bones are moved the little it takes: the fist
+    /// stops at the jaw, the arm goes round the back and not into it. Before anything's put in their hands is drawn.
+    /// </summary>
+    [DefaultExecutionOrder(650)]
+    public sealed class UmaContact : MonoBehaviour
+    {
+        static UmaContact me; public static readonly List<UmaBody> Everyone = new List<UmaBody>();
+        /// <summary>For the tests: the worst this frame before and after, what's in what, and how far anything was moved, metres.</summary>
+        public static float before, after, moved; public static string what = ""; public static bool measure, off; internal static float missed; internal static string missing = "";
+
+        public static void Join(UmaBody b)
+        {
+            if (!Everyone.Contains(b)) Everyone.Add(b);
+            if (me == null && Application.isPlaying) { var go = new GameObject("People touching"); DontDestroyOnLoad(go); me = go.AddComponent<UmaContact>(); PeopleBridge.Touching = () => { measure = true; return (before, after, moved, what + (missed > 0.008f ? ", " + missing + " " + (missed * 100).ToString("0.0") + " short" : "")); }; PeopleBridge.Solid = on => { off = !on; if (on) foreach (var o in Everyone) o.flesh?.Fresh(); }; PeopleBridge.Through = Through; PeopleBridge.Poking = Poking; PeopleBridge.Strain = (v, into) => { into.Clear(); foreach (var o in Everyone) if (o.rig == v) o.Strained(into); }; }
+        }
+        /// <summary>Not by the pieces it was worked out with, but by the bodies as they're drawn: each point of one against the nearest bit of the other's surface.</summary>
+        static (float, int, string) Through(HumanRigView x, HumanRigView y)
+        {
+            var a = Everyone.Find(b => b.rig == x); var c = Everyone.Find(b => b.rig == y); if (a == null || c == null) return (0, 0, "nobody"); var one = In(a, c, false); var two = In(a, c, true); return one.Item1 > two.Item1 ? (one.Item1, one.Item2 + two.Item2, "a's " + one.Item3) : (two.Item1, one.Item2 + two.Item2, "b's " + two.Item3);
+        }
+        sealed class Worn { public int[] pick; public byte[] bone; public string[] names; }
+        static readonly Dictionary<Mesh, Worn> worn = new Dictionary<Mesh, Worn>(); static readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>();
+        /// <summary>Every fourth point of what's drawn, less the inside of the mouth and the eyes.</summary>
+        static void Skin(UmaBody b, List<Vector3> v, List<Vector3> n, List<string> w, List<Vector3> whole, List<int> tr)
+        {
+            whole.Clear(); tr.Clear();
+            foreach (var r in b.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var sm = r.sharedMesh; if (sm == null || !sm.isReadable) continue;
+                if (!worn.TryGetValue(sm, out var k)) { var bw = sm.boneWeights; var names = System.Array.ConvertAll(r.bones, t => t.name); var inside = System.Array.ConvertAll(names, s => s.Contains("Mandible") || s.Contains("Eye") || s.Contains("Tongue") || s.Contains("Lip") || s.Contains("Mouth")); var pick = new List<int>(); var bone = new List<byte>(); for (int i = 0; i < bw.Length; i += 4) if (!inside[bw[i].boneIndex0]) { pick.Add(i); bone.Add((byte)Mathf.Min(255, bw[i].boneIndex0)); } worn[sm] = k = new Worn { pick = pick.ToArray(), bone = bone.ToArray(), names = names }; }
+                var m = new Mesh(); r.BakeMesh(m, true); var to = r.transform.localToWorldMatrix; m.GetVertices(vs); m.GetNormals(ns); if (!tris.TryGetValue(sm, out var ts)) tris[sm] = ts = sm.triangles; int from = whole.Count; foreach (var q in vs) whole.Add(to.MultiplyPoint3x4(q)); foreach (int q in ts) tr.Add(from + q); for (int i = 0; i < k.pick.Length; i++) { int p = k.pick[i]; v.Add(to.MultiplyPoint3x4(vs[p])); n.Add(to.MultiplyVector(ns[p])); w.Add(k.names[k.bone[i]]); } Destroy(m);
+            }
+        }
+        static string Poking(HumanRigView x)
+        {
+            var b = Everyone.Find(o => o.rig == x); if (b == null) return "nobody"; var m = b.Solid(); var v = new List<Vector3>(); var n = new List<Vector3>(); var w = new List<string>(); Skin(b, v, n, w, all[0], tri[0]); var by = new Dictionary<string, List<(double, string)>>(); var to = b.rig.transform;
+            for (int i = 0; i < v.Count; i++) { var (past, piece, along) = m.Past(new D3(v[i].x, v[i].y, v[i].z)); string k = w[i].Replace("Adjust", "").Replace("Left", "").Replace("Right", ""); int cut = k.IndexOf("Finger"); if (cut >= 0) k = "Finger"; if (!by.TryGetValue(k, out var l)) by[k] = l = new List<(double, string)>(); var q = to.InverseTransformPoint(v[i]); l.Add((past, $"{piece} {along:0.0} ({q.x * 100:0} {q.y * 100:0} {q.z * 100:0})")); }
+            var sb = new System.Text.StringBuilder(); foreach (var k in by.OrderBy(o => o.Key)) { var l = k.Value; l.Sort((p, q) => p.Item1.CompareTo(q.Item1)); if (l.Count < 8) continue; var top = l[l.Count - 1]; sb.Append($"\n      {k.Key,-14} {l.Count,5}  middle {l[l.Count / 2].Item1 * 100:0.0}  nine in ten {l[l.Count * 9 / 10].Item1 * 100:0.0} at {l[l.Count * 9 / 10].Item2}  most {top.Item1 * 100:0.0} at {top.Item2}"); } return sb.ToString();
+        }
+        // Every point of both, and every triangle, for making sure.
+        static readonly List<Vector3>[] all = { new List<Vector3>(), new List<Vector3>() }; static readonly List<int>[] tri = { new List<int>(), new List<int>() }; static readonly Dictionary<Mesh, int[]> tris = new Dictionary<Mesh, int[]>();
+        /// <summary>Inside what's drawn or not: how much of the sky round that place is it (a whole one inside, none outside), and how far to the nearest bit.</summary>
+        static bool Within(Vector3 p, int B, out float deep)
+        {
+            var v = all[B]; var t = tri[B]; double sum = 0; for (int i = 0; i < t.Count; i += 3)
+            {
+                Vector3 a = v[t[i]] - p, b = v[t[i + 1]] - p, c = v[t[i + 2]] - p; float la = a.magnitude, lb = b.magnitude, lc = c.magnitude; if (la < 1e-6f || lb < 1e-6f || lc < 1e-6f) continue;
+                float num = a.x * (b.y * c.z - b.z * c.y) - a.y * (b.x * c.z - b.z * c.x) + a.z * (b.x * c.y - b.y * c.x), den = la * lb * lc + Vector3.Dot(a, b) * lc + Vector3.Dot(b, c) * la + Vector3.Dot(c, a) * lb; sum += 2 * System.Math.Atan2(num, den);
+            }
+            float best = 1e9f; for (int i = 0; i < v.Count; i++) { float d = (v[i] - p).sqrMagnitude; if (d < best) best = d; } deep = Mathf.Sqrt(best); return System.Math.Abs(sum) > 2 * System.Math.PI;
+        }
+        static readonly List<(float deep, Vector3 at, string where)> maybe = new List<(float, Vector3, string)>();
+        static readonly List<Vector3>[] sv = { new List<Vector3>(), new List<Vector3>() }, sn = { new List<Vector3>(), new List<Vector3>() }; static readonly List<string>[] sw = { new List<string>(), new List<string>() };
+        static readonly Dictionary<int, int> first = new Dictionary<int, int>(); static int[] then = new int[0];
+        static (float, int, string) In(UmaBody a, UmaBody b, bool again)
+        {
+            int A = again ? 1 : 0, B = 1 - A; if (!again) for (int s = 0; s < 2; s++) { sv[s].Clear(); sn[s].Clear(); sw[s].Clear(); Skin(s == 0 ? a : b, sv[s], sn[s], sw[s], all[s], tri[s]); }
+            const float C = 0.05f; Vector3 lo = Vector3.one * 1e9f, hi = -lo; foreach (var p in sv[A]) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); } lo -= Vector3.one * 0.12f; hi += Vector3.one * 0.12f;
+            int Key(int x, int y, int z) => (x & 1023) | (y & 1023) << 10 | (z & 1023) << 20; int F(float p) => Mathf.FloorToInt(p / C);
+            first.Clear(); var bv = sv[B]; if (then.Length < bv.Count) then = new int[bv.Count + 4096]; int held = 0; for (int i = 0; i < bv.Count; i++) { var p = bv[i]; if (p.x < lo.x || p.y < lo.y || p.z < lo.z || p.x > hi.x || p.y > hi.y || p.z > hi.z) continue; int k = Key(F(p.x), F(p.y), F(p.z)); then[i] = first.TryGetValue(k, out int o) ? o : -1; first[k] = i; held++; }
+            float worst = 0; int many = 0; string where = ""; if (held == 0) return (0, 0, ""); maybe.Clear();
+            for (int i = 0; i < sv[A].Count; i += 5)
+            {
+                var p = sv[A][i]; int px = F(p.x), py = F(p.y), pz = F(p.z); float best = 0.0169f; int at = -1;
+                for (int r = 0; r <= 2; r++) { if (at >= 0 && r > 1 && best < C * C) break; for (int x = -r; x <= r; x++) for (int y = -r; y <= r; y++) for (int z = -r; z <= r; z++) { if (r > 0 && x > -r && x < r && y > -r && y < r && z > -r && z < r) continue; if (!first.TryGetValue(Key(px + x, py + y, pz + z), out int q)) continue; for (; q >= 0; q = then[q]) { float d = (bv[q] - p).sqrMagnitude; if (d < best) { best = d; at = q; } } } }
+                if (at < 0) continue; var gap = p - bv[at]; float deep = gap.magnitude; if (deep < 0.004f || Vector3.Dot(gap, sn[B][at].normalized) > -deep * 0.6f) continue; if (deep > 0.01f) maybe.Add((deep, p, sw[A][i] + " in " + sw[B][at]));
+            }
+            // A cap or a hood's open underneath, and a place beside one can count as in it: nothing's 4 cm deep in somebody that isn't in the solid shape of them.
+            // The nearest bit can face away from somewhere that's outside (the lip of a shoe, a cuff): so the likeliest are looked at properly.
+            many = maybe.Count; maybe.Sort((x, y) => y.deep.CompareTo(x.deep)); int step = Mathf.Max(1, maybe.Count / 10); for (int i = 0; i < maybe.Count; i += step) if (Within(maybe[i].at, B, out float d) && d > worst && (d < 0.045f || Sk.Len((again ? a : b).flesh.Out(new D3(maybe[i].at.x, maybe[i].at.y, maybe[i].at.z), 0.01)) > 0)) { worst = d; where = maybe[i].where; }
+            return (worst, many, where.Replace("Adjust", ""));
+        }
+        public static void Leave(UmaBody b) => Everyone.Remove(b);
+
+        readonly Flesh flesh = new Flesh(); readonly List<UmaBody> who = new List<UmaBody>(); readonly List<Flesh.Man> men = new List<Flesh.Man>();
+        const float NEAR = 1.7f; const int MOST = 8;
+
+        static bool Busy(UmaBody b)
+        {
+            var f = b.rig.fighter; if (f == null) return false; if (f.grapple != null || f.IsKO || f.IsAttacking || f.IsBlocking || f.IsReeling || f.laid != null) return true; return b.rig.animator != null && b.rig.animator.CombatLevel > 0.05;
+        }
+
+        void LateUpdate()
+        {
+            who.Clear(); men.Clear(); if (off) return; var cam = Camera.main; var eye = cam != null ? cam.transform.position : Vector3.zero;
+            for (int i = 0; i < Everyone.Count; i++)
+            {
+                var b = Everyone[i]; b.near = false; if (!b.Ready || b.rig == null || !b.rig.gameObject.activeInHierarchy || b.rig.fighter == null || !Busy(b) || (b.transform.position - eye).sqrMagnitude > 900) continue; b.near = true;
+            }
+            // Anybody stood in the way of it, too.
+            for (int i = 0; i < Everyone.Count; i++)
+            {
+                var b = Everyone[i]; if (b.near || !b.Ready || b.rig == null || b.rig.fighter == null || !b.rig.gameObject.activeInHierarchy) continue;
+                for (int j = 0; j < Everyone.Count && !b.near; j++) { var o = Everyone[j]; if (o != b && o.near && o.Ready && (o.transform.position - b.transform.position).sqrMagnitude < 1.1f) { b.near = true; break; } }
+            }
+            for (int i = 0; i < Everyone.Count; i++) if (Everyone[i].near) who.Add(Everyone[i]); else Everyone[i].flesh?.Fresh();
+            if (who.Count == 0) { before = after = moved = 0; return; }
+            if (who.Count > MOST) { who.Sort((a, b) => (a.transform.position - eye).sqrMagnitude.CompareTo((b.transform.position - eye).sqrMagnitude)); for (int i = MOST; i < who.Count; i++) who[i].flesh?.Fresh(); who.RemoveRange(MOST, who.Count - MOST); }
+            foreach (var b in who) men.Add(b.Solid());
+            if (measure) (before, what) = ((float)Flesh.Worst(men, false).deep, Flesh.Worst(men, false).what);
+            flesh.Solve(men, Time.deltaTime);
+            if (measure && men.Count == 2) { float R(Vector3 v) => new Vector2(v.x, v.z).magnitude * 100; string J(int k, bool to) => R(UmaBody.V(men[0].joint[k] + (to ? men[0].to[k] : default) - men[1].joint[k] - (to ? men[1].to[k] : default))).ToString("0"); what += " apart " + R(who[0].rig.transform.position - who[1].rig.transform.position).ToString("0") + " hips " + J(0, false) + ">" + J(0, true) + " neck " + J(2, false) + ">" + J(2, true); }
+            if (measure) { after = (float)Flesh.Worst(men, true).deep; moved = 0; foreach (var m in men) moved = Mathf.Max(moved, (float)m.moved); }
+            if (measure && men.Count == 2) { int me1 = who[0].rig.fighter.team == "player" ? 0 : 1; double a = 9, b = 9; for (int k = 2; k < 8; k++) if (k < 4 || k > 5) { var (x, y) = men[me1].ToFace(k, men[1 - me1]); a = System.Math.Min(a, x); b = System.Math.Min(b, y); } PeopleBridge.Fist = ((float)a, (float)b); }
+            missed = 0; for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) { who[i].stopped = 0; who[i].Settle(); } else who[i].stopped = 0;
+            // Somebody's arm or leg wouldn't go where that put it: once more from where it did go, or it's left in whoever it was got out of.
+            float most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); if (most > 1.5f) { men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); men[men.Count - 1].Fresh(); } flesh.Solve(men, Time.deltaTime, 10); for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) who[i].Settle(2); foreach (var b in who) b.Swap(); }
+            for (int i = 0; i < who.Count; i++) who[i].Lay(men, i);
+            if (measure) foreach (var b in who) { float s = b.Stretched(); if (s > 0.032f) { after = Mathf.Max(after, s); before = 9; what = "STRETCHED " + (s * 100).ToString("0.0"); } }
+        }
+    }
+
+    public sealed partial class UmaBody
+    {
+        internal Flesh.Man flesh, spare; internal bool near; internal void Swap() { if (spare == null) spare = new Flesh.Man(build); (flesh, spare) = (spare, flesh); } Flesh.Build build;
+        readonly Quaternion[] upright = new Quaternion[3];
+        static readonly string[] Ends = { "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand", null, null, "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase" };
+        Transform[] ends; Transform bHips, bLow, bSpine, bRibs, bNeck, bHead;
+
+        static D3 D(Vector3 v) => new D3(v.x, v.y, v.z);
+        internal static Vector3 V(D3 v) => new Vector3((float)v.x, (float)v.y, (float)v.z);
+        static M3 M(Quaternion q) { Vector3 x = q * Vector3.right, y = q * Vector3.up, z = q * Vector3.forward; return new M3(x.x, y.x, z.x, x.y, y.y, z.y, x.z, y.z, z.z); }
+        static Quaternion Q(M3 m) => Quaternion.LookRotation(new Vector3((float)m.a2, (float)m.a5, (float)m.a8), new Vector3((float)m.a1, (float)m.a4, (float)m.a7));
+
+        /// <summary>In a fight, on the floor from one, or getting up.</summary>
+        bool Scrapping { get { var f = rig.fighter; return f != null && f.activity == null && (f.grapple != null || f.IsKO || f.IsReeling || f.IsAttacking || f.laid != null || rig.animator.CombatLevel > 0.3); } }
+
+        /// <summary>Remeasured when they next need it: dressed again, or grown.</summary>
+        void Remeasure() { build = null; ends = null; }
+
+        /// <summary>For the tests: how long everything in them is, and how much longer anything's got than it was made.</summary>
+        float[] made;
+        float[] Lengths() { float D2(Transform a, Transform b) => Vector3.Distance(a.position, b.position); return new[] { D2(bSpine, bNeck), D2(bNeck, bHead), D2(ends[0], ends[2]), D2(ends[1], ends[3]), D2(ends[2], ends[4]), D2(ends[3], ends[5]), D2(ends[8], ends[10]), D2(ends[9], ends[11]), D2(ends[10], ends[12]), D2(ends[11], ends[13]) }; }
+        internal float Stretched() { if (made == null || ends == null) return 0; var now = Lengths(); float most = 0; for (int i = 0; i < now.Length; i++) most = Mathf.Max(most, Mathf.Abs(now[i] - made[i])); return most; }
+        /// <summary>Where they are now, as something solid.</summary>
+        internal Flesh.Man Solid()
+        {
+            if (ends == null)
+            {
+                ends = new Transform[Ends.Length]; for (int i = 0; i < Ends.Length; i++) if (Ends[i] != null) ends[i] = U(Ends[i]); bHips = U("Hips"); bLow = U("LowerBack"); bSpine = U("Spine"); bRibs = U("Spine1"); bNeck = U("Neck"); bHead = U("Head"); made = Lengths();
+                foreach (var l in limbs) { if (l.bone == bHips) upright[0] = Quaternion.Inverse(l.rest); else if (l.bone == bRibs) upright[1] = Quaternion.Inverse(l.rest); else if (l.bone == bHead) upright[2] = Quaternion.Inverse(l.rest); }
+            }
+            if (build == null)
+            {
+                build = UmaFlesh.Measure(gameObject, uma, bHips.rotation * upright[0], bRibs.rotation * upright[1], bHead.rotation * upright[2], out var said) ?? new Flesh.Build(); PeopleBridge.Said?.Invoke("flesh " + rig.name + ": " + said);
+                if (flesh == null) flesh = new Flesh.Man(build); else flesh.Set(build); spare?.Set(build);
+            }
+            var m = flesh; m.floor = rig.transform.position.y; m.give = rig.fighter != null && rig.fighter.IsKO ? 1.25 : 1;
+            m.joint[0] = D((ends[8].position + ends[9].position) / 2); m.joint[1] = D(bSpine.position); m.joint[2] = D(bNeck.position);
+            m.turn[0] = M(bHips.rotation * upright[0]); m.turn[1] = M(bRibs.rotation * upright[1]); m.turn[2] = M(bHead.rotation * upright[2]);
+            for (int i = 0; i < Ends.Length; i++) if (ends[i] != null) m.p[i] = D(ends[i].position);
+            for (int n = 0; n < 2; n++)
+            {
+                var hand = ends[4 + n]; var away = grips[n] != null ? hand.rotation * grips[n].away : (hand.position - ends[2 + n].position).normalized; bool fist = was[n] == GripShape.Fist || was[n] != null && was[n].kind == GripShape.Kind.Bar;
+                m.p[6 + n] = D(fist && grips[n] != null ? grips[n].Middle : hand.position + away * 0.125f); m.Hand(n, fist ? build.hand + 0.007 : 0.024);
+                m.p[14 + n] = D(ends[14 + n].position + (ends[14 + n].position - ends[12 + n].position).normalized * 0.055f);
+                // The heel's under the ankle and a bit behind it.
+                var foot = ends[12 + n].rotation * FootDown(n); m.heel[n] = D(foot * new Vector3(0, -0.05f, -0.055f));
+            }
+            return m;
+        }
+
+        /// <summary>Fingers along whatever they're on, theirs or their own.</summary>
+        internal void Lay(List<Flesh.Man> men, int me)
+        {
+            for (int n = 0; n < 2; n++)
+            {
+                var g = grips[n]; if (g == null) continue; double let = was[n] == GripShape.Fist ? 0.012 : 0; var mid = D(g.wrist.position); near2.Clear(); for (int k = 0; k < men.Count; k++) if (k == me || Sk.Len(men[k].joint[1] - mid) < 1.3) near2.Add(k);
+                g.Lift((at, r) => { var p = D(at); D3 best = default; double most = 0; foreach (int k in near2) { var o = men[k].Out(p, r, k != me); double l = Sk.Len(o); if (l > most) { most = l; best = o; } } return most > let ? V(best * ((most - let) / most)) : Vector3.zero; });
+            }
+        }
+        readonly List<int> near2 = new List<int>();
+
+        /// <summary>A foot's own turn: as if stood flat, looking ahead.</summary>
+        Quaternion FootDown(int n) { foreach (var l in limbs) if (l.bone == ends[12 + n]) return Quaternion.Inverse(l.rest); return Quaternion.identity; }
+
+        readonly (Transform bone, Vector3 before, Vector3 after)[] nudged = new (Transform, Vector3, Vector3)[2];
+        /// <summary>What was made up at a joint is for that frame only: back where it lives before the next, or a neck would grow.</summary>
+        internal void Unnudge() { for (int k = 1; k >= 0; k--) { var n = nudged[k]; if (n.bone != null && (n.bone.localPosition - n.after).sqrMagnitude < 1e-10f) n.bone.localPosition = n.before; nudged[k] = default; } }
+        /// <summary>The bones to where that's put them.</summary>
+        internal void Settle(int pass = 1)
+        {
+            var m = flesh; Quaternion b0 = Q(m.by[0]), b1 = Q(m.by[1]), b2 = Q(m.by[2]); Vector3 P(int i) => V(m.now[i]);
+            Quaternion low = bLow.rotation, spine = bSpine.rotation, ribs = bRibs.rotation, neck = bNeck.rotation, head = bHead.rotation; var hand = new Quaternion[4]; for (int i = 0; i < 2; i++) { hand[i] = ends[4 + i].rotation; hand[2 + i] = ends[12 + i].rotation; }
+            bHips.rotation = b0 * bHips.rotation; bHips.position += V(m.joint[0] + m.to[0]) - (ends[8].position + ends[9].position) / 2;
+            // What the turning leaves short is made up at the joint: a centimetre in the small of the back doesn't show, a head a centimetre into somebody does.
+            void Onto(Transform t, int k) { var was = t.localPosition; t.position += Vector3.ClampMagnitude(V(m.joint[k] + m.to[k]) - t.position, 0.03f); var old = nudged[k - 1]; if (old.bone == t && (was - old.after).sqrMagnitude < 1e-10f) was = old.before; nudged[k - 1] = (t, was, t.localPosition); }
+            bLow.rotation = b0 * low; bSpine.rotation = b1 * spine; Onto(bSpine, 1); bRibs.rotation = b1 * ribs; bNeck.rotation = b2 * neck; Onto(bNeck, 2); bHead.rotation = b2 * head;
+            if (UmaContact.measure) { void Off(Vector3 at, Vector3 want, string n) { float d = Vector3.Distance(at, want); if (d > UmaContact.missed) { UmaContact.missed = d; UmaContact.missing = n; } } Off(bSpine.position, V(m.joint[1] + m.to[1]), "back"); Off(bNeck.position, V(m.joint[2] + m.to[2]), "neck"); }
+            for (int i = 0; i < 2; i++)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    int top = k == 0 ? i : 8 + i; Transform a = ends[top], b = ends[top + 2], c = ends[top + 4]; Vector3 to = P(top + 4), tip = P(top + 6), wasTo = V(m.p[top + 4]), wasTip = V(m.p[top + 6]);
+                    Reach(a, b, c, to, P(top + 2), 0.998f); var turn = Quaternion.FromToRotation(wasTip - wasTo, tip - to); turn.ToAngleAxis(out float deg, out var axis); if (deg > 180) deg -= 360; c.rotation = Quaternion.AngleAxis(Mathf.Clamp(deg, -86, 86), axis) * hand[k * 2 + i];
+                    if (UmaContact.measure) { float miss = Vector3.Distance(c.position + c.rotation * Quaternion.Inverse(hand[k * 2 + i]) * (wasTip - wasTo), tip); if (miss > UmaContact.missed) { UmaContact.missed = miss; UmaContact.missing = Ends[top + 4] + " turned " + deg.ToString("0") + " wrist " + (Vector3.Distance(c.position, to) * 100).ToString("0.0"); } }
+                }
+            }
+            Jointed(Scrapping, pass); rig.posed?.Invoke();
+        }
+    }
+}

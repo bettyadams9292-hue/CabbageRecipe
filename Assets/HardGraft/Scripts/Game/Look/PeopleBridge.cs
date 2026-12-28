@@ -36,6 +36,18 @@ namespace HardGraft.Game.Look
         public static Func<HumanRigView, System.Collections.Generic.IDictionary<string, Transform>> Body;
         /// <summary>Has the body over this rig got its top and bottoms on? Asked before anyone's pictured.</summary>
         public static Func<HumanRigView, bool> Clothed;
+        /// <summary>How far anyone fighting is into anyone else, metres: as they were posed, once it's been put right, how far that moved them, and what was in what.</summary>
+        public static Func<(float before, float after, float moved, string what)> Touching;
+        /// <summary>For the tests: nearest the first one's fist is to the middle of the other's face, as posed and once nobody's in anybody.</summary>
+        public static (float posed, float shown) Fist;
+        /// <summary>For the tests: every joint of somebody's that's further round than a body goes, and by how many degrees.</summary>
+        public static Action<HumanRigView, System.Collections.Generic.List<(string joint, float over)>> Strain;
+        /// <summary>For the tests: how far what's drawn of somebody pokes out of what they're worked out as, bone by bone.</summary>
+        public static Func<HumanRigView, string> Poking;
+        /// <summary>One person's skin and clothes against another's, point by point: how deep the deepest is, metres, how many points (of one in six) are over a centimetre in, and on which bone. Slow: for the tests.</summary>
+        public static Func<HumanRigView, HumanRigView, (float deep, int points, string where)> Through;
+        /// <summary>Bodies solid or not (they are: only the tests turn it off, to see the difference).</summary>
+        public static Action<bool> Solid;
         /// <summary>What building someone took, for the play tests to write down.</summary>
         public static Action<string> Said;
 #if UNITY_EDITOR

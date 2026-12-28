@@ -113,8 +113,12 @@ namespace HardGraft.People
                     case "fabric": return Fabric();
                     case "rack": return ClothesRack.Make();
                     case "flat": return Flat((string)j["folder"]);
+                    case "flesh": { var go = PeopleStudio.Make(Appearance.Sanitise(j["look"] as JObject), new Vector3(0, 400, 0)); try { UmaMuscles.Arms(PeopleStudio.Bones(go), (string)j["look"]["body"] != "female", (float?)j["look"]["muscle"] ?? 0.4f, true); var q = go.transform.rotation; UmaFlesh.Measure(go, PeopleStudio.Bones(go), q, q, q, out var said); return said; } finally { UnityEngine.Object.DestroyImmediate(go); } }
                     case "layout": return Layout((string)j["race"]);
                     case "about": return ClothesMaker.About((string)j["what"]);
+                    case "weapons": return PeopleStudio.Rack((string)j["folder"], (string)j["name"], ((string)j["ids"]).Split(','), (int?)j["columns"] ?? 6, (int?)j["w"] ?? 420);
+                    case "arm": return WeaponShop.Build(((string)j["ids"] ?? "all").Split(','));
+                    case "grips": return PeopleStudio.Grips((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), ((string)j["shapes"]).Split(','), (int?)j["w"] ?? 420);
                     case "shoot": return PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), (string)j["views"] ?? "full,face", Map<float>(j["dna"]), Map<string>(j["wear"]), (int?)j["w"] ?? 900, (int?)j["h"] ?? 1200, (bool?)j["tpose"] ?? false, Map<float>(j["grown"]));
                 }
                 return "no such job";

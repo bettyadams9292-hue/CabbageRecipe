@@ -34,6 +34,13 @@ namespace HardGraft.Sim
         public float staminaDamage;
         public int slowFrames;
         public bool unblockable;
+        /// <summary>Added moves only (moves_more.json): the captures or the written-out move it's drawn with, the gym level it takes, and whether the fist or foot is steered on to them.</summary>
+        public string[] clips;
+        public string keyed;
+        public int tech;
+        public bool noAim;
+        /// <summary>What it does with a hold (holds.json).</summary>
+        public HoldInfo hold;
 
         public MoveData Clone() => (MoveData)MemberwiseClone();
         public bool IsWeaponMove => style == "weapon";
@@ -92,6 +99,17 @@ namespace HardGraft.Sim
         public string defence;          // shove | slip | check | teep | blitz | sprawl | guard_pull
         public string defenceName, defenceText;
         public float blockAbsorb, walkMult, grappleSkill;
+
+        /// <summary>
+        /// More than the original's one blow to a button (moves_more.json; empty without it): which move comes out with the stick held
+        /// toward them, away or to the side. "lp" .. "hk", and "sp:lp" for the specials.
+        /// </summary>
+        [JsonIgnore] public Dictionary<string, Dictionary<string, string>> ways;
+        public string Way(string button, string way, int tech)
+        {
+            if (ways == null || way == null || !ways.TryGetValue(button, out var w) || !w.TryGetValue(way, out var id)) return null;
+            var mv = Move(id); return mv != null && mv.tech <= tech ? id : null;
+        }
 
         public MoveData Move(string moveId) => moveId != null && moves.TryGetValue(moveId, out var m) ? m : null;
         public string Starter(string b) => starters.TryGetValue(b, out var s) ? s : null;
@@ -206,6 +224,35 @@ namespace HardGraft.Sim
             };
             Current = d;
             return d;
+        }
+
+        sealed class More { public Dictionary<string, MoveData> moves; public Dictionary<string, Dictionary<string, string>> ways, next; public Dictionary<string, string> specials; }
+
+        /// <summary>The bigger move list, laid over the original's: nothing it had is changed or taken away.</summary>
+        public void AddMoves(string json)
+        {
+            foreach (var kv in JsonConvert.DeserializeObject<Dictionary<string, More>>(json))
+            {
+                if (!Styles.TryGetValue(kv.Key, out var st)) continue; var more = kv.Value;
+                foreach (var m in more.moves) if (!st.moves.ContainsKey(m.Key)) st.moves[m.Key] = m.Value;
+                st.ways = more.ways;
+                if (more.specials != null) foreach (var s in more.specials) if (!st.specials.ContainsKey(s.Key)) st.specials[s.Key] = s.Value;
+                if (more.next != null) foreach (var n in more.next) { var from = st.Move(n.Key); if (from == null) continue; if (from.next == null) from.next = new Dictionary<string, string>(); foreach (var b in n.Value) if (!from.next.ContainsKey(b.Key)) from.next[b.Key] = b.Value; }
+            }
+        }
+
+        /// <summary>The bigger grappling game (holds.json). Without it there's the original's clinch and floor and nothing more.</summary>
+        public HoldsData Holds { get; private set; }
+        public void AddHolds(string json)
+        {
+            var h = JsonConvert.DeserializeObject<HoldsData>(json);
+            foreach (var st in Styles.Values) foreach (var m in st.moves.Values) if (h.@base.TryGetValue(m.id, out var o)) { m.startup = o.startup; m.active = o.active; m.recovery = o.recovery; m.hold = o.hold; m.noAim = true; }
+            foreach (var kv in h.grabs)
+            {
+                if (!Styles.TryGetValue(kv.Key, out var st)) continue; if (st.ways == null) st.ways = new Dictionary<string, Dictionary<string, string>>();
+                foreach (var g in kv.Value) { int c = g.Key.IndexOf(':'); string b = g.Key.Substring(0, c); st.moves[g.Value.id] = g.Value; if (!st.ways.TryGetValue(b, out var w)) st.ways[b] = w = new Dictionary<string, string>(); w[g.Key.Substring(c + 1)] = g.Value.id; }
+            }
+            Holds = h;
         }
 
         public StyleData Style(string id) => id != null && Styles.TryGetValue(id, out var s) ? s : Styles["street"];

@@ -95,6 +95,13 @@ namespace HardGraft.People
             finally { AssetDatabase.StopAssetEditing(); }
             // The plain vests aren't painted here, but they're cut here: seated at the neck.
             foreach (var (vest, was, cut) in new[] { ("hg_vest", "\"male_tanktop_yellow_slot\"", "\"hg_cut_vest_slot\""), ("hg_vest_f", "\"tanktop_yellow_slot\"", "\"hg_cut_vest_f_slot\"") }) { var v = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(DIR + vest + ".asset"); if (v == null || !v.recipeString.Contains(was)) continue; v.recipeString = v.recipeString.Replace(was, cut); EditorUtility.SetDirty(v); }
+            // Hair that's going: UMA's own styles with the locks taken out (Tailor.Thin), worn the same way.
+            foreach (var (id, like) in new[] { ("hg_hair_receding", "Hair_LeftPart"), ("hg_hair_thinning", "Hair_VeryShort"), ("hg_hair_horseshoe", "Hair_VeryShort") })
+            {
+                var from = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>("Assets/UMA/UMA3/Wearables/HairAndBeards/" + like + "_Recipe.asset"); if (from == null || !from.recipeString.Contains("\"" + like + "_slot\"")) { said.Add(id + ": nothing to base it on"); continue; }
+                var path = DIR + id + ".asset"; var rec = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(path); bool fresh = rec == null; if (fresh) rec = Object.Instantiate(from); else EditorUtility.CopySerialized(from, rec);
+                rec.name = id; rec.DisplayValue = id; rec.recipeString = from.recipeString.Replace("\"" + like + "_slot\"", "\"" + id + "_slot\""); rec.wardrobeRecipeThumbs = new List<WardrobeRecipeThumb>(); if (fresh) AssetDatabase.CreateAsset(rec, path); else EditorUtility.SetDirty(rec); UMAAssetIndexer.Instance.EvilAddAsset(typeof(UMAWardrobeRecipe), rec); made++;
+            }
             AssetDatabase.SaveAssets(); UMAAssetIndexer.Instance.ForceSave(); return made + " garments\n" + string.Join("\n", said);
         }
         public static IEnumerable<string> Names => List.SelectMany(l => new[] { "hg_" + l.name, "hg_" + l.name + "_f" });

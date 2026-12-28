@@ -38,7 +38,7 @@ namespace HardGraft.Game.Dogs
             var v = new GameObject("Dog lead").AddComponent<DogLeadView>();
             v.dog = dog; v.you = you;
             v.lead = new DogLead(length);
-            v.Build(colour);
+            v.Build(colour); you.posed += v.Seen;
             return v;
         }
 
@@ -139,7 +139,8 @@ namespace HardGraft.Game.Dogs
         Vector3[] run, ups; float[] thick;
         /// <summary>Which way the strap lay as it reached the clip.</summary>
         Vector3 broad;
-        public LeadHand Fist => fist;
+        public LeadHand Fist => you != null && you.Worn && worn != null ? worn : fist;
+        LeadHand worn; Look.HandGrip wornFor; int side = -1;
         /// <summary>The strap as it's drawn, from the loop round your wrist to the clip; how many of those are in your hand.</summary>
         public Vector3[] Drawn => run;
         public int InHand => fist != null && gripped ? inHand : 0;
@@ -153,7 +154,7 @@ namespace HardGraft.Game.Dogs
         {
             get
             {
-                if (fist != null) return fist.Out;
+                if (fist != null) return Fist.Out;
                 if (wrist == null || lower == null) return Palm;
                 var arm = (wrist.position - lower.position).normalized; var side = Vector3.ProjectOnPlane(dog.Ring.position - Palm, arm);
                 return Palm + side.normalized * 0.046f;
@@ -171,9 +172,24 @@ namespace HardGraft.Game.Dogs
             {
                 float w = Mathf.SmoothStep(0, 1, hold); Arm(ring, w);
                 // The way the strap runs a hand's length on from your fist.
+                if (fist != null) { side = fist.wrist.name.EndsWith(".L") ? 0 : 1; you.exact[side] = w; if (w > 0.4f) you.holding[side] = Look.GripShape.Strap; }
                 fist?.Hold(w, (lead.Tension > 0.5f ? ring : U(lead.points[Mathf.Min(5, lead.points.Length - 1)])) - fist.wrist.position, lead.Tension, dt);
             }
 
+            // The rest waits for the body over this one, so it's in the hand that's seen.
+            if (!you.Worn) Strap();
+        }
+        void Seen()
+        {
+            if (this == null || you == null || dog == null || !isActiveAndEnabled) return;
+            if (side < 0 && fist != null) side = fist.wrist.name.EndsWith(".L") ? 0 : 1;
+            if (side >= 0 && hold > 0.3f && you.hands[side] != null && you.hands[side] != wornFor) { wornFor = you.hands[side]; worn = new LeadHand(wornFor, wornFor.wrist.root); if (!worn.Ready || fist == null || worn.path.Length != fist.path.Length) worn = null; }
+            clock.Restart(); Strap();
+        }
+
+        void Strap()
+        {
+            float dt = Time.deltaTime; var ring = dog.Ring.position;
             // What it can't go through: your legs and the dog.
             lead.bodies.Clear();
             void Body(Transform a, Transform b, float r) { if (a != null && b != null) lead.bodies.Add(new DogLead.Capsule { a = S(a.position), b = S(b.position), r = r }); }
@@ -395,7 +411,7 @@ namespace HardGraft.Game.Dogs
             Trim();
             // In your hand it's where the hand has it; dropped, that part's the loop on the floor.
             gripped = fist != null && lead.Held && hold > 0.5f; int told = 0;
-            for (int i = 0; i < inHand; i++) { run[i] = gripped ? fist.wrist.TransformPoint(fist.path[i]) : smooth[0]; ups[i] = gripped ? fist.wrist.TransformDirection(fist.face[i]) : Vector3.up; thick[i] = gripped && i >= fist.sewnFrom && i <= fist.sewnTo ? 2 : 1; }
+            for (int i = 0; i < inHand; i++) { run[i] = gripped ? Fist.wrist.TransformPoint(Fist.path[i]) : smooth[0]; ups[i] = gripped ? Fist.wrist.TransformDirection(Fist.face[i]) : Vector3.up; thick[i] = gripped && i >= Fist.sewnFrom && i <= Fist.sewnTo ? 2 : 1; }
             for (int i = 0; i < rings; i++) { run[inHand + i] = smooth[i]; thick[inHand + i] = 1; }
             if (gripped) { told = inHand; run[inHand - 1] = Vector3.Lerp(run[inHand - 2], run[inHand], 0.5f); }
             // Its end's turned back through the clip's eye and sewn down.
@@ -469,6 +485,6 @@ namespace HardGraft.Game.Dogs
         }
         static Mesh snap, swivel;
 
-        void OnDestroy() { if (dog != null) dog.pull = dog.strapWay = Vector3.zero; if (you != null) fist?.Rest(); if (mesh != null) Destroy(mesh); if (loopMesh != null) Destroy(loopMesh); if (foldMesh != null) Destroy(foldMesh); }
+        void OnDestroy() { if (dog != null) dog.pull = dog.strapWay = Vector3.zero; if (you != null) { fist?.Rest(); you.posed -= Seen; } if (mesh != null) Destroy(mesh); if (loopMesh != null) Destroy(loopMesh); if (foldMesh != null) Destroy(foldMesh); }
     }
 }

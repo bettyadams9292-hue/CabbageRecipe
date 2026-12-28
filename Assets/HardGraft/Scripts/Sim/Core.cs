@@ -100,6 +100,8 @@ namespace HardGraft.Sim
         public string Name;
         public float Damage;
         public bool Flag;
+        /// <summary>The weapon in the air it's about (weapon:struck, weapon:smashed, weapon:landed).</summary>
+        public Thrown Thrown;
         public SimEvent(string type) { Type = type; }
     }
 
@@ -151,6 +153,8 @@ namespace HardGraft.Sim
         public float MoveX, MoveZ;
         public bool Block, Guard, Run, Special, Use;
         public bool Lp, Hp, Lk, Hk, Jump, Dodge, Grab, Swap;
+        /// <summary>One particular thing to do with the hold they're in, for somebody who isn't on the buttons (Sim/Holds.cs).</summary>
+        public string Hold;
 
         public static CommandFrame Empty() => new CommandFrame();
 

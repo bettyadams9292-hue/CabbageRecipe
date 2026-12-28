@@ -19,6 +19,19 @@ namespace HardGraft.Anim
         public float[] hips;
         public M3[] rest;
         public double? hit;
+        /// <summary>Both feet leave the floor: it goes as high as it was filmed.</summary>
+        public bool air;
+        /// <summary>For a walk of several steps: when each foot lands, left and right in turn, from the first left to the last.</summary>
+        public double[] marks;
+        public int Cycles => marks != null ? marks.Length / 2 : 1;
+        internal int[] at;
+        public bool hands;
+        /// <summary>The time in it that a place in the step comes at (whole numbers the left foot landing, halves the right).</summary>
+        public double At(double phase)
+        {
+            if (marks == null) return ((phase + Mocap.GaitPhase(id)) % 1) * duration;
+            double x = (phase - Math.Floor(phase / Cycles) * Cycles) * 2; int i = Math.Min(marks.Length - 2, (int)x); return marks[i] + (marks[i + 1] - marks[i]) * (x - i);
+        }
     }
 
     /// <summary>
@@ -94,6 +107,9 @@ namespace HardGraft.Anim
                     rot = B64((string)r["rot"], 32767f),
                     hips = B64((string)r["hips"], 10000f),
                     rest = rest,
+                    hands = r["wrists"] != null,
+                    marks = (r["marks"] as JArray)?.ToObject<double[]>(),
+                    air = r["air"] != null && (bool)r["air"],
                     hit = r["hit"] != null && r["hit"].Type != JTokenType.Null ? (double?)(double)r["hit"] : null,
                 };
             }
@@ -153,6 +169,9 @@ namespace HardGraft.Anim
             return low - m.ankleH - lift;
         }
 
+        static readonly string[] Used = { "Hips", "Spine2", "Head", "LeftArm", "LeftForeArm", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftHand", "RightArm", "RightForeArm", "RightUpLeg", "RightLeg", "RightFoot", "RightHand" };
+        static D3 Soft(D3 v) { double S(double x) => Math.Max(-0.6, Math.Min(0.6, x * 0.75)); return new D3(S(v.x), S(v.y), S(v.z)); }
+
         /// <summary>A capture clip as a pose at time t (`grounded`: the lowest foot on the floor).</summary>
         public static Pose Pose(string id, double t, Metrics m, bool grounded = true)
         {
@@ -165,32 +184,34 @@ namespace HardGraft.Anim
             int fb = c.loop ? (fa + 1) % (n + 1) : Math.Min(n, fa + 1);
             double w = x - fa;
             int nb = c.bones.Length;
-            var world = new Dictionary<string, M3>(nb);
-            for (int b = 0; b < nb; b++)
-            {
-                Nlerp(c.rot, (fa * nb + b) * 4, c.rot, (fb * nb + b) * 4, w, out var qx, out var qy, out var qz, out var qw);
-                world[c.bones[b]] = Sk.Mul(QMat(qx, qy, qz, qw), c.rest[b]);
-            }
+            if (c.at == null) c.at = Used.Select(u => Array.IndexOf(c.bones, u)).ToArray();
             double H(int k) => c.hips[fa * 3 + k] * (1 - w) + c.hips[fb * 3 + k] * w;
-            M3 Get(string nm) => world.TryGetValue(nm, out var mm) ? mm : M3.Identity;
+            M3 Get(int u)
+            {
+                int b = c.at[u]; if (b < 0) return M3.Identity;
+                Nlerp(c.rot, (fa * nb + b) * 4, c.rot, (fb * nb + b) * 4, w, out var qx, out var qy, out var qz, out var qw); return Sk.Mul(QMat(qx, qy, qz, qw), c.rest[b]);
+            }
             var p = new Pose();
-            var Hm = Get("Hips");
-            var C = Get("Spine2");
+            var Hm = Get(0);
+            var C = Get(1);
             p.Set(Jn.Hips, Sk.ToEuler(Hm));
             p.Set(Jn.Spine, Local(Hm, C));
-            p.Set(Jn.Head, Local(C, Get("Head")));
-            foreach (var (s, S) in new[] { (Side.L, "Left"), (Side.R, "Right") })
+            p.Set(Jn.Head, Local(C, Get(2)));
+            for (int si = 0; si < 2; si++)
             {
-                var arm = Get(S + "Arm");
-                var fore = Get(S + "ForeArm");
-                var up = Get(S + "UpLeg");
-                var leg = Get(S + "Leg");
+                var s = (Side)si; int k = 3 + si * 6;
+                var arm = Get(k);
+                var fore = Get(k + 1);
+                var up = Get(k + 2);
+                var leg = Get(k + 3);
                 p.Set(Jn.Shoulder(s), Local(C, arm));
                 p.Set(Jn.Elbow(s), Local(arm, fore));
                 p.Set(Jn.Hip(s), Local(Hm, up));
                 p.Set(Jn.Knee(s), Local(up, leg));
-                p.Set(Jn.Foot(s), Local(leg, Get(S + "Foot")));
+                p.Set(Jn.Foot(s), Local(leg, Get(k + 4)));
             }
+            // Hands only where they were filmed properly: the old captures' are bound to bones the game never used.
+            if (c.hands) for (int si = 0; si < 2; si++) p.hand[si] = Soft(Local(Get(4 + si * 6), Get(8 + si * 6)));
             p.shiftX = H(0) * m.hipsY;
             p.shiftZ = H(2) * m.hipsY;
             p.drop = grounded ? GroundDrop(p, m, p.shiftX, p.shiftZ) : m.hipsY * (1 - H(1));
@@ -213,19 +234,27 @@ namespace HardGraft.Anim
 
         public static readonly Dictionary<string, string[]> STRIKE_CLIPS = new Dictionary<string, string[]>
         {
-            ["jab:leadHand"] = new[] { "rk_jab", "mx_jab", "rk_jab_b" },
-            ["cross:rearHand"] = new[] { "rk_cross", "mx_cross", "rk_cross_b", "mx_cross_b", "rk_cross_c" },
-            ["hook:leadHand"] = new[] { "mx_hook" },
+            ["jab:leadHand"] = new[] { "rk_jab", "cm_jab", "mx_jab", "cm_jab_b", "rk_jab_b", "cm_jab_c" },
+            ["cross:rearHand"] = new[] { "rk_cross", "cm_cross", "mx_cross", "cm_cross_b", "rk_cross_b", "cm_cross_c", "mx_cross_b", "rk_cross_c" },
+            ["hook:leadHand"] = new[] { "mx_hook", "cm_hook_lead", "cm_hook_lead_b" },
+            ["hook:rearHand"] = new[] { "cm_hook_rear", "cm_hook_rear_b" },
             ["elbow:elbow"] = new[] { "mx_elbow" },
             ["knee:knee"] = new[] { "mx_knee" },
-            ["roundhouse:rearFoot"] = new[] { "mx_roundhouse", "mx_roundhouse_b" },
-            ["roundhouse:leadFoot"] = new[] { "mx_roundhouse_lead" },
+            ["roundhouse:rearFoot"] = new[] { "mx_roundhouse", "cm_round_high", "mx_roundhouse_b", "cm_round_high_b" },
+            ["roundhouse:leadFoot"] = new[] { "mx_roundhouse_lead", "cm_round_switch" },
+            ["low_kick:rearFoot"] = new[] { "cm_kick_wide" },
+            ["low_kick:leadFoot"] = new[] { "cm_low_kick_lead" },
+            ["teep:leadFoot"] = new[] { "cm_push_lead", "cm_snap_mid_lead" },
+            ["side_kick:leadFoot"] = new[] { "cm_side_kick", "cm_side_kick_b" },
             ["headbutt:head"] = new[] { "mx_headbutt" },
-            ["haymaker:rearHand"] = new[] { "rk_cross_c", "rk_cross" },
-            ["overhand:rearHand"] = new[] { "rk_cross", "rk_cross_c" },
-            ["body_shot:rearHand"] = new[] { "rk_cross_b" },
-            ["front_kick:rearFoot"] = new[] { "rk_front_kick" },
+            ["haymaker:rearHand"] = new[] { "cm_overhand_b", "cm_hook_rear" },
+            ["overhand:rearHand"] = new[] { "cm_overhand", "cm_overhand_b" },
+            ["body_shot:rearHand"] = new[] { "cm_body_cross" },
+            ["body_shot:leadHand"] = new[] { "cm_body_hook" },
+            ["front_kick:rearFoot"] = new[] { "rk_front_kick", "cm_snap_mid", "cm_front_kick" },
         };
+        /// <summary>The original's moves that nobody was filmed doing: written out instead (Keyed).</summary>
+        public static readonly Dictionary<string, string> STRIKE_KEYS = new Dictionary<string, string> { ["uppercut:rearHand"] = "uppercut", ["spin_backfist:rearHand"] = "spin_backfist", ["axe_kick:rearFoot"] = "axe" };
         public static readonly string[] GUARD_CLIPS = { "rk_guard_a", "rk_guard_b" };
         static readonly HashSet<string> GuardStyles = new HashSet<string> { "street", "boxing", "kickboxing", "muay_thai", "karate" };
 
@@ -264,11 +293,13 @@ namespace HardGraft.Anim
             double hold = Math.Min(0.05, (c.duration - hit) * 0.2);
             if (frame < startup + active) return hit + hold * ((frame - startup) / (double)Math.Max(1, active));
             double r = Math.Min(1, (frame - startup - active) / (double)Math.Max(1, recovery));
-            return hit + hold + (c.duration - hit - hold) * r;
+            // On at the pace it was going as it landed, picking up from there: a captured man doesn't change gear between two frames.
+            double rest = Math.Max(1e-4, c.duration - hit - hold), m0 = Math.Min(2, hold / Math.Max(1, active) * recovery / rest), q = r * r;
+            return hit + hold + rest * Math.Min(1, q * (3 - 2 * r) + m0 * r * (1 - r) * (1 - r) + 0.75 * q * (r - 1));
         }
 
         public static Pose StrikePose(string clip, int frame, int startup, int active, int recovery, Metrics m)
-            => Pose(clip, StrikeTime(clip, frame, startup, active, recovery), m)?.WithIk(1);
+            => Pose(clip, StrikeTime(clip, frame, startup, active, recovery), m, !(Clip(clip)?.air ?? false))?.WithIk(1);
 
         /// <summary>A striker's captured guard (each fighter on their own take and phase), or null.</summary>
         public static Pose GuardPose(string style, int fighterId, double time, Metrics m)

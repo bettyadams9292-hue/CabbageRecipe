@@ -1,0 +1,217 @@
+# Being hit: what each kind of blow does to whoever takes it (Sim/Blows.cs says which is which, Keyed.cs how it's written).
+# Everything's in the frame of the one who's hit: x to their left, z towards whoever hit them. _l, _r: the side of them it lands on.
+
+# ---- on their feet: 0 it lands, 0.3 as far as it knocks them, 2 back in their stance ----
+=hit_straight
+0
+0.3 hips 0 .885 -.06 turn -22 -7 0 spine -12 -14 0 look 0 2.7 .8 lg .17 .38 .26 le .5 -1 0 rg -.16 .36 .17 re -.6 -1 -.1
+0.8 hips 0 .86 -.10 turn -24 -3 0 spine -14 -4 0 look 0 1.8 1.2 rf -.17 -.38 -43 .03
+2 as hit_straight
+=hit_face
+0
+0.3 hips 0 .88 -.08 turn -22 -9 0 spine -12 -16 0 look 0 2.9 .6 lg .20 .38 .24 le .6 -1 0 rg -.18 .36 .16 re -.7 -1 -.1
+0.75 hips 0 .84 -.13 turn -24 4 0 spine -14 10 0 look 0 1.0 1.0 lg .05 .52 .22 le .8 -.8 .2 rg -.05 .50 .20 re -.8 -.8 .1 rf -.17 -.42 -43 .03
+1.35 hips 0 .84 -.10 spine -14 16 0 look 0 .9 1.0
+2 as hit_face
+=hit_hook_l
+0
+0.3 hips -.03 .87 -.03 turn -36 -2 6 spine -36 0 13 look -1.4 1.30 .55 lg .19 .36 .24 le .6 -1 0 rg -.13 .36 .15
+0.8 hips -.08 .83 -.05 turn -40 4 5 spine -34 9 10 look -1.1 .95 .8 lf .13 .22 -14 0 rf -.25 -.26 -54 .03
+1.4 hips -.04 .85 -.04 turn -32 3 2 spine -24 12 3 look -.3 1.2 1.2
+2 as hit_hook_l
+=hit_hook_r
+0
+0.3 hips .03 .87 -.03 turn -6 -2 -6 spine 14 0 -13 look 1.4 1.30 .7 lg .13 .38 .24 rg -.20 .34 .15 re -.7 -1 -.1
+0.8 hips .08 .83 -.04 turn -2 4 -5 spine 14 9 -10 look 1.1 .95 .9 lf .25 .22 2 0 rf -.12 -.28 -38 .03
+1.4 hips .04 .85 -.03 turn -14 3 -2 spine 0 12 -3 look .3 1.2 1.2
+2 as hit_hook_r
+=hit_upper
+0
+0.3 hips 0 .93 -.05 turn -22 -11 0 spine -12 -24 0 look 0 3.4 .25 lg .28 .32 .20 le .8 -.8 -.2 rg -.26 .30 .11 re -.9 -.8 -.3 lf .15 .22 -7 .06 rf -.16 -.28 -43 .09
+0.75 hips 0 .87 -.13 turn -24 -9 0 spine -14 -15 0 look 0 2.6 .6 lg .26 .24 .20 rg -.24 .22 .10 lf .15 .20 -7 0 rf -.17 -.44 -43 .02
+1.3 hips 0 .85 -.10 turn -24 0 0 spine -16 5 0 look 0 1.4 1.2 lg .12 .40 .30 le .4 -1 0 rg -.11 .38 .20 re -.5 -1 -.1
+2 as hit_upper
+=hit_over
+0
+0.3 hips 0 .79 -.15 turn -24 13 0 spine -14 28 0 look 0 .1 .55 lg .19 .32 .22 le .7 -1 0 rg -.17 .30 .15 re -.7 -1 -.1
+0.8 hips 0 .75 -.20 turn -24 15 0 spine -14 32 0 look 0 .2 .7 rf -.17 -.42 -43 .03 lg .11 .52 .22 le .9 -.6 .3 rg -.11 .50 .18 re -.9 -.6 .2
+1.4 hips 0 .82 -.12 turn -24 8 0 spine -14 20 0 look 0 .9 1.1
+2 as hit_over
+=hit_gut
+0
+0.3 hips 0 .84 -.15 turn -22 19 0 spine -14 28 0 look 0 .9 1.2 lg .06 .16 .24 le .9 -.7 .1 rg -.05 .12 .22 re -.9 -.7 .1
+0.9 hips 0 .78 -.19 turn -22 23 0 spine -14 35 0 look 0 .6 1.0 rf -.17 -.44 -43 .03 lg .02 .07 .19 le 1 -.5 0 rg -.02 .04 .18 re -1 -.5 0
+1.5 hips 0 .83 -.09 turn -22 12 0 spine -14 22 0 look 0 1.0 1.3
+2 as hit_gut
+=hit_groin
+0
+0.3 hips 0 .82 -.20 turn -22 24 0 spine -14 24 0 look 0 .9 1.0 lg .06 .10 .26 rg -.05 .06 .24 lk -.35 0 1 rk .25 0 1
+0.9 hips 0 .72 -.20 turn -20 30 0 spine -14 34 0 look 0 .4 .9 lh .05 .74 .02 le 1 -.4 -.2 rh -.05 .72 .0 re -1 -.4 -.2 lk -.5 0 1 rk .5 0 1
+1.5 hips 0 .76 -.12 turn -20 22 0 spine -14 26 0 look 0 .8 1.2
+2 as hit_groin
+=hit_rib_l
+0
+0.3 hips -.07 .85 -.04 turn -32 4 -8 spine -22 12 -21 look .3 1.0 1.2 lg .23 .06 .08 le .9 -.9 -.3 rg -.06 .36 .22
+0.9 hips -.07 .79 -.06 turn -32 9 -8 spine -20 20 -24 look .3 .7 1.0 lg .17 .02 .13 le 1 -.6 -.2 rg .05 .16 .22 re -.7 -.9 .2 rf -.20 -.32 -46 .03
+1.5 hips -.03 .84 -.03 turn -28 5 -4 spine -18 14 -12 look .1 1.1 1.2
+2 as hit_rib_l
+=hit_rib_r
+0
+0.3 hips .07 .85 -.04 turn -12 4 8 spine -4 12 21 look -.3 1.0 1.2 rg -.23 .06 .07 re -.9 -.9 -.3 lg .06 .38 .28
+0.9 hips .07 .79 -.06 turn -12 9 8 spine -4 20 24 look -.3 .7 1.0 rg -.17 .02 .12 re -1 -.6 -.2 lg -.05 .16 .23 le .7 -.9 .2 lf .20 .20 -2 0
+1.5 hips .03 .84 -.03 turn -18 5 4 spine -10 14 12 look -.1 1.1 1.2
+2 as hit_rib_r
+=hit_lift
+0
+0.3 hips 0 .94 -.08 turn -22 22 0 spine -14 36 0 look 0 .4 .8 lg .14 .10 .32 rg -.12 .08 .28 lf .15 .22 -7 .08 rf -.16 -.30 -43 .11
+0.9 hips 0 .76 -.14 turn -22 27 0 spine -14 40 0 look 0 .3 .8 lg .02 .06 .19 le 1 -.5 0 rg -.02 .03 .18 re -1 -.5 0 lf .15 .20 -7 0 rf -.17 -.40 -43 .03
+1.5 hips 0 .82 -.09 turn -22 14 0 spine -14 26 0 look 0 .9 1.2
+2 as hit_lift
+=hit_push
+0
+0.3 hips 0 .84 -.24 turn -20 20 0 spine -12 20 0 look 0 1.2 1.3 lg .16 .30 .46 le .7 -.7 .2 rg -.14 .28 .42 re -.7 -.7 .2
+0.7 hips 0 .82 -.28 turn -20 12 0 spine -12 18 0 lf .15 .04 -7 .02 rf -.17 -.60 -43 .03 lg .22 .28 .38 rg -.20 .26 .34
+1.3 hips 0 .84 -.16 turn -22 6 0 spine -14 12 0 look 0 1.4 1.3 lf .15 .14 -7 0 rf -.17 -.44 -43 .03 lg .12 .40 .32 rg -.10 .38 .24
+2 as hit_push
+=hit_shove
+0
+0.3 hips 0 .88 -.10 turn -24 -10 0 spine -14 -13 0 look 0 1.3 1.3 lg .38 .32 .24 le .7 -.6 -.4 rg -.36 .30 .20 re -.7 -.6 -.4
+0.8 hips 0 .85 -.18 turn -24 -3 0 spine -14 6 0 rf -.18 -.54 -43 .03 lg .32 .24 .34 rg -.30 .22 .30
+1.4 hips 0 .86 -.10 turn -24 0 0 spine -14 10 0 lg .16 .40 .32 rg -.14 .38 .24
+2 as hit_shove
+=hit_leg_out
+0
+0.3 hips .02 .80 -.03 turn -34 8 -6 spine -14 11 -9 look .15 .8 1.2 lf .05 .22 -22 .04 lk -.55 0 1 lg .22 .20 .24 le .8 -.8 0
+0.9 hips -.06 .77 -.07 turn -34 13 -7 spine -14 20 -9 look .2 .4 1.0 lf .09 .20 -18 .06 lk -.4 0 1 lh .20 .70 .22 le .9 -.4 -.1
+1.45 hips -.07 .85 -.07 turn -28 6 2 spine -15 12 2 look .05 1.1 1.2 lf .14 .22 -10 .05 lk 0 0 1 lg .13 .36 .32
+2 as hit_leg_out
+=hit_leg_in
+0
+0.3 hips -.03 .81 -.02 turn -12 9 5 spine -14 10 3 look 0 .9 1.2 lf .38 .24 14 .02 lk .7 0 1 lg .24 .28 .26 rg -.18 .34 .22
+0.9 hips .02 .77 -.03 turn -14 12 2 spine -14 16 0 look .1 .7 1.1 lf .34 .23 10 .02 lk .5 0 1
+1.45 hips .0 .85 -.03 turn -20 5 0 spine -15 11 0 look 0 1.2 1.2 lf .18 .23 -4 0 lk .1 0 1
+2 as hit_leg_in
+=hit_calf
+0
+0.3 hips -.03 .83 -.05 turn -34 7 -5 spine -14 13 -6 look .15 .7 1.1 la -.03 .20 .14 -22 22 lk 0 0 1 lg .24 .24 .26 rg -.16 .36 .20
+0.9 hips -.09 .82 -.09 turn -30 8 0 spine -14 14 -2 look .1 .8 1.1 la .07 .27 .08 -12 34 lk .1 0 1
+1.45 hips -.05 .85 -.05 turn -26 4 0 spine -15 11 0 look 0 1.2 1.2 lf .14 .22 -8 .03
+2 as hit_calf
+=hit_sweep
+0
+0.3 hips -.03 .80 -.05 turn -36 8 -8 spine -14 13 -10 look .2 .7 1.1 la -.10 .22 .16 -26 24 lk -.2 0 1 lg .34 .26 .22 rg -.26 .40 .18
+0.9 hips -.09 .80 -.09 turn -30 9 0 spine -14 14 -2 look .1 .8 1.1 la .05 .27 .08 -12 34 lk .1 0 1
+1.45 hips -.05 .85 -.05 turn -26 4 0 spine -15 11 0 look 0 1.2 1.2 lf .14 .22 -8 .03
+2 as hit_sweep
+=hit_knee
+0
+0.3 hips 0 .84 -.14 turn -22 21 0 spine -14 14 0 look 0 .5 .9 lf .15 .22 -7 0 lk 0 .2 1 lg .18 .26 .34 rg -.14 .28 .26
+0.9 hips -.04 .83 -.14 turn -24 14 0 spine -14 18 0 look 0 .5 .9 la .12 .30 .12 -5 26 lk 0 .2 1 lg .14 .14 .32
+1.45 hips -.03 .85 -.08 turn -24 5 0 spine -15 12 0 look 0 1.2 1.2 lf .15 .20 -7 .03
+2 as hit_knee
+=hit_behind
+0
+0.3 hips 0 .86 .08 turn -22 14 0 spine -14 18 0 look 0 .1 .9 lg .18 .36 .34 rg -.15 .34 .28
+0.8 hips 0 .83 .16 turn -20 16 0 spine -12 20 0 look 0 .4 1.1 lf .15 .48 -7 0 rf -.16 -.14 -40 .06 lg .20 .30 .42 rg -.17 .28 .38
+1.4 hips 0 .86 .08 turn -22 6 0 spine -14 12 0 look 0 1.2 1.4 lf .15 .34 -7 0 rf -.16 -.22 -43 .035
+2 as hit_behind
+=hit_back
+0
+0.3 hips 0 .87 .15 turn -22 -13 0 spine -14 -18 0 look 0 2.4 .7 lg .34 .30 .10 le .8 -.6 -.6 rg -.32 .28 .05 re -.8 -.6 -.6
+0.9 hips 0 .83 .16 turn -20 -5 0 spine -10 -9 0 look 0 1.7 1.2 lf .15 .46 -7 0 rf -.16 -.12 -40 .05 rg -.13 -.03 -.15 re -1 -.2 -.7 lg .22 .34 .28
+1.5 hips 0 .86 .07 turn -22 0 0 spine -14 6 0 look 0 1.5 1.4 lf .15 .33 -7 0 rf -.16 -.23 -43 .035
+2 as hit_back
+
+# Lifts the leg and takes the kick on the shin.
+=hit_check
+0
+0.3 hips -.05 .885 -.03 turn -18 -2 2 spine -14 9 0 look .05 1.4 1.3 la .15 .50 .24 14 24 lk .35 .2 1 lg .13 .42 .28 rg -.10 .46 .22
+0.9 la .16 .46 .20 14 28
+1.5 hips -.03 .88 -.01 la .15 .22 .22 0 14
+2 as hit_check
+
+# ---- going down: 0 it lands, 1.1 or so they hit the floor, 2 lying still ----
+=fall_straight
+0
+0.25 hips 0 .87 -.10 turn -18 -14 0 spine -10 -15 0 look 0 2.7 .4 lg .26 .32 .28 rg -.24 .30 .20
+0.6 hips 0 .62 -.42 turn -8 -30 0 spine -4 4 0 look 0 1.5 1.0 la .15 .12 .26 0 -12 lk .1 .8 1 ra -.16 .10 .0 0 6 rk -.1 .6 1 lg .38 .32 .32 le .8 -.6 -.2 rg -.36 .30 .30 re -.8 -.6 -.2
+0.9 hips 0 .20 -.58 turn 0 -52 0 spine 0 10 0 look 0 1.2 1.0 la .16 .20 .22 0 -28 lk .1 1 .5 ra -.16 .12 .08 0 -6 rk -.1 1 .5 lh .44 .20 -.70 le .8 .2 -.6 rh -.42 .20 -.70 re -.8 .2 -.6
+1.15 hips 0 .13 -.62 turn 0 -86 0 spine 0 2 0 look 0 1.8 -.8 la .18 .30 .16 0 -30 ra -.18 .16 .0 0 -10 lh .54 .08 -.90 rh -.52 .08 -.90
+2 turn 0 -88 0 spine 0 0 0 look -.5 1.3 -1.2 la .18 .09 -.10 0 0 lk .15 1 0 ra -.20 .07 .16 -20 -45 rk -.2 1 0 lh .50 .06 -.74 rh -.44 .06 -.62
+=fall_upper
+0
+0.25 hips 0 .96 -.06 turn -18 -18 0 spine -10 -27 0 look 0 3.4 .05 lf .15 .22 -7 .09 rf -.16 -.26 -43 .12 lg .34 .36 .14 le .8 -.5 -.5 rg -.32 .34 .08 re -.8 -.5 -.5
+0.55 hips 0 .84 -.36 turn -8 -48 0 spine -4 -16 0 look 0 3.2 -.8 la .15 .26 .16 0 30 lk .1 .6 1 ra -.16 .18 .0 0 45 rk -.1 .4 1 lg .46 .44 .16 rg -.44 .42 .14
+0.88 hips 0 .36 -.66 turn 0 -78 0 spine 0 0 0 look 0 2.4 -1.0 la .16 .44 .12 0 0 lk .1 1 .5 ra -.16 .32 -.02 0 10 rk -.1 1 .5 lh .62 .5 -1.1 rh -.60 .5 -1.1
+1.1 hips 0 .13 -.74 turn 0 -88 0 look 0 2 -1.3 la .17 .44 .04 0 -10 ra -.17 .30 -.02 0 -10 lh .64 .07 -1.20 rh -.62 .07 -1.18
+2 look .5 1.2 -1.4 la .20 .07 .10 20 -45 lk .2 1 0 ra -.20 .07 .06 -20 -45 rk -.2 1 0 lh .60 .06 -1.12 rh -.58 .06 -1.04
+=fall_hook_l
+0
+0.25 hips -.04 .86 -.02 turn -46 2 8 spine -40 2 14 look -1.5 1.1 .2 lg .20 .34 .24 rg -.16 .32 .14
+0.6 hips -.18 .62 -.02 turn -76 26 6 spine -18 22 4 look -1.6 .3 -.1 lf .10 .18 -50 .05 rf -.24 -.22 -80 .07 lk -.7 -.2 .6 rk -1 -.3 0 lg .18 .22 .30 rg -.18 .20 .30
+0.9 hips -.28 .34 0 turn -88 56 0 spine 0 10 0 look -1.7 .1 0 la .07 .10 .18 -90 135 lk -1 -.4 0 ra .05 .10 -.18 -90 135 rk -1 -.4 0 lh -.72 .10 .30 le 0 .3 1 rh -.74 .10 -.28 re 0 .3 -1
+1.12 hips -.36 .14 0 turn -90 84 0 spine 0 0 0 look -1.6 .05 .3 la .42 .10 .13 -90 150 lk 0 -1 0 ra .38 .10 -.13 -90 150 rk 0 -1 0 lh -.74 .06 .42 rh -.92 .06 -.30
+2 turn -90 88 0 look -1.3 .05 .8
+=fall_hook_r
+0
+0.25 hips .04 .86 -.02 turn 4 2 -8 spine 16 2 -14 look 1.5 1.1 .4 lg .16 .34 .24 rg -.20 .32 .14
+0.6 hips .18 .62 0 turn 58 26 -6 spine 16 22 -4 look 1.6 .3 .1 lf .26 .18 44 .05 rf -.10 -.20 36 .07 lk 1 -.3 .3 rk .7 -.2 .6 lg .18 .22 .30 rg -.18 .20 .30
+0.9 hips .28 .34 0 turn 88 56 0 spine 0 10 0 look 1.7 .1 0 la -.05 .10 -.18 90 135 lk 1 -.4 0 ra -.07 .10 .18 90 135 rk 1 -.4 0 lh .74 .10 -.28 le 0 .3 -1 rh .72 .10 .30 re 0 .3 1
+1.12 hips .36 .14 0 turn 90 84 0 spine 0 0 0 look 1.6 .05 .3 la -.38 .10 -.13 90 150 lk 0 -1 0 ra -.42 .10 .13 90 150 rk 0 -1 0 lh .92 .06 -.30 rh .74 .06 .42
+2 turn 90 88 0 look 1.3 .05 .8
+=fall_over
+0
+0.25 hips 0 .76 -.14 turn -20 14 0 spine -12 32 0 look 0 .05 .5 lg .19 .28 .22 rg -.17 .26 .16
+0.6 hips 0 .48 -.12 turn -6 24 0 spine -4 26 0 look 0 .05 .8 la .16 .11 -.40 0 130 lk .1 -.3 1 ra -.16 .11 -.48 0 135 rk -.1 -.3 1 lg .22 .06 .20 rg -.22 .04 .18
+0.92 hips 0 .36 -.10 turn 0 58 0 spine 0 12 0 look 0 .05 1.0 la .15 .10 -.46 0 140 ra -.15 .10 -.52 0 140 lh .34 .10 .30 le .8 .3 -.4 rh -.34 .10 .26 re -.8 .3 -.4
+1.14 hips 0 .14 -.10 turn 0 86 0 spine 0 0 0 look .5 .05 1.0 la .13 .10 -.88 0 150 lk 0 -1 0 ra -.13 .10 -.90 0 150 rk 0 -1 0 lh .44 .06 .26 rh -.36 .06 .50
+2 turn 0 88 0
+=fall_gut
+0
+0.25 hips 0 .82 -.14 turn -20 24 0 spine -12 35 0 look 0 .4 .8 lg .03 .08 .19 le 1 -.5 0 rg -.03 .05 .18 re -1 -.5 0
+0.65 hips 0 .47 -.12 turn -6 28 0 spine -4 34 0 look 0 0 .6 la .15 .11 -.42 0 130 lk .1 -.3 1 ra -.15 .11 -.48 0 135 rk -.1 -.3 1
+1.05 hips 0 .40 -.12 turn 0 62 0 spine 0 26 0 look 0 -.2 .3 la .15 .10 -.46 0 140 ra -.15 .10 -.50 0 140
+1.45 hips .06 .20 -.12 turn 12 78 14 spine 4 18 0 look .1 0 .5 la .20 .10 -.52 0 145 lk .5 -.6 .3 ra -.10 .10 -.66 0 150 rk -.2 -1 .1 lh .34 .08 .14 le .8 .4 -.3 rg -.02 .06 .20
+2 hips .06 .14 -.12 turn 12 87 4 spine 2 6 0 look .5 .05 .8 la .20 .10 -.76 10 150 ra -.12 .10 -.86 0 150 rk 0 -1 0 lh .42 .06 .16 rh -.26 .06 .06 re -.8 .3 -.4
+=fall_rib_l
+0
+0.25 hips -.06 .82 -.04 turn -32 9 -8 spine -20 18 -24 look .3 .7 1.0 lg .17 .02 .13 le 1 -.6 -.2 rg .05 .16 .22 re -.7 -.9 .2
+0.65 hips -.02 .47 -.08 turn -12 22 -10 spine -8 28 -20 look .2 .1 .8 la .16 .11 -.36 0 130 lk .2 -.3 1 ra -.15 .11 -.42 0 135 rk -.1 -.3 1
+1.05 hips .02 .38 -.08 turn 0 58 -10 spine 0 24 -10 look .2 -.1 .5 la .17 .10 -.42 0 140 ra -.14 .10 -.46 0 140 rh -.30 .10 .30 re -.8 .3 -.3
+1.45 hips .04 .19 -.08 turn 8 78 -14 spine 0 14 0 look -.2 0 .7 la .20 .10 -.50 0 145 lk .5 -.6 .3 ra -.12 .10 -.70 0 150 rk 0 -1 0 rh -.36 .06 .36
+2 hips .04 .14 -.08 turn 8 87 -5 spine 0 4 0 look -.5 .05 .9 la .20 .10 -.74 10 150 ra -.12 .10 -.84 0 150 lh .32 .06 .10 le .8 .4 -.3
+=fall_rib_r
+0
+0.25 hips .06 .82 -.04 turn -12 9 8 spine -4 18 24 look -.3 .7 1.0 rg -.17 .02 .12 re -1 -.6 -.2 lg -.05 .16 .23 le .7 -.9 .2
+0.65 hips .02 .47 -.08 turn -4 22 10 spine 4 28 20 look -.2 .1 .8 la .15 .11 -.36 0 130 lk .1 -.3 1 ra -.16 .11 -.42 0 135 rk -.2 -.3 1
+1.05 hips -.02 .38 -.08 turn 0 58 10 spine 0 24 10 look -.2 -.1 .5 la .14 .10 -.42 0 140 ra -.17 .10 -.46 0 140 lh .30 .10 .30 le .8 .3 -.3
+1.45 hips -.04 .19 -.08 turn -8 78 14 spine 0 14 0 look .2 0 .7 la .12 .10 -.66 0 150 lk 0 -1 0 ra -.20 .10 -.54 0 145 rk -.5 -.6 .3 lh .36 .06 .36
+2 hips -.04 .14 -.08 turn -8 87 5 spine 0 4 0 look .5 .05 .9 la .12 .10 -.82 0 150 ra -.20 .10 -.76 -10 150 rh -.32 .06 .10 re -.8 .4 -.3
+=fall_leg
+0
+0.25 hips .02 .78 -.04 turn -36 8 -10 spine -14 12 -9 look .3 .8 1.1 la -.04 .17 .18 -30 20 lk -.3 .2 1 lg .34 .32 .20 rg -.24 .38 .20
+0.6 hips .10 .44 -.24 turn -24 -12 -14 spine -8 14 4 look .2 1.2 1.2 la .02 .22 .32 -10 -20 lk 0 .9 .7 ra -.16 .11 -.10 -20 20 rk -.3 .6 1 lh .52 .16 -.38 le .8 .3 -.5 rg -.28 .36 .28
+0.92 hips .12 .15 -.40 turn -10 -42 -6 spine 0 10 0 look 0 1.2 .8 la .08 .18 .24 0 -20 lk .1 1 .5 ra -.18 .10 .02 0 0 rk -.2 1 .4 lh .48 .10 -.60
+1.2 hips .10 .13 -.46 turn 0 -80 0 spine 0 2 0 look 0 1.8 -.6 la .20 .30 .10 0 -20 lh .54 .08 -.62 rh -.30 .10 -.72 re -.8 .2 -.3
+2 turn 0 -88 0 spine 0 0 0 look .5 1.3 -1.1 la .24 .09 .02 0 0 lk .3 1 0 ra -.12 .07 .32 -20 -45 rk -.2 1 0 lh .52 .06 -.50 rh -.36 .06 -.48
+=fall_sweep
+0
+0.25 hips .04 .82 -.04 turn -22 0 -16 spine -14 4 -12 look .4 1.4 1.2 la -.14 .18 .24 -20 20 lk -.2 .2 1 ra -.38 .16 -.16 -40 20 rk -.6 .2 .8 lg .40 .30 .20 le .8 -.6 0 rg -.34 .40 .20
+0.55 hips .14 .52 -.10 turn -46 -44 -22 spine -8 0 -8 look .6 1.6 .9 la -.44 .46 .20 -70 -10 lk -.8 .8 .4 ra -.52 .40 -.06 -80 -10 rk -.8 .8 0 lh .60 .30 .24 le .3 -.3 1 rh .40 .90 -.40 re 0 0 -1
+0.85 hips .20 .15 -.10 turn -84 -80 0 spine 0 4 0 look .6 1.8 -.1 la -.34 .44 .08 -90 -20 lk -.5 1 0 ra -.36 .40 -.28 -90 -20 rk -.5 1 0 lh .50 .08 .44 rh .50 .08 -.62
+1.1 hips .20 .13 -.10 turn -90 -88 0 la -.30 .30 .08 -90 -20 ra -.40 .26 -.28 -90 -20
+2 look 1.0 1.4 .3 la -.30 .09 .08 -90 0 ra -.58 .07 -.28 -110 -45 rk -.2 1 0 lh .46 .06 .40 rh .42 .06 -.56
+=fall_push
+0
+0.25 hips 0 .82 -.28 turn -20 20 0 spine -12 22 0 look 0 1.0 1.2 lg .16 .28 .46 le .7 -.7 .2 rg -.14 .26 .42 re -.7 -.7 .2
+0.55 hips 0 .54 -.60 turn -8 -4 0 spine -4 18 0 look 0 1.0 1.0 la .15 .18 .04 0 -20 lk .1 .9 .7 ra -.16 .14 -.14 0 -10 rk -.1 .9 .7 lg .28 .24 .44 rg -.26 .22 .42
+0.85 hips 0 .15 -.82 turn 0 -36 0 spine 0 14 0 look 0 1.2 .6 la .16 .28 -.12 0 -25 ra -.16 .20 -.28 0 -10 lh .46 .10 -1.02 le .8 .3 -.5 rh -.44 .10 -1.02 re -.8 .3 -.5
+1.15 hips 0 .13 -.90 turn 0 -82 0 spine 0 4 0 look 0 1.8 -1.0 la .17 .44 -.20 0 -20 ra -.17 .36 -.24 0 -20 lh .56 .08 -1.12 rh -.54 .08 -1.12
+2 turn 0 -88 0 spine 0 0 0 look .4 1.4 -1.5 la .19 .09 -.42 0 0 lk .1 1 0 ra -.20 .09 -.36 0 0 rk -.1 1 0 lh .48 .06 -.92 rh -.46 .06 -.88
+=fall_behind
+0
+0.25 hips 0 .86 .14 turn -18 17 0 spine -12 12 0 look 0 .3 1.4 lg .20 .30 .46 rg -.18 .28 .42
+0.6 hips 0 .56 .34 turn -6 44 0 spine 0 8 0 look 0 .2 1.7 la .15 .11 -.06 0 100 lk .1 -.4 1 ra -.15 .12 -.20 0 120 rk -.1 -.4 1 lh .26 .34 1.00 le .8 -.2 -.2 rh -.26 .34 .98 re -.8 -.2 -.2
+0.9 hips 0 .26 .48 turn 0 72 0 spine 0 0 0 look 0 .1 2.0 la .14 .10 -.20 0 135 ra -.14 .10 -.28 0 140 lh .32 .07 1.00 le .9 .3 -.3 rh -.32 .07 .98 re -.9 .3 -.3
+1.14 hips 0 .14 .52 turn 0 86 0 look .4 .05 1.7 la .13 .10 -.30 0 150 lk 0 -1 0 ra -.13 .10 -.32 0 150 rk 0 -1 0 lh .40 .06 1.02
+2 turn 0 88 0
