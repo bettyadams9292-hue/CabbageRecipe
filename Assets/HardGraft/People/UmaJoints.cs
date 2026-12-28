@@ -82,7 +82,7 @@ namespace HardGraft.People
                 }
             }
             swung[at] = Mathf.Abs(want - swung[at]) < 0.05f ? want : Mathf.Lerp(swung[at], want, 1 - Mathf.Exp(-30 * Time.deltaTime)); if (Mathf.Abs(swung[at]) < 0.2f) return;
-            var end = c.rotation; a.rotation = Quaternion.AngleAxis(swung[at], axis) * a.rotation; c.rotation = end;
+            stopped = Mathf.Max(stopped, Mathf.Abs(swung[at])); var end = c.rotation; a.rotation = Quaternion.AngleAxis(swung[at], axis) * a.rotation; c.rotation = end;
         }
         Transform bRibsOf, bHipsOf;
         /// <summary>How far anything had to be stopped short this time, degrees.</summary>
@@ -109,7 +109,24 @@ namespace HardGraft.People
         /// <summary>All four limbs as a body's go.</summary>
         void Jointed(bool fighting, int pass)
         {
-            if (!jointed) return; bRibsOf = U("Spine1"); bHipsOf = U("Hips"); for (int i = 0; i < 4; i++) { if (fighting) Swivel(i, pass); else swung[pass * 4 + i] = 0; Hinge(i); if (fighting) Stop(i, pass == 0 ? 0 : 7); } if (fighting) { Wrist(0, Mathf.Lerp(74, 14, stiff[0])); Wrist(1, Mathf.Lerp(74, 14, stiff[1])); Ankle(2); Ankle(3); }
+            if (!jointed) return; bRibsOf = U("Spine1"); bHipsOf = U("Hips"); if (fighting) Nape(); for (int i = 0; i < 4; i++) { if (fighting && pass < 2) Swivel(i, pass); else swung[pass * 4 + i] = 0; Hinge(i); if (fighting) Stop(i, pass == 0 ? 0 : pass == 1 ? 5 : 9); } if (fighting) { Wrist(0, Mathf.Lerp(74, 14, stiff[0])); Wrist(1, Mathf.Lerp(74, 14, stiff[1])); Ankle(2); Ankle(3); }
+        }
+
+        /// <summary>How much of a bend a spine has in it: the whole of it if it's within what a back or a neck does, or that share of it.</summary>
+        static float Share(Quaternion q, float fwd, float back, float lean, float twist)
+        {
+            var (_, t) = Split(q, Vector3.up); var up = q * Vector3.up; float bent = Mathf.Atan2(up.z, up.y) * Mathf.Rad2Deg, side = Mathf.Asin(Mathf.Clamp(up.x, -1, 1)) * Mathf.Rad2Deg, k = 1;
+            void To(float v, float most) { if (v > most) k = Mathf.Min(k, most / v); } To(bent, fwd); To(-bent, back); To(Mathf.Abs(side), lean); To(Mathf.Abs(t), twist); return k;
+        }
+        void Backbone()
+        {
+            if (!jointed) return; Transform hips = U("Hips"), low = U("LowerBack"), mid = U("Spine"), ribs = U("Spine1"); if (low == null || mid == null) return; Quaternion h = hips.rotation * Quaternion.Inverse(bare["Hips"]), r = ribs.rotation * Quaternion.Inverse(bare["Spine1"]), rel = Quaternion.Inverse(h) * r; if (rel.w < 0) rel = new Quaternion(-rel.x, -rel.y, -rel.z, -rel.w); float k = Share(rel, 90, 38, 42, 52); if (k > 0.999f) return;
+            var want = h * Quaternion.Slerp(Quaternion.identity, rel, k); var put = want * Quaternion.Inverse(r); Quaternion a = low.rotation, b = mid.rotation; low.rotation = Quaternion.Slerp(Quaternion.identity, put, 0.33f) * a; mid.rotation = Quaternion.Slerp(Quaternion.identity, put, 0.67f) * b; ribs.rotation = want * bare["Spine1"];
+        }
+        void Nape()
+        {
+            Transform ribs = U("Spine1"), neck = U("Neck"), head = U("Head"); if (neck == null) return; Quaternion r = ribs.rotation * Quaternion.Inverse(bare["Spine1"]), d = head.rotation * Quaternion.Inverse(bare["Head"]), rel = Quaternion.Inverse(r) * d; if (rel.w < 0) rel = new Quaternion(-rel.x, -rel.y, -rel.z, -rel.w); float k = Share(rel, 60, 58, 45, 78); if (k > 0.999f) return;
+            var want = r * Quaternion.Slerp(Quaternion.identity, rel, k); neck.rotation = Quaternion.Slerp(Quaternion.identity, want * Quaternion.Inverse(d), 0.5f) * neck.rotation; head.rotation = want * bare["Head"];
         }
 
         static (float swing, float twist) Split(Quaternion q, Vector3 axis) { if (q.w < 0) q = new Quaternion(-q.x, -q.y, -q.z, -q.w); float d = q.x * axis.x + q.y * axis.y + q.z * axis.z; float tw = 2 * Mathf.Atan2(d, q.w) * Mathf.Rad2Deg; if (tw > 180) tw -= 360; if (tw < -180) tw += 360; return (Quaternion.Angle(q, Quaternion.AngleAxis(tw, axis)), tw); }

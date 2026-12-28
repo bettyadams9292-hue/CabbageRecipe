@@ -204,7 +204,7 @@ namespace HardGraft.People
                     l.bone.position += want - (U("LeftUpLeg").position + U("RightUpLeg").position) / 2;
                 }
             }
-            downL = OnFloor("." + L); downR = OnFloor("." + R); if (downL + downR > 0) Lean(); Land();
+            downL = OnFloor("." + L); downR = OnFloor("." + R); if (downL + downR > 0) Lean(); if (Scrapping) Backbone(); Land();
             Leg("Left", "." + L, ankleL.y); Leg("Right", "." + R, ankleR.y); Toes("Left", "." + L); Toes("Right", "." + R);
             Arm("Left", "." + L, wristRestL); Arm("Right", "." + R, wristRestR);
             LandElbow(); Jointed(Scrapping, 0); Fingers(); rig.wornAt = Time.frameCount; rig.posed?.Invoke();

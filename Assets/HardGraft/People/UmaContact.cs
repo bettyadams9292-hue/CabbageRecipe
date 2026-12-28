@@ -115,7 +115,7 @@ namespace HardGraft.People
             if (measure && men.Count == 2) { int me1 = who[0].rig.fighter.team == "player" ? 0 : 1; double a = 9, b = 9; for (int k = 2; k < 8; k++) if (k < 4 || k > 5) { var (x, y) = men[me1].ToFace(k, men[1 - me1]); a = System.Math.Min(a, x); b = System.Math.Min(b, y); } PeopleBridge.Fist = ((float)a, (float)b); }
             missed = 0; for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) { who[i].stopped = 0; who[i].Settle(); } else who[i].stopped = 0;
             // Somebody's arm or leg wouldn't go where that put it: once more from where it did go, or it's left in whoever it was got out of.
-            float most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); if (most > 1.5f) { men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); men[men.Count - 1].Fresh(); } flesh.Solve(men, Time.deltaTime, 10); for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) who[i].Settle(2); foreach (var b in who) b.Swap(); }
+            float most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); if (most > 1.5f) { men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); men[men.Count - 1].Fresh(); } flesh.Solve(men, Time.deltaTime, 14); for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) who[i].Settle(2); foreach (var b in who) b.Swap(); }
             for (int i = 0; i < who.Count; i++) who[i].Lay(men, i);
             if (measure) foreach (var b in who) { float s = b.Stretched(); if (s > 0.032f) { after = Mathf.Max(after, s); before = 9; what = "STRETCHED " + (s * 100).ToString("0.0"); } }
         }
