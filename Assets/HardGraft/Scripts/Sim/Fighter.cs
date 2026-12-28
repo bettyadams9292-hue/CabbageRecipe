@@ -158,6 +158,8 @@ namespace HardGraft.Sim
         V2 dodgeVel;
         int dodgeInvulnFrames;
         bool pendingGetupAttack;
+        /// <summary>Getting up with a kick to come: they never stand up straight before it.</summary>
+        public bool KickingUp => pendingGetupAttack && state == "getup";
         bool wasBlockHeld;
 
         sealed class Buffered { public string button, way; public bool special, toward; public int expires; }

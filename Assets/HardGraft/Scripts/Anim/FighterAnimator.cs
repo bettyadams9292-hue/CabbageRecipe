@@ -671,7 +671,7 @@ namespace HardGraft.Anim
                     var from = front ? Poses.LYING_FRONT : Poses.LYING;
                     var mid = front ? Poses.PUSH_UP : Poses.SIT_UP;
                     var lay = front ? null : Mocap.UalPose(Mocap.StateClips.GETUP_BACK, Math.Min(u / 0.9, 1) * Mocap.UalDuration(Mocap.StateClips.GETUP_BACK), m);
-                    if (lay != null) return ("getup", u > 0.9 ? Poses.Lerp(lay, stance, Poses.Settle((u - 0.9) / 0.1)) : lay, 0.3);
+                    if (lay != null) return ("getup", KickUp(u > 0.9 ? Poses.Lerp(lay, stance, Poses.Settle((u - 0.9) / 0.1)) : lay, u), 0.3);
                     bool captured = Mocap.Clip(Mocap.Reactions.Getup) != null && Mocap.RokokoReady;
                     var rise = captured && u >= 0.5 ? Mocap.ReactionPose(Mocap.Reactions.Getup, (u - 0.5) / 0.5 * Mocap.Duration(Mocap.Reactions.Getup), m, true) : null;
                     Pose pose;
@@ -680,7 +680,7 @@ namespace HardGraft.Anim
                     else if (captured) pose = Poses.Lerp(mid, Poses.CROUCH_UP, Poses.EaseInOut((u - 0.33) / 0.17));
                     else if (u < 0.78) pose = Poses.Lerp(mid, Poses.CROUCH_UP, Poses.EaseInOut((u - 0.33) / 0.45));
                     else pose = Poses.Lerp(Poses.CROUCH_UP, stance, Poses.Settle((u - 0.78) / 0.22));
-                    return ("getup", pose, 0.15);
+                    return ("getup", KickUp(pose, u), 0.15);
                 }
 
                 case "clinch_hold": return ("clinch_hold", Poses.CLINCH_HOLD, 0.12);
@@ -730,6 +730,8 @@ namespace HardGraft.Anim
         // ---- in one another's grip (Sim/Holds.cs, Resources/Anim/grapple_keys.txt) ----
 
         string holdKey; bool placed;
+        /// <summary>Which half of which hold they're in and how far through it, for whoever keeps the two of them touching; nobody's: null.</summary>
+        public string locked; public double lockedAt;
 
         /// <summary>What a hand's doing with itself, when it's not up to whoever draws it: in somebody's grip fight, or an open-handed blow.</summary>
         public enum Touch { None, Grip, Flat, Easy }
@@ -741,7 +743,7 @@ namespace HardGraft.Anim
         /// <summary>Two people in one hold: both are played from the same sequence at the same moment, so what one does the other has done to them.</summary>
         (string, Pose, double)? InHold()
         {
-            var mv = f.state == "attack" ? f.move : null;
+            var mv = f.state == "attack" ? f.move : null; locked = null;
             // Let go of them on the way over: the rest of the throw's still to come.
             if (f.grapple == null) return mv?.data.hold?.act == "throw" && holdKey != null && Keyed.At(mv.data.hold.pair + "/b", Through(mv), m) is Pose them && Keyed.At(mv.data.hold.pair + "/a", Through(mv), m, Sk.SolveBody(them, m)) is Pose over ? Seen(mv.data.hold.pair + "/a", Through(mv), holdKey, over, 0.12) : ((string, Pose, double)?)null;
             var tie = f.grapple.tie; if (tie == null) return null;
@@ -754,7 +756,7 @@ namespace HardGraft.Anim
             double shake = tie.sub != null ? 0.006 + 0.016 * tie.squeeze / 100 : 0, heave = tie.heave > 0 ? Math.Sin(tie.heave / 18.0 * Math.PI) * (a ? 0.07 : 0.2) : 0;
             if (shake > 0) { p.Set(Jn.Spine, p.J(Jn.Spine) + new D3(Math.Sin(now * 57 + f.id), 0.6 * Math.Sin(now * 71), Math.Sin(now * 63 + 2 * f.id)) * shake); p.Set(Jn.Head, p.J(Jn.Head) + new D3(Math.Sin(now * 49), Math.Sin(now * 67 + f.id), 0) * shake); }
             if (heave != 0) { p.Set(Jn.Spine, p.J(Jn.Spine) + new D3(-heave * 0.6, heave * (tie.seq % 2 == 0 ? 1 : -1), heave * 0.5)); if (p.ik < 0.5) p.Set(Jn.Hips, p.J(Jn.Hips) + new D3(0, 0, heave * (tie.seq % 2 == 0 ? 0.6 : -0.6))); }
-            if (tie.flip) p = Keyed.From(p, 0, Keyed.GAP, 180);
+            if (tie.flip) p = Keyed.From(p, 0, Keyed.GAP, 180); locked = seq + (a ? "/a" : "/b"); lockedAt = t;
             Touching(seq + (a ? "/a" : "/b"), t, by != null && tie.actor == f && tie.doing.hold.act == "strike" && !OpenHanded(tie.doing.id));
             return (holdKey, p, blend);
         }
@@ -776,8 +778,11 @@ namespace HardGraft.Anim
             }
             // Off your knees, or off your front, not off your back.
             if (f.state != "getup" || l.flat && !l.front) return null;
-            return Keyed.At(l.flat ? "rise_front" : "rise_knees", u, m) is Pose rise ? ("rise" + laidSeq, u > 0.8 ? Poses.Lerp(rise, stance, Poses.Settle((u - 0.8) / 0.2)) : rise, 0.22) : ((string, Pose, double)?)null;
+            return Keyed.At(l.flat ? "rise_front" : "rise_knees", u, m) is Pose rise ? ("rise" + laidSeq, KickUp(u > 0.8 ? Poses.Lerp(rise, stance, Poses.Settle((u - 0.8) / 0.2)) : rise, u), 0.22) : ((string, Pose, double)?)null;
         }
+
+        /// <summary>Kicking out on the way up: off the floor and straight into it, low, rather than stood up and down again.</summary>
+        Pose KickUp(Pose p, double u) { if (!f.KickingUp || u < 0.4) return p; return Poses.Lerp(p, Poses.ANIM_POSES["getup_kick"].chamber, Poses.EaseInOut((u - 0.4) / 0.6)); }
 
         Laid laid; int laidSeq;
 

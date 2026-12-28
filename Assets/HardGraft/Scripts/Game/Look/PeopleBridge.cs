@@ -38,6 +38,8 @@ namespace HardGraft.Game.Look
         public static Func<HumanRigView, bool> Clothed;
         /// <summary>How far anyone fighting is into anyone else, metres: as they were posed, once it's been put right, how far that moved them, and what was in what.</summary>
         public static Func<(float before, float after, float moved, string what)> Touching;
+        /// <summary>The furthest anything that should have hold of the other one is off them, metres, and what.</summary>
+        public static Func<(float gap, string what)> Loose;
         /// <summary>For the tests: nearest the first one's fist is to the middle of the other's face, as posed and once nobody's in anybody.</summary>
         public static (float posed, float shown) Fist;
         /// <summary>For the tests: every joint of somebody's that's further round than a body goes, and by how many degrees.</summary>

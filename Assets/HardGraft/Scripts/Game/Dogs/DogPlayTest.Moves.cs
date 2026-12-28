@@ -173,6 +173,9 @@ namespace HardGraft.Game.Dogs
         }
         string Bent(string name) { string s = string.Join("; ", bent.OrderByDescending(x => x.Value.over).Take(6).Select(x => x.Key + " " + x.Value.over.ToString("0") + " past (" + x.Value.at + ")")); if (bent.Any(x => x.Value.over > 8)) broken.Add(name); bent.Clear(); return s; }
 
+        /// <summary>A lock that's on has to be on: how far off whatever should be up against them is, once it's there.</summary>
+        float inLoose; string looseWhat = ""; readonly List<string> slipped = new List<string>();
+        void Holding() { if (HardGraft.Game.Look.PeopleBridge.Loose == null || P?.grapple == null) return; var (g, w) = HardGraft.Game.Look.PeopleBridge.Loose(); if (g > inLoose) { inLoose = g; looseWhat = w; } }
         void See() { Joints(); if (HardGraft.Game.Look.PeopleBridge.Touching == null) return; var (b, a, m, w) = HardGraft.Game.Look.PeopleBridge.Touching(); if (b > inBefore) { inBefore = b; inWhat = w; } inAfter = Mathf.Max(inAfter, a); inMoved = Mathf.Max(inMoved, m); if (inWith == null || P?.grapple == null) return; { var fist = HardGraft.Game.Look.PeopleBridge.Fist; fistPosed = Mathf.Min(fistPosed, fist.posed); fistShown = Mathf.Min(fistShown, fist.shown); } HumanRigView V(Fighter f) => ctx.world.Actors.FirstOrDefault(x => x.fighter == f)?.human; var mine = HardGraft.Game.Look.PeopleBridge.Body(V(P)); var them = HardGraft.Game.Look.PeopleBridge.Body(V(inWith)); if (mine == null || them == null) return; var head = them["Head"]; var mid = head.position + (head.position - them["Neck"].position).normalized * 0.06f; foreach (var n in new[] { "Left", "Right" }) { var h = mine[n + "Hand"]; inFist = Mathf.Min(inFist, Vector3.Distance(h.position + (h.position - mine[n + "ForeArm"].position).normalized * 0.09f, mid)); } }
         void Meshes() { if (HardGraft.Game.Look.PeopleBridge.Through == null || inWith == null) return; HumanRigView V(Fighter f) => ctx.world.Actors.FirstOrDefault(x => x.fighter == f)?.human; var (d, n, w) = HardGraft.Game.Look.PeopleBridge.Through(V(P), V(inWith)); if (d > inMesh) { inMesh = d; inWhere = w; } inPoints = Mathf.Max(inPoints, n); }
         void Told(string name) { Say($"    {name}: posed {inBefore * 100:0.0} ({inWhat}), left {inAfter * 100:0.0}, moved {inMoved * 100:0}; drawn {inMesh * 100:0.0} cm {inPoints} points {inWhere}; to the face posed {fistPosed * 100:0} shown {fistShown * 100:0}, fist to head {inFist * 100:0}"); { var b = Bent(name); if (b != "") Say("      joints: " + b); } inFist = fistPosed = fistShown = 9; if (inMesh > 0.025f || inAfter > 0.02f) through.Add(name + $" {inMesh * 100:0.0}"); inBefore = inAfter = inMoved = inMesh = 0; inPoints = 0; inWhat = inWhere = ""; }
@@ -180,7 +183,7 @@ namespace HardGraft.Game.Dogs
         /// <summary>Everything a style has from each hold, on the real buttons: does it happen, does it leave them where it should, and what it looks like.</summary>
         IEnumerator InHolds(string which)
         {
-            var bits = which.Split('/'); string id = bits[0]; var only = bits.Length > 1 ? bits[1].Split('+') : GameData.Combat.Holds.holds.Keys.ToArray(); var H = GameData.Combat.Holds;
+            var bits = which.Split('/'); string id = bits[0]; bool subs = bits.Length > 1 && bits[1] == "subs"; var only = bits.Length > 1 && !subs ? bits[1].Split('+') : GameData.Combat.Holds.holds.Keys.ToArray(); var H = GameData.Combat.Holds;
             Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var st = GameData.Combat.Style(id); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { [id] = 5 }; var lad = Lad(1.0f); ctx.world.Actors.First(x => x.fighter == lad).drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == lad).human) != null, 20); yield return Secs(0.5f);
             inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; var spot = P.pos; var ahead = P.fwd; var bus = ctx.world.Sim.bus; int done = 0, tried = 0; var wrong = new List<string>();
@@ -189,6 +192,7 @@ namespace HardGraft.Game.Dogs
             var o = new GameObject("hold camera"); var cam = o.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = 32; cam.nearClipPlane = 1.2f; cam.targetTexture = rt; cam.enabled = false;
             foreach (var hold in only) foreach (var (button, mv, rank) in Grapple.Taught(st, hold))
             {
+                if (subs && mv.hold.act != "submission") continue;
                 bool under = mv.hold.held || mv.hold.act == "escape"; tried++; int c = button.IndexOf(':'); string b = c < 0 ? button : button.Substring(0, c), way = c < 0 ? null : button.Substring(c + 1); var key = b == "lp" ? Key.J : b == "hp" ? Key.I : b == "lk" ? Key.K : b == "hk" ? Key.L : Key.U; Key Leans(string to)
                 {
                     // Whichever key that is on the screen just now: the camera's gone round to the side of them.
@@ -207,16 +211,16 @@ namespace HardGraft.Game.Dogs
                 if (sheet == null) sheet = new Texture2D(W * N, HH * ROWS, TextureFormat.RGB24, false); Say("  " + page + "/" + row + " " + hold + " " + button + " " + mv.name);
                 for (int i = 0; i < N; i++)
                 {
-                    while (Time.time < next) { yield return null; See(); } next += all / (N - 1); yield return new WaitForEndOfFrame(); See(); Meshes();
+                    while (Time.time < next) { yield return null; See(); if (i >= 4 && mv.hold.act == "submission") Holding(); } next += all / (N - 1); yield return new WaitForEndOfFrame(); See(); Meshes();
                     var mid = (GameData.ToUnity(P.drawPos) + GameData.ToUnity(lad.drawPos)) * 0.5f; bool low = H.holds[hold].phase == "ground"; var at = mid + Vector3.up * (low ? 0.45f : 0.8f); var side = new Vector3(ahead.Right.x, 0, ahead.Right.z); float far = low ? 3.6f : 4.4f; if (Physics.Raycast(at, side, far)) side = -side;
                     o.transform.position = at + side * far + Vector3.up * (low ? 1.3f : 0.7f);
                     // A lock's looked at from over them as well: from the side you can't see what's between whose legs.
                     if (mv.hold.act == "submission" && i % 2 == 1) o.transform.position = at + (side * 0.9f + new Vector3(P.fwd.x, 0, P.fwd.z) * (i % 4 == 1 ? -1 : 1) + Vector3.up * 1.6f).normalized * 3.2f;
                     o.transform.LookAt(at); cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, W, HH), W * i, HH * (ROWS - 1 - row)); RenderTexture.active = null;
                 }
-                if (++row >= ROWS) Save(); Told(hold + " " + mv.id);
+                if (++row >= ROWS) Save(); Told(hold + " " + mv.id); if (mv.hold.act == "submission") { Say("      grip: " + (inLoose * 100).ToString("0.0") + " cm " + looseWhat); if (inLoose > 0.03f) slipped.Add(mv.id + " " + (inLoose * 100).ToString("0") + " " + looseWhat); } inLoose = 0; looseWhat = "";
             }
-            Save(); Time.captureDeltaTime = 0; Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); cam.targetTexture = null; Destroy(o); Destroy(rt); P.grapple = null; lad.grapple = null; P.SetState("idle");
+            Save(); Time.captureDeltaTime = 0; Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); Check(id + ": every lock's got hold of what it should", slipped.Count == 0, slipped.Count + ": " + string.Join(", ", slipped)); slipped.Clear(); cam.targetTexture = null; Destroy(o); Destroy(rt); P.grapple = null; lad.grapple = null; P.SetState("idle");
             Check(id + ": every move from every hold comes out on its own button", wrong.Count == 0, done + " of " + tried + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : "")); ctx.areas.TakeOut(lad);
         }
 

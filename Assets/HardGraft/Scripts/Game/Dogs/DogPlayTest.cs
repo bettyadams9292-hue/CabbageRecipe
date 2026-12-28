@@ -127,6 +127,8 @@ namespace HardGraft.Game.Dogs
                 yield return Secs(0.1f);
             }
             Say($"\n{pass} passed, {fail} failed");
+            // Runs are many and there's no reload between them: what each leaves behind adds up.
+            { string Size<T>() where T : UnityEngine.Object { var all = Resources.FindObjectsOfTypeAll<T>(); long b = 0; foreach (var o in all) b += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o); return typeof(T).Name + " " + all.Length + " (" + b / 1048576 + " MB)"; } var free = Resources.UnloadUnusedAssets(); while (!free.isDone) yield return null; System.GC.Collect(); Say("memory: " + UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576 + " MB reserved, " + UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576 + " in use, script " + UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576 + ", graphics " + UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576 + "; " + Size<Mesh>() + ", " + Size<Texture2D>() + ", " + Size<RenderTexture>() + ", " + Size<Material>() + ", " + Size<AnimationClip>()); }
             Done();
         }
 

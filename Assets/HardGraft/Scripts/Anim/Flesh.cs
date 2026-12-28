@@ -44,16 +44,26 @@ namespace HardGraft.Anim
             public double give = 1;
             /// <summary>Hands that have hold of somebody and stay on them.</summary>
             public readonly bool[] grip = new bool[2];
+            /// <summary>An arm or leg that's as far as its joints go (left arm, right arm, left leg, right leg): it goes where the trunk goes, and it's the trunk that has to give.</summary>
+            public readonly bool[] held = new bool[4];
+            internal bool Held(int i) => i >= Elbow && (i < Hip || i >= Knee) && held[(i < Hip ? 0 : 2) + (i & 1)];
+            /// <summary>The piece of the trunk that moves when this one's pushed, or -1 for a limb that's free.</summary>
+            internal int Of(Piece q) => q.part >= 0 ? q.part : Held(q.b) ? q.b < Hip ? Chest : Pelvis : -1;
+            /// <summary>Lying down or doubled up there's more of the ribs, the hips and the tops of the legs in the way than stood up, metres.</summary>
+            public double spread; internal double Spread(Piece q) => q.part == Pelvis || q.part == Chest || q.a >= Hip && q.a < Knee ? spread : 0;
+            /// <summary>How far each hand goes round on its wrist, radians.</summary>
+            public readonly double[] wrist = { 1.29, 1.29 }; internal readonly double[] most = new double[2];
             /// <summary>From each ankle to the middle of its heel.</summary>
             public readonly D3[] heel = { new D3(0, -0.045, -0.05), new D3(0, -0.045, -0.05) };
             internal readonly List<Piece> pieces = new List<Piece>(); internal readonly D3[] mid = new D3[Parts]; internal readonly double[] bone = new double[Points]; internal bool fresh = true; internal D3 anchorWaist, anchorNeck; internal readonly D3[] loose = new D3[Points]; internal readonly bool[] planted = new bool[2];
+            internal double neckR = 0.05;
             /// <summary>How far in it still is, and how far anything's been moved, metres. For the tests.</summary>
             public double left, moved;
 
             public Man(Build b) => Set(b);
             public void Set(Build b)
             {
-                pieces.Clear();
+                pieces.Clear(); neckR = b.neck;
                 void T(string n, int part, int i, int zone) => pieces.Add(new Piece { name = n, part = part, la = new D3(-b.wide[i], b.up[i], b.fwd[i]), lb = new D3(b.wide[i], b.up[i], b.fwd[i]), ra = b.thick[i], rb = b.thick[i], zone = zone });
                 T("hips", Pelvis, 0, 0); T("belly", Pelvis, 1, 0); T("ribs", Chest, 2, 1); T("shoulders", Chest, 3, 1); T("nape", Chest, 4, 1);
                 pieces.Add(new Piece { name = "neck", part = Head, la = new D3(0, 0.02, -0.005), lb = new D3(0, 0.06, 0.01), ra = b.neck, rb = b.neck, zone = 2 });
@@ -105,8 +115,8 @@ namespace HardGraft.Anim
             internal D3 On(int part, D3 at) => joint[part] + to[part] + Sk.Apply(by[part], at - joint[part]);
             internal D3 Fixed(int part, D3 local) => On(part, joint[part] + Sk.Apply(turn[part], local));
             /// <summary>Where a point of a limb is: on the trunk, or wherever it's been pushed to.</summary>
-            internal D3 At(int i) => i < 2 ? On(Chest, p[i]) : i >= Hip && i < Hip + 2 ? On(Pelvis, p[i]) : now[i];
-            internal D3 A(Piece q) => q.part >= 0 ? Fixed(q.part, q.la) : q.heel ? now[q.a] + heel[q.a & 1] : At(q.a); internal D3 B(Piece q) => q.part >= 0 ? Fixed(q.part, q.lb) : At(q.b);
+            internal D3 At(int i) => i < 2 ? On(Chest, p[i]) : i >= Hip && i < Hip + 2 ? On(Pelvis, p[i]) : Held(i) ? On(i < Hip ? Chest : Pelvis, p[i]) : now[i];
+            internal D3 A(Piece q) => q.part >= 0 ? Fixed(q.part, q.la) : q.heel ? At(q.a) + heel[q.a & 1] : At(q.a); internal D3 B(Piece q) => q.part >= 0 ? Fixed(q.part, q.lb) : At(q.b);
         }
 
         // How easily pieces move and turn. A trunk weighs a lot, a hand nothing much.
@@ -135,13 +145,13 @@ namespace HardGraft.Anim
         /// <summary>What it takes to move that place on that piece that way.</summary>
         static double Weight(Man m, Piece q, double t, D3 at, D3 n)
         {
-            if (q.part >= 0) { var r = Sk.Cross(at - m.On(q.part, m.mid[q.part]), n); return m.give * (m.light[q.part] + m.twist[q.part] * Dot(r, r)); }
+            int on = m.Of(q); if (on >= 0) { var r = Sk.Cross(at - m.On(on, m.mid[on]), n); return m.give * (m.light[on] + m.twist[on] * Dot(r, r)); }
             return m.give * (Part(m, q.a) * (1 - t) * (1 - t) + Part(m, q.b) * t * t) + 1e-6;
         }
         static double Part(Man m, int i) => i < 2 ? m.light[Chest] : i >= Hip && i < Hip + 2 ? m.light[Pelvis] : i >= Ankle && m.planted[i & 1] ? 0.12 : Ease(i);
         static void Shove(Man m, Piece q, double t, D3 at, D3 by)
         {
-            by = by * m.give; if (q.part >= 0) { Push(m, q.part, at, by); return; }
+            by = by * m.give; int on = m.Of(q); if (on >= 0) { Push(m, on, at, by); return; }
             void One(int i, double k) { double w = Part(m, i) * k; if (i < 2) Push(m, Chest, m.At(i), by * k); else if (i >= Hip && i < Hip + 2) Push(m, Pelvis, m.At(i), by * k); else m.now[i] = m.now[i] + by * w; }
             One(q.a, 1 - t); One(q.b, t);
         }
@@ -166,8 +176,21 @@ namespace HardGraft.Anim
         }
         static void Length(Man m, int i, int j)
         {
-            var a = m.At(i); var b = m.At(j); var d = b - a; double l = Sk.Len(d); if (l < 1e-6) return; double wa = Part(m, i), wb = Part(m, j); double off = (l - m.bone[j]) / l / (wa + wb);
+            if (m.Held(j)) return; var a = m.At(i); var b = m.At(j); var d = b - a; double l = Sk.Len(d); if (l < 1e-6) return; double wa = Part(m, i), wb = Part(m, j); double off = (l - m.bone[j]) / l / (wa + wb);
             if (i < 2) Push(m, Chest, a, d * off); else if (i >= Hip && i < Hip + 2) Push(m, Pelvis, a, d * off); else m.now[i] = a + d * (off * wa); m.now[j] = b - d * (off * wb);
+        }
+
+        /// <summary>An elbow or a knee folds so far and no further (the calf's against the thigh), and a hand goes only so far round.</summary>
+        static void Fold(Man m, int i, int j, int k)
+        {
+            if (m.Held(k)) return; double x = m.bone[j], y = m.bone[k], least = Math.Sqrt(x * x + y * y - 2 * x * y * 0.875); var a = m.At(i); var c = m.At(k); var d = c - a; double l = Sk.Len(d); if (l >= least || l < 1e-6) return;
+            double wa = Part(m, i), wc = Part(m, k), off = (least - l) / l / (wa + wc); Push(m, i < 2 ? Chest : Pelvis, a, d * -off); m.now[k] = c + d * (off * wc);
+        }
+        static double Angle(D3 a, D3 b) => Math.Atan2(Sk.Len(Sk.Cross(a, b)), Dot(a, b));
+        static void Bend(Man m, int s)
+        {
+            if (m.held[s]) return; D3 e = m.now[Elbow + s], w = m.now[Wrist + s], h = m.now[Knuckle + s] - w, f = w - e; double by = Angle(f, h) - m.most[s]; if (by <= 0) return; var n = Sk.Cross(h, f); double l = Sk.Len(n); if (l < 1e-9) return;
+            var to = Sk.Apply(Around(n * (1 / l), by), h) - h; m.now[Knuckle + s] = m.now[Knuckle + s] + to * 0.55; m.now[Wrist + s] = w - to * 0.45;
         }
 
         struct Pair { public Man a, b; public Piece p, q; }
@@ -181,6 +204,34 @@ namespace HardGraft.Anim
             if (arm(p) && q.part >= 0 || arm(q) && p.part >= 0) return true; if (arm(p) && arm(q)) return p.zone != q.zone; if (arm(p) && leg(q) || arm(q) && leg(p)) return true; if (leg(p) && leg(q)) return (p.zone & 1) != (q.zone & 1) && (shin(p) || shin(q)); return false;
         }
 
+        // ---- what's got hold of what ----
+        struct Grab { public Pair c; public double slack; }
+        readonly List<Grab> grabs = new List<Grab>();
+        public void LetGo() => grabs.Clear();
+        static Piece Find(Man m, string name)
+        {
+            Piece P(int part, D3 at, double r) => new Piece { name = name, part = part, la = at, lb = at, ra = r, rb = r }; if (name == "throat") return P(Head, new D3(0, 0.045, m.neckR), 0.004); if (name == "scruff") return P(Head, new D3(0, 0.05, -m.neckR), 0.004);
+            foreach (var q in m.pieces) if (q.name == name) return q; int s = name.EndsWith("R") ? 1 : 0, at2 = name.Substring(0, name.Length - 1) switch { "shoulder" => Shoulder, "elbow" => Elbow, "wrist" => Wrist, "knee" => Knee, "heel" => Ankle, _ => -1 }; if (at2 < 0) return null;
+            double r2 = 0; foreach (var q in m.pieces) if (q.a == at2 + s) r2 = Math.Max(r2, q.ra); return new Piece { name = name, a = at2 + s, b = at2 + s, ra = r2, rb = r2, zone = at2 < Hip ? 5 + s : 9 + s };
+        }
+        /// <summary>That bit of a stays up against that bit of b (the nearest of them, where there's more than one). `k`: how firmly yet, 0 to 1. After the men are set and before Solve.</summary>
+        public void Hold(Man a, string p, Man b, string q, double k)
+        {
+            var x = Find(a, p); if (x == null) return; Piece best = null; double near = 1e9; for (int i = 0; i < Points; i++) { a.now[i] = a.p[i]; b.now[i] = b.p[i]; } foreach (var n in q.Split('|')) { var y = Find(b, n); if (y == null) continue; double d = -Deep(new Pair { a = a, b = b, p = x, q = y }, out _, out _, out _); if (d < near) { near = d; best = y; } } if (best == null) return;
+            grabs.Add(new Grab { c = new Pair { a = a, b = b, p = x, q = best }, slack = Math.Max(0, near) * (1 - k) });
+        }
+        static void Pull(Grab g)
+        {
+            var c = g.c; double gap = -Deep(c, out double u, out double v, out var d) - g.slack - 0.014 - c.a.Spread(c.p) - c.b.Spread(c.q); if (gap <= 0) return; double l = Sk.Len(d); if (l < 1e-4) return; var n = d * (1 / l);
+            var at = Sk.Lerp(c.a.A(c.p), c.a.B(c.p), u); var on = Sk.Lerp(c.b.A(c.q), c.b.B(c.q), v); double w = Weight(c.a, c.p, u, at, n) + Weight(c.b, c.q, v, on, n), s = -gap * 0.7 / w; Shove(c.a, c.p, u, at, n * s); Shove(c.b, c.q, v, on, n * -s);
+        }
+        /// <summary>For the tests: the furthest anything that should be touching is off as they stand, metres, and what.</summary>
+        public (double gap, string what) Loosest()
+        {
+            double most = 0; string what = ""; foreach (var g in grabs) { double d = -Deep(g.c, out _, out _, out _) - g.slack; if (d > most) { most = d; what = g.c.p.name + " off " + g.c.q.name; } } return (most, what);
+        }
+
+        internal string Gaps() { var s = new System.Text.StringBuilder(); foreach (var g in grabs) s.Append(g.c.p.name + ">" + g.c.q.name + " " + (-Deep(g.c, out _, out _, out _) * 100).ToString("0") + "  "); return s.ToString(); }
         /// <summary>Everybody who's near enough to touch, put right together. `dt`: since the last time.</summary>
         public void Solve(IReadOnlyList<Man> men, double dt, int rounds = 14)
         {
@@ -189,6 +240,7 @@ namespace HardGraft.Anim
             {
                 for (int k = 0; k < Parts; k++) m.mid[k] = k == Head ? m.joint[k] + Sk.Apply(m.turn[k], new D3(0, 0.11, 0.01)) : m.joint[k] + Sk.Apply(m.turn[k], new D3(0, k == Chest ? 0.18 : 0.05, 0));
                 for (int i = 0; i < After.Length; i++) for (int s = 0; s < 2; s++) m.bone[After[i] + s] = Sk.Len(m.p[After[i] + s] - m.p[Before[i] + s]);
+                for (int s = 0; s < 2; s++) m.most[s] = Math.Max(m.wrist[s], Angle(m.p[Wrist + s] - m.p[Elbow + s], m.p[Knuckle + s] - m.p[Wrist + s]) + 0.05);
                 for (int s = 0; s < 2; s++) m.planted[s] = m.p[Ankle + s].y - m.floor < 0.13 && m.p[Toe + s].y - m.floor < 0.07;
                 if (m.fresh) { m.fresh = false; for (int k = 0; k < Parts; k++) { m.by[k] = M3.Identity; m.to[k] = default; } Array.Clear(m.loose, 0, Points); }
                 // From where it was left, a little way back to how it's meant to be.
@@ -197,7 +249,7 @@ namespace HardGraft.Anim
             }
             for (int i = 0; i < men.Count; i++)
             {
-                var a = men[i]; for (int x = 0; x < a.pieces.Count; x++) for (int y = x + 1; y < a.pieces.Count; y++) if (Own(a.pieces[x], a.pieces[y])) Consider(a, a.pieces[x], a, a.pieces[y]);
+                var a = men[i]; for (int x = 0; x < a.pieces.Count; x++) for (int y = x + 1; y < a.pieces.Count; y++) if (Own(a.pieces[x], a.pieces[y]) && (a.Of(a.pieces[x]) < 0 || a.Of(a.pieces[x]) != a.Of(a.pieces[y]))) Consider(a, a.pieces[x], a, a.pieces[y]);
                 for (int j = i + 1; j < men.Count; j++) { var b = men[j]; if (Sk.Len(b.joint[0] - a.joint[0]) > 2.6) continue; foreach (var x in a.pieces) foreach (var y in b.pieces) Consider(a, x, b, y); }
             }
             for (int n = 0; n < rounds; n++)
@@ -209,13 +261,14 @@ namespace HardGraft.Anim
                     Unbend(m, Pelvis, Chest, m.joint[Chest], 0.05); Unbend(m, Chest, Head, m.joint[Head], 0.10);
                     Pin(m, Pelvis, Chest, m.joint[Chest]); Pin(m, Chest, Head, m.joint[Head]);
                     for (int i = 0; i < After.Length; i++) for (int s = 0; s < 2; s++) Length(m, Before[i] + s, After[i] + s);
+                    for (int s = 0; s < 2; s++) { Fold(m, Shoulder + s, Elbow + s, Wrist + s); Fold(m, Hip + s, Knee + s, Ankle + s); Bend(m, s); }
                 }
-                foreach (var c in pairs) Part(c, 1);
+                foreach (var g in grabs) Pull(g); foreach (var c in pairs) Part(c, 1);
                 foreach (var m in men) Ground(m);
             }
             foreach (var m in men)
             {
-                m.moved = 0; for (int i = 0; i < Points; i++) { m.loose[i] = m.now[i] - m.p[i]; if (i >= Elbow && (i < Hip || i >= Knee)) m.moved = Math.Max(m.moved, Sk.Len(m.loose[i])); else m.now[i] = m.At(i); }
+                m.moved = 0; for (int i = 0; i < Points; i++) { if (m.Held(i)) m.now[i] = m.At(i); m.loose[i] = m.now[i] - m.p[i]; if (i >= Elbow && (i < Hip || i >= Knee)) m.moved = Math.Max(m.moved, Sk.Len(m.loose[i])); else m.now[i] = m.At(i); }
                 for (int k = 0; k < Parts; k++) m.moved = Math.Max(m.moved, Sk.Len(m.to[k])); m.left = 0;
             }
             foreach (var c in pairs) { double d = Deep(c, out _, out _, out _); c.a.left = Math.Max(c.a.left, d); c.b.left = Math.Max(c.b.left, d); }
@@ -232,7 +285,7 @@ namespace HardGraft.Anim
         const double CLOTH = 0.012, FINGERS = 0.006;
         static void Part(Pair c, double k)
         {
-            double deep = Deep(c, out double u, out double v, out var d); if (c.a != c.b) deep += c.p.a >= Wrist && c.p.a < Hip || c.q.a >= Wrist && c.q.a < Hip ? FINGERS : CLOTH; if (deep <= 0) return; double l = Sk.Len(d); D3 n;
+            double deep = Deep(c, out double u, out double v, out var d); if (c.a != c.b) deep += c.a.Spread(c.p) + c.b.Spread(c.q) + (c.p.a >= Wrist && c.p.a < Hip || c.q.a >= Wrist && c.q.a < Hip ? FINGERS : CLOTH); if (deep <= 0) return; double l = Sk.Len(d); D3 n;
             if (l > 1e-4) n = d * (1 / l); else { n = Sk.Norm(c.a.joint[1] - c.b.joint[1], new D3(0, 1, 0)); }
             var at = Sk.Lerp(c.a.A(c.p), c.a.B(c.p), u); var on = Sk.Lerp(c.b.A(c.q), c.b.B(c.q), v); double w = Weight(c.a, c.p, u, at, n) + Weight(c.b, c.q, v, on, n); double s = deep * k / w; Shove(c.a, c.p, u, at, n * s); Shove(c.b, c.q, v, on, n * -s);
         }

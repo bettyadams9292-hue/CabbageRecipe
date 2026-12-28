@@ -42,7 +42,7 @@ namespace HardGraft.People
         void Wrist(int i, float most = 74)
         {
             if (!jointed) return; Transform b = chain[i, 1], c = chain[i, 2]; var fore = (c.position - b.position).normalized; var point = c.rotation * Quaternion.Inverse(chainRest[i, 2]) * new Vector3((i & 1) == 0 ? -1 : 1, 0, 0);
-            float bent = Vector3.Angle(fore, point); if (bent <= most) return; var round = Vector3.Cross(point, fore); if (round.sqrMagnitude < 1e-6f) return; c.rotation = Quaternion.AngleAxis(bent - most, round.normalized) * c.rotation;
+            float bent = Vector3.Angle(fore, point); if (bent <= most) return; var round = Vector3.Cross(point, fore); if (round.sqrMagnitude < 1e-6f) return; if (bent - most > 3) stopped = Mathf.Max(stopped, bent - most); c.rotation = Quaternion.AngleAxis(bent - most, round.normalized) * c.rotation;
         }
 
         /// <summary>A foot goes so far round on its ankle: past that it's the foot that comes round, as it does when you pivot.</summary>
@@ -50,7 +50,7 @@ namespace HardGraft.People
         {
             if (!jointed) return; var shin = chain[i, 1].rotation * Quaternion.Inverse(chainRest[i, 1]); var foot = Quaternion.Inverse(shin) * (chain[i, 2].rotation * Quaternion.Inverse(chainRest[i, 2])); var toe = foot * Vector3.forward;
             float dip = -Mathf.Asin(Mathf.Clamp(toe.y, -1, 1)) * Mathf.Rad2Deg, round = Mathf.Atan2(toe.x, toe.z) * Mathf.Rad2Deg; if (Mathf.Abs(dip) > 80) round = 0; float d = Mathf.Clamp(dip, -38, 66), r = Mathf.Clamp(round, -40, 40); if (Mathf.Abs(d - dip) < 0.1f && Mathf.Abs(r - round) < 0.1f) return;
-            var to = Quaternion.Euler(d, r, 0) * Vector3.forward; chain[i, 2].rotation = shin * Quaternion.FromToRotation(toe, to) * foot * chainRest[i, 2];
+            if (Mathf.Abs(d - dip) + Mathf.Abs(r - round) > 5) stopped = Mathf.Max(stopped, 5); var to = Quaternion.Euler(d, r, 0) * Vector3.forward; chain[i, 2].rotation = shin * Quaternion.FromToRotation(toe, to) * foot * chainRest[i, 2];
         }
 
         static float Over(float x, float lo, float hi) => x < lo ? lo - x : x > hi ? x - hi : 0;
@@ -67,7 +67,7 @@ namespace HardGraft.People
             ? (Over(s.a, -91, Mathf.Lerp(62, 15, Mathf.InverseLerp(0, -20, s.b))), Over(s.b, -52, 91), Over(s.roll, -100, 100))
             : (Mathf.Abs(s.b) < 70 ? Over(s.a, -30, 140) : 0, Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.InverseLerp(20, 70, s.a))), Over(s.roll, -58, 66));
 
-        readonly float[] swung = new float[12];
+        readonly float[] swung = new float[16];
         /// <summary>The elbow or knee swung round between the shoulder and the hand to where a body could have it, if it isn't: the least that does it. The hand or foot stays put.</summary>
         void Swivel(int i, int pass)
         {
@@ -86,7 +86,7 @@ namespace HardGraft.People
         }
         Transform bRibsOf, bHipsOf;
         /// <summary>How far anything had to be stopped short this time, degrees.</summary>
-        internal float stopped;
+        internal float stopped; internal readonly bool[] atEnd = new bool[4];
 
         /// <summary>What's wanted of a hand or foot can't be done from here however the elbow or knee goes: the arm or leg stops where the socket does, and the hand comes short.</summary>
         void Stop(int i, float give)
@@ -102,14 +102,14 @@ namespace HardGraft.People
                     turn = Quaternion.FromToRotation(line, trunk * d);
                 }
                 else if (bend > 12) turn = Quaternion.AngleAxis((s.roll > 0 ? -p.roll : p.roll) * outward * Mathf.InverseLerp(12, 25, bend), line);
-                a.rotation = turn * a.rotation; turn.ToAngleAxis(out float far, out _); stopped = Mathf.Max(stopped, Mathf.Min(far, 360 - far));
+                a.rotation = turn * a.rotation; turn.ToAngleAxis(out float far, out _); far = Mathf.Min(far, 360 - far); stopped = Mathf.Max(stopped, far); if (far > 0.7f) atEnd[i] = true;
             }
         }
 
         /// <summary>All four limbs as a body's go.</summary>
         void Jointed(bool fighting, int pass)
         {
-            if (!jointed) return; bRibsOf = U("Spine1"); bHipsOf = U("Hips"); if (fighting) Nape(); for (int i = 0; i < 4; i++) { if (fighting && pass < 2) Swivel(i, pass); else swung[pass * 4 + i] = 0; Hinge(i); if (fighting) Stop(i, pass == 0 ? 0 : pass == 1 ? 5 : 9); } if (fighting) { Wrist(0, Mathf.Lerp(74, 14, stiff[0])); Wrist(1, Mathf.Lerp(74, 14, stiff[1])); Ankle(2); Ankle(3); }
+            if (!jointed) return; bRibsOf = U("Spine1"); bHipsOf = U("Hips"); if (fighting) Nape(); for (int i = 0; i < 4; i++) { if (fighting && pass < 2) Swivel(i, pass); else swung[pass * 4 + i] = 0; Hinge(i); if (fighting) Stop(i, pass == 0 ? 0 : pass == 1 ? 4 : 6.5f); } if (fighting) { Wrist(0, Mathf.Lerp(74, 14, stiff[0])); Wrist(1, Mathf.Lerp(74, 14, stiff[1])); Ankle(2); Ankle(3); }
         }
 
         /// <summary>How much of a bend a spine has in it: the whole of it if it's within what a back or a neck does, or that share of it.</summary>

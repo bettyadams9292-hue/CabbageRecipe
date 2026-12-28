@@ -13,6 +13,7 @@ namespace HardGraft.Anim
     ///   =name mirror of  another, left for right
     ///   0.4 hips x y z  turn yaw pitch roll  spine yaw pitch roll  look x y z  lh x y z  le x y z  lf x z yaw heel  la x y z yaw toe  lk x y z
     ///
+    ///   touch 0.6 forearmR>throat handL>own.wristR   from then on that bit of them stays up against that bit of the other one (own.: of themselves), however big either is
     ///   0 as mount       just as they are at the start of that one (the same half of it, or say which: as guard/a; over: rolled right over, now measured from the other one's end), then whatever's said after
     ///
     /// Times go 0 (starts) to 1 (lands) to 2 (over); a hold that's kept up goes round in its own seconds. Metres in the
@@ -33,7 +34,7 @@ namespace HardGraft.Anim
         public sealed class Seq
         {
             public string name; public bool held, mirror; public double gap = GAP; public double length = 2; public bool loops;
-            internal readonly List<Key> keys = new List<Key>(); internal double[][] slope; internal Seq of; internal double[][] clear;
+            internal readonly List<Key> keys = new List<Key>(); internal double[][] slope; internal readonly List<(double from, string p, string q)> touch = new List<(double, string, string)>(); internal Seq of; internal double[][] clear;
         }
 
         static readonly Dictionary<string, Seq> seqs = new Dictionary<string, Seq>();
@@ -66,7 +67,7 @@ namespace HardGraft.Anim
                     for (int i = 1; i < w.Length; i++) { if (w[i] == "mirror") { alias.Add((s.name, w[++i])); } else if (w[i] == "loop") s.loops = true; }
                     continue;
                 }
-                if (s == null) continue; Read(s, w);
+                if (s == null) continue; if (w[0] == "touch") { for (int i = 2; i < w.Length; i++) { int c = w[i].IndexOf('>'); s.touch.Add((D(w[1]), w[i].Substring(0, c), w[i].Substring(c + 1))); } continue; } Read(s, w);
             }
             foreach (var (name, of) in alias) if (seqs.TryGetValue(of, out var o)) { var m = seqs[name]; m.mirror = true; m.of = o; m.gap = o.gap; m.length = o.length; m.loops = o.loops; m.keys.AddRange(o.keys); }
             Room();
@@ -300,6 +301,21 @@ namespace HardGraft.Anim
         {
             var s = Get(name); if (s == null || s.keys.Count == 0) return 0; At(s, t, out int i, out double x); if (s.mirror) hand = 1 - hand; int c = hand == 0 ? Lh : Rh;
             var k = s.keys[x > 0.5 && i + 1 < s.keys.Count ? i + 1 : i]; return k.mode[hand] == On ? 1 : k.mode[hand] == World && k.v[c + 1] < 0.14 ? 2 : 0;
+        }
+
+        static readonly string[] On2 = { "head|face", "neck|nape", "ribs|shoulders", "hips|belly", "shoulderL|upperarmL", "shoulderR|upperarmR", "elbowL", "elbowR", "wristL", "wristR", "thighL|hips", "thighR|hips", "kneeL", "kneeR", "ankleL", "ankleR", "ribs|shoulders|nape|belly" };
+        static string Other(string s) { var c = s.Split('|'); for (int i = 0; i < c.Length; i++) c[i] = c[i].EndsWith("L") ? c[i].Substring(0, c[i].Length - 1) + "R" : c[i].EndsWith("R") ? c[i].Substring(0, c[i].Length - 1) + "L" : c[i]; return string.Join("|", c); }
+        /// <summary>What of theirs is up against what of the other one just then: what's written, and whatever a hand's got hold of.</summary>
+        public static void Touches(string name, double t, List<(string p, string q, bool own)> into)
+        {
+            into.Clear(); var s = Get(name); if (s == null || s.keys.Count == 0) return; var from = s.of ?? s; bool l = false, r = false;
+            foreach (var (at, p, q) in from.touch) { if (t < at) continue; bool own = q.StartsWith("own."); string b = own ? q.Substring(4) : q, a = p; if (s.mirror) { a = Other(a); b = Other(b); } if (a == "handL") l = true; if (a == "handR") r = true; into.Add((a, b, own)); }
+            At(s, t, out int i, out double x); var k = s.keys[x > 0.5 && i + 1 < s.keys.Count ? i + 1 : i];
+            for (int h = 0; h < 2; h++)
+            {
+                int w = s.mirror ? 1 - h : h; if (h == 0 ? l : r) continue; if (k.mode[w] != On) continue; int c = w == 0 ? Lh : Rh, part = k.part[w]; double far = Math.Sqrt(k.v[c] * k.v[c] + k.v[c + 1] * k.v[c + 1] + k.v[c + 2] * k.v[c + 2]); if (far > (part < 4 || part == 16 ? 0.24 : 0.11)) continue;
+                into.Add((h == 0 ? "handL" : "handR", s.mirror ? Other(On2[part]) : On2[part], false));
+            }
         }
 
         /// <summary>The same body in the same place, for someone whose own spot is x, z from where it's measured, turned by yaw degrees.</summary>
