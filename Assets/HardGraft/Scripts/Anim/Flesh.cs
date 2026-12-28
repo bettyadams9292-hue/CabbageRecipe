@@ -90,6 +90,8 @@ namespace HardGraft.Anim
                 double best = 1e9, down = 0; string name = ""; foreach (var q in pieces) { D3 F(D3 l) => joint[q.part] + Sk.Apply(turn[q.part], l); D3 a = q.part >= 0 ? F(q.la) : q.heel ? p[q.a] + heel[q.a & 1] : p[q.a], b = q.part >= 0 ? F(q.lb) : p[q.b]; Near(at, at, a, b, out _, out double v); double l = Sk.Len(at - Sk.Lerp(a, b, v)) - (q.ra + (q.rb - q.ra) * v); if (l < best) { best = l; name = q.name; down = v; } } return (best, name, down);
             }
             /// <summary>For the tests: how far a place on an arm is from the middle of somebody's face, as posed and as it ends up.</summary>
+            /// <summary>For the tests: how far the lowest of the hips and thighs is off the floor.</summary>
+            public double Lowest() { double low = 9; foreach (var q in pieces) if (q.part == Pelvis || q.a >= Hip && q.a < Knee) low = Math.Min(low, Math.Min(A(q).y - q.ra, B(q).y - q.rb)); return low - (double.IsNegativeInfinity(floor) ? 0 : floor); }
             public (double posed, double shown) ToFace(int point, Man other) { foreach (var q in other.pieces) if (q.name == "face") { var m = Sk.Lerp(q.la, q.lb, 0.5); return (Sk.Len(p[point] - other.joint[Head] - Sk.Apply(other.turn[Head], m)), Sk.Len(At(point) - other.Fixed(Head, m))); } return (9, 9); }
             /// <summary>Not carrying on from anything: somebody new, or put somewhere else.</summary>
             public void Fresh() => fresh = true;
@@ -204,6 +206,15 @@ namespace HardGraft.Anim
             if (arm(p) && q.part >= 0 || arm(q) && p.part >= 0) return true; if (arm(p) && arm(q)) return p.zone != q.zone; if (arm(p) && leg(q) || arm(q) && leg(p)) return true; if (leg(p) && leg(q)) return (p.zone & 1) != (q.zone & 1) && (shin(p) || shin(q)); return false;
         }
 
+        /// <summary>A waist or a neck goes so far and no further: what's past it comes off both ends of it. `share`: how much of that the lower one takes.</summary>
+        static void Limit(Man m, int a, int b, D3 about, double twist, double fwd, double back, double lean, double share)
+        {
+            M3 A = Sk.Mul(m.by[a], m.turn[a]), B = Sk.Mul(m.by[b], m.turn[b]), r = Sk.Mul(Sk.Transpose(A), B); double tr = r.a0 + r.a4 + r.a8; double t = 2 * Math.Atan2(r.a2 - r.a6, Math.Max(1e-6, 1 + tr)), side = Math.Asin(Math.Max(-1, Math.Min(1, r.a1))), bent = Math.Abs(side) < 1.3 ? Math.Atan2(r.a7, r.a4) : 0;
+            double Off(double x, double lo, double hi) => x < lo ? x - lo : x > hi ? x - hi : 0; double et = Off(t, -twist, twist) * 0.7, es = Off(side, -lean, lean) * 0.7, eb = Off(bent, -back, fwd) * 0.7; if (et == 0 && es == 0 && eb == 0) return; var at = m.On(b, about);
+            D3 X(M3 q) => new D3(q.a0, q.a3, q.a6); D3 Y(M3 q) => new D3(q.a1, q.a4, q.a7); D3 Z(M3 q) => new D3(q.a2, q.a5, q.a8); var tip = Z(A) * es + X(A) * -eb; Turn(m, b, at, (Y(B) * -et + tip) * (1 - share)); Turn(m, a, at, (Y(A) * et + tip * -1) * share);
+        }
+        const double DEG = Math.PI / 180;
+
         // ---- what's got hold of what ----
         struct Grab { public Pair c; public double slack; }
         readonly List<Grab> grabs = new List<Grab>();
@@ -257,8 +268,9 @@ namespace HardGraft.Anim
                 double pull = n < rounds - 4 ? 0.07 : 0;
                 foreach (var m in men)
                 {
-                    m.Room(); if (pull > 0) { for (int i = 0; i < Points; i++) m.now[i] = m.now[i] + (Along(m, i) - m.now[i]) * pull; }
+                    m.Room(); Settle(m); if (pull > 0) { for (int i = 0; i < Points; i++) m.now[i] = m.now[i] + (Along(m, i) - m.now[i]) * pull; }
                     Unbend(m, Pelvis, Chest, m.joint[Chest], 0.05); Unbend(m, Chest, Head, m.joint[Head], 0.10);
+                    Limit(m, Pelvis, Chest, m.joint[Chest], 50 * DEG, 90 * DEG, 37 * DEG, 42 * DEG, 0.5); Limit(m, Chest, Head, m.joint[Head], 77 * DEG, 60 * DEG, 58 * DEG, 45 * DEG, 0.15);
                     Pin(m, Pelvis, Chest, m.joint[Chest]); Pin(m, Chest, Head, m.joint[Head]);
                     for (int i = 0; i < After.Length; i++) for (int s = 0; s < 2; s++) Length(m, Before[i] + s, After[i] + s);
                     for (int s = 0; s < 2; s++) { Fold(m, Shoulder + s, Elbow + s, Wrist + s); Fold(m, Hip + s, Knee + s, Ankle + s); Bend(m, s); }
@@ -288,6 +300,11 @@ namespace HardGraft.Anim
             double deep = Deep(c, out double u, out double v, out var d); if (c.a != c.b) deep += c.a.Spread(c.p) + c.b.Spread(c.q) + (c.p.a >= Wrist && c.p.a < Hip || c.q.a >= Wrist && c.q.a < Hip ? FINGERS : CLOTH); if (deep <= 0) return; double l = Sk.Len(d); D3 n;
             if (l > 1e-4) n = d * (1 / l); else { n = Sk.Norm(c.a.joint[1] - c.b.joint[1], new D3(0, 1, 0)); }
             var at = Sk.Lerp(c.a.A(c.p), c.a.B(c.p), u); var on = Sk.Lerp(c.b.A(c.q), c.b.B(c.q), v); double w = Weight(c.a, c.p, u, at, n) + Weight(c.b, c.q, v, on, n); double s = deep * k / w; Shove(c.a, c.p, u, at, n * s); Shove(c.b, c.q, v, on, n * -s);
+        }
+        /// <summary>Whoever's sat or lying on the floor has their whole weight on it: they're pushed along it sooner than up off it.</summary>
+        static void Settle(Man m)
+        {
+            if (double.IsNegativeInfinity(m.floor)) return; double low = m.joint[Pelvis].y - m.floor; if (low > 0.30) return; double k = 0.35 * Math.Min(1, (0.30 - low) / 0.08); double up = m.to[Pelvis].y; if (up <= 0) return; m.to[Pelvis] = m.to[Pelvis] - new D3(0, up * k, 0);
         }
         static void Ground(Man m)
         {

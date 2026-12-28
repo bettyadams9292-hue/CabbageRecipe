@@ -55,7 +55,8 @@ const T = [
   ['mount_back', 'Take the Back', 'mount', 'lk lk:away', 'shift', '34/2/8', 0, 8, 'b2 w2 s4', { to: 'back' }],
   ['americana', 'Americana', 'mount', 'hk', 'submission', '26/2/4', 0, 13, 'b1 s4 r5 k5 m5', { power: .95 }],
   ['neck_crank', 'Neck Crank', 'mount', 'hk:away', 'submission', '20/2/4', 0, 13, 's2', { power: .8 }],
-  ['armbar', 'Armbar', 'mount knee', 'hk:side', 'submission', '40/2/4', 0, 15, 'b2 w4', { power: 1.2 }],
+  ['armbar', 'Armbar', 'mount', 'hk:side', 'submission', '40/2/4', 0, 15, 'b2 w4', { power: 1.2 }],
+  ['armbar_knee', 'Armbar', 'knee', 'hk:side', 'submission', '40/2/4', 0, 15, 'b2 w4', { power: 1.2 }],
   ['arm_triangle', 'Arm Triangle', 'mount', 'hk:toward', 'submission', '34/2/4', 0, 15, 'b3 w3', { power: 1.1, choke: 1 }],
   ['ezekiel', 'Ezekiel Choke', 'mount', 'hk:away', 'submission', '24/2/4', 0, 13, 'b4', { power: 1, choke: 1 }],
   // across their chest

@@ -27,7 +27,7 @@ namespace HardGraft.People
         /// <summary>Not by the pieces it was worked out with, but by the bodies as they're drawn: each point of one against the nearest bit of the other's surface.</summary>
         static (float, int, string) Through(HumanRigView x, HumanRigView y)
         {
-            var a = Everyone.Find(b => b.rig == x); var c = Everyone.Find(b => b.rig == y); if (a == null || c == null) return (0, 0, "nobody"); var one = In(a, c, false); var two = In(a, c, true); return one.Item1 > two.Item1 ? (one.Item1, one.Item2 + two.Item2, "a's " + one.Item3 + solid) : (two.Item1, one.Item2 + two.Item2, "b's " + two.Item3 + solid);
+            var a = Everyone.Find(b => b.rig == x); var c = Everyone.Find(b => b.rig == y); if (a == null || c == null) return (0, 0, "nobody"); var one = In(a, c, false); var two = In(a, c, true); float Low(int s, float floor) { float low = 9; for (int i = 0; i < sv[s].Count; i++) { string n = sw[s][i]; if (sv[s][i].y < low && (n.StartsWith("Hips") || n.StartsWith("Spine") || n.StartsWith("LowerBack") || n.Contains("UpLeg"))) low = sv[s][i].y; } return low - floor; } PeopleBridge.Seat = (Low(0, x.transform.position.y), Low(1, y.transform.position.y)); return one.Item1 > two.Item1 ? (one.Item1, one.Item2 + two.Item2, "a's " + one.Item3 + solid) : (two.Item1, one.Item2 + two.Item2, "b's " + two.Item3 + solid);
         }
         sealed class Worn { public int[] pick; public byte[] bone; public string[] names; }
         static readonly Dictionary<Mesh, Worn> worn = new Dictionary<Mesh, Worn>(); static readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>();
