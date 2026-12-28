@@ -104,6 +104,8 @@ namespace HardGraft.People
                 switch ((string)j["do"])
                 {
                     case "index": return ClothesMaker.Index();
+                    case "letgo": return PeopleMemory.LetGo();
+                    case "pack": return PeopleMemory.Pack((float?)j["seconds"] ?? 30, (int?)j["most"] ?? 99);
                     case "clothes": return ClothesMaker.Make();
                     case "hides": return ClothesMaker.Hides();
                     case "layers": return Layers(Appearance.Sanitise(j["look"] as JObject));

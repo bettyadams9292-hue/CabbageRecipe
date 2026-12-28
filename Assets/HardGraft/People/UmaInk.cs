@@ -247,6 +247,12 @@ namespace HardGraft.People
         }
 
         /// <summary>A body keeps its own finished skin, so a sheet nobody has asked for lately can go.</summary>
+        /// <summary>Every painted sheet gone: play has stopped, and nobody's wearing them.</summary>
+        public static void Empty()
+        {
+            foreach (var s in sheets.Values) foreach (var o in new Object[] { s.picture, s.second, s.asset }) if (o != null) DestroyImmediate(o);
+            sheets.Clear();
+        }
         static void Trim()
         {
             while (sheets.Count > Keep)

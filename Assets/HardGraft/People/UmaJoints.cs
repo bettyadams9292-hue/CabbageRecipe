@@ -120,14 +120,25 @@ namespace HardGraft.People
         Quaternion Own(int i, int k) => Quaternion.Inverse(k == 0 ? U(i < 2 ? "Spine1" : "Hips").rotation : chain[i, k - 1].rotation) * chain[i, k].rotation;
         static readonly float[] Rate = { 380, 560, 760 };
         Vector3 askP, offP; Quaternion askR, offR = Quaternion.identity, ribAsk, headAsk, ribWas, headWas; float ribFree, headFree;
+        // How fast the hips are being moved, metres a second, and how fast they, the back and the neck are being turned, degrees, over and above the pose.
+        Vector3 paceHips; float turnHips, turnBack, turnNeck;
+        /// <summary>The next step of a turn that long, in degrees: it gathers speed and brakes.</summary>
+        static float Turned(float far, ref float pace, float gather, float top, float real) { float gain = gather * real * real, was = pace * real, may = Mathf.Min(far, top * real, Mathf.Sqrt(2 * gain * far) + gain * 0.5f); may = Mathf.Min(far, Mathf.Clamp(may, was - gain * 1.3f, was + gain * 1.3f)); pace = may / real; return may; }
         /// <summary>A body that's pushed gives way as a weight does: so far in a moment, and back the same.</summary>
         bool Trunk(float dt, bool on)
         {
             Transform hips = U("Hips"), low = U("LowerBack"), mid = U("Spine"), ribs = U("Spine1"), neck = U("Neck"), head = U("Head"); if (low == null || mid == null || neck == null) return false; bool late = false;
             var p = hips.position - askP; var r = hips.rotation * Quaternion.Inverse(askR); var back = Quaternion.Inverse(hips.rotation) * ribs.rotation; var nod = Quaternion.Inverse(ribs.rotation) * head.rotation;
-            if (on)
+            if (on && Scrapping)
             {
-                var q = Vector3.MoveTowards(offP, p, 2.4f * dt); if (q != p) { late = true; p = q; } if (Quaternion.Angle(offR, r) > 240 * dt) { late = true; r = Quaternion.RotateTowards(offR, r, 240 * dt); }
+                float real = Mathf.Clamp(Time.deltaTime, 0.008f, 0.034f); var q = offP + Go(p - offP, ref paceHips, 0.7f, real); if ((q - p).sqrMagnitude > 1e-8f) { late = true; p = q; }
+                float far = Quaternion.Angle(offR, r), go = Turned(far, ref turnHips, 12000, 500, real); if (go < far - 0.01f) { late = true; r = Quaternion.RotateTowards(offR, r, go); }
+                far = Quaternion.Angle(ribWas, back); go = ribFree + Turned(Mathf.Max(0, far - ribFree), ref turnBack, 12000, 500, real); if (go < far - 0.01f) { late = true; back = Quaternion.RotateTowards(ribWas, back, go); }
+                far = Quaternion.Angle(headWas, nod); go = headFree + Turned(Mathf.Max(0, far - headFree), ref turnNeck, 30000, 800, real); if (go < far - 0.01f) { late = true; nod = Quaternion.RotateTowards(headWas, nod, go); }
+            }
+            else if (on)
+            {
+                paceHips = Vector3.zero; turnHips = turnBack = turnNeck = 0; var q = Vector3.MoveTowards(offP, p, 2.4f * dt); if (q != p) { late = true; p = q; } if (Quaternion.Angle(offR, r) > 240 * dt) { late = true; r = Quaternion.RotateTowards(offR, r, 240 * dt); }
                 if (Quaternion.Angle(ribWas, back) > ribFree + 240 * dt) { late = true; back = Quaternion.RotateTowards(ribWas, back, ribFree + 240 * dt); } if (Quaternion.Angle(headWas, nod) > headFree + 420 * dt) { late = true; nod = Quaternion.RotateTowards(headWas, nod, headFree + 420 * dt); }
             }
             offP = p; offR = r; ribWas = back; headWas = nod; if (!late) return false;

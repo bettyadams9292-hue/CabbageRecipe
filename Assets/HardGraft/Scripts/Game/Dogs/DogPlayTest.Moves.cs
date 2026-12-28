@@ -60,8 +60,8 @@ namespace HardGraft.Game.Dogs
 
         IEnumerator Moves()
         {
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(2);
-            ctx.world.cameraRig.yaw = Mathf.Atan2(ctx.areas.HereFrame.World(10, 0).x - ctx.areas.HereFrame.World(0, 0).x, ctx.areas.HereFrame.World(10, 0).z - ctx.areas.HereFrame.World(0, 0).z) * Mathf.Rad2Deg;
+            Fresh(); yield return Secs(2);
+            ctx.world.cameraRig.yaw = Along;
             var still = new Gait(); yield return Watch("standing", 1.5f, still);
             var start = new Gait(); Press(Key.W); yield return Watch("setting off", 0.6f, start);
             var walk = new Gait(); yield return Watch("walking", 2.5f, walk); yield return Picture("moves-walk");
@@ -79,10 +79,10 @@ namespace HardGraft.Game.Dogs
             var fall = new Gait(); P.EnterHitReaction("knockdown", 30); yield return Watch("going down and getting up", 3f, fall, () => { P.vitals.health = P.vitals.MaxHealth; });
             // A jab goes from folded to straight in four steps of the game: that alone is most of 80 degrees in one.
             foreach (var (n, g, most) in new[] { ("throwing", throwing, 80f), ("being hit", taking, 60f), ("falling", fall, 60f) }) Check("no snapping " + n, g.snap < most, g.snap.ToString("0") + "°, " + g.snapAt);
-            ctx.areas.TakeOut(foe); yield return Secs(1);
+            Out(foe); yield return Secs(1);
 
             // A strip of each, from the side, to be looked at.
-            ctx.areas.Arrive("t1d1", "", false); yield return Secs(1.5f);
+            Fresh(); yield return Secs(1.5f);
             yield return Strip("walk", 0.09f, () => Press(Key.W), 0.8f); Release(Key.W);
             yield return Strip("stop", 0.06f, null, 0);
             Press(Key.W); yield return Secs(0.06f); Release(Key.W); yield return Secs(0.06f); yield return Strip("run", 0.06f, () => Press(Key.W), 0.8f); Release(Key.W); yield return Secs(1);
@@ -96,8 +96,8 @@ namespace HardGraft.Game.Dogs
         /// <summary>Standing, setting off, stopping and turning, in strips to be looked at.</summary>
         IEnumerator Strides()
         {
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
-            ctx.world.cameraRig.yaw = Mathf.Atan2(ctx.areas.HereFrame.World(10, 0).x - ctx.areas.HereFrame.World(0, 0).x, ctx.areas.HereFrame.World(10, 0).z - ctx.areas.HereFrame.World(0, 0).z) * Mathf.Rad2Deg;
+            Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            ctx.world.cameraRig.yaw = Along;
             yield return Strip("stand-front", 0.7f, null, 0.5f, true); yield return Strip("stand-side", 0.7f, null, 0);
             yield return Strip("start", 0.07f, () => Press(Key.W), 0); yield return Secs(0.6f); yield return Strip("walk-front", 0.09f, null, 0, true); yield return Strip("walk-side", 0.09f, null, 0);
             Release(Key.W); yield return Strip("stop", 0.07f, null, 0); yield return Secs(1);
@@ -113,7 +113,7 @@ namespace HardGraft.Game.Dogs
         /// </summary>
         IEnumerator Strikes(string id)
         {
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var st = GameData.Combat.Style(id); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { [id] = 5 }; var lad = Lad(1.0f); { var a = ctx.world.Actors.First(x => x.fighter == lad); a.drive = _ => new CommandFrame(); } yield return Secs(1.5f); var spot = P.pos; var ahead = P.fwd;
             var keys = new Dictionary<string, Key> { ["lp"] = Key.J, ["hp"] = Key.I, ["lk"] = Key.K, ["hk"] = Key.L }; int landed = 0, thrown = 0; var wrong = new List<string>();
             var list = new List<(string button, string way, bool special, string move)>();
@@ -132,7 +132,7 @@ namespace HardGraft.Game.Dogs
             }
             Time.captureDeltaTime = 0; Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through));
             Check(id + ": every button and direction throws its own move, and it lands", wrong.Count == 0, landed + " of " + thrown + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : ""));
-            ctx.areas.TakeOut(lad);
+            Out(lad);
         }
 
         /// <summary>One of every kind of blow, and what it does to whoever it lands on: "reacts" on their feet, "reacts:ko" as the last one, "/" and move ids for only those.</summary>
@@ -140,26 +140,26 @@ namespace HardGraft.Game.Dogs
         {
             bool ko = part.Contains(":ko"), up = part.Contains(":guard"); int cut = part.IndexOf('/'); var ids = cut > 0 ? part.Substring(cut + 1).Split('+') : ko ? new[] { "boxing_cross", "boxing_uppercut", "boxing_hook", "boxing_rear_hook", "boxing_overhand", "street_gut_punch", "boxing_liver_shot", "muay_thai_roundhouse", "kickboxing_low_kick", "karate_sweep", "muay_thai_teep" }
                 : new[] { "boxing_jab", "boxing_uppercut", "boxing_hook", "boxing_rear_hook", "boxing_overhand", "street_headbutt", "street_gut_punch", "boxing_liver_shot", "muay_thai_roundhouse", "muay_thai_knee", "muay_thai_teep", "street_shove", "kickboxing_low_kick", "kickboxing_inside_kick", "kickboxing_calf_kick", "bjj_oblique", "street_low_blow" };
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var spot = P.pos; var ahead = P.fwd; Fighter lad = null; var wrong = new List<string>(); through.Clear(); P.unlockSpecials = true;
             foreach (var id in ids)
             {
                 string sid = GameData.Combat.Styles.Keys.First(k => id.StartsWith(k + "_")); var st = GameData.Combat.Style(sid); var mv = st.Move(id); if (mv == null) { wrong.Add(id + " isn't there"); continue; } P.primaryStyle = st; P.secondaryStyle = null; P.styleLevels = new Dictionary<string, int> { [sid] = 5 };
-                if (lad == null || ko) { if (lad != null) ctx.areas.TakeOut(lad); lad = Lad(1.0f); var held = lad; ctx.world.Actors.First(x => x.fighter == held).drive = _ => new CommandFrame { Block = up }; inWith = lad; yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == held).human) != null, 20); yield return Secs(0.8f); }
+                if (lad == null || ko) { if (lad != null) Out(lad); lad = Lad(1.0f); var held = lad; ctx.world.Actors.First(x => x.fighter == held).drive = _ => new CommandFrame { Block = up }; inWith = lad; yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == held).human) != null, 20); yield return Secs(0.8f); }
                 Time.captureDeltaTime = 1 / 60f; yield return Until(() => P.IsFree && lad.IsFree, 4); float gap = Mathf.Max(0.62f, mv.reach + mv.lunge * 0.7f);
                 P.pos = spot; P.fwd = ahead; lad.pos = new V3(spot.x + ahead.x * gap, spot.y, spot.z + ahead.z * gap); lad.fwd = ahead * -1; lad.vel = default; P.vel = default; lad.SetState("idle"); P.vitals.stamina = P.vitals.MaxStamina; lad.vitals.health = ko ? 1 : lad.vitals.MaxHealth; for (int i = 0; i < 15; i++) yield return null;
                 int was = lad.hitSeq; P.StartMoveById(id, ctx.world.Sim.frame, ctx.world.Sim.bus); See(); for (int i = 0; i < 70 && lad.hitSeq == was; i++) yield return null;
                 if (lad.hitSeq == was) { wrong.Add(id + " missed"); continue; } string how = lad.lastHit.how, then = lad.state; yield return Strip("react-" + (ko ? "ko-" : up ? "guard-" : "") + id, ko ? 0.13f : 0.075f, null, 0, false, lad); Say("  " + id + ": " + how + ", " + then); Told(id); Time.captureDeltaTime = 0;
                 if (ko && lad.state != "ko") wrong.Add(id + " didn't put them down");
             }
-            Time.captureDeltaTime = 0; Check("every blow lands and is felt", wrong.Count == 0, string.Join(", ", wrong)); Check("nobody inside anybody while they're hit", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); if (lad != null) ctx.areas.TakeOut(lad);
+            Time.captureDeltaTime = 0; Check("every blow lands and is felt", wrong.Count == 0, string.Join(", ", wrong)); Check("nobody inside anybody while they're hit", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); if (lad != null) Out(lad);
         }
 
         /// <summary>How much of what's drawn of people sticks out of the shapes that keep them out of one another.</summary>
         IEnumerator PokingOut()
         {
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1); Say("  you" + HardGraft.Game.Look.PeopleBridge.Poking(ctx.world.Actors.First(x => x.fighter == P).human));
-            for (int i = 0; i < 3; i++) { var lad = Lad(1.2f + i); var a = ctx.world.Actors.First(x => x.fighter == lad); a.drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(a.human) != null, 20); yield return Secs(1); Say("  " + lad.name + HardGraft.Game.Look.PeopleBridge.Poking(a.human)); ctx.areas.TakeOut(lad); }
+            Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1); Say("  you" + HardGraft.Game.Look.PeopleBridge.Poking(ctx.world.Actors.First(x => x.fighter == P).human));
+            for (int i = 0; i < 3; i++) { var lad = Lad(1.2f + i); var a = ctx.world.Actors.First(x => x.fighter == lad); a.drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(a.human) != null, 20); yield return Secs(1); Say("  " + lad.name + HardGraft.Game.Look.PeopleBridge.Poking(a.human)); Out(lad); }
         }
 
         // How far into one another they've been since this was last told.
@@ -209,7 +209,7 @@ namespace HardGraft.Game.Dogs
         IEnumerator InHolds(string which)
         {
             var bits = which.Split('/'); string id = bits[0]; bool subs = bits.Length > 1 && bits[1] == "subs"; var only = bits.Length > 1 && !subs ? bits[1].Split('+') : GameData.Combat.Holds.holds.Keys.ToArray(); var H = GameData.Combat.Holds;
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var st = GameData.Combat.Style(id); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { [id] = 5 }; var lad = Lad(1.0f); ctx.world.Actors.First(x => x.fighter == lad).drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == lad).human) != null, 20); yield return Secs(0.5f);
             inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; var spot = P.pos; var ahead = P.fwd; var bus = ctx.world.Sim.bus; int done = 0, tried = 0; var wrong = new List<string>(); var jolts = new Jolts(P, lad, f => ctx.world.Actors.First(x => x.fighter == f).human); var jumpy = new List<string>();
             const int W = 330, HH = 270, N = 7; Texture2D sheet = null; int row = 0, page = 0; const int ROWS = 7; var rt = new RenderTexture(W, HH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
@@ -246,13 +246,13 @@ namespace HardGraft.Game.Dogs
                 if (++row >= ROWS) Save(); Told(hold + " " + mv.id); Say($"      jolt {jolts.most * 100:0} cm a frame, {jolts.worst} (before they were put clear {jolts.own * 100:0}), {jolts.over} over 8; elbows and knees {jolts.mid * 100:0} {jolts.midWorst}"); if (jolts.most > 0.08f) jumpy.Add(mv.id + " " + (jolts.most * 100).ToString("0") + "/" + (jolts.own * 100).ToString("0") + " " + jolts.worst); if (mv.hold.act == "submission") { var seat = HardGraft.Game.Look.PeopleBridge.Seat; Say("      grip: " + (inLoose * 100).ToString("0.0") + " cm " + looseWhat + $"; off the floor: you {seat.a * 100:0.0}, them {seat.b * 100:0.0} cm"); if (inLoose > 0.03f) slipped.Add(mv.id + " " + (inLoose * 100).ToString("0") + " " + looseWhat); } inLoose = 0; looseWhat = "";
             }
             Save(); Time.captureDeltaTime = 0; Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); Check(id + ": every lock's got hold of what it should", slipped.Count == 0, slipped.Count + ": " + string.Join(", ", slipped)); slipped.Clear(); Check(id + ": nothing jumps in any of them", jumpy.Count == 0, jumpy.Count + ": " + string.Join(", ", jumpy)); cam.targetTexture = null; Destroy(o); Destroy(rt); P.grapple = null; lad.grapple = null; P.SetState("idle");
-            Check(id + ": every move from every hold comes out on its own button", wrong.Count == 0, done + " of " + tried + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : "")); ctx.areas.TakeOut(lad);
+            Check(id + ": every move from every hold comes out on its own button", wrong.Count == 0, done + " of " + tried + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : "")); Out(lad);
         }
 
         /// <summary>Up off the floor, from everywhere a fight can leave them: let go of in every hold, tapped out in every lock, knocked over every way there is.</summary>
         IEnumerator GettingUp(string part)
         {
-            var bits = part.Split('/'); var H = GameData.Combat.Holds; Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            var bits = part.Split('/'); var H = GameData.Combat.Holds; Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var st = GameData.Combat.Style("bjj"); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { ["bjj"] = 5 }; var lad = Lad(1.0f); ctx.world.Actors.First(x => x.fighter == lad).drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == lad).human) != null, 20); yield return Secs(0.5f);
             inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; var spot = P.pos; var ahead = P.fwd; var bus = ctx.world.Sim.bus;
             const int W = 288, HH = 236, N = 8, ROWS = 8; Texture2D sheet = null; int row = 0, page = 0; var rt = new RenderTexture(W, HH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; var o = new GameObject("get up camera"); var cam = o.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = 34; cam.nearClipPlane = 1.2f; cam.targetTexture = rt; cam.enabled = false;
@@ -290,13 +290,13 @@ namespace HardGraft.Game.Dogs
                 if ((row += 2) >= ROWS) Save(); Told("up from " + name); Say($"      {states}; most sudden {most * 100:0} cm a frame, {worst}, {stageJumps} over 5; stood {P.DistTo(lad) * 100:0} apart"); if (most > 0.08f) jumpy.Add(name + " " + (most * 100).ToString("0") + " " + worst);
             }
             Save(); Time.captureDeltaTime = 0; cam.targetTexture = null; Destroy(o); Destroy(rt); P.grapple = null; lad.grapple = null; P.SetState("idle");
-            Check("getting up: no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check("getting up: nobody inside anybody", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); Check("getting up: nothing jumps", jumpy.Count == 0, jumpy.Count + ": " + string.Join(", ", jumpy)); ctx.areas.TakeOut(lad);
+            Check("getting up: no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check("getting up: nobody inside anybody", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); Check("getting up: nothing jumps", jumpy.Count == 0, jumpy.Count + ": " + string.Join(", ", jumpy)); Out(lad);
         }
 
         /// <summary>A real fight, both of them at it: filmed a fifteenth of a second at a time, and watched for anything that jerks or stops dead between one move and the next.</summary>
         IEnumerator Flowing(string id)
         {
-            Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var st = GameData.Combat.Style(id); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { [id] = 5 }; var lad = Lad(1.4f); lad.primaryStyle = st; yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == lad).human) != null, 20); yield return Secs(0.6f);
             inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; const int W = 330, H = 270, C = 8, R = 6; var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
             var o = new GameObject("flow camera"); var cam = o.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = 34; cam.nearClipPlane = 1.5f; cam.targetTexture = rt; cam.enabled = false; Vector3 way = Vector3.zero;
@@ -322,7 +322,7 @@ namespace HardGraft.Game.Dogs
                 sheet.Apply(); File.WriteAllBytes(Path.Combine(folder, "flow-" + id + "-" + page + ".jpg"), sheet.EncodeToJPG(85)); Destroy(sheet);
             }
             if (down != Key.None) Release(down); Release(Key.W); Time.captureDeltaTime = 0; cam.targetTexture = null; Destroy(o); Destroy(rt); Told("the whole fight");
-            Say("  " + moves + " moves of yours in " + seen / 60 + " s; most sudden " + (worst * 100).ToString("0") + " cm in a frame"); Check(id + ": nothing jerks in a real fight", jerks <= 4, jerks + " times; " + string.Join(", ", bad)); Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody", through.Count == 0, string.Join(", ", through)); ctx.areas.TakeOut(lad);
+            Say("  " + moves + " moves of yours in " + seen / 60 + " s; most sudden " + (worst * 100).ToString("0") + " cm in a frame"); Check(id + ": nothing jerks in a real fight", jerks <= 4, jerks + " times; " + string.Join(", ", bad)); Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody", through.Count == 0, string.Join(", ", through)); Out(lad);
         }
 
         /// <summary>Eight pictures of you from the side, side by side.</summary>

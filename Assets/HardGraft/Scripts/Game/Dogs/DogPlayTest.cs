@@ -29,7 +29,7 @@ namespace HardGraft.Game.Dogs
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed) return "busy";
             Directory.CreateDirectory(folder);
-            SaveStore.UseTestSaves("dogs");
+            Where(parts); SaveStore.UseTestSaves("dogs");
             SessionState.SetString(KEY, folder + "|" + parts + "|" + breeds);
             EditorApplication.EnterPlaymode();
             return "started";
@@ -40,8 +40,10 @@ namespace HardGraft.Game.Dogs
         {
             var s = SessionState.GetString(KEY, "");
             if (s == "") return;
-            SessionState.EraseString(KEY);
+            SessionState.EraseString(KEY); UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene = null;   // the next Play is the game
             var p = s.Split('|');
+            // The town was so long starting that the switch to the test saves ran out: stop now, before anything can be saved over the player's own.
+            if (SaveStore.TestFolder == null) { foreach (var a in FindObjectsByType<Areas.AreaRuntime>()) a.autoSave = false; File.WriteAllText(Path.Combine(p[0], "report.txt"), "!! not in the test save folder\nEND"); EditorApplication.ExitPlaymode(); return; }
             var t = new GameObject("Dog play test").AddComponent<DogPlayTest>();
             t.folder = p[0]; t.parts = p[1].Split(','); if (p.Length > 2 && p[2] != "") t.only = p[2].Split(',');
         }
@@ -100,15 +102,16 @@ namespace HardGraft.Game.Dogs
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             Application.runInBackground = true;
             kb = InputSystem.AddDevice<Keyboard>("HG_DogKeyboard");
+            if (FindAnyObjectByType<BrackWorld>() == null) { Room(); yield return null; kb.MakeCurrent(); } else {
             yield return Until(() => D?.Ctx?.Player != null && Hud.Current != null, 90);
             if (D?.Ctx?.Player == null || SaveStore.TestFolder == null) { Say("!! never started, or not in the test save folder"); Done(); yield break; }
             ctx = D.Ctx; ctx.areas.autoSave = false; kb.MakeCurrent();
-            GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60;
+            GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60; }
             yield return Secs(1);
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                D.Restless = false;
+                if (!bare) D.Restless = false;
                 var run = part == "drills" || DRILLS.Contains(part) ? Drills(part) : part == "wander" ? Wander() : part == "endings" ? Endings() : part == "people" ? People() : part == "wear" ? Wear() : part == "crowd" ? Crowd() : part == "arms" ? Arms() : part == "armed" ? Armed(ARMED) : part == "armed2" ? Armed(ARMED2) : part == "throws" ? Throws() : part == "swings" ? Swings(new[] { "bat", "crowbar", "shovel", "bottle" }) : part == "swings2" ? Swings(new[] { "chair", "tv", "knife", "chain", "plank" }) : part == "uniforms" ? UniformParade() : part == "jobs" ? Jobs() : part == "lives" ? Lives() : part == "law" ? Law() : part == "rob" ? Rob() : part == "scale" ? Scale() : part == "lineup" ? Lineup(0) : part == "lineup2" ? Lineup(1) : part == "workout" ? Workout() : part == "creator" ? Creator() : part == "walk" ? Walk() : part == "idle" ? Idle() : part == "surfaces" ? Surfaces() : part == "gear" ? Gear() : part == "lead" ? Leash() : part == "parade" ? Parade() : part == "puppy" ? Puppy() : part == "needs" ? Needs() : part == "fight" ? Fight() : part == "pack" ? Pack() : part == "screens" ? Screens() : part == "save" ? SaveLoad() : part == "order" ? Order() : part == "towns" ? Towns() : part == "micky" ? Micky() : part == "feel" ? Feel() : part == "gymlook" ? GymLook() : part == "strides" ? Strides() : part.StartsWith("holds:") ? InHolds(part.Substring(6)) : part.StartsWith("flow:") ? Flowing(part.Substring(5)) : part.StartsWith("getups") ? GettingUp(part) : part == "poking" ? PokingOut() : part.StartsWith("reacts") ? Reacts(part) : part.StartsWith("strikes:") ? Strikes(part.Substring(8)) : part == "moves" ? Moves() : part == "paws" ? Paws() : part == "ground" ? GroundSurvey() : part == "hills" ? Hills() : part == "senses" ? Senses() : part == "pad" ? Pads() : part == "speed" ? Speed() : part == "breeds" ? Breeds() : part == "street" ? Street() : part == "newgame" ? NewGame() : part == "open" || part == "wall" || part == "indoors" ? Bouts(part) : null;
                 if (run == null) { Check("a part called " + part, false); continue; }
                 var stack = new Stack<IEnumerator>(); stack.Push(run);
@@ -120,7 +123,8 @@ namespace HardGraft.Game.Dogs
                     if (!more) { stack.Pop(); continue; }
                     if (cur is IEnumerator inner) stack.Push(inner); else yield return cur;
                 }
-                held.Clear(); Send(); Hud.Current.CloseAll();
+                held.Clear(); Send(); if (bare) { Fresh(); continue; }
+                Hud.Current.CloseAll();
                 // Leave nothing for the next part: no fight still on, nobody on the floor, no card about to come up.
                 for (int i = 0; i < 40 && (ctx.areas.FightOn || i < 2); i++) { foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && !x.IsKO).ToList()) f.KnockOut(); if (P.IsKO) P.Respawn(); P.vitals.Reset(); yield return Secs(0.3f); }
                 ctx.areas.Arrive("home", "start", false); yield return Secs(3); Hud.Current.CloseAll();
@@ -230,6 +234,7 @@ namespace HardGraft.Game.Dogs
         Fighter Lad(float ahead)
         {
             var at = GameData.ToUnity(P.pos) + new Vector3(P.fwd.x, 0, P.fwd.z) * ahead;
+            if (bare) return ctx.world.SpawnEnemy("thug", at, 180);
             var f = ctx.world.SpawnEnemy("thug", ctx.areas.ClearSpot(at), 180); ctx.areas.Own(f, "thug"); return f;
         }
 
