@@ -9,6 +9,8 @@ namespace HardGraft.Sim
     {
         /// <summary>Who does what with their body: a name in grapple_keys.txt. turns: every other one's this instead.</summary>
         public string pair, turns;
+        /// <summary>The same move out of another hold, where it's not done the same way: that hold's name, and what it is from there.</summary>
+        public System.Collections.Generic.Dictionary<string, string> own;
         public string act;              // strike | throw | takedown | submission | shift | escape
         public string[] from, buttons;
         /// <summary>Styles that teach it, and from which rank.</summary>
@@ -169,7 +171,7 @@ namespace HardGraft.Sim
         public static void Do(Fighter actor, MoveData m, int frame, EventBus bus)
         {
             var tie = actor.grapple.tie; actor.StartMove(m, frame, bus); if (actor.state != "attack" || actor.move == null || actor.move.data != m) { actor.SetState(StateOf(actor)); return; }
-            tie.doing = m; tie.actor = actor; tie.seq++; tie.pair = m.hold.turns != null && tie.turn++ % 2 == 1 ? m.hold.turns : m.hold.pair;
+            tie.doing = m; tie.actor = actor; tie.seq++; tie.pair = m.hold.own != null && tie.hold != null && m.hold.own.TryGetValue(tie.hold, out var mine) ? mine : m.hold.turns != null && tie.turn++ % 2 == 1 ? m.hold.turns : m.hold.pair;
         }
 
         static string StateOf(Fighter f) => f.grapple.role == "holder" ? (f.grapple.phase == "ground" ? "ground_top" : "clinch_hold") : f.grapple.phase == "ground" ? "ground_bottom" : "clinched";

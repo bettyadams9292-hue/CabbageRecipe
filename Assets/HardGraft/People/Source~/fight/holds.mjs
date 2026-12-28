@@ -31,7 +31,7 @@ const T = [
   // arms locked round them
   ['l_knee', 'Knee', 'body_lock', 'lp hp', 'strike', '13/3/16', 8, 8, '*1', { poise: 20, low: 1 }],
   ['lock_slam', 'Lift and Slam', 'body_lock', 'hk lk', 'takedown', '46/3/30', 14, 18, '*1', { to: 'mount' }],
-  ['lock_suplex', 'Belly-to-belly Suplex', 'body_lock', 'lk:away hk:away', 'throw', '46/3/44', 20, 20, 'w2 b4 s4', { pair: 'suplex' }],
+  ['lock_suplex', 'Belly-to-belly Suplex', 'body_lock', 'lk:away hk:away', 'throw', '46/3/44', 20, 20, 'w2 b4 s4'],
   ['slide_behind', 'Slide Behind', 'body_lock', 'hk:side lk:side', 'shift', '24/2/8', 0, 7, 'w1 b1 s3 k3 m4', { to: 'rear' }],
   // stood behind them
   ['r_knee', 'Knee from Behind', 'rear', 'lp', 'strike', '14/3/16', 8, 8, '*1', { poise: 14, low: 1 }],
@@ -98,7 +98,7 @@ const T = [
   ['turn_in', 'Turn In', 'back', 'esc', 'escape', '36/2/8', 0, 0, '*1', { to: 'guard_top', swap: 1, over: 1 }],
   ['open_guard', 'Open the Guard and Pass', 'guard', 'esc', 'escape', '36/2/8', 0, 0, '*1', { to: 'side', swap: 1 }],
   ['kick_off', 'Kick Off and Stand', 'guard_top', 'esc', 'escape', '36/2/30', 0, 0, '*1', { odds: .8 }],
-  ['u_punch', 'Punch from Underneath', 'mount side knee', 'lp hp', 'strike', '14/3/16', 3, 6, '*1', { held: 1 }],
+  ['u_punch', 'Punch from Underneath', 'mount side knee', 'lp hp', 'strike', '14/3/16', 3, 6, '*1', { held: 1, own: { side: 'u_side', knee: 'u_knee' } }],
   ['u_guard', 'Punch from Underneath', 'guard_top', 'lp hp', 'strike', '13/3/16', 5, 7, '*1', { held: 1 }],
 ];
 // The original's own: the same names, buttons and damage, now with both bodies moving and long enough to see.
@@ -126,7 +126,7 @@ for (const [id, name, from, buttons, act, t, damage, staminaCost, who, x = {}] o
   const { pair = id, poise = 0, low, ...rest } = x;
   out.moves['hold_' + id] = { id: 'hold_' + id, name, style: 'grapple', button: (buttons.split(' ')[0] || 'lp').split(':')[0], kind: 'clinch', anim: act === 'submission' ? 'submission' : act === 'throw' ? 'throw' : act === 'strike' ? (low ? 'clinch_knee' : 'ground_punch') : 'takedown', limb: 'body', ...time(t), damage, staminaCost,
     reach: 0, hitRadius: 0, hitY: low ? .9 : 1.5, height: low ? 'mid' : 'high', depthTolerance: 1, hitstun: 0, blockstun: 0, knockback: act === 'throw' ? 2.5 : 0, poiseDamage: act === 'throw' || act === 'takedown' ? 999 : poise, reaction: 'flinch', hitstop: act === 'throw' || act === 'takedown' ? 7 : act === 'strike' ? 4 : 0, lunge: 0, noAim: true,
-    hold: { pair: need(pair), act, from: from.split(' '), buttons: buttons.split(' ').filter(Boolean), styles, ...rest, ...(rest.turns ? { turns: need(rest.turns) } : {}) } };
+    hold: { pair: need(pair), act, from: from.split(' '), buttons: buttons.split(' ').filter(Boolean), styles, ...rest, ...(rest.turns ? { turns: need(rest.turns) } : {}), ...(rest.own ? { own: Object.fromEntries(Object.entries(rest.own).map(([k, v]) => [k, need(v)])) } : {}) } };
 }
 for (const [id, [pair, t, x = {}]] of Object.entries(O)) {
   const [st] = Object.entries(S).map(e => e[1]).filter(s => id.startsWith(s + '_')), m = base[st].moves[id]; if (!m) throw new Error('no ' + id);
@@ -137,7 +137,7 @@ const shot = (grab, pair, to, damage) => { const id = 'hold_shot_' + pair; out.m
 for (const [g, [pair, to]] of Object.entries(shots)) shot(g, pair, to, 6);
 for (const [st, W] of Object.entries(more)) { const like = base[st].moves[st === 'bjj' ? 'bjj_single_leg' : 'wrestling_shoot']; if (!like) throw new Error('no shot for ' + st);
   out.grabs[st] = {}; for (const [b, [id, name, pair, to, dmg, tech]] of Object.entries(W)) { out.grabs[st][b] = { ...like, id, name, tech, next: {} }; shot(id, pair, to, dmg); } }
-const used = new Set([...Object.keys(holds), ...Object.values(out.moves).flatMap(m => [m.hold.pair, m.hold.turns]), ...Object.values(out.base).flatMap(m => [m.hold.pair, m.hold.turns])].filter(Boolean));
+const used = new Set([...Object.keys(holds), ...Object.values(out.moves).flatMap(m => [m.hold.pair, m.hold.turns, ...Object.values(m.hold.own ?? {})]), ...Object.values(out.base).flatMap(m => [m.hold.pair, m.hold.turns])].filter(Boolean));
 for (const [k, v] of Object.entries(ends)) if (k.startsWith('fall_') || used.has(k.slice(0, -2))) out.ends[k] = v; else console.log('not used: ' + k);
 fs.writeFileSync('Assets/HardGraft/Resources/Data/holds.json', JSON.stringify(out).replace(/("(?:holds|moves|base|shots|grabs|ends)":|\},"hold_)/g, m => m[0] === '}' ? '},\n"hold_' : '\n' + m) + '\n');
 console.log(Object.keys(out.moves).length + ' moves, ' + Object.keys(out.holds).length + ' holds, ' + used.size + ' sequences');

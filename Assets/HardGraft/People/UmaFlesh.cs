@@ -51,6 +51,8 @@ namespace HardGraft.People
             }
             double back1 = Vector3.Distance(T("Spine").position, T("Neck").position); var trunk = new[] { "Hips", "LowerBack", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg" }; var chest = new[] { "LowerBack", "Spine", "Spine1", "LeftShoulder", "RightShoulder" };
             Slab(0, null, hips, trunk, 0.02, 0.05, false); Slab(1, null, hips, trunk, 0.14, 0.05, false); Slab(2, "Spine", ribs, chest, back1 * 0.36, 0.05, false); Slab(3, "Spine", ribs, chest, back1 * 0.74, 0.05, false);
+            // The waist, half way between the belly and the ribs: there'd be a gap a hand could lie in there.
+            Slab(5, "Spine", ribs, new[] { "Hips", "LowerBack", "Spine", "Spine1" }, (back1 * 0.36 + 0.14 - Vector3.Distance(T("Spine").position, (T("LeftUpLeg").position + T("RightUpLeg").position) / 2)) / 2, 0.05, false);
             // Across the top of the back, up to the neck: only its back counts, the front's the chest's and the chin's.
             {
                 var j = T("Spine").position; var back = Quaternion.Inverse(ribs); var z = new List<float>(); b.up[4] = back1 * 0.97; b.wide[4] = 0.05; foreach (var n in new[] { "Spine1", "LeftShoulder", "RightShoulder", "Neck" }) foreach (var p in at[Array.IndexOf(Main, n)]) { var q = back * (p - j); if (Mathf.Abs(q.y - (float)b.up[4]) < 0.05f && Mathf.Abs(q.x) < 0.08f) z.Add(q.z); }
@@ -65,7 +67,7 @@ namespace HardGraft.People
                 // Nose, brow and chin.
                 var nose = new List<float>(); foreach (var p in at[5]) { var q = back * (p - n); if (Mathf.Abs(q.x) < 0.03f && q.y > 0.07f && q.y < 0.22f && q.z > (float)b.headFwd) nose.Add(q.z); } b.faceFwd = Pick(nose, 0.93f, b.faceFwd + b.face) - b.face; b.brow = b.headUp + 0.045; b.chin = b.headUp - 0.045;
             }
-            string N(double d) => (d * 100).ToString("0.0"); said += $"arm {N(b.upper)} {N(b.elbow)} {N(b.wrist)} hand {N(b.hand)} leg {N(b.thigh)} {N(b.knee)} {N(b.ankle)} trunk"; for (int i = 0; i < 4; i++) said += $" [{N(b.wide[i])} thick {N(b.thick[i])} up {N(b.up[i])} fwd {N(b.fwd[i])}]"; said += $" neck {N(b.neck)} skull {N(b.skull)} face {N(b.faceFwd)} {N(b.chin)} {N(b.brow)} low {N(b.low)} nape {N(b.fwd[4])} up {N(b.headUp)} fwd {N(b.headFwd)}";
+            string N(double d) => (d * 100).ToString("0.0"); said += $"arm {N(b.upper)} {N(b.elbow)} {N(b.wrist)} hand {N(b.hand)} leg {N(b.thigh)} {N(b.knee)} {N(b.ankle)} trunk"; for (int i = 0; i < 4; i++) said += $" [{N(b.wide[i])} thick {N(b.thick[i])} up {N(b.up[i])} fwd {N(b.fwd[i])}]"; said += $" neck {N(b.neck)} skull {N(b.skull)} face {N(b.faceFwd)} {N(b.chin)} {N(b.brow)} low {N(b.low)} nape {N(b.fwd[4])} up {N(b.headUp)} fwd {N(b.headFwd)} waist [{N(b.wide[5])} thick {N(b.thick[5])} up {N(b.up[5])} fwd {N(b.fwd[5])}]";
             float D(string p, string q) => Vector3.Distance(T(p).position, T(q).position); said += $" | bones arm {N(D("LeftArm", "LeftForeArm"))} {N(D("LeftForeArm", "LeftHand"))} leg {N(D("LeftUpLeg", "LeftLeg"))} {N(D("LeftLeg", "LeftFoot"))} hips-spine {N(T("Spine").position.y - T("LeftUpLeg").position.y)} spine-neck {N(back1)} neck-head {N(D("Neck", "Head"))} shoulders {N(D("LeftArm", "RightArm"))} hips {N(D("LeftUpLeg", "RightUpLeg"))}";
             return b;
         }

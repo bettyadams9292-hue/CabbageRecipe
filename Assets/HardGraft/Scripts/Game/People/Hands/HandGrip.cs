@@ -73,6 +73,18 @@ namespace HardGraft.Game.Look
 
         /// <summary>The middle of it with the fingers shut: a fist's not at the knuckles, it's under them.</summary>
         public Vector3 Middle { get { var c = Vector3.zero; for (int i = 1; i < 5; i++) c += f[i * 3].position + f[i * 3 + 1].position + f[i * 3 + 2].position; return c / 12; } }
+        /// <summary>The palm rocked over until both edges of it lie on whatever it's on, the first knuckle's and the little one's. The wrist stays where it is.</summary>
+        public void Rock(System.Func<Vector3, float, Vector3> way, float most = 24)
+        {
+            var was = wrist.rotation; for (int go = 0; go < 3; go++)
+            {
+                Vector3 one = f[3].position, four = f[12].position; Vector3 a = way(one, KNUCKLE), b = way(four, KNUCKLE); if (a.sqrMagnitude < 1e-6f && b.sqrMagnitude < 1e-6f) return;
+                Vector3 mid = (one + four) / 2, along = mid - wrist.position, half = (four - one) / 2; var turn = Vector3.Project(Vector3.Cross(half, (b - a) / 2) / Mathf.Max(1e-5f, half.sqrMagnitude), along.normalized) + Vector3.Cross(along, (a + b) / 2) / Mathf.Max(1e-5f, along.sqrMagnitude);
+                float deg = turn.magnitude * Mathf.Rad2Deg; if (deg < 0.1f) return; wrist.rotation = Quaternion.RotateTowards(was, Quaternion.AngleAxis(deg, turn.normalized) * wrist.rotation, most);
+            }
+        }
+        const float KNUCKLE = 0.013f;
+
         /// <summary>Fingers don't go into what they're laid on: any that would are lifted till they lie along it. `way(place, how thick)`: which way out, and how far.</summary>
         public void Lift(System.Func<Vector3, float, Vector3> way)
         {

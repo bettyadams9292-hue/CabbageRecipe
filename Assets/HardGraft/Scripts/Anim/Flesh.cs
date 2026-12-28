@@ -22,7 +22,7 @@ namespace HardGraft.Anim
         public sealed class Build
         {
             /// <summary>Trunk, each one across the body: half its length side to side, how thick, and how far up, and forward, from its joint: hips, belly, ribs, shoulders, and across the top of the back.</summary>
-            public double[] wide = { 0.044, 0.036, 0.040, 0.050, 0.045 }, thick = { 0.116, 0.110, 0.116, 0.098, 0.070 }, up = { 0.02, 0.13, 0.23, 0.36, 0.47 }, fwd = { 0.009, 0.015, 0.009, -0.004, -0.045 };
+            public double[] wide = { 0.044, 0.036, 0.040, 0.050, 0.045, 0.038 }, thick = { 0.116, 0.110, 0.116, 0.098, 0.070, 0.110 }, up = { 0.02, 0.13, 0.23, 0.36, 0.47, 0.115 }, fwd = { 0.009, 0.015, 0.009, -0.004, -0.045, 0.012 };
             public double neck = 0.050, skull = 0.076, upper = 0.068, elbow = 0.047, wrist = 0.032, hand = 0.043, thigh = 0.102, knee = 0.066, ankle = 0.048, foot = 0.042;
             /// <summary>Head: its middle from the neck joint, up and forward, and how much taller than round it is.</summary>
             public double headUp = 0.137, headFwd = 0.035, headTall = 0.050;
@@ -65,7 +65,7 @@ namespace HardGraft.Anim
             {
                 pieces.Clear(); neckR = b.neck;
                 void T(string n, int part, int i, int zone) => pieces.Add(new Piece { name = n, part = part, la = new D3(-b.wide[i], b.up[i], b.fwd[i]), lb = new D3(b.wide[i], b.up[i], b.fwd[i]), ra = b.thick[i], rb = b.thick[i], zone = zone });
-                T("hips", Pelvis, 0, 0); T("belly", Pelvis, 1, 0); T("ribs", Chest, 2, 1); T("shoulders", Chest, 3, 1); T("nape", Chest, 4, 1);
+                T("hips", Pelvis, 0, 0); T("belly", Pelvis, 1, 0); T("ribs", Chest, 2, 1); T("shoulders", Chest, 3, 1); T("nape", Chest, 4, 1); T("waist", Chest, 5, 1);
                 pieces.Add(new Piece { name = "neck", part = Head, la = new D3(0, 0.02, -0.005), lb = new D3(0, 0.06, 0.01), ra = b.neck, rb = b.neck, zone = 2 });
                 pieces.Add(new Piece { name = "head", part = Head, la = new D3(0, b.headUp - b.headTall * 0.7, b.headFwd * 1.2), lb = new D3(0, b.headUp + b.headTall, b.headFwd * 0.6), ra = b.skull * 0.86, rb = b.skull, zone = 2 });
                 pieces.Add(new Piece { name = "face", part = Head, la = new D3(0, b.chin, b.faceFwd - 0.012), lb = new D3(0, b.brow, b.faceFwd), ra = b.face, rb = b.face, zone = 2 });
@@ -314,6 +314,12 @@ namespace HardGraft.Anim
         void Consider(Man a, Piece p, Man b, Piece q)
         {
             D3 pa = a.A(p), pb = a.B(p), qa = b.A(q), qb = b.B(q); double far = Sk.Len((pa + pb - qa - qb) * 0.5) - Sk.Len(pb - pa) / 2 - Sk.Len(qb - qa) / 2 - Math.Max(p.ra, p.rb) - Math.Max(q.ra, q.rb); if (far < 0.16) pairs.Add(new Pair { a = a, b = b, p = p, q = q });
+        }
+        /// <summary>How far into one another they are as they stand, metres. Forgets anything that had been done to them.</summary>
+        public static double Inside(List<Man> men)
+        {
+            double most = 0; for (int i = 0; i < men.Count; i++) { var m = men[i]; for (int k = 0; k < Parts; k++) { m.by[k] = M3.Identity; m.to[k] = default; } Array.Copy(m.p, m.now, Points); m.Fresh(); }
+            for (int i = 0; i < men.Count; i++) for (int j = i + 1; j < men.Count; j++) for (int x = 0; x < men[i].pieces.Count; x++) for (int y = 0; y < men[j].pieces.Count; y++) most = Math.Max(most, Deep(new Pair { a = men[i], b = men[j], p = men[i].pieces[x], q = men[j].pieces[y] }, out _, out _, out _)); return most;
         }
         static double Deep(Pair c, out double u, out double v, out D3 d) { D3 pa = c.a.A(c.p), pb = c.a.B(c.p), qa = c.b.A(c.q), qb = c.b.B(c.q); Near(pa, pb, qa, qb, out u, out v); d = Sk.Lerp(pa, pb, u) - Sk.Lerp(qa, qb, v); return c.p.ra + (c.p.rb - c.p.ra) * u + c.q.ra + (c.q.rb - c.q.ra) * v - Sk.Len(d); }
         /// <summary>Kept this far off somebody else, metres: cloth stands off what's under it.</summary>

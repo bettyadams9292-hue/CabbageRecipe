@@ -115,6 +115,7 @@ namespace HardGraft.People
         {
             if (!jointed) return; bool on = steadyAt >= Time.frameCount - 1; var hips = U("Hips"); askP = hips.position; askR = hips.rotation; var r = Quaternion.Inverse(askR) * U("Spine1").rotation; ribFree = on ? Quaternion.Angle(ribAsk, r) : 360; ribAsk = r; r = Quaternion.Inverse(U("Spine1").rotation) * U("Head").rotation; headFree = on ? Quaternion.Angle(headAsk, r) : 360; headAsk = r;
             for (int i = 0; i < 4; i++) for (int k = 0; k < 3; k++) { var q = Own(i, k); free[i, k] = on ? Mathf.Min(Quaternion.Angle(asked[i, k], q), 1500 * Mathf.Max(Time.deltaTime, 0.008f)) : 360; asked[i, k] = q; }
+            for (int i = 0; i < 4; i++) { askEnd[i] = chain[i, 2].position; askTurn[i] = chain[i, 2].rotation; }
         }
         Quaternion Own(int i, int k) => Quaternion.Inverse(k == 0 ? U(i < 2 ? "Spine1" : "Hips").rotation : chain[i, k - 1].rotation) * chain[i, k].rotation;
         static readonly float[] Rate = { 380, 560, 760 };
@@ -133,12 +134,57 @@ namespace HardGraft.People
             hips.SetPositionAndRotation(askP + p, r * askR); var want = hips.rotation * back; var put = want * Quaternion.Inverse(ribs.rotation); Quaternion a = low.rotation, b = mid.rotation; low.rotation = Quaternion.Slerp(Quaternion.identity, put, 0.33f) * a; mid.rotation = Quaternion.Slerp(Quaternion.identity, put, 0.67f) * b; ribs.rotation = want;
             var face = want * nod; neck.rotation = Quaternion.Slerp(Quaternion.identity, face * Quaternion.Inverse(head.rotation), 0.5f) * neck.rotation; head.rotation = face; return true;
         }
-        /// <summary>An arm or a leg gets to where it ends up at the speed one moves, from where it was, never all at once. Both ends of that are how a body goes, so what's between them is.</summary>
-        internal void Steady(float swift)
+        // In a fight: where the pose has each hand and foot and how it's turned, how far off that it's been put, which side its elbow or knee was, and how fast all that's changing.
+        readonly Vector3[] askEnd = new Vector3[4], keptSide = { Vector3.back, Vector3.back, Vector3.forward, Vector3.forward }, pace = new Vector3[4], offEnd = new Vector3[4], toEnd = new Vector3[4], toMid = new Vector3[4]; readonly Quaternion[] askTurn = new Quaternion[4], offTurn = new Quaternion[4], toTurn = new Quaternion[4]; readonly float[] paceSide = new float[4]; int limbAt = -9; const float GATHER = 180;
+        void Aims() { for (int i = 0; i < 4; i++) { toEnd[i] = chain[i, 2].position; toMid[i] = chain[i, 1].position; toTurn[i] = chain[i, 2].rotation; } }
+        /// <summary>The next step of the way there: it gathers speed, never goes faster than TOP over and above the pose, and brakes, as the weight of an arm or a leg does.</summary>
+        static Vector3 Go(Vector3 way, ref Vector3 pace, float push, float real)
         {
-            if (!jointed) return; float dt = Mathf.Max(Time.deltaTime, 0.008f) * swift; bool on = steadyAt >= Time.frameCount - 1; steadyAt = Time.frameCount; bool any = Trunk(dt, on);
+            float gain = GATHER * push * real * real, far = way.magnitude, may = Mathf.Min(far, TOP * push * real, Mathf.Sqrt(2 * gain * far) + gain * 0.5f); var was = pace * real; var step = was + Vector3.ClampMagnitude((far > 1e-6f ? way * (may / far) : Vector3.zero) - was, gain * 1.3f); pace = step / real; return step;
+        }
+        const float TOP = 6;
+        /// <summary>A hand or a foot goes to where it's wanted by the straight way, and the elbow or knee swings round between: joint by joint instead, half way between two ways of holding the same place the hand's nowhere near it. True if it was held back.</summary>
+        bool Guided(int i, bool on, float push)
+        {
+            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; float real = Mathf.Clamp(Time.deltaTime, 0.008f, 0.034f); if (!on) { pace[i] = Vector3.zero; paceSide[i] = 0; return false; }
+            var off = toEnd[i] - askEnd[i]; var end = askEnd[i] + offEnd[i] + Go(off - offEnd[i], ref pace[i], push, real); var axis = end - a.position; if (axis.sqrMagnitude < 1e-5f) return false; axis.Normalize();
+            // The elbow or knee carries on round from where it was against the chest or the hips, to the nearest there that socket does.
+            var trunk = U(i < 2 ? "Spine1" : "Hips").rotation; var want = Allowed(i, end, toMid[i], 36, 10); var side = Vector3.ProjectOnPlane(want - a.position, axis); var from = Vector3.ProjectOnPlane(trunk * keptSide[i], axis); var bend = want;
+            if (side.magnitude > 0.02f && from.sqrMagnitude > 0.01f)
+            {
+                float r = side.magnitude * Mathf.Deg2Rad, more = Vector3.SignedAngle(from, side, axis) * r, gain = GATHER * push * real * real, may = Mathf.Min(Mathf.Abs(more), TOP * push * real, Mathf.Sqrt(2 * gain * Mathf.Abs(more)) + gain * 0.5f), was = paceSide[i] * real, step = was + Mathf.Clamp(Mathf.Sign(more) * may - was, -gain * 1.3f, gain * 1.3f); paceSide[i] = step / real;
+                if (Mathf.Abs(more - step) > 0.001f) bend = Allowed(i, end, a.position + Quaternion.AngleAxis(step / r, axis) * from.normalized, 8, 5);
+            }
+            else paceSide[i] = 0;
+            var turn = toTurn[i] * Quaternion.Inverse(askTurn[i]); float most = 1200 * push * real; if ((end - toEnd[i]).sqrMagnitude < 1e-6f && (c.position - toEnd[i]).sqrMagnitude < 1e-6f && (Vector3.ProjectOnPlane(bend - a.position, axis).normalized - Vector3.ProjectOnPlane(b.position - a.position, axis).normalized).sqrMagnitude < 1e-4f && Quaternion.Angle(offTurn[i], turn) <= most) return false;
+            Reach(a, b, c, end, bend, 0.998f); c.rotation = Quaternion.RotateTowards(offTurn[i], turn, most) * askTurn[i]; return true;
+        }
+        /// <summary>With the hand or foot left where it is, the nearest the elbow or knee can be to there that its socket does; there, if nothing's any better.</summary>
+        Vector3 Allowed(int i, Vector3 end, Vector3 bend, int tries, float by)
+        {
+            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; Vector3 A = a.position; float ab = Vector3.Distance(A, b.position), bc = Vector3.Distance(b.position, c.position); var line = end - A; float d = Mathf.Clamp(line.magnitude, Mathf.Abs(ab - bc) + 0.02f, (ab + bc) * 0.998f); if (line.sqrMagnitude < 1e-5f) return bend; line.Normalize();
+            float cos = Mathf.Clamp((ab * ab + d * d - bc * bc) / (2 * ab * d), -1, 1); var foot = A + line * (ab * cos); float r = ab * Mathf.Sqrt(1 - cos * cos); var pole = Vector3.ProjectOnPlane(bend - A, line); if (r < 0.03f || pole.sqrMagnitude < 1e-6f) return bend; pole = pole.normalized * r; var C = A + line * d;
+            var trunk = (i < 2 ? bRibsOf : bHipsOf).rotation * Quaternion.Inverse(bare[i < 2 ? "Spine1" : "Hips"]); float best = float.MaxValue; var at = bend;
+            for (int n = 0; n <= tries; n++)
+            {
+                float turn = ((n & 1) == 0 ? n / 2 : -(n + 1) / 2) * by; if (best <= turn * turn * 0.02f) break; var e = foot + Quaternion.AngleAxis(turn, line) * pole; var way = (e - A).normalized; var p = Past(i, Socket(i, trunk, way, Vector3.ProjectOnPlane(C - e, way).normalized)); float Give(float x) => Mathf.Max(0, x - 5);
+                float cost = Give(p.a) * Give(p.a) + Give(p.b) * Give(p.b) + Give(p.roll) * Give(p.roll) + turn * turn * 0.02f; if (cost < best) { best = cost; at = e; }
+            }
+            return at;
+        }
+        void Kept(int i) { Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; offEnd[i] = c.position - askEnd[i]; offTurn[i] = c.rotation * Quaternion.Inverse(askTurn[i]); var side = Vector3.ProjectOnPlane(b.position - a.position, c.position - a.position); if (side.sqrMagnitude > 0.0004f) keptSide[i] = Quaternion.Inverse(U(i < 2 ? "Spine1" : "Hips").rotation) * side.normalized; }
+        internal readonly Vector3[,] sub8 = new Vector3[2, 4]; // where hands and feet were once the trunk had been slowed, and the limb: for UmaContact.Trace
+        /// <summary>An arm or a leg gets to where it ends up at the speed one moves, from where it was, never all at once. Both ends of that are how a body goes, so what's between them is.</summary>
+        internal void Steady(float swift, float push = 1)
+        {
+            if (!jointed) return; float dt = Mathf.Max(Time.deltaTime, 0.008f) * swift; bool on = steadyAt >= Time.frameCount - 1; steadyAt = Time.frameCount; Aims(); bool any = Trunk(dt, on), limits = Scrapping, onLimb = limbAt >= Time.frameCount - 1; if (limits) limbAt = Time.frameCount; for (int k = 0; k < 4 && ends != null; k++) sub8[0, k] = sub8[1, k] = End8(k); bRibsOf = U("Spine1"); bHipsOf = U("Hips");
             for (int i = 0; i < 4; i++)
             {
+                if (limits)
+                {
+                    if (Guided(i, on && onLimb, push)) { any = true; sub8[1, i] = End8(i); Hinge(i); Stop(i, 6.5f); if (i < 2) Wrist(i, Mathf.Lerp(74, 14, stiff[i])); else Ankle(i); }
+                    Kept(i); for (int k = 0; k < 3; k++) wasAt[i, k] = Own(i, k); continue;
+                }
                 Quaternion x = Own(i, 0), y = Own(i, 1), z = Own(i, 2); bool late = false; if (on) { x = To(i, 0, x, dt, ref late); y = To(i, 1, y, dt, ref late); z = To(i, 2, z, dt, ref late); }
                 wasAt[i, 0] = x; wasAt[i, 1] = y; wasAt[i, 2] = z; if (!late) continue; any = true;
                 chain[i, 0].rotation = U(i < 2 ? "Spine1" : "Hips").rotation * x; chain[i, 1].rotation = chain[i, 0].rotation * y; chain[i, 2].rotation = chain[i, 1].rotation * z;
