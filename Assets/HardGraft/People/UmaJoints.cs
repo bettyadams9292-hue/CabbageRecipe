@@ -97,13 +97,61 @@ namespace HardGraft.People
                 float outward = (i & 1) == 0 ? -1 : 1; Quaternion turn = Quaternion.identity;
                 if (p.a + p.b >= 0.5f)
                 {
-                    Vector3 d; if (i < 2) { var was = Quaternion.Inverse(trunk) * line; float z = Mathf.Max(was.z, -Mathf.Sin((s.a - p.a) * Mathf.Deg2Rad)), x = Mathf.Max(was.x * outward, -Mathf.Sin((52 + give) * Mathf.Deg2Rad)) * outward, y = Mathf.Sqrt(Mathf.Max(0.0025f, 1 - x * x - z * z)) * (was.y > 0.02f ? 1 : -1); d = new Vector3(x, y, z).normalized; }
+                    Vector3 d; if (i < 2) { var was = Quaternion.Inverse(trunk) * line; float z = Mathf.Max(was.z, -Mathf.Sin((s.a - p.a) * Mathf.Deg2Rad)), x = Mathf.Max(was.x * outward, -Mathf.Sin((52 + give) * Mathf.Deg2Rad)) * outward, y = Mathf.Sqrt(Mathf.Max(0.0025f, 1 - x * x - z * z)) * (Above(i, was.y) ? 1 : -1); d = new Vector3(x, y, z).normalized; }
                     else { float h = (s.a > 140 ? s.a - p.a : s.a < -30 ? s.a + p.a : s.a) * Mathf.Deg2Rad, b = (s.b < 0 ? s.b + p.b : s.b - p.b) * Mathf.Deg2Rad; d = new Vector3(outward * Mathf.Sin(b), -Mathf.Cos(b) * Mathf.Cos(h), Mathf.Cos(b) * Mathf.Sin(h)); }
                     turn = Quaternion.FromToRotation(line, trunk * d);
                 }
                 else if (bend > 12) turn = Quaternion.AngleAxis((s.roll > 0 ? -p.roll : p.roll) * outward * Mathf.InverseLerp(12, 25, bend), line);
                 a.rotation = turn * a.rotation; turn.ToAngleAxis(out float far, out _); far = Mathf.Min(far, 360 - far); stopped = Mathf.Max(stopped, far); if (far > 0.7f) atEnd[i] = true;
             }
+        }
+
+        /// <summary>Straight back there's a way round over the top and one underneath: it keeps to the one it's on.</summary>
+        readonly bool[] over = new bool[4]; bool Above(int i, float y) { if (y > 0.3f) over[i] = true; else if (y < -0.12f) over[i] = false; return over[i]; }
+
+        readonly Quaternion[,] asked = new Quaternion[4, 3], wasAt = new Quaternion[4, 3]; readonly float[,] free = new float[4, 3]; int steadyAt = -9;
+        /// <summary>How the limbs are asked to go, before a joint or somebody else has a say: as fast as that moves, they may.</summary>
+        void Asked()
+        {
+            if (!jointed) return; bool on = steadyAt >= Time.frameCount - 1; var hips = U("Hips"); askP = hips.position; askR = hips.rotation; var r = Quaternion.Inverse(askR) * U("Spine1").rotation; ribFree = on ? Quaternion.Angle(ribAsk, r) : 360; ribAsk = r; r = Quaternion.Inverse(U("Spine1").rotation) * U("Head").rotation; headFree = on ? Quaternion.Angle(headAsk, r) : 360; headAsk = r;
+            for (int i = 0; i < 4; i++) for (int k = 0; k < 3; k++) { var q = Own(i, k); free[i, k] = on ? Mathf.Min(Quaternion.Angle(asked[i, k], q), 1500 * Mathf.Max(Time.deltaTime, 0.008f)) : 360; asked[i, k] = q; }
+        }
+        Quaternion Own(int i, int k) => Quaternion.Inverse(k == 0 ? U(i < 2 ? "Spine1" : "Hips").rotation : chain[i, k - 1].rotation) * chain[i, k].rotation;
+        static readonly float[] Rate = { 380, 560, 760 };
+        Vector3 askP, offP; Quaternion askR, offR = Quaternion.identity, ribAsk, headAsk, ribWas, headWas; float ribFree, headFree;
+        /// <summary>A body that's pushed gives way as a weight does: so far in a moment, and back the same.</summary>
+        bool Trunk(float dt, bool on)
+        {
+            Transform hips = U("Hips"), low = U("LowerBack"), mid = U("Spine"), ribs = U("Spine1"), neck = U("Neck"), head = U("Head"); if (low == null || mid == null || neck == null) return false; bool late = false;
+            var p = hips.position - askP; var r = hips.rotation * Quaternion.Inverse(askR); var back = Quaternion.Inverse(hips.rotation) * ribs.rotation; var nod = Quaternion.Inverse(ribs.rotation) * head.rotation;
+            if (on)
+            {
+                var q = Vector3.MoveTowards(offP, p, 2.4f * dt); if (q != p) { late = true; p = q; } if (Quaternion.Angle(offR, r) > 240 * dt) { late = true; r = Quaternion.RotateTowards(offR, r, 240 * dt); }
+                if (Quaternion.Angle(ribWas, back) > ribFree + 240 * dt) { late = true; back = Quaternion.RotateTowards(ribWas, back, ribFree + 240 * dt); } if (Quaternion.Angle(headWas, nod) > headFree + 420 * dt) { late = true; nod = Quaternion.RotateTowards(headWas, nod, headFree + 420 * dt); }
+            }
+            offP = p; offR = r; ribWas = back; headWas = nod; if (!late) return false;
+            hips.SetPositionAndRotation(askP + p, r * askR); var want = hips.rotation * back; var put = want * Quaternion.Inverse(ribs.rotation); Quaternion a = low.rotation, b = mid.rotation; low.rotation = Quaternion.Slerp(Quaternion.identity, put, 0.33f) * a; mid.rotation = Quaternion.Slerp(Quaternion.identity, put, 0.67f) * b; ribs.rotation = want;
+            var face = want * nod; neck.rotation = Quaternion.Slerp(Quaternion.identity, face * Quaternion.Inverse(head.rotation), 0.5f) * neck.rotation; head.rotation = face; return true;
+        }
+        /// <summary>An arm or a leg gets to where it ends up at the speed one moves, from where it was, never all at once. Both ends of that are how a body goes, so what's between them is.</summary>
+        internal void Steady(float swift)
+        {
+            if (!jointed) return; float dt = Mathf.Max(Time.deltaTime, 0.008f) * swift; bool on = steadyAt >= Time.frameCount - 1; steadyAt = Time.frameCount; bool any = Trunk(dt, on);
+            for (int i = 0; i < 4; i++)
+            {
+                Quaternion x = Own(i, 0), y = Own(i, 1), z = Own(i, 2); bool late = false; if (on) { x = To(i, 0, x, dt, ref late); y = To(i, 1, y, dt, ref late); z = To(i, 2, z, dt, ref late); }
+                wasAt[i, 0] = x; wasAt[i, 1] = y; wasAt[i, 2] = z; if (!late) continue; any = true;
+                chain[i, 0].rotation = U(i < 2 ? "Spine1" : "Hips").rotation * x; chain[i, 1].rotation = chain[i, 0].rotation * y; chain[i, 2].rotation = chain[i, 1].rotation * z;
+            }
+            if (any) rig.posed?.Invoke();
+        }
+        Quaternion To(int i, int k, Quaternion to, float dt, ref bool late) { float most = free[i, k] + Rate[k] * dt; if (Quaternion.Angle(wasAt[i, k], to) <= most) return to; late = true; return i < 2 && k == 0 ? Round(i, wasAt[i, 0], to, most) : Quaternion.RotateTowards(wasAt[i, k], to, most); }
+        /// <summary>From one way an arm lies in its socket towards another: where it points and how it's rolled each go their own way there. The shortest way between two that are both all right can be through one no shoulder does.</summary>
+        Quaternion Round(int i, Quaternion from, Quaternion to, float most)
+        {
+            Quaternion on = bare["Spine1"], rest = chainRest[i, 0], un = Quaternion.Inverse(rest); var axis = new Vector3((i & 1) == 0 ? -1 : 1, 0, 0); (Vector3 way, float roll) Of(Quaternion q) { var d = on * q * un; var w = d * axis; return (w, Split(Quaternion.Inverse(Quaternion.FromToRotation(axis, w)) * d, axis).twist); }
+            var (a, ra) = Of(from); var (b, rb) = Of(to); if (Vector3.Dot(a, axis) < -0.85f || Vector3.Dot(b, axis) < -0.85f) return Quaternion.RotateTowards(from, to, most);
+            float t = Mathf.Clamp01(most / Mathf.Max(1, Mathf.Max(Vector3.Angle(a, b), Mathf.Abs(rb - ra)))); var c = Vector3.Slerp(a, b, t).normalized; return Quaternion.Inverse(on) * (Quaternion.FromToRotation(axis, c) * Quaternion.AngleAxis(Mathf.Lerp(ra, rb, t), axis)) * rest;
         }
 
         /// <summary>All four limbs as a body's go.</summary>

@@ -207,7 +207,7 @@ namespace HardGraft.People
             downL = OnFloor("." + L); downR = OnFloor("." + R); if (downL + downR > 0) Lean(); if (Scrapping) Backbone(); Land();
             Leg("Left", "." + L, ankleL.y); Leg("Right", "." + R, ankleR.y); Toes("Left", "." + L); Toes("Right", "." + R);
             Arm("Left", "." + L, wristRestL); Arm("Right", "." + R, wristRestR);
-            LandElbow(); Jointed(Scrapping, 0); Fingers(); rig.wornAt = Time.frameCount; rig.posed?.Invoke();
+            LandElbow(); Asked(); Jointed(Scrapping, 0); Fingers(); rig.wornAt = Time.frameCount; rig.posed?.Invoke();
             var foe = rig.fighter != null ? rig.fighter.target : null; Face.held = rig.fighter != null && rig.fighter.IsKO ? 1 : 0;
             Face.Tick(Time.deltaTime, foe != null && !foe.IsKO ? GameData.ToUnity(foe.pos) + Vector3.up * (rig.transform.position.y + 1.6f) : (Vector3?)null);
         }

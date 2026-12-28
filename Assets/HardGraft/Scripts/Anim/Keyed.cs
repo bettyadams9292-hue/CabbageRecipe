@@ -345,7 +345,7 @@ namespace HardGraft.Anim
         }
 
         /// <summary>A strike: out of how they stood, through what's written, and back.</summary>
-        public static Pose Strike(string name, int frame, int startup, int active, int recovery, Metrics m, Pose stance)
+        public static Pose Strike(string name, double frame, int startup, int active, int recovery, Metrics m, Pose stance)
         {
             var s = Get(name); if (s == null) return null; double t = frame < startup ? Math.Min(1, frame / (double)Math.Max(1, startup - 1)) : 1 + (frame - startup) / (double)Math.Max(1, active + recovery); t = Math.Min(2, t);
             // A quick one is wound up less: the way out needs four frames or so, or the arm's still bent as it lands.

@@ -224,6 +224,50 @@ namespace HardGraft.Game.Dogs
             Check(id + ": every move from every hold comes out on its own button", wrong.Count == 0, done + " of " + tried + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : "")); ctx.areas.TakeOut(lad);
         }
 
+        /// <summary>Up off the floor, from everywhere a fight can leave them: let go of in every hold, tapped out in every lock, knocked over every way there is.</summary>
+        IEnumerator GettingUp(string part)
+        {
+            var bits = part.Split('/'); var H = GameData.Combat.Holds; Hud.Current.CloseAll(); D.NewGame(); ctx.areas.Arrive("t1d1", "", false); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
+            var st = GameData.Combat.Style("bjj"); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { ["bjj"] = 5 }; var lad = Lad(1.0f); ctx.world.Actors.First(x => x.fighter == lad).drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == lad).human) != null, 20); yield return Secs(0.5f);
+            inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; var spot = P.pos; var ahead = P.fwd; var bus = ctx.world.Sim.bus;
+            const int W = 288, HH = 236, N = 8, ROWS = 8; Texture2D sheet = null; int row = 0, page = 0; var rt = new RenderTexture(W, HH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; var o = new GameObject("get up camera"); var cam = o.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = 34; cam.nearClipPlane = 1.2f; cam.targetTexture = rt; cam.enabled = false;
+            void Save() { if (sheet == null) return; sheet.Apply(); File.WriteAllBytes(Path.Combine(folder, "getups-" + page++ + ".jpg"), sheet.EncodeToJPG(85)); Destroy(sheet); sheet = null; row = 0; }
+            var from = new List<(string name, string hold, string sub, string how)>(); foreach (var h in H.holds) if (h.Value.phase == "ground") from.Add((h.Key, h.Key, null, null));
+            foreach (var h in H.holds.Keys) foreach (var (_, mv, _) in Grapple.Taught(st, h)) if (mv.hold.act == "submission" && H.holds[h].phase == "ground") from.Add((mv.id, h, mv.id, null)); foreach (var how in new[] { "straight", "upper", "hook_l", "hook_r", "over", "gut", "rib_l", "sweep", "leg_out", "push", "back" }) from.Add(("down " + how, null, null, how));
+            var jumpy = new List<string>(); var bones = new[] { "Head", "Hips", "LeftFoot", "RightFoot", "LeftHand", "RightHand" }; var rigs = new[] { "head", "upperleg01.L", "foot.L", "foot.R", "wrist.L", "wrist.R" };
+            // The same again of the pose, and of the body before anybody's been put clear of anybody: whose jump is it?
+            var views = new[] { P, lad }.Select(f => ctx.world.Actors.First(x => x.fighter == f).human).ToArray(); var rig = views.Select(v => { var all = v.GetComponentsInChildren<Transform>(true); return rigs.Select(n => all.FirstOrDefault(t => t.name == n)).ToArray(); }).ToArray(); var pre = new Vector3[2, 6]; var preAt = new int[2];
+            for (int w = 0; w < 2; w++) { int W1 = w; views[w].posed += () => { if (preAt[W1] == Time.frameCount) return; preAt[W1] = Time.frameCount; var b = HardGraft.Game.Look.PeopleBridge.Body(views[W1]); if (b != null) for (int k = 0; k < 6; k++) if (b.TryGetValue(bones[k], out var t) && t != null) pre[W1, k] = t.position; }; }
+            var was2 = new Vector3[2, 2, 6]; var speed2 = new Vector3[2, 2, 6];
+            foreach (var (name, hold, sub, how) in from)
+            {
+                if (bits.Length > 1 && !bits[1].Split('+').Contains(name.Split(' ').Last())) continue;
+                foreach (var f in new[] { P, lad }) { f.grapple = null; f.vel = default; f.SetState("idle"); f.vitals.health = f.vitals.MaxHealth; f.vitals.stamina = f.vitals.MaxStamina; f.poise = f.stats.MaxPoise; f.pos.y = spot.y; }
+                P.pos = P.prevPos = spot; P.fwd = ahead; float gap = hold == null ? 1.1f : 0.55f; lad.pos = lad.prevPos = new V3(spot.x + ahead.x * gap, spot.y, spot.z + ahead.z * gap); lad.fwd = ahead * -1; P.target = lad; lad.target = P; yield return null;
+                if (hold != null)
+                {
+                    HardGraft.Game.Look.PeopleBridge.Solid?.Invoke(false); Grapple.Start(P, lad, "ground", 0, bus); if (P.grapple == null) continue; P.grapple.tie.hold = hold; yield return Secs(0.4f); HardGraft.Game.Look.PeopleBridge.Solid?.Invoke(true); yield return Secs(0.2f); if (P.grapple == null) continue;
+                    if (sub != null) { var tie = P.grapple.tie; int n0 = tie.seq; var (button, mv, _) = Grapple.Taught(st, hold).First(x => x.move.id == sub); Grapple.Do(P, mv, ctx.world.Sim.frame, bus); string began = P.state + " " + (P.grapple?.tie.doing?.id ?? "-"); for (int w = 0; w < 200 && P.grapple != null && P.grapple.tie.sub == null; w++) yield return null; if (P.grapple?.tie.sub == null) { Say("  " + name + " never went on: " + began + " then " + P.state + "/" + lad.state + " " + (P.grapple == null ? "apart" : P.grapple.tie.hold + " " + P.grapple.tie.doing?.id) + " stamina " + P.vitals.stamina.ToString("0") + " frame " + ctx.world.Sim.frame); continue; } yield return Secs(0.3f); P.grapple.tie.squeeze = 100; }
+                    else P.grapple.tie.under = 9999;
+                }
+                else { yield return Secs(0.5f); lad.hitSeq++; lad.lastHit = new LastHit { height = how == "gut" || how == "rib_l" ? "mid" : how == "sweep" ? "low" : "high", power = 1.2f, dir = how == "back" ? -1 : 1, how = how }; lad.EnterHitReaction("knockdown", 0); lad.falling = true; }
+                if (sheet == null) sheet = new Texture2D(W * N, HH * ROWS, TextureFormat.RGB24, false); Say("  " + page + "/" + row + " up from " + name); See(); inBefore = inAfter = inMoved = 0; var was = new Vector3[2, 6]; var speed = new Vector3[2, 6]; int seen = 0, stageJumps = 0; float lastDt = 0.016f; var lastHip = new Vector3[2]; string worst = ""; float most = 0; float next = Time.time + 0.05f; const int SHOTS = 16; string states = "";
+                for (int i = 0; i < SHOTS; i++)
+                {
+                    do
+                    {
+                        yield return null; yield return new WaitForEndOfFrame(); See(); seen++;
+                        for (int w = 0; w < 2; w++) { var f = w == 0 ? P : lad; var b = HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == f).human); if (b == null) continue; for (int k = 0; k < 6; k++) { if (!b.TryGetValue(bones[k], out var t) || t == null) continue; var v = (t.position - was[w, k]) / Mathf.Max(0.001f, Time.deltaTime); float dt = Mathf.Max(Time.deltaTime, lastDt), hipJ = b.TryGetValue("Hips", out var hh) ? (hh.position - lastHip[w]).magnitude * 100 : 0, a = Mathf.Max(0, (v - speed[w, k]).magnitude * dt - 110 * dt * dt); was[w, k] = t.position; speed[w, k] = v; var parts = new float[2]; for (int q = 0; q < 2; q++) { var at2 = q == 0 ? rig[w][k] != null ? rig[w][k].position : default : pre[w, k]; var v2 = (at2 - was2[q, w, k]) / Mathf.Max(0.001f, Time.deltaTime); parts[q] = Mathf.Max(0, (v2 - speed2[q, w, k]).magnitude * dt - 110 * dt * dt) * 100; was2[q, w, k] = at2; speed2[q, w, k] = v2; } if (seen > 4 && a > 0.05f) stageJumps++; if (seen > 4 && a > most) { most = a; worst = (w == 0 ? "you " : "them ") + bones[k] + " " + f.state + " " + f.stateFrame + $" (pose {parts[0]:0}, body {parts[1]:0}, hips {hipJ:0}, {dt * 1000:0} ms)"; } } } lastDt = Time.deltaTime; for (int w = 0; w < 2; w++) { var b = HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == (w == 0 ? P : lad)).human); if (b != null && b.TryGetValue("Hips", out var hh)) lastHip[w] = hh.position; }
+                    } while (Time.time < next); next += 0.15f; Meshes(); states += (P.state == "getup" ? "g" : P.state == "knockdown" ? "d" : P.state.Substring(0, 1).ToUpper()) + (lad.state == "getup" ? "g" : lad.state == "knockdown" ? "d" : lad.state.Substring(0, 1).ToUpper()) + " ";
+                    var mid = (GameData.ToUnity(P.drawPos) + GameData.ToUnity(lad.drawPos)) * 0.5f + Vector3.up * 0.75f; var side = new Vector3(ahead.Right.x, 0, ahead.Right.z); if (Physics.Raycast(mid, side, 4.2f)) side = -side; o.transform.position = mid + side * 4.2f + Vector3.up * 0.9f; o.transform.LookAt(mid);
+                    cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, W, HH), W * (i % N), HH * (ROWS - 1 - row - i / N)); RenderTexture.active = null;
+                }
+                if ((row += 2) >= ROWS) Save(); Told("up from " + name); Say($"      {states}; most sudden {most * 100:0} cm a frame, {worst}, {stageJumps} over 5; stood {P.DistTo(lad) * 100:0} apart"); if (most > 0.08f) jumpy.Add(name + " " + (most * 100).ToString("0") + " " + worst);
+            }
+            Save(); Time.captureDeltaTime = 0; cam.targetTexture = null; Destroy(o); Destroy(rt); P.grapple = null; lad.grapple = null; P.SetState("idle");
+            Check("getting up: no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check("getting up: nobody inside anybody", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); Check("getting up: nothing jumps", jumpy.Count == 0, jumpy.Count + ": " + string.Join(", ", jumpy)); ctx.areas.TakeOut(lad);
+        }
+
         /// <summary>A real fight, both of them at it: filmed a fifteenth of a second at a time, and watched for anything that jerks or stops dead between one move and the next.</summary>
         IEnumerator Flowing(string id)
         {

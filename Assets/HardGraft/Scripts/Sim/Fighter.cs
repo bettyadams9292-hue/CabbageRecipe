@@ -100,6 +100,8 @@ namespace HardGraft.Sim
 
         public V3 pos;
         public V3 prevPos;
+        /// <summary>Whether they went on a frame in the last step, or were stopped dead by a hit. For drawing them between one step and the next.</summary>
+        public bool ran;
         /// <summary>Where they're drawn this frame: between prevPos and pos (render/interp.ts). Set by the view.</summary>
         public V3 drawPos;
         /// <summary>The appearance's height scale (1 = average): the animator aims high shots at the head.</summary>
@@ -402,7 +404,7 @@ namespace HardGraft.Sim
                 return;
             }
 
-            stateFrame++;
+            stateFrame++; ran = true;
             float dt = K.DT;
             V2 want = default;
             float walk = WALK_SPEED * style.walkMult * stats.MoveSpeedMultiplier;

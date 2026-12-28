@@ -48,7 +48,7 @@ namespace HardGraft.Anim
             public double lift, roll, heel, rate = 12;
         }
 
-        sealed class Step { public double fx, fz, t, dur, lift, up; }
+        sealed class Step { public double fx, fz, t, dur, lift, up, tx, tz; public bool aimed; }
 
         sealed class Spring
         {
@@ -88,6 +88,11 @@ namespace HardGraft.Anim
         };
         /// <summary>The game steps at 60 Hz; screens draw faster or unevenly (render/interp.ts). Set by the game after stepping.</summary>
         public static double InterpAlpha = 1;
+        /// <summary>How far into what they're doing somebody is as they're drawn: between the step before and this one, as where they stand is. Drawn in whole steps, one picture jumps two and the next none.</summary>
+        public static double StateOf(Fighter f) => f.ran ? Math.Max(0, f.stateFrame - 1 + InterpAlpha) : f.stateFrame;
+        /// <summary>And how far into a move.</summary>
+        public static double FrameOf(Fighter f, ActiveMove mv) => f != null && f.ran && f.move == mv ? Math.Max(0, mv.frame - 1 + InterpAlpha) : mv.frame;
+        double Now(ActiveMove mv) => FrameOf(f.move == mv ? f : f.grapple?.partner, mv);
         const double SNAP = 1.2;
 
         public double yaw;
@@ -105,7 +110,7 @@ namespace HardGraft.Anim
         string key = "";
         Pose offset;
         readonly M3[] offR = new M3[Jn.Count];
-        readonly D3[] offV = new D3[Jn.Count];
+        readonly D3[] offV = new D3[Jn.Count]; readonly M3[] offArm = new M3[2]; static int ArmOf(int j) => j == Jn.LShoulder ? 0 : j == Jn.RShoulder ? 1 : -1;
         Pose offsetV, shownBefore; double offsetT = 9, offsetDur = 0.1, shownFor = 1 / 60.0; bool offNew;
         Pose lastTarget = Poses.GUARD, lastShown = Poses.GUARD;
         int hitSeq;
@@ -484,8 +489,11 @@ namespace HardGraft.Anim
         void Turn(double dt, double speed)
         {
             double want = f.yawOverride.HasValue ? RhYaw(f.yawOverride.Value) : FacingYaw(f);
-            double smooth, maxRate;
+            double smooth, maxRate; var on = f.target; bool rising = f.state == "getup" && riseAt > 0.45 && on != null && !on.IsKO; risenFor = f.state == "getup" ? 0 : risenFor + dt;
             if (f.yawOverride.HasValue) { smooth = 0.12; maxRate = 9; }
+            // Round to face them as they come up, off the hands and onto the feet, and the rest of the way in a step: not spun round on the spot once they're stood.
+            else if (rising) { double tx = RX(on.drawPos) - RX(f.drawPos), tz = RZ(on.drawPos) - RZ(f.drawPos); if (tx * tx + tz * tz > 0.04) want = Math.Atan2(tx, tz); smooth = 0.12; maxRate = 6 * Clamp01((riseAt - 0.45) / 0.2); }
+            else if (risenFor < 0.5 && (f.state == "idle" || f.state == "walk")) { smooth = 0.1; maxRate = 6 + 19 * Sq(risenFor / 0.5); }
             // Fight rates only in a real fight (or a fight move): walking past someone, or a fight breaking off, turns at
             // the roaming rate. This only draws; the sim's facing (what hits use) is untouched.
             else if (f.vitals.IsInCombat(f.now) || f.state != "idle" && f.state != "walk") { smooth = TURN_SMOOTH_FIGHT; maxRate = TURN_RATE_FIGHT; }
@@ -565,10 +573,10 @@ namespace HardGraft.Anim
         {
             var stance = Stance();
             var hit = f.lastHit;
-            double u = f.stateDuration > 0 ? Clamp01(f.stateFrame / (double)f.stateDuration) : 0;
+            double u = f.stateDuration > 0 ? Clamp01(StateOf(f) / (double)f.stateDuration) : 0;
             string state = f.state;
             // Every hand and foot's been placed by whoever wrote it: nothing here plants or turns anything after.
-            touch[0] = touch[1] = state == "attack" && OpenHanded(f.move?.data.id ?? "") ? Touch.Flat : Touch.None; placed = false; if ((InHold() ?? LaidDown(stance, u)) is (string, Pose, double) held) { placed = true; held.Item2.ik = 0; held.Item2.footL = held.Item2.footR = null; return held; }
+            touch[0] = touch[1] = state == "attack" && OpenHanded(f.move?.data.id ?? "") ? Touch.Flat : Touch.None; placed = false; if ((InHold() ?? Rising(stance, u) ?? LaidDown(stance, u)) is (string, Pose, double) held) { placed = held.Item2.ik <= 0 || !held.Item1.StartsWith("getup"); if (!placed) return held; held.Item2.ik = 0; held.Item2.footL = held.Item2.footR = null; return held; }
             switch (state)
             {
                 case "idle":
@@ -614,7 +622,7 @@ namespace HardGraft.Anim
                     var cap = Mocap.ReactionPose(sclip, u * Mocap.Duration(sclip), m, true);
                     if (cap != null) return ("stagger" + f.hitSeq, u > 0.8 ? Poses.Lerp(cap, stance, Poses.Settle((u - 0.8) / 0.2)) : cap, 0.07);
                     var pose = hit?.height == "mid" ? Poses.STAGGER_MID : Poses.STAGGER;
-                    double sway = Math.Sin(f.stateFrame * 0.13 + f.id);
+                    double sway = Math.Sin(StateOf(f) * 0.13 + f.id);
                     var p = pose.Clone();
                     p.Set(Jn.Spine, pose.J(Jn.Spine) + new D3(0.05 * sway, 0, 0.07 * sway));
                     p.Set(Jn.Head, pose.J(Jn.Head) + new D3(0.04 * sway, 0, -0.06 * sway));
@@ -636,7 +644,7 @@ namespace HardGraft.Anim
                 case "ko":
                 {
                     bool front = hit != null && hit.dir == -1;
-                    double t = f.stateFrame / 60.0;
+                    double t = StateOf(f) / 60.0;
                     string tail = state == "ko" ? "" : "k";
                     if (!front)
                     {
@@ -671,7 +679,7 @@ namespace HardGraft.Anim
                     var from = front ? Poses.LYING_FRONT : Poses.LYING;
                     var mid = front ? Poses.PUSH_UP : Poses.SIT_UP;
                     var lay = front ? null : Mocap.UalPose(Mocap.StateClips.GETUP_BACK, Math.Min(u / 0.9, 1) * Mocap.UalDuration(Mocap.StateClips.GETUP_BACK), m);
-                    if (lay != null) return ("getup", KickUp(u > 0.9 ? Poses.Lerp(lay, stance, Poses.Settle((u - 0.9) / 0.1)) : lay, u), 0.3);
+                    if (lay != null) return ("getup", KickUp(u > 0.7 ? Poses.Lerp(lay, stance, Poses.EaseInOut((u - 0.7) / 0.3)) : lay, u), 0.3);
                     bool captured = Mocap.Clip(Mocap.Reactions.Getup) != null && Mocap.RokokoReady;
                     var rise = captured && u >= 0.5 ? Mocap.ReactionPose(Mocap.Reactions.Getup, (u - 0.5) / 0.5 * Mocap.Duration(Mocap.Reactions.Getup), m, true) : null;
                     Pose pose;
@@ -703,11 +711,11 @@ namespace HardGraft.Anim
         /// <summary>What that blow does to them where they stand: quick out to as far as it knocks them, then as long as they've been given to come back from it.</summary>
         Pose Taken(Pose stance, LastHit hit)
         {
-            string seq = hit?.how == null ? null : "hit_" + hit.how; if (!Keyed.Has(seq)) return null; const double OUT = 4, FAR = 0.3; double T = Math.Max(OUT + 4, f.stateDuration), n = f.stateFrame; bool reel = f.state == "stagger";
+            string seq = hit?.how == null ? null : "hit_" + hit.how; if (!Keyed.Has(seq)) return null; const double OUT = 4, FAR = 0.3; double T = Math.Max(OUT + 4, f.stateDuration), n = StateOf(f); bool reel = f.state == "stagger";
             double t = n < OUT ? FAR * (n + 3.2) / (OUT + 3.2) : FAR + (2 - FAR) * Clamp01((n - OUT) / (T - OUT)); var p = Keyed.At(seq, t, m); if (p == null) return null;
             // A jab moves them, a big one throws them about; no two quite the same.
             double how = reel ? 1 : Clamp(0.58 + 0.45 * hit.power, 0.7, 1); how *= 0.93 + 0.07 * Math.Sin(f.hitSeq * 2.4 + f.id);
-            if (reel) { double on = Math.Sin(Math.PI * Clamp01((t - FAR) / 1.5)), a = f.stateFrame * 0.16 + f.id; p.Set(Jn.Spine, p.J(Jn.Spine) + new D3(0.05 * Math.Sin(a), 0.03 * Math.Sin(a * 0.7), 0.08 * Math.Sin(a * 0.8)) * on); p.Set(Jn.Head, p.J(Jn.Head) + new D3(0.06 * Math.Sin(a * 1.1 + 1), 0, -0.08 * Math.Sin(a * 0.8)) * on); p.shiftX += 0.03 * Math.Sin(a * 0.8) * on; }
+            if (reel) { double on = Math.Sin(Math.PI * Clamp01((t - FAR) / 1.5)), a = StateOf(f) * 0.16 + f.id; p.Set(Jn.Spine, p.J(Jn.Spine) + new D3(0.05 * Math.Sin(a), 0.03 * Math.Sin(a * 0.7), 0.08 * Math.Sin(a * 0.8)) * on); p.Set(Jn.Head, p.J(Jn.Head) + new D3(0.06 * Math.Sin(a * 1.1 + 1), 0, -0.08 * Math.Sin(a * 0.8)) * on); p.shiftX += 0.03 * Math.Sin(a * 0.8) * on; }
             return Poses.Lerp(stance, p, how * Clamp01(t / FAR * 2.4) * (1 - Poses.Settle(Clamp01((t - 1.35) / 0.65))));
         }
 
@@ -715,7 +723,7 @@ namespace HardGraft.Anim
         Pose Held(Pose guard, LastHit hit)
         {
             string how = hit.how; double sd = how.EndsWith("_r") ? -1 : 1; if (how.EndsWith("_l") || how.EndsWith("_r")) how = how.Substring(0, how.Length - 2); if (!Rocked.TryGetValue(how, out var by)) return guard;
-            double T = Math.Max(8, f.stateDuration), t = Clamp01((f.stateFrame + 2.2) / T), on = (t < 0.28 ? t / 0.28 : 1 - Poses.Settle((t - 0.28) / 0.72)) * Clamp(0.55 + 0.5 * hit.power, 0.65, 1.05); var p = guard.Clone(); const double R = Math.PI / 180;
+            double T = Math.Max(8, f.stateDuration), t = Clamp01((StateOf(f) + 2.2) / T), on = (t < 0.28 ? t / 0.28 : 1 - Poses.Settle((t - 0.28) / 0.72)) * Clamp(0.55 + 0.5 * hit.power, 0.65, 1.05); var p = guard.Clone(); const double R = Math.PI / 180;
             void Add(int j, double x, double y, double z) => p.Set(j, p.J(j) + new D3(x, y, z) * (R * on));
             Add(Jn.Head, by[0], by[2] * sd, by[4] * sd); Add(Jn.Spine, by[1], by[3] * sd, by[5] * sd); Add(Jn.LShoulder, by[8], 0, 0); Add(Jn.RShoulder, by[8], 0, 0); p.drop += by[6] * on; p.shiftZ += by[7] * on; p.shiftX -= by[9] * sd * on; return p;
         }
@@ -750,10 +758,10 @@ namespace HardGraft.Anim
             bool a = f.grapple.role == "holder"; var by = tie.doing != null && tie.actor.state == "attack" ? tie.actor.move : null; string seq; double t, blend = 0.18;
             if (by != null && by.data == tie.doing) { seq = tie.pair; t = Through(by); if (tie.doing.hold.act == "submission") t = Math.Min(1, t); holdKey = "do" + tie.seq; blend = 0.12; }
             else if (tie.sub != null) { seq = tie.sub.hold.pair; t = 1 + tie.squeeze / 100; holdKey = "sub" + tie.seq; }
-            else { seq = tie.hold; t = tie.since / 60.0; holdKey = "in " + tie.hold + tie.seq + f.grapple.role; }
+            else { seq = tie.hold; t = Math.Max(0, tie.since - 1 + InterpAlpha) / 60; holdKey = "in " + tie.hold + tie.seq + f.grapple.role; }
             var other = Keyed.At(seq + (a ? "/b" : "/a"), t, m); if (other == null) return null; var p = Keyed.At(seq + (a ? "/a" : "/b"), t, m, Sk.SolveBody(other, m));
             // Straining: a choke that's biting shakes both of them, and somebody trying to get out heaves.
-            double shake = tie.sub != null ? 0.006 + 0.016 * tie.squeeze / 100 : 0, heave = tie.heave > 0 ? Math.Sin(tie.heave / 18.0 * Math.PI) * (a ? 0.07 : 0.2) : 0;
+            double shake = tie.sub != null ? 0.006 + 0.016 * tie.squeeze / 100 : 0, heave = tie.heave > 0 ? Math.Sin(Math.Min(18, tie.heave + 1 - InterpAlpha) / 18 * Math.PI) * (a ? 0.07 : 0.2) : 0;
             if (shake > 0) { p.Set(Jn.Spine, p.J(Jn.Spine) + new D3(Math.Sin(now * 57 + f.id), 0.6 * Math.Sin(now * 71), Math.Sin(now * 63 + 2 * f.id)) * shake); p.Set(Jn.Head, p.J(Jn.Head) + new D3(Math.Sin(now * 49), Math.Sin(now * 67 + f.id), 0) * shake); }
             if (heave != 0) { p.Set(Jn.Spine, p.J(Jn.Spine) + new D3(-heave * 0.6, heave * (tie.seq % 2 == 0 ? 1 : -1), heave * 0.5)); if (p.ik < 0.5) p.Set(Jn.Hips, p.J(Jn.Hips) + new D3(0, 0, heave * (tie.seq % 2 == 0 ? 0.6 : -0.6))); }
             if (tie.flip) p = Keyed.From(p, 0, Keyed.GAP, 180); locked = seq + (a ? "/a" : "/b"); lockedAt = t;
@@ -764,7 +772,7 @@ namespace HardGraft.Anim
         (string, Pose, double) Seen(string seq, double t, string k, Pose p, double blend) { Touching(seq, t, false); return (k, p, blend); }
 
         /// <summary>0 it starts, 1 it lands, 2 it's over.</summary>
-        static double Through(ActiveMove mv) => mv.frame < mv.startup ? mv.frame / (double)Math.Max(1, mv.startup) : Math.Min(2, 1 + (mv.frame - mv.startup) / (double)Math.Max(1, mv.active + mv.recovery));
+        double Through(ActiveMove mv) => Now(mv) < mv.startup ? Now(mv) / Math.Max(1, mv.startup) : Math.Min(2, 1 + (Now(mv) - mv.startup) / (double)Math.Max(1, mv.active + mv.recovery));
 
         /// <summary>Thrown down, choked out or let go of on the floor: on from there, and up from there.</summary>
         (string, Pose, double)? LaidDown(Pose stance, double u)
@@ -772,13 +780,40 @@ namespace HardGraft.Anim
             var l = f.laid; if (l == null) return null; Pose At(double t) => Keyed.At(l.seq, t, m) is Pose p ? Keyed.From(p, l.x, l.z, l.yaw) : null;
             if (f.state == "knockdown" || f.state == "ko")
             {
-                double over = f.stateFrame / 60.0 - l.left / 60.0; string lie = f.state == "ko" && !l.front && over > 0.35 ? Mocap.PickClip(Mocap.Reactions.Downed, f.id) : null;
+                double over = StateOf(f) / 60.0 - l.left / 60.0; string lie = f.state == "ko" && !l.front && over > 0.35 ? Mocap.PickClip(Mocap.Reactions.Downed, f.id) : null;
                 if (lie != null && Mocap.ReactionPose(lie, over - 0.35, m, false) is Pose still) return ("lying" + laidSeq, still, 0.8);
-                double at = l.left > 0 ? Math.Min(2, l.from + (2 - l.from) * f.stateFrame / l.left) : 2; return At(at) is Pose q ? Seen(l.seq, at, "laid" + laidSeq, q, 0.12) : ((string, Pose, double)?)null;
+                double at = l.left > 0 ? Math.Min(2, l.from + (2 - l.from) * StateOf(f) / l.left) : 2; if (!(At(at) is Pose q)) return null;
+                double ease = l.left > 0 || f.state == "ko" ? 0 : Poses.EaseInOut(Clamp01((StateOf(f) - 3) / 30.0)); if (ease > 0 && Risen(l, 0) is Pose slack) q = Poses.Lerp(q, slack, ease);
+                return Seen(l.seq, at, "laid" + laidSeq, q, 0.12);
             }
-            // Off your knees, or off your front, not off your back.
-            if (f.state != "getup" || l.flat && !l.front) return null;
-            return Keyed.At(l.flat ? "rise_front" : "rise_knees", u, m) is Pose rise ? ("rise" + laidSeq, KickUp(u > 0.8 ? Poses.Lerp(rise, stance, Poses.Settle((u - 0.8) / 0.2)) : rise, u), 0.22) : ((string, Pose, double)?)null;
+            return null;
+        }
+
+        double risen, begun, riseAt, risenFor = 9;
+        /// <summary>Up off the floor. It takes a body most of a second, and there's half that between being down and being stood up again: they've started before then, in the last of being down.</summary>
+        (string, Pose, double)? Rising(Pose stance, double u)
+        {
+            const double UP = 28; bool down = f.state == "knockdown"; if (!down && f.state != "getup") { risen = begun = riseAt = 0; return null; }
+            var l = f.laid; bool front = l != null ? l.front : f.lastHit != null && f.lastHit.dir == -1; if (l == null && front) return null; double at;
+            if (down)
+            {
+                double early = l == null ? 14 : l.left > 0 ? 20 : 24, left = f.stateDuration - StateOf(f); if (left >= early) { risen = 0; return null; }
+                at = risen = (early - left) / (early + UP); begun = early / (early + UP);
+            }
+            // Straight on from there, unless they cut it short.
+            else { if (begun > 0 && risen > 0 && begun - risen < 0.06) risen = begun; begun = 0; at = Clamp01(risen + (1 - risen) * (f.ran ? f.stateFrame - 1 + InterpAlpha : f.stateFrame) / Math.Max(1, f.stateDuration)); }
+            riseAt = at; Pose Up(Pose p, double from) => KickUp(at > from ? Poses.Lerp(p, stance, Poses.EaseInOut((at - from) / (1 - from))) : p, down ? 0 : u);
+            bool lay = l == null || l.flat && !l.front; return Risen(l, at) is Pose p ? lay ? ("getup" + f.hitSeq + laidSeq, Up(p, 0.72), 0.3) : ("rise" + laidSeq, Up(p, 0.66), down ? 0.22 : 0.32) : ((string, Pose, double)?)null;
+        }
+
+        /// <summary>So far through getting up: off your knees, or off your front, or off your back.</summary>
+        Pose Risen(Laid l, double at)
+        {
+            // Getting going takes a moment.
+            const double GO = 0.16; at = (at < GO ? at * at / (2 * GO) : at - GO / 2) / (1 - GO / 2);
+            if (l != null && (!l.flat || l.front)) return Keyed.At(l.flat ? "rise_front" : "rise_knees", at, m);
+            // (The first of it is left out: the arms spin where they lie.)
+            const double FROM = 0.16; return Mocap.UalPose(Mocap.StateClips.GETUP_BACK, FROM + Math.Min(at / 0.94, 1) * (Mocap.UalDuration(Mocap.StateClips.GETUP_BACK) - FROM), m);
         }
 
         /// <summary>Kicking out on the way up: off the floor and straight into it, low, rather than stood up and down again.</summary>
@@ -812,18 +847,18 @@ namespace HardGraft.Anim
         Pose AttackPose(ActiveMove mv, Pose stance)
         {
             string written = mv.data.keyed ?? (Mocap.STRIKE_KEYS.TryGetValue(mv.data.anim + ":" + mv.data.limb, out var sk) ? sk : null);
-            if (f.grapple == null && written != null) { var k = Keyed.Strike(written, mv.frame, mv.startup, mv.active, mv.recovery, m, stance); if (k != null) return k; }
+            if (f.grapple == null && written != null) { var k = Keyed.Strike(written, Now(mv), mv.startup, mv.active, mv.recovery, m, stance); if (k != null) return k; }
             if (f.grapple == null)
             {
                 string clip = (mv.data.clips != null && Mocap.RokokoReady ? Mocap.PickClip(mv.data.clips, f.moveSeq) : null) ?? Mocap.StrikeClip(mv.data.anim, mv.data.limb, f.moveSeq) ?? Mocap.UalStrikeClip(mv.data.anim, mv.data.limb);
-                var cap = clip != null ? Mocap.StrikePose(clip, mv.frame, mv.startup, mv.active, mv.recovery, m) : null;
+                var cap = clip != null ? Mocap.StrikePose(clip, Now(mv), mv.startup, mv.active, mv.recovery, m) : null;
                 if (cap != null) return cap;
             }
             var anim = Poses.AnimPoses(mv.data.anim, mv.data.limb);
             if (anim == null) return stance;
             var rest = f.grapple != null ? (f.grapple.phase == "ground" ? Poses.MOUNT : Poses.CLINCH_HOLD) : stance;
             bool heavy = mv.data.kind != "light";
-            int fr = mv.frame;
+            double fr = Now(mv);
             if (fr < mv.startup)
             {
                 double t = fr / (double)mv.startup;
@@ -867,6 +902,7 @@ namespace HardGraft.Anim
             var d = Poses.Lerp(target, lastShown, 1);
             var o = new Pose();
             for (int j = 0; j < Jn.Count; j++) offR[j] = Sk.Mul(Sk.Transpose(Sk.Euler(target.J(j))), Sk.Euler(d.J(j)));
+            offArm[0] = Sk.Euler(d.J(Jn.LShoulder)); offArm[1] = Sk.Euler(d.J(Jn.RShoulder));
             o.drop = d.drop - target.drop;
             o.pitch = d.pitch - target.pitch;
             o.shiftX = d.shiftX - target.shiftX;
@@ -902,14 +938,14 @@ namespace HardGraft.Anim
                 if (offNew && offsetT > 0)
                 {
                     offNew = false; double per = 1 / dt;
-                    for (int j = 0; j < Jn.Count; j++) offV[j] = offV[j] - Sk.Apply(Sk.Transpose(offR[j]), Most(Flesh.Log(Sk.Mul(Sk.Transpose(Sk.Euler(lastTarget.J(j))), Sk.Euler(target.J(j)))) * per, 15));
+                    for (int j = 0; j < Jn.Count; j++) if (ArmOf(j) < 0) offV[j] = offV[j] - Sk.Apply(Sk.Transpose(offR[j]), Most(Flesh.Log(Sk.Mul(Sk.Transpose(Sk.Euler(lastTarget.J(j))), Sk.Euler(target.J(j)))) * per, 15));
                     v.drop -= (target.drop - lastTarget.drop) * per; v.pitch -= (target.pitch - lastTarget.pitch) * per; v.shiftX -= (target.shiftX - lastTarget.shiftX) * per; v.shiftZ -= (target.shiftZ - lastTarget.shiftZ) * per;
                 }
                 offsetT += dt / offsetDur; double t = offsetT * offsetDur;
                 // The weight of the body takes longer to come round than the arms do.
                 var limb = Left(t, offsetDur); var body = Left(t, offsetDur * 1.25);
                 outP = target.Clone();
-                for (int j = 0; j < Jn.Count; j++) { var (w, c) = j == Jn.Hips || j == Jn.Spine ? body : limb; outP.Set(j, Sk.ToEuler(Sk.Mul(Sk.Mul(Sk.Euler(target.J(j)), Sk.Part(offR[j], w)), Flesh.Exp(offV[j] * c)))); }
+                for (int j = 0; j < Jn.Count; j++) { var (w, c) = j == Jn.Hips || j == Jn.Spine ? body : limb; int arm = ArmOf(j); outP.Set(j, Sk.ToEuler(Sk.Mul(arm < 0 ? Sk.Mul(Sk.Euler(target.J(j)), Sk.Part(offR[j], w)) : Flesh.Arm(Sk.Euler(target.J(j)), offArm[arm], w, arm == 0), Flesh.Exp(offV[j] * c)))); }
                 outP.drop = target.drop + o.drop * body.x + v.drop * body.v;
                 outP.pitch = target.pitch + o.pitch * body.x + v.pitch * body.v;
                 outP.shiftX = target.shiftX + o.shiftX * body.x + v.shiftX * body.v;
@@ -1160,6 +1196,8 @@ namespace HardGraft.Anim
                     double lead = moving ? thr * 0.9 * scale : 0;
                     double tx = hx + vx * remain + vdx * lead;
                     double tz = hz + vz * remain + vdz * lead;
+                    // Setting off or pulling up in the middle of a step, where it's going to moves over: it doesn't jump there.
+                    if (st.aimed) { double kk = 1 - Math.Exp(-22 * dt); st.tx += (tx - st.tx) * kk; st.tz += (tz - st.tz) * kk; tx = st.tx; tz = st.tz; } else { st.aimed = true; st.tx = tx; st.tz = tz; }
                     double e = Poses.EaseInOut(st.t);
                     ft.x = st.fx + (tx - st.fx) * e;
                     ft.z = st.fz + (tz - st.fz) * e;
@@ -1291,13 +1329,14 @@ namespace HardGraft.Anim
         {
             bool heavy = mv.data.kind != "light";
             double split = heavy ? 0.55 : 0.4;
-            if (mv.frame < mv.startup)
+            double fr = Now(mv);
+            if (fr < mv.startup)
             {
-                double t = mv.frame / (double)mv.startup;
+                double t = fr / mv.startup;
                 return t < split ? 0 : Poses.EaseInOut((t - split) / (1 - split));
             }
-            if (mv.IsActiveFrame) return 1;
-            double tr = (mv.frame - mv.startup - mv.active) / (double)Math.Max(1, mv.recovery);
+            if (fr < mv.startup + mv.active) return 1;
+            double tr = (fr - mv.startup - mv.active) / (double)Math.Max(1, mv.recovery);
             return Clamp01(1 - Poses.EaseOut(Clamp01(tr * 2.4)));
         }
 

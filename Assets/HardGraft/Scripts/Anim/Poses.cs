@@ -354,7 +354,7 @@ namespace HardGraft.Anim
         public static Pose Lerp(Pose a, Pose b, double t)
         {
             var o = new Pose();
-            for (int i = 0; i < Jn.Count; i++) o.Set(i, Sk.Turn(a.J(i), b.J(i), t));
+            for (int i = 0; i < Jn.Count; i++) o.Set(i, i != Jn.LShoulder && i != Jn.RShoulder ? Sk.Turn(a.J(i), b.J(i), t) : t <= 0 ? a.J(i) : t >= 1 ? b.J(i) : Sk.ToEuler(Flesh.Arm(Sk.Euler(a.J(i)), Sk.Euler(b.J(i)), t, i == Jn.LShoulder)));
             o.drop = a.drop + (b.drop - a.drop) * t;
             for (int i = 0; i < 2; i++) o.hand[i] = a.hand[i] + (b.hand[i] - a.hand[i]) * t;
             o.pitch = a.pitch + (b.pitch - a.pitch) * t;

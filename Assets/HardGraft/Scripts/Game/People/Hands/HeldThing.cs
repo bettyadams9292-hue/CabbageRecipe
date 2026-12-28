@@ -66,7 +66,7 @@ namespace HardGraft.Game.Look
         void Swing(Fighter f)
         {
             var m = f.IsAttacking && f.move != null ? f.move : null; if (m == null || !what.Swings || !(m.data.limb ?? "").StartsWith("rear")) return;
-            float at = m.frame + (float)Anim.FighterAnimator.InterpAlpha, hit = Mathf.Max(3, m.startup), on = hit + m.active + 2, end = on + Mathf.Max(4, m.recovery * 0.8f); bool down = m.data.kind != "light";
+            float at = (float)Anim.FighterAnimator.FrameOf(f, m), hit = Mathf.Max(3, m.startup), on = hit + m.active + 2, end = on + Mathf.Max(4, m.recovery * 0.8f); bool down = m.data.kind != "light";
             var b = you.transform; float s = hand == Right ? 1 : -1; Vector3 A(float ahead, float up, float over) => (b.forward * ahead + b.up * up + b.right * (over * s)).normalized;
             Vector3 cock = down ? A(-0.45f, 0.85f, 0.15f) : A(-0.30f, 0.65f, 0.70f), land = down ? A(1, 0.05f, -0.10f) : A(1, 0.08f, -0.05f), past = down ? A(0.75f, -0.65f, -0.30f) : A(0.45f, -0.20f, -0.90f);
             float turn = hit * 0.5f; you.aim[hand] = at < turn ? cock : at < hit ? Vector3.Slerp(cock, land, Mathf.Pow((at - turn) / (hit - turn), 1.5f)) : Vector3.Slerp(land, past, Mathf.SmoothStep(0, 1, (at - hit) / (on - hit)));

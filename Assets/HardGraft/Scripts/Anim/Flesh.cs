@@ -95,6 +95,11 @@ namespace HardGraft.Anim
             public (double posed, double shown) ToFace(int point, Man other) { foreach (var q in other.pieces) if (q.name == "face") { var m = Sk.Lerp(q.la, q.lb, 0.5); return (Sk.Len(p[point] - other.joint[Head] - Sk.Apply(other.turn[Head], m)), Sk.Len(At(point) - other.Fixed(Head, m))); } return (9, 9); }
             /// <summary>Not carrying on from anything: somebody new, or put somewhere else.</summary>
             public void Fresh() => fresh = true;
+            /// <summary>An arm or a leg gets out of the way at the speed one can move, never from one side of somebody to the other between one picture and the next. `from`: where it was before anything was done; `last`: how far off that it had got; `most`: metres it may go further.</summary>
+            public void Slow(D3[] from, D3[] last, double most)
+            {
+                for (int i = Elbow; i < Points; i++) { if (i == Hip || i == Hip + 1) continue; var d = now[i] - from[i] - last[i]; double l = Sk.Len(d); if (l <= most) continue; now[i] = from[i] + last[i] + d * (most / l); loose[i] = now[i] - p[i]; }
+            }
             /// <summary>What's been done to them, as 36 numbers (Keyed.Moved), and put back in.</summary>
             public double[] Get()
             {
@@ -127,6 +132,21 @@ namespace HardGraft.Anim
 
         public static M3 Exp(D3 v) { double a = Sk.Len(v); return a < 1e-9 ? M3.Identity : Around(v * (1 / a), a); }
         public static D3 Log(M3 r) { var v = new D3(r.a7 - r.a5, r.a2 - r.a6, r.a3 - r.a1) * 0.5; double s = Sk.Len(v), a = Math.Atan2(s, (r.a0 + r.a4 + r.a8 - 1) / 2); return s < 1e-9 ? default : v * (a / s); }
+        /// <summary>An upper arm part of the way from lying one way in its socket to lying another: where it points and how it's rolled each go their own way. The shortest way between two that are both all right can be through one no shoulder does. (Hanging down's none of either.)</summary>
+        public static M3 Arm(M3 a, M3 b, double t, bool left)
+        {
+            if (t <= 0) return a; if (t >= 1) return b; double sd = left ? 1 : -1; var outTo = new D3(sd, 0, 0); var hang = Exp(new D3(0, 0, sd * Math.PI / 2)); var un = Sk.Transpose(hang);
+            (D3 way, M3 swing, double roll) Of(M3 r) { var d = Sk.Mul(r, un); var w = Sk.Apply(d, outTo); var s = FromTo(outTo, w); return (w, s, Log(Sk.Mul(Sk.Transpose(s), d)).x); }
+            var (wa, sa, ra) = Of(a); var (wb, sb, rb) = Of(b); var plain = Sk.Mul(a, Sk.Part(Sk.Mul(Sk.Transpose(a), b), t));
+            // Straight across to the other side there's no telling the one from the other.
+            double sure = Math.Max(0, Math.Min(1, (Math.Min(wa.x, wb.x) * sd + 0.96) / 0.2)); if (sure <= 0) return plain;
+            var way = Sk.Apply(Sk.Part(FromTo(wa, wb), t), wa); var r1 = Sk.Mul(Sk.Mul(FromTo(outTo, way), Exp(new D3(ra + (rb - ra) * t, 0, 0))), hang);
+            return sure >= 1 ? r1 : Sk.Mul(plain, Sk.Part(Sk.Mul(Sk.Transpose(plain), r1), sure));
+        }
+        static M3 FromTo(D3 a, D3 b)
+        {
+            var c = Sk.Cross(a, b); double s = Sk.Len(c), d = Sk.Dot(a, b); if (s < 1e-6) return d > 0 ? M3.Identity : Exp(new D3(0, Math.PI, 0)); return Exp(c * (Math.Atan2(s, d) / s));
+        }
         static M3 Small(D3 v) { double a = Sk.Len(v); if (a < 1e-9) return M3.Identity; double k = Math.Min(a, 0.2) / a; return Around(v * (1 / a), a * k); }
         static M3 Around(D3 n, double a)
         {

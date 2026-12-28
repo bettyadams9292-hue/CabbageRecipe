@@ -87,7 +87,7 @@ namespace HardGraft.Game
             go.name = f.name;
             var v = go.AddComponent<HumanRigView>();
             v.fighter = f;
-            if (Mocap.Clip("cm_jab") == null) { var t = Resources.Load<TextAsset>("Anim/fight_mocap"); if (t != null) Mocap.Register(t.text); t = Resources.Load<TextAsset>("Anim/fight_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/grapple_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/react_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/grapple_clear"); if (t != null) Keyed.RegisterClear(t.text); }
+            if (Mocap.Clip("cm_jab") == null) { var t = Resources.Load<TextAsset>("Anim/fight_mocap"); if (t != null) Mocap.Register(t.text); t = Resources.Load<TextAsset>("Anim/fight_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/grapple_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/react_keys"); if (t != null) Keyed.Register(t.text); t = Resources.Load<TextAsset>("Anim/grapple_clear"); if (t != null) Keyed.RegisterClear(t.text); t = Resources.Load<TextAsset>("Anim/react_clear"); if (t != null) Keyed.RegisterClear(t.text); }
             if (!Walker.Ready) { var t = Resources.Load<TextAsset>("Anim/gait_mocap"); if (t != null) Mocap.Register(t.text); }
             v.Init(JObject.Parse(json));
             return v;

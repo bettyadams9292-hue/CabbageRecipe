@@ -92,7 +92,7 @@ namespace HardGraft.Sim
         public void Step(Dictionary<int, CommandFrame> commands)
         {
             frame++;
-            foreach (var f in fighters) f.prevPos = f.pos;
+            foreach (var f in fighters) { f.prevPos = f.pos; f.ran = false; }
             foreach (var f in fighters)
             {
                 var pt = f.preferredTarget;
@@ -157,6 +157,18 @@ namespace HardGraft.Sim
         /// <summary>Nobody stands on somebody who's down: they're as long as they are tall, lying the way they face, and feet go round them. A nudge a step, never a teleport.</summary>
         void StepOver()
         {
+            // Whoever's stood gives them room to get up: back a step, not nose to nose over the top of them.
+            foreach (var d in fighters)
+            {
+                // (Let go of, that's before they start: they're right behind them, or knelt over them.)
+                if (d.laid == null || d.grapple != null || d.state != "getup" && !(d.state == "knockdown" && d.laid.left == 0 && d.stateDuration - d.stateFrame < 62)) continue;
+                foreach (var f in fighters)
+                {
+                    if (f == d || f.grapple != null || f.anchored || f.ghost || f.IsKO || f.IsAttacking || f.state == "knockdown" || d.state == "knockdown" && f.state == "getup" && f.stateFrame * 2 < f.stateDuration || Math.Abs(f.pos.y - d.pos.y) > 0.5f) continue;
+                    float x = f.pos.x - d.pos.x, z = f.pos.z - d.pos.z, l = (float)Math.Sqrt(x * x + z * z), gap = CLEAR - l; if (gap <= 0) continue; if (l < 1e-3f) { x = -f.fwd.x; z = -f.fwd.z; l = 1; }
+                    float by = Math.Min(gap, 0.02f) / l; f.pos.x += x * by; f.pos.z += z * by;
+                }
+            }
             foreach (var d in fighters)
             {
                 if (d.grapple != null || !(d.IsKO || d.state == "knockdown" && (d.laid != null || d.stateFrame > 20))) continue; var way = d.fwd.Normalized(new V2(0, 1));
@@ -168,7 +180,7 @@ namespace HardGraft.Sim
                 }
             }
         }
-        const float LONG = 0.62f, ROUND = 0.46f;
+        const float LONG = 0.62f, ROUND = 0.46f, CLEAR = 0.95f;
 
         /// <summary>
         /// Stop bodies walking through each other. 2.5D pushed fighters on the same line apart along x; in 3D every

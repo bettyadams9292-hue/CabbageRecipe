@@ -121,21 +121,21 @@ namespace HardGraft.People
                 var b = Everyone[i]; if (b.near || !b.Ready || b.rig == null || b.rig.fighter == null || !b.rig.gameObject.activeInHierarchy) continue;
                 for (int j = 0; j < Everyone.Count && !b.near; j++) { var o = Everyone[j]; if (o != b && o.near && o.Ready && (o.transform.position - b.transform.position).sqrMagnitude < 1.1f) { b.near = true; break; } }
             }
-            for (int i = 0; i < Everyone.Count; i++) if (Everyone[i].near) who.Add(Everyone[i]); else Everyone[i].flesh?.Fresh();
+            for (int i = 0; i < Everyone.Count; i++) if (Everyone[i].near) who.Add(Everyone[i]); else { Everyone[i].Loosed(); if (Everyone[i].Ready && Everyone[i].rig != null && Everyone[i].rig.gameObject.activeInHierarchy) Everyone[i].Steady(1); }
             if (who.Count == 0) { before = after = moved = 0; return; }
             if (who.Count > MOST) { who.Sort((a, b) => (a.transform.position - eye).sqrMagnitude.CompareTo((b.transform.position - eye).sqrMagnitude)); for (int i = MOST; i < who.Count; i++) who[i].flesh?.Fresh(); who.RemoveRange(MOST, who.Count - MOST); }
             foreach (var b in who) men.Add(b.Solid());
             if (measure) (before, what) = ((float)Flesh.Worst(men, false).deep, Flesh.Worst(men, false).what);
-            Locks(); Grip(); flesh.Solve(men, Time.deltaTime);
+            Locks(); Grip(); flesh.Solve(men, Time.deltaTime); bool blow = false; foreach (var b in who) blow |= b.rig.fighter.IsAttacking && b.rig.fighter.grapple == null; float swift = (blow ? 9f : 3.2f) * Mathf.Max(Time.deltaTime, 0.008f); for (int i = 0; i < who.Count; i++) who[i].Slow(men[i], true, swift);
             if (measure && men.Count == 2) { float R(Vector3 v) => new Vector2(v.x, v.z).magnitude * 100; string J(int k, bool to) => R(UmaBody.V(men[0].joint[k] + (to ? men[0].to[k] : default) - men[1].joint[k] - (to ? men[1].to[k] : default))).ToString("0"); what += " apart " + R(who[0].rig.transform.position - who[1].rig.transform.position).ToString("0") + " hips " + J(0, false) + ">" + J(0, true) + " neck " + J(2, false) + ">" + J(2, true); }
             if (measure) { after = (float)Flesh.Worst(men, true).deep; moved = 0; foreach (var m in men) moved = Mathf.Max(moved, (float)m.moved); }
             if (measure && men.Count == 2) { int me1 = who[0].rig.fighter.team == "player" ? 0 : 1; double a = 9, b = 9; for (int k = 2; k < 8; k++) if (k < 4 || k > 5) { var (x, y) = men[me1].ToFace(k, men[1 - me1]); a = System.Math.Min(a, x); b = System.Math.Min(b, y); } PeopleBridge.Fist = ((float)a, (float)b); }
             missed = 0; foreach (var b in who) System.Array.Clear(b.atEnd, 0, 4); for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) { who[i].stopped = 0; who[i].Settle(); } else who[i].stopped = 0;
             // Somebody's arm or leg wouldn't go where that put it: once more from where it did go, or it's left in whoever it was got out of.
-            float most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); for (int again = 0; again < 3 && most > 1; again++) { missed = 0; men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); var m = men[men.Count - 1]; m.Fresh(); for (int k = 0; k < 4; k++) m.held[k] = b.atEnd[k]; } Grip(); flesh.Solve(men, Time.deltaTime, 14); for (int i = 0; i < who.Count; i++) { who[i].leftOver = men[i].left; who[i].stopped = 0; if (men[i].moved > 0.0015) who[i].Settle(again < 2 ? 2 : 3); } most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); foreach (var b in who) b.Swap(); }
+            float most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); for (int again = 0; again < 3 && most > 1; again++) { missed = 0; men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); var m = men[men.Count - 1]; m.Fresh(); for (int k = 0; k < 4; k++) m.held[k] = b.atEnd[k]; } Grip(); flesh.Solve(men, Time.deltaTime, 14); for (int i = 0; i < who.Count; i++) who[i].Slow(men[i], false, swift); for (int i = 0; i < who.Count; i++) { who[i].leftOver = men[i].left; who[i].stopped = 0; if (men[i].moved > 0.0015) who[i].Settle(again < 2 ? 2 : 3); } most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); foreach (var b in who) b.Swap(); }
             // Where everything ended up, against where it was sent.
             if (measure && who.Count == 2) { men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } var (d, w) = Flesh.Worst(men, false); Grip(); (loose, loosest) = ((float)flesh.Loosest().gap, flesh.Loosest().what); if (locks.Count == 0) loose = 0; solid = $" (as solids {d * 100:0.0} {w}, solved {System.Math.Max(who[0].leftOver, who[1].leftOver) * 100:0.0}, held {who[0].Ends4()} {who[1].Ends4()}; {missing} {missed * 100:0.0} short)"; foreach (var b in who) b.Swap(); men.Clear(); foreach (var b in who) men.Add(b.flesh); }
-            for (int i = 0; i < who.Count; i++) who[i].Lay(men, i);
+            for (int i = 0; i < who.Count; i++) { who[i].Slowed(); who[i].Steady(blow ? 3 : 1); who[i].Lay(men, i); }
             if (measure) foreach (var b in who) { float s = b.Stretched(); if (s > 0.032f) { after = Mathf.Max(after, s); before = 9; what = "STRETCHED " + (s * 100).ToString("0.0"); } }
         }
     }
@@ -191,6 +191,10 @@ namespace HardGraft.People
             return m;
         }
 
+        readonly D3[] first = new D3[16], last = new D3[16]; Flesh.Man done;
+        internal void Slow(Flesh.Man m, bool start, double most) { if (start) System.Array.Copy(m.p, first, 16); m.Slow(first, last, most); done = m; }
+        internal void Slowed() { if (done != null) for (int i = 0; i < 16; i++) last[i] = done.now[i] - first[i]; done = null; }
+        internal void Loosed() { flesh?.Fresh(); System.Array.Clear(last, 0, 16); }
         internal Dictionary<string, float> firm = new Dictionary<string, float>(), firmed = new Dictionary<string, float>(); internal double leftOver; internal string Ends4() => (atEnd[0] ? "l" : "-") + (atEnd[1] ? "r" : "-") + (atEnd[2] ? "L" : "-") + (atEnd[3] ? "R" : "-");
         /// <summary>Fingers along whatever they're on, theirs or their own.</summary>
         internal void Lay(List<Flesh.Man> men, int me)
@@ -198,7 +202,7 @@ namespace HardGraft.People
             for (int n = 0; n < 2; n++)
             {
                 var g = grips[n]; if (g == null) continue; double let = was[n] == GripShape.Fist ? 0.012 : 0; var mid = D(g.wrist.position); near2.Clear(); for (int k = 0; k < men.Count; k++) if (k == me || Sk.Len(men[k].joint[1] - mid) < 1.3) near2.Add(k);
-                g.Lift((at, r) => { var p = D(at); D3 best = default; double most = 0; foreach (int k in near2) { var o = men[k].Out(p, r, k != me); double l = Sk.Len(o); if (l > most) { most = l; best = o; } } return most > let ? V(best * ((most - let) / most)) : Vector3.zero; });
+                g.Lift((at, r) => { var p = D(at); D3 best = default; double most = 0; foreach (int k in near2) { var o = men[k].Out(p, k != me ? r + 0.01 : r, k != me); double l = Sk.Len(o); if (l > most) { most = l; best = o; } } return most > let ? V(best * ((most - let) / most)) : Vector3.zero; });
             }
         }
         readonly List<int> near2 = new List<int>();

@@ -166,7 +166,7 @@ namespace HardGraft.Sim
 
         static string Asked(CommandFrame c) => c.Lp ? "lp" : c.Hp ? "hp" : c.Lk ? "lk" : c.Hk ? "hk" : null;
 
-        static void Do(Fighter actor, MoveData m, int frame, EventBus bus)
+        public static void Do(Fighter actor, MoveData m, int frame, EventBus bus)
         {
             var tie = actor.grapple.tie; actor.StartMove(m, frame, bus); if (actor.state != "attack" || actor.move == null || actor.move.data != m) { actor.SetState(StateOf(actor)); return; }
             tie.doing = m; tie.actor = actor; tie.seq++; tie.pair = m.hold.turns != null && tie.turn++ % 2 == 1 ? m.hold.turns : m.hold.pair;
@@ -356,6 +356,8 @@ namespace HardGraft.Sim
             if (isHolder) { l.x = e[0]; l.z = e[1]; l.yaw = e[2]; } else { l.x = -e[0]; l.z = GAP - e[1]; l.yaw = e[2] - 180; }
             if (mine) { l.wasX = e[0]; l.wasZ = e[1]; l.wasYaw = e[2]; } else { l.wasX = -e[0]; l.wasZ = GAP - e[1]; l.wasYaw = e[2] - 180; }
             var to = new V3(o.x + side.x * e[0] + fwd.x * e[1], f.pos.y, o.z + side.z * e[0] + fwd.z * e[1]); arena.Clamp(ref to, K.BODY_RADIUS, false);
+            // It's further up off your back than off your knees.
+            if (state == "getup" && l.flat) frames += 16;
             f.pos = f.prevPos = to; f.fwd = Turned(fwd, e[2]).Normalized(f.fwd); f.knock = default; f.SetState(state, frames); f.poise = f.stats.MaxPoise; f.laid = l;
         }
 
@@ -371,7 +373,7 @@ namespace HardGraft.Sim
             f.pos = f.prevPos = new V3(f.pos.x + (side.x * e[0] + fwd.x * e[1]) * go, f.pos.y, f.pos.z + (side.z * e[0] + fwd.z * e[1]) * go); f.fwd = Turned(fwd, e[2]).Normalized(fwd);
         }
         /// <summary>From being hit to lying still, frames: the floor comes a bit over half way.</summary>
-        const int FALL = 46;
+        const int FALL = 54;
 
         /// <summary>After a throw: the thrower's turned round by it, and that's where they stand.</summary>
         internal static void Stand(Fighter f, MoveData m, IArena arena) { f.fwd = f.thrownFacing; if (Data != null && m.hold?.act == "throw") Lay(f, null, new HoldTie(), m.hold.pair, true, "idle", 0, 2, 0, arena); }

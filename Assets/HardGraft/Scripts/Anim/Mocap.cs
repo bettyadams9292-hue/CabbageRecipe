@@ -282,7 +282,7 @@ namespace HardGraft.Anim
         }
 
         /// <summary>Where in a strike's clip to be, so the blow lands on the move's first active frame.</summary>
-        public static double StrikeTime(string clip, int frame, int startup, int active, int recovery)
+        public static double StrikeTime(string clip, double frame, int startup, int active, int recovery)
         {
             var c = Clip(clip);
             if (c == null) return 0;
@@ -298,7 +298,7 @@ namespace HardGraft.Anim
             return hit + hold + rest * Math.Min(1, q * (3 - 2 * r) + m0 * r * (1 - r) * (1 - r) + 0.75 * q * (r - 1));
         }
 
-        public static Pose StrikePose(string clip, int frame, int startup, int active, int recovery, Metrics m)
+        public static Pose StrikePose(string clip, double frame, int startup, int active, int recovery, Metrics m)
             => Pose(clip, StrikeTime(clip, frame, startup, active, recovery), m, !(Clip(clip)?.air ?? false))?.WithIk(1);
 
         /// <summary>A striker's captured guard (each fighter on their own take and phase), or null.</summary>
