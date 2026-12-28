@@ -576,7 +576,7 @@ namespace HardGraft.Anim
             double u = f.stateDuration > 0 ? Clamp01(StateOf(f) / (double)f.stateDuration) : 0;
             string state = f.state;
             // Every hand and foot's been placed by whoever wrote it: nothing here plants or turns anything after.
-            touch[0] = touch[1] = state == "attack" && OpenHanded(f.move?.data.id ?? "") ? Touch.Flat : Touch.None; placed = false; if ((InHold() ?? Rising(stance, u) ?? LaidDown(stance, u)) is (string, Pose, double) held) { placed = held.Item2.ik <= 0 || !held.Item1.StartsWith("getup"); if (!placed) return held; held.Item2.ik = 0; held.Item2.footL = held.Item2.footR = null; return held; }
+            touch[0] = touch[1] = state == "attack" && OpenHanded(f.move?.data.id ?? "") ? Touch.Flat : Touch.None; wasPlaced = placed; placed = false; if ((InHold() ?? Rising(stance, u) ?? LaidDown(stance, u)) is (string, Pose, double) held) { placed = held.Item2.ik <= 0 || !held.Item1.StartsWith("getup"); if (!placed) return held; held.Item2.ik = 0; held.Item2.footL = held.Item2.footR = null; return held; }
             switch (state)
             {
                 case "idle":
@@ -737,7 +737,7 @@ namespace HardGraft.Anim
 
         // ---- in one another's grip (Sim/Holds.cs, Resources/Anim/grapple_keys.txt) ----
 
-        string holdKey; bool placed;
+        string holdKey; bool placed, wasPlaced;
         /// <summary>Which half of which hold they're in and how far through it, for whoever keeps the two of them touching; nobody's: null.</summary>
         public string locked; public double lockedAt;
 
@@ -795,6 +795,8 @@ namespace HardGraft.Anim
         {
             const double UP = 28; bool down = f.state == "knockdown"; if (!down && f.state != "getup") { risen = begun = riseAt = 0; return null; }
             var l = f.laid; bool front = l != null ? l.front : f.lastHit != null && f.lastHit.dir == -1; if (l == null && front) return null; double at;
+            // Getting off somebody they've just let go of: that's written, for the two of them.
+            if (!down && l != null && l.left > 0 && l.seq.EndsWith("_off/a")) { double go = Math.Min(1, (f.ran ? f.stateFrame - 1 + InterpAlpha : f.stateFrame) / l.left); if (go > 0 && Keyed.At(l.seq, l.from + (2 - l.from) * go, m) is Pose off) { off = Keyed.From(off, l.x, l.z, l.yaw); return Seen(l.seq, l.from + (2 - l.from) * go, "off" + laidSeq, KickUp(go > 0.8 ? Poses.Lerp(off, stance, Poses.EaseInOut((go - 0.8) / 0.2)) : off, u), 0.12); } }
             if (down)
             {
                 double early = l == null ? 14 : l.left > 0 ? 20 : 24, left = f.stateDuration - StateOf(f); if (left >= early) { risen = 0; return null; }
@@ -921,8 +923,33 @@ namespace HardGraft.Anim
                 v.drop = S(lastShown.drop - shownBefore.drop, 1.6); v.pitch = S(lastShown.pitch - shownBefore.pitch, 5); v.shiftX = S(lastShown.shiftX - shownBefore.shiftX, 1.6); v.shiftZ = S(lastShown.shiftZ - shownBefore.shiftZ, 1.6);
                 for (int i = 0; i < 2; i++) v.hand[i] = Most((lastShown.hand[i] - shownBefore.hand[i]) * per, 15);
             }
-            offsetV = v;
+            offsetV = v; byEnds = placed; for (int l = 0; l < 4 && byEnds; l++) { var (_, end) = LimbAt(target, l); (midWas[l], endWas0[l]) = LimbAt(d, l); endWas[l] = endWas0[l] - end; endV[l] = offNew ? Most((LimbAt(lastShown, l).end - LimbAt(shownBefore, l).end) * per, 5) : default; round[l] = 0; }
         }
+
+        // From one hold to the next a hand goes from where it was to where it's wanted, and the elbow follows: turned joint by joint it swings out wide on the way.
+        bool byEnds; readonly D3[] endWas = new D3[4], midWas = new D3[4], endV = new D3[4]; readonly double[] round = new double[4];
+        /// <summary>Where a limb's elbow or knee and its hand or foot are, from its own shoulder or hip and in the trunk's own terms: left arm, right arm, left leg, right leg.</summary>
+        (D3 mid, D3 end) LimbAt(Pose p, int l)
+        {
+            var s = (Side)(l & 1); bool arm = l < 2; var r = Sk.Euler(p.J(arm ? Jn.Shoulder(s) : Jn.Hip(s))); var mid = Sk.Apply(r, new D3(0, -(arm ? m.upperArm : m.thigh), 0));
+            return (mid, mid + Sk.Apply(Sk.Mul(r, Sk.Euler(p.J(arm ? Jn.Elbow(s) : Jn.Knee(s)))), new D3(0, -(arm ? m.foreArm : m.shin), 0)));
+        }
+        void Ends(Pose to, Pose o, double x, double v)
+        {
+            for (int l = 0; l < 4; l++)
+            {
+                var (mid, end) = LimbAt(to, l); bool arm = l < 2; var s = (Side)(l & 1); var off = endWas[l]; var at = end + off * x + endV[l] * v;
+                // Past the shoulder, not through it.
+                double near = arm ? 0.2 : 0.28, len2 = Sk.Dot(off, off), part = len2 < 1e-6 ? 0 : Clamp01(-Sk.Dot(end, off) / len2); var close = end + off * part; double gap = near - Sk.Len(close);
+                if (gap > 0 && part > 0 && part < 1) { var by = Sk.Norm(close * 3 + (arm ? new D3(l == 0 ? 0.5 : -0.5, -0.5, 0.9) : new D3(0, -0.4, 1)) * 0.3, new D3(0, 0, 1)); at = at + by * (gap * (x < part ? x / part : (1 - x) / (1 - part))); }
+                double far = Sk.Len(at), most = (arm ? m.upperArm + m.foreArm : m.thigh + m.shin) * 0.999; if (far > most) at = at * (most / far); if (Sk.Len(at) < 0.05) continue;
+                var way = Sk.Norm(at, new D3(0, 0, 1)); D3 Square(D3 a, D3 of) { a = Keyed.Along(a, Sk.Norm(of, way), way); return a - way * Sk.Dot(a, way); } D3 want = Square(mid, end), had = Square(midWas[l], endWas0[l]);
+                double turn = Math.Atan2(Sk.Dot(Sk.Cross(want, had), way), Sk.Dot(want, had)); if (Sk.Len(want) < 0.01 || Sk.Len(had) < 0.01) turn = round[l]; turn += 2 * Math.PI * Math.Round((round[l] - turn) / (2 * Math.PI)); round[l] = turn;
+                var sol = Sk.SolveLimb(at, way * Sk.Dot(mid, way) + Sk.Apply(Flesh.Exp(way * (turn * x)), want), arm ? m.upperArm : m.thigh, arm ? m.foreArm : m.shin, arm ? -1 : 1);
+                o.Set(arm ? Jn.Shoulder(s) : Jn.Hip(s), sol.root); o.Set(arm ? Jn.Elbow(s) : Jn.Knee(s), new D3(sol.hinge, 0, 0));
+            }
+        }
+        readonly D3[] endWas0 = new D3[4];
 
         static D3 Most(D3 v, double most) { double n = Sk.Len(v); return n > most ? v * (most / n) : v; }
         /// <summary>How much is left of where they were (x) and of how fast they were going (v, in seconds), so long after: it all runs out without ever stopping short.</summary>
@@ -938,7 +965,11 @@ namespace HardGraft.Anim
                 if (offNew && offsetT > 0)
                 {
                     offNew = false; double per = 1 / dt;
-                    for (int j = 0; j < Jn.Count; j++) if (ArmOf(j) < 0) offV[j] = offV[j] - Sk.Apply(Sk.Transpose(offR[j]), Most(Flesh.Log(Sk.Mul(Sk.Transpose(Sk.Euler(lastTarget.J(j))), Sk.Euler(target.J(j)))) * per, 15));
+                    // (A frame has gone by without that taken off: what it came to is put to where they were, or everything goes back a step.)
+                    var l1 = Left(offsetT * offsetDur, offsetDur); var b1 = Left(offsetT * offsetDur, offsetDur * 1.25); double due = l1.v / Math.Max(0.3, l1.x), dueB = b1.v / Math.Max(0.3, b1.x);
+                    for (int j = 0; j < Jn.Count; j++) if (ArmOf(j) < 0) { var w = Sk.Apply(Sk.Transpose(offR[j]), Most(Flesh.Log(Sk.Mul(Sk.Transpose(Sk.Euler(lastTarget.J(j))), Sk.Euler(target.J(j)))) * per, 15)); offV[j] = offV[j] - w; offR[j] = Sk.Mul(offR[j], Flesh.Exp(w * (j == Jn.Hips || j == Jn.Spine ? dueB : due))); }
+                    if (byEnds) for (int l = 0; l < 4; l++) { var w = Most((LimbAt(target, l).end - LimbAt(lastTarget, l).end) * per, 5); endV[l] = endV[l] - w; endWas[l] = endWas[l] + w * due; }
+                    o.drop += (target.drop - lastTarget.drop) * per * dueB; o.pitch += (target.pitch - lastTarget.pitch) * per * dueB; o.shiftX += (target.shiftX - lastTarget.shiftX) * per * dueB; o.shiftZ += (target.shiftZ - lastTarget.shiftZ) * per * dueB;
                     v.drop -= (target.drop - lastTarget.drop) * per; v.pitch -= (target.pitch - lastTarget.pitch) * per; v.shiftX -= (target.shiftX - lastTarget.shiftX) * per; v.shiftZ -= (target.shiftZ - lastTarget.shiftZ) * per;
                 }
                 offsetT += dt / offsetDur; double t = offsetT * offsetDur;
@@ -946,6 +977,7 @@ namespace HardGraft.Anim
                 var limb = Left(t, offsetDur); var body = Left(t, offsetDur * 1.25);
                 outP = target.Clone();
                 for (int j = 0; j < Jn.Count; j++) { var (w, c) = j == Jn.Hips || j == Jn.Spine ? body : limb; int arm = ArmOf(j); outP.Set(j, Sk.ToEuler(Sk.Mul(arm < 0 ? Sk.Mul(Sk.Euler(target.J(j)), Sk.Part(offR[j], w)) : Flesh.Arm(Sk.Euler(target.J(j)), offArm[arm], w, arm == 0), Flesh.Exp(offV[j] * c)))); }
+                if (byEnds) Ends(target, outP, limb.x, limb.v);
                 outP.drop = target.drop + o.drop * body.x + v.drop * body.v;
                 outP.pitch = target.pitch + o.pitch * body.x + v.pitch * body.v;
                 outP.shiftX = target.shiftX + o.shiftX * body.x + v.shiftX * body.v;
@@ -1456,14 +1488,16 @@ namespace HardGraft.Anim
                 // Nothing on a body goes from still to whipping round between one frame and the next: an elbow that's swapped sides, a clip that starts elsewhere.
                 double kick = (f.state == "attack" && (f.move?.data.hold == null || f.move.data.hold.act == "strike") ? 0.6 : quick ? 0.4 : f.grapple != null ? 0.28 : 0.2) * f60;
                 for (int g = 0; g < PARTS; g++) cutting[g] = partT[g] < 0;
+                // Two people in a hold: it's all written, start to end, at the speed it's played, and one move's eased into the next before it gets here.
+                bool written = placed && wasPlaced;
                 for (int n = 0; n < Jn.Count; n++)
                 {
                     // Already being brought round: it's to be let get there, not caught again every frame and left standing.
                     int g = Part(n); double let = partT[g] < 0.7 ? 3 : 1;
-                    double turn = Between(asked[n], raw[n]); if (turn > most * let || turn - went[n] > kick * let) { cutting[g] = true; Why?.Invoke(Jn.Names[n] + " " + f.state); }
+                    double turn = Between(asked[n], raw[n]); if (!written && (turn > most * let || turn - went[n] > kick * let)) { cutting[g] = true; Why?.Invoke(Jn.Names[n] + " " + f.state); }
                     went[n] = Math.Min(turn, went[n] + kick);
                 }
-                double slid = Apart(askedP, pelvis); if (slid - wentP > 0.05 * f60 * (partT[0] < 0.7 ? 3 : 1)) { cutting[0] = true; Why?.Invoke("slid " + f.state); } wentP = Math.Min(slid, wentP + 0.05 * f60);
+                double slid = Apart(askedP, pelvis); if (!written && slid - wentP > 0.05 * f60 * (partT[0] < 0.7 ? 3 : 1)) { cutting[0] = true; Why?.Invoke("slid " + f.state); } wentP = Math.Min(slid, wentP + 0.05 * f60);
                 for (int g = 0; g < PARTS; g++)
                 {
                     if (!cutting[g]) continue; joining = true; cuts++; double widest = 0;

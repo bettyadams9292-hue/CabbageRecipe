@@ -17,3 +17,6 @@ Hard Graft's own people code is in Assets/HardGraft/People. Nothing of ours is i
   garments' meshes and fabric relief that our own plain clothes (Assets/HardGraft/People/Clothes) are cut from, and all hair.
 - UMA3/Wearables/Textures/shoe_low_white_NM.png, shoes_tall_black_NM.png: the brand's name in the sole made a plain panel.
 - The two teenage faces: everyone in the game is an adult.
+- UMA3/Textures: 22 skin relief maps (13 here, 9 in AlternateFaces) compressed to BC7 and no longer readable, to save memory: import settings only.
+- InternalDataStore/InGame/Resources/AssetIndexer.asset: holds no references to the garments, so each loads when it's worn. After adding or
+  re-cutting garments run the people job {"do":"letgo"} again. UMA's own build step puts the references back, so a built game still loads them all.

@@ -14,13 +14,13 @@ namespace HardGraft.Anim
     ///   0.4 hips x y z  turn yaw pitch roll  spine yaw pitch roll  look x y z  lh x y z  le x y z  lf x z yaw heel  la x y z yaw toe  lk x y z
     ///
     ///   touch 0.6 forearmR>throat handL>own.wristR   from then on that bit of them stays up against that bit of the other one (own.: of themselves), however big either is
-    ///   0 as mount       just as they are at the start of that one (the same half of it, or say which: as guard/a; over: rolled right over, now measured from the other one's end), then whatever's said after
+    ///   0 as mount       just as they are at the start of that one (the same half of it, or say which: as guard/a; over: rolled right over, now measured from the other one's end; end: as it finishes, not as it starts), then whatever's said after
     ///
     /// Times go 0 (starts) to 1 (lands) to 2 (over); a hold that's kept up goes round in its own seconds. Metres in the
     /// fighter's frame (x to their left, y up, z forwards), for a body of the game's standard height. Degrees. What isn't said
     /// stays as it was. lg/rg: a hand in front of the chest and going with it. lh @neck x y z: on that part of the other one.
     /// </summary>
-    public static class Keyed
+    public static partial class Keyed
     {
         /// <summary>How far in front of the one on top the other's origin is, all the way through (Sim/Holds.cs GAP).</summary>
         public const double GAP = 0.48;
@@ -30,11 +30,11 @@ namespace HardGraft.Anim
         static readonly int[] Angles = { Turn, Turn + 1, Turn + 2, Lf + 3, Lf + 4, Rf + 3, Rf + 4 };
         static readonly string[] Parts = { "head", "neck", "chest", "hips", "lshoulder", "rshoulder", "lelbow", "relbow", "lwrist", "rwrist", "lhip", "rhip", "lknee", "rknee", "lankle", "rankle", "back" };
 
-        internal sealed class Key { public string just; public double t; public double[] v = new double[N]; public int[] mode = new int[4], part = new int[4]; public bool gave; }
+        internal sealed class Key { public string just; public bool ended; public double t; public double[] v = new double[N]; public int[] mode = new int[4], part = new int[4]; public bool gave; }
         public sealed class Seq
         {
             public string name; public bool held, mirror; public double gap = GAP; public double length = 2; public bool loops;
-            internal readonly List<Key> keys = new List<Key>(); internal double[][] slope; internal readonly List<(double from, string p, string q)> touch = new List<(double, string, string)>(); internal Seq of; internal double[][] clear;
+            internal readonly List<Key> keys = new List<Key>(); internal double[][] slope; internal readonly List<(double from, string p, string q)> touch = new List<(double, string, string)>(); internal Seq of; internal double[][] clear; internal Bends bends; internal int up, rest, grips;
         }
 
         static readonly Dictionary<string, Seq> seqs = new Dictionary<string, Seq>();
@@ -105,7 +105,7 @@ namespace HardGraft.Anim
                     case "as":
                     {
                         string from = w[i++]; if (from.IndexOf('/') < 0 && s.name.IndexOf('/') >= 0) from += s.name.Substring(Math.Max(0, s.name.IndexOf('/'))); var o = Get(from); if (o == null || o.keys.Count == 0) throw new FormatException(s.name + ": no " + from + " yet");
-                        var q = o.keys[0]; Array.Copy(q.v, k.v, N); Array.Copy(q.mode, k.mode, 4); Array.Copy(q.part, k.part, 4);
+                        bool ended = i < w.Length && w[i] == "end"; if (ended) { i++; k.ended = true; } var q = o.keys[ended ? o.keys.Count - 1 : 0]; Array.Copy(q.v, k.v, N); Array.Copy(q.mode, k.mode, 4); Array.Copy(q.part, k.part, 4);
                         if (s.keys.Count == 0) s.gap = o.gap; if (i >= w.Length) k.just = from;
                         // Rolled right over: the hold's now measured from the other one's end, so the same places are written the other way about.
                         if (i < w.Length && w[i] == "over")
@@ -192,7 +192,7 @@ namespace HardGraft.Anim
         }
 
         // ---- worked out beforehand so that nobody's inside anybody (Resources/Anim/grapple_clear.txt, made by Source~/fight) ----
-        /// <summary>What each moment of a pair needs moving by: hips 3, hips, back and head turned 9, elbows, wrists, knees, ankles 24. Thousandths, a line a moment, evenly from the start to the end.</summary>
+        /// <summary>What each moment of a pair needs moving by: hips 3, hips, back and head turned 9, elbows, wrists, knees, ankles 24. Thousandths, a line a moment, evenly from the start to the end in the frames it's played in (KeyedBends.cs, Moment).</summary>
         public const int CLEAR = 36;
         public static void RegisterClear(string text)
         {
@@ -210,9 +210,12 @@ namespace HardGraft.Anim
         /// <summary>The hold a pair starts or ends just as, if it does.</summary>
         public static string JustAs(string name, bool end) { var s = Get(name); return s == null || s.keys.Count == 0 ? null : s.keys[end ? s.keys.Count - 1 : 0].just; }
 
+        /// <summary>Whether that's as the other one finishes, not as it starts.</summary>
+        public static bool JustEnded(string name) { var s = Get(name); return s != null && s.keys.Count > 0 && s.keys[0].ended; }
+
         static double[] Shift(Seq s, double t)
         {
-            var c = s.clear; double t0 = s.keys[0].t, len = Math.Max(1e-6, s.length - t0), u = (t - t0) / len; if (s.loops) u -= Math.Floor(u); u = Math.Max(0, Math.Min(1, u)) * (c.Length - 1);
+            var c = s.clear; double u = PartOf(s, t); if (s.loops) u -= Math.Floor(u); u = Math.Max(0, Math.Min(1, u)) * (c.Length - 1);
             int i = Math.Min((int)u, c.Length - 2); double x = u - i; var o = new double[CLEAR]; for (int k = 0; k < CLEAR; k++) o[k] = c[i][k] + (c[i + 1][k] - c[i][k]) * x; return o;
         }
         static M3 Spin(double x, double y, double z) { double a = Math.Sqrt(x * x + y * y + z * z); if (a < 1e-7) return M3.Identity; double c = Math.Cos(a), s = Math.Sin(a), t = 1 - c; x /= a; y /= a; z /= a; return new M3(t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c); }
@@ -225,11 +228,13 @@ namespace HardGraft.Anim
             var hipsR = Sk.Mul(Spin(d[3], d[4], d[5]), b.hipsR); var spineR = Sk.Mul(Spin(d[6], d[7], d[8]), b.spineR); var headR = Sk.Mul(Spin(d[9], d[10], d[11]), b.headR);
             var hips = b.hips + Sk.Apply(b.hipsR, mid) + V(0) - Sk.Apply(hipsR, mid); var spineP = hips + Sk.Apply(hipsR, m.spine);
             o.Set(Jn.Hips, Sk.ToEuler(hipsR)); o.Set(Jn.Spine, Sk.ToEuler(Sk.Mul(Sk.Transpose(hipsR), spineR))); o.Set(Jn.Head, Sk.ToEuler(Sk.Mul(Sk.Transpose(spineR), headR))); o.drop = m.hipsY - hips.y; o.shiftX = hips.x; o.shiftZ = hips.z;
+            // Two people with hold of each other are kept clear of one another as they're drawn: it's the drawn elbow and knee that go where this says.
+            var drawn = m.wrist > 0 && m.Held == m ? Drawn.Of(p, m, b) : null; double size = m.hipsY / 0.949; var middle = hips + Sk.Apply(hipsR, mid);
             var si = Sk.Transpose(spineR); var hi = Sk.Transpose(hipsR);
             for (int k = 0; k < 2; k++)
             {
-                var sd = (Side)k; var sh = spineP + Sk.Apply(spineR, Sk.Mirror(m.shoulder, sd)); var arm = Sk.SolveLimb(Sk.Apply(si, b.hand[k] + V(18 + k * 3) - sh), Sk.Apply(si, b.elbow[k] + V(12 + k * 3) - sh), m.upperArm, m.foreArm, -1); o.Set(Jn.Shoulder(sd), arm.root); o.Set(Jn.Elbow(sd), new D3(arm.hinge, 0, 0));
-                var hj = hips + Sk.Apply(hipsR, Sk.Mirror(m.hip, sd)); var at = b.ankle[k] + V(30 + k * 3); var leg = Sk.SolveLimb(Sk.Apply(hi, at - hj), Sk.Apply(hi, b.knee[k] + V(24 + k * 3) - hj), m.thigh, m.shin, 1); o.Set(Jn.Hip(sd), leg.root); o.Set(Jn.Knee(sd), new D3(leg.hinge, 0, 0));
+                var sd = (Side)k; var sh = spineP + Sk.Apply(spineR, Sk.Mirror(m.shoulder, sd)); var arm = Sk.SolveLimb(Sk.Apply(si, b.hand[k] + V(18 + k * 3) - sh), Sk.Apply(si, drawn != null ? Drawn.ArmBend(middle, hipsR, spineR, size, k, drawn.elbow[k] + V(12 + k * 3)) : b.elbow[k] + V(12 + k * 3) - sh), m.upperArm, m.foreArm, -1); o.Set(Jn.Shoulder(sd), arm.root); o.Set(Jn.Elbow(sd), new D3(arm.hinge, 0, 0));
+                var hj = hips + Sk.Apply(hipsR, Sk.Mirror(m.hip, sd)); var at = b.ankle[k] + V(30 + k * 3); var leg = Sk.SolveLimb(Sk.Apply(hi, at - hj), Sk.Apply(hi, drawn != null ? Drawn.LegBend(middle, hipsR, Sk.Mul(b.shinR[k], Sk.Euler(p.J(Jn.Foot(sd)))), size, k, drawn.knee[k] + V(24 + k * 3)) : b.knee[k] + V(24 + k * 3) - hj), m.thigh, m.shin, 1); o.Set(Jn.Hip(sd), leg.root); o.Set(Jn.Knee(sd), new D3(leg.hinge, 0, 0));
                 var shin = Sk.Mul(hipsR, Sk.Mul(Sk.Euler(leg.root), Sk.Euler(new D3(leg.hinge, 0, 0)))); var foot = Sk.Mul(b.shinR[k], Sk.Euler(p.J(Jn.Foot(sd)))); o.Set(Jn.Foot(sd), Sk.ToEuler(Sk.Mul(Sk.Transpose(shin), foot)));
                 if (p.Foot(sd) is FootSpec f) { var g = new FootSpec(f.x + d[30 + k * 3], f.z + d[32 + k * 3], f.yaw, f.heel); if (k == 0) o.footL = g; else o.footR = g; }
             }
@@ -239,28 +244,34 @@ namespace HardGraft.Anim
         /// <summary>The body at a moment, clear of the other one's.</summary>
         public static Pose At(string name, double t, Metrics m, Body other = null)
         {
-            var s = Get(name); if (s == null || s.keys.Count == 0) return null; var c = s.of ?? s; if (c.clear == null) return Raw(s, t, m, other);
+            var s = Get(name); if (s == null || s.keys.Count == 0) return null; if (Paired(name)) m = m.Held; var c = s.of ?? s; if (c.clear == null) return Raw(s, t, m, other);
             var p = Moved(Pair(c, t, m), m, Shift(c, t)); return s.mirror ? Mirrored(p) : p;
         }
         /// <summary>One of a pair as it's written, hands on the other one as they're written.</summary>
-        public static Pose Written(string name, double t, Metrics m) { var s = Get(name); return Pair(s.of ?? s, t, m); }
-        static Pose Pair(Seq s, double t, Metrics m)
+        public static Pose Written(string name, double t, Metrics m) { var s = Get(name); return Pair(s.of ?? s, t, Paired(name) ? m.Held : m); }
+        static bool Paired(string name) => name.EndsWith("/a") || name.EndsWith("/b");
+        /// <summary>Whether their hands are ever on the other one.</summary>
+        static bool Grips(Seq s) { if (s.grips == 0) { s.grips = 1; foreach (var k in s.keys) if (k.mode[0] == On || k.mode[1] == On) s.grips = 2; } return s.grips == 2; }
+        static Pose Pair(Seq s, double t, Metrics m, Probe probe = null)
         {
-            string on = s.name.Substring(0, s.name.Length - 1); Seq a = Get(on + "a"), b = Get(on + "b"); if (a == null || b == null) return Raw(s, t, m, null);
-            var pa = Raw(a, t, m, Sk.SolveBody(Raw(b, t, m, null), m)); return s == a ? pa : Raw(b, t, m, Sk.SolveBody(pa, m));
+            string on = s.name.Substring(0, s.name.Length - 1); Seq a = Get(on + "a"), b = Get(on + "b"); if (a == null || b == null) return Raw(s, t, m, null, probe);
+            // Hands on the one whose own hands are on them: where that arm really is takes going back and forth between the two.
+            var bb = Sk.SolveBody(Raw(b, t, m, null), m); if (Grips(b)) for (int go = 0; go < 2; go++) bb = Sk.SolveBody(Raw(b, t, m, Sk.SolveBody(Raw(a, t, m, bb), m)), m);
+            var pa = Raw(a, t, m, bb, s == a ? probe : null); return s == a ? pa : Raw(b, t, m, Sk.SolveBody(pa, m), probe);
         }
 
         /// <summary>The body at a moment, for someone of this build. `other`: who it's done to or by, for hands that have hold of them (their body in their own frame).</summary>
-        static Pose Raw(Seq s, double t, Metrics m, Body other)
+        static Pose Raw(Seq s, double t, Metrics m, Body other, Probe probe = null)
         {
-            At(s, t, out int i, out double x);
+            At(s, t, out int i, out double x); var bends = probe != null ? null : BendsOf(s.of ?? s);
             double size = m.hipsY / 0.949; double C(int c) => Ch(s, i, x, c); D3 V(int c) => new D3(C(c), C(c + 1), C(c + 2)); D3 P(int c) => V(c) * size;
             var A = s.keys[i]; var B = s.keys.Count > 1 ? s.keys[i + 1] : A; double e = x * x * (3 - 2 * x);
             var p = new Pose(); var hips = P(Hips); var hipsR = Way(s, i, x, Turn, C(Turn), C(Turn + 1), C(Turn + 2)); var spineR = Sk.Mul(hipsR, Rot(C(Spine), C(Spine + 1), C(Spine + 2)));
             var spineP = hips + Sk.Apply(hipsR, m.spine); p.Set(Jn.Hips, Sk.ToEuler(hipsR)); p.Set(Jn.Spine, Sk.ToEuler(Sk.Mul(Sk.Transpose(hipsR), spineR)));
             // Eyes: on what's looked at, no further round than a neck goes.
-            var neck = spineP + Sk.Apply(spineR, m.head); var z = Sk.Norm(P(Look) - neck - Sk.Apply(spineR, new D3(0, 0.1, 0))); var up = Sk.Apply(spineR, new D3(0, 1, 0)); var side = Sk.Norm(Sk.Cross(up, z), Sk.Apply(spineR, new D3(1, 0, 0))); var y = Sk.Cross(z, side);
-            var want = Sk.Mul(Sk.Transpose(spineR), new M3(side.x, y.x, z.x, side.y, y.y, z.y, side.z, y.z, z.z)); double off = Math.Acos(Math.Max(-1, Math.Min(1, (want.a0 + want.a4 + want.a8 - 1) / 2))); if (off > 1.15)
+            var neck = spineP + Sk.Apply(spineR, m.head); var z = Sk.Norm(P(Look) - neck - Sk.Apply(spineR, new D3(0, 0.1, 0))); z = Sk.Apply(Sk.Transpose(spineR), z);
+            // The shortest way round from straight ahead: kept upright instead, the head spun right round as what's looked at went overhead.
+            var axis = Sk.Cross(new D3(0, 0, 1), z); double sin = Sk.Len(axis), off = Math.Atan2(sin, z.z); axis = axis * (sin < 1e-6 ? 0 : off / sin); var want = Spin(axis.x, axis.y, axis.z); if (off > 1.15)
             {
                 // Turned right away from them the neck gives up and comes round the other side, so the nearer to dead behind, the less it tries.
                 double back = Math.Max(0, Math.Min(1, (off - 1.9) / (Math.PI - 1.9))), far = 1.15 * (1 - back * back * (3 - 2 * back)); want = Sk.Part(want, far / off);
@@ -279,7 +290,9 @@ namespace HardGraft.Anim
                 }
                 D3 Of(Key k) => new D3(k.v[c], k.v[c + 1], k.v[c + 2]);
                 var at = A.mode[h] == B.mode[h] && (A.mode[h] != On || A.part[h] == B.part[h]) ? Where(A, V(c)) : Sk.Lerp(Where(A, Of(A)), Where(B, Of(B)), e);
-                var arm = Sk.SolveLimb(at - sh, V(el), m.upperArm, m.foreArm, -1); p.Set(Jn.Shoulder(sd), arm.root); p.Set(Jn.Elbow(sd), new D3(arm.hinge, 0, 0));
+                if (bends?.t != null && bends.round[h] != null && (other != null || A.mode[h] != On && B.mode[h] != On)) at = at + Between(bends.t, bends.round[h], t);
+                if (probe != null) { probe.to[h] = at - sh; probe.pole[h] = V(el); }
+                var arm = Sk.SolveLimb(at - sh, other == null && (A.mode[h] == On || B.mode[h] == On) ? V(el) : Bend(bends, h, t, V(el)), m.upperArm, m.foreArm, -1); p.Set(Jn.Shoulder(sd), arm.root); p.Set(Jn.Elbow(sd), new D3(arm.hinge, 0, 0));
             }
             inv = Sk.Transpose(hipsR); bool stands = false;
             for (int l = 0; l < 2; l++)
@@ -288,13 +301,31 @@ namespace HardGraft.Anim
                 D3 Ankle(int mode, D3 v) => mode == Planted ? new D3(v.x * size, m.ankleH + v.y * 0.75, v.z * size) : v * size;
                 D3 Of(Key k) => new D3(k.v[c], k.v[c + 1], k.v[c + 2]);
                 var at = ma == mb ? Ankle(ma, V(c)) : Sk.Lerp(Ankle(ma, Of(A)), Ankle(mb, Of(B)), e); double yaw = C(c + 3), toe = ma == mb && ma == Planted ? Math.Asin(Math.Min(0.9, C(c + 1) * 0.75 / m.footFwd)) / Rad : C(c + 4);
-                var hj = hips + Sk.Apply(hipsR, Sk.Mirror(m.hip, sd)); var leg = Sk.SolveLimb(Sk.Apply(inv, at - hj), Sk.Apply(inv, V(kn)), m.thigh, m.shin, 1); p.Set(Jn.Hip(sd), leg.root); p.Set(Jn.Knee(sd), new D3(leg.hinge, 0, 0));
-                var shinR = Sk.Mul(hipsR, Sk.Mul(Sk.Euler(leg.root), Sk.Euler(new D3(leg.hinge, 0, 0)))); p.Set(Jn.Foot(sd), Sk.ToEuler(Sk.Mul(Sk.Transpose(shinR), ma != Planted && mb != Planted ? Way(s, i, x, c + 3, yaw, toe, 0) : Rot(yaw, toe, 0))));
+                var hj = hips + Sk.Apply(hipsR, Sk.Mirror(m.hip, sd)); if (probe != null) { probe.to[2 + l] = Sk.Apply(inv, at - hj); probe.pole[2 + l] = Sk.Apply(inv, V(kn)); } var leg = Sk.SolveLimb(Sk.Apply(inv, at - hj), Bend(bends, 2 + l, t, Sk.Apply(inv, V(kn))), m.thigh, m.shin, 1); p.Set(Jn.Hip(sd), leg.root); p.Set(Jn.Knee(sd), new D3(leg.hinge, 0, 0));
+                var shinR = Sk.Mul(hipsR, Sk.Mul(Sk.Euler(leg.root), Sk.Euler(new D3(leg.hinge, 0, 0)))); p.Set(Jn.Foot(sd), Sk.ToEuler(Ankled(shinR, ma != Planted && mb != Planted ? Way(s, i, x, c + 3, yaw, toe, 0) : Rot(yaw, toe, 0))));
                 if (ma == Planted && mb == Planted) { var f = new FootSpec(C(c) * size, C(c + 2) * size, yaw * Rad, Math.Max(0, C(c + 1))); if (l == 0) p.footL = f; else p.footR = f; stands = true; }
             }
             p.drop = m.hipsY - hips.y; p.shiftX = hips.x; p.shiftZ = hips.z; p.ik = stands ? 1 : 0;
             return s.mirror ? Mirrored(p) : p;
         }
+
+        /// <summary>
+        /// A foot as it can be on that shin. It points about where the knee does: written further round than an ankle goes, it's brought back, right round if it
+        /// was back to front. What was flat on the floor stays flat. Nor does it bend further up or down than they do.
+        /// </summary>
+        static M3 Ankled(M3 shin, M3 foot)
+        {
+            var on = Sk.Mul(Sk.Transpose(shin), foot); double turn = Turned(on), keep = Math.Abs(turn) <= 35 ? turn : Math.Sign(turn) * 35 * (1 - (Math.Abs(turn) - 35) / 145), back = (keep - turn) * Rad;
+            if (Math.Abs(back) > 1e-4)
+            {
+                double flat = Math.Max(0, Math.Min(1, (foot.a4 - 0.75) / 0.17)), upright = Math.Max(0, Math.Min(1, (shin.a4 - 0.35) / 0.3)); flat = flat * flat * (3 - 2 * flat) * upright * upright * (3 - 2 * upright);
+                var axis = Sk.Norm(Sk.Lerp(new D3(0, 1, 0), Sk.Apply(Sk.Transpose(shin), new D3(0, 1, 0)), flat), new D3(0, 1, 0)); on = Sk.Mul(Spin(axis.x * back, axis.y * back, axis.z * back), on);
+            }
+            double t = Turned(on) * Rad; var level = Sk.Mul(Spin(0, -t, 0), on); double bend = Math.Atan2(-level.a5, level.a8) / Rad, far = bend > 48 ? 48 + 14 * (1 - Math.Exp((48 - bend) / 14)) : bend < -28 ? -28 - 10 * (1 - Math.Exp((bend + 28) / 10)) : bend;
+            return Math.Abs(far - bend) < 1e-3 ? on : Sk.Mul(Spin(0, t, 0), Sk.Mul(Spin((far - bend) * Rad, 0, 0), level));
+        }
+        /// <summary>How far round its shin a foot's turned, degrees.</summary>
+        static double Turned(M3 on) => Math.Atan2(-on.a6, on.a0) / Rad;
 
         /// <summary>Is this hand got hold of them (1), or down flat on the floor (2)? 0: neither.</summary>
         public static int Holding(string name, double t, int hand)

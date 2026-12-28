@@ -108,6 +108,19 @@ namespace HardGraft.People
         static readonly System.Text.StringBuilder tr8 = new System.Text.StringBuilder(); static int trN;
         void Trace(int stage) { if (!tracing || !measure || who.Count != 2) return; for (int w = 0; w < 2; w++) for (int k = 0; k < 4; k++) { var p = stage >= 5 ? who[w].sub8[stage - 5, k] : stage == 1 ? UmaBody.V(men[w].now[k < 2 ? 4 + k : 10 + k]) : who[w].End8(k); var f = who[w].rig.fighter; tr8.Append(Time.frameCount).Append(' ').Append(f.team == "player" ? "you" : "them").Append(' ').Append(k).Append(' ').Append(stage).Append(' ').Append(p.x.ToString("0.0000")).Append(' ').Append(p.y.ToString("0.0000")).Append(' ').Append(p.z.ToString("0.0000")).Append(' ').Append(f.move?.data.id ?? f.state).Append(' ').Append(f.stateFrame).Append(' ').Append(rush.ToString("0.0")).Append(' ').Append(who[w].atEnd[k] ? 1 : 0).Append(' ').Append(who[w].stopped.ToString("0")).Append('\n'); } if (++trN % 200 == 0) { System.IO.File.AppendAllText("Logs/jolt-trace.txt", tr8.ToString()); tr8.Clear(); } }
 
+        // And how the two of them were posed, before any of it, into Logs/posed.txt: to hold up against the same moment worked out away from the game.
+        void Posed()
+        {
+            if (!tracing || !measure || who.Count != 2) return; var s = new System.Text.StringBuilder(); void N(double v) => s.Append(v.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture)).Append(' '); void P(D3 v) { N(v.x); N(v.y); N(v.z); }
+            for (int w = 0; w < 2; w++)
+            {
+                var f = who[w].rig.fighter; var a = who[w].rig.animator; var m = men[w]; var b = who[w].Shape; s.Append(w == 0 ? "" : " | ").Append(f.team == "player" ? "you " : "them ").Append(a?.locked ?? "-").Append(' '); N(a?.lockedAt ?? 0); s.Append(f.move?.data.id ?? f.state).Append(' ').Append(f.stateFrame).Append(' ');
+                N(m.floor); for (int i = 0; i < 3; i++) P(m.joint[i]); for (int i = 0; i < 3; i++) { var t = m.turn[i]; N(t.a0); N(t.a1); N(t.a2); N(t.a3); N(t.a4); N(t.a5); N(t.a6); N(t.a7); N(t.a8); } for (int i = 0; i < 16; i++) P(m.p[i]);
+                foreach (var v in b.wide) N(v); foreach (var v in b.thick) N(v); foreach (var v in b.up) N(v); foreach (var v in b.fwd) N(v); foreach (var v in new[] { b.neck, b.skull, b.upper, b.elbow, b.wrist, b.hand, b.thigh, b.knee, b.ankle, b.foot, b.low, b.headUp, b.headFwd, b.headTall, b.faceFwd, b.chin, b.brow, b.face }) N(v); var o = who[w].rig.Shown; var mt = who[w].rig.Metrics; N(who[w].rig.transform.lossyScale.y); foreach (var v in o.joints) P(v); P(o.hips); P(o.hands[0]); P(o.hands[1]); N(o.pitch); N(o.lift); N(o.yaw); N(who[w].rig.transform.position.x); N(who[w].rig.transform.position.y); N(who[w].rig.transform.position.z); N(mt.hipsY); P(mt.spine); P(mt.head); P(mt.shoulder); N(mt.upperArm); N(mt.foreArm); P(mt.hip); N(mt.thigh); N(mt.shin); N(mt.ankleH); N(mt.footFwd); N(mt.footBack); P(m.heel[0]); P(m.heel[1]);
+            }
+            System.IO.File.AppendAllText("Logs/posed.txt", s.Append('\n').ToString());
+        }
+
         static bool Busy(UmaBody b)
         {
             var f = b.rig.fighter; if (f == null) return false; if (f.grapple != null || f.IsKO || f.IsAttacking || f.IsBlocking || f.IsReeling || f.laid != null) return true; return b.rig.animator != null && b.rig.animator.CombatLevel > 0.05;
@@ -131,18 +144,25 @@ namespace HardGraft.People
             if (who.Count > MOST) { who.Sort((a, b) => (a.transform.position - eye).sqrMagnitude.CompareTo((b.transform.position - eye).sqrMagnitude)); for (int i = MOST; i < who.Count; i++) who[i].flesh?.Fresh(); who.RemoveRange(MOST, who.Count - MOST); }
             foreach (var b in who) men.Add(b.Solid());
             if (measure) (before, what) = ((float)Flesh.Worst(men, false).deep, Flesh.Worst(men, false).what);
-            Trace(0); Locks(); Grip(); flesh.Solve(men, Time.deltaTime); bool blow = false; foreach (var b in who) blow |= b.rig.fighter.IsAttacking && b.rig.fighter.grapple == null; float swift = PeopleBridge.Quick * rush * (blow ? 9f : 3.2f) * Mathf.Max(Time.deltaTime, 0.008f); for (int i = 0; i < who.Count; i++) who[i].Slow(men[i], true, swift); Trace(1);
+            Trace(0); Posed(); Locks(); Grip(); flesh.Solve(men, Time.deltaTime); bool blow = false; foreach (var b in who) blow |= b.rig.fighter.IsAttacking && b.rig.fighter.grapple == null; float swift = PeopleBridge.Quick * rush * (blow ? 9f : 3.2f) * Mathf.Max(Time.deltaTime, 0.008f); for (int i = 0; i < who.Count; i++) who[i].Slow(men[i], true, swift); Trace(1);
             if (measure && men.Count == 2) { float R(Vector3 v) => new Vector2(v.x, v.z).magnitude * 100; string J(int k, bool to) => R(UmaBody.V(men[0].joint[k] + (to ? men[0].to[k] : default) - men[1].joint[k] - (to ? men[1].to[k] : default))).ToString("0"); what += " apart " + R(who[0].rig.transform.position - who[1].rig.transform.position).ToString("0") + " hips " + J(0, false) + ">" + J(0, true) + " neck " + J(2, false) + ">" + J(2, true); }
             if (measure) { after = (float)Flesh.Worst(men, true).deep; moved = 0; foreach (var m in men) moved = Mathf.Max(moved, (float)m.moved); }
             if (measure && men.Count == 2) { int me1 = who[0].rig.fighter.team == "player" ? 0 : 1; double a = 9, b = 9; for (int k = 2; k < 8; k++) if (k < 4 || k > 5) { var (x, y) = men[me1].ToFace(k, men[1 - me1]); a = System.Math.Min(a, x); b = System.Math.Min(b, y); } PeopleBridge.Fist = ((float)a, (float)b); }
             missed = 0; foreach (var b in who) System.Array.Clear(b.atEnd, 0, 4); for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) { who[i].stopped = 0; who[i].Settle(); } else who[i].stopped = 0;
             // Somebody's arm or leg wouldn't go where that put it: once more from where it did go, or it's left in whoever it was got out of.
-            float most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); for (int again = 0; again < 3 && most > 1; again++) { missed = 0; men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); var m = men[men.Count - 1]; m.Fresh(); for (int k = 0; k < 4; k++) m.held[k] = b.atEnd[k]; } Grip(); flesh.Solve(men, Time.deltaTime, 14); for (int i = 0; i < who.Count; i++) who[i].Slow(men[i], false, swift); for (int i = 0; i < who.Count; i++) { who[i].leftOver = men[i].left; who[i].stopped = 0; if (men[i].moved > 0.0015) who[i].Settle(again < 2 ? 2 : 3); } most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); foreach (var b in who) b.Swap(); }
+            // It doesn't always get nearer each time: the best of them's kept, the least in anybody and the least of a jump from the frame before.
+            float most = 0, best = 99; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped);
+            for (int again = 0; most > 1 || again > 0; again++)
+            {
+                men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } float bad = (float)Flesh.Inside(men); foreach (var b in who) bad += 0.2f * Mathf.Max(0, b.Flung() - 0.02f); bool good = bad < best; if (good) { best = bad; foreach (var b in who) b.Keep(); }
+                if (again == 3 || most <= 1) { foreach (var b in who) { b.Swap(); if (!good) b.Back(); } break; }
+                missed = 0; for (int i = 0; i < who.Count; i++) { men[i].Fresh(); for (int k = 0; k < 4; k++) men[i].held[k] = who[i].atEnd[k]; } Grip(); flesh.Solve(men, Time.deltaTime, 14); for (int i = 0; i < who.Count; i++) who[i].Slow(men[i], false, swift); for (int i = 0; i < who.Count; i++) { who[i].leftOver = men[i].left; who[i].stopped = 0; if (men[i].moved > 0.0015) who[i].Settle(again < 2 ? 2 : 3); } most = 0; for (int i = 0; i < who.Count; i++) most = Mathf.Max(most, who[i].stopped); foreach (var b in who) b.Swap();
+            }
             Trace(2);
             // Where everything ended up, against where it was sent.
             if (measure && who.Count == 2) { men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } var (d, w) = Flesh.Worst(men, false); Grip(); (loose, loosest) = ((float)flesh.Loosest().gap, flesh.Loosest().what); if (locks.Count == 0) loose = 0; solid = $" (as solids {d * 100:0.0} {w}, solved {System.Math.Max(who[0].leftOver, who[1].leftOver) * 100:0.0}, held {who[0].Ends4()} {who[1].Ends4()}; {missing} {missed * 100:0.0} short)"; foreach (var b in who) b.Swap(); men.Clear(); foreach (var b in who) men.Add(b.flesh); }
             for (int i = 0; i < who.Count; i++) { who[i].Slowed(); var mv = who[i].rig.fighter.IsAttacking ? who[i].rig.fighter.move : null; who[i].Steady(PeopleBridge.Quick * rush * (blow ? 3 : 1), mv == null ? 1 : mv.data.hold == null || mv.data.hold.act == "strike" ? 4 : 1); }
-            Trace(3); Trace(5); Trace(6);
+            Trace(3); Trace(5); Trace(6); Trace(7); Trace(8); Trace(9);
             // Anybody still inside anybody, once it's all been slowed to what a body does, gets out of it faster from here: a shove, not a stroll. It builds up and dies away.
             men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } float inside = (float)Flesh.Inside(men);
             rush = Mathf.MoveTowards(rush, 1 + (RUSH - 1) * Mathf.InverseLerp(0.006f, 0.035f, inside), Mathf.Max(Time.deltaTime, 0.008f) * (inside > 0.006f ? 30 : 12));
@@ -153,7 +173,7 @@ namespace HardGraft.People
 
     public sealed partial class UmaBody
     {
-        internal Flesh.Man flesh, spare; internal bool near; internal void Swap() { if (spare == null) spare = new Flesh.Man(build); (flesh, spare) = (spare, flesh); } Flesh.Build build;
+        internal Flesh.Man flesh, spare; internal bool near; internal Flesh.Build Shape => build; internal void Swap() { if (spare == null) spare = new Flesh.Man(build); (flesh, spare) = (spare, flesh); } Flesh.Build build;
         readonly Quaternion[] upright = new Quaternion[3];
         static readonly string[] Ends = { "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand", null, null, "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase" };
         Transform[] ends; Transform bHips, bLow, bSpine, bRibs, bNeck, bHead;
@@ -203,9 +223,14 @@ namespace HardGraft.People
             return m;
         }
 
-        readonly D3[] first = new D3[16], last = new D3[16]; Flesh.Man done;
-        internal void Slow(Flesh.Man m, bool start, double most) { if (start) System.Array.Copy(m.p, first, 16); m.Slow(first, last, most); done = m; }
-        internal void Slowed() { if (done != null) for (int i = 0; i < 16; i++) last[i] = done.now[i] - first[i]; done = null; }
+        readonly D3[] first = new D3[16], last = new D3[16], went = new D3[16], keptLast = new D3[16]; Flesh.Man done;
+        internal void Slow(Flesh.Man m, bool start, double most) { if (start) System.Array.Copy(m.p, first, 16); m.Slow(first, last, most); done = m; for (int i = 0; i < 16; i++) went[i] = m.now[i] - first[i]; }
+        // How it was all left by one go at it, to come back to.
+        readonly Vector3[] keptAt = new Vector3[18]; readonly Quaternion[] keptTurn = new Quaternion[18]; readonly (Transform bone, Vector3 before, Vector3 after)[] keptNudge = new (Transform, Vector3, Vector3)[2]; double keptLeft; bool wentBack;
+        Transform Moved(int n) => n switch { 0 => bHips, 1 => bLow, 2 => bSpine, 3 => bRibs, 4 => bNeck, 5 => bHead, _ => chain[(n - 6) / 3, (n - 6) % 3] };
+        internal void Keep() { for (int n = 0; n < 18; n++) { var t = Moved(n); if (t == null) continue; keptAt[n] = t.localPosition; keptTurn[n] = t.localRotation; } keptNudge[0] = nudged[0]; keptNudge[1] = nudged[1]; keptLeft = leftOver; System.Array.Copy(went, keptLast, 16); wentBack = false; }
+        internal void Back() { for (int n = 0; n < 18; n++) { var t = Moved(n); if (t == null) continue; t.localPosition = keptAt[n]; t.localRotation = keptTurn[n]; } nudged[0] = keptNudge[0]; nudged[1] = keptNudge[1]; leftOver = keptLeft; wentBack = done != null; rig.posed?.Invoke(); }
+        internal void Slowed() { if (wentBack) { wentBack = false; System.Array.Copy(keptLast, last, 16); done = null; return; } if (done != null) System.Array.Copy(went, last, 16); done = null; }
         internal void Loosed() { flesh?.Fresh(); System.Array.Clear(last, 0, 16); }
         internal Dictionary<string, float> firm = new Dictionary<string, float>(), firmed = new Dictionary<string, float>(); internal double leftOver; internal string Ends4() => (atEnd[0] ? "l" : "-") + (atEnd[1] ? "r" : "-") + (atEnd[2] ? "L" : "-") + (atEnd[3] ? "R" : "-");
         /// <summary>Fingers along whatever they're on, theirs or their own.</summary>

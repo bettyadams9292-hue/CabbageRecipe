@@ -59,5 +59,13 @@ for (const [style, S] of Object.entries(M)) {
   for (const [b, m] of Object.entries(S.special || {})) { if (base[style].specials?.[b]) throw new Error(style + ' has a special on ' + b); o.specials[b] = add(b, 'special', m); }
   for (const [from, to] of Object.entries(S.next || {})) { const f = full(from); if (!all[f] && !o.moves[f]) throw new Error('no ' + f); const n = o.next[f] = {}; for (const [b, id] of Object.entries(to)) { const t = full(id); if (!all[t] && !o.moves[t]) throw new Error('no ' + t); if (all[f]?.next?.[b]) throw new Error(f + ' already links ' + b); n[b] = t; } }
 }
+// One blow to a button, and the special one with it: no leaning on the stick for others (Derek, 28 December: it's a console game). What's left of these
+// is what the original had nothing on: the empty specials, and where a flurry goes next on the same four buttons.
+for (const o of Object.values(out)) {
+  o.ways = {}; for (const [f, n] of Object.entries(o.next)) { for (const b of Object.keys(n)) if (b.includes(':')) delete n[b]; if (!Object.keys(n).length) delete o.next[f]; }
+  const style = Object.keys(out).find(k => out[k] === o), seen = new Set(), go = id => { if (!id || seen.has(id)) return; seen.add(id); for (const x of [...Object.values(base[style].moves[id]?.next ?? {}), ...Object.values(o.moves[id]?.next ?? {}), ...Object.values(o.next[id] ?? {})]) go(x); };
+  for (const id of [...Object.values(base[style].starters), ...Object.values(base[style].specials ?? {}), ...Object.values(o.specials)]) go(id);
+  for (const id of Object.keys(o.moves)) if (!seen.has(id)) { delete o.moves[id]; delete o.next[id]; }
+}
 fs.writeFileSync('Assets/HardGraft/Resources/Data/moves_more.json', JSON.stringify(out, null, 1));
 console.log(Object.entries(out).map(([k, v]) => `${k} ${Object.keys(v.moves).length} new (${Object.keys(base[k].moves).length} before)`).join(', '), '— all', Object.values(out).reduce((n, v) => n + Object.keys(v.moves).length, 0));

@@ -513,13 +513,9 @@ namespace HardGraft.Game
 
         static readonly (string, string, string)[] HOLDS =
         {
-            ("clinch", "In the clinch", "Hands behind each other's heads. Hold a direction as you press for something else. " + GrabKey + " lets go."),
-            ("body_lock", "Body lock", "Both arms round their middle."),
+            ("clinch", "In the clinch", "The same buttons do the same thing wherever you are: hit, hit hard, throw or move on, choke or lock. " + GrabKey + " lets go."),
             ("rear", "Behind them, standing", "You've got their back. They can't see it coming."),
-            ("headlock", "Front headlock", "Their head's under your arm."),
             ("guard_top", "In their guard", "They're on their back with their legs round you. Get past them."),
-            ("side", "Side control", "Chest to chest, across them."),
-            ("knee", "Knee on belly", "Your weight on one knee, right in their middle."),
             ("mount", "Mount", "Sat on top of them. The best place to be."),
             ("back", "On their back", "Behind them with your legs hooked in. Go for the neck."),
             ("guard", "Your own guard", "You're on your back with your legs round them, and it's far from over."),
@@ -569,7 +565,7 @@ namespace HardGraft.Game
             }
             if (style.clinch != null)
             {
-                var clinch = new List<(string, MoveData)> { (GrabKey + ", then " + B("lp"), style.Move(style.clinch.strike)), (GrabKey + ", then " + B("lk"), style.Move(style.clinch.throwMove)), (GrabKey + ", then " + B("hk"), style.Move(style.clinch.power)) }.Where(x => x.Item2 != null).ToList();
+                var clinch = new List<(string, MoveData)> { (GrabKey + ", then " + B("lp"), style.Move(style.clinch.strike)), (GrabKey + ", then " + B("lk"), style.Move(style.clinch.throwMove)), (GrabKey + ", then " + B("hp"), style.Move(style.clinch.power)) }.Where(x => x.Item2 != null).ToList();
                 H4("Up close", GrabKey + " to grab them, then a button for what to do with them.");
                 Table(clinch);
             }

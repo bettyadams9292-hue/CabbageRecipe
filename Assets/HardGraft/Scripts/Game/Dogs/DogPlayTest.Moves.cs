@@ -138,8 +138,8 @@ namespace HardGraft.Game.Dogs
         /// <summary>One of every kind of blow, and what it does to whoever it lands on: "reacts" on their feet, "reacts:ko" as the last one, "/" and move ids for only those.</summary>
         IEnumerator Reacts(string part)
         {
-            bool ko = part.Contains(":ko"), up = part.Contains(":guard"); int cut = part.IndexOf('/'); var ids = cut > 0 ? part.Substring(cut + 1).Split('+') : ko ? new[] { "boxing_cross", "boxing_uppercut", "boxing_hook", "boxing_rear_hook", "boxing_overhand", "street_gut_punch", "boxing_liver_shot", "muay_thai_roundhouse", "kickboxing_low_kick", "karate_sweep", "muay_thai_teep" }
-                : new[] { "boxing_jab", "boxing_uppercut", "boxing_hook", "boxing_rear_hook", "boxing_overhand", "street_headbutt", "street_gut_punch", "boxing_liver_shot", "muay_thai_roundhouse", "muay_thai_knee", "muay_thai_teep", "street_shove", "kickboxing_low_kick", "kickboxing_inside_kick", "kickboxing_calf_kick", "bjj_oblique", "street_low_blow" };
+            bool ko = part.Contains(":ko"), up = part.Contains(":guard"); int cut = part.IndexOf('/'); var ids = cut > 0 ? part.Substring(cut + 1).Split('+') : ko ? new[] { "boxing_cross", "boxing_uppercut", "boxing_hook", "boxing_overhand", "boxing_liver_shot", "muay_thai_roundhouse", "kickboxing_low_kick", "muay_thai_teep" }
+                : new[] { "boxing_jab", "boxing_uppercut", "boxing_hook", "boxing_overhand", "street_headbutt", "boxing_liver_shot", "muay_thai_roundhouse", "muay_thai_knee", "muay_thai_teep", "street_shove", "kickboxing_low_kick", "street_low_blow" };
             Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var spot = P.pos; var ahead = P.fwd; Fighter lad = null; var wrong = new List<string>(); through.Clear(); P.unlockSpecials = true;
             foreach (var id in ids)
@@ -208,16 +208,18 @@ namespace HardGraft.Game.Dogs
 
         IEnumerator InHolds(string which)
         {
-            var bits = which.Split('/'); string id = bits[0]; bool subs = bits.Length > 1 && bits[1] == "subs"; var only = bits.Length > 1 && !subs ? bits[1].Split('+') : GameData.Combat.Holds.holds.Keys.ToArray(); var H = GameData.Combat.Holds;
+            var bits = which.Split('/'); string id = bits[0]; bool subs = bits.Length > 1 && bits[1] == "subs"; var H = GameData.Combat.Holds; var named = bits.Length > 1 && !subs ? bits[1].Split('+') : new string[0]; var picked = named.Where(n => H.moves.ContainsKey(n)).ToArray(); var only = named.Length > 0 && picked.Length == 0 ? named : H.holds.Keys.ToArray();
             Fresh(); yield return Secs(1); yield return Until(() => Mine != null && HardGraft.Game.Look.PeopleBridge.Body?.Invoke(Mine) != null, 25); yield return Secs(1);
             var st = GameData.Combat.Style(id); P.primaryStyle = st; P.secondaryStyle = null; P.unlockSpecials = true; P.styleLevels = new Dictionary<string, int> { [id] = 5 }; var lad = Lad(1.0f); ctx.world.Actors.First(x => x.fighter == lad).drive = _ => new CommandFrame(); yield return Until(() => HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == lad).human) != null, 20); yield return Secs(0.5f);
             inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; var spot = P.pos; var ahead = P.fwd; var bus = ctx.world.Sim.bus; int done = 0, tried = 0; var wrong = new List<string>(); var jolts = new Jolts(P, lad, f => ctx.world.Actors.First(x => x.fighter == f).human); var jumpy = new List<string>();
             const int W = 330, HH = 270, N = 7; Texture2D sheet = null; int row = 0, page = 0; const int ROWS = 7; var rt = new RenderTexture(W, HH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
-            void Save() { if (sheet == null) return; sheet.Apply(); File.WriteAllBytes(Path.Combine(folder, "holds-" + which.Replace('/', '-').Replace('+', '-') + "-" + page++ + ".jpg"), sheet.EncodeToJPG(85)); Destroy(sheet); sheet = null; row = 0; }
+            void Save() { if (sheet == null) return; sheet.Apply(); File.WriteAllBytes(Path.Combine(folder, "holds-" + (which.Length > 60 ? which.Substring(0, 60) : which).Replace('/', '-').Replace('+', '-') + "-" + page++ + ".jpg"), sheet.EncodeToJPG(85)); Destroy(sheet); sheet = null; row = 0; }
             var o = new GameObject("hold camera"); var cam = o.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.fieldOfView = 32; cam.nearClipPlane = 1.2f; cam.targetTexture = rt; cam.enabled = false;
             foreach (var hold in only) foreach (var (button, mv, rank) in Grapple.Taught(st, hold))
             {
-                if (subs && mv.hold.act != "submission") continue;
+                // Something better's learned on the same button further up: that's the one that comes out.
+                if (Grapple.Taught(st, hold).Any(x => x.button == button && x.move != mv && x.rank > rank && (x.move.hold.held || x.move.hold.act == "escape") == (mv.hold.held || mv.hold.act == "escape"))) continue;
+                if (subs && mv.hold.act != "submission" || picked.Length > 0 && !picked.Contains(mv.id)) continue;
                 bool under = mv.hold.held || mv.hold.act == "escape"; tried++; int c = button.IndexOf(':'); string b = c < 0 ? button : button.Substring(0, c), way = c < 0 ? null : button.Substring(c + 1); var key = b == "lp" ? Key.J : b == "hp" ? Key.I : b == "lk" ? Key.K : b == "hk" ? Key.L : Key.U; Key Leans(string to)
                 {
                     // Whichever key that is on the screen just now: the camera's gone round to the side of them.
@@ -246,7 +248,7 @@ namespace HardGraft.Game.Dogs
                 if (++row >= ROWS) Save(); Told(hold + " " + mv.id); Say($"      jolt {jolts.most * 100:0} cm a frame, {jolts.worst} (before they were put clear {jolts.own * 100:0}), {jolts.over} over 8; elbows and knees {jolts.mid * 100:0} {jolts.midWorst}"); if (jolts.most > 0.08f) jumpy.Add(mv.id + " " + (jolts.most * 100).ToString("0") + "/" + (jolts.own * 100).ToString("0") + " " + jolts.worst); if (mv.hold.act == "submission") { var seat = HardGraft.Game.Look.PeopleBridge.Seat; Say("      grip: " + (inLoose * 100).ToString("0.0") + " cm " + looseWhat + $"; off the floor: you {seat.a * 100:0.0}, them {seat.b * 100:0.0} cm"); if (inLoose > 0.03f) slipped.Add(mv.id + " " + (inLoose * 100).ToString("0") + " " + looseWhat); } inLoose = 0; looseWhat = "";
             }
             Save(); Time.captureDeltaTime = 0; Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through)); Check(id + ": every lock's got hold of what it should", slipped.Count == 0, slipped.Count + ": " + string.Join(", ", slipped)); slipped.Clear(); Check(id + ": nothing jumps in any of them", jumpy.Count == 0, jumpy.Count + ": " + string.Join(", ", jumpy)); cam.targetTexture = null; Destroy(o); Destroy(rt); P.grapple = null; lad.grapple = null; P.SetState("idle");
-            Check(id + ": every move from every hold comes out on its own button", wrong.Count == 0, done + " of " + tried + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : "")); Out(lad);
+            Check(id + ": every move from every hold comes out on its own button", wrong.Count == 0 && tried > 0, done + " of " + tried + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : "")); Out(lad);
         }
 
         /// <summary>Up off the floor, from everywhere a fight can leave them: let go of in every hold, tapped out in every lock, knocked over every way there is.</summary>

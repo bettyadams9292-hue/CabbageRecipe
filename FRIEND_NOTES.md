@@ -237,4 +237,4 @@ first line and `#endif` on its last, as `RecoveryCheck.cs` has. With that file l
    Our weapons have their own finish (`HardGraft/Kit`) that works the street out from the ambient light instead; you're welcome to use it.
 7. **Weapons on the ground**: `Resources/Weapons/<id>` now holds a proper model of all 36. We dress the "Item w_..." boxes with them from our side (`ThrownThings.cs`), so nothing needs changing, but `PickupViews` could load them itself.
 8. **The boxing ring model** (`InteriorProps`, "BoxingRing") is crumpled. A new one is made in `People/Weapons/Resources/Weapons/ring_*`; we mean to stand it in the gym from our side while the game runs, so nothing needs changing.
-9. **Fight prompts** in `Areas/AreaRuntime.Hooks.cs` (lines 58 to 85) still list the old clinch buttons. Holds now have their own moves, listed in `Resources/Data/holds.json`.
+9. **Fight prompts** in `Areas/AreaRuntime.Hooks.cs` (lines 58 to 85) still list the old clinch buttons. Nothing for you to do: `People/Body/HoldHints.cs` puts the right ones over them while two people have hold of each other.

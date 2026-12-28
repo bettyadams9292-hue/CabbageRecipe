@@ -32,6 +32,19 @@ namespace HardGraft.Anim
         public D3 hip;
         public double thigh, shin, ankleH, footFwd, footBack;
 
+        /// <summary>Elbow to wrist. The forearm above goes on to the middle of the fist, which is what a punch lands with; two people with hold of each other are written to the wrist. 0: no telling, the forearm's all there is.</summary>
+        public double wrist;
+        Metrics held;
+        /// <summary>The same body, its arms ending at the wrist.</summary>
+        public Metrics Held { get { if (held == null) { held = (Metrics)MemberwiseClone(); if (wrist > 0) held.foreArm = wrist; held.held = held; } return held; } }
+
+        /// <summary>One of the people in the game, the usual size: what holds are worked out on.</summary>
+        public static Metrics Person() => new Metrics
+        {
+            hipsY = 0.949, spine = new D3(0, 0.170, -0.013), head = new D3(0, 0.412, 0.030), shoulder = new D3(0.189, 0.306, 0.036),
+            upperArm = 0.258, foreArm = 0.343, wrist = 0.262, hip = new D3(0.112, 0.001, -0.001), thigh = 0.430, shin = 0.452, ankleH = 0.073, footFwd = 0.17, footBack = 0.12,
+        };
+
         public static Metrics Model() => new Metrics
         {
             hipsY = 0.949, spine = new D3(0, 0.123, 0.036), head = new D3(0, 0.448, -0.034), shoulder = new D3(0.212, 0.383, -0.058),

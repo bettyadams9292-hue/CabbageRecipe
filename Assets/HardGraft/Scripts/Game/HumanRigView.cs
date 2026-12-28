@@ -109,6 +109,8 @@ namespace HardGraft.Game
             Metrics = m;
             var hr = info["hipsRest"];
             hipsRest = new Vector3(-(float)hr[0], (float)hr[1], (float)hr[2]);
+            // The rig turns about a point behind its hips, and was drawn stood back by that much from where the animator had it: two people with hold of each other were 13 cm too far apart. The animator's told where the hips and the back really are, and Show puts the rig's own point behind them whichever way they're turned.
+            m.hip.z += hipsRest.z; m.spine.z += hipsRest.z;
             var a = info["appearance"] as JObject;
             Look = a?.ToString(Newtonsoft.Json.Formatting.None);
             float height = a?["height"] != null ? (float)a["height"] : 1f;
@@ -158,7 +160,7 @@ namespace HardGraft.Game
                 return Vector3.zero;
             }
             Transform Bone(string n) { foreach (var b in bones) if (b.name == n) return b; return null; }
-            rootBone = Bone("root");
+            rootBone = Bone("root"); m.wrist = Vector3.Distance(RestPos("wrist.L"), RestPos("lowerarm01.L"));
 
             // The game's left (lead) side is its +x: which of MakeHuman's .L/.R that is was checked by the web game; in
             // Unity, mirrored, the lead side is −x.
@@ -262,12 +264,14 @@ namespace HardGraft.Game
             return new Quaternion((float)x, (float)-y, (float)-z, (float)w);
         }
 
+        /// <summary>What it was last posed as.</summary>
+        public AnimOutput Shown { get; private set; }
         public void Render(float dt, float time, float groundY) { Show(animator.Update(dt, time), groundY); HardGraft.Game.Look.HeldThing.See(this); }
 
         /// <summary>Put an animator output on the rig (Render does this every frame; tools can pose it directly).</summary>
         public void Show(AnimOutput o, float groundY)
         {
-            var dp = fighter.drawPos;
+            Shown = o; var dp = fighter.drawPos;
             transform.position = new Vector3(dp.x, dp.y + groundY, dp.z);
             // A right-handed yaw, mirrored: the same turn the other way round.
             transform.rotation = Quaternion.Euler(0, -(float)(o.yaw * Mathf.Rad2Deg), 0);
@@ -277,7 +281,7 @@ namespace HardGraft.Game
                 jointLocal[j] = FromRh(o.joints[j]);
                 if (joints[j] != null) joints[j].localRotation = jointLocal[j];
             }
-            var hp = new Vector3(hipsRest.x - (float)o.hips.x, hipsRest.y + (float)(o.hips.y - metricsHipsY), hipsRest.z + (float)o.hips.z);
+            var hp = new Vector3(hipsRest.x - (float)o.hips.x, hipsRest.y + (float)(o.hips.y - metricsHipsY), (float)o.hips.z) + jointLocal[Jn.Hips] * new Vector3(0, 0, hipsRest.z);
             joints[Jn.Hips].localPosition = hp;
             for (int i = 0; i < 2; i++)
             {

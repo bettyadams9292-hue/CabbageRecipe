@@ -97,8 +97,8 @@ namespace HardGraft.Sim
         /// <summary>Whether it can be done from there: where they were as they made their mind up may not be where they are now.</summary>
         static bool From(MoveData m, string hold) => m.hold.from == null || m.hold.from.Length == 0 || Array.IndexOf(m.hold.from, hold) >= 0;
 
-        /// <summary>The moves someone has from where they are, by button ("lk", "hk:side", "esc").</summary>
-        public static MoveData Find(Fighter f, string button, string way)
+        /// <summary>What a button does from where they are ("lp" hit, "hp" hit hard, "lk" throw or move on, "hk" choke or lock, "esc" get out). One thing each, whichever way they're leaning.</summary>
+        public static MoveData Find(Fighter f, string button)
         {
             var link = f.grapple; var tie = link?.tie; if (tie == null) return null; bool held = link.role == "held"; var st = f.style;
             MoveData Look(string b)
@@ -107,14 +107,10 @@ namespace HardGraft.Sim
                     if ((m.hold.held || m.hold.act == "escape") == held && Array.IndexOf(m.hold.from, tie.hold) >= 0 && Array.IndexOf(m.hold.buttons, b) >= 0 && Knows(f, m)) return m;
                 return null;
             }
-            var got = way != null ? Look(button + ":" + way) : null; if (got != null) return got;
             if (!held && Own(st, tie.hold, button, f.TechLevel(st.id) >= 3) is MoveData own) return own;
-            // Nothing on it like that: whatever there is on that button here, rather than nothing at all.
-            return Look(button) ?? Look(button + ":toward") ?? Look(button + ":side") ?? Look(button + ":away");
+            // Not learned how to get round behind someone: it's the throw, as the original had it.
+            return Look(button) ?? (!held && tie.hold == "clinch" && button == "hk" ? Own(st, "clinch", "lk", false) : null);
         }
-
-        /// <summary>Which way they're leaning, from where they're seen to be: rolled right over, the other one's behind where they faced.</summary>
-        static string Leaning(Fighter f, CommandFrame c) => f.WayOf(f.grapple.tie.flip ? -c.Move : c.Move);
 
         static bool Knows(Fighter f, MoveData m)
         {
@@ -126,7 +122,7 @@ namespace HardGraft.Sim
         static MoveData Own(StyleData st, string hold, string button, bool advanced)
         {
             string id = null;
-            if (hold == "clinch") id = button == "lp" ? st.clinch.strike : button == "lk" ? st.clinch.throwMove : button == "hk" ? (advanced ? st.clinch.power : st.clinch.throwMove) : null;
+            if (hold == "clinch") id = button == "lp" ? st.clinch.strike : button == "lk" ? st.clinch.throwMove : button == "hp" ? (advanced ? st.clinch.power : st.clinch.strike) : null;
             else if (button == "lp") id = st.ground?.strike;
             else if (button == "hk" && advanced) id = st.ground?.submission;
             var m = id != null ? st.Move(id) : null; return m?.hold != null && Array.IndexOf(m.hold.from, hold) >= 0 ? m : null;
@@ -136,8 +132,8 @@ namespace HardGraft.Sim
         public static List<(string button, MoveData move, int rank)> Taught(StyleData st, string hold)
         {
             var o = new List<(string, MoveData, int)>(); if (Data == null) return o;
-            foreach (var b in new[] { "lp", "lk", "hk" }) if (Own(st, hold, b, true) is MoveData own) o.Add((b, own, b == "hk" ? 3 : 1));
-            foreach (var m in Data.moves.Values) if (Array.IndexOf(m.hold.from, hold) >= 0 && (m.hold.styles == null ? 1 : m.hold.styles.TryGetValue(st.id, out int need) ? need : 0) is int r && r > 0) foreach (var b in m.hold.buttons) if (b.IndexOf(':') > 0 || !o.Exists(x => x.Item1 == b)) { o.Add((b, m, r)); break; }
+            foreach (var b in new[] { "lp", "hp", "lk", "hk" }) if (Own(st, hold, b, true) is MoveData own) o.Add((b, own, b == "hk" || b == "hp" ? 3 : 1));
+            foreach (var m in Data.moves.Values) if (Array.IndexOf(m.hold.from, hold) >= 0 && (m.hold.styles == null ? 1 : m.hold.styles.TryGetValue(st.id, out int need) ? need : 0) is int r && r > 0) foreach (var b in m.hold.buttons) if (!o.Exists(x => x.Item1 == b && (x.Item2.hold.held || x.Item2.hold.act == "escape") == (m.hold.held || m.hold.act == "escape") && x.Item3 <= r)) { o.Add((b, m, r)); break; }
             return o;
         }
 
@@ -145,7 +141,7 @@ namespace HardGraft.Sim
         public static List<MoveData> Options(Fighter f)
         {
             var o = new List<MoveData>(); if (f.grapple?.tie == null) return o; bool held = f.grapple.role == "held";
-            foreach (var b in held ? new[] { "esc", "lp" } : new[] { "lp", "hp", "lk", "hk" }) foreach (var w in new[] { null, "toward", "away", "side" }) { var m = Find(f, b, w); if (m != null && !o.Contains(m)) o.Add(m); }
+            foreach (var b in held ? new[] { "esc", "lp" } : new[] { "lp", "hp", "lk", "hk" }) { var m = Find(f, b); if (m != null && !o.Contains(m)) o.Add(m); }
             // On their back with their legs round them, they've a guard to work from too.
             if (held && f.grapple.tie.hold == "guard_top") foreach (var m in Data.moves.Values) if (!m.hold.held && Array.IndexOf(m.hold.from, "guard") >= 0 && m.hold.act != "strike" && Knows(f, m)) o.Add(m);
             return o;
@@ -213,8 +209,10 @@ namespace HardGraft.Sim
             if (link.frames >= Place(tie).frames || tie.under > 660 || tie.age > 1500) { End(holder, bus, "timeout", arena); return; }
             if (hc == null) return;
             if (hc.Grab) { End(holder, bus, "release", arena); return; }
-            var data = hc.Hold != null ? Data.moves.TryGetValue(hc.Hold, out var said) ? (From(said, tie.hold) ? said : null) : holder.style.Move(hc.Hold) : Asked(hc) is string b ? Find(holder, b, Leaning(holder, hc)) : null;
+            var data = hc.Hold != null ? Data.moves.TryGetValue(hc.Hold, out var said) ? (From(said, tie.hold) ? said : null) : holder.style.Move(hc.Hold) : Asked(hc) is string b ? Find(holder, b) : null;
             if (data != null) Do(holder, data, frame, bus);
+            // Nowhere better to go from the top: up off them.
+            else if (hc.Lk && link.phase == "ground") End(holder, bus, "release", arena);
         }
 
         /// <summary>The move's over: where are they now?</summary>
@@ -238,11 +236,20 @@ namespace HardGraft.Sim
 
         static void Undo(Fighter a, Fighter b) { a.grapple = null; b.grapple = null; }
 
+        /// <summary>Getting off somebody who's tapped or gone limp takes both of them: where there's one written for that lock it's played out, frames.</summary>
+        const int OFF = 54;
+        static bool Off(Fighter holder, Fighter held, HoldTie tie, string heldState, int heldFrames, IArena arena)
+        {
+            string seq = tie.sub?.hold.pair + "_off"; if (tie.sub == null || !Data.ends.ContainsKey(seq + "/a")) return false;
+            Lay(holder, held, tie, seq, true, "getup", OFF, 0, OFF, arena); Lay(held, holder, tie, seq, false, heldState, heldFrames, 0, OFF, arena); return true;
+        }
+
         /// <summary>One of them's out cold: the other gets up off them.</summary>
         static void Finish(Fighter holder, Fighter held, HoldTie tie, Fighter down, EventBus bus, IArena arena)
         {
             var by = down == holder ? held : holder; string seq = tie.sub != null ? tie.sub.hold.pair : tie.hold; bool ground = holder.grapple.phase == "ground"; Undo(holder, held); down.KnockOut();
-            if (ground) foreach (var f in new[] { holder, held }) Lay(f, f == holder ? held : holder, tie, seq, f == holder, f == down ? "ko" : "getup", f == down ? 0 : 30, 2, 0, arena);
+            if (ground && down == held && Off(holder, held, tie, "ko", 0, arena)) { }
+            else if (ground) foreach (var f in new[] { holder, held }) Lay(f, f == holder ? held : holder, tie, seq, f == holder, f == down ? "ko" : "getup", f == down ? 0 : 30, 2, 0, arena);
             else by.SetState("idle");
             bus.Emit(new SimEvent("fighter:ko") { Fighter = down, Other = by }); bus.Emit(new SimEvent("grapple:end") { Fighter = holder, Other = held, Reason = "release" });
         }
@@ -273,10 +280,10 @@ namespace HardGraft.Sim
         static bool Fight(Fighter holder, Fighter held, HoldTie tie, CommandFrame c, int frame, EventBus bus, Rng rng, IArena arena)
         {
             var link = held.grapple; string b = c.Grab || c.Dodge ? "esc" : Asked(c); if (b == null && c.Hold == null || frame < link.escapeReadyAt) return false;
-            string way = Leaning(held, c); var want = c.Hold != null && Data.moves.TryGetValue(c.Hold, out var said) && (From(said, tie.hold) || tie.hold == "guard_top" && From(said, "guard")) ? said : null; if (want == null && b == null) return false; bool esc = b == "esc" || want?.hold.act == "escape";
+            var want = c.Hold != null && Data.moves.TryGetValue(c.Hold, out var said) && (From(said, tie.hold) || tie.hold == "guard_top" && From(said, "guard")) ? said : null; if (want == null && b == null) return false; bool esc = b == "esc" || want?.hold.act == "escape";
             if (esc)
             {
-                link.escapeReadyAt = frame + ESCAPE_COOLDOWN; held.vitals.SpendStamina(ESCAPE_COST, frame); var m = want ?? Find(held, "esc", way);
+                link.escapeReadyAt = frame + ESCAPE_COOLDOWN; held.vitals.SpendStamina(ESCAPE_COST, frame); var m = want ?? Find(held, "esc");
                 float odds = EscapeChance(holder, held, link.phase) * Place(tie).escape * (m?.hold.odds ?? 1) * (1 + tie.under / 360f);
                 if (tie.sub != null)
                 {
@@ -293,11 +300,11 @@ namespace HardGraft.Sim
             if (tie.hold == "guard_top" && (want != null && !want.hold.held || want == null && (b == "lk" || b == "hk")))
             {
                 link.escapeReadyAt = frame + ESCAPE_COOLDOWN + 10; held.vitals.SpendStamina(ESCAPE_COST, frame);
-                Swap(holder, held, frame); tie.hold = "guard"; var m = want ?? Find(held, b, way);
+                Swap(holder, held, frame); tie.hold = "guard"; var m = want ?? Find(held, b);
                 if (m == null || !rng.Chance(0.1f + EscapeChance(holder, held, "ground"))) { Swap(held, holder, frame); link.escapeReadyAt = frame + ESCAPE_COOLDOWN + 10; tie.hold = "guard_top"; if (m != null) tie.heave = 18; if (m != null) bus.Emit(new SimEvent("grapple:escape_failed") { Fighter = holder, Other = held }); return false; }
                 tie.under = 0; Into(held, holder, tie, "guard"); foreach (var f in new[] { holder, held }) f.SetState(StateOf(f)); Do(held, m, frame, bus); return true;
             }
-            var hit = want ?? (b == "lp" || b == "hp" ? Find(held, b, way) : null); if (hit == null) return false;
+            var hit = want ?? (b == "lp" || b == "hp" ? Find(held, b) : null); if (hit == null) return false;
             link.escapeReadyAt = frame + ESCAPE_COOLDOWN; Do(held, hit, frame, bus); return tie.doing != null;
         }
 
@@ -359,7 +366,7 @@ namespace HardGraft.Sim
             if (mine) { l.wasX = e[0]; l.wasZ = e[1]; l.wasYaw = e[2]; } else { l.wasX = -e[0]; l.wasZ = GAP - e[1]; l.wasYaw = e[2] - 180; }
             var to = new V3(o.x + side.x * e[0] + fwd.x * e[1], f.pos.y, o.z + side.z * e[0] + fwd.z * e[1]); arena.Clamp(ref to, K.BODY_RADIUS, false);
             // It's further up off your back than off your knees.
-            if (state == "getup" && l.flat) frames += 16;
+            if (state == "getup" && l.flat && left == 0) frames += 16;
             f.pos = f.prevPos = to; f.fwd = Turned(fwd, e[2]).Normalized(f.fwd); f.knock = default; f.SetState(state, frames); f.poise = f.stats.MaxPoise; f.laid = l;
         }
 
@@ -385,7 +392,7 @@ namespace HardGraft.Sim
         {
             var tie = holder.grapple.tie; var held = holder.grapple.partner; if (tie == null || holder.grapple.phase != "ground") { if (tie?.sub != null && reason == "submission") { var s = tie.sub; Undo(holder, held); holder.SetState("idle"); held.EnterHitReaction("knockdown", 0); bus.Emit(new SimEvent("grapple:end") { Fighter = holder, Other = held, Reason = reason }); return; } End(holder, bus, reason); return; }
             string seq = reason == "submission" ? tie.sub.hold.pair : tie.hold; Undo(holder, held);
-            Lay(holder, held, tie, seq, true, "getup", 30, 2, 0, arena); Lay(held, holder, tie, seq, false, "knockdown", reason == "submission" ? 80 : 45, 2, 0, arena);
+            if (reason != "submission" || !Off(holder, held, tie, "knockdown", 96, arena)) { Lay(holder, held, tie, seq, true, "getup", 30, 2, 0, arena); Lay(held, holder, tie, seq, false, "knockdown", reason == "submission" ? 80 : 45, 2, 0, arena); }
             bus.Emit(new SimEvent("grapple:end") { Fighter = holder, Other = held, Reason = reason });
         }
     }

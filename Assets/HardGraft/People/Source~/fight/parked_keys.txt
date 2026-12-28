@@ -1,0 +1,627 @@
+# Holds and moves nothing in the game uses (28 December: fewer moves, one to a button). Kept in case one's wanted back.
+=body_lock/a loop
+0 hips .02 .78 .14 turn 0 8 0 spine 0 14 -6 look .25 1.35 .9 lh @back -.06 -.10 -.05 le .9 -.3 .2 rh @back .06 -.10 -.06 re -.9 -.3 .2 lf .17 .28 0 0 lk .2 0 1 rf -.17 -.12 -20 .03 rk -.3 0 1
+1.0 hips .02 .77 .15 spine 0 16 -6
+2.0 as body_lock/a
+=body_lock/b loop
+0 hips 0 .88 .44 turn 180 -4 0 spine 0 6 0 look -.2 1.3 -.5 lh @rshoulder 0 .05 .04 le .7 -.6 .1 rh @lshoulder 0 .05 .04 re -.7 -.6 .1 lf -.16 .46 -170 0 lk -.2 0 -1 rf .16 .62 166 .02 rk .2 0 -1
+1.0 spine 3 9 0
+2.0 as body_lock/b
+
+=headlock/a loop
+0 hips 0 .82 -.04 turn -6 12 0 spine 0 30 0 look 0 .7 .9 lh @chest .12 .06 -.10 le 1 -.2 .1 rh @neck -.02 -.04 .10 re -.9 -.6 .1 lf .19 .10 6 0 lk .2 0 1 rf -.18 -.36 -24 .04 rk -.3 0 1
+touch 0 forearmR>neck
+1.0 hips 0 .81 -.03 spine 0 32 0
+2.0 as headlock/a
+=headlock/b loop
+0 hips -0.16 .78 0.83 turn 180 62 0 spine 0 26 0 look 0 .3 .2 lh @rhip 0 -.12 .06 le .6 -.7 0 rh @lhip 0 -.12 .06 re -.6 -.7 0 lf -0.34 0.75 -174 0 lk -.2 0 -1 rf 0.02 0.97 168 .03 rk .2 0 -1
+1.0 hips -0.16 .77 0.84 spine 0 22 0
+2.0 as headlock/b
+
+=side/a loop
+0 hips .52 .24 .62 turn -90 58 0 spine 0 14 0 look -.35 .1 .95 lh -.20 .10 .55 le .3 -.4 1 rh @neck 0 -.02 -.08 re -.8 -.3 .4 la .92 .08 .38 -90 100 lk -.6 -.5 -.6 ra .88 .08 .98 -90 100 rk -.6 -.5 .6
+1.2 spine 3 17 0
+2.4 as side/a
+=side/b loop
+0 hips 0 .13 .30 turn 180 -88 0 spine 0 4 0 look .2 .7 .7 lh @chest -.10 -.10 .14 le .8 -.5 .2 rh @lhip .0 .02 .08 re -.7 -.6 .2 la -.17 .09 -.16 -174 0 lk -.1 1 0 ra .13 .09 -.10 174 0 rk .1 1 0
+1.2 spine -3 7 0
+2.4 as side/b
+
+=knee/a loop
+0 hips .34 .55 .46 turn -62 24 0 spine 0 22 0 look 0 .1 1.0 lh @neck .06 -.04 .10 le .7 -.6 0 rg -.13 .42 .24 re -.6 -1 -.1 la .66 .09 .86 -50 0 lk .3 .7 1 ra .30 .20 .16 -60 90 rk -1 .1 .45
+1.0 hips .34 .53 .46 spine 0 25 0
+2.0 as knee/a
+=knee/b loop
+0 hips 0 .13 .30 turn 180 -86 0 spine 0 10 0 look .25 .9 .5 lh @rknee 0 .03 .06 le .8 -.5 .2 rh @rknee 0 -.06 .05 re -.7 -.6 .2 la -.15 .09 -.14 -174 0 lk -.1 1 0 ra .15 .09 -.18 174 0 rk .1 1 0
+1.0 spine 4 14 0
+2.0 as knee/b
+
+=armbar_knee/a
+0 as knee
+touch 0.8 thighL>shoulders|neck|ribs|upperarmR thighR>ribs|belly
+0.14 hips .36 .60 .52 turn -66 12 0 spine 0 18 0 look -.2 .2 .8 ra .36 .46 .30 -66 60 rk -.7 .9 .1
+0.25 hips .37 .60 .60 turn -70 8 0 spine 0 18 0 look -.2 .2 .8 lh @rwrist 0 .03 .03 le .8 -.6 0 rh @rwrist 0 -.04 .03 re -.8 -.6 0 la .44 .42 1.04 -60 10 lk .5 1 .3 ra .20 .60 .44 -70 40 rk -.5 1 .1
+0.5 hips .38 .52 .72 turn -84 0 0 spine 0 18 0 la .08 .58 1.08 -80 0 lk .3 1 .3 ra -.02 .62 .52 -80 20 rk -.3 1 .1
+0.75 hips .40 .28 .76 turn -90 -30 0 spine 0 20 0 la -.24 .42 1.02 -90 0 lk .1 1 .2 ra -.26 .46 .54 -90 0 rk -.1 1 -.1
+1.0 hips .40 .15 .76 turn -90 -56 0 spine 0 24 0 look -.2 .3 .7 lh @rwrist 0 .03 .03 rh @rwrist 0 -.04 .03 la -.32 .22 1.0 -90 -10 lk .1 1 .2 ra -.32 .24 .52 -90 -10 rk -.1 1 -.2
+2.0 hips .40 .17 .76 turn -90 -78 0 spine 0 8 0 look 0 1.2 .7
+=armbar_knee/b
+0 as knee
+touch 0.8 upperarmR>hips|thighR|thighL
+0.25 rh .30 .55 .80 re -.8 -.5 0 lh @rwrist 0 .02 .04
+0.75 rh .60 .52 .78 re -1 -.6 .1
+1.0 hips 0 .13 .30 spine 0 4 -6 look .8 .5 .7 rh .72 .44 .78 re -.4 -1 .2 lh @rwrist .02 -.10 .04 le .6 -.8 .2 la -.17 .09 -.10 186 0 ra .16 .09 -.20 176 0
+1.6 hips 0 .16 .30 lh -.36 .22 .60 le .8 -.5 0
+1.75 lh -.36 .06 .60
+1.88 lh -.36 .20 .60
+2.0 hips 0 .17 .30 turn 180 -84 0 spine 0 -4 -8 rh .78 .42 .78 lh -.36 .06 .60
+
+=armbar_guard/a
+0 as guard
+touch 0.7 shinL>face|head shinR>ribs|shoulders
+0.5 hips -.02 .22 .08 turn 34 -76 0 spine 0 16 0 lh @lwrist 0 .03 .04 rh @lwrist 0 -.05 .04 ra -.12 .74 .50 30 20 rk -.8 .8 -.1 la .28 .66 .30 40 20 lk .8 .8 -.1
+1.0 hips -.20 .24 .16 turn 80 -78 0 spine 0 16 0 look -.1 .8 .3 lh @lwrist 0 .03 .04 le .3 -.5 -.8 rh @lwrist 0 -.05 .04 re -.3 -.5 .8 ra .28 .60 .46 80 20 rk 0 1 .3 la .28 .54 .04 80 20 lk 0 1 -.3
+2.0 hips -.18 .31 .16 turn 84 -90 0 spine 0 -2 0 look -.6 1.4 .2
+=armbar_guard/b
+0 as guard
+touch 0.7 upperarmL>hips|thighR|thighL
+0.5 lh .0 .52 .06 le .6 -.6 0 hips 0 .38 .58
+1.0 hips .06 .33 .72 turn 176 42 0 spine 0 28 -4 look .2 .2 0 lh -.60 .44 .14 le .4 .2 -1 rh .30 .06 .28 re -.6 -.6 0
+1.6 rh .36 .22 .26
+1.75 rh .36 .06 .26
+1.88 rh .36 .20 .26
+2.0 hips .08 .31 .73 turn 172 52 0 spine 0 22 -6 lh -.62 .48 .14 rh .36 .06 .26
+
+=kimura/a
+0 as side
+touch 0.6 handL>wristL forearmR>elbowL handR>own.wristL
+0.5 lh @lwrist 0 .03 .03 le .3 -.4 1 rh @lelbow 0 -.05 -.04 re -.6 -.3 .5
+1.0 hips .46 .30 .72 turn -100 50 0 spine 0 20 0 look -.4 .1 .8 lh @lwrist 0 .03 .03 le .5 .4 .8 rh @lelbow .02 .10 -.04 re -.8 .3 -.2
+2.0 hips .42 .34 .80 turn -112 48 0 spine 0 22 0
+=kimura/b
+0 as side
+0.5 lh -.34 .24 .72 le .9 -.5 .2
+1.0 turn 180 -84 14 spine 0 6 8 look -.5 .6 .6 lh -.34 .14 .42 le .7 -.1 .8 rh .20 .30 .50 re -.6 -.6 .2
+1.6 rh .40 .22 .30
+1.75 rh .40 .06 .30
+1.88 rh .40 .20 .30
+2.0 turn 180 -78 24 spine 6 6 10 lh -.24 .12 .22 le .7 .3 .9 rh .40 .06 .30
+
+=arm_triangle/a
+0 as mount
+touch 0.6 forearmR>neck handL>own.handR head>upperarmR|shoulders
+0.5 hips .10 .34 .52 turn 0 40 0 spine 0 30 0 look -.1 .1 1.1 rh @neck 0 -.02 -.09 re -.8 -.3 .3 lh @neck .06 -.02 -.07 le .8 -.3 .3
+1.0 hips .40 .20 .44 turn -28 64 0 spine 0 16 0 look -.2 .05 1.2 rh @neck .02 -.02 -.10 re -.8 -.2 .5 lh @neck -.10 -.02 -.06 le .8 -.2 .5 la .72 .08 -.34 -30 120 lk .6 -.4 .5 ra .36 .08 -.36 -30 120 rk -.3 -.6 .6
+2.0 hips .42 .18 .46 turn -34 70 0 spine 0 10 0
+=arm_triangle/b
+0 as mount
+0.5 rh .10 .50 1.05 re -.6 .3 .3
+1.0 look .3 .8 1.0 spine 0 4 -4 rh -.18 .34 1.06 re -.6 .6 .4 lh @back .02 .02 -.02 le .8 -.4 .3 la -.15 .09 -.10 186 0
+1.6 lh @back .02 .02 -.10
+1.75 lh @back .02 .02 -.01
+1.88 lh @back .02 .02 -.10
+2.0 hips 0 .14 .30 spine 0 0 -8 lh @back .02 .02 -.01 la -.17 .09 -.24 186 0 ra .15 .09 -.06 176 0
+
+=ezekiel/a
+0 as mount
+touch 0.6 forearmL>neck handR>throat
+0.5 hips 0 .34 .50 turn 0 32 0 spine 0 32 0 lh @neck -.02 0 -.08 le .8 -.4 .2 rh @neck .0 .02 .08 re -.9 -.2 0
+1.0 hips 0 .30 .52 turn 0 44 0 spine 0 30 0 look .1 .1 1.2 lh @neck -.08 0 -.07 le .9 -.3 .2 rh @neck .08 .02 .05 re -.9 .1 -.1
+2.0 hips 0 .28 .56 turn 0 50 0 spine 0 30 0
+=ezekiel/b
+0 as mount
+1.0 look .5 1 .9 lh @relbow 0 .02 .04 le .7 -.6 .2 rh @lshoulder 0 0 .04 re -.7 -.6 .2
+1.6 rh @lshoulder 0 0 .12
+1.75 rh @lshoulder 0 0 .03
+1.88 rh @lshoulder 0 0 .12
+2.0 hips 0 .18 .30 spine 0 0 6 rh @lshoulder 0 0 .03 la -.17 .09 -.24 186 0 ra .15 .09 -.02 176 0
+
+=guillotine/a
+0 as headlock
+touch 0.6 forearmR>throat handL>own.handR ribs>head|neck
+0.5 hips .02 .80 -.02 turn 0 16 0 spine 0 26 0 look .1 .8 1.0 rh @neck -.05 -.02 .10 re -1 -.5 .3 lh @neck -.16 -.02 .10 le .9 -.6 .2
+1.0 hips .08 .83 -.04 turn 10 10 0 spine 0 20 0 look .1 .9 1.1 rh @neck -.12 -.01 .11 re -1 -1.6 .3 lh @neck -.18 -.01 .08 le .9 -.6 .1 lf .20 .14 6 0 rf -.18 -.26 -24 .03
+2.0 hips .06 .74 .06 turn 6 8 0 spine 0 18 0 look .1 1.1 1.1 rf -.18 -.32 -24 .03
+=guillotine/b
+0 as headlock
+0.5 hips -.20 .82 .76 turn 180 60 0 spine 0 26 0
+1.0 hips -.18 .88 .74 turn 180 50 0 spine 0 24 0 look -.2 .3 -.2 lh @rhip -.04 -.12 .14 le .8 -.5 0 rh @lhip 0 -.04 .12 re -.6 -.7 0
+1.6 rh @lhip 0 .06 .22
+1.75 rh @lhip 0 .0 .12
+1.88 rh @lhip 0 .06 .22
+2.0 hips -.25 .74 .70 turn 180 58 0 spine 0 26 0 rh @lhip 0 .0 .12 lf -0.40 0.72 186 .02 rf 0.00 .98 168 .06
+
+=guillotine_guard/a
+0 as guard
+touch 0 thighL>hips|belly thighR>hips|belly
+touch 0.6 forearmR>throat handL>own.handR ribs>head|neck
+0.5 spine 0 40 0 rh @neck -.05 -.02 .10 re -1 -.5 .2 lh @rwrist 0 .02 .03
+1.0 hips -.04 .125 .12 turn 4 -62 0 spine 0 22 0 look .1 .9 .9 rh @neck -.12 -.01 .07 re -1 -.5 .1 lh @neck -.18 -.01 .08 le .9 -.6 .1 la -.02 .42 .82 -30 40 ra -.14 .38 .84 30 40
+2.0 hips -.03 .13 .13 turn 6 -76 0 spine 0 10 0
+=guillotine_guard/b
+0 as guard
+0.5 hips -.05 .40 .50 spine 0 36 0
+1.0 hips -.10 .38 .58 turn 176 50 0 la -.36 .10 .86 -174 150 lk -.9 -.1 -1 ra .16 .10 .86 174 150 rk .9 -.1 -1 spine 0 26 0 look -.2 .1 0 lh @rwrist 0 .02 .04 rh @lshoulder 0 0 .05
+1.6 rh .16 .22 .10 re -.6 -.6 0
+1.75 rh .16 .06 .10
+1.88 rh .16 .20 .10
+2.0 hips -.10 .38 .58 turn 176 54 0 rh .16 .06 .10
+
+=darce/a
+0 as headlock
+touch 0.6 forearmR>throat forearmL>shoulders|ribs handL>own.handR ribs>head|neck|nape
+0.5 hips .02 .60 -.14 turn 0 36 0 spine 0 34 0 rh @neck .02 -.04 .10 re -1 -.2 0 lh @chest -.14 .02 .14 le 1 -.2 0 la .26 .10 -.34 0 120 lk .2 -.3 1 ra -.22 .10 -.44 0 120 rk -.2 -.3 1
+1.0 hips .06 .38 -.12 turn -4 56 0 spine 0 18 0 look -.1 .1 1.2 rh @neck -.10 -.02 .11 re -1 -.6 0 lh @chest -.02 .10 .16 le 1 -.1 .1 la .34 .08 -.72 -8 120 lk .3 -.6 .6 ra -.10 .08 -.80 -8 120 rk -.2 -.6 .6
+2.0 hips .06 .35 -.13 turn -4 60 0 spine 0 18 0
+=darce/b
+0 as headlock
+0.5 hips 0 .52 .92 turn 180 66 0 spine 0 16 0 la -.16 .10 1.24 180 150 lk -.3 -.4 -1 ra .16 .10 1.24 180 150 rk .3 -.4 -1 lh -.22 .06 .42 le .8 .4 0 rh .22 .06 .46 re -.8 .4 0
+1.0 hips -.02 .38 .92 turn 176 76 6 spine 0 10 0 look .2 .1 .2 lh -.12 .10 .30 le .8 .1 .4 rh .24 .06 .50
+1.6 rh .36 .22 .44
+1.75 rh .36 .06 .44
+1.88 rh .36 .20 .44
+2.0 hips -.02 .35 .92 turn 176 78 6 spine 0 10 0 rh .36 .06 .44
+
+=bulldog/a
+0 as headlock
+touch 0.6 elbowR>throat forearmR>neck handL>own.wristR
+0.5 hips .10 .80 .06 turn -50 6 0 spine -10 14 0 rh @neck .02 0 .08 re -.9 -.3 .3
+1.0 hips .14 .78 .14 turn -100 6 0 spine 0 22 0 look -.6 .5 .3 rh @neck .06 0 .08 re -.7 -.2 .8 lh @rwrist 0 .02 .02 le .7 -.6 .4 lf .18 .34 -90 0 lk -1 0 0 rf .10 -.12 -110 .02 rk -1 0 -.2
+2.0 hips .14 .72 .14 turn -108 14 0 spine 0 32 0
+=bulldog/b
+0 as headlock
+1.0 hips -0.1 .74 0.77 turn 190 58 0 spine 0 26 0 look 0 .2 .2 lh @rwrist 0 .02 .03 le .6 -.7 0 rh @back 0 -.10 0 re -.6 -.7 0
+1.6 rh @back 0 -.10 -.10
+1.75 rh @back 0 -.10 0
+1.88 rh @back 0 -.10 -.10
+2.0 hips -0.1 .64 0.77 turn 190 64 0 spine 0 30 0 rh @back 0 -.10 0 lf -0.32 0.77 186 .02 rf 0.04 0.97 168 .06
+
+=heel_hook/a
+0 as guard_top
+touch 0.7 forearmL>heelR handR>own.handL thighL>thighR|shinR thighR>thighR|shinR kneeL>own.kneeR
+0.45 hips -.03 .36 -.14 turn 0 0 0 spine 0 14 0 look .1 .4 .6 lh .32 .27 -.14 le 1 .1 -.6 rh .04 .30 -.08 re -.7 -.7 .2 la .34 .09 .10 4 0 lk .5 1 .2
+0.6 la .34 .30 .28 0 0 lk .7 1 0 ra -.08 .12 .00 0 0 rk -.6 1 .1
+0.75 hips .00 .18 -.12 turn 0 -22 0 spine 0 14 -4 lh .22 .34 -.18 le 1 -.6 -.3 rh .06 .40 -.14 re -.8 -.6 .1 la .32 .38 .42 0 0 lk .7 1 0 ra .00 .09 .14 0 0 rk -.3 1 0
+1.0 hips .02 .14 -.13 turn 4 -40 0 spine 4 14 -4 look .2 .5 .8 lh .17 .35 -.26 le 1 -.7 -.4 rh .09 .40 -.25 re -.8 -.7 .1 la .25 .34 .50 -8 -10 lk .5 1 0 ra .02 .09 .18 8 0 rk -.2 1 0
+2.0 hips .02 .15 -.10 turn -14 -48 6 spine -16 8 -2 look -.2 .9 .6 lh .13 .40 -.28 rh .05 .44 -.25
+=heel_hook/b
+0 as guard_top
+0.45 turn 180 -80 0 ra .20 .40 -.30 180 -60 rk .3 1 0 la -.26 .09 -.14 186 0 lk -.3 1 0
+1.0 hips 0 .14 .36 turn 180 -72 0 spine 0 16 0 look .1 .5 -.3 ra .27 .41 -.40 205 -60 rk .15 1 0 la -.28 .09 -.10 190 0 lh -.30 .06 .66 le -.8 .2 .4 rh @rknee .04 .12 .06 re .7 -.6 .2
+1.6 lh -.36 .22 .56
+1.75 lh -.36 .06 .56
+1.88 lh -.36 .20 .56
+2.0 hips 0 .15 .36 turn 172 -80 12 spine 0 4 8 look .3 1.3 .4 ra .24 .42 -.40 240 -52 rk -.5 1 0 lh -.36 .06 .56
+
+=kneebar/a
+0 as guard_top
+touch 1.0 handL>shinR|ankleR handR>shinR|ankleR hips>kneeR thighL>thighR thighR>thighR
+0.3 hips .06 .52 -.02 turn 50 24 0 spine 0 20 0 look .4 .1 .1 lh .10 .44 .10 le -.4 .4 -1 rh .16 .50 -.20 re .3 .5 -1 la -.10 .09 -.10 60 60 lk .4 .5 .6 ra .02 .09 -.40 60 60 rk .8 .5 .3
+0.55 hips .10 .60 .00 turn 110 44 0 spine 0 20 0 look .3 .1 -.7 lh -.08 .24 -.36 le -1 .4 .2 rh .34 .30 -.10 re .8 .6 -.2 la -.01 .20 .06 150 130 lk -.6 -.1 -.8 ra .34 .34 -.06 150 80 rk 1 .3 -.4
+0.78 hips .10 .62 .02 turn 174 62 0 spine 0 10 0 look .1 .1 -1.1 lh -.12 .20 -.44 le -1 .2 .1 rh .32 .20 -.42 re 1 .2 .1 la -.06 .36 .32 176 205 lk -.25 -1 -.1 ra .32 .10 .46 184 160 rk .8 -.4 -.4
+1.0 hips .10 .52 -.02 turn 180 80 0 spine 0 6 0 look .1 .4 -1.2 lh -.04 .06 -.46 le -1 -.3 .1 rh .26 .06 -.36 re 1 -.3 .1
+1.2 hips .10 .48 -.03 turn 180 86 0 lh .02 .26 -.44 le -1 .1 .1 rh .20 .25 -.36 re 1 .1 .1
+2.0 hips .10 .48 -.04 turn 180 90 0 spine 0 -6 0 look .1 .8 -1.2 lh .02 .29 -.44 rh .20 .28 -.36
+=kneebar/b
+0 as guard_top
+0.3 ra .16 .24 -.44 180 -60 rk .2 1 0 la -.32 .14 -.16 190 0 lk -.6 1 0
+0.55 hips 0 .13 .36 turn 180 -76 0 ra .11 .20 -.46 180 -60 rk .1 1 0 la -.40 .09 -.06 198 0 lk -.7 1 0
+1.0 hips 0 .13 .36 turn 180 -72 0 spine 0 20 0 look .1 .5 -.3 ra .11 .31 -.46 180 -50 rk 0 1 0 la -.40 .09 -.04 200 0 lk -.7 1 0 lh -.30 .06 .66 le -.8 .2 .4 rh .16 .34 .26 re .8 .2 .4
+1.6 lh -.36 .22 .56
+1.75 lh -.36 .06 .56
+1.88 lh -.36 .20 .56
+2.0 turn 180 -84 0 spine 0 2 8 look .3 1.4 .5 ra .11 .34 -.46 180 -40 lh -.36 .06 .56 rh .26 .30 .40
+
+=shoulder_throw/a
+0 as clinch
+0.3 hips .06 .72 .18 turn 70 10 0 spine 20 14 0 look 0 1.1 .8 lh @rwrist 0 .02 .03 rh @relbow 0 .06 .04 re -.8 -.8 .4 rf .10 .28 100 .03 rk .4 0 1 lf .14 .10 60 .04
+0.55 hips 0 .54 .32 turn 176 34 0 spine 0 26 0 look 0 .3 -.8 rf .16 .32 178 .02 rk .3 0 -1 lf -.16 .24 184 .02 lk -.3 0 -1
+0.78 hips 0 .72 .24 turn 184 66 0 spine 0 38 0 look 0 .1 -.4
+1.0 hips 0 .70 .18 turn 188 56 0 spine 6 40 0
+1.35 hips 0 .80 .24 turn 184 24 0 spine 0 26 0 rg -.13 .42 .24 re -.45 -1 -.1 lg .10 .46 .33 le .35 -1 0 rf .15 .52 150 .05 lk 0 0 -1 rk .3 0 -1
+2.0 hips 0 .885 .46 turn 160 0 0 spine -10 8 0 look 0 .5 -1 lf -.13 .26 176 0 rf .15 .70 140 .035
+=shoulder_throw/b
+0 as clinch
+0.3 hips .02 .92 .46 turn 184 26 0 spine 0 24 0 lh @back 0 0 -.04 rh .16 1.30 .0 re -.4 -.6 0
+0.55 hips .02 .98 .44 turn 182 78 0 spine 0 26 0 look 0 .3 -.4 la -.16 .28 .92 180 50 lk -.1 -.2 -1 ra .16 .40 .92 180 50 rk .1 -.2 -1 rh .10 .70 -.30
+0.72 hips 0 1.22 .12 turn 180 150 0 spine 0 22 0 la -.16 1.40 .84 180 120 lk -.1 .6 -.6 ra .18 1.52 .72 180 120 rk .1 .6 -.6 rh .10 .50 -.36
+0.88 hips 0 .84 -.42 turn 180 222 0 spine 0 20 0 la -.18 1.42 -.90 180 210 lk -.1 .8 0 ra .20 1.54 -.70 180 210 rk .1 .8 0 lh -.42 .40 -.10 le .8 .2 .4 rh .16 .60 -.10
+1.0 hips 0 .15 -.64 turn 180 274 0 spine 0 6 0 look 0 .7 -.6 la -.18 .30 -1.36 180 300 lk -.1 1 0 ra .20 .46 -1.28 180 290 rk .1 1 0 lh -.52 .06 -.36 le .8 .3 .2
+1.3 hips 0 .13 -.64 turn 180 272 0 la -.18 .09 -1.28 180 360 ra .20 .09 -1.16 180 360 rh .22 .24 -.50 re -.7 -.5 0
+2.0 spine 4 12 0 la -.18 .09 -1.12 180 360 lh -.20 .24 -.46 le .7 -.6 0
+=fireman/a
+0 as clinch
+0.3 hips .10 .62 .20 turn 30 24 0 spine 0 30 0 look .2 1.0 .8 lh @relbow 0 0 .03 rh @lknee 0 .12 -.06 re -.6 -.6 .4 lf .20 .26 20 0 rf -.16 -.10 10 .05
+0.55 hips .06 .60 .36 turn 86 22 0 spine 0 22 0 look .9 .8 .4 rh @lhip 0 -.10 .0 rf .08 .16 90 .02 rk 1 0 0 lf .12 .58 90 .02 lk 1 0 0
+0.78 hips .04 .82 .30 turn 96 10 -18 spine 0 14 -24 look .5 .4 -.6
+1.0 hips .02 .72 .22 turn 130 30 -10 spine 0 36 -20 look 0 .1 -.6
+1.35 hips 0 .82 .24 turn 170 20 0 spine 0 22 0 rg -.13 .42 .24 re -.45 -1 -.1 lg .10 .46 .33 le .35 -1 0 rf .15 .42 150 .03 lf -.13 .10 176 0 lk 0 0 -1 rk .3 0 -1
+2.0 hips 0 .885 .46 turn 160 0 0 spine -10 8 0 look 0 .5 -1 lf -.13 .26 176 0 rf .15 .70 140 .035
+=fireman/b
+0 as clinch
+0.3 hips 0 .90 .50 turn 180 34 0 spine 0 20 0 lh @back 0 .02 -.03 rh .20 1.00 .0
+0.55 hips .0 1.10 .62 turn 180 84 0 spine 0 16 0 look 0 .4 -.6 la -.14 .60 1.30 180 70 lk 0 -1 -.2 ra .16 .66 1.28 180 70 rk 0 -1 -.2 lh -.20 .75 -.10 le .4 -.8 0 rh .24 .75 -.10
+0.75 hips 0 1.38 .20 turn 180 120 0 spine 0 20 0 la -.14 1.45 1.0 180 110 lk 0 .2 -1 ra .16 1.55 .96 180 110 rk 0 .2 -1
+0.89 hips 0 .90 -.36 turn 180 206 0 spine 0 22 0 la -.18 1.52 -.72 180 210 lk -.1 .8 0 ra .20 1.62 -.50 180 210 rk .1 .8 0 lh -.42 .40 -.10 le .8 .2 .4
+1.0 hips 0 .15 -.64 turn 180 274 0 spine 0 6 0 look 0 .7 -.6 la -.18 .30 -1.36 180 300 lk -.1 1 0 ra .20 .46 -1.28 180 290 rk .1 1 0 lh -.52 .06 -.36 le .8 .3 .2 rh .50 .06 -.36 re -.8 .3 .2
+1.3 hips 0 .13 -.64 turn 180 272 0 la -.18 .09 -1.28 180 360 ra .20 .09 -1.16 180 360 rh .22 .24 -.50 re -.7 -.5 0
+2.0 spine 4 12 0 la -.18 .09 -1.12 180 360 lh -.20 .24 -.46 le .7 -.6 0
+=german/a
+0 as rear
+0.3 hips .02 .68 .20 turn 0 4 0 spine 0 14 -8 lf .19 .26 6 0 rf -.19 .16 -8 0
+0.55 hips .02 .90 .16 turn 0 -22 0 spine 0 -10 0 look 0 2.2 .3
+0.78 hips .02 .66 -.02 turn 0 -66 0 spine 0 -22 0 look 0 1.2 -1.2 lf .19 .30 6 .03 rf -.19 .22 -8 .03
+1.0 hips .02 .42 -.06 turn 0 -100 0 spine 0 -16 0 look 0 .1 -1.4
+1.3 hips .0 .16 -.12 turn 10 -86 0 spine 0 20 0 look 0 .9 .2 lg .12 .40 .20 rg -.12 .40 .20 le .7 -.7 0 re -.7 -.7 0 la .18 .09 .34 4 0 ra -.18 .09 .28 -4 0 lk .2 1 .2 rk -.2 1 .2
+1.62 hips .10 .36 -.12 turn 70 10 -10 spine 0 24 0 look .4 .4 -.8 rh -.10 .06 -.40 re -.8 -.2 0 la .24 .09 .24 70 0 ra .0 .10 .30 80 120 lk .8 .5 .4 rk .6 -.6 .4
+1.82 rg -.20 .06 .30 re -.6 -.9 .1
+2.0 hips .04 .80 .0 turn 150 12 0 spine -6 16 0 look 0 .4 -1.4 rg -.13 .42 .24 re -.45 -1 -.1 lf -.12 -.16 176 0 rf .16 .24 140 .035 lk 0 0 -1 rk .3 0 -1
+=german/b
+0 as rear
+0.3 hips 0 .90 .40 spine 0 14 0
+0.55 hips 0 1.16 .34 turn 0 -24 0 spine 0 16 0 look 0 1.6 1.4 la .16 .44 .70 0 -20 lk 0 .6 1 ra -.18 .40 .64 0 -20 rk 0 .6 1
+0.78 hips 0 1.24 -.16 turn 0 -84 0 spine 0 26 0 la .16 1.70 .30 0 -90 lk 0 .6 .6 ra -.18 1.60 .44 0 -90 rk 0 .6 .6 lh .40 .80 -.60 le .6 .3 0 rh -.40 .80 -.60 re -.6 .3 0
+1.0 hips 0 .70 -.78 turn 0 -156 0 spine 0 40 0 la .16 1.24 -.40 0 -150 lk 0 .4 1 ra -.18 1.34 -.62 0 -150 rk 0 .4 1 lh .46 .08 -.90 rh -.46 .08 -.90
+1.25 hips 0 .34 -1.36 turn 0 -244 0 spine 0 20 0 look 0 0 -.3 la .16 .30 -2.04 0 -230 lk 0 -.6 .6 ra -.18 .42 -2.02 0 -230 rk 0 -.6 .6
+1.45 hips 0 .13 -1.42 turn 0 -268 0 spine 0 -4 0 look .4 .05 -.2 la .17 .10 -2.24 0 -210 ra -.17 .10 -2.22 0 -210
+2.0 lh .34 .06 -.86 le .6 .4 -.6 rh -.30 .06 -.90 re -.6 .4 -.6
+=ankle_pick/a
+0 as clinch
+0.4 hips .08 .56 .16 turn 0 40 0 spine 0 26 0 look 0 .5 .8 lh @rankle 0 .10 -.05 le .8 -.5 .2 rh @neck 0 0 -.08 re -.8 -.3 .3 lf .20 .34 0 .02 rf -.14 -.20 -10 .08
+0.75 hips .10 .70 .18 turn -6 26 0 spine 0 26 0 lh @rankle 0 .10 -.05 rh @chest 0 .04 .16
+1.0 hips .06 .50 .20 turn -10 40 0 spine 0 26 0 la .24 .10 -.24 0 120 ra -.20 .10 -.30 0 130 lk .4 -.3 1 rk -.4 -.3 1
+2.0 as guard_top
+=ankle_pick/b
+0 as clinch
+0.4 hips .02 .82 .50 turn 180 34 0 spine 0 28 0 rf .18 .52 176 0
+0.75 hips 0 .66 .72 turn 180 -26 0 spine 0 16 0 look 0 1.1 0 ra .20 .56 .30 178 -10 rk .1 .8 -1 la -.16 .10 .54 180 0 lk -.2 .6 -1 lh -.50 .60 1.0 le .7 .2 .3 rh .46 .60 1.0 re -.7 .2 .3
+1.0 hips 0 .15 .62 turn 180 -80 0 spine 0 12 0 ra .22 .50 .02 178 -10 la -.18 .16 .06 180 0 lh -.50 .06 .92 rh .48 .06 .92
+2.0 as guard_top
+=l_knee/a
+0 as body_lock
+0.45 hips .04 .80 .06 ra -.16 .28 -.24 0 40 rk -.2 .3 1
+1.0 hips .02 .86 .20 turn 4 -4 0 ra -.10 .42 .24 0 50 rk -.1 .5 1
+2.0 as body_lock
+=l_knee/b
+0 as body_lock
+1.0 hips 0 .86 .50 spine 0 24 0 look 0 .8 -.2
+1.3 spine 0 28 0
+2.0 as body_lock
+=h_knee/a
+0 as headlock
+0.45 hips 0 .86 -.12 spine 0 24 0 ra -.17 .32 -.36 0 40 rk -.2 .3 1
+1.0 hips 0 .90 .04 turn -4 -6 0 spine 0 30 0 ra -.14 .46 .24 0 60 rk -.1 .8 1
+2.0 as headlock
+=h_knee/b
+0 as headlock
+1.0 hips -0.16 .82 0.95 turn 180 54 0 spine 0 22 0 look 0 .5 .1
+1.3 hips -0.16 .82 0.89 spine 0 16 0
+2.0 as headlock
+=h_uppercut/a
+0 as headlock
+0.5 turn -30 14 0 spine -18 26 -6 rh -.30 .60 .06 re -.6 -.6 -.6
+1.0 hips .02 .84 0 turn 6 8 0 spine 14 22 0 rh @head 0 .06 .11 re -.6 -1 -.2
+2.0 as headlock
+=h_uppercut/b
+0 as headlock
+1.0 spine 0 18 0 look 0 .7 -.3
+1.3 spine 0 10 0 look 0 1.0 -.4
+2.0 as headlock
+=m_elbow/a
+0 as mount
+0.5 hips 0 .40 .44 turn -14 10 0 spine -26 12 0 rh -.18 .86 .50 re -1 .6 -.5 lh @chest 0 .08 .13
+1.0 hips 0 .32 .50 turn 14 40 0 spine 32 34 0 rh .28 .42 .86 re -.1 -.1 1
+2.0 as mount
+=m_elbow/b
+0 as mount
+0.5 lh -.16 .50 .78 le .8 -.5 0 rh .16 .52 .80 re -.8 -.5 0
+1.0 look .6 .7 1.0
+1.2 look 1.2 .4 1.1 spine 8 4 0
+2.0 as mount
+=s_elbow/a
+0 as side
+0.5 hips .52 .30 .62 turn -96 46 0 spine 14 4 0 rh -.05 .62 1.10 re -.2 .7 1
+1.0 hips .50 .27 .84 turn -78 56 0 spine -24 18 0 rh -.24 .30 .74 re .3 -.4 1
+2.0 as side
+=s_elbow/b
+0 as side
+1.0 look -.4 .8 .9
+1.2 look -1 .5 1.0
+2.0 as side
+=s_knee/a
+0 as side
+0.5 hips .58 .34 .56 turn -100 56 0 la 1.06 .30 .24 -100 90 lk .2 -.3 -1
+1.0 hips .50 .28 .56 turn -86 56 0 la .62 .16 .30 -90 90 lk -1 .2 -.1
+2.0 as side
+=s_knee/b
+0 as side
+1.0 hips -.04 .14 .30 spine 0 10 14 look .3 .6 .3
+1.3 spine 0 14 16
+2.0 as side
+=k_punch/a
+0 as knee
+0.5 turn -70 8 0 spine -20 6 0 rh -.06 1.22 .56 re -.4 .4 -1
+1.0 hips .32 .52 .48 turn -50 34 0 spine 22 30 0 rh @head 0 .08 .12 re -.5 .3 -.7
+2.0 as knee
+=k_punch/b
+0 as knee
+0.5 rh .14 .54 .84 re -.8 -.5 0
+1.0 look .3 .9 1.0
+1.2 look .9 .5 1.2
+2.0 as knee
+=lock_suplex/a
+0 as body_lock
+0.3 hips .02 .70 .24 turn 0 4 0 spine 0 16 -6 look .3 1.2 .9 lh @back -.04 -.12 -.05 le .9 -.3 .2 rh @back .04 -.12 -.06 re -.9 -.3 .2 lf .18 .30 4 0 rf -.18 .20 -4 0
+0.55 hips .02 .90 .20 turn 0 -22 0 spine 0 -10 0 look 0 2.2 .3
+0.78 hips .02 .66 .02 turn 0 -66 0 spine 0 -22 0 look 0 1.2 -1.2 lf .18 .34 4 .03 rf -.18 .26 -4 .03
+1.0 hips .02 .42 -.02 turn 0 -100 0 spine 0 -16 0 look 0 .1 -1.4
+1.3 hips .0 .16 -.10 turn 10 -86 0 spine 0 20 0 look 0 .9 .2 lg .12 .40 .20 rg -.12 .40 .20 le .7 -.7 0 re -.7 -.7 0 la .18 .09 .36 4 0 ra -.18 .09 .30 -4 0 lk .2 1 .2 rk -.2 1 .2
+1.62 hips .10 .36 -.10 turn 70 10 -10 spine 0 24 0 look .4 .4 -.8 rh -.10 .06 -.40 re -.8 -.2 0 la .24 .09 .24 70 0 ra .0 .10 .30 80 120 lk .8 .5 .4 rk .6 -.6 .4
+1.82 rg -.20 .06 .30 re -.6 -.9 .1
+2.0 hips .04 .80 .0 turn 150 12 0 spine -6 16 0 look 0 .4 -1.4 rg -.13 .42 .24 re -.45 -1 -.1 lf -.12 -.16 176 0 rf .16 .24 140 .035 lk 0 0 -1 rk .3 0 -1
+=lock_suplex/b
+0 as body_lock
+0.3 hips 0 .90 .46 turn 180 14 0 spine 0 12 0 lh @rshoulder 0 .05 .04 le .7 -.6 .1 rh @lshoulder 0 .05 .04 re -.7 -.6 .1
+0.55 hips 0 1.16 .38 turn 180 34 0 spine 0 16 0 look 0 1.2 -.6 la -.16 .42 .66 180 40 lk 0 .4 -1 ra .18 .38 .60 180 40 rk 0 .4 -1
+0.78 hips 0 1.22 -.14 turn 180 116 0 spine 0 16 0 la -.16 1.50 .60 180 110 lk 0 .6 -.4 ra .20 1.66 .52 180 110 rk 0 .6 -.4 lh -.34 .80 -.80 le .6 .3 0 rh .34 .80 -.80 re -.6 .3 0
+1.0 hips 0 .66 -.86 turn 180 200 0 spine 0 34 0 la -.16 1.36 -1.10 180 200 lk 0 .8 0 ra .20 1.44 -.86 180 200 rk 0 .8 0 lh -.46 .08 -.80 rh .46 .08 -.80
+1.2 hips 0 .15 -1.30 turn 180 268 0 spine 0 12 0 look 0 .7 -1.3 la -.18 .34 -2.02 180 300 lk -.1 1 0 ra .20 .46 -1.94 180 290 rk .1 1 0
+1.4 hips 0 .13 -1.30 turn 180 272 0 la -.18 .09 -1.94 180 360 ra .20 .09 -1.84 180 360
+2.0 spine 4 12 0 la -.18 .09 -1.80 180 360 lh -.20 .24 -1.14 le .7 -.6 0 rh .22 .24 -1.14 re -.7 -.5 0
+=u_side/a
+0 as side
+1.0 look -.35 .3 1
+1.2 hips .52 .25 .60 spine 4 10 0 look -.8 .4 .5
+2.0 as side
+=u_side/b
+0 as side
+0.5 spine 10 6 0 lh -.42 .26 .74 le -1 -.6 0
+1.0 spine -12 14 0 lh @head .11 -.02 .03 le -.9 -.4 .1
+2.0 as side
+=u_knee/a
+0 as knee
+0.7 spine 0 30 0
+1.0 spine 0 34 0 look 0 .2 1.0
+1.2 spine 6 26 0 look -.5 .7 1
+2.0 as knee
+=u_knee/b
+0 as knee
+0.5 spine 12 8 0 lh -.32 .24 .66 le -1 -.5 0
+1.0 spine -14 24 0 lh @head .02 .0 .13 le -.8 -.5 .1
+2.0 as knee
+=to_lock/a
+0 as clinch
+0.5 hips .04 .74 .12 turn -4 16 0 spine 0 22 0 look .3 1.0 .9
+1.0 as body_lock
+2.0 as body_lock
+=to_lock/b
+0 as clinch
+0.5 hips 0 .87 .46 spine 0 18 0
+1.0 as body_lock
+2.0 as body_lock
+=duck_under/a
+0 as clinch
+0.35 hips -.10 .62 .16 turn -6 26 0 spine 0 22 0 look -.2 1.0 1 lh @lhip 0 -.04 -.08 le .8 -.4 .2 rh @relbow 0 -.06 -.04 re -.8 0 .3 lf .10 .34 0 0
+0.65 hips -.30 .66 .30 turn 20 16 0 spine 0 18 0 look .2 1.2 1 rf -.36 .16 20 .03 lf -.12 .40 24 0
+1.0 hips .03 .82 .14 spine 0 14 -8 as rear lh @chest .28 -.16 .00 le .9 -.3 -.3 rh @chest -.28 -.16 .00 re -.9 -.3 -.3
+1.4 as rear lh @chest .19 -.16 .17 rh @chest -.19 -.16 .17
+2.0 as rear
+=duck_under/b
+0 as clinch
+0.35 hips 0 .87 .48 spine 0 22 0 rh -.26 1.40 .30 re -1 .2 0
+0.65 hips .06 .86 .44 turn 150 8 0 spine 0 14 0 look 0 1.3 -.6 rh -.40 1.20 .40 lf -.06 .50 150 .02
+0.85 turn 60 8 0 lf .12 .56 60 .03 rf -.04 .34 60 .02 lk .5 0 .7 rk .5 0 .7
+1.0 as rear lh .36 1.12 .60 le .8 -.5 -.3 rh -.36 1.12 .60 re -.8 -.5 -.3
+1.4 as rear lh .24 1.14 .74 rh -.24 1.14 .74
+2.0 as rear
+=snap_down/a
+0 as clinch
+0.4 hips .0 .86 -.06 turn 0 4 0 spine 0 12 0 lh @neck .03 .02 -.09 rh @neck -.03 .02 -.09
+0.75 hips 0 .78 -.14 turn 0 16 0 spine 0 30 0 look 0 .6 .8 lf .18 .04 4 0 rf -.18 -.38 -20 .04
+1.0 as headlock
+2.0 as headlock
+=snap_down/b
+0 as clinch
+0.4 spine 2 34 0 look 0 .9 0
+0.75 hips -0.16 .76 0.75 turn 180 56 0 spine 0 36 0 look 0 .2 .2 lh -.20 .60 .10 rh .20 .60 .10
+1.0 as headlock
+2.0 as headlock
+=go_behind/a
+0 as headlock
+0.4 hips -.30 .74 .10 turn 20 16 0 spine 0 30 0 look .1 .8 1 lh @back 0 0 -.05 rh @relbow 0 .04 -.05 lf -.10 .24 24 0 rf -.44 -.02 30 .04
+0.75 hips -.34 .78 .34 turn 50 12 0 spine 0 20 0 lh @back 0 -.10 -.05 rh @rhip 0 .04 .08 lf -.26 .46 40 0 rf -.40 .16 60 .03
+1.0 hips .03 .82 .14 spine 0 14 -8 as rear lh @chest .28 -.16 .00 le .9 -.3 -.3 rh @chest -.28 -.16 .00 re -.9 -.3 -.3
+1.4 as rear lh @chest .19 -.16 .17 rh @chest -.19 -.16 .17
+2.0 as rear
+=go_behind/b
+0 as headlock
+0.4 hips .02 .78 .70 turn 176 52 0 spine 0 26 0 lh -.20 .60 .20 rh .10 .60 .10
+0.75 hips .04 .84 .56 turn 90 26 0 spine 0 18 0 look .9 1.0 .5 lf .14 .66 90 .02 rf .08 .42 100 .02 lk .8 0 0 rk .8 0 0
+1.0 as rear lh .36 1.12 .60 le .8 -.5 -.3 rh -.36 1.12 .60 re -.8 -.5 -.3
+1.4 as rear lh .24 1.14 .74 rh -.24 1.14 .74
+2.0 as rear
+=slide_behind/a
+0 as body_lock
+0.5 hips -.28 .78 .24 turn 40 10 0 spine 0 14 -6 look .4 1.3 .8 lf -.12 .40 40 0 rf -.38 .10 30 .03
+1.0 hips .03 .82 .14 spine 0 14 -8 as rear lh @chest .28 -.16 .00 le .9 -.3 -.3 rh @chest -.28 -.16 .00 re -.9 -.3 -.3
+1.4 as rear lh @chest .19 -.16 .17 rh @chest -.19 -.16 .17
+2.0 as rear
+=slide_behind/b
+0 as body_lock
+0.5 hips .04 .86 .42 turn 100 4 0 spine 0 10 0 look .9 1.3 .3 lf .12 .52 100 .02 rf .06 .32 110 .02 lk .8 0 0 rk .8 0 0
+1.0 as rear lh .36 1.12 .60 le .8 -.5 -.3 rh -.36 1.12 .60 re -.8 -.5 -.3
+1.4 as rear lh .24 1.14 .74 rh -.24 1.14 .74
+2.0 as rear
+=mount_side/a
+0 as mount
+0.4 hips .10 .46 .48 turn -20 16 0 spine 0 26 0 lh @neck .04 0 -.09 rh @lshoulder 0 -.04 .1 ra .06 .40 .24 0 100 rk -.6 .4 .6
+0.7 hips .34 .36 .56 turn -60 34 0 la .70 .09 .50 -60 110 ra .50 .10 .20 -60 120 lk .2 -.4 1 rk -.6 -.5 .4
+1.0 as side
+2.0 as side
+=mount_side/b
+0 as mount
+1.0 as side
+2.0 as side
+=side_mount/a
+0 as side
+0.4 hips .40 .42 .54 turn -60 44 0 spine 0 14 0 ra .20 .56 .20 -40 60 rk -.5 .6 .3
+0.7 hips .16 .44 .46 turn -20 26 0 spine 0 18 0 ra -.24 .20 .28 0 120 la .40 .09 .30 -20 130 rk -.6 .3 .8 lk .5 0 1
+1.0 as mount
+2.0 as mount
+=side_mount/b
+0 as side
+1.0 as mount
+2.0 as mount
+=side_knee/a
+0 as side
+0.5 hips .52 .46 .56 turn -80 50 0 spine 0 6 0 lh @chest .06 .04 .13 rg -.13 .42 .24 la .80 .09 .74 -70 20 lk -.2 .6 .8 ra .60 .20 .24 -70 90
+1.0 as knee
+2.0 as knee
+=side_knee/b
+0 as side
+1.0 as knee
+2.0 as knee
+=knee_mount/a
+0 as knee
+0.5 hips .16 .56 .46 turn -30 14 0 ra -.20 .26 .24 -20 90 rk -.8 .3 .7 la .50 .09 .56 -30 40
+1.0 as mount
+2.0 as mount
+=knee_mount/b
+0 as knee
+1.0 as mount
+2.0 as mount
+=mount_back/a
+0 as mount
+0.4 hips .10 .46 .56 turn -50 6 0 spine 0 24 0 lh @neck .06 0 -.08 rh @lshoulder 0 0 -.06 la .30 .10 .60 -60 60
+0.7 hips .04 .34 .74 turn -120 -6 0 spine 0 24 0 la .20 .10 .30 -120 10 lk 1 .5 0 ra -.26 .16 .60 -120 30 rk -.4 .8 .5
+1.0 hips 0 .18 .66 turn -176 -44 0 la -.13 .30 .08 -180 10 lk -.8 .6 -.3 ra .13 .30 .08 -180 10 rk .8 .6 -.3 lh @chest .06 .14 .16 rh @chest -.10 -.06 .15
+2.0 as back
+=mount_back/b
+0 as mount
+0.4 hips .02 .15 .30 turn 180 -80 40 spine 0 14 10 lh -.02 .10 .60 rh .10 .20 .54
+0.7 hips 0 .20 .30 turn 180 -50 40 spine 0 24 6 look .6 .4 .2 lh -.20 .06 .56 rh .12 .30 .30
+1.0 as back
+2.0 as back
+=hip_bump/a
+0 as guard
+0.35 hips .04 .16 .10 turn 10 -30 0 spine 20 16 0 look 0 1 .8 lh .34 .06 -.20 le .8 -.2 -.5 rh @lshoulder 0 .06 -.04 re -.6 .3 .6 la .22 .09 .46 0 0 lk .5 1 0 ra -.22 .09 .50 0 0 rk -.5 1 0
+0.48 hips .02 .24 .16 turn 14 -8 0 spine 14 20 0 la .30 .09 .30 0 80 ra -.28 .09 .34 0 80 lk .6 .5 .6 rk -.6 .5 .6
+0.66 hips .0 .37 .30 turn 12 20 0 spine 8 18 0 look 0 .5 1 la .28 .10 .12 -6 150 ra -.28 .10 .14 6 150 lk .5 -.1 1 rk -.5 -.1 1
+1.0 hips 0 .40 .38 turn 4 14 0 la .24 .10 .24 -6 150 ra -.24 .10 .24 6 150 lk .4 -.1 1 rk -.4 -.1 1 lg .13 .42 .24 rg -.13 .42 .24
+2.0 as mount
+=hip_bump/b
+0 as guard
+0.35 hips 0 .40 .52 turn 180 6 0 spine 0 14 0 look 0 1.0 0 rh .50 .06 .60 re -.6 .2 .4
+0.48 hips 0 .24 .56 turn 180 -16 0 spine 0 16 0 la -.24 .09 .40 180 110 ra .24 .09 .40 180 110 lk -.6 .7 -.4 rk .6 .7 -.4
+0.66 hips 0 .15 .54 turn 180 -50 0 spine 0 20 0 la -.22 .10 .18 180 40 ra .22 .10 .18 180 40 lk -.4 1 0 rk .4 1 0 lh -.46 .10 .90 rh .46 .06 .86
+1.0 as mount
+2.0 as mount
+=bridge/a
+0 as mount
+0.22 hips .04 .54 .52 turn 0 24 10 spine 0 14 0
+0.46 hips .26 .42 .60 turn 0 40 80 spine 0 20 10 look .8 .3 .8 la .44 .20 .30 0 130 ra .10 .56 .36 0 130 rh .56 .06 .90 re -.6 .2 .4 lh .60 .06 .60
+0.68 hips .10 .20 .50 turn 0 70 160 spine 0 16 0 look .2 .8 1.0 la -.10 .46 .10 0 60 lk -.6 .8 0 ra .26 .50 .16 0 60 rk .6 .8 0
+1.04 as guard_top/b over
+2.0 as guard_top/b over
+=bridge/b
+0 as mount
+0.22 hips 0 .38 .28 turn 180 -112 0 spine 0 -10 0 look 0 .6 1.4 lh @rwrist 0 .02 .04 rh @lelbow 0 .02 .06 la -.17 .09 0 186 0 ra .17 .09 .02 174 0
+0.46 hips .06 .34 .28 turn 176 -110 70 spine 0 4 0 look .8 .6 .8 la -.20 .09 .06 180 0 ra .20 .20 .0 170 10
+0.68 hips .04 .34 .18 turn 180 -120 150 spine 0 20 0 look 0 .4 1 la .20 .12 -.12 180 150 ra -.18 .16 -.14 180 150 lk .3 -.2 1 rk -.3 -.2 1
+1.04 as guard_top/a over
+2.0 as guard_top/a over
+=side_shrimp/a
+0 as side
+0.5 hips .34 .40 .34 turn -50 42 0 spine 0 16 0 la .60 .09 .06 -50 120 ra .20 .10 .0 -50 120 lk .3 -.4 1 rk -.5 -.4 1
+1.0 as guard_top
+2.0 as guard_top
+=side_shrimp/b
+0 as side
+0.4 hips -.18 .15 .38 turn 200 -84 40 spine 0 24 10 look .4 .6 .3 lh @rshoulder 0 0 .08 rh @rhip 0 .02 .10 ra .16 .34 .24 200 30 rk .3 1 -.2 la -.24 .09 -.04 200 0
+0.7 hips -.04 .15 .30 turn 186 -80 10 la -.26 .40 -.02 180 20 ra .30 .40 .02 180 20 lk -1 .8 0 rk 1 .8 0
+1.0 as guard_top
+2.0 as guard_top
+=knee_shove/a
+0 as knee
+0.5 hips .24 .50 .10 turn -30 30 0 spine 0 16 0 la .40 .09 -.10 -20 100 ra -.06 .10 -.10 -20 110 lk .3 -.2 1 rk -.4 -.2 1
+1.0 as guard_top
+2.0 as guard_top
+=knee_shove/b
+0 as knee
+0.4 hips -.10 .15 .36 turn 190 -84 26 spine 0 20 0 lh @rknee 0 .04 .06 rh @rhip 0 .02 .10
+0.7 la -.28 .42 .0 180 20 ra .30 .40 .04 180 20 lk -1 .8 0 rk 1 .8 0
+1.0 as guard_top
+2.0 as guard_top
+=pull_out/a
+0 as headlock
+0.5 hips 0 .84 0 spine 0 20 0 look 0 1.1 .9 lh @lshoulder 0 .04 .04 rh @rshoulder 0 .04 .04
+1.0 as clinch
+2.0 as clinch
+=pull_out/b
+0 as headlock
+0.35 hips -0.16 .72 0.89 turn 180 50 0 spine 0 30 0 lh @rwrist 0 .02 .04 rh @lwrist 0 .02 .04
+0.7 hips -0.16 .84 0.65 turn 180 20 0 spine 0 18 0 look 0 1.1 -.2 lf -0.32 0.63 184 0
+1.0 as clinch
+2.0 as clinch
+=frame_out/a
+0 as body_lock
+0.6 hips .03 .84 .04 spine 0 16 0 lh @lelbow 0 .0 .05 rh @relbow 0 0 .05
+1.0 as clinch
+2.0 as clinch
+=frame_out/b
+0 as body_lock
+0.35 hips 0 .78 .50 turn 180 14 0 spine 0 10 0 lh @neck .06 -.02 .08 le .8 -.2 0 rh @neck -.06 -.02 .08 re -.8 -.2 0
+0.62 hips 0 .84 .56 spine 0 14 0 rf .16 .80 168 .04
+0.82 lh @rshoulder -.05 .03 .10 le .9 -.1 -.2 rh @lshoulder .05 .03 .10 re -.9 -.1 -.2
+1.0 as clinch
+2.0 as clinch
+=swim/a
+0 as clinch
+0.5 hips .02 .86 0 spine 0 14 0 lh @lshoulder 0 .06 .06 rh @relbow 0 0 .05
+1.0 as clinch/b
+2.0 as clinch/b
+=swim/b
+0 as clinch
+0.4 hips -.02 .84 .46 spine 6 18 0 look 0 1.35 -.3 rh .06 1.16 .22 re -.4 -1 -.2 lh @relbow 0 0 .04
+0.7 rh @neck -.03 .04 -.07 lh -.04 1.20 .22
+1.0 as clinch/a
+2.0 as clinch/a
+=armbar_knee_off/a
+0 as armbar_knee end
+0.35 hips .46 .17 .76 turn -90 -40 0 spine 0 20 0 look -.6 .3 .7 rg -.14 .30 .28 re -.6 -1 0 lh .82 .06 1.04 le .6 -.2 -.8 la -.18 .36 1.00 -90 10 lk .1 1 .2 ra -.18 .38 .52 -90 10 rk .1 1 -.2
+0.7 hips .60 .18 .76 turn -90 -20 0 spine 0 26 0 rh .96 .06 .52 re -.6 -.2 -.8 lh .96 .06 1.02 la .20 .42 1.00 -90 10 ra .16 .44 .52 -90 10
+1.05 hips .74 .22 .76 turn -90 -6 0 spine 0 28 0 rg -.14 .30 .32 re -.5 -1 0 lh 1.02 .06 1.02 lf .42 .98 -88 0 lk -.6 1 .2 rf .44 .56 -92 0 rk -.6 1 -.2
+1.45 hips .84 .52 .76 turn -94 26 0 spine 0 22 0 look -.4 .6 .5 lg .13 .30 .32 le .5 -1 0 lf .56 .96 -90 0 rf .86 .56 -112 .06
+2.0 hips .95 .885 .76 turn -114 0 0 spine -16 8 0 look -.3 1.5 .6 lf .71 .91 -97 0 rf 1.21 .60 -133 .035 lg .10 .46 .33 le .35 -1 0 rg -.13 .42 .24 re -.45 -1 -.1
+=armbar_knee_off/b
+0 as armbar_knee end
+0.35 rh .58 .34 .66 re -.4 -1 .2
+0.8 hips 0 .15 .30 turn 180 -86 0 spine 0 6 -4 look .3 .9 .5 rg -.02 .20 .24 re -.8 -.8 0 lg .02 .14 .26 le .8 -.8 0
+1.4 hips 0 .15 .30 turn 180 -84 -6 spine 0 10 -6 look .3 .8 .3 la -.17 .09 -.16 186 0 ra .16 .09 -.10 176 0
+2.0 turn 180 -87 0 spine 0 2 0 look .2 1.2 .4 la -.17 .09 -.24 186 0 ra .15 .09 -.18 176 0
+=ezekiel_off/a
+0 as ezekiel end
+0.4 hips .02 .40 .46 turn 0 20 0 spine 0 20 0 look 0 .1 1 lh @chest .08 .02 .12 le .8 -.4 0 rh @chest -.08 .02 .12 re -.8 -.4 0
+0.75 hips .10 .50 .44 turn -14 26 0 spine 0 20 0 la .40 .20 .46 -10 30 lk .5 .7 1
+1.0 hips .20 .58 .44 turn -26 28 0 spine 0 18 0 look -.1 .2 .9 lg .13 .30 .32 le .6 -1 0 lf .46 .56 -20 0 lk .2 .4 1 ra -.16 .26 .16 -20 110 rk -.3 -.2 1
+1.3 hips .40 .70 .44 turn -50 24 0 spine 0 14 0 look -.3 .4 .7 rg -.14 .30 .32 re -.6 -1 0 ra .10 .46 .14 -50 60 rk -.6 .3 .8
+1.6 hips .64 .82 .44 turn -84 12 0 spine -8 12 0 ra .64 .14 .18 -90 20 lf .52 .58 -70 0 rk -.8 .3 0
+2.0 hips .80 .885 .44 turn -114 0 0 spine -16 8 0 look -.4 1.5 .3 lf .56 .59 -97 0 rf 1.06 .28 -133 .035 lg .10 .46 .33 le .35 -1 0 rg -.13 .42 .24 re -.45 -1 -.1
+=ezekiel_off/b
+0 as ezekiel end
+0.45 hips 0 .15 .30 spine 0 2 0 lh -.40 .16 .60 le .8 -.4 0 rh .38 .16 .62 re -.8 -.4 0
+0.8 lh -.42 .06 .56 rh .34 .07 .70
+1.3 turn 180 -87 0 spine 0 0 0 look -.2 1.2 .4 rg -.05 .12 .20
+2.0 la -.17 .09 -.24 186 0 ra .15 .09 -.18 176 0
+=rise_front
+0 hips 0 .13 0 turn 0 88 0 spine 0 -4 0 look .3 .06 1.6 lh .29 .05 .76 le 1 -.2 -.3 rh -.31 .05 .74 re -1 -.2 -.3 la .13 .10 -.86 0 150 lk 0 -1 0 ra -.13 .10 -.84 0 150 rk 0 -1 0
+0.3 hips 0 .34 -.06 turn 0 70 0 spine 0 4 0 look 0 .1 1.2 lh .28 .06 .62 le .8 .2 -.5 rh -.28 .06 .60 re -.8 .2 -.5 la .14 .10 -.58 0 140 ra -.14 .10 -.56 0 140
+0.6 hips .02 .50 -.10 turn -8 52 0 spine 0 14 0 look 0 .4 1.2 lg .10 .30 .30 rh -.22 .10 .44 lf .14 .22 0 .0 lk .1 .4 1 ra -.15 .10 -.50 0 130 rk -.1 -.4 1
+0.82 hips 0 .74 -.02 turn -16 26 0 spine -8 16 0 look 0 1.2 1.4 rg -.12 .44 .24 rf -.16 -.28 -30 .06 rk -.4 0 1
+1 hips 0 .885 0 turn -24 0 0 spine -16 8 0 look 0 1.5 1.4 lg .10 .46 .33 le .35 -1 0 rg -.09 .44 .22 re -.45 -1 -.1 lf .15 .24 -7 0 rf -.16 -.26 -43 .035
+=rise_knees
+0 hips 0 .38 0 turn 0 18 0 spine 0 16 0 look 0 .8 1.2 lg .16 .22 .34 rg -.16 .22 .34 la .22 .10 -.34 0 140 ra -.22 .10 -.34 0 140 lk .3 -.2 1 rk -.3 -.2 1
+0.45 hips .02 .50 .02 turn -6 28 0 spine 0 18 0 lf .15 .26 0 0 lk .1 .4 1
+0.75 hips 0 .74 .04 turn -16 20 0 spine -8 14 0 rf -.16 -.28 -30 .06 rk -.4 0 1
+1 hips 0 .885 0 turn -24 0 0 spine -16 8 0 look 0 1.5 1.4 lg .10 .46 .33 le .35 -1 0 rg -.09 .44 .22 re -.45 -1 -.1 lf .15 .24 -7 0 rf -.16 -.26 -43 .035
+

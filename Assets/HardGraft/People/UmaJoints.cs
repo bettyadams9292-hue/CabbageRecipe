@@ -67,21 +67,22 @@ namespace HardGraft.People
             ? (Over(s.a, -91, Mathf.Lerp(62, 15, Mathf.InverseLerp(0, -20, s.b))), Over(s.b, -52, 91), Over(s.roll, -100, 100))
             : (Mathf.Abs(s.b) < 70 ? Over(s.a, -30, 140) : 0, Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.InverseLerp(20, 70, s.a))), Over(s.roll, -58, 66));
 
-        readonly float[] swung = new float[16];
+        readonly float[] swung = new float[16]; readonly int[] swungAt = new int[16];
         /// <summary>The elbow or knee swung round between the shoulder and the hand to where a body could have it, if it isn't: the least that does it. The hand or foot stays put.</summary>
         void Swivel(int i, int pass)
         {
-            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; Vector3 A = a.position, B = b.position, C = c.position; var axis = C - A; int at = pass * 4 + i; if (axis.sqrMagnitude < 1e-5f) return; axis.Normalize(); var off = Vector3.ProjectOnPlane(B - A, axis); float want = 0;
+            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; Vector3 A = a.position, B = b.position, C = c.position; var axis = C - A; int at = pass * 4 + i; if (axis.sqrMagnitude < 1e-5f) return; axis.Normalize(); var off = Vector3.ProjectOnPlane(B - A, axis); float want = 0; if (swungAt[at] < Time.frameCount - 1) swung[at] = 0; swungAt[at] = Time.frameCount;
             if (off.magnitude > 0.03f)
             {
                 var trunk = (i < 2 ? bRibsOf : bHipsOf).rotation * Quaternion.Inverse(bare[i < 2 ? "Spine1" : "Hips"]); var foot = B - A - off; float best = float.MaxValue;
                 for (int n = 0; n <= 36; n++)
                 {
                     float turn = (n & 1) == 0 ? n / 2 * 10 : -(n + 1) / 2 * 10; if (best < turn * turn * 0.02f) break; var e = A + foot + Quaternion.AngleAxis(turn, axis) * off; var line = (e - A).normalized; var inside = Vector3.ProjectOnPlane(C - e, line).normalized; var p = Past(i, Socket(i, trunk, line, inside));
-                    float cost = p.a * p.a + p.b * p.b + p.roll * p.roll + turn * turn * 0.02f + (turn - swung[at]) * (turn - swung[at]) * 0.004f; if (cost < best) { best = cost; want = turn; }
+                    float cost = p.a * p.a + p.b * p.b + p.roll * p.roll + turn * turn * 0.02f + Mathf.DeltaAngle(swung[at], turn) * Mathf.DeltaAngle(swung[at], turn) * 0.012f; if (cost < best) { best = cost; want = turn; }
                 }
             }
-            swung[at] = Mathf.Abs(want - swung[at]) < 0.05f ? want : Mathf.Lerp(swung[at], want, 1 - Mathf.Exp(-30 * Time.deltaTime)); if (Mathf.Abs(swung[at]) < 0.2f) return;
+            // The short way round, and no quicker than an elbow goes.
+            float left = Mathf.DeltaAngle(swung[at], want), go = Mathf.Abs(left) < 0.05f ? left : Mathf.Clamp(left * (1 - Mathf.Exp(-30 * Time.deltaTime)), -1800 * Time.deltaTime, 1800 * Time.deltaTime); swung[at] = Mathf.DeltaAngle(0, swung[at] + go); if (Mathf.Abs(swung[at]) < 0.2f) return;
             stopped = Mathf.Max(stopped, Mathf.Abs(swung[at])); var end = c.rotation; a.rotation = Quaternion.AngleAxis(swung[at], axis) * a.rotation; c.rotation = end;
         }
         Transform bRibsOf, bHipsOf;
@@ -115,7 +116,7 @@ namespace HardGraft.People
         {
             if (!jointed) return; bool on = steadyAt >= Time.frameCount - 1; var hips = U("Hips"); askP = hips.position; askR = hips.rotation; var r = Quaternion.Inverse(askR) * U("Spine1").rotation; ribFree = on ? Quaternion.Angle(ribAsk, r) : 360; ribAsk = r; r = Quaternion.Inverse(U("Spine1").rotation) * U("Head").rotation; headFree = on ? Quaternion.Angle(headAsk, r) : 360; headAsk = r;
             for (int i = 0; i < 4; i++) for (int k = 0; k < 3; k++) { var q = Own(i, k); free[i, k] = on ? Mathf.Min(Quaternion.Angle(asked[i, k], q), 1500 * Mathf.Max(Time.deltaTime, 0.008f)) : 360; asked[i, k] = q; }
-            for (int i = 0; i < 4; i++) { askEnd[i] = chain[i, 2].position; askTurn[i] = chain[i, 2].rotation; }
+            for (int i = 0; i < 4; i++) { askEnd[i] = chain[i, 2].position; askTurn[i] = chain[i, 2].rotation; sub8[2, i] = askEnd[i]; sub8[3, i] = O((i < 2 ? "wrist" : "foot") + ((i & 1) == 0 ? "." + L : "." + R)).position; sub8[4, i] = i == 0 ? rig.transform.position : i == 1 ? rig.transform.forward : i == 2 ? hips.position : U("Spine1").rotation * Vector3.up; }
         }
         Quaternion Own(int i, int k) => Quaternion.Inverse(k == 0 ? U(i < 2 ? "Spine1" : "Hips").rotation : chain[i, k - 1].rotation) * chain[i, k].rotation;
         static readonly float[] Rate = { 380, 560, 760 };
@@ -183,8 +184,25 @@ namespace HardGraft.People
             }
             return at;
         }
+        void Limits(int i) { Hinge(i); Stop(i, 6.5f); if (i < 2) Wrist(i, Mathf.Lerp(74, 14, stiff[i])); else Ankle(i); }
+        readonly int[] stuck = new int[4];
+        /// <summary>
+        /// The step a hand or foot was to take isn't one its socket has, and cutting the arm back afterwards threw it. So: that step cut back, or
+        /// some of it, or the arm kept as it was against the body, whichever leaves the hand nearest to where it was going. Held back for long, it's let go on.
+        /// </summary>
+        void Eased(int i, Vector3 goal, Vector3 mid, Quaternion turn, float miss)
+        {
+            Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; var trunk = U(i < 2 ? "Spine1" : "Hips").rotation; float wait = 0.01f * stuck[i], best = miss; Quaternion x = a.rotation, y = b.rotation, z = c.rotation; bool full = true;
+            a.rotation = trunk * wasAt[i, 0]; b.rotation = a.rotation * wasAt[i, 1]; c.rotation = b.rotation * wasAt[i, 2]; Vector3 end = c.position, bend = b.position; var turned = c.rotation;
+            void Try(float cost) { if (cost >= best) return; best = cost; x = a.rotation; y = b.rotation; z = c.rotation; full = false; }
+            Try(Vector3.Distance(end, goal) + wait);
+            for (int n = 1; n < 3; n++) { float t = n / 3f; var to = Vector3.Lerp(end, goal, t); Reach(a, b, c, to, Allowed(i, to, Vector3.Lerp(bend, mid, t), 8, 5), 0.998f); c.rotation = Quaternion.Slerp(turned, turn, t); Limits(i); Try(Vector3.Distance(c.position, goal) + wait * (1 - t)); }
+            a.rotation = x; b.rotation = y; c.rotation = z; stuck[i] = full ? 0 : stuck[i] + 1;
+        }
+        /// <summary>The furthest a hand or foot's been put from where it was a frame ago, over and above the pose, metres.</summary>
+        internal float Flung() { if (!jointed || !Scrapping || limbAt < Time.frameCount - 1) return 0; float far = 0; for (int i = 0; i < 4; i++) far = Mathf.Max(far, (chain[i, 2].position - askEnd[i] - offEnd[i]).magnitude); return far; }
         void Kept(int i) { Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; offEnd[i] = c.position - askEnd[i]; offTurn[i] = c.rotation * Quaternion.Inverse(askTurn[i]); var side = Vector3.ProjectOnPlane(b.position - a.position, c.position - a.position); if (side.sqrMagnitude > 0.0004f) keptSide[i] = Quaternion.Inverse(U(i < 2 ? "Spine1" : "Hips").rotation) * side.normalized; }
-        internal readonly Vector3[,] sub8 = new Vector3[2, 4]; // where hands and feet were once the trunk had been slowed, and the limb: for UmaContact.Trace
+        internal readonly Vector3[,] sub8 = new Vector3[5, 4]; // where hands and feet were once the trunk had been slowed, and the limb: for UmaContact.Trace
         /// <summary>An arm or a leg gets to where it ends up at the speed one moves, from where it was, never all at once. Both ends of that are how a body goes, so what's between them is.</summary>
         internal void Steady(float swift, float push = 1)
         {
@@ -193,8 +211,9 @@ namespace HardGraft.People
             {
                 if (limits)
                 {
-                    if (Guided(i, on && onLimb, push)) { any = true; sub8[1, i] = End8(i); Hinge(i); Stop(i, 6.5f); if (i < 2) Wrist(i, Mathf.Lerp(74, 14, stiff[i])); else Ankle(i); }
-                    Kept(i); for (int k = 0; k < 3; k++) wasAt[i, k] = Own(i, k); continue;
+                    var had = offEnd[i];
+                    if (Guided(i, on && onLimb, push)) { any = true; sub8[1, i] = End8(i); Vector3 goal = chain[i, 2].position, mid = chain[i, 1].position; var turn = chain[i, 2].rotation; Limits(i); float miss = Vector3.Distance(chain[i, 2].position, goal); if (on && onLimb && miss > 0.02f) Eased(i, goal, mid, turn, miss); else stuck[i] = 0; }
+                    Kept(i); if (on && onLimb) pace[i] = Vector3.ClampMagnitude((offEnd[i] - had) / Mathf.Clamp(Time.deltaTime, 0.008f, 0.034f), TOP * push); for (int k = 0; k < 3; k++) wasAt[i, k] = Own(i, k); continue;
                 }
                 Quaternion x = Own(i, 0), y = Own(i, 1), z = Own(i, 2); bool late = false; if (on) { x = To(i, 0, x, dt, ref late); y = To(i, 1, y, dt, ref late); z = To(i, 2, z, dt, ref late); }
                 wasAt[i, 0] = x; wasAt[i, 1] = y; wasAt[i, 2] = z; if (!late) continue; any = true;
