@@ -91,7 +91,7 @@ namespace HardGraft.People
         /// <summary>What's wanted of a hand or foot can't be done from here however the elbow or knee goes: the arm or leg stops where the socket does, and the hand comes short.</summary>
         void Stop(int i, float give)
         {
-            for (int n = 0; n < 2; n++)
+            for (int n = 0; n < 3; n++)
             {
                 Transform a = chain[i, 0]; var trunk = (i < 2 ? bRibsOf : bHipsOf).rotation * Quaternion.Inverse(bare[i < 2 ? "Spine1" : "Hips"]); var (bend, _, line, inside) = HingeOf(i); var s = Socket(i, trunk, line, inside); var p = Past(i, s); p = (Mathf.Max(0, p.a - give), Mathf.Max(0, p.b - give), Mathf.Max(0, p.roll - give)); if (p.a + p.b < 0.5f && p.roll < 0.5f) return;
                 float outward = (i & 1) == 0 ? -1 : 1; Quaternion turn = Quaternion.identity;
@@ -149,9 +149,16 @@ namespace HardGraft.People
         /// <summary>From one way an arm lies in its socket towards another: where it points and how it's rolled each go their own way there. The shortest way between two that are both all right can be through one no shoulder does.</summary>
         Quaternion Round(int i, Quaternion from, Quaternion to, float most)
         {
-            Quaternion on = bare["Spine1"], rest = chainRest[i, 0], un = Quaternion.Inverse(rest); var axis = new Vector3((i & 1) == 0 ? -1 : 1, 0, 0); (Vector3 way, float roll) Of(Quaternion q) { var d = on * q * un; var w = d * axis; return (w, Split(Quaternion.Inverse(Quaternion.FromToRotation(axis, w)) * d, axis).twist); }
-            var (a, ra) = Of(from); var (b, rb) = Of(to); if (Vector3.Dot(a, axis) < -0.85f || Vector3.Dot(b, axis) < -0.85f) return Quaternion.RotateTowards(from, to, most);
-            float t = Mathf.Clamp01(most / Mathf.Max(1, Mathf.Max(Vector3.Angle(a, b), Mathf.Abs(rb - ra)))); var c = Vector3.Slerp(a, b, t).normalized; return Quaternion.Inverse(on) * (Quaternion.FromToRotation(axis, c) * Quaternion.AngleAxis(Mathf.Lerp(ra, rb, t), axis)) * rest;
+            Quaternion on = bare["Spine1"], rest = chainRest[i, 0], un = Quaternion.Inverse(rest); var axis = new Vector3((i & 1) == 0 ? -1 : 1, 0, 0); var bone = rest * (Quaternion.Inverse(chain[i, 0].rotation) * (chain[i, 1].position - chain[i, 0].position)).normalized; var lay = Quaternion.FromToRotation(bone, axis); (Vector3 way, float roll) Of(Quaternion q) { var d = on * q * un; var w = d * bone; return (w, Split(Quaternion.Inverse(Quaternion.FromToRotation(axis, w)) * d * Quaternion.Inverse(lay), axis).twist); }
+            var (a, ra) = Of(from); var (b, rb) = Of(to); if (Vector3.Dot(a, axis) < -0.96f || Vector3.Dot(b, axis) < -0.96f) return Quaternion.RotateTowards(from, to, most);
+            float t = Mathf.Clamp01(most / Mathf.Max(1, Mathf.Max(Vector3.Angle(a, b), Mathf.Abs(rb - ra)))); Quaternion At(float k) { var c = Ahead(Vector3.Slerp(a, b, k).normalized, axis, Mathf.Min(-0.788f, Vector3.Dot(a, axis), Vector3.Dot(b, axis))); return Quaternion.Inverse(on) * (Quaternion.FromToRotation(axis, c) * Quaternion.AngleAxis(Mathf.Lerp(ra, rb, k), axis) * lay) * rest; }
+            var way = At(t); float went = Quaternion.Angle(from, way); return went > most * 1.5f ? At(t * most * 1.5f / went) : way;
+        }
+
+        /// <summary>An arm goes from high across the chest to low across it round the front, not through the other shoulder.</summary>
+        static Vector3 Ahead(Vector3 c, Vector3 axis, float least)
+        {
+            float x = Vector3.Dot(c, axis); if (x >= least) return c; var side = c - axis * x; side += Vector3.forward * Mathf.Max(0.02f, 0.25f - side.magnitude); return axis * least + side.normalized * Mathf.Sqrt(1 - least * least);
         }
 
         /// <summary>All four limbs as a body's go.</summary>

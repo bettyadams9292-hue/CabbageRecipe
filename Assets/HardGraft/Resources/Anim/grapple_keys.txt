@@ -380,17 +380,18 @@ touch 0.7 forearmL>heelR handR>own.handL thighL>thighR|shinR thighR>thighR|shinR
 
 =kneebar/a
 0 as guard_top
-touch 0.8 forearmL>shinR|ankleR forearmR>shinR|ankleR hips>kneeR thighL>thighR thighR>thighR
+touch 1.0 handL>shinR|ankleR handR>shinR|ankleR hips>kneeR thighL>thighR thighR>thighR
 0.3 hips .06 .52 -.02 turn 50 24 0 spine 0 20 0 look .4 .1 .1 lh .10 .44 .10 le -.4 .4 -1 rh .16 .50 -.20 re .3 .5 -1 la -.10 .09 -.10 60 60 lk .4 .5 .6 ra .02 .09 -.40 60 60 rk .8 .5 .3
-0.55 hips .10 .56 .00 turn 110 44 0 spine 0 20 0 look .3 .1 -.7 lh .06 .30 -.26 le -1 .4 .2 rh .22 .34 -.22 re .8 .6 -.2 la -.12 .10 .24 150 130 lk -.6 -.1 -.8 ra .34 .34 -.06 150 80 rk 1 .3 -.4
-0.8 hips .10 .36 .02 turn 172 68 0 spine 0 18 0 look .1 .1 -1.1 lh .02 .16 -.42 le -1 .3 .2 rh .20 .16 -.42 re 1 .3 .2 la -.10 .12 .52 176 160 lk -.6 -.4 -.4 ra .30 .12 .50 184 160 rk .8 -.4 -.4
-1.0 hips .10 .29 -.03 turn 180 78 0 spine 0 14 0 look .1 .3 -1.2 lh .04 .14 -.46 le -1 .2 .2 rh .18 .14 -.46 re 1 .2 .2
-2.0 hips .10 .26 -.05 turn 180 84 0 spine 0 -14 0 look .1 .8 -1.2 lh .05 .30 -.46 rh .17 .30 -.46
+0.55 hips .10 .60 .00 turn 110 44 0 spine 0 20 0 look .3 .1 -.7 lh -.08 .24 -.36 le -1 .4 .2 rh .34 .30 -.10 re .8 .6 -.2 la -.01 .20 .06 150 130 lk -.6 -.1 -.8 ra .34 .34 -.06 150 80 rk 1 .3 -.4
+0.78 hips .10 .62 .02 turn 174 62 0 spine 0 10 0 look .1 .1 -1.1 lh -.12 .20 -.44 le -1 .2 .1 rh .32 .20 -.42 re 1 .2 .1 la -.06 .36 .32 176 205 lk -.25 -1 -.1 ra .32 .10 .46 184 160 rk .8 -.4 -.4
+1.0 hips .10 .52 -.02 turn 180 80 0 spine 0 6 0 look .1 .4 -1.2 lh -.04 .06 -.46 le -1 -.3 .1 rh .26 .06 -.36 re 1 -.3 .1
+1.2 hips .10 .48 -.03 turn 180 86 0 lh .02 .26 -.44 le -1 .1 .1 rh .20 .25 -.36 re 1 .1 .1
+2.0 hips .10 .48 -.04 turn 180 90 0 spine 0 -6 0 look .1 .8 -1.2 lh .02 .29 -.44 rh .20 .28 -.36
 =kneebar/b
 0 as guard_top
-0.3 ra .20 .34 -.40 180 -60 rk .5 1 0 la -.26 .20 -.20 186 0 lk -.4 1 0
-0.55 hips 0 .13 .36 turn 180 -76 0 ra .11 .16 -.46 180 -60 rk .1 1 0 la -.30 .09 -.12 190 0
-1.0 hips 0 .13 .36 turn 180 -72 0 spine 0 20 0 look .1 .5 -.3 ra .11 .20 -.46 180 -50 rk 0 1 0 la -.34 .09 -.06 196 0 lh -.30 .06 .66 le -.8 .2 .4 rh .16 .34 .26 re .8 .2 .4
+0.3 ra .16 .24 -.44 180 -60 rk .2 1 0 la -.32 .14 -.16 190 0 lk -.6 1 0
+0.55 hips 0 .13 .36 turn 180 -76 0 ra .11 .20 -.46 180 -60 rk .1 1 0 la -.40 .09 -.06 198 0 lk -.7 1 0
+1.0 hips 0 .13 .36 turn 180 -72 0 spine 0 20 0 look .1 .5 -.3 ra .11 .31 -.46 180 -50 rk 0 1 0 la -.40 .09 -.04 200 0 lk -.7 1 0 lh -.30 .06 .66 le -.8 .2 .4 rh .16 .34 .26 re .8 .2 .4
 1.6 lh -.36 .22 .56
 1.75 lh -.36 .06 .56
 1.88 lh -.36 .20 .56

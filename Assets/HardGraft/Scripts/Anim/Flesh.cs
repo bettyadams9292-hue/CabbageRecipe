@@ -139,8 +139,11 @@ namespace HardGraft.Anim
             (D3 way, M3 swing, double roll) Of(M3 r) { var d = Sk.Mul(r, un); var w = Sk.Apply(d, outTo); var s = FromTo(outTo, w); return (w, s, Log(Sk.Mul(Sk.Transpose(s), d)).x); }
             var (wa, sa, ra) = Of(a); var (wb, sb, rb) = Of(b); var plain = Sk.Mul(a, Sk.Part(Sk.Mul(Sk.Transpose(a), b), t));
             // Straight across to the other side there's no telling the one from the other.
-            double sure = Math.Max(0, Math.Min(1, (Math.Min(wa.x, wb.x) * sd + 0.96) / 0.2)); if (sure <= 0) return plain;
-            var way = Sk.Apply(Sk.Part(FromTo(wa, wb), t), wa); var r1 = Sk.Mul(Sk.Mul(FromTo(outTo, way), Exp(new D3(ra + (rb - ra) * t, 0, 0))), hang);
+            double sure = Math.Max(0, Math.Min(1, (Math.Min(wa.x * sd, wb.x * sd) + 0.98) / 0.1)); if (sure <= 0) return plain;
+            var way = Sk.Apply(Sk.Part(FromTo(wa, wb), t), wa); double least = Math.Min(-0.788, Math.Min(wa.x * sd, wb.x * sd)), at = way.x * sd;
+            // Round the front of the chest, not through the other shoulder.
+            if (at < least) { double y = way.y, z = way.z, l = Math.Sqrt(y * y + z * z); z += Math.Max(0.02, 0.25 - l); l = Math.Sqrt(y * y + z * z); double k = Math.Sqrt(1 - least * least) / l; way = new D3(least * sd, y * k, z * k); }
+            var r1 = Sk.Mul(Sk.Mul(FromTo(outTo, way), Exp(new D3(ra + (rb - ra) * t, 0, 0))), hang);
             return sure >= 1 ? r1 : Sk.Mul(plain, Sk.Part(Sk.Mul(Sk.Transpose(plain), r1), sure));
         }
         static M3 FromTo(D3 a, D3 b)
