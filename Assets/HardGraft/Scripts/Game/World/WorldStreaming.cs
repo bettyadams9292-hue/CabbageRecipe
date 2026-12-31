@@ -21,7 +21,16 @@ namespace HardGraft.Game.World
         public float arriveWithin = 40f, arriveGround = 160f, arriveMs = 1500f;
         /// <summary>How long the last arrival held the picture (ms).</summary>
         public double LastArrival { get; private set; }
-        Vector3 last = new Vector3(float.NaN, 0, 0);
+        Vector3 last = new Vector3(float.NaN, 0, 0), going;
+
+        /// <summary>The fight streets stand by the middle of each (112 m at the longest): the distant town's rows fold away at 345 m, so this far is enough.</summary>
+        const float StreetReach = 450f, StreetReachShort = 425f;
+        public MemoryWatch Memory { get; private set; }
+        readonly CellDetail detail = new CellDetail();
+        readonly HashSet<Transform> streetsSeen = new HashSet<Transform>();
+        readonly Queue<MeshRenderer> toLimit = new Queue<MeshRenderer>();
+        Transform streets; float nextLook, nextStreets, lastSweep, arrivedAt = -100, stillSince; int sweptAt; bool jumpedFar;
+        AsyncOperation sweeping;
 
         public static WorldStreaming Instance { get; private set; }
         public CellStreamer Streamer { get; private set; }
@@ -37,14 +46,18 @@ namespace HardGraft.Game.World
             var layers = CellStreamer.FindLayers();
             if (layers.Count == 0) return;
             var s = new GameObject("World cells").AddComponent<WorldStreaming>();
-            s.Streamer = new CellStreamer(layers, s.transform);
+            s.Streamer = new CellStreamer(layers, s.transform) { OnBuilt = s.CellBuilt, OnLeaving = s.CellLeaving };
+            s.Memory = new MemoryWatch(); s.lastSweep = Time.realtimeSinceStartup;
             TownPlan.TownHorizon.Make(s.transform);
             Town.Changed += s.Rebuild;
         }
 
         void Awake() => Instance = this;
-        void OnDestroy() { Town.Changed -= Rebuild; if (Instance == this) Instance = null; }
+        void OnDestroy() { Memory?.Dispose(); Town.Changed -= Rebuild; if (Instance == this) Instance = null; }
         void Rebuild() { Streamer?.Clear(); last.x = float.NaN; }
+
+        void CellBuilt(IWorldLayer layer, RectInt cell, Transform root) { ViewLimits.Apply(root); detail.Add(layer, cell, root, float.IsNaN(last.x) ? Cells.Area(cell).center : last); TownPlan.TownHorizon.Stands(layer, cell, true); }
+        void CellLeaving(IWorldLayer layer, RectInt cell, Transform root) { detail.Remove(root); TownPlan.TownHorizon.Stands(layer, cell, false); }
 
         /// <summary>Where the player is, or will start.</summary>
         bool Focus(out Vector3 at)
@@ -68,9 +81,10 @@ namespace HardGraft.Game.World
         {
             if (Streamer == null || Town.Map == null) return false;
             bool jumped = float.IsNaN(last.x) || (at - last).sqrMagnitude > 30 * 30;
+            if (jumped) { going = Vector3.zero; arrivedAt = Time.realtimeSinceStartup; if (!float.IsNaN(last.x) && (at - last).sqrMagnitude > 250 * 250) jumpedFar = true; }
             last = at;
             if (!jumped || Streamer.Ready(at, arriveWithin)) return false;
-            LastArrival = Streamer.Catch(at, arriveWithin, arriveMs, arriveGround);
+            LastArrival = Streamer.Catch(at, arriveWithin, arriveMs, arriveGround, Memory != null && Memory.Level > 0 ? 300 : 0);
             return true;
         }
 
@@ -78,9 +92,45 @@ namespace HardGraft.Game.World
         {
             if (Streamer == null || Town.Map == null || !Focus(out var at)) return;
             if (cam == null && Camera.main != null) cam = Camera.main.transform;
+            float dt = Time.unscaledDeltaTime; if (dt > 0 && !float.IsNaN(last.x)) { var v = (at - last) / Mathf.Max(dt, 0.001f); v.y = 0; v = Vector3.ClampMagnitude(v, 60); going = Vector3.Lerp(going, v, 1 - Mathf.Exp(-4 * dt)); }
+            float speed = going.magnitude, now = Time.realtimeSinceStartup; if (speed > 0.5f) stillSince = now;
             // Turned up somewhere else: the street has to be there when the picture is, not a second later.
             if (Arrived(at)) return;
-            Streamer.Step(at, cam != null ? cam.forward : Vector3.zero, Streamer.Ready(at, nearby) ? budgetMs : hurryMs);
+            // On the move, what's ahead matters more than what you happen to be looking at.
+            var view = cam != null ? cam.forward : Vector3.zero; if (speed > 3) view = view * 0.35f + going / speed * 0.65f;
+            var ahead = speed > 4 ? Vector3.ClampMagnitude(going * 1.5f, Memory.Level == 2 ? 24 : 64) : Vector3.zero;
+            float budget = !Streamer.Ready(at, nearby) ? hurryMs : speed > 8 && Streamer.Waiting > 0 ? budgetMs * 2 : budgetMs;
+            Streamer.Step(at, view, budget, ahead, now - arrivedAt < 4 ? 4 : 0);
+            detail.Step(at); Streets(now); Remember(now);
+        }
+
+        /// <summary>The fight streets are built in one go by BrackWorld: their small things are put on their layers a few at a time.</summary>
+        void Streets(float now)
+        {
+            for (int n = 0; n < 120 && toLimit.Count > 0; n++) ViewLimits.Apply(toLimit.Dequeue());
+            if (now < nextStreets) return; nextStreets = now + 0.25f;
+            if (town == null) town = FindAnyObjectByType<BrackWorld>(); if (town == null) return;
+            town.streetRadius = Mathf.Min(town.streetRadius, Memory.Level == 2 ? StreetReachShort : StreetReach);
+            if (streets == null) streets = town.transform.Find("Streets"); if (streets == null) return;
+            streetsSeen.RemoveWhere(Gone);
+            foreach (Transform t in streets) if (streetsSeen.Add(t)) { foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true)) toLimit.Enqueue(r); break; }
+        }
+        static readonly System.Predicate<Transform> Gone = t => t == null;
+
+        /// <summary>
+        /// Twice a second: how full is memory? And now and then, when it's worth it, a proper clear-out. That stops the picture for a
+        /// moment, so it's done just after a long jump or while you stand still; on the move only when memory is really short.
+        /// </summary>
+        void Remember(float now)
+        {
+            if (now < nextLook) return; nextLook = now + 0.5f;
+            int was = Memory.Level, level = Memory.Look(); Streamer.Pressure = level;
+            if (level > was) Debug.Log($"[stream] memory {Memory.Used} MB, graphics {Memory.Video} MB: letting go sooner (level {level})");
+            if (sweeping != null && !sweeping.isDone) return;
+            float since = now - lastSweep; int gone = Streamer.LetGo - sweptAt;
+            bool afterJump = jumpedFar && now - arrivedAt > 1.5f && since > 45, resting = level > 0 && now - stillSince > 3 && since > 120 && gone > 60, needed = level == 2 && since > 90 && gone > 60;
+            if (!afterJump && !resting && !needed) return;
+            jumpedFar = false; lastSweep = now; sweptAt = Streamer.LetGo; ViewLimits.Forget(); OwnedMeshes.Sweep(); sweeping = Resources.UnloadUnusedAssets();
         }
 
         // ------------------------------------------------------------------------------------ outside play

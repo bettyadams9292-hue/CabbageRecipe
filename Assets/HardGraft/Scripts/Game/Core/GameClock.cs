@@ -287,7 +287,8 @@ namespace HardGraft.Game.Core
             var col = Color.Lerp(dayColour, warm, d.golden * 0.8f);
             sun.color = Color.Lerp(moon, col, d.sun);
             // The web's night is about 0.4 of its day (LevelView.setDaylight), not black: you can see to fight.
-            sun.intensity = Mathf.Lerp(dayIntensity * 0.3f, dayIntensity, d.sun);
+            // A clear day's sun is several times the light of the sky: that's what gives a street its shape. (It was barely twice, so everything looked flat and pale.)
+            const float Sun = 1.42f, Shade = 0.96f; sun.intensity = Mathf.Lerp(dayIntensity * 0.3f, dayIntensity * Sun, d.sun);
             // Where the moon gives way to the sun, and back: both all but out for a few minutes, so the shadows don't jump across the street.
             sun.intensity *= Mathf.Lerp(0.12f, 1, Mathf.SmoothStep(0, 1, Mathf.Abs(d.sun - 0.02f) / 0.02f));
             // The sun's height follows the day: low at dawn and dusk, high at midday; the moon stands in at night.
@@ -296,12 +297,12 @@ namespace HardGraft.Game.Core
             float height = d.sun > 0.02f ? Mathf.Lerp(8f, 50f, Mathf.Sin(dayT * Mathf.PI)) : 35f;
             var e = dayRotation.eulerAngles;
             sun.transform.rotation = Quaternion.Euler(height, e.y + (dayT - 0.5f) * 60f, 0);
-            float day = d.sun;
+            float day = d.sun; float shade = Mathf.Lerp(1, Shade, day); var cool = new Color(0.94f, 0.99f, 1.08f);   // shadows are lit by the sky, so they lean blue
             var nightTint = new Color(0.58f, 0.6f, 0.72f);
-            RenderSettings.ambientLight = Color.Lerp(dayAmbient * nightTint, dayAmbient, day);
-            RenderSettings.ambientSkyColor = Color.Lerp(daySky * nightTint, daySky, day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(dayEquator * nightTint, dayEquator, day);
-            RenderSettings.ambientGroundColor = Color.Lerp(dayGround * 0.7f, dayGround, day);
+            RenderSettings.ambientLight = Color.Lerp(dayAmbient * nightTint, dayAmbient * cool * shade, day);
+            RenderSettings.ambientSkyColor = Color.Lerp(daySky * nightTint, daySky * cool * shade, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(dayEquator * nightTint, dayEquator * cool * (shade * 0.9f), day);
+            RenderSettings.ambientGroundColor = Color.Lerp(dayGround * 0.7f, dayGround * (shade * 0.8f), day);
             RenderSettings.fogColor = Color.Lerp(Color.Lerp(new Color(0.07f, 0.08f, 0.13f), dayFog, d.sun), new Color(0.75f, 0.56f, 0.48f), d.golden * 0.35f * (1 - d.sun * 0.5f));
             return d;
         }

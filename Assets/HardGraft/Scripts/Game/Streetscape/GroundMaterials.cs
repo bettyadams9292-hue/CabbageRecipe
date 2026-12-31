@@ -27,11 +27,28 @@ namespace HardGraft.Game.Streetscape
             return cache[i];
         }
 
+        static readonly string[] named = { "Tarmac", "TarmacNew", "TarmacOld", "Flags", "BlockPaving", "Setts", "Concrete", "Kerb", "Grass", "GrassLawn", "GrassRough", "GrassWorn", "Woodland", "Soil", "Gravel" };
+        static readonly int[] kinds = { 1, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 8, 9, 9, 9 };
+        static readonly Material[] told = new Material[15];
+        static readonly int Kind = Shader.PropertyToID("_Kind");
+
+        /// <summary>Tell each surface what it is, so its shader knows whether it has wheel tracks, joints or roots (HardGraft/Ground, _Kind).</summary>
+        public static void Kinds()
+        {
+            for (int i = 0; i < named.Length; i++)
+            {
+                if (told[i] != null) continue;
+                var m = told[i] = Resources.Load<Material>(ResourceFolder + named[i]);
+                if (m != null && m.HasProperty(Kind)) m.SetFloat(Kind, kinds[i]);
+            }
+        }
+
         /// <summary>Hand the street builder our surfaces before any street is built (tile 1: UVs in metres).</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
             cache = null;
+            Kinds();
             var flags = Get(Surface.Flags);
             if (flags == null) return;   // not generated: the builder keeps its own
             StreetGround.pavement = flags; StreetGround.pavementTile = 1f;

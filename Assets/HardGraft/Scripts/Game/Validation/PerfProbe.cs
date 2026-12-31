@@ -19,7 +19,7 @@ namespace HardGraft.Game.Validation
     /// an ordinary one), or a build started with "-hgprobe out.json". It plays a new game with saving off.
     /// Order: {"out": "…json", "label": "…", "walk": true, "costs": true, "shots": "folder"}.
     /// </summary>
-    public sealed class PerfProbe : MonoBehaviour
+    public sealed partial class PerfProbe : MonoBehaviour
     {
         const string OrderFile = "Temp/hg-probe.json";
         public static bool Running { get; private set; }
@@ -232,7 +232,9 @@ namespace HardGraft.Game.Validation
             bool fight = (bool?)order["fight"] == true;
             if (laps > 0) yield return Laps(results, laps);
             if (fight) yield return Fight(results);
-            for (int i = 0; i < (laps > 0 || fight ? 0 : Views.Length); i++)
+            bool white = (bool?)order["white"] == true; if (white) yield return White(results, (string)order["shots"]);
+            bool map = (bool?)order["map"] == true; if (map) yield return TourMap(results, (string)order["shots"]);
+            for (int i = 0; i < (laps > 0 || fight || white || map ? 0 : Views.Length); i++)
             {
                 var v = Views[i];
                 if (!Stand(v.street, v.x, v.height, v.yaw, v.pitch)) { views.Add(new JObject { ["name"] = v.name, ["missing"] = true }); continue; }
@@ -264,7 +266,7 @@ namespace HardGraft.Game.Validation
                 if ((bool?)order["variants"] == true && (i == 0 || i == 2)) yield return Variants(done);
                 if (i == 0 || i == 3) if ((bool?)order["costs"] == true) { yield return Costs(results, v.name); }
             }
-            if (laps == 0 && !fight && (bool?)order["walk"] != false) yield return Walk(results);
+            if (laps == 0 && !fight && !white && !map && (bool?)order["walk"] != false) yield return Walk(results);
             results["errors"] = errors;
             results["errorTexts"] = new JArray(errorTexts);
             var file = (string)order["out"];

@@ -55,8 +55,8 @@ namespace HardGraft.Game.Core
             // What surfaces mirror is one still sky: as bright as the real one is now.
             RenderSettings.reflectionIntensity = shine * Mathf.Lerp(0.16f, 1, day.sun) * Mathf.Lerp(1, 0.55f, w.gloom);
             // Cloud takes the sun and gives some back from all round: duller, never dark.
-            sun.intensity *= Mathf.Lerp(1, 0.30f, w.gloom); sun.shadowStrength = shadow * Mathf.Lerp(1, 0.35f, w.gloom); sun.color = Color.Lerp(sun.color, new Color(0.86f, 0.90f, 0.95f), w.gloom * 0.7f * day.sun);
-            float lift = Mathf.Lerp(1, 0.96f, w.gloom) * Mathf.Lerp(1, 0.88f, w.rain); Color Flat(Color c) { float g = c.grayscale; return Color.Lerp(c, new Color(g * 0.97f, g, g * 1.04f), w.gloom * 0.6f) * lift; }
+            sun.intensity *= Mathf.Lerp(1, 0.26f, w.gloom); sun.shadowStrength = shadow * Mathf.Lerp(1, 0.55f, w.gloom); sun.color = Color.Lerp(sun.color, new Color(0.86f, 0.90f, 0.95f), w.gloom * 0.7f * day.sun);
+            float lift = Mathf.Lerp(1, Mathf.Lerp(0.96f, 1.12f, day.sun), w.gloom) * Mathf.Lerp(1, 0.88f, w.rain); Color Flat(Color c) { float g = c.grayscale; return Color.Lerp(c, new Color(g * 0.97f, g, g * 1.04f), w.gloom * 0.6f) * lift; }
             RenderSettings.ambientSkyColor = Flat(RenderSettings.ambientSkyColor); RenderSettings.ambientEquatorColor = Flat(RenderSettings.ambientEquatorColor); RenderSettings.ambientGroundColor = Flat(RenderSettings.ambientGroundColor);
             var fog = RenderSettings.fogColor; float f = fog.grayscale; fog = Color.Lerp(fog, new Color(f * 0.95f, f * 0.99f, f * 1.03f) * Mathf.Lerp(1, 0.76f, w.gloom) * Mathf.Lerp(1, 0.86f, w.rain), Mathf.Max(w.gloom, w.mist) * 0.85f); RenderSettings.fogColor = fog;
             float thick = Mathf.Max(w.mist, w.rain * 0.55f); RenderSettings.fogStartDistance = Mathf.Lerp(near, 14, thick); RenderSettings.fogEndDistance = Mathf.Lerp(far, 210, Mathf.Sqrt(thick));

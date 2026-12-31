@@ -56,6 +56,8 @@ namespace HardGraft.Game.TownPlan
         }
 
         public Zone ZoneAt(Vector3 p) => null;
+        /// <summary>Whose part of town this is: its name, its paint, how it's kept.</summary>
+        public DistrictIdentity DistrictAt(Vector3 p) => DistrictIdentity.At(p);
 
         public bool NearestRoad(Vector3 p, float within, out RoadEdge road, out float along, out float side)
         {

@@ -28,10 +28,13 @@ namespace HardGraft.Game.TownPlan
         public struct Front { public float wall, half, top; /// <summary>A pub on a corner: only its flat front is new, and the ways in are in the cut-off corners either side.</summary>
             public bool corner; /// <summary>Where its middle is, to the right of the building's as you look at it.</summary>
             public float mid; /// <summary>How much further back the right-hand end goes, where a corner was cut off for a door.</summary>
-            public float cut; }
+            public float cut; /// <summary>Offices: dressed stone piers, plinth and cornice round the joinery, and a pier up the middle of each run of windows.</summary>
+            public bool stone; }
         static readonly Dictionary<string, Front> Fronts = new Dictionary<string, Front>
         {
             ["ye9tf391"] = F(2.75f, 3.20f, 3.55f), ["lj3vm7lz"] = F(2.24f, 3.06f, 3.35f), ["uy0rfqr3"] = F(1.63f, 2.08f, 3.40f), ["1g4et8iu"] = F(2.06f, 2.57f, 3.60f), ["21xr9lyi"] = F(2.57f, 3.29f, 3.50f), ["4byg2qcs"] = F(2.97f, 3.01f, 3.40f), ["vfkgffjv"] = F(2.96f, 3.94f, 3.45f), ["1qjlcx68"] = F(2.44f, 3.20f, 3.55f), ["2xcqk4jv"] = F(2.21f, 3.70f, 3.50f), ["ns006"] = new Front { wall = 4.35f, half = 3.44f, top = 3.38f, cut = 0.85f }, ["ny9fcu0w"] = new Front { wall = 4.57f, half = 3.30f, top = 3.66f, mid = -2.10f }, ["22j4dcdp"] = new Front { wall = 4.07f, half = 3.36f, top = 3.60f, corner = true },
+            // The four-storey offices: the smeared arches go, right up to the underside of the stone cornice, so the name cut in the frieze (TownShopSigns) lands on the new board.
+            ["xxjwcyov"] = new Front { wall = 3.62f, half = 5.17f, top = 4.46f, stone = true },
         };
         static Front F(float wall, float half, float top) => new Front { wall = wall, half = half, top = top };
         public static bool Shop(string id, out Front f) => Fronts.TryGetValue(id ?? "", out f);
@@ -67,9 +70,14 @@ namespace HardGraft.Game.TownPlan
             return Cut(id + " open", src, toModel, f.corner ? new[] { A, B } : new[] { A, B, C, D }, f.top, f.wall - 1.75f);
         }
 
+        static Vector4[][] CoachLamp => new[] { new[] { new Vector4(1, 0, 0, 0.66f), new Vector4(-1, 0, 0, -0.93f), new Vector4(0, 1, 0, -2.72f), new Vector4(0, -1, 0, 1.88f), new Vector4(0, 0, -1, 1.428f) } };
         /// <summary>Bits the modeller stuck on that have no business there, as boxes to cut away (heights as they are once the storeys are right).</summary>
         static readonly Dictionary<string, Vector4[][]> Scraps = new Dictionary<string, Vector4[][]>
         {
+            // The bay terraces' carriage lamps, twisted silver lumps by every front door: TownWindows puts a plain bulkhead light there, over where it came off.
+            ["dfcrutfw"] = CoachLamp, ["1wziw98c"] = CoachLamp, ["ns051"] = CoachLamp, ["ns052"] = CoachLamp,
+            // The deck flats' balustrade, melted into a wavy sheet: a new one stands there (TownWindows).
+            ["4yptulcz"] = new[] { new[] { new Vector4(0, 0, -1, 2.56f), new Vector4(0, -1, 0, 2.985f), new Vector4(0, 1, 0, -4.16f) } },
             // The corner pub's two hanging signs, moulded on with writing nobody can read, and the lumpy cornice behind them. ShopFit gives each corner a board, a light and its own sign.
             ["22j4dcdp"] = new[] { Slant(1, 3.36f, 6.78f, 2.28f, 2.67f), Slant(-1, 3.36f, 6.78f, 2.28f, 2.67f), Slant(1, 3.36f, 6.95f, 2.66f, 3.62f), Slant(-1, 3.36f, 6.95f, 2.66f, 3.62f), Slant(1, 3.42f, 6.98f, 3.61f, 3.98f), Slant(-1, 3.42f, 6.98f, 3.61f, 3.98f) },
             // The green corner shop's hanging sign, a blank black slab on a moulded bracket: ShopFit hangs the shop's own.
@@ -117,6 +125,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Put right a model that's been stood in the world as an object (HGAssetLibrary.Spawn): <paramref name="holder"/> is in the model's own measure.</summary>
         public static void On(Transform holder, string id, bool open)
         {
+            if (Rebuilt.On(holder, id)) return;
             if (!Heights.ContainsKey(id) && !Scraps.ContainsKey(id) && !(open && Shop(id))) return; var w = holder.worldToLocalMatrix;
             foreach (var f in holder.GetComponentsInChildren<MeshFilter>(true)) { var x = w * f.transform.localToWorldMatrix; if (!open) f.sharedMesh = Clean(id, Storeys(id, f.sharedMesh, x), x); else f.sharedMesh = Open(id, f.sharedMesh, x); }
         }

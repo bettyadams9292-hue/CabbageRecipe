@@ -53,17 +53,24 @@ namespace HardGraft.Game.TownPlan
             var e = Logos.Find("@t" + trade + "." + seed % 3); if (e == null) return k; k.emblem = k.mark = e; k.bg = e.bg; k.fg = e.fg; k.accent = e.accent; k.face = Paint[trade]; k.tagline = e.words; if (what != null && text.EndsWith(" " + what)) { k.text = text.Substring(0, text.Length - what.Length - 1); if (!e.words.Contains(what)) k.tagline = what + (e.words.Length < 24 ? " · " + e.words : ""); } return k;
         }
 
+        static readonly Color[] Doors = { new Color(0.045f, 0.115f, 0.075f), new Color(0.05f, 0.07f, 0.16f), new Color(0.045f, 0.045f, 0.05f), new Color(0.22f, 0.045f, 0.05f), new Color(0.16f, 0.17f, 0.18f) };
+        /// <summary>Offices: painted joinery in a stone front. The firm's name is cut in the frieze (TownShopSigns); an empty one says so.</summary>
+        public static Look Chambers(TownData.Plot p)
+        {
+            int room = TownShopSigns.Office(p); var paint = Doors[TownBuildings.Hash(p.seed, 93) % (uint)Doors.Length]; return new Look { text = room == 5 ? "OFFICES TO LET" : null, face = "serif", bg = new Color(0.60f, 0.53f, 0.43f), fg = new Color(0.13f, 0.11f, 0.09f), accent = paint, old = true, wood = paint, inside = 16 + room };
+        }
+
         /// <summary>
         /// Draw one. <paramref name="door"/> is where the way in is, to the right of the middle as you look at it; <paramref name="wide"/> stretches it along the street with its building.
         /// <paramref name="far"/>: what shows from down the road. <paramref name="near"/>: the letters, mouldings and ironmongery.
         /// </summary>
         public static void Draw(Joinery j, in ModelFix.Front f, float door, float leaf, in Look k, uint seed, bool far, bool near, bool say, float wide = 1)
         {
-            float half = f.half * wide, W = f.wall, T = f.top; door *= wide; bool old = k.old; var iron = new Color(0.05f, 0.05f, 0.055f); var brass = new Color(0.62f, 0.45f, 0.18f); var steel = new Color(0.62f, 0.63f, 0.64f); var stone = new Color(0.50f, 0.48f, 0.44f); var lead = new Color(0.30f, 0.32f, 0.34f);
+            float half = f.half * wide, W = f.wall, T = f.top; door *= wide; bool old = k.old, dressed = f.stone; var iron = new Color(0.05f, 0.05f, 0.055f); var brass = new Color(0.62f, 0.45f, 0.18f); var steel = new Color(0.62f, 0.63f, 0.64f); var stone = new Color(0.50f, 0.48f, 0.44f); var ashlar = new Color(0.60f, 0.53f, 0.43f); var lead = new Color(0.30f, 0.32f, 0.34f);
             // Joinery in the shop's own colour if it's a dark one, else in something that goes with it.
-            var wood = k.wood ?? (f.corner ? new Color(0.045f, 0.115f, 0.075f) : old ? (Lum(k.bg) < 0.45f ? k.bg : Color.Lerp(k.bg, new Color(0.12f, 0.16f, 0.14f), 0.85f)) : R(seed, 3) < 0.45f ? new Color(0.17f, 0.18f, 0.19f) : R(seed, 3) < 0.75f ? new Color(0.78f, 0.79f, 0.79f) : Color.Lerp(k.bg, Color.black, 0.25f)); var trim = old ? Color.Lerp(wood, Lum(wood) < 0.3f ? Color.white : Color.black, 0.10f) : wood; float shine = old ? 0.45f : 0.55f;
-            float cornice = old ? 0.13f : 0.05f, board = old ? 0.56f : 0.62f, f1 = T - cornice, f0 = f1 - board, pier = old ? 0.27f : 0.17f, sill = old ? 0.56f : R(seed, 5) < 0.5f ? 0.34f : 0.12f, set = W - 0.06f; bool box = !old && R(seed, 7) < 0.55f, awning = old && k.inside is 0 or 1 or 5 or 8 && R(seed, 9) < 0.6f; float head = f0 - (box ? 0.24f : 0.05f), bar = 2.20f, deep = 0.52f;
-            float half1 = half - pier; leaf = leaf > 1.25f && !old ? 1.60f : 0.92f; float porch = old ? 0.82f : 0.16f, lob = leaf / 2 + (old ? 0.10f : 0.06f); door = Mathf.Clamp(door, -half1 + lob, half1 - lob); float d0 = door - lob, d1 = door + lob; if (d0 + half1 < 0.45f) d0 = -half1; if (half1 - d1 < 0.45f) d1 = half1; bool way = !f.corner; if (!way) d0 = d1 = door = 0; float dz = W - porch; int k0 = k.inside; var look = k; float cut = f.cut; bool free = f.mid == 0, flat = false, has = k.logo != null || k.emblem != null;
+            var wood = k.wood ?? (f.corner ? new Color(0.045f, 0.115f, 0.075f) : old ? (Lum(k.bg) < 0.45f ? k.bg : Color.Lerp(k.bg, new Color(0.12f, 0.16f, 0.14f), 0.85f)) : R(seed, 3) < 0.45f ? new Color(0.17f, 0.18f, 0.19f) : R(seed, 3) < 0.75f ? new Color(0.78f, 0.79f, 0.79f) : Color.Lerp(k.bg, Color.black, 0.25f)); var trim = old ? Color.Lerp(wood, Lum(wood) < 0.3f ? Color.white : Color.black, 0.10f) : wood; float shine = old ? 0.45f : 0.55f; var post = dressed ? ashlar : wood; var crown = dressed ? Color.Lerp(ashlar, Color.white, 0.10f) : trim; float dull = dressed ? 0.12f : shine;
+            float cornice = old ? 0.13f : 0.05f, board = old ? 0.56f : 0.62f, f1 = T - cornice, f0 = f1 - board, pier = dressed ? 0.42f : old ? 0.27f : 0.17f, sill = old ? 0.56f : R(seed, 5) < 0.5f ? 0.34f : 0.12f, set = W - 0.06f; bool box = !old && R(seed, 7) < 0.55f, awning = old && !dressed && k.inside is 0 or 1 or 5 or 8 && R(seed, 9) < 0.6f; float head = f0 - (box ? 0.24f : 0.05f), bar = 2.20f, deep = 0.52f;
+            float half1 = half - pier; leaf = leaf > 1.25f && (!old || dressed) ? 1.60f : 0.92f; float porch = old ? 0.82f : 0.16f, lob = leaf / 2 + (old ? 0.10f : 0.06f); door = Mathf.Clamp(door, -half1 + lob, half1 - lob); float d0 = door - lob, d1 = door + lob; if (d0 + half1 < 0.45f) d0 = -half1; if (half1 - d1 < 0.45f) d1 = half1; bool way = !f.corner; if (!way) d0 = d1 = door = 0; float dz = W - porch; int k0 = k.inside; var look = k; float cut = f.cut; bool free = f.mid == 0, flat = false, has = k.logo != null || k.emblem != null;
 
             if (far)
             {
@@ -74,12 +81,18 @@ namespace HardGraft.Game.TownPlan
                 // Piers either end, standing on a block.
                 foreach (int s in new[] { -1, 1 })
                 {
-                    float a = s < 0 ? -half - 0.01f : half - pier, b = a + pier + 0.01f; j.Ink(wood, shine); j.Box(a, b, 0, f1, W - 0.46f - (s > 0 ? cut : 0), W + (old ? 0.085f : 0.05f), 0.008f); if (!old) continue;
-                    j.Ink(trim, shine); j.Box(a - 0.012f, b + 0.012f, 0, 0.30f, W - 0.1f, W + 0.115f, 0.012f); j.Box(a - 0.01f, b + 0.01f, f0 - 0.13f, f0 - 0.02f, W - 0.05f, W + 0.12f, 0.012f);
+                    float a = s < 0 ? -half - 0.01f : half - pier, b = a + pier + 0.01f; j.Ink(post, dull); j.Box(a, b, 0, f1, W - 0.46f - (s > 0 ? cut : 0), W + (old ? 0.085f : 0.05f), 0.008f); if (!old) continue;
+                    j.Ink(crown, dull); j.Box(a - 0.012f, b + 0.012f, 0, 0.30f, W - 0.1f, W + 0.115f, 0.012f); j.Box(a - 0.01f, b + 0.01f, f0 - 0.13f, f0 - 0.02f, W - 0.05f, W + 0.12f, 0.012f);
                     // The console: a bracket either end of the board that carries the cornice.
                     j.Box(a, b, f0 - 0.02f, f1, W - 0.05f, W + 0.17f, 0.018f); j.Box(a + 0.03f, b - 0.03f, f0 + 0.05f, f1 - 0.16f, W, W + 0.20f, 0.022f); j.Box(a + 0.01f, b - 0.01f, f1 - 0.13f, f1, W, W + 0.235f, 0.02f);
                 }
-                foreach (var (a, b) in new[] { (-half1, d0), (d1, half1) }) if (b - a > 0.3f) Window(a, b);
+                foreach (var (a, b) in new[] { (-half1, d0), (d1, half1) })
+                {
+                    if (b - a <= 0.3f) continue; if (!dressed || b - a < 2.6f) { Window(a, b); continue; }
+                    // A pier up the middle, block upon block, with a window either side.
+                    float c = (a + b) / 2; const float t = 0.21f; Window(a, c - t); Window(c + t, b); j.Ink(post, dull); for (float y = 0; y < f0 - 0.02f; y += 0.42f) j.Box(c - t, c + t, y, Mathf.Min(f0, y + 0.42f), W - 0.46f, W + 0.055f, 0.010f);
+                    j.Ink(crown, dull); j.Box(c - t - 0.02f, c + t + 0.02f, 0, 0.42f, W - 0.1f, W + 0.105f, 0.014f); j.Box(c - t - 0.015f, c + t + 0.015f, f0 - 0.17f, f0 - 0.02f, W - 0.05f, W + 0.115f, 0.014f);
+                }
                 // The doorway: tiles to stand on, the glazed returns either side, a lining overhead, the way in at the back.
                 if (way)
                 {
@@ -94,12 +107,12 @@ namespace HardGraft.Game.TownPlan
                 }
                 else { j.Ink(wood, shine); j.Box(-0.14f, 0.14f, 0, f1, W - 0.3f, W + 0.085f, 0.008f); j.Ink(trim, shine); j.Box(-0.155f, 0.155f, 0, 0.30f, W - 0.1f, W + 0.115f, 0.012f); j.Box(-0.15f, 0.15f, f0 - 0.13f, f0 - 0.02f, W - 0.05f, W + 0.12f, 0.012f); }
                 // The board and what's over it.
-                if (old) { j.Ink(look.bg, shine, R(seed, 13) >= 0.35f ? 0.16f : 0.02f); j.Box(-half1, half1, f0, f1, W - 0.05f, W + 0.075f, 0.004f); j.Ink(trim, shine); j.Box(-half1, half1, f0 - 0.05f, f0 + 0.03f, W - 0.1f, W + 0.115f, 0.014f); j.Box(-half1, half1, f1 - 0.04f, f1 + 0.01f, W, W + 0.12f, 0.014f); j.Box(-half - 0.03f, half + 0.03f, f1, f1 + 0.055f, W - 0.02f, W + 0.24f, 0.016f); j.Box(-half - 0.05f, half + 0.05f, f1 + 0.055f, T - 0.012f, W - 0.02f, W + 0.30f, 0.022f); j.Ink(lead, 0.3f); j.Box(-half - 0.045f, half + 0.045f, T - 0.012f, T + 0.012f, W - 0.02f, W + 0.295f, 0.004f); j.Box(-half - 0.02f, half + 0.02f, T + 0.012f, T + 0.10f, W - 0.02f, W + 0.008f, 0.002f); }
+                if (old) { if (dressed) j.Ink(ashlar, dull); else j.Ink(look.bg, shine, R(seed, 13) >= 0.35f ? 0.16f : 0.02f); j.Box(-half1, half1, f0, f1, W - 0.05f, W + 0.075f, 0.004f); j.Ink(crown, dull); j.Box(-half1, half1, f0 - 0.05f, f0 + 0.03f, W - 0.1f, W + 0.115f, 0.014f); j.Box(-half1, half1, f1 - 0.04f, f1 + 0.01f, W, W + 0.12f, 0.014f); j.Box(-half - 0.03f, half + 0.03f, f1, f1 + 0.055f, W - 0.02f, W + 0.24f, 0.016f); j.Box(-half - 0.05f, half + 0.05f, f1 + 0.055f, T - 0.012f, W - 0.02f, W + 0.30f, 0.022f); j.Ink(lead, 0.3f); j.Box(-half - 0.045f, half + 0.045f, T - 0.012f, T + 0.012f, W - 0.02f, W + 0.295f, 0.004f); j.Box(-half - 0.02f, half + 0.02f, T + 0.012f, T + 0.10f, W - 0.02f, W + 0.008f, 0.002f); }
                 else { Tray();  if (look.stripe) { j.Ink(look.accent, 0.5f, 0.12f); j.Box(-half, half, f0 + 0.035f, f0 + 0.085f, W, W + 0.156f, 0.002f); } j.Ink(steel, 0.5f); j.Box(-half - 0.02f, half + 0.02f, f1, T, W - 0.02f, W + 0.175f, 0.006f); j.Ink(lead, 0.3f); j.Box(-half - 0.01f, half + 0.01f, T, T + 0.07f, W - 0.02f, W + 0.008f, 0.002f); }
                 if (box) { j.Ink(Color.Lerp(steel, Color.black, 0.25f), 0.45f); j.Box(-half1, half1, f0 - 0.24f, f0, W - 0.10f, W + 0.13f, 0.012f); j.Box(-half1, half1, f0 - 0.262f, f0 - 0.235f, W - 0.02f, W + 0.055f, 0.004f); foreach (int s in new[] { -1, 1 }) j.Box(s * half1 - (s > 0 ? 0.07f : 0), s * half1 + (s < 0 ? 0.07f : 0), 0.02f, f0 - 0.24f, W - 0.05f, W + 0.055f, 0.004f); }
                 // A step in stone the width of the way in.
                 j.Ink(stone, 0.2f); if (way) j.Box(d0 - 0.04f, d1 + 0.04f, -0.12f, 0.03f, W - 0.05f, W + 0.13f, 0.012f); j.Box(-half - 0.01f, half + 0.01f, -0.12f, 0.012f, W - 0.3f, W + 0.10f, 0.01f);
-                if (awning) Awning();
+                if (awning) Awning(); if (dressed) Architraves();
             }
             if (f.corner) foreach (int s in new[] { -1, 1 }) Corner(s);
             if (look.mark != null && !f.corner) { flat = !near; Bracket(); flat = false; }
@@ -110,13 +123,13 @@ namespace HardGraft.Game.TownPlan
             else if (near)
             {
                 Named();
-                if (old) { var gilt = Color.Lerp(look.fg, brass, 0.35f); j.Ink(gilt, 0.5f); const float t = 0.012f; float a = half1 - 0.07f; j.Box(-a, a, f0 + 0.075f, f0 + 0.075f + t, W, W + 0.079f, 0.001f); j.Box(-a, a, f1 - 0.085f, f1 - 0.085f + t, W, W + 0.079f, 0.001f); j.Box(-a, -a + t, f0 + 0.075f, f1 - 0.075f, W, W + 0.079f, 0.001f); j.Box(a - t, a, f0 + 0.075f, f1 - 0.075f, W, W + 0.079f, 0.001f); }
+                if (old && !dressed) { var gilt = Color.Lerp(look.fg, brass, 0.35f); j.Ink(gilt, 0.5f); const float t = 0.012f; float a = half1 - 0.07f; j.Box(-a, a, f0 + 0.075f, f0 + 0.075f + t, W, W + 0.079f, 0.001f); j.Box(-a, a, f1 - 0.085f, f1 - 0.085f + t, W, W + 0.079f, 0.001f); j.Box(-a, -a + t, f0 + 0.075f, f1 - 0.075f, W, W + 0.079f, 0.001f); j.Box(a - t, a, f0 + 0.075f, f1 - 0.075f, W, W + 0.079f, 0.001f); }
                 Lamps(); Alarm();
             }
 
             void Named()
             {
-                float mid = (f0 + f1) / 2 + (look.stripe && !old ? 0.03f : 0), room = (half - (old ? pier : 0.05f)) * 2 - 0.36f, face = W + (old ? 0.075f : 0.15f); bool line = !old && look.tagline != null; var edge = Lum(look.fg) > 0.5f ? Color.Lerp(look.fg, look.bg, 0.55f) : Color.Lerp(look.fg, Color.white, 0.25f);
+                if (string.IsNullOrEmpty(look.text)) return; float mid = (f0 + f1) / 2 + (look.stripe && !old ? 0.03f : 0), room = (half - (old ? pier : 0.05f)) * 2 - 0.36f, face = W + (old ? 0.075f : 0.15f); bool line = !old && look.tagline != null; var edge = Lum(look.fg) > 0.5f ? Color.Lerp(look.fg, look.bg, 0.55f) : Color.Lerp(look.fg, Color.white, 0.25f);
                 if (say) { Letters.Write(j, look.face, look.text, 0, mid + (line ? 0.055f : 0), face, line ? 0.27f : old ? 0.29f : 0.32f, old ? 0.020f : 0.045f, room, look.fg, edge, look.lit ? 0.85f : 0, plain: flat); if (line) Letters.Write(j, "plain", look.tagline, 0, f0 + 0.115f + (look.stripe ? 0.03f : 0), face, 0.072f, 0.006f, room, look.fg, edge, look.lit ? 0.4f : 0, 0.10f, flat); }
                 else if (look.tagline != null) Letters.Write(j, "plain", look.tagline, 0, mid, face, old ? 0.16f : 0.18f, 0.012f, room, look.fg, edge, look.lit ? 0.5f : 0, 0.08f, flat);
             }
@@ -195,11 +208,11 @@ namespace HardGraft.Game.TownPlan
             }
             void Window(float a, float b)
             {
-                float w = b - a; j.Ink(wood, shine);
+                float w = b - a; j.Ink(post, dull);
                 // The riser: panelled timber, or plain with a kick rail.
                 j.Box(a, b, 0, sill - 0.03f, W - 0.30f, set - (old ? 0.012f : 0), 0.004f); int n = Mathf.Max(1, Mathf.RoundToInt(w / 0.95f));
-                if (old) { j.Ink(trim, shine); j.Box(a, b, 0, 0.14f, set - 0.02f, set + 0.035f, 0.010f); j.Box(a, b, sill - 0.10f, sill - 0.03f, set - 0.02f, set + 0.012f, 0.004f); if (near) for (int i = 0; i <= n; i++) { float x = Mathf.Lerp(a + 0.045f, b - 0.045f, i / (float)n); j.Box(x - 0.045f, x + 0.045f, 0.14f, sill - 0.10f, set - 0.02f, set + 0.012f, 0.004f); } }
-                j.Ink(old ? trim : wood, shine); j.Box(a - 0.01f, b + 0.01f, sill - 0.035f, sill + 0.02f, W - 0.12f, W + (old ? 0.045f : 0.0f), 0.010f);
+                if (old) { j.Ink(crown, dull); j.Box(a, b, 0, 0.14f, set - 0.02f, set + 0.035f, 0.010f); j.Box(a, b, sill - 0.10f, sill - 0.03f, set - 0.02f, set + 0.012f, 0.004f); if (near) for (int i = 0; i <= n; i++) { float x = Mathf.Lerp(a + 0.045f, b - 0.045f, i / (float)n); j.Box(x - 0.045f, x + 0.045f, 0.14f, sill - 0.10f, set - 0.02f, set + 0.012f, 0.004f); } }
+                j.Ink(old ? crown : wood, dull); j.Box(a - 0.01f, b + 0.01f, sill - 0.035f, sill + 0.02f, W - 0.12f, W + (old ? 0.045f : 0.0f), 0.010f);
                 // The frame, the uprights, and lights along the top of an old one.
                 float fw = old ? 0.055f : 0.05f, z0 = set - 0.045f, z1 = set + 0.028f, t = old ? 0.034f : 0.045f; j.Ink(wood, shine); j.Box(a, a + fw, sill, head, z0, z1); j.Box(b - fw, b, sill, head, z0, z1); j.Box(a + fw, b - fw, head - fw, head + 0.05f, z0, z1); j.Box(a + fw, b - fw, sill, sill + 0.05f, z0, z1); int up = old ? n : Mathf.Max(1, Mathf.RoundToInt(w / 1.7f));
                 for (int i = 1; i < up; i++) { float x = Mathf.Lerp(a, b, i / (float)up); j.Box(x - t / 2, x + t / 2, sill + 0.05f, head - fw, z0, z1 - 0.004f, 0.005f); } if (old && head - bar > 0.22f) j.Box(a + fw, b - fw, bar - 0.022f, bar + 0.022f, z0, z1 - 0.002f, 0.005f);
@@ -243,6 +256,7 @@ namespace HardGraft.Game.TownPlan
             }
             void Lamps()
             {
+                if (dressed) return;
                 if (old)
                 {
                     if (R(seed, 13) < 0.35f) return; int n = half > 2.7f ? 4 : 3;
@@ -250,9 +264,19 @@ namespace HardGraft.Game.TownPlan
                 }
                 else if (look.logo == null && look.emblem == null || (look.logo ?? look.emblem).led == null && (look.logo ?? look.emblem).board != Logos.Logo.Lightbox && R(seed, 13) < 0.7f) { j.Ink(steel, 0.5f); float a = Mathf.Min(half1, 2.2f); j.Box(-a, a, T + 0.10f, T + 0.16f, W + 0.24f, W + 0.34f, 0.010f); foreach (float x in new[] { -a * 0.7f, a * 0.7f }) j.Box(x - 0.012f, x + 0.012f, T + 0.11f, T + 0.14f, W, W + 0.26f, 0.003f); j.Ink(new Color(1, 0.96f, 0.88f), 0.3f, 1.6f); j.Box(-a + 0.05f, a - 0.05f, T + 0.092f, T + 0.10f, W + 0.26f, W + 0.32f, 0); }
             }
+            // Upstairs at the offices: a moulded stone surround to each window, over the melted one, with a keystone and a sill on brackets.
+            void Architraves()
+            {
+                foreach (float y0 in new[] { 5.04f, 8.20f }) foreach (float mid in new[] { -2.905f, 0.025f, 2.935f })
+                {
+                    float a = (mid - 0.525f) * wide, b = (mid + 0.525f) * wide, y1 = y0 + 1.945f; const float w = 0.19f, z0 = 3.42f, z1 = 3.70f; j.Ink(ashlar, 0.12f); j.Box(a - w, a + 0.012f, y0, y1, z0, z1, 0.014f); j.Box(b - 0.012f, b + w, y0, y1, z0, z1, 0.014f); j.Box(a - w - 0.03f, b + w + 0.03f, y1 - 0.012f, y1 + 0.24f, z0, z1 + 0.03f, 0.016f);
+                    j.Ink(crown, 0.12f); j.Box(a - w - 0.07f, b + w + 0.07f, y1 + 0.24f, y1 + 0.31f, z0, z1 + 0.10f, 0.020f); j.Box((a + b) / 2 - 0.10f, (a + b) / 2 + 0.10f, y1 - 0.03f, y1 + 0.33f, z0, z1 + 0.075f, 0.018f); j.Box(a - w - 0.06f, b + w + 0.06f, y0 - 0.13f, y0 + 0.012f, z0, z1 + 0.09f, 0.016f);
+                    foreach (float x in new[] { a - w * 0.5f, b + w * 0.5f }) j.Box(x - 0.06f, x + 0.06f, y0 - 0.30f, y0 - 0.12f, z0, z1 + 0.04f, 0.018f);
+                }
+            }
             void Alarm()
             {
-                if (R(seed, 15) < 0.35f || !free) return; float x = (R(seed, 17) < 0.5f ? -1 : 1) * (half - 0.32f), y = T + 0.42f; var c = R(seed, 19) < 0.4f ? new Color(0.72f, 0.60f, 0.05f) : R(seed, 19) < 0.7f ? new Color(0.80f, 0.80f, 0.78f) : new Color(0.10f, 0.20f, 0.45f); j.Ink(c, 0.4f); j.Box(x - 0.13f, x + 0.13f, y, y + 0.27f, W - 0.01f, W + 0.075f, 0.012f); j.Ink(new Color(0.10f, 0.25f, 0.65f), 0.6f); j.Box(x - 0.045f, x + 0.045f, y - 0.03f, y, W, W + 0.06f, 0.008f);
+                if (R(seed, 15) < 0.35f || !free || dressed) return; float x = (R(seed, 17) < 0.5f ? -1 : 1) * (half - 0.32f), y = T + 0.42f; var c = R(seed, 19) < 0.4f ? new Color(0.72f, 0.60f, 0.05f) : R(seed, 19) < 0.7f ? new Color(0.80f, 0.80f, 0.78f) : new Color(0.10f, 0.20f, 0.45f); j.Ink(c, 0.4f); j.Box(x - 0.13f, x + 0.13f, y, y + 0.27f, W - 0.01f, W + 0.075f, 0.012f); j.Ink(new Color(0.10f, 0.25f, 0.65f), 0.6f); j.Box(x - 0.045f, x + 0.045f, y - 0.03f, y, W, W + 0.06f, 0.008f);
             }
         }
     }
@@ -269,7 +293,7 @@ namespace HardGraft.Game.TownPlan
             var d = TownData.Load(); if (d == null) yield break;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || !ModelFix.Shop(id, out var f)) continue; if (!TownShopSigns.Look(d, p, out var look)) continue; var m = ModelStock.Get(id); if (m == null) continue; float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(m.entry)) if (q.Walk) { at = -q.x; leaf = q.w; break; }
+                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || !ModelFix.Shop(id, out var f)) continue; ShopFit.Look look; if (f.stone) look = ShopFit.Chambers(p); else if (!TownShopSigns.Look(d, p, out look)) continue; var m = ModelStock.Get(id); if (m == null) continue; float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(m.entry)) if (q.Walk) { at = -q.x; leaf = q.w; break; }
                 var j = new Joinery(); uint seed = (uint)p.seed; if (Application.isPlaying) { Joinery.Ready(); var work = System.Threading.Tasks.Task.Run(() => { Draw_(j, f, at, leaf, look, seed, far, near); }); while (!work.IsCompleted) yield return null; if (work.IsFaulted) { Debug.LogException(work.Exception); continue; } } else Draw_(j, f, at, leaf, look, seed, far, near); if (parent == null) yield break; var go = j.Finish(far ? "shopfront" : "shopfront lettering", parent, far); if (go != null) { var turn = Quaternion.Euler(0, p.yaw, 0); go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y) + turn * new Vector3(-f.mid, 0, 0), turn); } yield return null;
             }
         }

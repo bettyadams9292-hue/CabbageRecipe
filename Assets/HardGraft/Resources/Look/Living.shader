@@ -1,5 +1,5 @@
-// Trees, hedges and shrubs: the model's own leaves and bark, moved by the wind that's blowing (_HGWind: Cover/GroundCover.cs) and turned by the
-// time of year (_HGAutumn: Core/Season.cs). Trunk and leaves lean by the same sum, so they stay together; leaves shiver as well.
+// Trees, hedges and shrubs: the model's own leaves and bark, moved by the wind that's blowing (Resources/Cover/Wind.hlsl, Cover/Wind.cs) and turned by the
+// time of year (_HGAutumn: Core/Season.cs). Trunk and leaves lean by the same sum, so they stay together: the trunk hardly, the ends of the limbs a good deal; leaves shiver as well.
 // Property names are URP Lit's.
 Shader "HardGraft/Living"
 {
@@ -30,13 +30,20 @@ Shader "HardGraft/Living"
         CBUFFER_END
         TEXTURE2D(_HGDistrict); SAMPLER(sampler_LinearClamp_HG); float4 _HGDistrictRect; float _HGWet, _HGRain;
         Texture2D<float> _HGLand; float4 _HGLandAt, _HGLandSize;
-        float4 _HGWind; float _HGAutumn;
-        /// Where the wind has it now. The whole tree leans and comes back, more the taller it is, each in its own time.
+        float _HGAutumn;
+        #include "Assets/HardGraft/Streetscape/Resources/Cover/Wind.hlsl"
+        /// Where the wind has it now. The trunk is stiff and only its upper half gives; the limbs ride up and down on it, more the further out they
+        /// reach, each part in its own time; the leaves shiver, hardest where a gust is going through. All but the shiver is worked out from the
+        /// place alone, so bark and the leaves on it never come apart.
         float3 Blown(float3 os)
         {
-            float3 w = TransformObjectToWorld(os), root = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23); float h = clamp(w.y - root.y, 0, 14), t = _Time.y, a = dot(root.xz, float2(0.071, 0.053));
-            float slow = 0.55 + 0.30 * sin(t * 0.83 - a * 2.1) + 0.22 * sin(t * 1.61 - a * 3.7 + 1.3) + 0.10 * sin(t * 2.9 + a * 9.0), lean = h * h * 0.00125 * _HGWind.z * slow; w.xz += _HGWind.xy * lean; w.y -= lean * lean / max(h * 2, 0.5);
-            float3 s = sin(t * float3(4.7, 5.9, 5.3) + w.yzx * 3.1 + w.zxy * 1.7 + a * 11); w += s * (0.030 * _Flutter * _HGWind.z * (0.35 + 0.65 * saturate(h * 0.4)) * (0.5 + slow * 0.6)); return w;
+            float3 w = TransformObjectToWorld(os), root = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23); float2 reach = w.xz - root.xz; float h = clamp(w.y - root.y, 0, 16), r = min(length(reach), 5), t = _Time.y, own = dot(root.xz, float2(0.71, 0.53)), z = _HGWind.z * _HGGust.z;
+            float g = HGGust(root.xz), here = HGGust(w.xz), beat = dot(reach, float2(0.55, 0.43)) + h * 0.35 + own;
+            float lean = h * h * 0.00115 * z * (0.28 + 1.15 * g + (0.08 + 0.14 * g) * sin(t * 1.15 + own)); float2 across = float2(-_HGWind.y, _HGWind.x);
+            float limb = (r * min(r, 2.5) * 0.013 + max(r - 0.35, 0) * saturate(1.7 - h * 0.6) * 0.045) * z * (0.25 + here), bob = sin(t * 1.7 + beat) + 0.5 * sin(t * 2.9 + beat * 1.7);
+            w.xz += _HGWind.xy * (lean + limb * (0.8 + 0.45 * bob)) + across * (limb * 0.35 * sin(t * 1.3 + beat * 1.3)); w.y += limb * 0.55 * bob - lean * lean / max(h * 2, 0.5);
+            float3 s = sin(t * float3(4.7, 5.9, 5.3) + os.yzx * 3.1 * length(UNITY_MATRIX_M._m00_m10_m20) + w.zxy * 1.7 + own * 11); float close_ = saturate(1.3 - distance(root.xz, _WorldSpaceCameraPos.xz) / 160);
+            return w + s * (0.034 * _Flutter * z * (0.16 + here) * (0.35 + 0.65 * saturate(h * 0.4)) * (0.5 + 0.5 * saturate(r * 0.7)) * close_);
         }
         float Own(float2 p) { p = frac(floor(p * 2) * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.y * 17.0); }
         /// How far this tree has turned: each goes in its own week.
@@ -90,7 +97,7 @@ Shader "HardGraft/Living"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor; float3 at = i.positionWS; half turned = Turned(), bit = Even(at.xz / 3.1 + at.y * 0.21).r, alpha = AlphaDiscard(tex.a * (1 - 0.22 * turned * bit), _Cutoff); half3 c = tex.rgb, nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv), _BumpScale);
-                float3 N = normalize(i.normalWS), T = i.tangentWS.xyz, B = cross(N, T) * i.tangentWS.w; float3 n = normalize(nt.x * T + nt.y * B + nt.z * N); if (_Cull < 0.5 && !face) { N = -N; n = -n; }
+                float3 N = SafeNormalize(i.normalWS), T = i.tangentWS.xyz, B = cross(N, T) * i.tangentWS.w; float3 n = SafeNormalize(nt.x * T + nt.y * B + nt.z * N); if (_Cull < 0.5 && !face) { N = -N; n = -n; }
                 // Yellow first at the edges and the top, then gold, and brown on some; how bright the leaf was carries over.
                 [branch] if (turned > 0.001) { half lum = dot(c, half3(0.3, 0.6, 0.1)), green = saturate((c.g - max(c.r, c.b)) * 14 + 0.25); half3 to = i.own.y < 0.45 ? half3(1.75, 1.15, 0.22) : i.own.y < 0.80 ? half3(1.85, 0.86, 0.20) : half3(1.45, 0.62, 0.24); half go = saturate(turned * 1.6 - bit * 0.6); c = lerp(c, lerp(half3(1.35, 1.22, 0.32), to, turned) * lum * 1.12, go * green * 0.92); }
                 half leaf = _Flutter > 0.01 ? 1 : 0, up = saturate(n.y);
@@ -99,7 +106,7 @@ Shader "HardGraft/Living"
                 d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS); d.bakedGI = SampleSH(n); d.shadowMask = half4(1, 1, 1, 1); d.preExposureMultiplier = GetPreExposureMultiplier();
                 half4 o = UniversalFragmentPBR(d, s);
                 // Light through the leaf from the far side.
-                Light sun = GetMainLight(d.shadowCoord); o.rgb += leaf * c * half3(1.05, 1.10, 0.55) * sun.color * (saturate(-dot(n, sun.direction)) * sun.shadowAttenuation * 0.30);
+                Light sun = GetMainLight(d.shadowCoord); half thru = saturate(-dot(GetWorldSpaceNormalizeViewDir(at), SafeNormalize(sun.direction + n * 0.35))); o.rgb += leaf * c * half3(1.00, 0.98, 0.50) * sun.color * ((saturate(-dot(n, sun.direction)) * 0.20 + thru * thru * thru * 0.26) * lerp(0.25, 1, sun.shadowAttenuation));
                 o.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(o.rgb, i.positionCS)); return half4(o.rgb, alpha);
             }
             ENDHLSL
@@ -190,7 +197,7 @@ Shader "HardGraft/Living"
                 #if defined(_ALPHATEST_ON)
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a * _BaseColor.a - _Cutoff);
                 #endif
-                return half4(PackNormalWSToTexture(normalize(i.normalWS)), 0);
+                return half4(PackNormalWSToTexture(SafeNormalize(i.normalWS)), 0);
             }
             ENDHLSL
         }

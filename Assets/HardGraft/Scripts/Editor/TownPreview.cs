@@ -24,7 +24,7 @@ namespace HardGraft.EditorTools
             var noon = HardGraft.Game.Core.DaylightSystem.Noon.Of(sun); var sky0 = RenderSettings.skybox; float near = RenderSettings.fogStartDistance, far = RenderSettings.fogEndDistance, shine = RenderSettings.reflectionIntensity, shadow = sun.shadowStrength, hour = s.hour > 0 ? s.hour : 13;
             var sky = new Material(Resources.Load<Shader>("Weather/Sky")) { hideFlags = HideFlags.HideAndDontSave }; RenderSettings.skybox = sky; var day = HardGraft.Game.Core.DaylightSystem.LightFor(noon, hour * 60);
             var w = new HardGraft.Game.Core.WeatherSystem.State { cloud = Mathf.Clamp01(0.30f + s.gloom * 0.85f), gloom = Mathf.Max(0.02f, s.gloom), rain = s.rain, mist = s.mist > 0 ? s.mist : s.rain * 0.26f, wet = s.wet }; HardGraft.Game.Core.WeatherSystem.Dull(w, day, sun, sky, near, far, shadow, shine, 0.4f);
-            HardGraft.Game.Core.Season.Show(s.autumn > 0 ? s.autumn : HardGraft.Game.Core.Season.On(0)); Shader.SetGlobalFloat("_HGWet", s.wet); Shader.SetGlobalFloat("_HGRain", s.rain); float home = Mathf.Clamp01((day.windows - 0.13f) / 0.4f); Shader.SetGlobalFloat("_HGWindows", home * 0.55f); HardGraft.Game.TownPlan.TownShopfronts.Hour(hour, home); HardGraft.Game.Core.SkyMirror.Take();
+            HardGraft.Game.Core.Season.Show(s.autumn > 0 ? s.autumn : HardGraft.Game.Core.Season.On(0)); Shader.SetGlobalFloat("_HGWet", s.wet); Shader.SetGlobalFloat("_HGRain", s.rain); float home = Mathf.Clamp01((day.windows - 0.13f) / 0.4f); Shader.SetGlobalFloat("_HGWindows", home * 0.74f); Shader.SetGlobalFloat("_HGCurtains", home); HardGraft.Game.TownPlan.TownShopfronts.Hour(hour, home); HardGraft.Game.Core.SkyMirror.Take();
             StreetLamp.Lanterns(day.lamps); var made = new List<GameObject>(); if (day.lamps > 0.01f)
             {
                 var lamps = new List<StreetLamp>(); foreach (var l in Resources.FindObjectsOfTypeAll<StreetLamp>()) if (l.gameObject.scene.IsValid() && (l.head - s.eye).sqrMagnitude < 160 * 160) lamps.Add(l); lamps.Sort((x, y) => (x.head - s.eye).sqrMagnitude.CompareTo((y.head - s.eye).sqrMagnitude));
@@ -33,7 +33,7 @@ namespace HardGraft.EditorTools
             return () =>
             {
                 foreach (var g in made) Object.DestroyImmediate(g); Object.DestroyImmediate(sky); RenderSettings.skybox = sky0; sun.intensity = noon.dayIntensity; sun.color = noon.dayColour; sun.transform.rotation = noon.dayRotation; sun.shadowStrength = shadow; RenderSettings.ambientLight = noon.dayAmbient; RenderSettings.ambientSkyColor = noon.daySky; RenderSettings.ambientEquatorColor = noon.dayEquator; RenderSettings.ambientGroundColor = noon.dayGround; RenderSettings.fogColor = noon.dayFog;
-                RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; RenderSettings.reflectionIntensity = shine; Shader.SetGlobalFloat("_HGWet", 0); Shader.SetGlobalFloat("_HGRain", 0); Shader.SetGlobalFloat("_HGWindows", 0); HardGraft.Game.TownPlan.TownShopfronts.Hour(13, 0);
+                RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; RenderSettings.reflectionIntensity = shine; Shader.SetGlobalFloat("_HGWet", 0); Shader.SetGlobalFloat("_HGRain", 0); Shader.SetGlobalFloat("_HGWindows", 0); Shader.SetGlobalFloat("_HGCurtains", 0); HardGraft.Game.TownPlan.TownShopfronts.Hour(13, 0);
             };
         }
         /// <summary>From a street address: standing on the pavement opposite, or wherever asked, looking at the house.</summary>

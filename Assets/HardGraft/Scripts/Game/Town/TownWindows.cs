@@ -14,7 +14,7 @@ namespace HardGraft.Game.TownPlan
     /// </summary>
     public sealed class TownWindows : IWorldLayer
     {
-        struct Pane { public int room; public float u0, v0, u1, v1, z0, z1; /* a whole opening: so many panes across and up, with a frame made for it */ public int across, up; }
+        struct Pane { public int room; public float u0, v0, u1, v1, z0, z1; /* a whole opening: so many panes across and up, with a frame made for it */ public int across, up; /* how much of the height the bottom light has, when they are not all alike */ public float low; }
         sealed class Side { public readonly List<Pane> panes = new List<Pane>(); public readonly List<Rect> rooms = new List<Rect>(); }
         public string Name => "town windows"; public int Order => 26; public float Radius => 260;
         static Dictionary<string, Side> sides; static Material mat;
@@ -22,7 +22,7 @@ namespace HardGraft.Game.TownPlan
         public static void Forget() { sides = null; mat = null; trades = null; }
         public void Unload(RectInt cell) { }
 
-        /// <summary>Lines of: model, f or b, room, then left, bottom, right, top as you face it, and how far out its left and right edges are. Two more fields make it a whole window opening, that many panes across and up (Tools/Town/windows.py).</summary>
+        /// <summary>Lines of: model, f or b (front or back; r or l for the walls to its +x and -x), room, then left, bottom, right, top as you face it, and how far out its left and right edges are. Two more fields make it a whole window opening, that many panes across and up (Tools/Town/windows.py).</summary>
         static Dictionary<string, Side> Sides()
         {
             if (sides != null) return sides;
@@ -30,7 +30,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var line in t.text.Split('\n'))
             {
                 var f = line.Trim().Split(' '); if (f.Length < 9) continue; float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture); string k = f[0] + " " + f[1]; if (!sides.TryGetValue(k, out var s)) sides[k] = s = new Side();
-                var p = new Pane { room = (int)N(2), u0 = N(3), v0 = N(4), u1 = N(5), v1 = N(6), z0 = N(7), z1 = N(8), across = f.Length > 10 ? (int)N(9) : 0, up = f.Length > 10 ? (int)N(10) : 0 }; if (f[1] == "f" && ModelFix.Shop(f[0], out var shop) && ModelFix.Y(f[0], (p.v0 + p.v1) / 2) < shop.top) continue; /* a shop's front is made new: ShopFit */ p.v0 = ModelFix.Y(f[0], p.v0); p.v1 = ModelFix.Y(f[0], p.v1); s.panes.Add(p); var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1);
+                var p = new Pane { room = (int)N(2), u0 = N(3), v0 = N(4), u1 = N(5), v1 = N(6), z0 = N(7), z1 = N(8), across = f.Length > 10 ? (int)N(9) : 0, up = f.Length > 10 ? (int)N(10) : 0, low = f.Length > 11 ? N(11) : 0 }; if (f[1] == "f" && ModelFix.Shop(f[0], out var shop) && ModelFix.Y(f[0], (p.v0 + p.v1) / 2) < shop.top) continue; /* a shop's front is made new: ShopFit */ p.v0 = ModelFix.Y(f[0], p.v0); p.v1 = ModelFix.Y(f[0], p.v1); s.panes.Add(p); var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1);
                 while (s.rooms.Count <= p.room) s.rooms.Add(new Rect(0, 0, -1, 0)); var q = s.rooms[p.room]; s.rooms[p.room] = q.width < 0 ? r : Rect.MinMaxRect(Mathf.Min(q.xMin, r.xMin), Mathf.Min(q.yMin, r.yMin), Mathf.Max(q.xMax, r.xMax), Mathf.Max(q.yMax, r.yMax));
             }
             foreach (var s in sides.Values) Bays(s);
@@ -61,6 +61,8 @@ namespace HardGraft.Game.TownPlan
             for (int i = 0; i < n; i++) s.rooms[i] = new Rect(0, 0, -1, 0);
             foreach (var p in s.panes) { var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1); var q = s.rooms[p.room]; s.rooms[p.room] = q.width < 0 ? r : Rect.MinMaxRect(Mathf.Min(q.xMin, r.xMin), Mathf.Min(q.yMin, r.yMin), Mathf.Max(q.xMax, r.xMax), Mathf.Max(q.yMax, r.yMax)); }
         }
+        /// <summary>Every window of one side of a model, a rectangle for each room's, as you face it (across, up). Null if none were measured.</summary>
+        internal static List<Rect> Openings(string id, bool back) => Sides().TryGetValue(id + (back ? " b" : " f"), out var s) ? s.rooms : null;
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 5) & 65535) / 65536f;
 
         /// <summary>Panes being put together into one mesh.</summary>
@@ -83,10 +85,13 @@ namespace HardGraft.Game.TownPlan
                     const float e = 0.014f; /* sashes measured as two leave a black line between them */ float pw = q.u1 - q.u0, ph = q.v1 - q.v0; int k = v.Count; Vector3 a = P(q.u0, q.v0 - e, q.z0), b = P(q.u1, q.v0 - e, q.z1); var face = Vector3.Cross(b - a, Vector3.up).normalized;
                     v.Add(a); v.Add(b); v.Add(P(q.u1, q.v1 + e, q.z1)); v.Add(P(q.u0, q.v1 + e, q.z0)); float U(float x) => (x - r.xMin) / Mathf.Max(0.1f, r.width); float V(float y) => (y - r.yMin) / Mathf.Max(0.1f, r.height);
                     uv.Add(new Vector4(U(q.u0), V(q.v0), 0, 0)); uv.Add(new Vector4(U(q.u1), V(q.v0), pw, 0)); uv.Add(new Vector4(U(q.u1), V(q.v1), pw, ph)); uv.Add(new Vector4(U(q.u0), V(q.v1), 0, ph));
-                    var kind = new Vector4(on, R(seed, 405), sort, clean); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), Mathf.Max(0.1f, Mathf.Abs(pw)), Mathf.Max(0.1f, ph) + 0.0001f * (s.panes.IndexOf(q) % 37)); for (int c = 0; c < 4; c++) { room.Add(kind); glass.Add(size); nrm.Add(face); }
+                    var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : 0), clean); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), Mathf.Max(0.1f, Mathf.Abs(pw)), Mathf.Max(0.1f, ph) + 0.0001f * (s.panes.IndexOf(q) % 37)); for (int c = 0; c < 4; c++) { room.Add(kind); glass.Add(size); nrm.Add(face); }
                     tri.Add(k); tri.Add(k + 2); tri.Add(k + 1); tri.Add(k); tri.Add(k + 3); tri.Add(k + 2);
                 }
             }
+            /// <summary>What room a home's window looks into, for the shader: the front room 0, a bedroom .1, the kitchen .2, the bathroom .3, the hall or landing .4.</summary>
+            static float Use(Rect r, bool back) => r.height < 0.6f ? 0.4f : r.width < 0.72f && r.height < 1.25f ? 0.3f : r.yMin < 2.3f ? (back ? 0.2f : r.width < 0.95f ? 0.4f : 0f) : !back && r.width < 0.9f && r.height > 1.6f ? 0.4f : 0.1f;
+
             /// <summary>A window made new: the frame let into the wall, a sash top and bottom with the lower one set back, and a full sheet of glass behind each.</summary>
             void Window(in Pane q, Rect r, float on, int seed, int house, int sort, float clean, bool back, System.Func<float, float, float, Vector3> P)
             {
@@ -113,14 +118,72 @@ namespace HardGraft.Game.TownPlan
                 for (int j = 0; j < rows; j++)
                 {
                     // The bottom sash runs behind the top one.
-                    float lo = b0 + each * j, hi = lo + each, z = j == 0 && rows > 1 ? 0.012f : 0.022f, foot = j == 0 ? 0.062f : rail * 0.6f, head = j == rows - 1 ? sash : rail * 0.6f; Bar(x0, x0 + sash, lo, hi, -0.03f, z); Bar(x1 - sash, x1, lo, hi, -0.03f, z); Bar(x0 + sash, x1 - sash, lo, lo + foot, -0.03f, z); Bar(x0 + sash, x1 - sash, hi - head, hi, -0.03f, z);
+                    float lo = b0 + each * j, hi = lo + each; if (q.low > 0 && rows == 2) { float cut = b0 + (t1 - b0) * q.low; lo = j == 0 ? b0 : cut; hi = j == 0 ? cut : t1; } float z = j == 0 && rows > 1 ? 0.012f : 0.022f, foot = j == 0 ? 0.062f : rail * 0.6f, head = j == rows - 1 ? sash : rail * 0.6f; Bar(x0, x0 + sash, lo, hi, -0.03f, z); Bar(x1 - sash, x1, lo, hi, -0.03f, z); Bar(x0 + sash, x1 - sash, lo, lo + foot, -0.03f, z); Bar(x0 + sash, x1 - sash, hi - head, hi, -0.03f, z);
+                    // The horns at the foot of the top sash, the catch where the two meet, and a pair of lifts to push it up by.
+                    if (rows == 2 && j == 1) { Bar(x0, x0 + sash * 0.8f, lo - 0.045f, lo, -0.004f, z - 0.002f); Bar(x1 - sash * 0.8f, x1, lo - 0.045f, lo, -0.004f, z - 0.002f); }
+                    if (rows == 2 && j == 0 && wide > 0.5f) { Bar(wide * 0.3f - 0.03f, wide * 0.3f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); Bar(wide * 0.7f - 0.03f, wide * 0.7f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); }
                     float gl = x0 + sash, gr = x1 - sash, gb = lo + foot, gt = hi - head; int cols = Mathf.Max(1, q.across); const float bar = 0.022f; for (int i = 1; i < cols; i++) { float x = Mathf.Lerp(gl, gr, i / (float)cols); Bar(x - bar / 2, x + bar / 2, gb, gt, -0.01f, z - 0.006f); }
-                    if (!panesToo) continue; var kind = new Vector4(on, R(seed, 405), sort, clean); for (int i = 0; i < cols; i++)
+                    if (!panesToo) continue; var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : 0), clean); for (int i = 0; i < cols; i++)
                     {
                         float a = Mathf.Lerp(gl, gr, i / (float)cols), b = Mathf.Lerp(gl, gr, (i + 1f) / cols), pw = b - a, ph = gt - gb, ua = U(pane.u0 + a / run), ub = U(pane.u0 + b / run); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), pw, ph + 0.0001f * ((j * 5 + i + pane.room * 3) % 37));
                         Quad(At(a, gb, 0), At(b, gb, 0), At(b, gt, 0), At(a, gt, 0), face, new Vector4(ua, V(gb), 0, 0), new Vector4(ub, V(gb), pw, 0), new Vector4(ub, V(gt), pw, ph), new Vector4(ua, V(gt), 0, ph), kind, size);
                     }
                 }
+            }
+            // ---- masonry and ironwork made new over what came out of the modeller melted
+            /// <summary>Clean stonework for the commonest houses: painted dressings round the bay terraces' windows with a light by the door, and door frames and a balustrade for the deck flats. Drawn with the windows, so it carries as far.</summary>
+            public void Dressings(string id, int house, float clean, System.Func<float, float, float, Vector3> P)
+            {
+                if (Rebuilt.Has(id)) return; bool bay = id is "dfcrutfw" or "1wziw98c" or "ns051" or "ns052", deck = id == "4yptulcz"; if (!bay && !deck) return; float dirt = Mathf.Min(0.65f, clean);
+                void Side_(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 to, float shade, float k) { Vector3 o = P(a.x, a.y, a.z), n = (P(a.x + to.x, a.y + to.y, a.z + to.z) - o).normalized; Vector4 T(Vector3 q) => new Vector4(q.x, q.y, shade, 0); Put(o, P(b.x, b.y, b.z), P(c.x, c.y, c.z), P(d.x, d.y, d.z), n, T(a), T(b), T(c), T(d), new Vector4(-1, k, 9, dirt), Vector4.one); }
+                // A length of stone following a line across the front (x across, y out), from one height to another.
+                void Run(float y0, float y1, float k, params Vector2[] l)
+                {
+                    for (int i = 1; i < l.Length; i++) { Vector2 a = l[i - 1], b = l[i], u = b - a; if (u.sqrMagnitude < 1e-6f) continue; u.Normalize(); Side_(new Vector3(a.x, y0, a.y), new Vector3(b.x, y0, b.y), new Vector3(b.x, y1, b.y), new Vector3(a.x, y1, a.y), new Vector3(-u.y, 0, u.x), 1, k); }
+                }
+                void Block(float x0, float x1, float y0, float y1, float z0, float z1, float k)
+                {
+                    Vector3 V(float x, float y, float z) => new Vector3(x, y, z); Side_(V(x0, y0, z1), V(x1, y0, z1), V(x1, y1, z1), V(x0, y1, z1), Vector3.forward, 1, k); Side_(V(x0, y0, z0), V(x0, y0, z1), V(x0, y1, z1), V(x0, y1, z0), Vector3.left, 0.85f, k); Side_(V(x1, y0, z1), V(x1, y0, z0), V(x1, y1, z0), V(x1, y1, z1), Vector3.right, 0.85f, k);
+                    Side_(V(x0, y1, z1), V(x1, y1, z1), V(x1, y1, z0), V(x0, y1, z0), Vector3.up, 1, k); Side_(V(x0, y0, z0), V(x1, y0, z0), V(x1, y0, z1), V(x0, y0, z1), Vector3.down, 0.5f, k);
+                }
+                const float white = 0.1f, black = 0.87f;
+                if (deck)
+                {
+                    // Four doors down, four up on the deck: a square white frame to each.
+                    foreach (var (x0, x1, up) in new[] { (-6.50f, -5.69f, false), (-2.845f, -1.98f, false), (0.735f, 1.65f, false), (4.23f, 5.125f, false), (-6.52f, -5.67f, true), (-2.85f, -1.97f, true), (0.755f, 1.685f, true), (4.165f, 5.06f, true) })
+                    {
+                        float y0 = up ? 2.98f : 0.30f, y1 = up ? 5.125f : 2.345f, z = x0 < -6 ? 2.02f : 1.90f; Block(x0 - 0.02f, x0 + 0.075f, y0, y1, 1.72f, z, white); Block(x1 - 0.085f, x1 + 0.02f, y0, y1, 1.72f, 1.90f, white); Block(x0 + 0.075f, x1 - 0.085f, y1 - 0.085f, y1, 1.72f, 1.90f, white);
+                        Block(x0 - 0.04f, x1 + 0.04f, y1, y1 + 0.03f, 1.82f, 1.925f, white); if (!up) Block(x0 + 0.075f, x1 - 0.085f, y0, y0 + 0.055f, 1.72f, 1.93f, black);
+                    }
+                    // The deck's edge: a post every metre and a half, sheet panels between, a rail on top with a gap under it.
+                    float paint = R(house, 431), k = paint < 0.45f ? 0.97f : paint < 0.75f ? 0.76f : 0.93f; const float l = -7.06f, r = 7.09f, zi = 2.625f, zo = 2.665f; int n = 10; for (int i = 0; i <= n; i++) { float x = Mathf.Lerp(l, r, i / (float)n); Block(x - 0.025f, x + 0.025f, 2.96f, 4.10f, zi - 0.03f, zi + 0.02f, black); if (i == n) break; float next = Mathf.Lerp(l, r, (i + 1f) / n); Block(x + 0.035f, next - 0.035f, 3.07f, 3.95f, zi, zo, k); foreach (float y in new[] { 3.07f, 3.92f }) Block(x + 0.035f, next - 0.035f, y, y + 0.03f, zo, zo + 0.018f, k); }
+                    Block(l - 0.03f, r + 0.03f, 4.08f, 4.125f, zi - 0.035f, zi + 0.035f, black); foreach (float x in new[] { l, r }) { Block(x - 0.02f, x + 0.02f, 3.07f, 3.95f, 1.86f, zi, k); Block(x - 0.022f, x + 0.022f, 4.08f, 4.125f, 1.86f, zi, black); }
+                    return;
+                }
+                // The bay's plan: a front and two sides at forty-five degrees, moved out from the brick by d. S and T: along the left and the right side, by how far along, and how far out.
+                const float F = 2.22f, A = 3.53f, B = 1.94f, Wall = 1.40f, R2 = 1.41421356f; Vector2 S(float t, float d) => new Vector2((t * R2 - A - d * R2) / 2, (A + d * R2 + t * R2) / 2); Vector2 T_(float t, float d) => new Vector2((B + d * R2 - t * R2) / 2, (B + d * R2 + t * R2) / 2);
+                Vector2 L1(float d) => new Vector2(F + d - A - d * R2, F + d); Vector2 R1(float d) => new Vector2(B + d * R2 - F - d, F + d);
+                // A course carried round all three faces; a deep one is cut off square where it comes to the wall, as it is on the model.
+                void Band(float d, float inner, float y0, float y1)
+                {
+                    float left = Mathf.Max(Wall - A - d * R2, -2.24f), right = Mathf.Min(B + d * R2 - Wall, 0.64f); Vector2 a = new Vector2(left, Wall), a0 = new Vector2(left, left + A + d * R2), b = L1(d), c = R1(d), e0 = new Vector2(right, B + d * R2 - right), e = new Vector2(right, Wall); Run(y0, y1, white, a, a0, b, c, e0, e);
+                    Vector2 a1 = new Vector2(Wall - A - inner * R2, Wall), b1 = L1(inner), c1 = R1(inner), e1 = new Vector2(B + inner * R2 - Wall, Wall);
+                    foreach (var (y, to, shade) in new[] { (y1, Vector3.up, 1f), (y0, Vector3.down, 0.5f) }) foreach (var (p, q, q1, p1) in new[] { (a, a0, a1, a1), (a0, b, b1, a1), (b, c, c1, b1), (c, e0, e1, c1), (e0, e, e1, e1) }) Side_(new Vector3(p.x, y, p.y), new Vector3(q.x, y, q.y), new Vector3(q1.x, y, q1.y), new Vector3(p1.x, y, p1.y), to, shade, white);
+                }
+                // Downstairs: sill, frieze and a stepped cornice under the little roof. Upstairs: sill and lintel.
+                Band(0.185f, -0.10f, 0.955f, 1.045f); Band(0.255f, -0.10f, 2.765f, 2.815f); Band(0.225f, 0, 2.815f, 3.10f); Band(0.30f, 0, 3.09f, 3.145f); Band(0.375f, 0, 3.145f, 3.21f); Band(0.165f, -0.10f, 3.85f, 3.965f); Band(0.150f, -0.10f, 5.325f, 5.60f);
+                // Piers at the corners of the bay downstairs; at the wall, a flat pilaster top to bottom, where the brick was smeared round the corner.
+                Run(1.03f, 2.78f, white, S(0.485f, -0.10f), S(0.485f, 0.14f), L1(0.14f), new Vector2(-1.205f, F + 0.14f), new Vector2(-1.205f, 2.13f)); Run(1.03f, 2.78f, white, new Vector2(-0.395f, 2.13f), new Vector2(-0.395f, F + 0.14f), R1(0.14f), T_(1.585f, 0.14f), T_(1.585f, -0.10f));
+                foreach (var (y0, y1, d) in new[] { (0.93f, 2.78f, 0.090f), (3.30f, 5.60f, 0.060f) }) { Run(y0, y1, white, S(-0.53f, d), S(-0.045f, d), S(-0.045f, -0.10f)); Run(y0, y1, white, T_(1.035f, -0.10f), T_(1.035f, d), T_(0.59f, d)); }
+                // The window over the door.
+                Block(1.10f, 2.12f, 5.345f, 5.59f, 1.30f, 1.505f, white); Block(1.08f, 2.14f, 3.865f, 3.985f, 1.30f, 1.60f, white);
+                // A bulkhead light by the door: a cast ring, an opal glass, two bars across it.
+                Block(0.70f, 0.90f, 2.07f, 2.48f, 1.40f, 1.440f, black); Block(0.765f, 0.835f, 2.48f, 2.84f, 1.40f, 1.428f, black); Block(0.732f, 0.868f, 2.192f, 2.408f, 1.440f, 1.495f, white); Block(0.794f, 0.806f, 2.18f, 2.42f, 1.440f, 1.507f, black); Block(0.72f, 0.88f, 2.294f, 2.306f, 1.440f, 1.507f, black);
+            }
+            void Put(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector4 ua, Vector4 ub, Vector4 uc, Vector4 ud, Vector4 what, Vector4 size)
+            {
+                int k = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud); for (int i = 0; i < 4; i++) { nrm.Add(n); room.Add(what); glass.Add(size); }
+                bool turn = Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0; tri.Add(k); tri.Add(turn ? k + 2 : k + 1); tri.Add(turn ? k + 1 : k + 2); tri.Add(k); tri.Add(turn ? k + 3 : k + 2); tri.Add(turn ? k + 2 : k + 3);
             }
             public GameObject Done(string name, Transform parent, bool draped)
             {
@@ -136,6 +199,8 @@ namespace HardGraft.Game.TownPlan
         {
             if (TownBuildings.Derelict(id) || !Ready()) return; var all = Sides(); if (trades == null) { trades = new HashSet<string>(); var d = TownData.Load(); if (d != null) foreach (var p in d.plots) if (d.profs[p.prof] is "shops" or "highstreet") trades.Add(d.models[p.model]); }
             var g = new Glazing(); bool trade = trades.Contains(id), empty = !trade && R(seed, 401) < 0.05f; foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1, m = mirror ? -1 : 1; g.Add(s, seed, trade ? "highstreet" : "terrace", trade, empty, back, (x, y, z) => new Vector3(m * w * x, y, -w * z)); }
+            float mx = mirror ? -1 : 1; if (all.TryGetValue(id + " r", out var east)) g.Add(east, seed + 17, trade ? "highstreet" : "terrace", trade, empty, false, (x, y, z) => new Vector3(mx * z, y, x)); if (all.TryGetValue(id + " l", out var west)) g.Add(west, seed + 23, trade ? "highstreet" : "terrace", trade, empty, false, (x, y, z) => new Vector3(-mx * z, y, -x));
+            g.Dressings(id, seed, 0.45f, (x, y, z) => new Vector3(-mx * x, y, z));
             if (mirror) for (int i = 0; i < g.tri.Count; i += 3) (g.tri[i + 1], g.tri[i + 2]) = (g.tri[i + 2], g.tri[i + 1]);
             g.Done("windows", building, false);
         }
@@ -155,6 +220,8 @@ namespace HardGraft.Game.TownPlan
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; if (TownBuildings.Derelict(id)) continue; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
                 bool empty = !trade && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
                 foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1; g.Add(s, p.seed, prof, trade, empty, back, (x, y, z) => house + turn * new Vector3(w * x, y, -w * z)); }
+                if (all.TryGetValue(id + " r", out var east)) g.Add(east, p.seed + 17, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(z, y, x)); if (all.TryGetValue(id + " l", out var west)) g.Add(west, p.seed + 23, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(-z, y, -x));
+                if (panes) g.Dressings(id, p.seed, Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(p.seed, 407) - 0.5f) * 0.7f), (x, y, z) => house + turn * new Vector3(-x, y, z));
                 if ((++n & 15) == 0) yield return null;
             }
             if (g.v.Count == 0) yield break; World.Land.Raise(o, g.v, g.tri); g.Done(name, parent, true).transform.position = o;

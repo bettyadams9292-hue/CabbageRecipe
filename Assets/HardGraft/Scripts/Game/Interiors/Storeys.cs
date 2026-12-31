@@ -17,6 +17,18 @@ namespace HardGraft.Game
         static Vector3 origin;
         static float minX, maxX, minZ, maxZ, rise;
 
+        static Vector3 place; static Rect box;
+        /// <summary>You're in a building.</summary>
+        public static bool Inside { get; private set; }
+        /// <summary>May the camera be here? Inside the building's walls with a hand's breadth to spare; in a house, inside one of its rooms on this floor or over the stairs.</summary>
+        public static bool Holds(Vector3 w, float spare = 0.16f)
+        {
+            if (!Inside) return true; float m = spare; float x = w.x - place.x, z = place.z - w.z;
+            bool In(Rect r) => x > r.xMin + m && x < r.xMax - m && z > r.yMin + m && z < r.yMax - m; if (!In(box)) return false; if (!On) return true;
+            int f = Mathf.RoundToInt(Level / rise); foreach (var (r, on) in rooms) if (Mathf.Abs(on - f) <= (OnStairs(x, z) ? 1 : 0) && In(r)) return true; return OnStairs(x, z);
+        }
+        static bool OnStairs(float x, float z) { foreach (var f in flights) if (x > f.x0 + 0.2f && x < f.x1 - 0.2f && z > f.z0 && z < f.z1 && Level > f.y0 - 0.5f && Level < f.y0 + rise + 0.5f) return true; return false; }
+
         public static bool On { get; private set; }
         /// <summary>How high the floor under the player is.</summary>
         public static float Level { get; private set; }
@@ -24,7 +36,7 @@ namespace HardGraft.Game
         /// <summary>The house at this origin is the one you're in (null: you aren't in one).</summary>
         public static void Enter(LevelData.Level lv, Vector3 at)
         {
-            Leave();
+            Leave(); place = at; box = Rect.MinMaxRect(lv != null ? lv.bounds.minX : 0, lv != null ? lv.bounds.minZ : 0, lv != null ? lv.bounds.maxX : 0, lv != null ? lv.bounds.maxZ : 0); Inside = lv != null;
             if (!(lv?.raw?["house"] is JObject h)) return;
             origin = at; rise = (float)h["rise"];
             minX = lv.bounds.minX; maxX = lv.bounds.maxX; minZ = lv.bounds.minZ; maxZ = lv.bounds.maxZ;
@@ -42,7 +54,7 @@ namespace HardGraft.Game
             return false;
         }
 
-        public static void Leave() { flights.Clear(); rooms.Clear(); On = false; Level = 0; }
+        public static void Leave() { flights.Clear(); rooms.Clear(); On = false; Level = 0; Inside = false; }
 
         /// <summary>Put down on a floor (coming in by a door, waking up in bed).</summary>
         public static void Set(float y) => Level = On ? y : 0;

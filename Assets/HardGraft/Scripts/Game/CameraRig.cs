@@ -181,7 +181,8 @@ namespace HardGraft.Game
 
             // Find the first arm that leaves room to frame him: this shoulder level, the other shoulder level, then
             // swinging up over him on this side, then the other. Room = at least MIN_FRAME, or the whole arm if shorter.
-            float need = Mathf.Min(want, MIN_FRAME);
+            // In a room the arm is shorter and he may fill more of the picture: there isn't the space to stand back, and the camera never leaves the building.
+            bool room = Storeys.Inside; if (room) want = Mathf.Min(want, 2.9f); float need = Mathf.Min(want, room ? 1.5f : MIN_FRAME);
             float bestFree = -1, bestSide = sideWant, bestLift = 0;
             bool found = false;
             for (int li = 0; li < Lifts.Length && !found; li++)
@@ -218,6 +219,15 @@ namespace HardGraft.Game
             var cam = hand - rot * Vector3.forward * armNow;
             // Looking up from low down: never below knee height over the ground he stands on.
             if (cam.y < feet.y + 0.5f) cam.y = feet.y + 0.5f;
+            // Last word indoors: if any of that put it through a wall, back along the line to his head until it's in the room.
+            float spare = Spare(pivot); if (room) for (int i = 0; i < 12 && !Storeys.Holds(cam, spare); i++) cam = Vector3.Lerp(cam, pivot + Vector3.up * 0.1f, 0.2f);
+            if (room)
+            {
+                // And nothing of the building between it and his head: a door frame he's standing in is closer than the arm's own check can feel.
+                var away = cam - pivot; float far = away.magnitude;
+                if (far > 0.05f) { int n = Physics.RaycastNonAlloc(pivot, away / far, hits, far + 0.08f, solid, QueryTriggerInteraction.Ignore); float stop = far; for (int i = 0; i < n; i++) if (RoomWall(hits[i].collider, pivot.y)) stop = Mathf.Min(stop, Mathf.Max(0.05f, hits[i].distance - 0.08f)); if (stop < far) cam = pivot + away / far * stop; }
+            }
+            if (vcam != null) { var lens = vcam.Lens; float near = room ? 0.05f : 0.1f; if (Mathf.Abs(lens.NearClipPlane - near) > 0.001f) { lens.NearClipPlane = near; vcam.Lens = lens; } }
             CameraPosition = cam;
             // Pulled in at all, aim progressively at his middle instead of past his shoulder, so head and feet both stay
             // in the picture.
@@ -225,6 +235,9 @@ namespace HardGraft.Game
             var chest = feet + Vector3.up * 0.95f;
             CameraRotation = squeeze > 0 && (chest - cam).sqrMagnitude > 0.01f ? Quaternion.Slerp(rot, Quaternion.LookRotation(chest - cam), squeeze) : rot;
         }
+
+        /// <summary>Clear of the walls; but in a doorway, or tight against one, he isn't himself, so only as far as the wall's own thickness.</summary>
+        static float Spare(Vector3 pivot) => Storeys.Holds(pivot) ? 0.16f : -0.14f;
 
         Vector3 Hand(Vector3 pivot, float side, float vArm) =>
             pivot + Quaternion.Euler(0, yaw, 0) * new Vector3(shoulder.x * side, shoulder.y + vArm, shoulder.z);
@@ -238,9 +251,11 @@ namespace HardGraft.Game
             if (Blocked(pivot, toHand.normalized, toHand.magnitude, out _)) return 0;
             var back = -(Quaternion.Euler(Mathf.Clamp(pitch + lift, -89, 85), yaw, 0) * Vector3.forward);
             float free = Blocked(hand, back, want, out float d) ? Mathf.Max(0, d - 0.05f) : want;
+            // Windows and doorways have nothing solid in them: indoors, stop where the room does.
+            if (Storeys.Inside) { float spare = Spare(pivot), to = 0; while (to < free && Storeys.Holds(hand + back * Mathf.Min(free, to + 0.1f), spare)) to += 0.1f; free = Mathf.Min(free, to); }
             // Round a corner the arm can be clear while a wall still stands between the camera and his head: come in
             // until he can be seen.
-            for (int i = 0; i < 8 && free > MIN_HEAD; i++)
+            for (int i = 0; i < 8 && free > (Storeys.Inside ? 0.3f : MIN_HEAD); i++)
             {
                 var camAt = hand + back * free;
                 var toHead = pivot - camAt;
@@ -259,12 +274,25 @@ namespace HardGraft.Game
             for (int i = 0; i < n; i++)
             {
                 var c = hits[i].collider;
-                if (!Counts(c)) continue;
+                if (!Counts(c) && !Overhead(c, HeadPoint.y) && !RoomWall(c, HeadPoint.y)) continue;
                 float d = hits[i].distance;
                 if (d <= 0 && hits[i].point == Vector3.zero) d = 0;   // started inside
                 if (d < distanceToHit) { distanceToHit = d; any = true; }
             }
             return any;
+        }
+
+        /// <summary>A ceiling, a bridge or a floor above: flat, but nothing the camera may go through.</summary>
+        static bool Overhead(Collider c, float head)
+        {
+            if (c == null || c.gameObject.layer == PROPS_LAYER) return false; var b = c.bounds;
+            return b.min.y > head - 0.1f && b.size.x > 1.2f && b.size.z > 1.2f;
+        }
+        /// <summary>Indoors every piece of the shell counts, however narrow: the strip beside a door, the wall over a window.</summary>
+        static bool RoomWall(Collider c, float head)
+        {
+            if (!Storeys.Inside || c == null || c.gameObject.layer == PROPS_LAYER) return false; var t = c.transform.parent; if (t == null || t.name != "Shell") return false;
+            return (c.bounds.size.y > 0.3f || c.bounds.min.y > head - 0.1f) && !c.name.StartsWith("block ");   // not a floor, nor a balustrade
         }
 
         /// <summary>Walls count; anything thin or low (a bin, a post, a parked car), or on Props, is seen through.</summary>

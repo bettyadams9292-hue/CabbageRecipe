@@ -31,8 +31,31 @@ namespace HardGraft.Game.TownPlan
         IEnumerator Start() { if (!Application.isPlaying) yield break; var b = BuildAll(); while (b.MoveNext()) yield return null; }
         public void BuildNow() { var b = BuildAll(); while (b.MoveNext()) { } }
 
+        // ------------------------------------------------------------------------------------------------ what's really there
+        /// <summary>Which 64 m squares have their real houses (red) and trees (green) standing. A block stays until they do, so
+        /// arriving somewhere new, or outrunning the builders, never leaves a gap.</summary>
+        const int Side = 64; static readonly byte[] stands = new byte[Side * Side * 2]; static Texture2D map; static bool changed;
+        static readonly int StandsId = Shader.PropertyToID("_HGStands"), StandsAt = Shader.PropertyToID("_HGStandsAt");
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void NoneStand() { System.Array.Clear(stands, 0, stands.Length); changed = true; Shader.SetGlobalVector(StandsAt, Vector4.zero); }
+        public static void Stands(IWorldLayer layer, RectInt cell, bool there)
+        {
+            int c = layer is TownBuildings ? 0 : layer is TownTrees ? 1 : -1; if (c < 0) return;
+            int x = cell.xMin / Cells.Size + Side / 2, z = cell.yMin / Cells.Size + Side / 2; if (x < 0 || z < 0 || x >= Side || z >= Side) return;
+            stands[(z * Side + x) * 2 + c] = (byte)(there ? 255 : 0); changed = true;
+        }
+        static void ShowStands()
+        {
+            if (!changed) return; changed = false;
+            if (map == null) map = new Texture2D(Side, Side, TextureFormat.RG16, false, true) { name = "what stands", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = global::HardGraft.Game.Made.Kept };
+            map.SetPixelData(stands, 0); map.Apply(false, false);
+            Shader.SetGlobalTexture(StandsId, map); Shader.SetGlobalVector(StandsAt, new Vector4(-Side / 2 * Cells.Size, -Side / 2 * Cells.Size, 1f / Cells.Size, Side));
+        }
+        void OnDestroy() { if (Application.isPlaying) Shader.SetGlobalVector(StandsAt, Vector4.zero); }
+
         void LateUpdate()
         {
+            ShowStands();
             if (cam == null || !cam.isActiveAndEnabled) { cam = Camera.main; if (cam != null) See(cam); }
             if (areas == null) areas = FindAnyObjectByType<Areas.AreaRuntime>();
             bool show = areas == null || !areas.InInterior; if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
@@ -41,7 +64,7 @@ namespace HardGraft.Game.TownPlan
         public void See(Camera c)
         {
             float was = Mathf.Min(c.farClipPlane, real); var d = c.layerCullDistances; for (int i = 0; i < 32; i++) if (d[i] <= 0) d[i] = i == Layer ? 0 : was;
-            c.layerCullDistances = d; c.farClipPlane = Mathf.Max(c.farClipPlane, sight); c.cullingMask |= 1 << Layer;
+            ViewLimits.Set(d); c.layerCullDistances = d; c.farClipPlane = Mathf.Max(c.farClipPlane, sight); c.cullingMask |= 1 << Layer | ViewLimits.Mask;
         }
 
         // ------------------------------------------------------------------------------------------------ drawing

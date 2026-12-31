@@ -3,7 +3,7 @@ using UnityEngine;
 namespace HardGraft.Game.Cover
 {
     /// <summary>What stands by itself in the ground cover. The numbers index CoverMap.Cell.things.</summary>
-    public enum Lone { None, Bramble, Rock, Root, Reed, Rush, Lavender, Cranesbill, Hosta, Fern, Bedding, Rose, Foxglove, Cabbage, Leek, Potato, Beans, Mess, Count }
+    public enum Lone { None, Bramble, Rock, Root, Reed, Rush, Lavender, Cranesbill, Hosta, Fern, Bedding, Rose, Foxglove, Cabbage, Leek, Potato, Beans, Mess, Buddleia, Count }
 
     /// <summary>Planted things, modelled a plant at a time at life size: one for close to, one with fewer and broader pieces for further off. Petals marked for it take their colour plant by plant (Cover.shader).</summary>
     public static partial class CoverModels

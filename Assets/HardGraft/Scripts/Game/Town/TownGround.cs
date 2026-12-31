@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using HardGraft.Game.Streetscape;
 using HardGraft.Game.World;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -18,8 +19,8 @@ namespace HardGraft.Game.TownPlan
         public string Name => "town ground"; public int Order => 0; public float Radius => 380;
         public const float LandY = 0.0f, PlotY = 0.014f, TopY = 0.03f, PathY = 0.02f, WaterY = -0.75f, KerbWide = 0.15f, Fillet = 3.6f, HeadR = 7.5f;
         public static float RoadY => StreetGround.roadY;
-        static float KerbTop => StreetGround.roadY + StreetGround.kerbUpstand;
-        static float PaveY => KerbTop - 0.015f;
+        public static float KerbTop => StreetGround.roadY + StreetGround.kerbUpstand;
+        public static float PaveY => KerbTop - 0.015f;
 
         const int N = Cells.Size;
         // How far past (+) or inside (-) the edge of each thing a point is.
@@ -37,15 +38,16 @@ namespace HardGraft.Game.TownPlan
         readonly Poly rest = new Poly(), part = new Poly(), swap = new Poly(), after = new Poly();
         readonly Vector3[] pts = new Vector3[24];
 
-        public void Unload(RectInt cell) { }
+        public void Unload(RectInt cell) => StreetMap.Drop(cell);
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             var d = TownData.Load();
             if (d == null) yield break;
-            TownDistrict.Show(); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin));
+            TownDistrict.Show(); GroundMaterials.Kinds(); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin));
             bool water = false;
             for (int j = 0; j <= N; j++) { water |= Row(d, cell, j); if ((j & 3) == 3) yield return null; }
+            StreetMap.Put(cell);
             for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) kind[j * N + i] = (byte)d.KindAt(cell.xMin + i + 0.5f, cell.yMin + j + 0.5f);
             yield return null;
             for (int j = 0; j < N; j += 8) { for (int i = 0; i < N; i += 8) Block(d, cell, i, j, 8); yield return null; }
@@ -56,6 +58,7 @@ namespace HardGraft.Game.TownPlan
                 // Slabs, blocks and setts are laid square to the house, not to the compass.
                 if (what is "flags" or "block" or "patio" or "setts" && (q.b - q.a).sqrMagnitude > 0.01f) pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y, q.a, (q.b - q.a).normalized); else pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y); if ((++k & 31) == 0) yield return null; }
             yield return null;
+            Shortcuts(d, cell);
             Markings(d, cell);
             yield return null;
             pen.Finish("ground", parent, ShadowCastingMode.Off);
@@ -67,7 +70,7 @@ namespace HardGraft.Game.TownPlan
         bool Row(TownData d, RectInt cell, int j)
         {
             bool wet = false;
-            for (int i = 0; i <= N; i++) { ref var v = ref grid[j * (N + 1) + i]; Measure(d, cell, new Vector2(cell.xMin + i, cell.yMin + j), ref v); wet |= v.w < 0; }
+            for (int i = 0; i <= N; i++) { ref var v = ref grid[j * (N + 1) + i]; var p = new Vector2(cell.xMin + i, cell.yMin + j); Measure(d, cell, p, ref v); wet |= v.w < 0; StreetMap.Set(j * (N + 1) + i, v.c, back, Mathf.Min(v.l, v.f), v.c < 0.3f ? driven : Trodden(d, cell, p)); }
             return wet;
         }
 
@@ -85,8 +88,13 @@ namespace HardGraft.Game.TownPlan
             }
         }
 
+        /// <summary>From the last point measured: metres past the back of the pavement, whoever lays it, and how much is driven on the road there.</summary>
+        float back, driven;
+        static float Busyness(TownData.Cls c) => c switch { TownData.Cls.Main => 1f, TownData.Cls.Avenue => 0.85f, TownData.Cls.Game => 0.6f, TownData.Cls.Residential => 0.42f, _ => 0.2f };
+
         void Measure(TownData d, RectInt cell, Vector2 p, ref V o)
         {
+            driven = 0;
             int n = 0; Vector2 tangent = Vector2.right; float nearest = 99; bool strip = false;
             o.x = p.x; o.z = p.y; o.c = o.p = o.l = o.f = 99; o.drop = 0;
             foreach (int i in d.segsNear.In(cell))
@@ -97,6 +105,7 @@ namespace HardGraft.Game.TownPlan
                 if (s.cls == TownData.Cls.BackLane) { o.l = Mathf.Min(o.l, e); continue; }
                 if (s.cls == TownData.Cls.Footpath) { o.f = Mathf.Min(o.f, e); continue; }
                 if (e < nearest) { nearest = e; tangent = (g.b - g.a).normalized; }
+                if (e < 0.5f) driven = Mathf.Max(driven, Busyness(s.cls));
                 // Past the end of a street that joins another, it no longer shapes the corners.
                 bool past = (t < 0 && g.first && d.CarriesOn(g.street, false)) || (t > 1 && g.last && d.CarriesOn(g.street, true));
                 int k = 0; while (k < n && ids[k] != g.street) k++;
@@ -107,6 +116,7 @@ namespace HardGraft.Game.TownPlan
             for (int k = 0; k < n; k++) if (inside[k]) { o.c = o.c > 90 ? byStreet[k] : Round(o.c, byStreet[k], Fillet); }
             for (int k = 0; k < n; k++) { if (!inside[k]) o.c = Mathf.Min(o.c, byStreet[k]); o.p = Mathf.Min(o.p, byStreet[k] - paved[k]); }
             foreach (int i in d.nodesNear.In(cell)) if (d.nodes[i].kind == TownData.Node.TurningHead) { float r = (p - d.nodes[i].p).magnitude - HeadR; o.c = o.c > 90 ? r : Round(o.c, r, 6f); o.p = Mathf.Min(o.p, r - 1.8f); }
+            back = o.p;
             foreach (var s in d.strips) { var q = p - s.a; float along = Vector2.Dot(q, s.u); if (along < 0 || along > s.length) continue; if (Mathf.Abs(q.x * s.u.y - q.y * s.u.x) < s.half) { strip = true; break; } }
             if (strip) o.p = Mathf.Max(o.p, 0.01f);
             // Kerbs drop for drives, lanes and paths, over about a metre each side.
@@ -161,7 +171,7 @@ namespace HardGraft.Game.TownPlan
                 {
                     after.Copy(rest);
                     rest.Copy(part);
-                    if (Take(K)) Emit(TownMaterials.Kerb, K);
+                    if (Take(K)) { Footway(d, cell); Emit(TownMaterials.Kerb, K); }   // kerbstones run along their street
                     if (rest.n > 2) { part.Copy(rest); Emit(Footway(d, cell), P); }
                     rest.Copy(after);
                 }
@@ -192,20 +202,6 @@ namespace HardGraft.Game.TownPlan
             var p = Vector2.zero; for (int k = 0; k < part.n; k++) p += new Vector2(part.v[k].x, part.v[k].z); p /= part.n; float best = 1e9f; int street = -1; laid = Vector2.zero;
             foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out _) - s.w / 2; if (e < best - 0.01f) { best = e; street = g.street; laid = (g.b - g.a).normalized; laidFrom = g.a - laid * g.at + new Vector2(-laid.y, laid.x) * (s.w / 2 + 0.125f); } }
             return street < 0 || d.streets[street].cls == TownData.Cls.Game ? TownMaterials.Flags : TownMaterials.Get(TownDistrict.Footway(d, street));
-        }
-
-        /// <summary>Where the road has been dug up and made good: trenches along and across it, more in the rougher parts.</summary>
-        void Repairs(TownData d, RectInt cell, TownData.Edge e, float a0, float a1)
-        {
-            float w = d.streets[e.street].w / 2; var made = TownMaterials.Get("TarmacNew"); var old = TownMaterials.Get("TarmacOld"); int k = 0;
-            for (float t = a0 + 5; t < a1 - 9; t += 11 + TownBuildings.Hash(e.id * 97 + k, 5) % 13, k++)
-            {
-                var p = TownData.At(e.pts, e.along, t, out var u); if (!Cells.Owns(cell, new Vector3(p.x, 0, p.y))) continue;
-                uint h = (uint)TownBuildings.Hash(e.id * 97 + k, 11); if (h % 100 > 12 + 60 * TownDistrict.At(p).wear || ByZebra(d, cell, p)) continue;
-                var side = new Vector2(-u.y, u.x); var m = (h >> 7) % 3 == 0 ? old : made;
-                if ((h >> 10) % 4 == 0) { var c = p + side * (((h >> 12) & 1) == 0 ? w * 0.5f : -w * 0.5f); Line(cell, c - side * (w * 0.5f - 0.06f), c + side * (w * 0.5f - 0.06f), 0.55f + (h >> 13) % 5 * 0.08f, m, 0.003f); }
-                else { float off = ((h >> 12) % 100 / 100f - 0.5f) * (2 * w - 2.2f), len = 1.1f + (h >> 19) % 60 / 10f; var q = p + side * off; Line(cell, q, q + u * len, 0.6f + (h >> 25) % 8 * 0.11f, m, 0.003f); }
-            }
         }
 
         bool Any(int f) { for (int k = 0; k < rest.n; k++) if (rest.v[k].Get(f) < 0) return true; return false; }
@@ -271,7 +267,7 @@ namespace HardGraft.Game.TownPlan
         {
             int n = part.n; if (n < 3) return;
             for (int k = 0; k < n; k++) pts[k] = new Vector3(part.v[k].x, Height(f, part.v[k]), part.v[k].z);
-            if (f == P && laid != Vector2.zero) pen.Ground(m, pts, n, laidFrom, laid); else pen.Ground(m, pts, n);
+            if ((f == P || f == K) && laid != Vector2.zero) pen.Ground(m, pts, n, laidFrom, laid); else pen.Ground(m, pts, n);
             if (f == K)
             {
                 // The kerb's face, down to the road.
@@ -335,12 +331,90 @@ namespace HardGraft.Game.TownPlan
         }
         void Flat(Material m) { for (int k = 0; k < rest.n; k++) pts[k] = new Vector3(rest.v[k].x, LandY, rest.v[k].z); pen.Ground(m, pts, rest.n); }
 
+        // ------------------------------------------------------------------------------------------ where people cut the corner
+        /// <summary>A way worn over the grass between two paths, or from a path to the pavement: everybody goes that way but the plan.</summary>
+        struct Cut { public Vector2 a, m, b; public float half; }
+        static List<Cut> cuts; static TownData.Index cutsNear; static TownData cutsOf;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() { cuts = null; cutsNear = null; cutsOf = null; busyOf = null; }
+
+        static void FindCuts(TownData d)
+        {
+            if (cutsOf == d) return; cutsOf = d; cuts = new List<Cut>(); cutsNear = new TownData.Index();
+            var lines = new List<(Vector2[] p, float[] run, float w, Rect box)>();
+            void Track(Vector2[] p, float w)
+            {
+                if (p == null || p.Length < 2) return; var run = new float[p.Length]; Vector2 lo = p[0], hi = p[0];
+                for (int i = 1; i < p.Length; i++) { run[i] = run[i - 1] + (p[i] - p[i - 1]).magnitude; lo = Vector2.Min(lo, p[i]); hi = Vector2.Max(hi, p[i]); }
+                if (run[p.Length - 1] > 2) lines.Add((p, run, w, Rect.MinMaxRect(lo.x - 4, lo.y - 4, hi.x + 4, hi.y + 4)));
+            }
+            foreach (var p in d.paths) Track(p.pts, p.w);
+            foreach (var s in d.streets) if (s.cls == TownData.Cls.Footpath) Track(s.pts, s.w);
+            for (int i = 0; i < lines.Count; i++) foreach (bool end in new[] { false, true })
+            {
+                var (p, run, w, _) = lines[i]; float whole = run[run.Length - 1]; var at = end ? p[p.Length - 1] : p[0]; int seed = i * 2 + (end ? 1 : 0);
+                float R(uint k) => (TownBuildings.Hash(seed, k) >> 7 & 1023) / 1023f;
+                float reach = 3.6f + 3.4f * R(311); if (whole < reach + 1) continue; var from = TownData.At(p, run, end ? whole - reach : reach, out _);
+                for (int j = 0; j < lines.Count; j++)
+                {
+                    if (j == i || !lines[j].box.Contains(at)) continue; var (q, along, v, _) = lines[j]; float best = 1e9f, s = 0;
+                    for (int k = 1; k < q.Length; k++) { float r = TownData.SegDist(at, q[k - 1], q[k], out float t); if (r < best) { best = r; s = Mathf.Lerp(along[k - 1], along[k], Mathf.Clamp01(t)); } }
+                    float total = along[along.Length - 1]; if (best > (w + v) / 2 + 0.8f || (j < i && (s < 0.6f || s > total - 0.6f))) continue;   // two ends that meet: only once
+                    foreach (int way in new[] { -1, 1 }) { float to = s + way * reach; if (to < -0.1f || to > total + 0.1f || R((uint)(313 + way)) > 0.72f) continue; Add(from, at, TownData.At(q, along, to, out _), R(317)); }
+                }
+                // Out onto a pavement: cut across to it whichever way you're going.
+                foreach (int g in d.segsNear.In(Cells.At(new Vector3(at.x, 0, at.y))))
+                {
+                    var seg = d.segs[g]; var s = d.streets[seg.street]; if (s.cls is TownData.Cls.Footpath or TownData.Cls.BackLane) continue; float r = TownData.SegDist(at, seg.a, seg.b, out float t); if (t < 0 || t > 1 || r > s.Half + 1.2f) continue;
+                    var u = (seg.b - seg.a).normalized; var foot = seg.a + (seg.b - seg.a) * t; var side = new Vector2(-u.y, u.x); if (Vector2.Dot(from - foot, side) < 0) side = -side;
+                    foreach (int way in new[] { -1, 1 }) if (R((uint)(331 + way)) < 0.55f) Add(from, foot + side * s.Half, foot + side * (s.Half + 0.15f) + u * (way * reach), R(337)); break;
+                }
+            }
+            void Add(Vector2 a, Vector2 corner, Vector2 b, float r)
+            {
+                Vector2 x = a - corner, y = b - corner; if (x.sqrMagnitude < 4 || y.sqrMagnitude < 4) return; float turn = Vector2.Dot(x.normalized, y.normalized); if (turn > 0.85f || turn < -0.72f) return;
+                var mid = (a + b) / 2; var c = new Cut { a = a, b = b, m = mid + (corner - mid) * 0.22f, half = 0.32f + 0.24f * r };
+                for (int k = 1; k < 6; k++) { var p = Way(c, k / 6f); if (d.kinds[d.KindAt(p.x, p.y)] is not ("green" or "park" or "common" or "verge" or "churchyard" or "field" or "school" or "riverside" or "canalside")) return; }
+                // Nobody walks through a fence or a tree.
+                for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+                {
+                    var cell = Cells.At(new Vector3(mid.x + i * Cells.Size, 0, mid.y + j * Cells.Size));
+                    foreach (int k in d.boundsIn.In(cell)) if (Cross(a, b, d.bounds[k].a, d.bounds[k].b)) return;
+                    foreach (int k in d.itemsIn.In(cell)) if (TownData.SegDist(d.items[k].p, a, b, out _) < 0.75f) return;
+                }
+                cutsNear.Add(cuts.Count, Vector2.Min(a, b) - Vector2.one * 3, Vector2.Max(a, b) + Vector2.one * 3); cuts.Add(c);
+            }
+            static bool Cross(Vector2 a, Vector2 b, Vector2 c, Vector2 e) { float S(Vector2 o, Vector2 m, Vector2 n) => (m.x - o.x) * (n.y - o.y) - (m.y - o.y) * (n.x - o.x); return S(a, b, c) * S(a, b, e) < 0 && S(c, e, a) * S(c, e, b) < 0; }
+        }
+        static Vector2 Way(in Cut c, float t) { float u = 1 - t; return c.a * (u * u) + c.m * (2 * u * t) + c.b * (t * t); }
+
+        static float Trodden(TownData d, RectInt cell, Vector2 p)
+        {
+            FindCuts(d); float v = 0; foreach (int i in cutsNear.In(cell)) { var c = cuts[i]; float r = Mathf.Min(TownData.SegDist(p, c.a, c.m, out _), TownData.SegDist(p, c.m, c.b, out _)); v = Mathf.Max(v, 0.95f * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(c.half * 0.8f, c.half + 1.3f, r)))); } return v;
+        }
+        /// <summary>The worn ways themselves: short, thin grass with the mud coming through. Under any path they meet.</summary>
+        void Shortcuts(TownData d, RectInt cell)
+        {
+            FindCuts(d); var worn = TownMaterials.Get("GrassWorn"); const int n = 7;
+            foreach (int i in cutsNear.In(cell))
+            {
+                var c = cuts[i]; Vector2 p0 = default, l0 = default;
+                for (int k = 0; k <= n; k++)
+                {
+                    float t = k / (float)n; var p = Way(c, t); var u = (Way(c, Mathf.Min(1, t + 0.05f)) - Way(c, Mathf.Max(0, t - 0.05f))).normalized; float rag = (TownBuildings.Hash(i * 16 + k, 341) >> 7 & 255) / 255f; var l = new Vector2(-u.y, u.x) * (c.half * (0.75f + 0.5f * rag));
+                    var mid = (p + p0) / 2; if (k > 0 && Cells.Owns(cell, new Vector3(mid.x, 0, mid.y))) pen.Ground(worn, p0 + l0, p + l, p - l, p0 - l0, LandY + 0.010f);
+                    p0 = p; l0 = l;
+                }
+            }
+        }
+
         // ------------------------------------------------------------------------------------------ paint on the road
         void Line(RectInt cell, Vector2 a, Vector2 b, float wide, Material paint = null, float up = 0.009f)
         {
             var mid = (a + b) / 2; if (!Cells.Owns(cell, new Vector3(mid.x, 0, mid.y))) return;
-            var n = (b - a).normalized; n = new Vector2(-n.y, n.x) * (wide / 2);
-            pen.Ground(paint != null ? paint : TownMaterials.Paint, a + n, b + n, b - n, a - n, RoadY + up);
+            var n = (b - a).normalized; n = new Vector2(-n.y, n.x) * (wide / 2); float len = (b - a).magnitude, y = RoadY + up, k = 2 * Mathf.Round(wide * 100) + 0.1f; const float ruled = 30000;
+            // How far along it and across it, and how wide it is, for its shader to wear the edges of (Streetscape/RoadPaint.shader).
+            pen.Face(paint != null ? paint : TownMaterials.Paint, new Vector3(a.x - n.x, y, a.y - n.y), new Vector3(b.x - n.x, y, b.y - n.y), new Vector3(b.x + n.x, y, b.y + n.y), new Vector3(a.x + n.x, y, a.y + n.y), new Vector2(ruled, k), new Vector2(ruled + len, k), new Vector2(ruled + len, k + 1), new Vector2(ruled, k + 1));
         }
 
         // ---- double yellows: main roads, and avenues lined with shops and offices. The plan parks nobody there (Tools/Town/street.mjs busy).
@@ -385,13 +459,12 @@ namespace HardGraft.Game.TownPlan
                     if ((main || (hazard && left < 13)) && !ByZebra(d, cell, TownData.At(e.pts, e.along, t + mark / 2, out _))) { var p = TownData.At(e.pts, e.along, t, out _); var q = TownData.At(e.pts, e.along, Mathf.Min(a1 - 0.6f, t + mark), out _); if ((q - p).sqrMagnitude > 0.5f) Line(cell, p, q, 0.1f); }
                     t += mark + gap;
                 }
-                Repairs(d, cell, e, a0, a1);
                 if (Busy(d, e.street)) Yellows(d, cell, e, a0 + 0.4f, a1 - 0.4f);
                 GiveWay(d, cell, e, true); GiveWay(d, cell, e, false);
             }
             foreach (int i in d.zebrasNear.In(cell)) Zebra(d, cell, d.zebras[i]);
         }
-        static bool ByZebra(TownData d, RectInt cell, Vector2 p) { foreach (int i in d.zebrasNear.In(cell)) if ((d.zebras[i].p - p).sqrMagnitude < 11 * 11) return true; return false; }
+        internal static bool ByZebra(TownData d, RectInt cell, Vector2 p) { foreach (int i in d.zebrasNear.In(cell)) if ((d.zebras[i].p - p).sqrMagnitude < 11 * 11) return true; return false; }
         /// <summary>Black and white across the road, the give-way dashes before it, and the zig-zags where nobody may stop or overtake.</summary>
         void Zebra(TownData d, RectInt cell, in TownData.Zebra z)
         {
@@ -424,7 +497,7 @@ namespace HardGraft.Game.TownPlan
             return over;
         }
         /// <summary>How far from the junction's middle this road's own markings start.</summary>
-        static float Clear(TownData d, TownData.Edge e, bool atFrom)
+        internal static float Clear(TownData d, TownData.Edge e, bool atFrom)
         {
             var n = d.nodes[atFrom ? e.from : e.to]; float c = 0; int roads = 0;
             foreach (int k in n.edges) { var s = d.streets[d.edges[k].street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; roads++; if (d.edges[k].street != e.street) c = Mathf.Max(c, s.w / 2); }

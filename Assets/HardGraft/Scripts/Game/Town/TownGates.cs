@@ -175,12 +175,12 @@ namespace HardGraft.Game.TownPlan
         static ModelStock.Model Pier()
         {
             if (models.TryGetValue("pier", out var m) && m != null) return m; var p = new MeshPen(); p.Begin(Vector3.zero); var stone = TownMaterials.Get("Concrete"); var r = Vector3.right;
-            p.Box(stone, Vector3.zero, r, 0.48f, 0.18f, 0.48f); p.Box(stone, new Vector3(0, 0.18f, 0), r, 0.42f, 1.22f, 0.42f); p.Box(stone, new Vector3(0, 1.40f, 0), r, 0.52f, 0.09f, 0.52f); p.Box(stone, new Vector3(0, 1.49f, 0), r, 0.36f, 0.07f, 0.36f); return models["pier"] = p.Stock("pier", "gate");
+            p.Box(stone, Vector3.down * 0.22f, r, 0.48f, 0.40f, 0.48f); p.Box(stone, new Vector3(0, 0.18f, 0), r, 0.42f, 1.22f, 0.42f); p.Box(stone, new Vector3(0, 1.40f, 0), r, 0.52f, 0.09f, 0.52f); p.Box(stone, new Vector3(0, 1.49f, 0), r, 0.36f, 0.07f, 0.36f); return models["pier"] = p.Stock("pier", "gate");
         }
         static ModelStock.Model Post(Material mat, float w, float h)
         {
             string key = $"post {mat.name} {w:0.00} {h:0.00}"; if (models.TryGetValue(key, out var m) && m != null) return m;
-            var p = new MeshPen(); p.Begin(Vector3.zero); p.Box(mat, Vector3.zero, Vector3.right, w, h, w); return models[key] = p.Stock(key, "gate");
+            var p = new MeshPen(); p.Begin(Vector3.zero); p.Box(mat, Vector3.down * 0.22f, Vector3.right, w, h + 0.22f, w); return models[key] = p.Stock(key, "gate");   // well into the ground, so on a bank neither post hangs in the air
         }
 
         /// <summary>Open or shut one.</summary>

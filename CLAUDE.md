@@ -38,3 +38,6 @@ Agreed by Leeko, 27 Dec 2026. These replace any older branch rules in this repo.
 4. Tick off every file from both sides, so nothing is lost.
 5. Test in Unity on this PC, including dogs and people on hills and stairs, old saves, speed and a real built game.
 6. Leeko and Derek both play it. Only when both say yes does it go to `main`.
+
+## The look (Leeko, 31 Dec 2026)
+Read `Docs/AESTHETIC_DIRECTIVE.md` before making or changing anything that can be seen.

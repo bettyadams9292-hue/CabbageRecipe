@@ -3,7 +3,7 @@ using UnityEngine;
 namespace HardGraft.Game.TownPlan
 {
     /// <summary>
-    /// How each part of town is kept: by the sort of houses there. One small map of the whole town, read by the ground
+    /// How each part of town is kept: by the sort of houses there and by whose district it is (DistrictIdentity). One small map of the whole town, read by the ground
     /// shader (worn surfaces) and by whatever is scattered about (litter, weeds, graffiti).
     /// </summary>
     public static class TownDistrict
@@ -45,7 +45,8 @@ namespace HardGraft.Game.TownPlan
             {
                 var s = rest * 0.6f; float w = 0.6f;
                 for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) { int x = i + a, z = j + b; if (x < 0 || z < 0 || x >= gw || z >= gh) continue; float f = 1f / (1 + (a * a + b * b) * 1.5f); s += sum[z * gw + x] * f; w += n[z * gw + x] * f; }
-                map[j * gw + i] = s / w;
+                // The houses say half of it, the district the rest: a terrace in Saltmere isn't kept like one in Kirkgate. Less where nobody lives.
+                var q = DistrictIdentity.At(low + new Vector2((i + 0.5f) * Square, (j + 0.5f) * Square)); map[j * gw + i] = Color.Lerp(s / w, new Color(q.wear, q.litter, q.tags, q.green), 0.52f * Mathf.Clamp01((w - 0.2f) / 1.4f));
             }
             tex = new Texture2D(gw, gh, TextureFormat.RGBA32, false, true) { name = "town districts", hideFlags = global::HardGraft.Game.Made.Kept, wrapMode = TextureWrapMode.Clamp }; tex.SetPixels(map); tex.Apply(false, true);
         }
@@ -60,10 +61,10 @@ namespace HardGraft.Game.TownPlan
             return streetProf[street];
         }
         static string[] streetProf; static TownData streetsOf;
-        /// <summary>What a street's footways are laid with: estates have tarmac, older streets flags, the main shops blocks.</summary>
+        /// <summary>What a street's footways are laid with: its district's own choice, and for a road through several the old rule by its houses (estates have tarmac, older streets flags, the main shops blocks).</summary>
         public static string Footway(TownData d, int street)
         {
-            uint h = (uint)(street * 2654435761u) >> 16;
+            if (d.streets[street].cls is not (TownData.Cls.BackLane or TownData.Cls.Footpath) && DistrictIdentity.Own(d, street)) return DistrictIdentity.OfStreet(d, street).Footway(street); uint h = (uint)(street * 2654435761u) >> 16;
             return Street(d, street) switch { "postwar" => h % 10 < 7 ? "TarmacOld" : "Flags", "council" => h % 10 < 5 ? "TarmacOld" : "Flags", "modern" => h % 10 < 6 ? "Tarmac" : "BlockPaving", "interwar" => h % 10 < 3 ? "TarmacOld" : "Flags", "works" => h % 10 < 6 ? "TarmacOld" : "Concrete", "pitrow" => h % 10 < 4 ? "TarmacOld" : "Flags", "" => "TarmacOld", _ => "Flags" };
         }
 

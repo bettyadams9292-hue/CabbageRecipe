@@ -10,24 +10,47 @@ presented as player pictures. Full test only when movement, camera, collision or
 After each batch: pictures to Leeko, local commit, this file, straight on to the next.
 
 ## The brief now
-The master directive of 24 Dec 18:20. Above everything: never lose Hard Graft's visual identity. No model goes in without being looked
-at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
+**World transformation** (`Docs/prompts/world-transformation.md`, 31 Dec 2026). Start at `Docs/HARD_GRAFT_SOURCE_OF_TRUTH.md`. Check `Docs/CANON.md` before naming or writing anything a player can see. The master directive of 24 Dec still holds under it.
+Models: no model goes in without being looked at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
+
+**One agent only** (Leeko, 31 Dec 02:00): no subagents, focused batches, one short record. Stay on URP. Buildings: `Docs/BUILDING_REGISTER.md`.
+
+**The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
-0. **Vehicles, Car 1 first** (`Docs/prompts/vehicle-realism.md`, `vehicle-customisation.md`, `vehicle-fleet.md`; register `Docs/vehicles/FLEET.md`). **Nothing goes into the game until Leeko has approved that car**, and he is only asked once it is finished inside and out. Car 1 is in `Tools/Vehicles/Blender/vehicles.blend`; it is built by `Tools/Vehicles/workshop/make_hatch.py`. Next: render the lamps at night (`LIT=DRL,HEAD,TAIL python3 look.py nightf,nightr,beam,cockn 32 paint`; the brightened beam has not been seen on the car yet) and put right what shows, check under the boot floor and the unseen custom parts, a last comparison with the 20 reference photographs, then ask him. After approval: levels of detail, export, `Tools/Vehicles/unity-pending/VehicleCustomisation.cs` into Assets and compiled, the part that puts a car together from its configuration, a garage test, traffic.
-1. **World proportions and shopfronts** (`Docs/prompts/world-proportion.md`; register: `Docs/audit/PROPORTIONS.md`): batches 1 to 3 done. Left: each district's own palette, more signs of life, a close look at each street in turn.
-2. Ground overhaul: done but for a walk round it on foot when a gameplay test is next allowed.
-3. Netro left-overs: the depot's sidings, "Board the train" (the prompts stand at the doors underground but nothing answers them yet).
+**Now:** rebuild the buildings, most used first, from `Docs/BUILDING_REGISTER.md`; then the new types. After that: rerun the tour (memory and fps before/after, the 4.8 s hitch on the first leg, 40 frames with ground missing), rerun the indoor camera test (its last guard is untested), look at the lighting in the game, Hale House tidy, railing colours.
+Older list:
+Order and reasons: `Docs/audit/WORLD-AUDIT.md`.
+0. **Prove the white-screen repair**: refresh Unity, check it compiles and the shaders have no errors, run Hard Graft > Validation > Look for white screens. Wanted: broken pixels 0, no white patches in the wet pictures (`Logs/white`). The pictures starting `broken-` mark any left in pink: mend those models.
+1. Look at the streets without the extra boards (31 Dec change below); then blank fascias and the old front on offices `xxjwcyov`.
+2. Crash hunt: travel the whole map with memory recorded; memory under 6 GB.
+3. The rest of the audit's list.
+
+**Vehicles are paused** (Leeko, 31 Dec): `Docs/vehicles/VEHICLE_SYSTEM_HANDOVER.md`.
+Earlier left-overs: Netro depot sidings and "Board the train"; district palettes; signs of life.
 Derek is on GitHub's `derek` branch: people, dogs, fighting, bosses, their animation, sound, menus and controller. **Don't edit those, and
 don't bring his branch or `main` into `leeko` until he and Leeko decide to merge** (how: `CLAUDE.md`).
 
 ## Needed from Derek
-- Nothing yet.
+- Nothing. For him to use: `Floating.WaterAt(Vector3, out float height)` says whether somewhere is water and how high it is. The indoor camera (`CameraRig.cs`) now stays inside the walls.
 
 ## Shared files changed since the upload of 27 Dec 02:34
 - `.gitattributes`: line endings for the double-click files and scripts. Nothing else.
+- 31 Dec: `Assets/Settings/PC_RPAsset.asset` and `PC_Renderer.asset` (shadow distance and map, HDR grading, softer SSAO); `Scripts/Game/CameraRig.cs` (indoors only).
 
 ## Development log
+- **31 Dec 02:50, buildings rebuilt (r4 to r8), compiled, photographed in the editor by day and night, not played:**
+  - 5 models made again from real references (760 buildings in town): see the register. Clean geometry, 3 levels of detail, 12 shared surfaces, every house aged by where it stands. Front and back doors take their own colours.
+  - Outside: gutters on brackets, downpipes with swan necks, soil stacks with branches, boiler flues, overflows, yard steps.
+  - Windows, all over town (`LitWindow.shader`): furnished front rooms, bedrooms, kitchens, frosted bathrooms and halls; sun falling in; doubled reflections; painted, worn frames with horns and lifts. Each household draws its curtains in its own time at dusk (`_HGCurtains`, set in `BlockFront.Windows`); some rooms are lit only by the telly.
+- **31 Dec 02:00, world pass (six areas, before the one-agent rule), compiled, toured in the game:** district identities and landmarks, water, ground, plants and wind, lighting, memory watch and view limits, indoor camera. Tour after: finished, no crash, saves unchanged; peak 6,516 MB allocated (before 6,366); stops average 82 fps, travel 43. The stops moved between the two tours, so they can't be compared directly. Indoor camera: 197 of 114,264 views outside the building before, 0 after.
+- **31 Dec 01:30, world transformation begun; vehicles paused:**
+  - **White screens:** cause found with a new test (`PerfProbe.White.cs`): every view had 200 to 500 pixels with no valid colour, and the wet-road mirror spread them and burnt them white. Changed: safe normals in ten shaders, `Look/Keep.shader` cleans the kept picture, lower ceiling in `Mirror.hlsl`, camera protection and edge smoothing (`Render/PictureSafety.cs`). **Not compiled or tested yet: Unity was minimised.**
+  - **Signs** (Leeko: none above houses): `StreetBuilder.Solid` hung one board across any row where some buildings had no shopfront. Now only a business with no front of its own gets a board; flats, back doors and "NO ENTRY" get a small plate. **Not compiled or looked at.**
+  - The new shopfronts of 26 Dec are all still in: compared with that day's pictures.
+  - Leaves blowing about logged 162 errors in one play session: mended (`Blown.cs`), compiled.
+  - The project is URP, not HDRP as the brief says. Left alone; see the audit.
+  - Car 1: real doorways, new front pillars, amber indicators, lit switches, sat nav from the game's own map, Cali Labs FM 42.0. Saved in `Tools/Vehicles`; what has and hasn't been looked at is in the handover.
 - **27 Dec 03:15, the move to `leeko` (no game changes):**
   - `CLAUDE.md` holds the new rules. "Switch to leeko" (once) and "Save my work to GitHub" (end of every session) are in the project folder; what they do is in `Tools/Git`. Tested 36 ways on a pretend project here, **not yet run on this PC**.
   - Unity's Hard Graft > Audit > Save a local commit used to change the branch to `real-world-immersion`, which would have put old files back. It now saves only on `leeko` and never changes branch (`HandoverTools.cs`). **Not compiled yet**: Unity is closed.
@@ -253,6 +276,7 @@ don't bring his branch or `main` into `leeko` until he and Leeko decide to merge
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
+- The words on the new district boards are made up (e.g. "They dug it. We live on it"): `Docs/DISTRICT_VISUAL_IDENTITIES.md`. Are they all right?
 - **Corner shops:** 55 had no name, so they've been given one from the game's own lists. Shops that already had a name keep it. Pubs in the town get invented names (`Pubs` in `TownShopSigns.cs`): change any you like.
 - **The year:** sixty game days, no bare winter. A new game opens in late September; the trees are at their brightest around day 18. Change it in `Core/Season.cs` (`Year`, `Height`).
 - Most of the 30 staff indoors wear passer-by bodies, because only a few (Kez, Dodgy Del, Nails, Bev Okafor) have exported models of

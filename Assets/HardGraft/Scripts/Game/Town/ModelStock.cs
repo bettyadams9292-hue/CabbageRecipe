@@ -31,6 +31,8 @@ namespace HardGraft.Game.TownPlan
             if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.Has && !byId.ContainsKey(q.id)) byId[q.id] = q; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }
             m = new Model { id = id, entry = e, size = e.size };
+            // Made again: the same id and size, a clean mesh and the shared surfaces.
+            var anew = Rebuilt.Get(id); if (anew != null) { var old = e.prefab.GetComponentInChildren<MeshFilter>(true); if (anew.lodCount > 1 && old != null && old.sharedMesh != null && old.sharedMesh.lodCount > 1) anew.lodSelectionCurve = old.sharedMesh.lodSelectionCurve; m.size.y = ModelFix.Y(id, m.size.y); m.parts.Add(new Part { mesh = anew, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
             var norm = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale); var root = e.prefab.transform;
             foreach (var r in e.prefab.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -149,6 +151,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The same material as it looks after years outside (Look/Building.shader): next door never quite matches, walls are damp at the foot and streaked, roofs grow moss, and it all darkens in the rain.</summary>
         public static Material Outside(Material m, float age = 0.5f)
         {
+            if (m != null && m.IsKeywordEnabled("_KIT")) return Rebuilt.Coat(age);
             if (m == null || m.shader == null || m.shader.name != "Universal Render Pipeline/Lit" || m.IsKeywordEnabled("_ALPHATEST_ON") || m.renderQueue >= 2450) return m; if (aged.TryGetValue((m, age), out var a) && a != null) return a;
             if (building == null) building = Resources.Load<Shader>("Look/Building"); if (building == null) return m; if (noise == null) noise = TownMaterials.Grass.GetTexture("_Noise");
             a = new Material(building) { name = m.name + " outside", hideFlags = global::HardGraft.Game.Made.Kept, enableInstancing = true }; a.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); a.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); a.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); a.SetColor("_BaseColor", m.GetColor("_BaseColor"));

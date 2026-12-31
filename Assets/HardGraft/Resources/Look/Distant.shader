@@ -10,7 +10,7 @@ Shader "HardGraft/Distant"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             HLSLPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -21,10 +21,19 @@ Shader "HardGraft/Distant"
             struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float3 normalWS : TEXCOORD0; float2 uv : TEXCOORD1; };
 
             float _HGAutumn;
+            // Which 64 m squares have their real houses (r) and trees (g) up (TownHorizon.Stands); w is 0 when nobody says.
+            TEXTURE2D(_HGStands); float4 _HGStandsAt;
+            bool Folded(float3 anchor)
+            {
+                if (distance(anchor.xy, _WorldSpaceCameraPos.xz) >= anchor.z) return false;
+                if (_HGStandsAt.w < 1) return true;
+                int2 c = (int2)floor((anchor.xy - _HGStandsAt.xy) * _HGStandsAt.z); if (any(c < 0) || any(c >= (int)_HGStandsAt.w)) return true;
+                float2 there = LOAD_TEXTURE2D_LOD(_HGStands, c, 0).rg; return (anchor.z > 300 ? there.r : there.g) > 0.5;
+            }
             Varyings Vert(Attributes i)
             {
                 Varyings o = (Varyings)0;
-                o.positionCS = distance(i.anchor.xy, _WorldSpaceCameraPos.xz) < i.anchor.z ? float4(2, 2, 2, 1) : TransformWorldToHClip(TransformObjectToWorld(i.positionOS.xyz));
+                o.positionCS = Folded(i.anchor) ? float4(2, 2, 2, 1) : TransformWorldToHClip(TransformObjectToWorld(i.positionOS.xyz));
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.color = i.color; o.uv = i.uv;
                 // Trees turn with the ones near by (Look/Living.shader), each in its own week.
@@ -35,7 +44,7 @@ Shader "HardGraft/Distant"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                half3 n = normalize(i.normalWS), c = i.color.rgb;
+                half3 n = SafeNormalize(i.normalWS), c = i.color.rgb;
                 // Windows: one every 2.6 m along, 2.7 m up, fading out before they'd shimmer.
                 float2 at = i.uv / float2(2.6, 2.7), w = fwidth(at), f = abs(frac(at) - float2(0.5, 0.55));
                 half pane = (f.x < 0.19 && f.y < 0.25) ? 1 : 0; pane = lerp(pane, 0.19, saturate(max(w.x, w.y) * 2.5 - 0.4));

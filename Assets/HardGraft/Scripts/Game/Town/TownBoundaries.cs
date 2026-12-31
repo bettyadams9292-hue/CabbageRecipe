@@ -7,21 +7,60 @@ namespace HardGraft.Game.TownPlan
 {
     /// <summary>
     /// Every garden wall, fence, hedge and railing, drawn from the plan's own lines, so a boundary is exactly as long as the
-    /// plot it belongs to and meets its neighbour at the corner. One mesh a cell.
+    /// plot it belongs to and meets its neighbour at the corner. On a bank, brickwork and panels go down it in level steps, as
+    /// they're built; hedges, rails and mesh follow the ground. One mesh a cell for each.
     /// </summary>
-    public sealed class TownBoundaries : IWorldLayer
+    public sealed class TownBoundaries : IWorldLayer, ITrueHeight
     {
         public string Name => "town boundaries"; public int Order => 6; public float Radius => 230;
-        readonly MeshPen pen = new MeshPen();
+        /// <summary>What follows the ground, laid out flat and bent to it at the end; and what stands in level steps, drawn at its true height.</summary>
+        readonly MeshPen bent = new MeshPen(), level = new MeshPen(); MeshPen pen;
+        /// <summary>How high what's being drawn stands: 0 unless it's in steps.</summary>
+        float raise;
+        public TownBoundaries() { pen = bent; }
         public void Unload(RectInt cell) { }
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             var d = TownData.Load(); if (d == null) yield break;
-            pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); int n = 0;
+            var at = new Vector3(cell.xMin, 0, cell.yMin); pen = bent; raise = 0; bent.Begin(at); level.Begin(at); int n = 0;
             foreach (int i in d.boundsIn.In(cell)) { Draw(d, d.bounds[i], i); if ((++n & 15) == 0) yield return null; }
             yield return null;
-            pen.Finish("boundaries", parent, ShadowCastingMode.On);
+            pen = bent; raise = 0; bent.Finish("boundaries", parent, ShadowCastingMode.On, true, Matrix4x4.Translate(at)); yield return null; level.Finish("boundaries, stepped", parent, ShadowCastingMode.On);
+        }
+
+        /// <summary>How many steps a run goes down its bank in, a bay to a step; 0 where the ground's near enough level to follow.</summary>
+        static int Steps(in TownData.Bound b, string kind, float len)
+        {
+            float bay = kind switch { "wall" or "villa" or "lowwall" => 2.4f, "dwarf" => 2.4f, "fence" => 1.83f, "palisade" => 2.75f, "picket" => 1.8f, _ => 0 }; if (bay == 0 || len < 0.9f) return 0; float drop = Mathf.Abs(Land.At(b.a.x, b.a.y) - Land.At(b.b.x, b.b.y)); if (drop < 0.07f || drop < len * 0.022f) return 0;
+            // A steeper bank wants shorter bays, so no step is much over a foot.
+            return Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(len / bay), Mathf.CeilToInt(drop / 0.32f)), 1, 240);
+        }
+        /// <summary>A run in level bays, each topped off to a whole course of brick, its foot in the ground at the low end.</summary>
+        void Stepped(TownData d, in TownData.Bound b, string kind, float len, Vector3 u, float u0, uint seed, int id, int n)
+        {
+            pen = level; float seg = len / n, was = float.MinValue; bool saddle = kind == "wall" && b.h > 1.34f && (b.plot < 0 || Hash(d.plots[b.plot].street, 9) % 5 < 3);
+            for (int k = 0; k <= n; k++)
+            {
+                var p = Vector2.Lerp(b.a, b.b, k / (float)n); float g0 = Land.At(p.x, p.y), top = was, low = g0 - 0.10f, h = 0; Vector2 q = p;
+                if (k < n) { q = Vector2.Lerp(b.a, b.b, (k + 1f) / n); float g1 = Land.At(q.x, q.y); low = Mathf.Min(g0, g1) - 0.10f; top = Mathf.Round((g0 + g1) / 2 / 0.075f) * 0.075f + b.h; h = top - low + 0.06f; }
+                // The post at each joint goes up to the higher bay.
+                float post = Mathf.Max(top, was), foot = g0 - 0.25f; var stand = new Vector3(p.x, foot, p.y);
+                if (kind == "fence") { bool concrete = seed % 5 < 2; pen.Box(concrete ? TownMaterials.Concrete : TownMaterials.Get(seed % 3 == 0 ? "BoardsDark" : "Boards"), stand, u, 0.1f, post + 0.05f - foot, 0.1f); }
+                else if (kind == "palisade") pen.Box(TownMaterials.Get("Steel"), stand, u, 0.07f, post - 0.1f - foot, 0.07f); else if (kind == "picket") pen.Box(TownMaterials.Get("White"), stand, u, 0.075f, post - foot, 0.075f);
+                if (k == n) break; was = top; raise = low; var mid = new Vector3((p.x + q.x) / 2, low - 0.06f, (p.y + q.y) / 2); float u1 = u0 + seg * k; bool first = k == 0, last = k == n - 1;
+                switch (kind)
+                {
+                    case "wall": Wall(Brick(d, b.plot), mid, u, seg, h, 0.22f, u1, 0.05f, saddle, first, last, low - 0.06f); break;
+                    case "villa": Wall(TownMaterials.Get("BrickRed"), mid, u, seg, h, 0.33f, u1, 0.09f, false, first, last, low - 0.06f); break;
+                    case "lowwall": Wall(Brick(d, b.plot), mid, u, seg, h, 0.22f, u1, 0.06f, false, first, last, low - 0.06f); if (len > 1.5f && b.plot >= 0) { if (first) Pier(Brick(d, b.plot), b.a, u, 1, h, seed); if (last) Pier(Brick(d, b.plot), b.b, u, -1, h, seed); } break;
+                    case "dwarf": { float wall = 0.42f + h - b.h - 0.06f; Wall(Brick(d, b.plot), mid, u, seg, wall, 0.22f, u1, 0.05f, false, first, last, low - 0.06f); Panel(TownMaterials.Get("Railing"), mid + Vector3.up * (wall + 0.05f), u, seg, h - wall - 0.05f, 1.2f, 1.2f, u1); break; }
+                    case "fence": Fence(p, mid, u, seg, h, u1, seed, k); break;
+                    case "palisade": Panel(TownMaterials.Get("Palisade"), mid, u, seg, h, 1.55f, 1.55f, u1); break;
+                    case "picket": Panel(TownMaterials.Get("Picket"), mid, u, seg, h / 0.8f, 1.2f, 1.2f, u1); break;
+                }
+            }
+            pen = bent; raise = 0;
         }
 
         /// <summary>A length of wall or fence for a street that isn't in the plan, drawn just as the town's are, in the parent's own measure.</summary>
@@ -49,7 +88,7 @@ namespace HardGraft.Game.TownPlan
         }
 
         static uint Hash(int a, uint b) => Traffic.VehicleLibrary.Hash((uint)a, b);
-        static Vector3 W(Vector2 p, float y) => new Vector3(p.x, y, p.y);
+        Vector3 W(Vector2 p, float y) => new Vector3(p.x, y + raise, p.y);
 
         /// <summary>The brick a plot's walls are built of: a street's houses share one.</summary>
         public static Material Brick(TownData d, int plot)
@@ -67,6 +106,7 @@ namespace HardGraft.Game.TownPlan
         {
             var line = b.b - b.a; float len = line.magnitude; if (len < 0.05f) return;
             var u = new Vector3(line.x / len, 0, line.y / len); var mid = W((b.a + b.b) / 2, -0.06f); float h = b.h + 0.06f, u0 = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? b.a.x : b.a.y; uint seed = Hash(b.plot, 7);
+            int steps = Steps(b, d.boundKinds[b.kind], len); if (steps > 0) { Stepped(d, b, d.boundKinds[b.kind], len, u, u0, seed, i, steps); return; }
             switch (d.boundKinds[b.kind])
             {
                 case "wall": Wall(Brick(d, b.plot), mid, u, len, h, 0.22f, u0, 0.05f, h > 1.4f && (b.plot < 0 || Hash(d.plots[b.plot].street, 9) % 5 < 3)); break;
@@ -91,23 +131,37 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>A garden fence as they're sold: close boards on rails, or lapped or hit-and-miss panels between posts, all standing on a gravel board.</summary>
-        void Fence(Vector2 a, Vector3 mid, Vector3 u, float len, float h, float u0, uint seed)
+        void Fence(Vector2 a, Vector3 mid, Vector3 u, float len, float h, float u0, uint seed, int bay = -1)
         {
             uint sort = Hash((int)(seed & 0xffff), 13) % 10; bool dark = seed % 3 == 0, concrete = seed % 5 < 2; var wood = TownMaterials.Get(dark ? "BoardsDark" : "Boards"); var side = Vector3.Cross(Vector3.up, u); float foot = 0.06f + (concrete ? 0.22f : 0.15f); var up = Vector3.up;
-            Posts(concrete ? TownMaterials.Concrete : wood, a, u, len, h + 0.05f, 0.1f, 1.83f); pen.Box(concrete ? TownMaterials.Concrete : wood, mid, u, len, foot, 0.05f, u0, true, false);
+            if (bay < 0) Posts(concrete ? TownMaterials.Concrete : wood, a, u, len, h + 0.05f, 0.1f, 1.83f); pen.Box(concrete ? TownMaterials.Concrete : wood, mid, u, len, foot, 0.05f, u0, true, false);
             if (sort < 5 || h < 1.2f)
             {
                 pen.Box(wood, mid + up * foot, u, len, h - foot, 0.03f, u0, true, false); pen.Box(wood, mid + up * h, u, len, 0.03f, 0.075f, u0);
-                foreach (float y in new[] { 0.18f, 0.52f, 0.86f }) pen.Box(wood, mid + side * 0.028f + up * (foot + (h - foot) * y - 0.04f), u, len, 0.075f, 0.034f, u0, false); return;
+                foreach (float y in new[] { 0.18f, 0.52f, 0.86f }) pen.Box(wood, mid + side * 0.028f + up * (foot + (h - foot) * y - 0.04f), u, len, 0.075f, 0.034f, u0, false);
+                // Boards that rotted or got kicked in, and what went up in their place: new ones, not yet gone grey.
+                for (int i = 0, m = Mathf.Max(1, Mathf.RoundToInt(len / 1.83f)); i < m; i++)
+                {
+                    uint r = Hash((int)(seed & 0xffff) * 53 + i + Mathf.Max(0, bay), 29); if (r % 100 >= Mending(mid)) continue; int boards = 1 + (int)((r >> 8) % 4); float x = len * (i + 0.2f + 0.6f * ((r >> 12) % 64 / 64f)) / m - len / 2; if (Mathf.Abs(x) > len / 2 - 0.35f) continue;
+                    pen.Box(Fresh("Boards"), mid + u * x + up * (foot - 0.02f), u, boards * 0.125f, h - foot - 0.015f + (r >> 18) % 32 * 0.0014f, 0.040f, x);
+                }
+                return;
             }
             var panel = ModelStock.Tint(TownMaterials.Get(sort < 8 ? "FenceWaney" : "FenceHitMiss"), dark ? new Color(0.60f, 0.52f, 0.46f) : seed % 7 < 3 ? new Color(0.86f, 0.84f, 0.80f) : Color.white); int n = Mathf.Max(1, Mathf.RoundToInt(len / 1.83f)); var o = W(a, -0.06f);
             for (int i = 0; i < n; i++)
             {
                 // Each panel sits square between its posts, now and then a finger out of line.
-                float sag = (Hash((int)(seed & 0xffff) + i, 17) % 100 / 100f - 0.5f) * 0.03f; Vector3 p = o + u * (len * i / n + 0.05f) + up * foot, q = o + u * (len * (i + 1) / n - 0.05f) + up * foot, t = up * (h - foot - 0.02f + sag), s = side * 0.022f;
-                pen.Face(panel, q + s, p + s, p + s + t, q + s + t, new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1)); pen.Face(panel, p - s, q - s, q - s + t, p - s + t, new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1)); pen.Box(wood, (p + q) / 2 + t, u, (q - p).magnitude, 0.022f, 0.06f, u0);
+                uint r = Hash((int)(seed & 0xffff) + i + Mathf.Max(0, bay), 17); float sag = (r % 100 / 100f - 0.5f) * 0.03f; bool mended = (r >> 8) % 100 < Mending(mid), slack = !mended && (r >> 16) % 100 < Mending(mid) * 0.7f; Vector3 p = o + u * (len * i / n + 0.05f) + up * foot, q = o + u * (len * (i + 1) / n - 0.05f) + up * foot, t = up * (h - foot - 0.02f + sag), s = side * 0.022f; var sheet = mended ? Fresh(sort < 8 ? "FenceWaney" : "FenceHitMiss") : panel;
+                // One that's come loose leans out from its posts; one that blew down last winter has been replaced and shows it.
+                if (slack) t += side * (((r >> 24) & 1) == 0 ? 0.11f : -0.11f) + u * 0.02f;
+                pen.Face(sheet, q + s, p + s, p + s + t, q + s + t, new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1)); pen.Face(sheet, p - s, q - s, q - s + t, p - s + t, new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1)); pen.Box(wood, (p + q) / 2 + t, u, (q - p).magnitude, 0.022f, 0.06f, u0);
             }
         }
+
+        /// <summary>How many panels in a hundred have had something happen to them, by how the district's kept.</summary>
+        static float Mending(Vector3 at) { float w = TownDistrict.At(new Vector2(at.x, at.z)).wear; return 2 + 13 * w; }
+        /// <summary>The same timber, new.</summary>
+        static Material Fresh(string of) => ModelStock.Tint(TownMaterials.Get(of), new Color(1.42f, 1.22f, 0.92f));
 
         /// <summary>A brick pier at the end of a front wall, with its cap.</summary>
         void Pier(Material brick, Vector2 end, Vector3 u, int inward, float h, uint seed)
@@ -123,16 +177,18 @@ namespace HardGraft.Game.TownPlan
             for (int k = 0; k < n; k++) { uint r = Hash(id * 977 + k, 19); float tall = (k & 1) == 0 ? 0.20f : 0.13f; tall += r % 100 * 0.0006f; pen.Box(TownMaterials.Stone, a + u * (len * (k + 0.5f) / n) + side * ((r >> 8) % 100 * 0.0004f - 0.02f), Quaternion.Euler(0, (r >> 15) % 100 * 0.10f - 5, 0) * u, len / n * 0.90f, tall, 0.30f + (r >> 20) % 100 * 0.0008f, r % 9 * 0.31f); }
         }
 
-        void Wall(Material m, Vector3 mid, Vector3 u, float len, float h, float thick, float u0, float cope, bool saddle = false)
+        void Wall(Material m, Vector3 mid, Vector3 u, float len, float h, float thick, float u0, float cope, bool saddle = false, bool first = true, bool last = true, float v0 = 0)
         {
+            // Past the corner at each end of the run, so two walls close it; a bay in the middle of one stops where the next begins. Courses are counted from v0.
+            float over = thick * 0.49f; mid += u * (((last ? over : 0) - (first ? over : 0)) / 2); if (first && v0 != 0) u0 -= over; len += (first ? over : 0) + (last ? over : 0); float lip = (first ? 0.025f : 0) + (last ? 0.025f : 0); var ledge = mid + u * ((last ? 0.0125f : 0) - (first ? 0.0125f : 0));   // the coping stands out a little past the ends
             if (saddle)
             {
                 // Saddle coping, sloped both ways to throw the rain off, as on back yards.
-                pen.Box(m, mid, u, len + thick * 0.98f, h - 0.10f, thick, u0, true, false); float L = len + thick * 0.98f + 0.05f, k = thick / 2 + 0.035f; var side = Vector3.Cross(Vector3.up, u) * k; var e = u * (L / 2); var foot = mid + Vector3.up * (h - 0.10f); var lip = Vector3.up * 0.045f; var top = Vector3.up * 0.115f; var c = TownMaterials.Concrete;
-                pen.Box(c, foot, u, L, 0.045f, k * 2, u0, true, false); pen.Face(c, foot + e - side + lip, foot - e - side + lip, foot - e + top, foot + e + top, u0, 0); pen.Face(c, foot - e + side + lip, foot + e + side + lip, foot + e + top, foot - e + top, u0, 0); pen.Face(c, foot - e - side + lip, foot - e + side + lip, foot - e + top, foot - e + top); pen.Face(c, foot + e + side + lip, foot + e - side + lip, foot + e + top, foot + e + top); return;
+                pen.Box(m, mid, u, len, h - 0.10f, thick, u0, true, false, v0); float L = len + lip, k = thick / 2 + 0.035f; var side = Vector3.Cross(Vector3.up, u) * k; var e = u * (L / 2); var foot = ledge + Vector3.up * (h - 0.10f); var rim = Vector3.up * 0.045f; var top = Vector3.up * 0.115f; var c = TownMaterials.Concrete;
+                pen.Box(c, foot, u, L, 0.045f, k * 2, u0, true, false); pen.Face(c, foot + e - side + rim, foot - e - side + rim, foot - e + top, foot + e + top, u0, 0); pen.Face(c, foot - e + side + rim, foot + e + side + rim, foot + e + top, foot - e + top, u0, 0); pen.Face(c, foot - e - side + rim, foot - e + side + rim, foot - e + top, foot - e + top); pen.Face(c, foot + e + side + rim, foot + e - side + rim, foot + e + top, foot + e + top); return;
             }
-            pen.Box(m, mid, u, len + thick * 0.98f, h - cope, thick, u0, true, false);   // past the corner, so two walls close it
-            pen.Box(TownMaterials.Concrete, mid + Vector3.up * (h - cope), u, len + thick * 0.98f + 0.05f, cope, thick + 0.07f, u0);
+            pen.Box(m, mid, u, len, h - cope, thick, u0, true, false, v0);
+            pen.Box(TownMaterials.Concrete, ledge + Vector3.up * (h - cope), u, len + lip, cope, thick + 0.07f, u0);
         }
 
         /// <summary>A see-through sheet (railings, pickets, mesh): <paramref name="vh"/> is how much of the picture's height it shows, in its own metres.</summary>
@@ -186,8 +242,8 @@ namespace HardGraft.Game.TownPlan
             var last = new Vector3[S]; var now = new Vector3[S];
             for (int i = 0; i <= n; i++)
             {
-                var c = o + u * (len * i / n);
-                for (int k = 0; k < S; k++) { float g = k == 0 || k == S - 1 ? 0 : Bump(c, k) * 0.13f; now[k] = c + side * (Section[k].x * (1 + g)) + Vector3.up * (Section[k].y * h * (1 + g * 0.6f)); }
+                var c = o + u * (len * i / n); float rough = 0.07f + 0.30f * TownDistrict.At(new Vector2(c.x, c.z)).wear;   // clipped square where people see to it, shaggy where they don't
+                for (int k = 0; k < S; k++) { float g = k == 0 || k == S - 1 ? 0 : Bump(c, k) * rough; now[k] = c + side * (Section[k].x * (1 + g)) + Vector3.up * (Section[k].y * h * (1 + g * 0.6f)); }
                 if (i > 0)
                 {
                     float x0 = len * (i - 1) / n, x1 = len * i / n, v = 0;

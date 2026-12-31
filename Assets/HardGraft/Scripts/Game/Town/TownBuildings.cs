@@ -30,28 +30,13 @@ namespace HardGraft.Game.TownPlan
             {
                 var p = d.plots[i]; if (p.half == 2) continue;   // the other half of the pair before it
                 string id = d.models[p.model];
-                if (Drawn(id)) { Works(d, p, id == "unit"); Footing(d, p, id); drew = true; yield return null; continue; }
+                if (Drawn(id)) { Works(d, p, id == "unit"); drew = true; yield return null; continue; }
                 var m = ModelStock.Get(id); if (m == null) continue;
                 var tone = Tones[Hash(p.half == 0 ? p.row : p.seed, 11) % (uint)Tones.Length];
-                ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On, 0, ModelStock.Age(d.profs[p.prof], id)); drew |= Footing(d, p, id);
+                ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On, 0, ModelStock.Age(d.profs[p.prof], id));
                 yield return null;
             }
             if (drew) pen.Finish("works", parent, ShadowCastingMode.On);
-        }
-
-        /// <summary>On a slope a house stands on its footings: brick below the floor where the ground falls away, and steps up to each front door.</summary>
-        bool Footing(TownData d, TownData.Plot p, string id)
-        {
-            var pad = Land.PadOf(d, p); float drop = pad.up - pad.low; if (drop < 0.05f) return false; var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, 0, p.house.y); var r = turn * Vector3.right; float front = pad.hz - 0.45f; bool works = Drawn(id);
-            TownNumbers.Places().TryGetValue(id, out var doors); if (works) front = pad.hz - 0.02f; else if (doors != null && doors.Count > 0) { front = 0; foreach (var q in doors) front = Mathf.Max(front, q.at.z); front = Mathf.Clamp(front - 0.03f, pad.hz * 0.4f, pad.hz); }
-            float back = pad.hz - (works ? 0.02f : 0.4f), side = pad.hx - (works ? 0.02f : 0.10f); pen.Box(works ? TownBoundaries.Brick(d, p.id) : TownMaterials.Get("BrickSoot"), o + turn * new Vector3(0, -drop - 0.3f, (front - back) / 2), r, side * 2, drop + 0.31f, front + back);
-            if (works || doors == null) return true; var stone = TownMaterials.Get("Concrete");
-            foreach (var q in doors)
-            {
-                var at = o + turn * new Vector3(q.doorX, 0, q.at.z + 0.5f); float rise = pad.up - Land.At(at.x, at.z); if (rise < 0.13f) continue; int n = Mathf.Min(9, Mathf.CeilToInt(rise / 0.175f));
-                for (int k = 0; k < n; k++) pen.Box(stone, o + turn * new Vector3(q.doorX, -rise - 0.3f, q.at.z + 0.42f / 2 + k * 0.29f), r, 1.15f, rise + 0.3f - k * rise / n + 0.02f, k == 0 ? 0.46f : 0.30f);
-            }
-            return true;
         }
 
         // ------------------------------------------------------------------------------------------ works units
@@ -130,5 +115,91 @@ namespace HardGraft.Game.TownPlan
             }
             Fittings(P, turn, h, small, W, D, eave, ridge, trim);
         }
+    }
+
+    /// <summary>
+    /// What a building stands on where the ground falls away. Its floor is level with the highest ground at its walls (World/Land.cs), so downhill there's a gap: it's filled here
+    /// with a brick plinth that follows the line of the walls, bays and all, under a stone course; deeper down the wall thickens on to a second footing. Steps go up to
+    /// each front door as far as the ground is below it, with a handrail where it's high. Drawn at true heights: a house in a terrace is never mixed up with next door's.
+    /// </summary>
+    public sealed class TownFootings : IWorldLayer, ITrueHeight
+    {
+        public string Name => "town footings"; public int Order => 11; public float Radius => 380;
+        public void Unload(RectInt cell) { }
+        readonly MeshPen pen = new MeshPen(); readonly List<Vector2> line = new List<Vector2>(), wide = new List<Vector2>();
+        const float Second = 0.62f;   // how far down the wall thickens
+
+        public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
+        {
+            var d = TownData.Load(); if (d == null) yield break; pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool any = false; int n = 0;
+            foreach (int i in d.plotsIn.In(cell))
+            {
+                var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model]; bool works = TownBuildings.Drawn(id); var pad = Land.PadOf(d, p); var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, pad.up + 0.01f, p.house.y); line.Clear();
+                if (!works) { if (ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; line.AddRange(s.foot); }
+                if (line.Count < 4) { float x = pad.hx - (works ? 0 : 0.10f), z = pad.hz - (works ? 0 : 0.40f); line.Clear(); line.Add(new Vector2(-x, z)); line.Add(new Vector2(x, z)); line.Add(new Vector2(x, -z)); line.Add(new Vector2(-x, -z)); }
+                any |= Plinth(works ? TownBoundaries.Brick(d, p.id) : Foundation(d.profs[p.prof]), o, turn); if (!works) any |= Steps(d, p, id, o, turn); if ((++n & 7) == 0) yield return null;
+            }
+            if (any) pen.Finish("footings", parent, ShadowCastingMode.On);
+        }
+        /// <summary>Sooty brick under the old streets and the shops, a harder red or a buff one under the estates.</summary>
+        static Material Foundation(string prof) => TownMaterials.Get(prof switch { "postwar" or "council" => "BrickBuff", "modern" or "interwar" or "villa" or "edwardian" => "BrickRed", _ => "BrickSoot" });
+
+        bool Plinth(Material brick, Vector3 o, Quaternion turn)
+        {
+            Vector3 P(Vector2 q, float y) { var w = o + turn * new Vector3(q.x, 0, q.y); w.y = y; return w; }
+            float low = o.y; foreach (var q in line) { var w = P(q, 0); low = Mathf.Min(low, Land.At(w.x, w.z)); } if (o.y - low < 0.05f) return false;
+            var stone = TownMaterials.Get("Concrete"); float run = 0; bool drew = false; bool deep = o.y - low > Second + 0.12f;
+            Course(0.035f, o.y, deep ? o.y - Second : low - 0.35f, 0.035f); if (deep) Course(0.115f, o.y - Second, low - 0.35f, 0.075f); return drew;
+
+            // One thickness of wall right round, with a chamfered stone course on its top edge.
+            void Course(float out_, float top, float to, float band)
+            {
+                Spread(out_); int n = line.Count; run = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    int k = (i + 1) % n; Vector2 a = wide[i], b = wide[k]; float len = (b - a).magnitude; if (len < 0.01f) continue; Vector3 wa = P(a, 0), wb = P(b, 0); float at = run; run += len;
+                    // Nothing to see where the ground comes up to it all along.
+                    float ga = Land.At(wa.x, wa.z), gb = Land.At(wb.x, wb.z), gm = Land.At((wa.x + wb.x) / 2, (wa.z + wb.z) / 2), least = Mathf.Min(ga, Mathf.Min(gb, gm)); if (least > top - 0.02f) continue; float foot = Mathf.Max(to, least - 0.30f); drew = true;
+                    float y1 = top - band; if (y1 > foot) pen.Face(brick, P(b, foot), P(a, foot), P(a, y1), P(b, y1), new Vector2(at + len, foot - o.y + 40), new Vector2(at, foot - o.y + 40), new Vector2(at, y1 - o.y + 40), new Vector2(at + len, y1 - o.y + 40));
+                    // The course on top: its face a little proud, and a slope back in to the wall over it.
+                    Vector2 inn = line[i], inn2 = line[k], u = (b - a) / len, off = new Vector2(-u.y, u.x) * 0.014f; float y0 = Mathf.Max(foot, y1 - 0.02f);
+                    pen.Face(stone, P(b + off, y0), P(a + off, y0), P(a + off, top - band * 0.45f), P(b + off, top - band * 0.45f), at, 0); pen.Face(stone, P(b + off, top - band * 0.45f), P(a + off, top - band * 0.45f), P(inn, top), P(inn2, top), at, 0.1f); pen.Face(stone, P(b, y0), P(a, y0), P(a + off, y0), P(b + off, y0), at, 0.2f);
+                }
+            }
+        }
+        /// <summary>The line of the foot moved outwards.</summary>
+        void Spread(float by)
+        {
+            wide.Clear(); int n = line.Count; for (int i = 0; i < n; i++)
+            {
+                Vector2 a = line[(i + n - 1) % n], b = line[i], c = line[(i + 1) % n], u = (b - a).normalized, v = (c - b).normalized, p = new Vector2(-u.y, u.x), q = new Vector2(-v.y, v.x), m = p + q; if (m.sqrMagnitude < 0.05f) { wide.Add(b + q * by); continue; } m.Normalize(); wide.Add(b + m * (by / Mathf.Max(0.55f, Vector2.Dot(m, q))));
+            }
+        }
+
+        bool Steps(TownData d, TownData.Plot p, string id, Vector3 o, Quaternion turn)
+        {
+            if (!TownNumbers.Places().TryGetValue(id, out var doors)) return false; var stone = TownMaterials.Get("Concrete"); var iron = TownMaterials.Get("DarkIron"); var r = turn * Vector3.right; var out_ = turn * Vector3.forward; bool any = false; float half = ModelFix.Shop(id, out var shop) && shop.stone ? 1.0f : 0.575f;
+            foreach (var q in doors)
+            {
+                float z0 = q.at.z; if (ModelFix.Shop(id)) z0 = shop.wall + 0.08f; Vector3 W(float x, float z) => o + turn * new Vector3(q.doorX + x, 0, z);
+                // How many it takes depends on how far out the last one lands.
+                const float go = 0.29f, first = 0.42f; int n = 0; float rise = 0; for (int tries = 0; tries < 4; tries++) { var at = W(0, z0 + first + n * go); rise = o.y - Land.At(at.x, at.z); int need = rise < 0.13f ? 0 : Mathf.Min(10, Mathf.CeilToInt(rise / 0.175f)); if (need == n) break; n = need; } if (n == 0 || rise < 0.05f) continue; any = true;
+                for (int k = 0; k < n; k++)
+                {
+                    // Each a slab with a rounded nose, standing on brick.
+                    float top = o.y + 0.01f - k * rise / n, z = k == 0 ? z0 + first / 2 : z0 + first + (k - 0.5f) * go, deep = k == 0 ? first + 0.02f : go + 0.02f; var c = W(0, z); c.y = o.y - rise - 0.35f; pen.Box(TownMaterials.Get("BrickSoot"), c, r, half * 2 - 0.05f, top - 0.055f - c.y, deep, 0, true, false); c = W(0, z + 0.012f); c.y = top - 0.055f; pen.Soft(stone, c, r, half * 2, 0.055f, deep + 0.024f);
+                }
+                if (rise < 0.50f) continue; float reach = first + (n - 1) * go;
+                // A rail to hold: one side, or both where it is a proper climb.
+                foreach (int s in new[] { -1, 1 })
+                {
+                    var c = W(s * (half + 0.06f), z0 + reach / 2); var foot = W(s * (half + 0.06f), z0 + reach); foot.y = o.y - rise; var head = W(s * (half + 0.06f), z0 + 0.10f); head.y = o.y; var up = Vector3.up * 0.90f; if (rise < 0.85f && s > 0) continue;
+                    pen.Lathe(iron, foot + Vector3.down * 0.2f, 8, 0.018f, 0, 0.018f, 1.10f); pen.Lathe(iron, head + Vector3.down * 0.4f, 8, 0.018f, 0, 0.018f, 1.30f); Rail(iron, foot + up, head + up, 0.021f); Rail(iron, foot + up * 0.52f, head + up * 0.52f, 0.011f); Rail(iron, foot + up, foot + up + out_ * 0.13f + Vector3.down * 0.05f, 0.021f);
+                }
+            }
+            return any;
+        }
+        /// <summary>A length of tube from one place to another.</summary>
+        void Rail(Material m, Vector3 a, Vector3 b, float r) => TownFabric.Tube(pen, m, a, b, r, 6);
     }
 }

@@ -38,7 +38,7 @@ namespace HardGraft.Game.Cover
         void LateUpdate()
         {
             var cam = Camera.main; float dt = Mathf.Min(Time.deltaTime, 0.05f); if (cam == null || dt <= 0) return; if (areas == null) areas = FindAnyObjectByType<Areas.AreaRuntime>(); if (areas != null && areas.InInterior || GroundCover.Off) return;
-            var w = WeatherSystem.Now; var eye = cam.transform.position; if (eye.y - Land.At(eye.x, eye.z) > 14) return; float blow = 0.35f + 0.55f * w.gloom + 0.4f * w.rain, dry = 1 - Mathf.Clamp01(w.wet * 1.3f); int want = Mathf.RoundToInt(Most * Mathf.Clamp01((0.30f + 0.75f * Season.Autumn) * (0.55f + blow * 0.5f)) * (0.25f + 0.75f * dry)); var dir = new Vector3(0.83f, 0, 0.56f); System.Array.Clear(n, 0, 4);
+            var w = WeatherSystem.Now; var eye = cam.transform.position; if (eye.y - Land.At(eye.x, eye.z) > 14) return; float blow = Wind.Strength * Wind.Bluster, dry = 1 - Mathf.Clamp01(w.wet * 1.3f); int want = Mathf.RoundToInt(Most * Mathf.Clamp01((0.30f + 0.75f * Season.Autumn) * (0.55f + blow * 0.5f)) * (0.25f + 0.75f * dry)); var dir = new Vector3(Wind.Way.x, 0, Wind.Way.y); System.Array.Clear(n, 0, 4);
             for (int i = 0; i < want; i++)
             {
                 ref var b = ref bits[i]; var off = b.at - eye; off.y = 0;
@@ -48,11 +48,11 @@ namespace HardGraft.Game.Cover
                     var side = new Vector3(-dir.z, 0, dir.x); b.at = eye - dir * Random.Range(4f, Far * 0.9f) * (Random.value < 0.7f ? 1 : -1) + side * Random.Range(-Far * 0.55f, Far * 0.55f); b.floor = Floor(new Vector3(b.at.x, Land.At(b.at.x, b.at.z), b.at.z), out bool good); if (!good) { b.at = Vector3.one * 1e5f; continue; }
                     b.at.y = b.floor + 0.012f; b.v = Vector3.zero; b.down = true; b.turn = Quaternion.Euler(Random.Range(-8f, 8f), Random.value * 360, Random.Range(-8f, 8f)); b.size = b.sort < 2 ? Random.Range(0.055f, 0.10f) : b.sort == 2 ? Random.Range(0.16f, 0.27f) : 0.15f; b.light = b.sort == 2 ? 1.25f : Random.Range(0.8f, 1.2f); b.look = 0;
                 }
-                float t = Time.time, gust = Mathf.PerlinNoise(b.at.x * 0.05f - t * 0.42f, b.at.z * 0.05f + t * 0.13f), force = blow * Mathf.Max(0, gust - 0.36f) * 9.5f * b.light * (0.3f + 0.7f * dry);
+                float t = Time.time, gust = Wind.Gust(b.at.x, b.at.z), force = blow * Mathf.Max(0, gust - 0.18f) * 5.5f * b.light * (0.3f + 0.7f * dry);
                 if (b.down) { if (force > 1.35f && Random.value < dt * force * 1.2f) { b.down = false; b.v = dir * force * 0.5f + Vector3.up * Random.Range(0.5f, 1.5f) * Mathf.Min(1.4f, force * 0.5f); b.spin = Random.insideUnitSphere * 460; } }
                 else
                 {
-                    var air = dir * force + new Vector3(Mathf.PerlinNoise(t * 1.7f, i) - 0.5f, Mathf.PerlinNoise(i, t * 1.3f) - 0.42f, Mathf.PerlinNoise(t * 1.5f + 40, i) - 0.5f) * (force * 1.1f); b.v += (air - b.v) * Mathf.Min(1, dt * 2.6f) + Vector3.down * (1.9f * dt); b.at += b.v * dt; b.turn = Quaternion.Euler(b.spin * dt) * b.turn;
+                    var air = dir * force + new Vector3(Mathf.PerlinNoise(t * 1.7f, i) - 0.5f, Mathf.PerlinNoise(i, t * 1.3f) - 0.42f, Mathf.PerlinNoise(t * 1.5f + 40, i) - 0.5f) * (force * 1.1f); b.v += (air - b.v) * Mathf.Min(1, dt * 2.6f) + Vector3.down * (1.9f * dt); b.at += b.v * dt; b.turn = Quaternion.Normalize(Quaternion.Euler(b.spin * dt) * b.turn);
                     b.look -= dt; if (b.look <= 0) { b.look = 0.16f; float f = Floor(b.at, out bool good); if (good) { if (f > b.floor + 0.6f) { b.v.x *= -0.2f; b.v.z *= -0.2f; } else b.floor = f; } }
                     if (b.at.y < b.floor + 0.012f) { b.at.y = b.floor + 0.012f; if (force < 1.0f || Random.value < 0.35f) { b.down = true; b.v = Vector3.zero; float yaw = b.turn.eulerAngles.y; b.turn = Quaternion.Euler(Random.Range(-9f, 9f), yaw, Random.Range(-9f, 9f)); } else { b.v.y = Random.Range(0.25f, 0.9f); b.v.x *= 0.7f; b.v.z *= 0.7f; } }
                 }

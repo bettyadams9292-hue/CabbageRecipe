@@ -24,6 +24,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var i in d.items) Take(i.p, 0.7f); foreach (var l in d.lamps) Take(l.p, 0.35f); foreach (var s in d.signs) Take(s.p, 0.8f); foreach (var g in d.gates) Take(g.p, g.w / 2 + 0.5f);
             foreach (var r in d.drops) Take(r.p, r.w / 2 + 0.7f); foreach (var c in d.cars) Take(c.p, 2.3f); foreach (var z in d.zebras) Take(z.p, 4.5f);
             foreach (var s in d.stops) { Take(s.p, 1.0f); if (s.shelter) Take(TownSmallThings.Shelter(d, s).at, 2.4f); }
+            TownPlaces.Plan(d);   // the landmarks, street names and boards have first pick of the ground
             Traffic(d); Ends(d); Mouths(d); Shops(d); Lanes(d); Gardens(d); Poles(d); Kerbside(d); Fronts(d); Jobs(d);
             taken = null; return all;
         }
@@ -32,8 +33,8 @@ namespace HardGraft.Game.TownPlan
 
         // ---- room
         static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
-        static void Take(Vector2 p, float r) { long k = Key(Mathf.FloorToInt(p.x / 8), Mathf.FloorToInt(p.y / 8)); if (!taken.TryGetValue(k, out var l)) taken[k] = l = new List<Vector3>(); l.Add(new Vector3(p.x, p.y, r)); }
-        static bool Free(Vector2 p, float r)
+        internal static void Take(Vector2 p, float r) { long k = Key(Mathf.FloorToInt(p.x / 8), Mathf.FloorToInt(p.y / 8)); if (!taken.TryGetValue(k, out var l)) taken[k] = l = new List<Vector3>(); l.Add(new Vector3(p.x, p.y, r)); }
+        internal static bool Free(Vector2 p, float r)
         {
             int x = Mathf.FloorToInt(p.x / 8), z = Mathf.FloorToInt(p.y / 8);
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (taken.TryGetValue(Key(x + a, z + b), out var l)) foreach (var t in l) { float dx = t.x - p.x, dz = t.y - p.y, m = t.z + r; if (dx * dx + dz * dz < m * m) return false; }
@@ -41,13 +42,13 @@ namespace HardGraft.Game.TownPlan
         }
         static bool Put(string id, Vector2 p, float yaw, float room, string why, bool solid = true, float s = 1)
         {
-            if (!Free(p, room)) return false; near.Add(all.Count, p); all.Add(new Thing { id = id, p = p, yaw = yaw, s = s, solid = solid, why = why }); Take(p, room); return true;
+            if (!Free(p, room)) return false; if (id.StartsWith("district.")) { TownPlaces.Kerbside(id, p, yaw); Take(p, room); return true; } near.Add(all.Count, p); all.Add(new Thing { id = id, p = p, yaw = yaw, s = s, solid = solid, why = why }); Take(p, room); return true;
         }
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 6) & 65535) / 65536f;
         static float Yaw(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
         static Vector2 Left(Vector2 u) => new Vector2(-u.y, u.x);
         /// <summary>On a pavement or open ground: off every road and out of every garden.</summary>
-        static bool Open(TownData d, Vector2 p, float fromRoad = 0.25f) => d.Carriageway(p, true) > fromRoad && InPlot(d, p) < 0;
+        internal static bool Open(TownData d, Vector2 p, float fromRoad = 0.25f) => d.Carriageway(p, true) > fromRoad && InPlot(d, p) < 0;
         public static int InPlot(TownData d, Vector2 p)
         {
             // A plot is filed under its house, which can be in the next square along.
@@ -61,11 +62,8 @@ namespace HardGraft.Game.TownPlan
             return (w >= 0 && x >= 0 && y >= 0 && z >= 0) || (w <= 0 && x <= 0 && y <= 0 && z <= 0);
         }
 
-        static string Bollard(string prof, int seed) => prof switch
-        {
-            "highstreet" or "villa" or "edwardian" or "victorian" => "ns198", "offices" or "modern" => "made.bollard.steel", "works" or "workshops" or "terrace" => "made.bollard.concrete",
-            "postwar" or "interwar" or "council" or "pitrow" => R(seed, 41) < 0.5f ? "made.bollard.verge" : "made.bollard.timber", _ => "made.bollard.timber",
-        };
+        /// <summary>The district's own pattern, in its own colour, drawn by TownPlaces.</summary>
+        const string Bollard = "district.bollard";
 
         // ---- what drivers are told: on their left, facing them
         static void Traffic(TownData d)
@@ -115,7 +113,7 @@ namespace HardGraft.Game.TownPlan
                     // The far side of the turning head: rails, bollards or boards on whatever isn't a drive or a garden.
                     bool rough = prof is "works" or "workshops"; float at = TownGround.HeadR + (rough ? 0.55f : 0.5f); int kind = rough ? 0 : 1 + (int)(R(n.id, 43) * 2);
                     if (kind == 0) for (int k = -1; k <= 1; k++) { float a = k * 0.34f; var q = n.p + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * at; if (Open(d, q, 0.2f)) Put("made.barrier", q, Yaw(n.p - q), 1.0f, "end of " + s.name); }
-                    else if (kind == 1) for (int k = -3; k <= 3; k++) { float a = k * 0.19f; var q = n.p + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * at; if (Open(d, q, 0.2f)) Put(Bollard(prof, n.id), q, Yaw(n.p - q), 0.5f, "end of " + s.name); }
+                    else if (kind == 1) for (int k = -3; k <= 3; k++) { float a = k * 0.19f; var q = n.p + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * at; if (Open(d, q, 0.2f)) Put(Bollard, q, Yaw(n.p - q), 0.5f, "end of " + s.name); }
                     else for (int k = -1; k <= 1; k++) { float a = k * 0.235f; var q = n.p + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * (TownGround.HeadR + 1.6f); if (Open(d, q, 0.2f)) Put("made.kneerail", q, Yaw(n.p - q), 0.95f, "end of " + s.name); }
                     if (TownDistrict.Of(prof).tags > 0.25f) { var q = n.p + (u * 0.8f + v * 0.6f) * (TownGround.HeadR + 1.45f); if (Open(d, q)) Put("made.sign.noballs", q, Yaw(n.p - q), 0.5f, "turning head"); }
                 }
@@ -125,7 +123,7 @@ namespace HardGraft.Game.TownPlan
                     float half = s.Half; int m = Mathf.CeilToInt(2 * half / 2.5f); for (int k = 0; k < m; k++) Put("made.barrier", n.p - u * 3 + v * (-half + (k + 0.5f) * 2 * half / m), Yaw(-u), 0.1f, "edge of town");
                     Put("made.sign.closed", n.p - u * 4.2f + v * (s.w / 2 - 0.8f), Yaw(-u), 0.3f, "edge of town"); for (int k = -1; k <= 1; k++) Put("jp5cdofe", n.p - u * 6.5f + v * (k * 2.2f), 0, 0.3f, "edge of town");
                 }
-                else if (s.cls == TownData.Cls.BackLane) foreach (int k in new[] { -1, 1 }) { var q = n.p + v * (k * (s.w / 2 - 0.2f)); Put("made.bollard.concrete", q, Yaw(-u), 0.3f, "end of " + s.name); }
+                else if (s.cls == TownData.Cls.BackLane) foreach (int k in new[] { -1, 1 }) { var q = n.p + v * (k * (s.w / 2 - 0.2f)); Put(Bollard, q, Yaw(-u), 0.3f, "end of " + s.name); }
             }
         }
 
@@ -143,7 +141,7 @@ namespace HardGraft.Game.TownPlan
                     if (edge == 0) continue; int seed = s.id * 2 + end; var v = Left(u);   // on the left as you turn in
                     if (s.cls == TownData.Cls.Footpath)
                     {
-                        var c = p0 + u * (edge + 0.7f); string b = Bollard(TownDistrict.At(c).green > 0.5f ? "villa" : "council", s.id); foreach (float k in new[] { -0.75f, 0.75f }) Put(b, c + v * k, Yaw(-u), 0.2f, "path into " + s.name);
+                        var c = p0 + u * (edge + 0.7f); foreach (float k in new[] { -0.75f, 0.75f }) Put(Bollard, c + v * k, Yaw(-u), 0.2f, "path into " + s.name);
                         var q = c + v * 1.5f + u; if (Open(d, q)) Put(R(seed, 47) < 0.5f ? "made.sign.dog" : "9fy1a7kp", q, Yaw(-u), 0.4f, "path into " + s.name); continue;
                     }
                     if (s.cls == TownData.Cls.BackLane) continue;
@@ -169,7 +167,7 @@ namespace HardGraft.Game.TownPlan
                 for (int end = 0; end < 2; end++) foreach (int k in new[] { -1, 1 })
                 {
                     if (R(e.id * 4 + end * 2 + (k + 1) / 2, 61) > 0.6f) continue; var n = d.nodes[end == 0 ? e.from : e.to]; if (n.edges.Count < 3) continue; float from = 9; foreach (int o in n.edges) from = Mathf.Max(from, d.streets[d.edges[o].street].w / 2 + 6);
-                    for (int i = 0; i < 6; i++) { float a = from + i * 1.6f; var p = TownData.At(e.pts, e.along, end == 0 ? a : e.Length - a, out var u); var q = p + Left(u) * (k * (s.w / 2 + 0.5f)); if (Open(d, q)) Put(Bollard(prof, e.id), q, Yaw(Left(u) * -k), 0.45f, "corner on " + s.name); }
+                    for (int i = 0; i < 6; i++) { float a = from + i * 1.6f; var p = TownData.At(e.pts, e.along, end == 0 ? a : e.Length - a, out var u); var q = p + Left(u) * (k * (s.w / 2 + 0.5f)); if (Open(d, q)) Put(Bollard, q, Yaw(Left(u) * -k), 0.45f, "corner on " + s.name); }
                 }
                 if (R(e.id, 63) < 0.5f) { var p = TownData.At(e.pts, e.along, e.Length * (0.3f + 0.4f * R(e.id, 65)), out var u); int k = R(e.id, 67) < 0.5f ? -1 : 1; var q = p + Left(u) * (k * (s.w / 2 + 0.45f)); if (Open(d, q)) Put("made.sign.cctv", q, Yaw(Left(u) * k), 0.4f, s.name); }
             }
@@ -179,7 +177,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>One thing a sort of street may have: every so many metres, how likely, at the kerb or the back of the pavement, and the pavement it needs.</summary>
         readonly struct Piece { public readonly string id; public readonly float every, chance, room, deep, needs; public readonly bool back; public Piece(string id, float every, float chance, bool back, float room, float deep, float needs) { this.id = id; this.every = every; this.chance = chance; this.back = back; this.room = room; this.deep = deep; this.needs = needs; } }
         static readonly Piece Feeder = new Piece("made.cabinet.feeder", 130, 0.6f, true, 0.6f, 0.30f, 1.7f), Fibre = new Piece("made.cabinet.broadband", 210, 0.7f, true, 0.8f, 0.45f, 1.85f), Grit = new Piece("7d29enn7", 260, 0.35f, true, 0.9f, 0.66f, 1.85f),
-            Cycles = new Piece("made.cycles", 90, 0.6f, false, 1.7f, 0.75f, 2.5f), Advert = new Piece("made.adpanel", 170, 0.6f, false, 1.1f, 0.2f, 2.5f), Trough = new Piece("made.trough", 46, 0.55f, false, 1.1f, 0.55f, 2.4f), Steel = new Piece("made.bench.steel", 75, 0.5f, false, 1.3f, 0.5f, 2.4f), Meter = new Piece("abdkla9i", 60, 0.6f, false, 0.6f, 0.3f, 1.85f), Dog = new Piece("9fy1a7kp", 170, 0.45f, false, 0.5f, 0.4f, 1.8f), Board = new Piece("rwouytxx", 380, 0.6f, true, 1.1f, 0.3f, 1.9f), Concrete = new Piece("made.bollard.concrete", 55, 0.35f, false, 0.45f, 0.25f, 1.8f);
+            Cycles = new Piece("made.cycles", 90, 0.6f, false, 1.7f, 0.75f, 2.5f), Advert = new Piece("made.adpanel", 170, 0.6f, false, 1.1f, 0.2f, 2.5f), Trough = new Piece("made.trough", 46, 0.55f, false, 1.1f, 0.55f, 2.4f), Steel = new Piece("district.bench", 75, 0.5f, false, 1.3f, 0.5f, 2.4f), Meter = new Piece("abdkla9i", 60, 0.6f, false, 0.6f, 0.3f, 1.85f), Dog = new Piece("9fy1a7kp", 170, 0.45f, false, 0.5f, 0.4f, 1.8f), Board = new Piece("rwouytxx", 380, 0.6f, true, 1.1f, 0.3f, 1.9f), Concrete = new Piece("district.bollard", 55, 0.35f, false, 0.45f, 0.25f, 1.8f);
         static Piece[] Profile(string prof) => prof switch
         {
             "highstreet" => new[] { Cycles, Trough, Advert, Steel, Feeder }, "shops" => new[] { Cycles, Fibre, Advert, Trough }, "offices" => new[] { Cycles, Steel, Meter, Feeder, Trough },
@@ -255,7 +253,7 @@ namespace HardGraft.Game.TownPlan
                 if (s.cls != TownData.Cls.BackLane) continue; int k = 0;
                 for (float t = 6; t < s.Length - 5; t += 7.5f, k++)
                 {
-                    var p = TownData.At(s.pts, s.along, t, out var u); int seed = s.id * 311 + k; if (R(seed, 71) > TownDistrict.At(p).litter * 0.75f) continue; int side = R(seed, 73) < 0.5f ? -1 : 1;
+                    var p = TownData.At(s.pts, s.along, t, out var u); int seed = s.id * 311 + k; float dirt = TownDistrict.At(p).litter; if (dirt < 0.5f || R(seed, 71) > dirt * 0.6f) continue; int side = R(seed, 73) < 0.5f ? -1 : 1;
                     string id = Dumped[(int)(R(seed, 75) * Dumped.Length)]; bool big = id is "y48gzwbz" or "h8vkfebd" or "6gyo9s4t" or "w0wb8wb1";
                     Put(id, p + Left(u) * (side * (s.w / 2 - (big ? 0.55f : 0.35f))), Yaw(u) + (R(seed, 77) - 0.5f) * 60, big ? 0.7f : 0.45f, "back lane");
                 }
@@ -276,7 +274,7 @@ namespace HardGraft.Game.TownPlan
                     float a = R(p.id, 83) < 0.5f ? 0.2f : 0.8f; var q = Front(a, 0.8f + (set - 1.2f) * R(p.id, 85)); float turn = R(p.id, 87) * 360;
                     if (roll < (gone ? 0.5f : keep.litter * 0.16f)) { string[] junk = { "utjv5lg4", "nkfrsp2p", "ej34wnfg", "y48gzwbz", "n8hlum5j", "f2kzmz5t", "zkm50tqo", "0qod3spo", "5k10adpb", "g1n25dj5" }; Put(junk[(int)(R(p.id, 89) * junk.Length)], q, turn, 0.6f, "front garden"); }
                     else if (gone) { }
-                    else if (roll > 1 - keep.green * 0.2f) { string[] tidy = { "b1g7ths4", "ywrhvrth", "1mi4cjzo", "gvcxikxb", "vs18kosl", "ywrhvrth" }; Put(tidy[(int)(R(p.id, 91) * tidy.Length)], q, tidy.Length > 0 ? Yaw(-inn) : 0, 0.5f, "front garden"); }
+                    else if (roll > 1 - keep.green * 0.2f) { string[] tidy = { "b1g7ths4", "ywrhvrth", "1mi4cjzo", "gvcxikxb", "vs18kosl", "ywrhvrth" }; var own = DistrictIdentity.At(q).planting; if (own.Length > 0 && R(p.id, 92) < 0.7f) tidy = own; Put(tidy[(int)(R(p.id, 91) * tidy.Length)], q, tidy.Length > 0 ? Yaw(-inn) : 0, 0.5f, "front garden"); }
                     else if (roll > 0.42f && roll < 0.47f) { string[] kids = { "kxvtmqg4", "s4j76w4p", "oankawrc", "n8hlum5j" }; Put(kids[(int)(R(p.id, 93) * kids.Length)], q, turn, 0.3f, "front garden", false); }
                 }
                 // Out at the back: toys, a ball, chairs, a paddling pool's worth of living.

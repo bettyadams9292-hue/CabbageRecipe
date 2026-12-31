@@ -134,7 +134,7 @@ namespace HardGraft.Game.TownPlan
                 var l = d.lamps[i]; bool old = Old(d, l); var m = ModelStock.Get(l.main ? "7kt11g9k" : old ? "t2iby0ad" : "0t9uq23s"); if (m == null) continue; var (pole, reach) = Shape(m); // A main road's column is 8 m tall but no thicker than a side street's: 14 cm at the top, 30 cm at the foot.
                 var k = l.main ? new Vector3(0.62f, 1.35f, 0.62f) : Vector3.one * 0.95f;
                 float yaw = Mathf.Atan2(l.over.x, l.over.y) * Mathf.Rad2Deg - reach; var at = new Vector3(l.p.x, 0.02f, l.p.y); var root = new GameObject("lamp"); root.transform.SetParent(parent, false); root.transform.position = at;
-                ModelStock.Put(m, root.transform, at - Quaternion.Euler(0, yaw, 0) * Vector3.Scale(pole, k), yaw, k, Color.white, ShadowCastingMode.On);
+                ModelStock.Put(m, root.transform, at - Quaternion.Euler(0, yaw, 0) * Vector3.Scale(pole, k), yaw, k, Color.Lerp(Color.white, DistrictIdentity.At(l.p).lamp * 2f, 0.5f), ShadowCastingMode.On);
                 StreetLamp.Fit(root, at, old ? StreetLamp.Kind.Sodium : StreetLamp.Kind.Led);
                 yield return null;
             }

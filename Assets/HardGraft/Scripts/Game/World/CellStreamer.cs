@@ -70,6 +70,9 @@ namespace HardGraft.Game.World
             public bool failed;
             /// <summary>How many of its things are on the land already.</summary>
             public int draped;
+            /// <summary>The last look round (Scan) that wanted it, and how much it's worth letting go of.</summary>
+            public int seen;
+            public float worth;
         }
         /// <summary>How a layer is doing: read by the validator and the performance report.</summary>
         public sealed class LayerStats { public string name; public int built, unloaded, failed; public double totalMs, worstStepMs; public RectInt worstCell; }
@@ -86,7 +89,29 @@ namespace HardGraft.Game.World
         readonly Transform parent;
         Transform bin;
         Job current;
-        Vector3 scannedAt = new Vector3(float.NaN, 0, 0);
+        Vector3 scannedAt = new Vector3(float.NaN, 0, 0), lead;
+        readonly HashSet<long> going = new HashSet<long>();
+        int scans, pressure; bool again;
+        static readonly Comparison<Job> byWorth = (a, b) => a.worth.CompareTo(b.worth);
+        readonly List<Job> letting = new List<Job>();
+
+        /// <summary>A cell has just been finished (or failed, as far as it got), and a cell is about to be taken away. Set by the game, not by checks.</summary>
+        public Action<IWorldLayer, RectInt, Transform> OnBuilt, OnLeaving;
+        /// <summary>Cells let go of since the start.</summary>
+        public int LetGo { get; private set; }
+        /// <summary>
+        /// How short memory is. 1: cells are let go of sooner once they're out of range. 2: the far layers also stop a little
+        /// nearer. Nothing within 200 m of you is ever given up, and buildings stay out to where the distant town takes over.
+        /// </summary>
+        public int Pressure { get => pressure; set { if (value == pressure) return; pressure = value; again = true; } }
+        float Reach(int layer)
+        {
+            float r = layers[layer].Radius;
+            // TownHorizon's blocks fold away at 345 m (houses) and 285 m (trees): the real ones have to stand past that.
+            if (pressure < 2 || r <= 200) return r;
+            return r >= 360 ? 352 : r > 292 ? 292 : Mathf.Max(200, r * 0.78f);
+        }
+        float Slack => pressure == 0 ? Hysteresis : pressure == 1 ? 24f : 16f;
 
         public IReadOnlyList<IWorldLayer> Layers => layers;
         public IReadOnlyList<LayerStats> Stats => stats;
@@ -123,11 +148,12 @@ namespace HardGraft.Game.World
         /// A frame's work: up to <paramref name="budgetMs"/> of building round <paramref name="at"/>, looking along
         /// <paramref name="view"/> (zero: nowhere in particular). Allocates nothing when there's nothing to do.
         /// </summary>
-        public void Step(Vector3 at, Vector3 view, double budgetMs)
+        /// <param name="ahead">Where you'll be shortly, from here (zero: you're not going anywhere): wanted as well, and early.</param>
+        public void Step(Vector3 at, Vector3 view, double budgetMs, Vector3 ahead = default, double tidyMs = 0)
         {
-            watch.Restart();
+            watch.Restart(); ahead.y = 0;
             float mx = at.x - scannedAt.x, mz = at.z - scannedAt.z;
-            if (!(mx * mx + mz * mz < Rescan * Rescan)) Scan(at);
+            if (again || !(mx * mx + mz * mz < Rescan * Rescan) || (ahead - lead).sqrMagnitude > 16 * 16) { lead = ahead; Scan(at); }
             view.y = 0;
             view = view.sqrMagnitude > 1e-4f ? view.normalized : Vector3.zero;
             while (watch.Elapsed.TotalMilliseconds < budgetMs)
@@ -136,7 +162,9 @@ namespace HardGraft.Game.World
                 if (!Advance()) break;
             }
             // Tidying up has its own small share, so a world that's still loading doesn't pile up what it has left.
-            double tidyUntil = watch.Elapsed.TotalMilliseconds + Math.Max(0.25, budgetMs * 0.25);
+            // A long way travelled, or memory short: a bigger one.
+            double tidy = Math.Max(Math.Max(0.25, budgetMs * 0.25), tidyMs); if (pressure > 0 || leaving.Count + dying.Count > 40) tidy = Math.Max(tidy, 1.5);
+            double tidyUntil = watch.Elapsed.TotalMilliseconds + tidy;
             while ((leaving.Count > 0 || dying.Count > 0) && watch.Elapsed.TotalMilliseconds < tidyUntil) TidyOne();
             LastMs = watch.Elapsed.TotalMilliseconds;
         }
@@ -145,15 +173,29 @@ namespace HardGraft.Game.World
         public bool Ready(Vector3 at, float radius)
         {
             if (float.IsNaN(scannedAt.x)) return layers.Count == 0;
+            // Somewhere nobody has looked yet: nothing's waiting there because nothing has been asked for.
+            float fx = at.x - scannedAt.x, fz = at.z - scannedAt.z; if (fx * fx + fz * fz > 24 * 24 && !Standing(at, radius)) return false;
             if (current != null && Cells.Distance(current.cell, at) <= radius) return false;
             foreach (var j in pending) if (Cells.Distance(j.cell, at) <= radius) return false;
+            return true;
+        }
+
+        bool Standing(Vector3 at, float radius)
+        {
+            var lo = Cells.At(at - new Vector3(radius, 0, radius)); var hi = Cells.At(at + new Vector3(radius, 0, radius));
+            for (int x = lo.xMin; x <= hi.xMin; x += Cells.Size)
+                for (int z = lo.yMin; z <= hi.yMin; z += Cells.Size)
+                {
+                    float d = Cells.Distance(new RectInt(x, z, Cells.Size, Cells.Size), at); if (d > radius) continue;
+                    for (int l = 0; l < layers.Count; l++) if (d <= Reach(l) && (!jobs.TryGetValue(Key(l, x, z), out var j) || j.state != State.Built)) return false;
+                }
             return true;
         }
 
         /// <summary>Build everything wanted round a point before returning (starting the game, screenshots).</summary>
         public void Finish(Vector3 at, float within = float.PositiveInfinity)
         {
-            Scan(at);
+            lead = Vector3.zero; Scan(at);
             while (leaving.Count > 0 || dying.Count > 0) TidyOne();
             int guard = 0;
             while (current != null || Next(at, Vector3.zero, within)) if (!Advance() && ++guard > 1000000) { Debug.LogError("[stream] a layer never finishes: " + layers[current.layer].Name); break; }
@@ -163,10 +205,13 @@ namespace HardGraft.Game.World
         /// You've just turned up somewhere (travel, waking up, the start): build what's within <paramref name="within"/> of you
         /// before the next picture, or as much as <paramref name="ms"/> allows. The tidying up waits. Returns the time it took.
         /// </summary>
-        public double Catch(Vector3 at, float within, double ms, float ground = 0)
+        /// <param name="clearMs">With memory short: this long first, to let go of the place you've left.</param>
+        public double Catch(Vector3 at, float within, double ms, float ground = 0, double clearMs = 0)
         {
             watch.Restart();
-            Scan(at);
+            lead = Vector3.zero; Scan(at);
+            while ((leaving.Count > 0 || dying.Count > 0) && watch.Elapsed.TotalMilliseconds < clearMs) TidyOne();
+            ms += watch.Elapsed.TotalMilliseconds;
             while (watch.Elapsed.TotalMilliseconds < ms)
             {
                 // Something still building further off is finished first; there's only ever one.
@@ -181,7 +226,7 @@ namespace HardGraft.Game.World
         public void Clear()
         {
             Abandon();
-            foreach (var j in jobs.Values) if (j.state == State.Built) leaving.Add(j);
+            foreach (var j in jobs.Values) if (j.state == State.Built) Leave(j);
             pending.Clear();
             jobs.Clear();
             while (leaving.Count > 0 || dying.Count > 0) TidyOne();
@@ -193,20 +238,20 @@ namespace HardGraft.Game.World
 
         void Scan(Vector3 at)
         {
-            scannedAt = at;
+            scannedAt = at; again = false; scans++; var on = at + lead;
             for (int l = 0; l < layers.Count; l++)
             {
-                float r = layers[l].Radius;
-                var lo = Cells.At(at - new Vector3(r, 0, r)); var hi = Cells.At(at + new Vector3(r, 0, r));
+                float r = Reach(l);
+                var lo = Cells.At(Vector3.Min(at, on) - new Vector3(r, 0, r)); var hi = Cells.At(Vector3.Max(at, on) + new Vector3(r, 0, r));
                 for (int x = lo.xMin; x <= hi.xMin; x += Cells.Size)
                     for (int z = lo.yMin; z <= hi.yMin; z += Cells.Size)
                     {
                         var cell = new RectInt(x, z, Cells.Size, Cells.Size);
-                        if (Cells.Distance(cell, at) > r) continue;
+                        if (Off(cell, at) > r) continue;
                         long k = Key(l, x, z);
-                        if (jobs.ContainsKey(k)) continue;
+                        if (jobs.TryGetValue(k, out var had)) { had.seen = scans; continue; }
                         var j = spareJobs.Count > 0 ? spareJobs.Pop() : new Job();
-                        j.key = k; j.layer = l; j.cell = cell; j.state = State.Wanted; j.root = null; j.failed = false;
+                        j.key = k; j.layer = l; j.cell = cell; j.state = State.Wanted; j.root = null; j.failed = false; j.seen = scans;
                         jobs[k] = j;
                         pending.Add(j);
                     }
@@ -214,12 +259,18 @@ namespace HardGraft.Game.World
             for (int i = pending.Count - 1; i >= 0; i--)
                 if (Far(pending[i], at)) { var j = pending[i]; jobs.Remove(j.key); spareJobs.Push(j); pending[i] = pending[pending.Count - 1]; pending.RemoveAt(pending.Count - 1); }
             if (current != null && Far(current, at)) Abandon();
-            int from = leaving.Count;
-            foreach (var j in jobs.Values) if (j.state == State.Built && Far(j, at)) leaving.Add(j);
-            for (int i = from; i < leaving.Count; i++) jobs.Remove(leaving[i].key);
+            // The farthest and longest out of range go first (the list is taken from its end), a cell's top layers before its ground.
+            letting.Clear();
+            foreach (var j in jobs.Values) if (j.state == State.Built && Far(j, at)) { j.worth = Off(j.cell, at) + Mathf.Min(scans - j.seen, 60) + layers[j.layer].Order * 0.01f; letting.Add(j); }
+            letting.Sort(byWorth);
+            foreach (var j in letting) { jobs.Remove(j.key); Leave(j); }
+            letting.Clear();
         }
 
-        bool Far(Job j, Vector3 at) => Cells.Distance(j.cell, at) > layers[j.layer].Radius + Hysteresis;
+        void Leave(Job j) { leaving.Add(j); going.Add(j.key); }
+        /// <summary>How far off a cell is, from you or from where you're heading, whichever is nearer.</summary>
+        float Off(RectInt cell, Vector3 at) { float d = Cells.Distance(cell, at); return lead == Vector3.zero ? d : Mathf.Min(d, Cells.Distance(cell, at + lead)); }
+        bool Far(Job j, Vector3 at) => Off(j.cell, at) > Reach(j.layer) + Slack;
 
         bool Next(Vector3 at, Vector3 view, float within = float.PositiveInfinity, int upTo = int.MaxValue)
         {
@@ -237,6 +288,8 @@ namespace HardGraft.Game.World
                     float dx = j.cell.xMin + Cells.Size * 0.5f - at.x, dz = j.cell.yMin + Cells.Size * 0.5f - at.z;
                     float facing = (dx * view.x + dz * view.z) / Mathf.Max(1f, Mathf.Sqrt(dx * dx + dz * dz));
                     if (view != Vector3.zero) cost *= 1.4f - 0.4f * facing;
+                    // On your way: as if you were nearly there.
+                    if (lead != Vector3.zero) cost = Mathf.Min(cost, Cells.Distance(j.cell, at + lead) + 16);
                 }
                 cost += layers[j.layer].Order * 0.5f;
                 if (cost > bestCost || (cost == bestCost && j.key > pending[best].key) || Blocked(j)) continue;
@@ -258,7 +311,7 @@ namespace HardGraft.Game.World
         /// <summary>Does a lower layer still have this cell to do, or has this layer still to let go of it from last time?</summary>
         bool Blocked(Job j)
         {
-            for (int i = 0; i < leaving.Count; i++) if (leaving[i].key == j.key) return true;
+            if (going.Contains(j.key)) return true;
             for (int l = 0; l < j.layer; l++)
                 if (layers[l].Order < layers[j.layer].Order && jobs.TryGetValue(Key(l, j.cell.xMin, j.cell.yMin), out var o) && o.state != State.Built) return true;
             return false;
@@ -291,7 +344,8 @@ namespace HardGraft.Game.World
                 current.state = State.Built;
                 if (!current.failed) s.built++;
                 Built++;
-                current = null;
+                var done = current; current = null;
+                if (OnBuilt != null) try { OnBuilt(layers[done.layer], done.cell, done.root); } catch (Exception e) { Debug.LogException(e); }
             }
             return goOn;
         }
@@ -299,19 +353,26 @@ namespace HardGraft.Game.World
         void Fail(Exception e)
         {
             // Its cell stays as far as it got, and isn't tried again until you come back to it.
-            running.Clear();
+            Stop();
             current.failed = true;
             stats[current.layer].failed++;
             Debug.LogError($"[stream] {layers[current.layer].Name} failed in cell {current.cell.xMin},{current.cell.yMin}");
             Debug.LogException(e);
         }
 
+        /// <summary>Leave off building, letting whatever was half done put away what it had out.</summary>
+        void Stop()
+        {
+            while (running.Count > 0) { try { (running.Pop() as IDisposable)?.Dispose(); } catch (Exception e) { Debug.LogException(e); } }
+            Land.now = Land.How.Flat;
+        }
+
         void Abandon()
         {
             if (current == null) return;
-            running.Clear();
+            Stop();
             jobs.Remove(current.key);
-            leaving.Add(current);
+            Leave(current);
             Built++;    // it leaves like a built one
             current = null;
         }
@@ -331,7 +392,8 @@ namespace HardGraft.Game.World
             if (leaving.Count > 0)
             {
                 var j = leaving[leaving.Count - 1];
-                leaving.RemoveAt(leaving.Count - 1);
+                leaving.RemoveAt(leaving.Count - 1); going.Remove(j.key); LetGo++;
+                if (OnLeaving != null) try { OnLeaving(layers[j.layer], j.cell, j.root); } catch (Exception e) { Debug.LogException(e); }
                 try { layers[j.layer].Unload(j.cell); } catch (Exception e) { Debug.LogException(e); }
                 stats[j.layer].unloaded++;
                 Built--;
