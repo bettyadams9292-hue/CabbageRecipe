@@ -30,7 +30,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The sort of household, by the plot alone: more let go where less gets done, more kept nice where the street is.</summary>
         public static Sort Of(TownData d, int i)
         {
-            var p = d.plots[i]; string prof = d.profs[p.prof]; if (prof is "works" or "workshops" or "offices" or "shops" or "highstreet" or Estates.Prof) return Sort.None; if (TownBuildings.Derelict(d.models[p.model])) return Sort.Overgrown;
+            var p = d.plots[i]; string prof = d.profs[p.prof]; if (prof is "works" or "workshops" or "offices" or "shops" or "highstreet" or Estates.Prof or Estates.Civic) return Sort.None; if (TownBuildings.Derelict(d.models[p.model])) return Sort.Overgrown;
             var k = TownDistrict.Of(prof); float r = R(p.id, 811), lost = 0.03f + 0.17f * k.wear, tidy = lost + 0.08f + 0.36f * k.green; return r < lost ? Sort.Overgrown : r < tidy ? Sort.Tidy : r < tidy + 0.22f ? Sort.Family : r < tidy + 0.34f ? Sort.Grower : Sort.Plain;
         }
 

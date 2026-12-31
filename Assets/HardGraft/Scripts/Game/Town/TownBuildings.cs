@@ -31,7 +31,7 @@ namespace HardGraft.Game.TownPlan
                 var p = d.plots[i]; if (p.half == 2) continue;   // the other half of the pair before it
                 string id = d.models[p.model];
                 if (Drawn(id)) { Works(d, p, id == "unit"); drew = true; yield return null; continue; }
-                var m = ModelStock.Get(id); if (m == null) continue;
+                var m = ModelStock.Get(Rebuilt.Off ? id : Estates.DoneUp(id, Hash(p.seed, 823))); if (m == null) continue;
                 var tone = Tones[Hash(p.half == 0 ? p.row : p.seed, 11) % (uint)Tones.Length];
                 ModelStock.Put(m, parent, new Vector3(p.house.x, 0.01f, p.house.y), p.yaw, Vector3.one, tone, ShadowCastingMode.On, 0, ModelStock.Age(d.profs[p.prof], id));
                 yield return null;

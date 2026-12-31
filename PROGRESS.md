@@ -18,7 +18,7 @@ Models: no model goes in without being looked at and judged; how is in `Docs/aud
 **The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
-**Now:** the fight streets' own buildings, then more new types (riverside flats, commercial, everyday buildings) and variants, from `Docs/BUILDING_REGISTER.md`. After that: rerun the tour (memory and fps before/after, the 4.8 s hitch on the first leg, 40 frames with ground missing), rerun the indoor camera test (its last guard is untested), look at the lighting in the game, Hale House tidy, railing colours.
+**Now:** the building list is finished (`Docs/BUILDING_REGISTER.md`). Next: rerun the tour (memory and fps over the whole map, the 4.8 s hitch on the first leg, 40 frames with ground missing), the indoor camera's last test, then lighting in the game.
 Older list:
 Order and reasons: `Docs/audit/WORLD-AUDIT.md`.
 0. **Prove the white-screen repair**: refresh Unity, check it compiles and the shaders have no errors, run Hard Graft > Validation > Look for white screens. Wanted: broken pixels 0, no white patches in the wet pictures (`Logs/white`). The pictures starting `broken-` mark any left in pink: mend those models.
@@ -39,6 +39,13 @@ don't bring his branch or `main` into `leeko` until he and Leeko decide to merge
 - 31 Dec: `Assets/Settings/PC_RPAsset.asset` and `PC_Renderer.asset` (shadow distance and map, HDR grading, softer SSAO); `Scripts/Game/CameraRig.cs` (indoors only).
 
 ## Development log
+- **31 Dec 10:15, every building on the list made and in town, compiled, photographed in the editor by day and night:**
+  - 30 new types (offices, banks, retail sheds, trade units, multi-storeys, supermarket, filling station, bus depot, fire station, library, health centre, club, church, chapel, two schools, riverside flats, warehouse flats, deck access, prefabs) and 69 done-up versions of 23 common houses. All in the register.
+  - Placed by `Tools/Town/estates.py`: clear, nearly level ground, away from the Netro, a path from the door to a road or path. Nothing knocked down; some old offices, sheds, units and bungalows became new kinds on the same plot.
+  - Fixed on the way: glass missing from big buildings (their windows were lifted to the wrong ground height more than 14 m from the middle, `Land.PadsIn`), a block of flats under the Netro, a club on a 7 m slope, paths that stopped short of doors.
+  - **Toured in the running game (10:10 to 10:22, finished, 0 errors, no memory gained from first lap to last):** 24 districts, typical 77 fps, slowest stop 56 (before, 31 Dec 02:01: 80 and 58). Worst single pause 0.3 s (before: 4.8 s). 32 frames with ground missing near the camera (before: 40).
+  - **Memory: 9.9 GB at its highest (before 6.5).** Meshes are up about 0.3 to 0.4 GB. The other 3 GB or so was already held when the tour began, after some hundreds of editor photographs, so it looks like the editor's, not the game's. **To prove it: close Unity, open it, tour first thing.**
+  - **Not checked:** walking up to the new buildings, whether you can bump into every one of them properly, cars finding their way round them.
 - **31 Dec 07:30, every building in the town plan rebuilt, compiled, photographed in the editor by day and night, not played:**
   - All the plan's houses, shops, offices and the pub (see the register), each with a front, sides and back that make sense, and the shopfronts of 26 Dec fitted into the new shops.
   - New: 5 tower blocks and 6 walk-up flats on open greens (`Estates.cs`), with lit rooms at night. Nothing was knocked down.

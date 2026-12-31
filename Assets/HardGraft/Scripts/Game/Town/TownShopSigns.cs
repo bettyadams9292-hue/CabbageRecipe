@@ -136,6 +136,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; string id = d.models[p.model]; if (TownBuildings.Drawn(id) && p.half != 2) { Firm(d, p, id == "unit", parent); yield return null; continue; }
+                if (Estates.Is(id)) { if (p.half != 2 && Estates.Sign(p, id, parent, _ => { var l = Offices[Office(p)]; return l[TownBuildings.Hash(p.seed, 77) % (uint)l.Length]; }, i => { uint h = TownBuildings.Hash(p.seed, 35 + (uint)i); return h % 9 == 0 ? "UNIT TO LET" : Who[(h >> 4) % (uint)Who.Length] + " " + What[(h >> 12) % (uint)What.Length]; })) yield return null; continue; }
                 if (id == "xxjwcyov")
                 {
                     var l = Offices[Office(p)]; string who = l[TownBuildings.Hash(p.seed, 77) % (uint)l.Length]; if (who == null) continue; var stone = new GameObject("office name").transform; stone.SetParent(parent, false); stone.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw + 180, 0));

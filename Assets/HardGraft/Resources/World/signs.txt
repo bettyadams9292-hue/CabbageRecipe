@@ -1,0 +1,35 @@
+# building|words|x y z of the middle, height of a capital, room across, colour, glow|face.   Made by Tools/Buildings/public.py
+bank.a|LLOYD’S THC|-0.900 4.440 3.648 0.25 6.50 0.86 0.70 0.34 0.15|serif
+bank.b|CALIFAX|-0.900 4.440 3.648 0.25 6.50 0.86 0.70 0.34 0.15|serif
+bus.depot|BUS DEPOT|3.500 5.600 16.105 0.56 14.00 0.94 0.92 0.86 0|heavy
+bus.depot|*door|-17.400 0.000 15.975 0.00 0.00 0.00 0.00 0.00 0|plain
+church.chapel|*door|-0.085 0.000 11.889 0.00 0.00 0.00 0.00 0.00 0|plain
+church.parish|*door|0.000 0.000 19.168 0.00 0.00 0.00 0.00 0.00 0|plain
+club.social|SOCIAL CLUB|-3.176 3.580 12.426 0.36 2.90 0.16 0.12 0.08 0|serif
+club.social|1909|-3.176 8.450 12.286 0.42 2.20 0.18 0.14 0.10 0|serif
+club.social|*door|-3.176 0.000 12.276 0.00 0.00 0.00 0.00 0.00 0|plain
+fire.station|FIRE STATION|8.000 3.300 6.325 0.42 9.00 0.94 0.93 0.90 0|heavy
+fire.station|*door|4.000 0.000 6.275 0.00 0.00 0.00 0.00 0.00 0|plain
+flats.deck|*door|21.000 0.000 5.700 0.00 0.00 0.00 0.00 0.00 0|plain
+health.centre|HEALTH CENTRE|9.650 2.980 4.280 0.32 8.00 0.93 0.94 0.94 0|heavy
+health.centre|*door|1.000 0.000 7.350 0.00 0.00 0.00 0.00 0.00 0|plain
+library.town|PUBLIC LIBRARY|0.000 4.950 6.410 0.36 4.20 0.20 0.17 0.13 0|serif
+library.town|*door|0.000 0.000 7.140 0.00 0.00 0.00 0.00 0.00 0|plain
+office.glass|THE PINNACLE|1.200 4.420 7.430 0.42 9.00 0.90 0.91 0.92 0.6|plain
+office.slab|*office|0.000 3.060 4.025 0.24 7.50 0.12 0.13 0.14 0|plain
+park.decks|NO CHANCE PARKING|-6.097 6.020 15.140 0.72 17.00 0.90 0.72 0.12 0.5|heavy
+retail.a|HALFRAUDS|0.000 5.550 8.520 0.92 7.60 0.93 0.93 0.91 0.9|heavy
+retail.b|CARPETWRONG|0.000 5.550 8.520 0.92 7.60 0.95 0.85 0.30 0.9|heavy
+retail.c|B&THC|0.000 5.550 8.520 0.92 7.60 0.95 0.95 0.92 0.9|heavy
+retail.d|SOFA SO GOOD|0.000 5.550 8.520 0.92 7.60 0.94 0.92 0.88 0.9|heavy
+retail.e|POUNDTOWN|0.000 5.550 8.520 0.92 7.60 0.95 0.80 0.20 0.9|heavy
+school.board|*door|0.000 0.000 13.365 0.00 0.00 0.00 0.00 0.00 0|plain
+school.new|CROWN HEIGHTS SCHOOL|-0.925 3.440 16.325 0.40 6.40 0.92 0.92 0.90 0|heavy
+school.new|*door|-0.925 0.000 16.275 0.00 0.00 0.00 0.00 0.00 0|plain
+shop.petrol|DUNNE MOTORS|0.000 5.170 9.230 0.50 12.00 0.95 0.94 0.90 0.9|heavy
+shop.super|DUNNE’S STORES|0.000 5.600 19.050 0.74 7.20 0.95 0.93 0.86 0.9|serif
+shop.super|*door|0.000 0.000 19.050 0.00 0.00 0.00 0.00 0.00 0|plain
+trade.a|*firm0|3.225 4.080 4.635 0.30 5.60 0.92 0.92 0.88 0|heavy
+trade.a|*firm1|-3.225 4.080 4.635 0.30 5.60 0.92 0.92 0.88 0|heavy
+trade.b|*firm0|3.225 4.080 4.635 0.30 5.60 0.92 0.92 0.88 0|heavy
+trade.b|*firm1|-3.225 4.080 4.635 0.30 5.60 0.92 0.92 0.88 0|heavy

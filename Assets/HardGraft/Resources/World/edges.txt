@@ -113,3 +113,5 @@ ntsycamore1 -1.5 -1.0 -1.5 -1.0
 nthawthorn1 -0.9 1.6 -2.0 1.9
 ntrowan1 -1.2 -0.8 -1.6 -0.1
 ntplum1 -1.0 -0.3 -1.0 1.7
+home.prefab -4.7 4.7 -4.7 4.7
+home.prefab.b -4.7 4.7 -4.7 4.7

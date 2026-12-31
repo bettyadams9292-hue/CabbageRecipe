@@ -265,7 +265,7 @@ namespace HardGraft.Game.TownPlan
         {
             foreach (var p in d.plots)
             {
-                string prof = d.profs[p.prof]; var keep = TownDistrict.Of(prof); if (prof is "works" or "workshops" or "offices" or "shops" or "highstreet" || p.half == 2) continue; float roll = R(p.id, 81); bool gone = TownBuildings.Derelict(d.models[p.model]);   // an empty house gathers rubbish and keeps nothing nice
+                string prof = d.profs[p.prof]; var keep = TownDistrict.Of(prof); if (prof is "works" or "workshops" or "offices" or "shops" or "highstreet" or Estates.Civic || p.half == 2) continue; float roll = R(p.id, 81); bool gone = TownBuildings.Derelict(d.models[p.model]);   // an empty house gathers rubbish and keeps nothing nice
                 // Somewhere in the front garden, to one side of the path.
                 float set = Mathf.Min(((p.f0 + p.f1) / 2 - p.house).magnitude - 4.6f, 5); var u = (p.f1 - p.f0); float w = u.magnitude; if (w < 3) continue; u /= w; var inn = Left(u); if (Vector2.Dot(inn, p.house - p.f0) < 0) inn = -inn;
                 Vector2 Front(float along, float deep) => p.f0 + u * (w * along) + inn * deep;

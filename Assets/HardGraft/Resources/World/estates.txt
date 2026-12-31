@@ -10,3 +10,29 @@ flats.walkup | 1043.0 635.0 240 | 237 | 1035.7,630.8 1033.5,631.5
 flats.walkup | -1116.0 776.0 0 | 72 | -1116.0,784.4 -1115.5,787.5
 flats.walkup | -390.0 790.0 0 | 72 | -390.0,798.4 -389.5,802.5
 flats.walkup | 122.0 -246.0 15 | 154 | 124.2,-237.8 124.5,-236.5
+church.chapel | -735.0 524.0 30 | 168 | -727.2,537.4 -726.5,542.5
+school.board | 464.0 27.0 260 | 170 | 442.0,24.6 | grass
+park.decks | 213.0 -155.0 180 | 155 |  | yard
+park.decks | 662.0 -257.0 0 | 162 |  | yard
+fire.station | 230.0 -326.0 0 | 159 |  | yard
+library.town | 341.0 -293.0 180 | 160 |  | yard
+shop.petrol | 798.0 -46.0 300 | 19 |  | yard
+flats.river.a | 428.0 -428.0 260 | 51 |  | yard
+flats.river.b | 624.0 -382.0 280 | 15 |  | yard
+flats.store.a | 316.0 -480.0 100 | 12 |  | yard
+flats.store.b | 158.0 -424.0 90 | 9 |  | yard
+flats.store.b | 225.0 -547.0 60 | 50 |  | yard
+shop.super | 792.0 -136.0 180 | 32 |  | yard
+bus.depot | 76.0 220.0 180 | 22 |  | yard
+school.new | 350.0 649.0 80 | 295 | 379.3,654.2 | grass
+church.parish | -800.0 -456.0 0 | 115 | -800.4,-415.8 | grass
+health.centre | -808.0 327.0 60 | 64 | -796.3,333.8 -796.5,292.5 | grass
+club.social | 1020.0 -133.0 180 | 34 | 1022.0,-166.0 | grass
+flats.deck | -164.0 -135.0 90 | 164 | -153.3,-155.8 | grass
+flats.deck | 1015.0 -203.0 0 | 34 | 1035.8,-176.3 | grass
+swap | ns011 | home.prefab home.prefab.b | 100 | Moor Lane | *
+swap | xxjwcyov | office.slab | 34 | * | offices
+swap | xxjwcyov | bank.a bank.b | 34 | * | highstreet
+swap | rl5wrk3s | office.glass office.concrete office.concrete | 60 | * | *
+swap | shed | retail.a retail.b retail.c retail.d retail.e | 100 | Bypass Trade Park,Enterprise Way | *
+swap | unit | trade.a trade.b | 45 | * | *

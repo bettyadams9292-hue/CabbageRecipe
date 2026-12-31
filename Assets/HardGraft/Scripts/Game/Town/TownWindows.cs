@@ -69,7 +69,7 @@ namespace HardGraft.Game.TownPlan
         sealed class Glazing
         {
             /// <summary>What to make: the glass (with a flat of paint behind it, which is all the frame there is from a way off), the woodwork itself, or both.</summary>
-            public bool panesToo = true, wood = true;
+            public bool panesToo = true, wood = true, office; public float tone = -1;
             public readonly List<Vector3> v = new List<Vector3>(), nrm = new List<Vector3>(); public readonly List<Vector4> uv = new List<Vector4>(), room = new List<Vector4>(), glass = new List<Vector4>(); public readonly List<int> tri = new List<int>();
             /// <summary>One side of one building. <paramref name="P"/> puts a point of its front, as you face it, where it stands.</summary>
             public void Add(Side s, int house, string prof, bool trade, bool empty, bool back, System.Func<float, float, float, Vector3> P)
@@ -78,9 +78,9 @@ namespace HardGraft.Game.TownPlan
                 {
                     if (!panesToo && q.across == 0) continue;
                     // Shops and offices shut and mostly put their lights out; upstairs over a shop is somebody's flat.
-                    int seed = house * 31 + q.room * 7 + (back ? 3 : 0); var r = s.rooms[q.room]; float on = R(seed, 403); if (prof == "offices") on = 0.6f + on * 0.9f; else if (trade && r.yMin < 2.4f) on = 0.35f + on; if (empty) on = 2;
+                    int seed = house * 31 + q.room * 7 + (back ? 3 : 0); var r = s.rooms[q.room]; float on = R(seed, 403); if (prof is "offices" or Estates.Civic) on = 0.6f + on * 0.9f; else if (trade && r.yMin < 2.4f) on = 0.35f + on; if (empty) on = 2;
                     // What's behind the glass: 0 a home, 1 a shop's own window (its display is drawn by TownShopfronts, so only the light at night), 2 an office, 3 nobody.
-                    int sort = empty ? 3 : prof == "offices" ? 2 : trade && r.yMin < 2.4f ? 1 : 0; if (sort == 1 && on >= 1) continue; float clean = Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(house, 407) - 0.5f) * 0.7f + (empty ? 0.45f : 0) + (R(seed, 409) - 0.5f) * 0.15f);
+                    int sort = empty ? 3 : prof is "offices" or Estates.Civic || office ? 2 : trade && r.yMin < 2.4f ? 1 : 0; if (sort == 1 && on >= 1) continue; float clean = Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(house, 407) - 0.5f) * 0.7f + (empty ? 0.45f : 0) + (R(seed, 409) - 0.5f) * 0.15f);
                     if (q.across > 0) { Window(q, r, on, seed, house, sort, clean, back, P); continue; }
                     const float e = 0.014f; /* sashes measured as two leave a black line between them */ float pw = q.u1 - q.u0, ph = q.v1 - q.v0; int k = v.Count; Vector3 a = P(q.u0, q.v0 - e, q.z0), b = P(q.u1, q.v0 - e, q.z1); var face = Vector3.Cross(b - a, Vector3.up).normalized;
                     v.Add(a); v.Add(b); v.Add(P(q.u1, q.v1 + e, q.z1)); v.Add(P(q.u0, q.v1 + e, q.z0)); float U(float x) => (x - r.xMin) / Mathf.Max(0.1f, r.width); float V(float y) => (y - r.yMin) / Mathf.Max(0.1f, r.height);
@@ -104,7 +104,7 @@ namespace HardGraft.Game.TownPlan
                     int k = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud); for (int i = 0; i < 4; i++) { nrm.Add(n); room.Add(what); glass.Add(size); }
                     bool turn = Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0; tri.Add(k); tri.Add(turn ? k + 2 : k + 1); tri.Add(turn ? k + 1 : k + 2); tri.Add(k); tri.Add(turn ? k + 3 : k + 2); tri.Add(turn ? k + 2 : k + 3);
                 }
-                float paint = R(house, 421); var gloss = new Vector4(-1, paint, 9, clean); bool make = wood;
+                float paint = tone >= 0 ? tone : R(house, 421); var gloss = new Vector4(-1, paint, 9, clean); bool make = wood;
                 void Bar(float x0, float x1, float y0, float y1, float z0, float z1)
                 {
                     if (!make) return; var s = new Vector4(x1 - x0, y1 - y0, 0, 0); Vector4 T(float a, float b, float c) => new Vector4(a, b, c, 0); var none = Vector3.up; Vector3 a = At(x0, y0, z1), b = At(x1, y0, z1), c = At(x1, y1, z1), d = At(x0, y1, z1), a1 = At(x0, y0, z0), b1 = At(x1, y0, z0), c1 = At(x1, y1, z0), d1 = At(x0, y1, z0);
@@ -218,7 +218,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; if (TownBuildings.Derelict(id)) continue; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
-                bool empty = !trade && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
+                g.tone = Estates.Modern(id) ? 0.97f : -1; g.office = Estates.Is(id) && trade; bool empty = Estates.Dim(id) || !trade && !Estates.Is(id) && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
                 foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1; g.Add(s, p.seed, prof, trade, empty, back, (x, y, z) => house + turn * new Vector3(w * x, y, -w * z)); }
                 if (all.TryGetValue(id + " r", out var east)) g.Add(east, p.seed + 17, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(z, y, x)); if (all.TryGetValue(id + " l", out var west)) g.Add(west, p.seed + 23, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(-z, y, -x));
                 if (panes) g.Dressings(id, p.seed, Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(p.seed, 407) - 0.5f) * 0.7f), (x, y, z) => house + turn * new Vector3(-x, y, z));

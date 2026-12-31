@@ -14,29 +14,88 @@ namespace HardGraft.Game.TownPlan
     {
         /// <summary>What kind of houses they are in the plan: nobody's garden, no number on the door.</summary>
         public const string Prof = "flats";
-        public static bool Is(string model) => model != null && (model.StartsWith("tower.") || model.StartsWith("flats."));
+        /// <summary>A school, a church, a supermarket: nobody lives there.</summary>
+        public const string Civic = "civic";
+        public static bool Is(string model) => model != null && model.IndexOf('.') > 0 && !model.StartsWith("home.");
+        /// <summary>The Lord's house has no strip lights in it, nor anybody's curtains.</summary>
+        public static bool Dim(string model) => model != null && model.StartsWith("church.");
+        /// <summary>Built since plastic and aluminium: dark grey frames, not white wood.</summary>
+        public static bool Modern(string model) => model is "office.glass" or "flats.river.a" or "flats.river.b" or "health.centre" or "shop.super" || model != null && (model.StartsWith("retail.") || model.StartsWith("flats.store"));
+
+        static System.Collections.Generic.Dictionary<string, int> doneUp;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { doneUp = null; signs = null; }
+        /// <summary>The same house done up differently since (Tools/Buildings/variants.py): a bit under half of the commoner ones. Every opening is where it was, so only the shell is changed.</summary>
+        public static string DoneUp(string id, uint h)
+        {
+            doneUp ??= new Dictionary<string, int>(); if (!doneUp.TryGetValue(id, out int n)) { while (n < 6 && Resources.Load<TextAsset>("Rebuilt/" + id + "~" + (n + 1)) != null) n++; doneUp[id] = n; }
+            if (n == 0) return id; bool estate = id is "ns009" or "ns010"; uint r = h % 100, whole = estate ? 25u : 55u; return r < whole ? id : id + "~" + (1 + (r - whole) * (uint)n / (100 - whole));
+        }
+
+        struct Words { public string text, face; public Vector3 at; public float cap, room, glow; public Color ink; }
+        static Dictionary<string, List<Words>> signs;
+        static void Read()
+        {
+            if (signs == null)
+            {
+                signs = new Dictionary<string, List<Words>>(); var t = Resources.Load<TextAsset>("World/signs"); if (t != null) foreach (var line in t.text.Split('\n'))
+                {
+                    if (line.Length < 5 || line[0] == '#') continue; var f = line.Trim().Split('|'); if (f.Length < 4) continue; var n = System.Array.ConvertAll(f[2].Split(' '), s => float.Parse(s, CultureInfo.InvariantCulture)); if (!signs.TryGetValue(f[0], out var l)) signs[f[0]] = l = new List<Words>();
+                    l.Add(new Words { text = f[1], face = f[3], at = new Vector3(n[0], n[1], n[2]), cap = n[3], room = n[4], ink = new Color(n[5], n[6], n[7]), glow = n[8] });
+                }
+            }
+        }
+        /// <summary>Where its own front door is, from its middle (true if it's been told).</summary>
+        static bool Door(string id, out Vector2 at) { Read(); at = default; if (!signs.TryGetValue(id, out var l)) return false; foreach (var w in l) if (w.text == "*door") { at = new Vector2(w.at.x, w.at.z); return true; } return false; }
+        /// <summary>What's written on a building of ours, letter by letter on its own front (Resources/World/signs.txt). *office and *firm stand for a name of its own.</summary>
+        public static bool Sign(TownData.Plot p, string id, Transform parent, System.Func<int, string> office, System.Func<int, string> firm)
+        {
+            Read(); if (!signs.TryGetValue(id, out var all)) return false; var j = new Joinery();
+            foreach (var w in all) { if (w.text == "*door") continue; string text = w.text == "*office" ? office(0) : w.text.StartsWith("*firm") ? firm(w.text[5] - '0') : w.text; if (!string.IsNullOrEmpty(text)) Letters.Write(j, w.face, text, -w.at.x, w.at.y, w.at.z, w.cap, Mathf.Clamp(w.cap * 0.12f, 0.02f, 0.09f), w.room, w.ink, Color.Lerp(w.ink, Color.black, 0.45f), w.glow); }
+            var go = j.Finish("name on the building", parent, false); if (go == null) return false; go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw, 0)); return true;
+        }
 
         public static void Place(TownData d, byte[] wild)
         {
             var t = Resources.Load<TextAsset>("World/estates"); if (t == null) return; float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
             var plots = new List<TownData.Plot>(d.plots); var models = new List<string>(d.models); var profs = new List<string>(d.profs); var paths = new List<TownData.Path>(d.paths); byte prof = (byte)profs.IndexOf(Prof); if (profs.IndexOf(Prof) < 0) { prof = (byte)profs.Count; profs.Add(Prof); }
-            int green = System.Array.IndexOf(d.kinds, "green"); var away = new Vector2(99999, 99999); int added = 0; var laid = new List<TownData.Surf>(d.surfs);
+            int green = System.Array.IndexOf(d.kinds, "green"); var away = new Vector2(99999, 99999); int added = 0; var laid = new List<TownData.Surf>(d.surfs); var fresh = new List<TownData.Path>();
+            int Kind(string id) { int m = models.IndexOf(id); if (m < 0) { m = models.Count; models.Add(id); } return m; }
             foreach (var line in t.text.Split('\n'))
             {
-                if (line.Length < 5 || line[0] == '#') continue; var f = line.Split('|'); if (f.Length < 4) continue; string id = f[0].Trim(); if (!Rebuilt.Has(id)) { Debug.LogWarning("[estates] no building " + id); continue; }
+                if (line.Length < 5 || line[0] == '#') continue; var f = line.Split('|'); if (f.Length < 4) continue;
+                if (f[0].Trim() == "swap")
+                {
+                    // Some of one kind of building in the plan are another, on the same ground: swap | old | new new new | how many in a hundred | streets (or *) | what sort of place (or *)
+                    string was = f[1].Trim(); int w0 = models.IndexOf(was); if (w0 < 0) continue; var to = f[2].Trim().Split(' '); int share = int.Parse(f[3].Trim()); string only = f.Length > 4 ? f[4].Trim() : "*", sort = f.Length > 5 ? f[5].Trim() : "*"; var streets = only == "*" ? null : new HashSet<string>(only.Split(',')); byte pair = 0; bool did = false;
+                    for (int i = 0; i < d.plots.Length; i++)
+                    {
+                        var p = plots[i]; if (p.half == 2 && did) { p.model = pair; plots[i] = p; did = false; continue; } did = false; if (p.model != w0 || p.half == 2 || streets != null && !streets.Contains(d.streets[p.street].name) || sort != "*" && d.profs[p.prof] != sort) continue;
+                        uint h = TownBuildings.Hash(p.seed, 811); if (h % 100 >= share) continue; var now = to[(h / 100) % (uint)to.Length]; if (!Rebuilt.Has(now)) continue; p.model = pair = (byte)Kind(now); plots[i] = p; did = p.half == 1;
+                    }
+                    continue;
+                }
+                string id = f[0].Trim(); if (!Rebuilt.Has(id)) { Debug.LogWarning("[estates] no building " + id); continue; }
                 var at = f[1].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries); var c = new Vector2(F(at[0]), F(at[1])); float yaw = F(at[2]); int street = int.Parse(f[2].Trim()); if (street >= d.streets.Length) continue; var s = Rebuilt.Size(id);
-                int m = models.IndexOf(id); if (m < 0) { m = models.Count; models.Add(id); } if (m > 255) { Debug.LogError("[estates] too many kinds of building"); return; }
+                int m = Kind(id); bool lived = id.StartsWith("tower.") || id.StartsWith("flats."), yard = f.Length > 4 && f[4].Trim() == "yard"; byte sortOf = prof; if (!lived) { int c0 = profs.IndexOf(Civic); if (c0 < 0) { c0 = profs.Count; profs.Add(Civic); } sortOf = (byte)c0; } if (m > 255) { Debug.LogError("[estates] too many kinds of building"); return; }
                 float a = yaw * Mathf.Deg2Rad; var fwd = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var right = new Vector2(fwd.y, -fwd.x); float w = s.x / 2 + 2, l = s.z / 2 + 2; Vector2 Q(float x, float z) => c + right * x + fwd * z;
-                plots.Add(new TownData.Plot { id = plots.Count, street = street, prof = prof, model = (byte)m, half = 0, no = 0, count = 1, house = c, yaw = yaw, set = 2, seed = (int)(TownBuildings.Hash((int)(c.x * 7 + c.y * 13), 77) & 0x7fffffff), row = 0x40000000 + added, f0 = Q(-w, l), f1 = Q(w, l), b1 = Q(w, -l), b0 = Q(-w, -l) }); added++;
+                plots.Add(new TownData.Plot { id = plots.Count, street = street, prof = sortOf, model = (byte)m, half = 0, no = 0, count = 1, house = c, yaw = yaw, set = 2, seed = (int)(TownBuildings.Hash((int)(c.x * 7 + c.y * 13), 77) & 0x7fffffff), row = 0x40000000 + added, f0 = Q(-w, l), f1 = Q(w, l), b1 = Q(w, -l), b0 = Q(-w, -l) }); added++;
                 bool In(Vector2 p, float more) { var o = p - c; return Mathf.Abs(Vector2.Dot(o, right)) < s.x / 2 + more && Mathf.Abs(Vector2.Dot(o, fwd)) < s.z / 2 + more; }
                 // Whatever was growing or standing there goes, and it's mown all round.
                 for (int i = 0; i < d.items.Length; i++) if (In(d.items[i].p, 3)) d.items[i].p = away; for (int i = 0; i < d.flat.Length; i++) if (In(d.flat[i].p, 1)) d.flat[i].p = away; for (int i = 0; i < d.cars.Length; i++) if (In(d.cars[i].p, 3)) d.cars[i].p = away;
+                if (yard) { for (int i = 0; i < d.lamps.Length; i++) if (In(d.lamps[i].p, 1)) d.lamps[i].p = d.lamps[i].over = away; for (int i = 0; i < laid.Count; i++) { var q = laid[i]; if (q.top == 1 && (In((q.a + q.c) / 2, 0.5f) || In(q.a, 0) || In(q.c, 0))) { q.a = q.b = q.c = q.d = away; laid[i] = q; } } }
+                // A path that ran through where it stands stops short of it.
+                for (int i = paths.Count - 1; i >= 0; i--)
+                {
+                    var q = paths[i].pts; bool through = false; float w0 = paths[i].w; for (int k = 1; k < q.Length && !through; k++) { float len = (q[k] - q[k - 1]).magnitude; if ((q[k] - c).magnitude > len + s.x + s.z) continue; int n = Mathf.Max(1, Mathf.CeilToInt(len)); for (int g = 0; g <= n && !through; g++) through = In(Vector2.Lerp(q[k - 1], q[k], g / (float)n), 0.3f); }
+                    if (!through) continue; paths.RemoveAt(i); var piece = new List<Vector2>(); void End() { if (piece.Count > 1) paths.Add(new TownData.Path { w = w0, pts = piece.ToArray() }); piece.Clear(); }
+                    for (int k = 1; k < q.Length; k++) { int n = Mathf.Max(1, Mathf.CeilToInt((q[k] - q[k - 1]).magnitude)); for (int g = k == 1 ? 0 : 1; g <= n; g++) { var v = Vector2.Lerp(q[k - 1], q[k], g / (float)n); if (In(v, 0.6f)) End(); else piece.Add(v); } } End();
+                }
                 int r = Mathf.CeilToInt(Mathf.Max(s.x, s.z) * 0.75f) + 12, ci = Mathf.FloorToInt(c.x - d.gx), cj = Mathf.FloorToInt(c.y - d.gz);
-                for (int j = cj - r; j <= cj + r; j++) for (int i = ci - r; i <= ci + r; i++) { if (i < 0 || j < 0 || i >= d.gw || j >= d.gh || !In(new Vector2(i + d.gx + 0.5f, j + d.gz + 0.5f), 9)) continue; int k = j * d.gw + i; string was = d.kinds[d.land[k]]; if (was is "field" or "green" or "none" or "gap" or "verge" or "common" or "canalside" or "service") { if (green >= 0) d.land[k] = (byte)green; wild[k] = 0; } }
+                for (int j = cj - r; j <= cj + r; j++) for (int i = ci - r; i <= ci + r; i++) { if (i < 0 || j < 0 || i >= d.gw || j >= d.gh || !In(new Vector2(i + d.gx + 0.5f, j + d.gz + 0.5f), 9)) continue; int k = j * d.gw + i; if (yard) { wild[k] = 0; continue; } string was = d.kinds[d.land[k]]; if (was is "field" or "green" or "none" or "gap" or "verge" or "common" or "canalside" or "service") { if (green >= 0) d.land[k] = (byte)green; wild[k] = 0; } }
                 var way = new List<Vector2>(); foreach (var q in f[3].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries)) { var xz = q.Split(','); way.Add(new Vector2(F(xz[0]), F(xz[1]))); }
-                if (way.Count > 0) { way.Insert(0, c + fwd * (s.z / 2 + 0.2f)); paths.Add(new TownData.Path { w = 2.4f, pts = way.ToArray() }); Pave(d, way, laid, wild); }
+                if (way.Count > 0) { way.Insert(0, Door(id, out var step) ? c + right * step.x + fwd * (step.y + 0.1f) : c + fwd * (s.z / 2 + 0.2f)); if (Door(id, out step) && way.Count > 1) way.Insert(1, c + right * step.x + fwd * (s.z / 2 + 1.5f)); foreach (var list in new[] { d.items, d.flat }) for (int i = 0; i < list.Length; i++) for (int k = 1; k < way.Count; k++) { var u = way[k] - way[k - 1]; float q = Mathf.Clamp01(Vector2.Dot(list[i].p - way[k - 1], u) / Mathf.Max(0.01f, u.sqrMagnitude)); if ((list[i].p - way[k - 1] - u * q).sqrMagnitude < 4) list[i].p = away; } var walk = new TownData.Path { w = 2.4f, pts = way.ToArray() }; paths.Add(walk); fresh.Add(walk); Pave(d, way, laid, wild); }
             }
-            Gaps(d, paths, d.paths.Length, plots, d.plots.Length);
+            Gaps(d, fresh, 0, plots, d.plots.Length);
             d.plots = plots.ToArray(); d.models = models.ToArray(); d.profs = profs.ToArray(); d.paths = paths.ToArray(); d.surfs = laid.ToArray();
         }
 

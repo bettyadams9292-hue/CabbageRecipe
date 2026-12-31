@@ -17,7 +17,7 @@ namespace HardGraft.Game.World
     {
         static ushort[] h; static float x0, z0, step, unit, low; static int nx, nz; static bool tried; static Vector3[] reach;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Forget() { h = null; tried = false; pads.Clear(); if (sheet != null) Object.DestroyImmediate(sheet); sheet = null; }
+        public static void Forget() { h = null; tried = false; pads.Clear(); big = null; if (sheet != null) Object.DestroyImmediate(sheet); sheet = null; }
 
         static bool Ready()
         {
@@ -80,6 +80,7 @@ namespace HardGraft.Game.World
             /// <summary>How far outside its walls a point is (less than 0 inside).</summary>
             public float Out(float x, float z) { var d = new Vector2(x, z) - at; return Mathf.Max(Mathf.Abs(Vector2.Dot(d, right)) - hx, Mathf.Abs(Vector2.Dot(d, front)) - hz); }
         }
+        static List<Pad> big;
         static readonly Dictionary<RectInt, List<Pad>> pads = new Dictionary<RectInt, List<Pad>>();
         public static Pad PadOf(TownData d, TownData.Plot p)
         {
@@ -89,7 +90,11 @@ namespace HardGraft.Game.World
         public static List<Pad> PadsIn(RectInt cell)
         {
             if (pads.TryGetValue(cell, out var l)) return l; pads[cell] = l = new List<Pad>(); var d = TownData.Load(); if (d == null) return l;
-            foreach (int i in d.plotsIn.In(cell)) if (d.plots[i].half != 2) l.Add(PadOf(d, d.plots[i])); return l;
+            foreach (int i in d.plotsIn.In(cell)) if (d.plots[i].half != 2) l.Add(PadOf(d, d.plots[i]));
+            // One of the big ones may reach in here from a square away (a school is seventy metres long): it's in the list of every square it touches.
+            if (big == null) { big = new List<Pad>(); foreach (var p in d.plots) if (Estates.Is(d.models[p.model])) { var q = PadOf(d, p); if (q.hx > 12 || q.hz > 12) big.Add(q); } }
+            foreach (var q in big) { float r = Mathf.Sqrt(q.hx * q.hx + q.hz * q.hz) + 2; if (cell.Contains(new Vector2Int(Mathf.FloorToInt(q.at.x), Mathf.FloorToInt(q.at.y)))) continue; float dx = Mathf.Max(cell.xMin - q.at.x, q.at.x - cell.xMax), dz = Mathf.Max(cell.yMin - q.at.y, q.at.y - cell.yMax); if (dx < r && dz < r) l.Add(q); }
+            return l;
         }
         /// <summary>For something fixed to a house: that house's level (the ground's, where there isn't one).</summary>
         public static float Built(float x, float z)

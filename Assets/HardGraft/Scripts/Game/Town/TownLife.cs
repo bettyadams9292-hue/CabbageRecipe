@@ -19,7 +19,7 @@ namespace HardGraft.Game.TownPlan
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 5) & 65535) / 65536f;
 
         /// <summary>Somebody's home: not a shop or works, not the second half of a pair, and not empty.</summary>
-        static bool Home(TownData d, TownData.Plot p) => p.half != 2 && !(d.profs[p.prof] is "works" or "workshops" or "offices" or "shops" or "highstreet") && !TownBuildings.Derelict(d.models[p.model]);
+        static bool Home(TownData d, TownData.Plot p) => p.half != 2 && !(d.profs[p.prof] is "works" or "workshops" or "offices" or "shops" or "highstreet" or Estates.Civic) && !TownBuildings.Derelict(d.models[p.model]);
         /// <summary>About one home in ninety is having its front or roof seen to, where the garden has room for the scaffold.</summary>
         public static bool Work(TownData d, TownData.Plot p) => p.set > 1.7f && R(p.seed, 501) < 0.011f && Home(d, p);
 

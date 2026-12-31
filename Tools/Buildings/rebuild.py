@@ -231,12 +231,13 @@ def _heights():
 HEIGHTS = _heights()
 BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 'ns051': bay_terrace, 'ns052': bay_terrace}
 if __name__ == '__main__':
-    import houses; BUILD.update({id: houses.house for id in houses.PLANS})
+    import houses, variants; variants.add(); BUILD.update({id: houses.house for id in houses.PLANS})
     import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
-    BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups)
+    BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public; BUILD.update(public.MAKES)
     todo = list(BUILD) if sys.argv[1:] in ([], ['all']) else sys.argv[1:]; rows = {}
     for id in todo:
-        k, size, extra = BUILD[id](id); n, t = k.save(f'{R}Rebuilt/{id}.bytes', size); print(id, n, 'points', t, 'triangles', os.path.getsize(f'{R}Rebuilt/{id}.bytes') // 1024, 'KB'); rows[id] = extra
+        k, size, extra = BUILD[id](id); n, t = k.save(f'{R}Rebuilt/{id}.bytes', size); print(id, n, 'points', t, 'triangles', os.path.getsize(f'{R}Rebuilt/{id}.bytes') // 1024, 'KB'); rows[id] = extra if '~' not in id else ()
+    public.save_signs(R, todo)
     # Windows the old model had no measurements for.
     p = R + 'World/windows.txt'; raw = open(p, newline='').read(); nl = '\r\n' if '\r\n' in raw else '\n'; L = [l for l in raw.split(nl)]; tail = []
     for id, e in rows.items():

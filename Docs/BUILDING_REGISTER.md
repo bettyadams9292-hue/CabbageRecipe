@@ -95,12 +95,33 @@ Made by `Tools/Buildings/blocks.py`, placed by `Town/Estates.cs` from `Resources
 | zfz07mol, ghdoa2as | Parade of six shops, flats over, deck at the back | fight streets | Sixties estate parades |
 | dkktgfjd, eiq97w2s | Lock-up garages | fight streets | |
 
-## New types to add (Leeko agreed, 31 Dec 02:38)
-Aim: 3 to 6 variants of each common model, then about 30 to 40 new types, each district with its own mix.
-- **Flats:** 1960s towers (first: they change the skyline most), deck access, four-storey walk-ups, new riverside flats, warehouse conversions
-- **Commercial:** 60s and 70s concrete and glass offices, Victorian banks, modern offices, retail park sheds, trade units, multi-storey car park
-- **Everyday:** corner pub, working men's club, school, health centre, church and chapel, fire station, library, bus depot, supermarket, garage
-- **Houses:** council semis, prefabs, 80s and 90s estate houses, bungalows, Tyneside flats with paired doors
+### Second batch, 31 Dec 10:15: the rest of the list
+Made by `Tools/Buildings/public.py` (`home.prefab` by `variants.py`). Stood by themselves in `estates.txt`, or standing in for some of an older kind on the same plot (the `swap` lines). Names on them: `Resources/World/signs.txt`.
+| id | What | In town | From |
+|---|---|---|---|
+| office.slab | Five-storey office of the sixties, concrete fins | 39 of the old corner offices | High Street offices, Tyneside |
+| office.concrete, office.glass | Six floors on concrete legs; five of glass, "The Pinnacle" | 2 (Corporation Street) | As above |
+| bank.a, bank.b | Victorian banks in sandstone: Lloyd's THC, Califax | 8 (high streets) | Bank fronts of the 1870s |
+| retail.a to e | Retail sheds: Halfrauds, Carpetwrong, B&THC, Sofa So Good, Poundtown | 10 (Bypass Trade Park, Enterprise Way) | |
+| trade.a, trade.b | Pairs of trade units, a firm's name on each | 30 | |
+| park.decks | Multi-storey car park, "No Chance Parking" | 2 (Shambles Lane, Factory Yard) | Concrete multi-storeys, Wikimedia Commons |
+| shop.super | Supermarket with an arcade and a clock: Dunne's Stores | 1 (Kingsbarrow) | |
+| shop.petrol | Filling station: Dunne Motors | 1 (Kingsbarrow) | |
+| bus.depot | Three spans, six doors, offices | 1 (Saltmere) | |
+| fire.station | Sixties station, three red doors, drill tower | 1 (Market Yard) | Fire stations of Tyne and Wear, Wikimedia Commons |
+| library.town | Red brick and stone, copper lantern | 1 (Exchange Yard) | Tyneside branch libraries |
+| health.centre | 2005 style, curved roof | 1 (Hollins Lane) | |
+| club.social | Working men's club of 1909 with its concert room | 1 (Kingsbarrow) | Excelsior Club, 1909, Wikimedia Commons |
+| church.parish, church.chapel | Tower, nave and aisles; a Methodist chapel | 1 each (Kirk Lane, Kielder Green) | Methodist chapels of Tyne and Wear, Wikimedia Commons |
+| school.board, school.new | Board school; seventies comprehensive | 1 each (Festival Road, Crown Heights) | |
+| flats.river.a, .b | New riverside flats, glass balconies | 2 (Riverside and Quayside car parks) | |
+| flats.store.a, .b | Warehouses turned into flats | 3 (Chandler's, Old Market, Canal Docks) | |
+| flats.deck | Five floors of deck access | 2 (Alleys Yard, Kingsbarrow) | |
+| home.prefab, .b | Post-war prefabs | 12 (Moor Lane) | |
+
+**The same house done up differently** (`variants.py`, dealt out by `Estates.DoneUp`): 23 of the commonest models have 3 more versions each (rendered or pebbledashed, reroofed, other brick, rooflights, solar panels); about 45 in 100 of those houses have one. Every opening stays where it was. The 80s and 90s estate houses are versions of `ns009` and `ns010`.
+
+**Where "From" is blank** there was no usable photograph to hand: they're from what such buildings are generally like, and worth checking against real ones first if any look wrong.
 
 ## Rejected
 - Offices, first back (31 Dec): one door and no windows, which no real building has. Redone from references.
