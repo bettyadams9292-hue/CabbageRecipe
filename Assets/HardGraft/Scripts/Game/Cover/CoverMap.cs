@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 namespace HardGraft.Game.Cover
 {
     /// <summary>What the ground is, a quarter of a metre at a time. The numbers are shared with Resources/Cover/Cover.shader.</summary>
-    public enum Ground : byte { None, Lawn, Park, Rough, Pitch, Wood, Soil, Gravel, Ballast, Paved, Road, Setts, Water, Bare }
+    public enum Ground : byte { None, Lawn, Park, Rough, Pitch, Wood, Soil, Gravel, Ballast, Paved, Road, Setts, Water, Bare, Stubble, Tilled }
 
     /// <summary>
     /// What was actually drawn as ground, triangle by triangle, taken down as each mesh is made (MeshPen.Finish). So grass
@@ -26,7 +26,7 @@ namespace HardGraft.Game.Cover
 
         static readonly Dictionary<string, Ground> kinds = new Dictionary<string, Ground>
         {
-            ["GrassLawn"] = Ground.Lawn, ["Grass"] = Ground.Park, ["GrassRough"] = Ground.Rough, ["GrassWorn"] = Ground.Pitch, ["Woodland"] = Ground.Wood, ["Soil"] = Ground.Soil, ["Gravel"] = Ground.Gravel, ["Ballast"] = Ground.Ballast,
+            ["GrassLawn"] = Ground.Lawn, ["Grass"] = Ground.Park, ["GrassRough"] = Ground.Rough, ["GrassWorn"] = Ground.Pitch, ["Woodland"] = Ground.Wood, ["Soil"] = Ground.Soil, ["Stubble"] = Ground.Stubble, ["Gravel"] = Ground.Gravel, ["Ballast"] = Ground.Ballast,
             ["Flags"] = Ground.Paved, ["BlockPaving"] = Ground.Paved, ["Concrete"] = Ground.Paved, ["Precast"] = Ground.Paved, ["Coping"] = Ground.Paved, ["Cast"] = Ground.Paved, ["Terrazzo"] = Ground.Paved, ["Kerb"] = Ground.Road, ["Tarmac"] = Ground.Road, ["TarmacNew"] = Ground.Road, ["TarmacOld"] = Ground.Paved, ["RoadPaint"] = Ground.Road, ["Tactile"] = Ground.Paved, ["Setts"] = Ground.Setts, ["Water"] = Ground.Water,
         };
         static bool Kind(string name, out Ground g) { if (kinds.TryGetValue(name, out g)) return true; int cut = name.IndexOfAny(new[] { ' ', '(', '#' }); return cut > 0 && kinds.TryGetValue(name.Substring(0, cut), out g); }
@@ -132,7 +132,8 @@ namespace HardGraft.Game.Cover
                     int o = j * N + i; float x = x0 + (i + 0.5f) * Texel, z = z0 + (j + 0.5f) * Texel; if ((i & 7) == 0) cared = TownDistrict.At(new Vector2(x, z)).wear; var k = (Ground)kind[o]; float off = up[o] < -8 ? 0 : up[o]; byte g = care[o];
                     if (ponds && k != Ground.Water && k != Ground.Paved && TownWater.InPond(new Vector2(x, z), out float still)) { float up0 = still - Land.At(x, z); if (up0 > off - 0.02f) { k = Ground.Water; off = up0; } }
                     if (k == Ground.Soil && d.kinds[d.KindAt(x, z)] == "park") g = 255;   // bark under the swings, not dug earth
-                    if (k == Ground.Soil && d.kinds[d.KindAt(x, z)] == "allotments") k = Ground.Bare;   // dug over, and no bark on it
+                    if (k == Ground.Soil && global::HardGraft.Game.Green.Greens.IsField(d.kinds[d.KindAt(x, z)])) k = Ground.Tilled;   // a crop field: clods, stones and crumbs, and no grass
+                    if (k == Ground.Soil && (d.kinds[d.KindAt(x, z)] is "allotments" or "track" || global::HardGraft.Game.Green.Greens.IsField(d.kinds[d.KindAt(x, z)]))) k = Ground.Bare;   // dug over, and no bark on it
                     if (k == Ground.Gravel && d.kinds[d.KindAt(x, z)] == "rail") k = Ground.Ballast;
                     if (k is Ground.Rough or Ground.Wood or Ground.Park or Ground.Pitch)
                     {
@@ -150,7 +151,7 @@ namespace HardGraft.Game.Cover
             // Things that stand by themselves: brambles and the roots of big trees where the plan has them, a rock here and there on rough ground.
             foreach (int i in d.itemsIn.In(cell))
             {
-                var q = d.items[i]; string id = d.names[q.m]; float R(int k) => ((TownBuildings.Hash(i * 13 + k, 29) >> 7) & 1023) / 1023f; if (id == "bramble" && d.WildAt(q.p.x, q.p.y) < 2 && d.kinds[d.KindAt(q.p.x, q.p.y)] is "green" or "verge" or "field") continue;   // nobody lets one grow on a lawn they mow
+                var q = d.items[i]; string id = d.names[q.m]; float R(int k) => ((TownBuildings.Hash(i * 13 + k, 29) >> 7) & 1023) / 1023f; if (id == "bramble" && d.WildAt(q.p.x, q.p.y) < 2 && d.kinds[d.KindAt(q.p.x, q.p.y)] is "green" or "verge") continue;   // nobody lets one grow on a lawn they mow
                 if (id == "bramble") cc.things[(int)Lone.Bramble].Add(new Vector4(q.p.x, q.p.y, R(0) * 6.283f, Mathf.Clamp(q.s, 0.6f, 1.8f)));
                 else if (id.StartsWith("ntoak") || id.StartsWith("ntsyc") || id.StartsWith("ntlime") || id.StartsWith("ntash")) { var under = At(q.p); if (under is Ground.Bare or Ground.Wood or Ground.Rough or Ground.Park) cc.things[(int)Lone.Root].Add(new Vector4(q.p.x, q.p.y, R(1) * 6.283f, Mathf.Clamp(q.s, 0.6f, 1.4f) * (0.8f + 0.5f * R(2)))); }
             }
@@ -162,7 +163,7 @@ namespace HardGraft.Game.Cover
                 if (h % 1000 >= 26) continue; int many = 1 + (int)((h >> 10) % 4);
                 for (int k = 0; k < many; k++) { uint g = (uint)TownBuildings.Hash((int)(h & 0xFFFFFF) + k * 131, 67); var p = new Vector2(x0 + (s % Side + 0.5f) * Patch + ((g & 255) / 255f - 0.5f) * 2.6f, z0 + (s / Side + 0.5f) * Patch + ((g >> 8 & 255) / 255f - 0.5f) * 2.6f); if (At(p) is Ground.Rough or Ground.Wood && At(p + Vector2.one * 0.5f) == At(p) && At(p - Vector2.one * 0.5f) == At(p)) cc.things[(int)Lone.Rock].Add(new Vector4(p.x, p.y, (g >> 16 & 255) / 40f, (k == 0 ? 0.20f : 0.09f) + (g >> 24) / 255f * (k == 0 ? 0.26f : 0.12f))); }
             }
-            yield return null; Plant(d, cell, cc); yield return null; Waterside(cc, x0, z0);
+            yield return null; Plant(d, cell, cc); yield return null; Waterside(cc, x0, z0); if (Drilled(d, cell, cc, At)) yield return null;
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (int i in d.plotsIn.In(new RectInt(cell.xMin + a * Cells.Size, cell.yMin + b * Cells.Size, Cells.Size, Cells.Size))) TownGardens.Crops(d, i, cell, cc); yield return null;
             Rubble(d, cell, cc, At);
             Ground At(Vector2 p) { int i = Mathf.FloorToInt((p.x - x0) / Texel), j = Mathf.FloorToInt((p.y - z0) / Texel); return i < 0 || j < 0 || i >= N || j >= N ? Ground.None : (Ground)px[j * N + i].r; }
@@ -198,6 +199,22 @@ namespace HardGraft.Game.Cover
                 Vector2 p = (e & 1) == 0 ? runs[i].a : runs[i].b, q = (e & 2) == 0 ? runs[j].a : runs[j].b; if ((p - q).sqrMagnitude > 0.16f) continue; var u = (((e & 1) == 0 ? runs[i].b : runs[i].a) - p).normalized; var v = (((e & 2) == 0 ? runs[j].b : runs[j].a) - q).normalized; if (Mathf.Abs(Vector2.Dot(u, v)) > 0.85f) continue;
                 var into = (u + v).normalized; float lee = Mathf.Clamp01(0.55f - 0.6f * Vector2.Dot(into, way)); var c = (p + q) / 2 + into * 0.42f; Drop(c, c, 1.15f, lee * (0.35f + 0.65f * leafy), x0, z0);
             }
+        }
+        /// <summary>Turnips and kale out in the fields, in the drills they were sown in, with one missing here and there. Winter corn's too fine to be worth a plant each: its ground is painted in rows.</summary>
+        static bool Drilled(TownData d, RectInt cell, Cell cc, System.Func<Vector2, Ground> at)
+        {
+            var sown = new HashSet<int>(); for (int x = 4; x < Cells.Size; x += 8) for (int z = 4; z < Cells.Size; z += 8) { int k = d.KindAt(cell.xMin + x, cell.yMin + z); if (global::HardGraft.Game.Green.Greens.In(d.kinds[k], out var q) && q.crop == global::HardGraft.Game.Green.Greens.Crop.Roots) sown.Add(k); }
+            bool any = sown.Count > 0; foreach (int kind in sown)
+            {
+                global::HardGraft.Game.Green.Greens.In(d.kinds[kind], out var f); float a = f.angle * Mathf.Deg2Rad; var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var side = new Vector2(way.y, -way.x); const float Apart = 0.60f, Along = 0.42f;
+                var lo = new Vector2(cell.xMin, cell.yMin); var hi = lo + Vector2.one * Cells.Size; var mid = (lo + hi) / 2; float r = Cells.Size * 0.72f, s0 = Vector2.Dot(mid, side), t0 = Vector2.Dot(mid, way);
+                for (int i = Mathf.FloorToInt((s0 - r) / Apart); i <= (s0 + r) / Apart; i++) for (int j = Mathf.FloorToInt((t0 - r) / Along); j <= (t0 + r) / Along; j++)
+                {
+                    var p = side * ((i + 0.5f) * Apart) + way * ((j + 0.5f) * Along); if (p.x < lo.x || p.y < lo.y || p.x >= hi.x || p.y >= hi.y) continue; uint h = (uint)TownBuildings.Hash(i * 7349 + j, 83); if (h % 100 < 9) continue; p += side * (((h >> 8 & 255) / 255f - 0.5f) * 0.08f) + way * (((h >> 16 & 255) / 255f - 0.5f) * 0.16f); if (d.KindAt(p.x, p.y) != kind || at(p) != Ground.Tilled) continue;
+                    cc.things[(int)Lone.Cabbage].Add(new Vector4(p.x, p.y, (h & 63) * 0.1f, 0.75f + (h >> 20 & 63) / 63f * 0.45f));
+                }
+            }
+            return any;
         }
         /// <summary>Buddleia: out of rubble, railway banks, back yards and the foot of old walls, wherever nobody has pulled it up.</summary>
         void Rubble(TownData d, RectInt cell, Cell cc, System.Func<Vector2, Ground> at)

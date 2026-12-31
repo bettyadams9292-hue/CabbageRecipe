@@ -140,7 +140,9 @@ namespace HardGraft.Game
         /// </summary>
         public static GameObject Spawn(Entry e, Transform parent, Vector3 position, Quaternion rotation, float fit = 1f)
         {
-            if (e == null || e.prefab == null) return null;
+            if (e == null) return null;
+            // A house that's been made again: only the new one, without loading what it stands in for.
+            bool alone = fit == 1f && TownPlan.Rebuilt.Alone(e.id); if (!alone && e.prefab == null) return null;
             var holder = new GameObject(e.name);
             holder.transform.SetParent(parent, false);
             holder.transform.localPosition = position;
@@ -150,8 +152,8 @@ namespace HardGraft.Game
             norm.localPosition = e.offset * fit;
             norm.localRotation = Quaternion.Euler(0, e.yaw, 0);
             norm.localScale = Vector3.one * (e.scale * fit);
-            var model = Instantiate(e.prefab, norm, false);
-            model.name = "model"; if (fit == 1f) TownPlan.ModelFix.On(holder.transform, e.id, false);   // storeys the right height
+            if (!alone) { var model = Instantiate(e.prefab, norm, false); model.name = "model"; }
+            if (fit == 1f) TownPlan.ModelFix.On(holder.transform, e.id, false);   // storeys the right height
             return holder;
         }
     }

@@ -21,6 +21,8 @@ Shader "HardGraft/Ground"
         _Grown("Shaded by what grows on it, close to", Range(0,1)) = 0
         _Spots("Trodden: 1 footway (gum, stains), 2 road (oil), 0 neither", Range(0,2)) = 0
         _Rain("When wet: darker to, shine, puddles", Vector) = (0.6,0.5,0.1,0)
+        _Rows("Field rows: which way they run (east, north), metres apart, 1 furrows 2 stubble 3 a crop 4 mown", Vector) = (0,0,0,0)
+        _RowColor("Colour of what's in the rows", Color) = (0,0,0,1)
         _Kind("What it is (GroundMaterials.Kinds): 1 tarmac, 2 old tarmac, 3 flags, 4 blocks, 5 setts, 6 concrete, 7 kerb, 8 grass, 9 loose", Float) = 0
     }
     SubShader
@@ -30,7 +32,7 @@ Shader "HardGraft/Ground"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_BumpMap); TEXTURE2D(_SecondMap); TEXTURE2D(_SecondBump); TEXTURE2D(_Noise);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST, _SecondMap_ST, _BaseColor, _SecondColor, _Bumps, _Cover, _Rain;
+            float4 _BaseMap_ST, _SecondMap_ST, _BaseColor, _SecondColor, _Bumps, _Cover, _Rain, _Rows, _RowColor;
             float _Vary, _Break, _Smoothness, _Grown, _Spots, _Kind;
         CBUFFER_END
         TEXTURE2D(_HGDistrict); SAMPLER(sampler_LinearClamp_HG);
@@ -178,6 +180,17 @@ Shader "HardGraft/Ground"
                 if (grass) c *= lerp(half3(1.10, 1.03, 0.80), half3(0.90, 0.99, 0.95), smoothstep(0.15, 0.85, big * 0.65 + mid.y * 0.35));   // drier here, lusher there
 
                 half shine = 1, damp = 0, first = 0.45 + (mid.y - 0.5) * 0.5; float2 dent = 0;   // dent: how the surface leans, east and north
+
+                // ---- a field: furrows, stubble or young corn in drills, or the light and dark of a mower going up and down; and the tractor's own two tracks every so often
+                [branch] if (_Rows.w > 0.5)
+                {
+                    float2 way = _Rows.xy, side = float2(way.y, -way.x); float across = dot(at, side) + (SAMPLE_TEXTURE2D(_Noise, sampler_BaseMap, at / 173.0).r - 0.5) * 1.6, along = dot(at, way), q = across / _Rows.z, wide = fwidth(q); half see = 1 - smoothstep(0.16, 0.50, wide), wave = cos(q * 6.2832); int sort = (int)(_Rows.w + 0.5);
+                    half ragged = Even(float2(across * 3.1, along * 0.9), 2.3, gx * 2, gy * 2).r, tram = abs(abs(frac(across / 18.0 + 0.5) - 0.5) * 18.0 - 0.95), wheel = (1 - smoothstep(0.16, 0.30, tram)) * (1 - smoothstep(60, 220, away) * 0.5);
+                    if (sort == 1) { half h = wave * 0.5 + 0.5, clod = saturate(ragged * 1.3 - 0.15); c *= lerp(0.86, lerp(0.58, 1.16, h * 0.75 + clod * 0.25), see); dent += side * (sin(q * 6.2832) * 0.85 * see); shine *= 1 + 0.6 * h * see; }
+                    else if (sort == 2) { half stalk = saturate((wave * 0.5 + 0.5) * 1.5 - 0.55 + (ragged - 0.5) * 0.9); half much = lerp(0.52, 0.30 + 0.66 * stalk, see) * (0.78 + 0.35 * mid.y); c = lerp(c, _RowColor.rgb * (0.74 + 0.5 * fine), much * (1 - 0.65 * wheel)); dent += side * (sin(q * 6.2832) * 0.25 * see); }
+                    else if (sort == 3) { half leaf = saturate((wave * 0.5 + 0.5) * 1.7 - 0.75 + (ragged - 0.5) * 0.7); half much = lerp(0.20, leaf * 0.72, see) * (0.35 + 0.80 * mid.y); c = lerp(c, _RowColor.rgb * (0.7 + 0.6 * fine), much * (1 - wheel)); c *= lerp(1, 0.80 + 0.45 * ragged, see); c *= 1 - 0.32 * wheel; dent += side * (sin(q * 6.2832) * 0.30 * see * (1 - wheel)); shine *= 1 + 0.9 * wheel; }
+                    else { half lane = smoothstep(0.46, 0.54, abs(frac(q * 0.5) - 0.5) * 2) ; c *= lerp(0.955, 1.05, lane); c = lerp(c, _RowColor.rgb * (0.75 + 0.5 * ragged), 0.26); c *= 1 - 0.10 * wheel; }
+                }
 
                 // ---- laid stones: no two one colour, none quite level, moss and dirt between them
                 [branch] if (laid > 0.5)

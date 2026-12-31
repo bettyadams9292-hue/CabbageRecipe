@@ -24,7 +24,7 @@ namespace HardGraft.Game
         {
             var lib = HGAssetLibrary.Load(); if (lib == null) yield break; var town = TownPlan.TownData.Load(); var want = new HashSet<string>(); if (town != null) foreach (var id in town.models) want.Add(id);
             int n = 0; float from = Time.realtimeSinceStartup; Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
-            foreach (var e in lib.entries) if (e != null && e.Has && (want.Contains(e.id) || Street(e.role))) { yield return e.Fetch(); n++; }
+            foreach (var e in lib.entries) if (e != null && e.Has && (want.Contains(e.id) || Street(e.role))) { if (TownPlan.Rebuilt.Alone(e.id)) { yield return null; continue; } yield return e.Fetch(); n++; }
             Debug.Log($"[models] {n} fetched ahead in {Time.realtimeSinceStartup - from:0.0} s; {HGAssetLibrary.Loads} on the spot, {HGAssetLibrary.LoadMs:0} ms");
         }
         static bool Street(string role) => !string.IsNullOrEmpty(role) && (role.StartsWith("facade") || role.StartsWith("shop") || role.StartsWith("street") || role.StartsWith("tree") || role.StartsWith("fence"));

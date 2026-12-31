@@ -136,14 +136,14 @@ namespace HardGraft.Game.Validation
             }
             IEnumerator Go(Vector3 a, Vector3 b)
             {
-                b.y = a.y = 0; float length = (b - a).magnitude; if (length < 1) yield break; var along = (b - a) / length; float done = 0, last = Time.realtimeSinceStartup; int behind = 0; Clear();
+                b.y = a.y = 0; float length = (b - a).magnitude; if (length < 1) yield break; var along = (b - a) / length; float done = 0, last = Time.realtimeSinceStartup; int behind = 0, bare = 0; Clear();
                 while (done < length)
                 {
                     float now = Time.realtimeSinceStartup; done = Mathf.Min(length, done + Mathf.Min(now - last, 0.25f) * TourSpeed); last = now;
                     TourStand(a + along * done, along, false); yield return null; Sample();
-                    var w = WorldStreaming.Instance; if (w != null && w.Streamer != null && !w.Streamer.Ready(stood, 40)) behind++;
+                    var w = WorldStreaming.Instance; if (w != null && w.Streamer != null && !w.Streamer.Ready(stood, 40)) { behind++; if (!w.Streamer.Ready(stood, 40, CellStreamer.Shell)) bare++; }
                 }
-                Peak(); var r = Result("on the way"); var row = new JObject { ["name"] = "on the way", ["metres"] = Math.Round(length), ["framesWithGroundMissingWithin40m"] = behind, ["peakMemMB"] = GaugeMax("memMB"), ["peakGfxMB"] = GaugeMax("gfxMB"), ["memory"] = TourMemory() };
+                Peak(); var r = Result("on the way"); var row = new JObject { ["name"] = "on the way", ["metres"] = Math.Round(length), ["framesWithAnythingMissingWithin40m"] = behind, ["framesWithGroundMissingWithin40m"] = bare, ["peakMemMB"] = GaugeMax("memMB"), ["peakGfxMB"] = GaugeMax("gfxMB"), ["memory"] = TourMemory() };
                 foreach (var key in new[] { "frames", "fps", "msP95", "msP99", "msWorst", "over33ms", "over100ms", "drawCalls", "trisK" }) row[key] = r[key]; rows.Add(row); Save();
             }
 

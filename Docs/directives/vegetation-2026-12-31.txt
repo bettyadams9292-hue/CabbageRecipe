@@ -1,0 +1,193 @@
+HARD GRAFT — VEGETATION AND LANDSCAPE DENSITY EXPANSION
+
+The recent building and environmental improvements are producing excellent results. The world is becoming much more recognisably British and the architectural quality is improving significantly.
+
+The next priority is improving the completeness, density and natural appearance of vegetation throughout the existing world.
+
+Some green areas currently lack trees, mature vegetation, visual depth and sufficient environmental volume.
+
+I want you to address this systematically without undoing the improvements already made.
+
+1. COMPLETE VEGETATION COVERAGE
+
+Identify green areas that currently look empty, sparse or unfinished.
+
+Prioritise:
+
+* Public parks.
+* Woodland areas.
+* Residential green spaces.
+* Grass verges.
+* Roadside green corridors.
+* Hillsides.
+* Fields and countryside.
+* Spaces between residential developments.
+* Lakesides and waterways.
+
+Do not leave large green areas looking like empty green carpets.
+
+2. CONTEXTUAL TREE DISTRIBUTION
+
+Develop intelligent procedural tree placement.
+
+Different environments must have different vegetation characteristics.
+
+Woodland:
+
+* Dense mature tree populations.
+* Multiple canopy sizes.
+* Natural clusters and irregular spacing.
+* Understory vegetation.
+* Bushes, shrubs and ground cover.
+
+Parks:
+
+* Groups of mature trees.
+* Open grass areas.
+* Tree-lined paths.
+* Planted borders.
+* Natural woodland edges.
+* Occasional isolated landmark trees.
+
+Residential areas:
+
+* Appropriate street trees.
+* Mature garden trees.
+* Hedges and shrubs.
+* Communal green-space planting.
+* Vegetation around boundaries and pathways.
+
+Countryside:
+
+* Hedgerows.
+* Tree lines.
+* Natural copses.
+* Scattered mature trees.
+* Irregular field boundaries.
+* Vegetation following geographical features.
+
+Roadside environments:
+
+* Appropriate verges.
+* Tree-lined roads where suitable.
+* Bushes and shrubs.
+* Vegetation that respects visibility and road safety.
+
+3. TREE QUALITY AND VARIETY
+
+Avoid filling the world with one repeated tree model.
+
+Introduce variation in:
+
+* Species.
+* Height.
+* Canopy width.
+* Trunk thickness.
+* Age and maturity.
+* Branch structure.
+* Seasonal appearance.
+* Colour.
+* Rotation and natural growth shape.
+
+Use appropriate British species, including oak, silver birch, beech, ash, sycamore, hawthorn and rowan where suitable.
+
+Trees must look like properly developed 3D assets, not flat decorative objects.
+
+Improve canopy volume, leaf density, branch structure, trunk quality and material realism.
+
+4. LAYERED VEGETATION
+
+Trees alone are insufficient.
+
+Build a complete vegetation ecosystem:
+
+* Mature trees.
+* Young trees.
+* Bushes.
+* Shrubs.
+* Hedges.
+* Brambles.
+* Ferns.
+* Wildflowers.
+* Ground-cover plants.
+* Tall grass.
+* Natural undergrowth.
+
+Create appropriate combinations based on environmental context.
+
+5. PROCEDURAL DISTRIBUTION
+
+Build on the existing world-generation system rather than creating an unrelated placement system.
+
+Use:
+
+* Terrain elevation.
+* Slope.
+* Soil and ground type where available.
+* Proximity to buildings.
+* Road boundaries.
+* Paths.
+* Water.
+* District identity.
+* Existing vegetation.
+
+Respect exclusion zones around roads, driveways, buildings, sightlines and infrastructure.
+
+Avoid trees appearing through buildings, pavements or roads.
+
+Avoid uniform grids and obvious repeated patterns.
+
+Use natural clustering and varied spacing.
+
+6. VISUAL DENSITY AND PERFORMANCE
+
+The world should feel substantially richer without creating unnecessary performance problems.
+
+Use:
+
+* Tree LODs.
+* Vegetation distance culling.
+* GPU instancing where suitable.
+* Appropriate impostors or billboards for distant vegetation.
+* Density management.
+* World streaming integration.
+* Efficient vegetation shaders.
+
+Close vegetation should retain convincing geometry and detail.
+
+Distant vegetation should maintain the impression of a continuous, populated landscape without rendering every leaf at full detail.
+
+7. VISUAL QUALITY CONTROL
+
+Capture actual Unity screenshots from:
+
+* Open parks.
+* Woodland.
+* Residential streets.
+* Hillsides.
+* Countryside.
+* Lakesides.
+
+Identify areas that still look empty or artificial.
+
+Compare the results after implementation.
+
+Do not just increase the number of trees. Improve the natural composition and visual volume of the landscape.
+
+8. EXECUTION
+
+Continue using ONE AGENT ONLY.
+
+Do not spawn subagents.
+
+Do not restart completed building or graphics work.
+
+Preserve the existing district identities and world architecture.
+
+Implement improvements directly and progressively across the existing world.
+
+Maintain a record of which areas have been improved so that coverage can be completed systematically.
+
+The objective is a richly vegetated, believable North East English environment where green spaces feel complete, mature and naturally developed.
+
+Do not stop at a handful of showcase locations. Bring the entire world up to this standard.

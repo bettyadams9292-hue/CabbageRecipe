@@ -46,7 +46,7 @@ Shader "HardGraft/LitWindow"
             Varyings Vert(Attributes i)
             {
                 Varyings o = (Varyings)0; o.at = TransformObjectToWorld(i.positionOS.xyz); bool gone = (i.room.z > 0.5 && i.room.z < 1.5 && i.room.x >= _HGWindows) || distance(o.at, _WorldSpaceCameraPos) > 290;
-                o.positionCS = gone ? float4(2, 2, 2, 1) : TransformWorldToHClip(o.at); o.n = normalize(TransformObjectToWorldNormal(i.normalOS)); o.uv = i.uv; o.room = i.room; o.glass = i.glass; return o;
+                o.positionCS = gone ? asfloat(0x7FC00000).xxxx : TransformWorldToHClip(o.at);   /* not a number: the whole pane goes, never one corner of it dragged across the view */ o.n = normalize(TransformObjectToWorldNormal(i.normalOS)); o.uv = i.uv; o.room = i.room; o.glass = i.glass; return o;
             }
 
             half4 Frag(Varyings i) : SV_Target

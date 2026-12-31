@@ -58,6 +58,8 @@ namespace HardGraft.Game.World
         public static readonly object NextFrame = new object();
         public const float Hysteresis = 48f;
         const float Rescan = 8f;
+        /// <summary>Ground, walls and buildings are the layers up to here.</summary>
+        public const int Shell = 11;
 
         enum State : byte { Wanted, Building, Built }
         sealed class Job
@@ -170,24 +172,25 @@ namespace HardGraft.Game.World
         }
 
         /// <summary>Is everything within <paramref name="radius"/> of a point built (of what its layers want there)?</summary>
-        public bool Ready(Vector3 at, float radius)
+        /// <param name="upTo">Only layers of this Order and below: 11 is ground, walls and buildings, without the litter.</param>
+        public bool Ready(Vector3 at, float radius, int upTo = int.MaxValue)
         {
             if (float.IsNaN(scannedAt.x)) return layers.Count == 0;
             // Somewhere nobody has looked yet: nothing's waiting there because nothing has been asked for.
-            float fx = at.x - scannedAt.x, fz = at.z - scannedAt.z; if (fx * fx + fz * fz > 24 * 24 && !Standing(at, radius)) return false;
-            if (current != null && Cells.Distance(current.cell, at) <= radius) return false;
-            foreach (var j in pending) if (Cells.Distance(j.cell, at) <= radius) return false;
+            float fx = at.x - scannedAt.x, fz = at.z - scannedAt.z; if (fx * fx + fz * fz > 24 * 24 && !Standing(at, radius, upTo)) return false;
+            if (current != null && layers[current.layer].Order <= upTo && Cells.Distance(current.cell, at) <= radius) return false;
+            foreach (var j in pending) if (layers[j.layer].Order <= upTo && Cells.Distance(j.cell, at) <= radius) return false;
             return true;
         }
 
-        bool Standing(Vector3 at, float radius)
+        bool Standing(Vector3 at, float radius, int upTo)
         {
             var lo = Cells.At(at - new Vector3(radius, 0, radius)); var hi = Cells.At(at + new Vector3(radius, 0, radius));
             for (int x = lo.xMin; x <= hi.xMin; x += Cells.Size)
                 for (int z = lo.yMin; z <= hi.yMin; z += Cells.Size)
                 {
                     float d = Cells.Distance(new RectInt(x, z, Cells.Size, Cells.Size), at); if (d > radius) continue;
-                    for (int l = 0; l < layers.Count; l++) if (d <= Reach(l) && (!jobs.TryGetValue(Key(l, x, z), out var j) || j.state != State.Built)) return false;
+                    for (int l = 0; l < layers.Count; l++) if (layers[l].Order <= upTo && d <= Reach(l) && (!jobs.TryGetValue(Key(l, x, z), out var j) || j.state != State.Built)) return false;
                 }
             return true;
         }
@@ -292,6 +295,8 @@ namespace HardGraft.Game.World
                     if (lead != Vector3.zero) cost = Mathf.Min(cost, Cells.Distance(j.cell, at + lead) + 16);
                 }
                 cost += layers[j.layer].Order * 0.5f;
+                // The ground you're about to stand on, and the walls round it, before the litter and window frames of where you are.
+                if (layers[j.layer].Order <= Shell && Mathf.Min(d, lead != Vector3.zero ? Cells.Distance(j.cell, at + lead) : d) < 110) cost -= layers[j.layer].Order == 0 ? 90 : 60;
                 if (cost > bestCost || (cost == bestCost && j.key > pending[best].key) || Blocked(j)) continue;
                 bestCost = cost;
                 best = i;

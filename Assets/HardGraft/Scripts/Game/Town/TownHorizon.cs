@@ -15,7 +15,7 @@ namespace HardGraft.Game.TownPlan
     {
         public const int Tile = 256, Layer = 9;
         /// <summary>Real buildings stand to 380 m and trees to 300 m (by cell); the camera draws real things to 400 m.</summary>
-        const float NearHouse = 345, NearTree = 285, NearStreet = 345, Deep = -3f, Step = 16f;
+        const float NearHouse = 345, NearTree = 285, NearGreen = 392, NearStreet = 345, Deep = -3f, Step = 16f;
         /// <summary>How far the haze lets you see.</summary>
         public float sight = 700, real = 400;
         static Material mat;
@@ -99,7 +99,7 @@ namespace HardGraft.Game.TownPlan
         static Color C(float r, float g, float b) => new Color(r, g, b);
         static readonly Color Slate = C(.31f, .32f, .34f), Tile1 = C(.40f, .27f, .22f), Green = C(.27f, .33f, .15f), Field = C(.31f, .35f, .17f), Street = C(.29f, .30f, .27f), Hard = C(.27f, .28f, .29f), Pale = C(.55f, .54f, .50f), WaterC = C(.16f, .24f, .30f);
         static Color Wall(string prof) => prof switch { "postwar" or "council" => C(.45f, .33f, .27f), "interwar" => C(.58f, .47f, .39f), "villa" => C(.52f, .36f, .28f), "modern" => C(.60f, .37f, .28f), "offices" => C(.56f, .37f, .29f), _ => C(.52f, .28f, .20f) };
-        static Color Land(string k) => k switch { "none" => Street, "carpark" or "service" or "game" or "alley" or "garages" => Hard, "yard" or "quay" => Pale, "water" => WaterC, "rail" => C(.36f, .32f, .28f), "field" => Field, _ => Green };
+        static Color Land(string k) => global::HardGraft.Game.Green.Greens.Colour(k, out var own) ? own : k switch { "none" => Street, "carpark" or "service" or "game" or "alley" or "garages" => Hard, "yard" or "quay" => Pale, "water" => WaterC, "rail" => C(.36f, .32f, .28f), "field" => Field, _ => Green };
 
         IEnumerator BuildAll()
         {
@@ -130,6 +130,9 @@ namespace HardGraft.Game.TownPlan
                         var s = size[q.m]; if (s.y == 0) continue; uint h = TownBuildings.Hash(i, 3); Tree(q.p, Mathf.Max(s.x, s.z) * q.s * 0.42f, s.y * q.s * 0.94f, Color.Lerp(C(.20f, .30f, .10f), C(.34f, .42f, .14f), (h & 255) / 255f));
                     }
                 }
+                // The woods and hedgerow trees, which stand by themselves nearer than this (Greens, GreensView).
+                for (int cx = 0; cx < Tile; cx += Cells.Size) for (int cz = 0; cz < Tile; cz += Cells.Size) foreach (var (at, across, high, id) in global::HardGraft.Game.Green.Greens.Tall(new RectInt(tx * Tile + cx, tz * Tile + cz, Cells.Size, Cells.Size)))
+                { uint h = TownBuildings.Hash((int)(at.x * 5), (uint)(int)(at.y * 3)); if (high < 9 && (h & 1) == 0) continue; Tree(at, across * 0.42f, high * 0.96f, id == "pine" || id == "holly" ? C(.13f, .20f, .12f) : Color.Lerp(C(.20f, .30f, .10f), C(.34f, .42f, .14f), (h & 255) / 255f)); for (int i = anchor.Count - 14; i < anchor.Count; i++) anchor[i] = new Vector3(at.x, at.y, NearGreen); }
                 foreach (var t in d.strips) Rows(t, tx, tz); if (tz * Tile < -850) SouthBank(tx, tz);
                 if (tri.Count > 0) Finish(tx, tz);
                 yield return null;

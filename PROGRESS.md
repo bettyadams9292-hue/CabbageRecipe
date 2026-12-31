@@ -13,18 +13,21 @@ After each batch: pictures to Leeko, local commit, this file, straight on to the
 **World transformation** (`Docs/prompts/world-transformation.md`, 31 Dec 2026). Start at `Docs/HARD_GRAFT_SOURCE_OF_TRUTH.md`. Check `Docs/CANON.md` before naming or writing anything a player can see. The master directive of 24 Dec still holds under it.
 Models: no model goes in without being looked at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
-**One agent only** (Leeko, 31 Dec 02:00): no subagents, focused batches, one short record. Stay on URP. Buildings: `Docs/BUILDING_REGISTER.md`.
+**Agents:** Leeko allowed several on 31 Dec 13:01 (memory/LOD, countryside, layout); all of those have finished and none is running. The tree brief (13:27) says one agent, no helpers. Stay on **URP** (his order; the briefs say HDRP). Buildings: `Docs/BUILDING_REGISTER.md`.
+Briefs of 31 Dec, whole, in `Docs/directives/`: countryside, vegetation, spatial-logic, tree-realism, pet-shops-and-garages.
 
 **The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
-**Now:** the building list is finished (`Docs/BUILDING_REGISTER.md`). Next: rerun the tour (memory and fps over the whole map, the 4.8 s hitch on the first leg, 40 frames with ground missing), the indoor camera's last test, then lighting in the game.
-Older list:
-Order and reasons: `Docs/audit/WORLD-AUDIT.md`.
-0. **Prove the white-screen repair**: refresh Unity, check it compiles and the shaders have no errors, run Hard Graft > Validation > Look for white screens. Wanted: broken pixels 0, no white patches in the wet pictures (`Logs/white`). The pictures starting `broken-` mark any left in pink: mend those models.
-1. Look at the streets without the extra boards (31 Dec change below); then blank fascias and the old front on offices `xxjwcyov`.
-2. Crash hunt: travel the whole map with memory recorded; memory under 6 GB.
-3. The rest of the audit's list.
+**Stopped 31 Dec 14:12 at Leeko's word (usage running out). When he says "continue", carry on here, in this order:**
+1. **Look at the last parcel** (in Unity, compiled or not is in `Logs/git/session.txt`; never photographed): the layout corrections (`Town/Corrections.cs`, `Resources/World/corrections.txt`; `Corrections.Off` for a before picture) and the planting made again round them. Places to photograph: rivet 775,431 to 752,455; coast road -1088,793 to -1105,742; Kielder -688,548 to -722,541; health centre -851,297 to -818,300; club -1092,188 to -1082,206; Kingsbarrow 758,-78 to 795,-60; Saltmere 24,206 to 60,204; leisure -420,-134 to -460,-130; Park View garages -338,408 to -322,370; Crown school 403,711 to 398,680. Look at kerbs and tarmac height at the new entrances. `python3 Tools/Town/layout.py check` must stay clean.
+2. **Trees, still to check:** close up at 1 to 3 m, street trees and parks in town, the change between levels, dusk, night, rain; town trees are now swapped at `ModelStock.Get` (`ModelStock.OldTrees` puts the old ones back). Large lone trees at 60 to 100 m are still a little chunky. The far pictures (`far.png`) were made again from the new trees: not yet seen.
+3. **Tilted ribbon across the road at -73,-434 looking to -79,-462** (picture j_a) is STILL there: the curtain fix did not cure it. Find what it is.
+4. **The big memory and speed test in the game** with everything on: run "Write down when the houses go lighter" once (Hard Graft > Town), then the map tour; compare with this morning's (2.6 to 2.7 GB allocated, 3.1 GB graphics, 60 to 128 fps at stops, 0 frames with ground missing). Flip the new switches at Home Estate one at a time: `ShadowReach.Off`, `FarJoin.Off`, `CellDetail.ThingsOff`, `MeshPen.PlainPoints`, `Rebuilt.Heavy`, `BrackWorld.LayTogether`, `WorldStreaming.OldPace`, `GreensView.Off`. More to try: thinner outer ring of ground cover; SSAO after opaque only with pictures side by side.
+5. **Pink things:** the cause was fixed at 13:19 (materials made while running were thrown away when play stopped). Not proven: play, stop, photograph, and run "Find anything magenta", then the same while playing.
+6. **Pet shops and garages** (`Docs/directives/pet-shops-and-garages-2026-12-31.txt`): 3 of each, in the first, middle and last district; the first sells little, the middle more, the last the best and everything the others have; same style of signs, windows and rooms as the other shops. Garage: Arnold Shark (canon). **Pet shop needs a name from Leeko** (offered: Paws & Claes, Canny Pets, The Dog's Dinner, Bark & Ride). District order: `Resources/Data/levels.json`; unlocking: `GameSession.cs`. Online has the whole map open.
+7. In-game look of the lighting after the 13:19 change (`Render/Grade.cs`, `Core/Weather.cs`).
+8. Small leftovers: blank side walls of office.slab; floating grey panels near (60,220) seen from there towards (20,280); magenta pond water in 26 Dec pictures; walk-up check of the new buildings; Hale House; railing colours; semi pairs sharing a door colour; real references for retail, trade, supermarket, petrol, depot and health centre; 14 stiles can be walked through; one field at -1064,-497 has no gate; old `leaf.*.png` of plants in `Resources/Greens` on the PC (oak, ash, beech, birch, sycamore, haw, rowan, alder, willow, hazel, elder, sloe, holly, briar, pine, gorse) are no longer used and can go.
 
 **Vehicles are paused** (Leeko, 31 Dec): `Docs/vehicles/VEHICLE_SYSTEM_HANDOVER.md`.
 Earlier left-overs: Netro depot sidings and "Board the train"; district palettes; signs of life.
@@ -32,13 +35,27 @@ Derek is on GitHub's `derek` branch: people, dogs, fighting, bosses, their anima
 don't bring his branch or `main` into `leeko` until he and Leeko decide to merge** (how: `CLAUDE.md`).
 
 ## Needed from Derek
-- Nothing. For him to use: `Floating.WaterAt(Vector3, out float height)` says whether somewhere is water and how high it is. The indoor camera (`CameraRig.cs`) now stays inside the walls.
+- `LookMaterials.Fix` and `Run`: give the materials they make `hideFlags = Made.Kept`, or hair and glasses can go pink after play stops (worked round from outside for now).
+- Later: the pets themselves (models, movement) for the pet shops; the shop, stock and unlocking are Leeko's side.
+- For him to use: `Floating.WaterAt(Vector3, out float height)` says whether somewhere is water and how high it is. The indoor camera (`CameraRig.cs`) now stays inside the walls.
 
 ## Shared files changed since the upload of 27 Dec 02:34
 - `.gitattributes`: line endings for the double-click files and scripts. Nothing else.
 - 31 Dec: `Assets/Settings/PC_RPAsset.asset` and `PC_Renderer.asset` (shadow distance and map, HDR grading, softer SSAO); `Scripts/Game/CameraRig.cs` (indoors only).
+- 31 Dec, 12:30 to 14:15: `Scripts/Game/BrackWorld.cs`, `HGAssetLibrary.cs`, `HGModelRef.cs` (streets laid in pieces, lighter models). `Brack.unity`, `levels.json`, `town.bytes`, `GameSession.cs`, `Hud.cs`, project settings: not touched.
 
 ## Development log
+
+### 31 Dec 2026, 12:30 to 14:15: countryside, trees, layout, lag
+**Seen in editor photographs (not in the running game) unless it says otherwise.**
+- **Tests first:** map tour in the game on a fresh Unity: 0 frames with ground missing, memory 2.6 to 2.7 GB plus 3.1 GB graphics. The 6 GB of this morning was the editor's leftovers. Indoor camera: 114,264 views, none outside.
+- **Countryside over the whole map** (`Scripts/Game/Greens`, `Resources/World/greens.bytes`, made by `Tools/Town/greens.py`): about 55 fields, 14 woods, the dene, 4 farms, 12 km of hedge, 73,000 plants and props. 30 farm and wood props (`Tools/Trees/farm.py`).
+- **Crop fields are bare earth** (Leeko 13:57): clods, stones, furrows, thin green rows, cabbages in drills; more fields ploughed. Grass only on pasture, hay, rough fields and margins.
+- **Every tree, bush and hedge made again** (Leeko 13:27, "paper-like"). Causes: leaves drawn twice life size and enlarged with distance, dead flat cards, stretched bark, and light turned inside out on the back of each card. Now: leaves of 18 sorts modelled as curled leaves on real twigs at true size (`Tools/Trees/sprays.py`), folded curved sprays, more branching, roots, four levels plus a far picture (`greens.py`, `far.py`), bark per sort with moss, `Look/Living.shader`. The town's street and park trees use them too.
+- **Layout put right** (Leeko 13:09): 397 lines in `corrections.txt`, each with its reason. No roads moved, 11 of 6,895 buildings. Plans checked by eye; not yet seen in Unity.
+- **Lag:** seven changes, each with its own switch (see Next step 4). Compiled, not measured.
+- **Pink things, stretched curtains, lighting:** see Next step 3, 5, 7.
+
 - **31 Dec 10:15, every building on the list made and in town, compiled, photographed in the editor by day and night:**
   - 30 new types (offices, banks, retail sheds, trade units, multi-storeys, supermarket, filling station, bus depot, fire station, library, health centre, club, church, chapel, two schools, riverside flats, warehouse flats, deck access, prefabs) and 69 done-up versions of 23 common houses. All in the register.
   - Placed by `Tools/Town/estates.py`: clear, nearly level ground, away from the Netro, a path from the door to a road or path. Nothing knocked down; some old offices, sheds, units and bungalows became new kinds on the same plot.
@@ -292,6 +309,9 @@ don't bring his branch or `main` into `leeko` until he and Leeko decide to merge
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions for Leeko
+- **Pet shop name?**
+- Working men's club moved from behind Kingsbarrow Arcade (no way to it) to the end of Welfare Close. Happy with that?
+- Enterprise Way ends in an empty field: plots to let? The fire station still comes out on a narrow back lane. Two schools share each school site. Brack Bypass stops over the river at the map edge.
 - The words on the new district boards are made up (e.g. "They dug it. We live on it"): `Docs/DISTRICT_VISUAL_IDENTITIES.md`. Are they all right?
 - **Corner shops:** 55 had no name, so they've been given one from the game's own lists. Shops that already had a name keep it. Pubs in the town get invented names (`Pubs` in `TownShopSigns.cs`): change any you like.
 - **The year:** sixty game days, no bare winter. A new game opens in late September; the trees are at their brightest around day 18. Change it in `Core/Season.cs` (`Year`, `Height`).

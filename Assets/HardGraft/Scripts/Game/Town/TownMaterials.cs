@@ -53,7 +53,7 @@ namespace HardGraft.Game.TownPlan
             "flags" => Flags, "concrete" => Concrete, "tarmac" => Tarmac, "gravel" => Get("Gravel"), "block" => Get("BlockPaving"), "soil" => Get("Soil"), "setts" => Setts, "patio" => Flags, "line" => Paint, "meadow" => Get("GrassRough"), _ => Get("GrassLawn"),
         };
         /// <summary>Open land (Tools/Town/ground.mjs KIND).</summary>
-        public static Material Land(string kind) => kind switch
+        public static Material Land(string kind) => global::HardGraft.Game.Green.Greens.Ground(kind) ?? kind switch
         {
             "carpark" => Tarmac, "service" or "quay" or "garages" => Get("TarmacOld"), "yard" or "game" => Concrete, "wood" or "dene" => Get("Woodland"), "field" or "common" or "railside" or "canalside" or "riverside" or "allotments" => Get("GrassRough"), "gap" or "pitch" => Get("GrassWorn"), "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
         };

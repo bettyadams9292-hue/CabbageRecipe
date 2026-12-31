@@ -26,7 +26,7 @@ Shader "HardGraft/Distant"
             bool Folded(float3 anchor)
             {
                 if (distance(anchor.xy, _WorldSpaceCameraPos.xz) >= anchor.z) return false;
-                if (_HGStandsAt.w < 1) return true;
+                if (_HGStandsAt.w < 1 || abs(anchor.z - 392) < 0.5) return true;   // 392: the woods and field trees, which are always there nearer than that (TownHorizon.NearGreen)
                 int2 c = (int2)floor((anchor.xy - _HGStandsAt.xy) * _HGStandsAt.z); if (any(c < 0) || any(c >= (int)_HGStandsAt.w)) return true;
                 float2 there = LOAD_TEXTURE2D_LOD(_HGStands, c, 0).rg; return (anchor.z > 300 ? there.r : there.g) > 0.5;
             }

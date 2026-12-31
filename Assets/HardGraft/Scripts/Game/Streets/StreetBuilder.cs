@@ -51,6 +51,14 @@ namespace HardGraft.Game
             var b = new SideBuilder(side, spec, holder, lib);
             var made = b.Run(); Debug.Log($"[street] {level.id}{(spec.far ? " far" : "")}:{b.used}"); return made;
         }
+
+        /// <summary>The same, a piece at a time: carry on with it over as many frames as you like, and nothing else built in between.</summary>
+        public static System.Collections.IEnumerator Pieces(LevelData.Level level, StreetBuildSpec spec, Transform holder, HGAssetLibrary lib)
+        {
+            if (level == null || level.bounds == null || holder == null) yield break;
+            LevelData.Load(); OwnedMeshes.Sweep(); var b = new SideBuilder(StreetSide.From(level, spec.far), spec, holder, lib); var work = b.Pieces(); while (work.MoveNext()) yield return null;
+            Debug.Log($"[street] {level.id}{(spec.far ? " far" : "")}:{b.used}");
+        }
     }
 
     // ============================================================================================ the side's data
@@ -251,7 +259,8 @@ namespace HardGraft.Game
 
         // ---------------------------------------------------------------------------------------- run
 
-        public GameObject Run()
+        public GameObject Run() { var work = Pieces(); while (work.MoveNext()) { } return root; }
+        public System.Collections.IEnumerator Pieces()
         {
             root = new GameObject(s.far ? "far side" : "near side");
             root.transform.SetParent(holder, false);
@@ -263,13 +272,13 @@ namespace HardGraft.Game
             Ground();
             // Built into the frontage as the props are laid (a bank front, a cash machine), so made first.
             features ??= Child("features");
-            Props();
-            Frontage();
-            Backs();
+            Props(); yield return null;
+            Frontage(); yield return null;
+            Backs(); yield return null;
             Features();
             Lamps();
             Trees();
-            RoadDetails();
+            RoadDetails(); yield return null;
             var g = flat.Emit(root.transform, "ground");
             if (g != null) g.transform.SetAsFirstSibling();
             StreetKit.MakeStatic(root);
@@ -280,7 +289,6 @@ namespace HardGraft.Game
             var owned = root.AddComponent<OwnedMeshes>();
             if (g != null) foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) owned.Add(mf.sharedMesh);
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && mf.sharedMesh.name == "block front") owned.Add(mf.sharedMesh);
-            return root;
         }
 
         /// <summary>

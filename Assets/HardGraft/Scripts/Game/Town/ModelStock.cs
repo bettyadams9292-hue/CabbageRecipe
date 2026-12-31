@@ -23,6 +23,14 @@ namespace HardGraft.Game.TownPlan
         static string Real(string id) => id switch { "bin.green" => "x8vi0erb", "bin.blue" => "6tfuhqly", "bin.trade" => Role("prop.dumpster"), "postbox" => "ns193", _ => id };
         static string Role(string role) { var l = HGAssetLibrary.Load(); var r = l != null ? l.Role(role) : null; return r != null && r.Count > 0 ? r[0].id : ""; }
 
+        /// <summary>On: the first trees, leaves on flat cards (read as a model is first asked for).</summary>
+        public static bool OldTrees;
+        static string Grown(string id, string role) => id switch
+        {
+            "ntlime1" => "lime.a", "ntlime2" => "lime.b", "ntbirch1" => "birch.town", "ntbirch2" => "birch.town2", "ntoak1" => "oak.town", "ntoak2" => "oak.town2", "ntash1" => "ash.town", "ntsycamore1" => "syc.town", "nthawthorn1" => "haw.town", "ntrowan1" => "rowan.town", "ntplum1" => "plum",
+            _ => role == "tree.conifer" ? "pine.town" : role == "tree.park" ? "syc.town" : null
+        };
+
         public static Model Get(string id)
         {
             if (models.TryGetValue(id, out var m)) return m;
@@ -33,8 +41,10 @@ namespace HardGraft.Game.TownPlan
             if (!byId.ContainsKey(Real(id)) && Rebuilt.Get(id) is Mesh own && own != null) { m = new Model { id = id, size = Rebuilt.Size(id) }; m.parts.Add(new Part { mesh = own, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }
             m = new Model { id = id, entry = e, size = e.size };
+            // The town's own trees: the same height in the same places, grown by Tools/Trees/greens.py with leaves that are leaves.
+            if (!OldTrees && Grown(id, e.role) is string tree) { var (mesh, mats) = Green.Shapes.Whole(tree); if (mesh != null) { float k = e.size.y > 1 ? e.size.y / mesh.bounds.max.y : 1; m.parts.Add(new Part { mesh = mesh, mats = mats, at = Vector3.zero, scale = Vector3.one * k, turn = Quaternion.identity }); return models[id] = m; } }
             // Made again: the same id and size, a clean mesh and the shared surfaces.
-            var anew = Rebuilt.Get(id); if (anew != null) { var old = e.prefab.GetComponentInChildren<MeshFilter>(true); if (anew.lodCount > 1 && old != null && old.sharedMesh != null && old.sharedMesh.lodCount > 1) anew.lodSelectionCurve = old.sharedMesh.lodSelectionCurve; m.size.y = ModelFix.Y(id, m.size.y); m.parts.Add(new Part { mesh = anew, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
+            var anew = Rebuilt.Get(id); if (anew != null) { var old = anew.lodCount < 2 || Rebuilt.Alone(id) ? null : e.prefab.GetComponentInChildren<MeshFilter>(true); if (anew.lodCount > 1 && old != null && old.sharedMesh != null && old.sharedMesh.lodCount > 1) anew.lodSelectionCurve = old.sharedMesh.lodSelectionCurve; m.size.y = ModelFix.Y(id, m.size.y); m.parts.Add(new Part { mesh = anew, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
             var norm = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale); var root = e.prefab.transform;
             foreach (var r in e.prefab.GetComponentsInChildren<MeshRenderer>(true))
             {

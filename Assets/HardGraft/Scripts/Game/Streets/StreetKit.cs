@@ -37,6 +37,10 @@ namespace HardGraft.Game
         static readonly Dictionary<(Material, Color32), Material> tinted = new Dictionary<(Material, Color32), Material>();
         static readonly Dictionary<HGAssetLibrary.Entry, Material> entryMat = new Dictionary<HGAssetLibrary.Entry, Material>();
 
+        /// <summary>Each play starts with none of the last one's (scripts aren't reloaded in between), and lets go of the models the old lists held on to.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() { colourMats.Clear(); tinted.Clear(); entryMat.Clear(); }
+
         public static Shader Lit => lit != null ? lit : (lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
 
         public static Color Hex(string hex, Color fallback)
@@ -45,12 +49,15 @@ namespace HardGraft.Game
             return ColorUtility.TryParseHtmlString(hex.StartsWith("#") ? hex : "#" + hex, out var c) ? c : fallback;
         }
 
-        /// <summary>A plain material of one colour (shared by colour).</summary>
+        /// <summary>
+        /// A plain material of one colour (shared by colour). Kept, like everything else made as we go: Unity throws away a material that isn't when a play begins or ends,
+        /// but the models drawn with it stay in ModelStock and TownGates, and posts, poles, tyres and shelters came out magenta in the next pictures.
+        /// </summary>
         public static Material Colour(Color c, float smooth = 0.2f, bool emissive = false)
         {
             string key = ColorUtility.ToHtmlStringRGBA(c) + smooth + emissive;
             if (colourMats.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Lit) { name = "street " + key };
+            m = new Material(Lit) { name = "street " + key, hideFlags = Made.Kept };
             m.SetColor("_BaseColor", c);
             m.color = c;
             m.SetFloat("_Smoothness", smooth);
@@ -69,7 +76,7 @@ namespace HardGraft.Game
             if (src == null) return null;
             var key = (src, (Color32)tint);
             if (tinted.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(src) { name = src.name + " tint" };
+            m = new Material(src) { name = src.name + " tint", hideFlags = Made.Kept };
             string prop = m.HasProperty("_BaseColor") ? "_BaseColor" : m.HasProperty("_Color") ? "_Color" : null;
             if (prop != null) m.SetColor(prop, src.GetColor(prop) * tint);
             return tinted[key] = m;

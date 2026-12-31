@@ -374,7 +374,7 @@ namespace HardGraft.Game.TownPlan
             {
                 Vector2 x = a - corner, y = b - corner; if (x.sqrMagnitude < 4 || y.sqrMagnitude < 4) return; float turn = Vector2.Dot(x.normalized, y.normalized); if (turn > 0.85f || turn < -0.72f) return;
                 var mid = (a + b) / 2; var c = new Cut { a = a, b = b, m = mid + (corner - mid) * 0.22f, half = 0.32f + 0.24f * r };
-                for (int k = 1; k < 6; k++) { var p = Way(c, k / 6f); if (d.kinds[d.KindAt(p.x, p.y)] is not ("green" or "park" or "common" or "verge" or "churchyard" or "field" or "school" or "riverside" or "canalside")) return; }
+                for (int k = 1; k < 6; k++) { var p = Way(c, k / 6f); if (d.kinds[d.KindAt(p.x, p.y)] is not ("green" or "park" or "common" or "verge" or "churchyard" or "school" or "riverside" or "canalside" or "margin") && !global::HardGraft.Game.Green.Greens.IsField(d.kinds[d.KindAt(p.x, p.y)])) return; }
                 // Nobody walks through a fence or a tree.
                 for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
                 {

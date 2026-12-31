@@ -120,6 +120,7 @@ namespace HardGraft.Game
         {
             if (focus != null) Stream(focus.position);
             else if (world != null && world.Player != null) Stream(new Vector3(world.Player.pos.x, 0, world.Player.pos.z));
+            Laying();
         }
 
         // ---------------------------------------------------------------------------------------- the library
@@ -854,13 +855,16 @@ namespace HardGraft.Game
             foreach (var i in wantLamps) if (!liveLamps.ContainsKey(i)) { var go = BuildLamp(i); if (go != null) liveLamps[i] = go; }
             StreamProps(at, cell);
 
+            // Here now, wanted now: what was being laid is finished first.
+            if (force) { while (laying != null) LayOn(); toLay.Clear(); }
             foreach (var p in data.placements)
             {
                 var mid = ToWorld((p.west[0] + p.east[0]) / 2, (p.west[1] + p.east[1]) / 2);
                 bool near = new Vector2(mid.x - at.x, mid.z - at.z).sqrMagnitude <= streetRadius * streetRadius;
                 bool live = liveStreets.TryGetValue(p.id, out var go);
-                if (near && !live) { var s = LayStreet(p); if (s != null) liveStreets[p.id] = s; }
+                if (near && !live) { if (!force && !LayTogether && Application.isPlaying) { if (p != layingOf && !toLay.Contains(p)) toLay.Add(p); continue; } var s = LayStreet(p); if (s != null) liveStreets[p.id] = s; }
                 else if (!near && live) { Kill(go); liveStreets.Remove(p.id); }
+                else if (!near) toLay.Remove(p);
             }
         }
 
@@ -879,30 +883,68 @@ namespace HardGraft.Game
         /// </summary>
         public GameObject LayStreet(Placement p)
         {
-            var level = LevelData.Get(p.id);
+            var root = StreetGround_(p, streetRoot, out var near, out var far, out var nearSide, out var farSide); if (root == null) return null; var level = LevelData.Get(p.id);
+            try { StreetBuilder.Build(level, nearSide, near, library); StreetBuilder.Build(level, farSide, far, library); }
+            catch (System.Exception ex) { Debug.LogException(ex); }
+            ClearOtherRoads(root, p); World.Land.Street(root);
+            return root;
+        }
+
+        /// <summary>A street's two holders, one down each side of the road, and what the builder's to know about each.</summary>
+        GameObject StreetGround_(Placement p, Transform under, out Transform near, out Transform far, out StreetBuildSpec nearSide, out StreetBuildSpec farSide)
+        {
+            near = far = null; nearSide = farSide = null; var level = LevelData.Get(p.id);
             if (level == null) return null;
             var root = new GameObject(p.id);
-            root.transform.SetParent(streetRoot, false);
+            root.transform.SetParent(under, false);
             var u = Dir(p.u);
             var b = Vector3.Cross(u, Vector3.up);   // left of u: where the street's own buildings are
             var o = ToWorld(p.origin);
-            var near = new GameObject("near").transform;
+            near = new GameObject("near").transform;
             near.SetParent(root.transform, false);
             near.SetPositionAndRotation(o + b * p.c, Quaternion.LookRotation(b, Vector3.up));
-            var far = new GameObject("far").transform;
+            far = new GameObject("far").transform;
             far.SetParent(root.transform, false);
             // The far side: the same frame turned round about the road's centre, its x running back the other way.
             far.SetPositionAndRotation(o + u * (p.minX + p.maxX) - b * p.c, Quaternion.LookRotation(-b, Vector3.up));
             float width = p.roadWidth > 0 ? p.roadWidth : WidthOf(p.cls);
-            try
-            {
-                StreetBuilder.Build(level, new StreetBuildSpec { far = false, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width }, near, library);
-                // The far side counts x the other way: a side street is cut back from its main street at the same end.
-                StreetBuilder.Build(level, new StreetBuildSpec { far = true, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, cutGroundBefore = p.minX + p.maxX - p.cutGroundBefore, cutBuildingsBefore = p.minX + p.maxX - p.cutBuildingsBefore, mouths = Mouths(p.farMouths), roadWidth = width }, far, library);
-            }
-            catch (System.Exception ex) { Debug.LogException(ex); }
-            ClearOtherRoads(root, p); World.Land.Street(root);
+            nearSide = new StreetBuildSpec { far = false, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, mouths = Mouths(p.mouths), cutGroundBefore = p.cutGroundBefore, cutBuildingsBefore = p.cutBuildingsBefore, roadWidth = width };
+            // The far side counts x the other way: a side street is cut back from its main street at the same end.
+            farSide = new StreetBuildSpec { far = true, tail = p.attachedTo != null ? 3 : 14, kerbside = p.c > 1, cutGroundBefore = p.minX + p.maxX - p.cutGroundBefore, cutBuildingsBefore = p.minX + p.maxX - p.cutBuildingsBefore, mouths = Mouths(p.farMouths), roadWidth = width };
             return root;
+        }
+
+        // ---- laying one while you walk
+        /// <summary>On: every street that comes into reach is laid whole there and then, as before (a stop of a tenth of a second or two).</summary>
+        public static bool LayTogether;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void FreshLaying() => LayTogether = false;
+        readonly List<Placement> toLay = new List<Placement>(); System.Collections.IEnumerator laying; Placement layingOf; GameObject layingRoot; Transform yard; int layNext;
+
+        /// <summary>
+        /// Streets come into reach four hundred metres off, so there's time: one at a time, a piece every few frames. It's put together out of the way and moved
+        /// to its place among the others when it's finished, so nobody (traffic, the view limits, the camera's things to walk round) ever finds half a street.
+        /// </summary>
+        void Laying()
+        {
+            if (Time.frameCount < layNext) return;
+            if (laying == null)
+            {
+                if (toLay.Count == 0) return; layingOf = toLay[0]; toLay.RemoveAt(0); if (liveStreets.ContainsKey(layingOf.id)) { layingOf = null; return; }
+                if (yard == null) { yard = new GameObject("Streets being laid").transform; yard.SetParent(transform, false); } laying = Lay(layingOf);
+            }
+            LayOn(); layNext = Time.frameCount + 3;
+        }
+        void LayOn()
+        {
+            bool more = false; try { more = laying.MoveNext(); } catch (System.Exception ex) { Debug.LogException(ex); try { if (layingRoot != null) { ClearOtherRoads(layingRoot, layingOf); World.Land.Street(layingRoot); } } catch (System.Exception again) { Debug.LogException(again); } }
+            if (more) return; if (layingRoot != null) { layingRoot.transform.SetParent(streetRoot, false); liveStreets[layingOf.id] = layingRoot; } laying = null; layingOf = null; layingRoot = null;
+        }
+        System.Collections.IEnumerator Lay(Placement p)
+        {
+            layingRoot = StreetGround_(p, yard, out var near, out var far, out var nearSide, out var farSide); if (layingRoot == null) yield break; var level = LevelData.Get(p.id);
+            var side = StreetBuilder.Pieces(level, nearSide, near, library); while (side.MoveNext()) yield return null; yield return null;
+            side = StreetBuilder.Pieces(level, farSide, far, library); while (side.MoveNext()) yield return null; yield return null;
+            ClearOtherRoads(layingRoot, p); yield return null; World.Land.Street(layingRoot);
         }
 
         /// <summary>What still stands on a road crossing a street, by street: buildings and things you use, which only moving the street can put right.</summary>

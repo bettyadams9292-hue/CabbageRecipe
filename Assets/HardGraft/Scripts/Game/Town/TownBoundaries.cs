@@ -105,7 +105,7 @@ namespace HardGraft.Game.TownPlan
 
         void Draw(TownData d, in TownData.Bound b, int i)
         {
-            var line = b.b - b.a; float len = line.magnitude; if (len < 0.05f) return;
+            if (b.plot == global::HardGraft.Game.Green.Greens.Unseen) return; var line = b.b - b.a; float len = line.magnitude; if (len < 0.05f) return;
             var u = new Vector3(line.x / len, 0, line.y / len); var mid = W((b.a + b.b) / 2, -0.06f); float h = b.h + 0.06f, u0 = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? b.a.x : b.a.y; uint seed = Hash(b.plot, 7);
             int steps = Steps(b, d.boundKinds[b.kind], len); if (steps > 0) { Stepped(d, b, d.boundKinds[b.kind], len, u, u0, seed, i, steps); return; }
             switch (d.boundKinds[b.kind])
@@ -113,7 +113,7 @@ namespace HardGraft.Game.TownPlan
                 case "wall": Wall(Brick(d, b.plot), mid, u, len, h, 0.22f, u0, 0.05f, h > 1.4f && (b.plot < 0 || Hash(d.plots[b.plot].street, 9) % 5 < 3)); break;
                 case "lowwall": Wall(Brick(d, b.plot), mid, u, len, h, 0.22f, u0, 0.06f); if (len > 1.5f && b.plot >= 0) { Pier(Brick(d, b.plot), b.a, u, 1, h, seed); Pier(Brick(d, b.plot), b.b, u, -1, h, seed); } break;
                 case "villa": Wall(TownMaterials.Get("BrickRed"), mid, u, len, h, 0.33f, u0, 0.09f); break;
-                case "stone": Cocked(mid, u, len, h, u0, i); break;
+                case "stone": if (b.plot == global::HardGraft.Game.Green.Greens.FieldWall) DryStone(mid, u, len, h, u0, i); else Cocked(mid, u, len, h, u0, i); break;
                 case "parapet": Wall(TownMaterials.Stone, mid, u, len, h, 0.36f, u0, 0.12f); break;
                 case "dwarf":
                     float low = 0.42f; Wall(Brick(d, b.plot), mid, u, len, low, 0.22f, u0, 0.05f);
@@ -176,6 +176,20 @@ namespace HardGraft.Game.TownPlan
         {
             pen.Box(TownMaterials.Stone, mid, u, len + 0.4f, h - 0.16f, 0.42f, u0); int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.17f)); var side = Vector3.Cross(Vector3.up, u); var a = mid - u * (len / 2) + Vector3.up * (h - 0.165f);
             for (int k = 0; k < n; k++) { uint r = Hash(id * 977 + k, 19); float tall = (k & 1) == 0 ? 0.20f : 0.13f; tall += r % 100 * 0.0006f; pen.Box(TownMaterials.Stone, a + u * (len * (k + 0.5f) / n) + side * ((r >> 8) % 100 * 0.0004f - 0.02f), Quaternion.Euler(0, (r >> 15) % 100 * 0.10f - 5, 0) * u, len / n * 0.90f, tall, 0.30f + (r >> 20) % 100 * 0.0008f, r % 9 * 0.31f); }
+        }
+
+        static Material FieldStone => ModelStock.Tint(TownMaterials.Stone, new Color(0.70f, 0.69f, 0.64f));
+        /// <summary>A wall between fields, laid without mortar: broad at the foot and leaning in, thin stones set on edge along the top, close together and no two a height, with one gone now and then.</summary>
+        void DryStone(Vector3 mid, Vector3 u, float len, float h, float u0, int id)
+        {
+            var m = FieldStone; var side = Vector3.Cross(Vector3.up, u); float body = h - 0.17f, low = 0.31f, high = 0.19f; var e = u * (len / 2 + 0.12f); var up = Vector3.up * body;
+            pen.Face(m, mid + e - side * low, mid - e - side * low, mid - e - side * high + up, mid + e - side * high + up, u0, 0); pen.Face(m, mid - e + side * low, mid + e + side * low, mid + e + side * high + up, mid - e + side * high + up, u0, 0);
+            pen.Box(m, mid + up - Vector3.up * 0.04f, u, len + 0.24f, 0.05f, high * 2.15f, u0); int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.115f)); var a = mid - u * (len / 2) + up;
+            for (int k = 0; k < n; k++)
+            {
+                uint r = Hash(id * 977 + k, 19); if (r % 61 == 0) continue; float tall = 0.115f + (r >> 3) % 100 * 0.0009f, turn = ((r >> 15) % 100 - 50) * 0.22f;
+                pen.Box(m, a + u * (len * (k + 0.5f) / n) + side * (((r >> 8) % 100 - 50) * 0.0006f), Quaternion.Euler(0, turn, 0) * u, len / n * (0.86f + (r >> 11) % 100 * 0.0020f), tall, 0.27f + (r >> 20) % 100 * 0.0011f, r % 9 * 0.31f);
+            }
         }
 
         void Wall(Material m, Vector3 mid, Vector3 u, float len, float h, float thick, float u0, float cope, bool saddle = false, bool first = true, bool last = true, float v0 = 0)

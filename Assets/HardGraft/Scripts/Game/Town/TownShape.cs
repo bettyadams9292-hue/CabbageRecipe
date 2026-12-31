@@ -34,6 +34,7 @@ namespace HardGraft.Game.TownPlan
             var v = new List<Vector3>(); var t = new List<int>();
             foreach (var p in m.parts)
             {
+                if (p.mesh != null && !p.mesh.isReadable && Rebuilt.Raw(id, p.mesh, v, t)) continue;   // a rebuilt one stands as it's drawn: no turn, no stretch
                 if (p.mesh == null || !p.mesh.isReadable) continue; var x = Matrix4x4.TRS(p.at, p.turn, p.scale); int o = v.Count; foreach (var q in p.mesh.vertices) v.Add(x.MultiplyPoint3x4(q));
                 for (int k = 0; k < p.mesh.subMeshCount; k++) { if (p.mesh.GetTopology(k) != MeshTopology.Triangles) continue; foreach (int i in p.mesh.GetTriangles(k, 0, true)) t.Add(i + o); }
             }

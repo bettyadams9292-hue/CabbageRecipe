@@ -26,7 +26,10 @@ namespace HardGraft.Game.World
         /// <summary>The fight streets stand by the middle of each (112 m at the longest): the distant town's rows fold away at 345 m, so this far is enough.</summary>
         const float StreetReach = 450f, StreetReachShort = 425f;
         public MemoryWatch Memory { get; private set; }
-        readonly CellDetail detail = new CellDetail();
+        readonly CellDetail detail = new CellDetail(); readonly ShadowReach shadows = new ShadowReach(); readonly FarJoin join = new FarJoin(); readonly List<MeshRenderer> inCell = new List<MeshRenderer>();
+        /// <summary>On: building time as it was, 12 ms a frame whenever anything within 96 m is still to come.</summary>
+        public static bool OldPace;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => OldPace = false;
         readonly HashSet<Transform> streetsSeen = new HashSet<Transform>();
         readonly Queue<MeshRenderer> toLimit = new Queue<MeshRenderer>();
         Transform streets; float nextLook, nextStreets, lastSweep, arrivedAt = -100, stillSince; int sweptAt; bool jumpedFar;
@@ -56,8 +59,30 @@ namespace HardGraft.Game.World
         void OnDestroy() { Memory?.Dispose(); Town.Changed -= Rebuild; if (Instance == this) Instance = null; }
         void Rebuild() { Streamer?.Clear(); last.x = float.NaN; }
 
-        void CellBuilt(IWorldLayer layer, RectInt cell, Transform root) { ViewLimits.Apply(root); detail.Add(layer, cell, root, float.IsNaN(last.x) ? Cells.Area(cell).center : last); TownPlan.TownHorizon.Stands(layer, cell, true); }
-        void CellLeaving(IWorldLayer layer, RectInt cell, Transform root) { detail.Remove(root); TownPlan.TownHorizon.Stands(layer, cell, false); }
+        void CellBuilt(IWorldLayer layer, RectInt cell, Transform root) { ViewLimits.Apply(root); detail.Add(layer, cell, root, float.IsNaN(last.x) ? Cells.Area(cell).center : last); Watch(layer, cell, root); TownPlan.TownHorizon.Stands(layer, cell, true); }
+        void CellLeaving(IWorldLayer layer, RectInt cell, Transform root) { detail.Remove(root); join.Remove(root); shadows.Remove(root); TownPlan.TownHorizon.Stands(layer, cell, false); }
+
+        /// <summary>What this square draws, for what's drawn differently a street away.</summary>
+        void Watch(IWorldLayer layer, RectInt cell, Transform root)
+        {
+            if (root == null || layer.Order < 11 || layer is TownPlan.TownTrees) return; root.GetComponentsInChildren(true, inCell); bool lamps = layer is TownPlan.TownLamps;
+            if (inCell.Count > 0) { if (FarJoin.Wants(layer)) join.Add(root, cell, inCell, lamps, layer.Name); shadows.Add(root, cell, inCell, lamps); } inCell.Clear();
+        }
+
+        // A fight street: a hundred metres of all sorts, so it's taken a square at a time, and its buildings apart from what stands in front of them.
+        readonly Queue<Transform> newStreets = new Queue<Transform>(); readonly Dictionary<RectInt, List<MeshRenderer>> square = new Dictionary<RectInt, List<MeshRenderer>>();
+        void WatchStreet(Transform street)
+        {
+            if (street == null) return; var eye = float.IsNaN(last.x) ? street.position : last;
+            foreach (Transform holder in street) foreach (Transform side in holder) foreach (Transform group in side)
+            {
+                string of = group.name; bool houses = of == "buildings", things = of == "furniture" || of == "props" || of == "features"; if (!houses && !things) continue; group.GetComponentsInChildren(true, inCell);
+                foreach (var r in inCell) { var c = Cells.At(r.bounds.center); if (!square.TryGetValue(c, out var l)) square[c] = l = new List<MeshRenderer>(); l.Add(r); }
+                foreach (var kv in square) { if (kv.Value.Count == 0) continue; detail.Add(street, kv.Key, kv.Value, houses ? CellDetail.Kind.StreetHouse : CellDetail.Kind.Thing, eye); if (things) join.Add(street, kv.Key, kv.Value, false, "street things"); shadows.Add(street, kv.Key, kv.Value, false); kv.Value.Clear(); }
+                inCell.Clear();
+            }
+            square.Clear();
+        }
 
         /// <summary>Where the player is, or will start.</summary>
         bool Focus(out Vector3 at)
@@ -99,21 +124,32 @@ namespace HardGraft.Game.World
             // On the move, what's ahead matters more than what you happen to be looking at.
             var view = cam != null ? cam.forward : Vector3.zero; if (speed > 3) view = view * 0.35f + going / speed * 0.65f;
             var ahead = speed > 4 ? Vector3.ClampMagnitude(going * 1.5f, Memory.Level == 2 ? 24 : 64) : Vector3.zero;
-            float budget = !Streamer.Ready(at, nearby) ? hurryMs : speed > 8 && Streamer.Waiting > 0 ? budgetMs * 2 : budgetMs;
+            float budget = OldPace ? !Streamer.Ready(at, nearby) ? hurryMs : speed > 8 && Streamer.Waiting > 0 ? budgetMs * 2 : budgetMs : Pace(at, speed, now);
             Streamer.Step(at, view, budget, ahead, now - arrivedAt < 4 ? 4 : 0);
-            detail.Step(at); Streets(now); Remember(now);
+            detail.Step(at); shadows.Step(at); join.Step(at); Streets(now); Remember(now);
+        }
+
+        /// <summary>
+        /// How long this frame may build for. In full haste only while what you'd miss isn't there: just arrived, or the ground and walls close by.
+        /// Otherwise the litter two streets off can take a few more frames: more frames at a few milliseconds build as much in a second as fewer at twelve.
+        /// </summary>
+        float Pace(Vector3 at, float speed, float now)
+        {
+            if (Streamer.Waiting == 0) return budgetMs; if (speed < 3 && now - arrivedAt < 4 || !Streamer.Ready(at, 40, CellStreamer.Shell)) return hurryMs;
+            if (!Streamer.Ready(at, nearby, CellStreamer.Shell) || !Streamer.Ready(at, 40)) return hurryMs * 0.6f; return !Streamer.Ready(at, nearby) ? hurryMs * 0.4f : speed > 8 ? budgetMs * 2 : budgetMs;
         }
 
         /// <summary>The fight streets are built in one go by BrackWorld: their small things are put on their layers a few at a time.</summary>
         void Streets(float now)
         {
             for (int n = 0; n < 120 && toLimit.Count > 0; n++) ViewLimits.Apply(toLimit.Dequeue());
+            if (toLimit.Count == 0 && newStreets.Count > 0) WatchStreet(newStreets.Dequeue());
             if (now < nextStreets) return; nextStreets = now + 0.25f;
             if (town == null) town = FindAnyObjectByType<BrackWorld>(); if (town == null) return;
             town.streetRadius = Mathf.Min(town.streetRadius, Memory.Level == 2 ? StreetReachShort : StreetReach);
             if (streets == null) streets = town.transform.Find("Streets"); if (streets == null) return;
             streetsSeen.RemoveWhere(Gone);
-            foreach (Transform t in streets) if (streetsSeen.Add(t)) { foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true)) toLimit.Enqueue(r); break; }
+            foreach (Transform t in streets) if (streetsSeen.Add(t)) { foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true)) toLimit.Enqueue(r); newStreets.Enqueue(t); break; }
         }
         static readonly System.Predicate<Transform> Gone = t => t == null;
 

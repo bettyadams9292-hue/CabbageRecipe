@@ -1,0 +1,136 @@
+HARD GRAFT — BRITISH COUNTRYSIDE & NATURAL LANDSCAPE EXPANSION
+
+Continue the existing World Rebirth initiative. This is an active implementation task, not a planning exercise.
+
+STRICT EXECUTION RULE: One Claude agent only. No subagents, agent teams or background agents. Work directly in the existing Unity HDRP project. Preserve all successful existing work, particularly the recent building and world improvements.
+
+1. AUTHENTIC UK FARMING LANDSCAPES
+
+Transform suitable countryside areas into convincing British agricultural landscapes.
+
+Create and implement:
+
+* Large and small irregularly shaped agricultural fields.
+* Realistic field boundaries, hedgerows, fencing and occasional stone walls.
+* Freshly cut fields with rows of cut grass.
+* Hay bales and wrapped silage bales, positioned naturally within fields.
+* Round and rectangular hay bale varieties where appropriate.
+* Harvested fields, rough grassland, grazing fields and cultivated farmland.
+* Tractor tracks, muddy access routes and farm entrances.
+* Farm gates, agricultural equipment and appropriate rural structures.
+* Different crops and field appearances depending on the landscape.
+
+Hay bales must have convincing geometry, straw or wrapped-plastic materials, realistic surface detail and correct proportions. They must not look like simple yellow cylinders.
+
+Fields should have natural variation in colour, height, texture and vegetation. Avoid repeating identical field patterns.
+
+2. REALISTIC BRITISH WOODLAND AND FORESTS
+
+Build proper forested environments rather than isolated collections of trees.
+
+Include:
+
+* Dense mature woodland with overlapping tree canopies.
+* Oak, silver birch, beech, ash, sycamore, rowan and other appropriate British species.
+* Young saplings, mature trees and occasional deadwood.
+* Bushes, brambles, ferns, moss, fallen branches and woodland floor vegetation.
+* Leaf litter, exposed roots, woodland soil and natural ground textures.
+* Irregular clearings, woodland edges and natural walking paths.
+* Different tree densities and vegetation compositions throughout the world.
+
+Forests must have depth, volume and convincing silhouettes when viewed from both ground level and distance.
+
+3. BRITISH HEDGEROWS AND GREEN VEGETATION STRIPS
+
+This is particularly important.
+
+Create the types of green corridors commonly found across the UK:
+
+* Thick hedgerows separating agricultural fields.
+* Narrow strips of wild vegetation along roads and paths.
+* Green strips between residential developments and roads.
+* Vegetation along railway embankments and waterways.
+* Overgrown field margins and rough grass verges.
+* Natural tree lines separating different land uses.
+* Dense bushes and scrubland on unused land.
+* Small wooded pockets between neighbourhoods.
+
+Use appropriate British plants and vegetation, including hawthorn, blackthorn, brambles, nettles, ferns, wild grasses, wildflowers and native shrubs.
+
+These areas should feel naturally established, not like straight rows of identical decorative assets.
+
+4. MATCHING ASSETS, MATERIALS AND TEXTURES
+
+Do not create these environments using generic assets that look disconnected from the rest of Hard Graft.
+
+Every new asset must match the visual quality of the improved buildings and surrounding environment.
+
+Develop a consistent asset and material library covering:
+
+* Hay and straw.
+* Cut grass and agricultural ground.
+* Mud, soil and tractor tracks.
+* Woodland floors and leaf litter.
+* Moss, bark and tree trunks.
+* Hedge and shrub foliage.
+* Wild grass and meadow vegetation.
+* Stone walls, wooden fencing and field gates.
+* Gravel, dirt paths and rural road surfaces.
+
+Use detailed, physically convincing PBR materials, appropriate roughness, surface variation, realistic foliage shading and proper texture resolution.
+
+Where existing assets are inadequate, repair them in Blender, improve their materials or source suitable commercially licensed alternatives. Check commercial-use rights before integration. Do not purchase anything without my approval.
+
+5. LANDSCAPE COMPOSITION AND PLACEMENT
+
+Create rules so these environments are generated in locations where they make geographical sense.
+
+Examples:
+
+* Agricultural fields should have believable boundaries and access points.
+* Woodland should transition naturally into open countryside.
+* Hedgerows should divide fields and follow appropriate boundaries.
+* Roadside vegetation should follow verges without obstructing roads.
+* Residential green strips should separate housing, roads and other land uses naturally.
+* Rivers, lakes and streams should have appropriate bankside vegetation.
+* Hillsides should have vegetation appropriate to their slopes and terrain.
+
+Do not scatter assets randomly. Build convincing environmental compositions with natural variation and believable density.
+
+6. VISUAL QUALITY AND PERFORMANCE
+
+All new vegetation must integrate with the existing HDRP rendering and world-streaming systems.
+
+Implement appropriate:
+
+* Vegetation LODs.
+* GPU instancing.
+* Distance-based density management.
+* Culling and world streaming.
+* High-quality close-range models.
+* Suitable distant vegetation representations.
+* Shadow optimisation.
+
+Do not sacrifice close-range visual quality simply to increase performance.
+
+7. IMPLEMENTATION AND VISUAL QA
+
+Actually implement these systems and populate the relevant areas throughout the world.
+
+Use real Unity screenshots to inspect:
+
+* Agricultural fields with hay bales.
+* Dense woodland.
+* Woodland edges and clearings.
+* Hedgerows dividing fields.
+* Rural roads and green verges.
+* Residential green corridors.
+* Waterways and countryside transitions.
+
+Check that the assets, textures, colours, scale and environmental density all work together.
+
+FINAL OBJECTIVE: Hard Graft must have believable British countryside. When travelling through the world, players should encounter proper farmland, hay bales, forests, hedgerows, wild vegetation, green corridors and natural rural environments that genuinely resemble the North East of England.
+
+Do not stop after creating a handful of showcase locations. Apply the environmental systems consistently across all appropriate areas of the existing world.
+
+Prioritise actual implementation over documentation. Preserve existing successful work and continue until the countryside transformation is visibly complete.

@@ -28,8 +28,8 @@ namespace HardGraft.Render
         void Awake()
         {
             made = ScriptableObject.CreateInstance<VolumeProfile>(); made.hideFlags = HideFlags.HideAndDontSave;
-            colour = made.Add<ColorAdjustments>(); colour.contrast.Override(6); colour.saturation.Override(7); colour.postExposure.Override(0.82f);
-            var split = made.Add<SplitToning>(); split.shadows.Override(new Color(0.44f, 0.49f, 0.56f)); split.highlights.Override(new Color(0.54f, 0.51f, 0.46f)); split.balance.Override(-10);
+            colour = made.Add<ColorAdjustments>(); colour.contrast.Override(3); colour.saturation.Override(7); colour.postExposure.Override(0.90f);
+            var split = made.Add<SplitToning>(); split.shadows.Override(new Color(0.475f, 0.495f, 0.53f)); split.highlights.Override(new Color(0.53f, 0.51f, 0.475f)); split.balance.Override(-10);
             var glow = made.Add<Bloom>(); glow.threshold.Override(1.35f); glow.intensity.Override(0.22f); glow.scatter.Override(0.55f); glow.clamp.Override(8); glow.highQualityFiltering.Override(true);
             var edge = made.Add<Vignette>(); edge.intensity.Override(0.17f); edge.smoothness.Override(0.55f);
             volume = gameObject.AddComponent<Volume>(); volume.isGlobal = true; volume.priority = 50; volume.sharedProfile = made;
@@ -39,7 +39,7 @@ namespace HardGraft.Render
         {
             volume.weight = Off ? 0 : 1; if (sun == null) { sun = RenderSettings.sun; if (sun == null) return; }
             float day = Mathf.InverseLerp(0.35f, 1.2f, sun.intensity); if (Mathf.Abs(day - shown) < 0.01f) return; shown = day;
-            colour.contrast.value = Mathf.Lerp(3, 6, day);
+            colour.contrast.value = Mathf.Lerp(2, 3, day);
         }
 
         void OnDestroy()

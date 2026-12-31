@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -142,9 +143,18 @@ namespace HardGraft.Game.TownPlan
         /// <summary>What was drawn, as a model for ModelStock.</summary>
         public ModelStock.Model Stock(string id, string role)
         {
-            var mesh = Mesh(id, out var mats); if (mesh == null) return null; mesh.hideFlags = global::HardGraft.Game.Made.Kept; var b = mesh.bounds;
+            var mesh = Mesh(id, out var mats); if (mesh == null) return null; Remember(mesh, mats); mesh.hideFlags = global::HardGraft.Game.Made.Kept; var b = mesh.bounds;
             var m = new ModelStock.Model { id = id, size = b.size, entry = new HGAssetLibrary.Entry { id = id, name = id, role = role, size = b.size } };
             m.parts.Add(new ModelStock.Part { mesh = mesh, mats = mats.ToArray(), at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return m;
+        }
+
+        /// <summary>Its points, for joining many of them together a street away (World/FarJoin.cs): the mesh itself can't be read back.</summary>
+        void Remember(UnityEngine.Mesh mesh, List<Material> mats)
+        {
+            int total = 0; foreach (var m in mats) total += parts[m].v.Count; if (total > World.FarJoin.MostPoints) return;
+            var v = new Vector3[total]; var n = new Vector3[total]; var t = new Vector4[total]; var uv = new Vector2[total]; var tri = new int[mats.Count][]; int at = 0;
+            for (int k = 0; k < mats.Count; k++) { var p = parts[mats[k]]; p.v.CopyTo(v, at); p.n.CopyTo(n, at); p.t.CopyTo(t, at); p.uv.CopyTo(uv, at); var q = tri[k] = p.i.ToArray(); for (int i = 0; i < q.Length; i++) q[i] += at; at += p.v.Count; }
+            World.FarJoin.Remember(mesh, v, n, t, uv, tri);
         }
 
         /// <summary>Make the object (null if nothing was drawn).</summary>
@@ -167,6 +177,7 @@ namespace HardGraft.Game.TownPlan
             int total = 0; mats = new List<Material>();
             foreach (var m in order) if (parts[m].i.Count > 0) { mats.Add(m); total += parts[m].v.Count; }
             if (total == 0) return null;
+            if (!PlainPoints) return Squeezed(name, mats, total);
             var v = new List<Vector3>(total); var n = new List<Vector3>(total); var t = new List<Vector4>(total); var uv = new List<Vector2>(total);
             foreach (var m in mats) { var p = parts[m]; v.AddRange(p.v); n.AddRange(p.n); t.AddRange(p.t); uv.AddRange(p.uv); }
             var mesh = new UnityEngine.Mesh { name = name, indexFormat = total > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, subMeshCount = mats.Count };
@@ -175,6 +186,41 @@ namespace HardGraft.Game.TownPlan
             mesh.RecalculateBounds();
             mesh.UploadMeshData(true);
             return mesh;
+        }
+
+        // ---- the same points in fewer bytes
+        /// <summary>On: points as they used to be kept, 48 bytes each, for a before-and-after measure.</summary>
+        public static bool PlainPoints;
+        /// <summary>A point in 32 bytes: its place and picture in full, which way it faces to a thirty-thousandth, the way its picture runs to a hundredth.</summary>
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Dot { public Vector3 p; public short nx, ny, nz, nw; public sbyte tx, ty, tz, tw; public Vector2 uv; }
+        static readonly VertexAttributeDescriptor[] AsDot =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm16, 4),
+            new VertexAttributeDescriptor(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+        };
+        // Kept from one mesh to the next, so that drawing a cell leaves no rubbish behind it. Main thread only.
+        static Vector3[] places = new Vector3[4096], faces = new Vector3[4096]; static Vector4[] runs = new Vector4[4096]; static Vector2[] pictures = new Vector2[4096]; static Dot[] dots = new Dot[4096];
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => PlainPoints = false;
+        internal static short Short(float x) { x = x < -1 ? -1 : x > 1 ? 1 : x; return (short)(x * 32767f + (x < 0 ? -0.5f : 0.5f)); }
+        internal static sbyte Byte(float x) { x = x < -1 ? -1 : x > 1 ? 1 : x; return (sbyte)(x * 127f + (x < 0 ? -0.5f : 0.5f)); }
+
+        UnityEngine.Mesh Squeezed(string name, List<Material> mats, int total)
+        {
+            if (places.Length < total) { int room = Mathf.NextPowerOfTwo(total); places = new Vector3[room]; faces = new Vector3[room]; runs = new Vector4[room]; pictures = new Vector2[room]; dots = new Dot[room]; }
+            int at = 0, most = 0; foreach (var m in mats) { var p = parts[m]; p.v.CopyTo(places, at); p.n.CopyTo(faces, at); p.t.CopyTo(runs, at); p.uv.CopyTo(pictures, at); at += p.v.Count; most = Mathf.Max(most, p.v.Count); }
+            float x0 = float.MaxValue, y0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue, z1 = float.MinValue;
+            for (int i = 0; i < total; i++)
+            {
+                ref var d = ref dots[i]; var p = places[i]; var n = faces[i]; var t = runs[i]; d.p = p; d.uv = pictures[i];
+                if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z;
+                d.nx = Short(n.x); d.ny = Short(n.y); d.nz = Short(n.z); d.nw = 0; d.tx = Byte(t.x); d.ty = Byte(t.y); d.tz = Byte(t.z); d.tw = (sbyte)(t.w < 0 ? -127 : 127);
+            }
+            const MeshUpdateFlags quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
+            // Each material's points are counted from its own first one, so it's the biggest part that decides, not the sum.
+            var mesh = new UnityEngine.Mesh { name = name, indexFormat = most > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.SetVertexBufferParams(total, AsDot); mesh.SetVertexBufferData(dots, 0, 0, total, 0, quiet); mesh.subMeshCount = mats.Count;
+            at = 0; for (int k = 0; k < mats.Count; k++) { var p = parts[mats[k]]; mesh.SetTriangles(p.i, k, false, at); at += p.v.Count; }
+            var box = new Bounds(); box.SetMinMax(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); mesh.bounds = box; mesh.UploadMeshData(true); return mesh;
         }
     }
 

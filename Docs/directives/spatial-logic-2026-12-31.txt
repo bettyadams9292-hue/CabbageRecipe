@@ -1,0 +1,216 @@
+HARD GRAFT — WORLD LAYOUT REFINEMENT & SPATIAL LOGIC PASS
+
+Mission: Preserve the 90%. Fix the 10%.
+
+The existing world is now visually impressive and approximately 8/10 in overall appearance. The majority of its roads, buildings, neighbourhoods and environments are working well.
+
+However, reviewing recent screenshots has revealed inconsistencies in the actual spatial planning and placement of certain elements.
+
+This task is to bring the entire world up to a consistent professional standard by correcting these problems without damaging the existing layout.
+
+This is a refinement and polish operation, NOT a world rebuild.
+
+STRICT EXECUTION RULES
+
+* Use one Claude agent only.
+* No subagents, agent teams or background agents.
+* Do not regenerate the entire world.
+* Do not randomly move buildings or roads to make individual screenshots look better.
+* Preserve the existing successful architecture, district identities, road networks and environmental work.
+* Prioritise correcting the underlying placement and generation logic rather than applying superficial fixes.
+* Work directly in the existing Unity project.
+
+1. Conduct a complete spatial logic inspection
+
+Inspect the existing world systematically, using the actual Unity scene, generated world data, road networks, building coordinates, paths and screenshots.
+
+Examine how every element relates to its immediate surroundings.
+
+Pay particular attention to:
+
+* Residential streets and housing estates.
+* Cul-de-sacs and dead-end roads.
+* Schools and other public buildings.
+* Shops, pubs and commercial premises.
+* Car parks and access roads.
+* Footpaths, pedestrian shortcuts and alleyways.
+* Back gardens, property boundaries and private land.
+* Parks, green spaces and public access.
+* Industrial and commercial areas.
+* Roads connecting different neighbourhoods.
+
+Do not simply judge whether individual objects look attractive. Judge whether their placement makes geographical, architectural and practical sense.
+
+2. Cul-de-sac and residential street corrections
+
+This is one of the highest-priority areas.
+
+Inspect every cul-de-sac and residential dead-end.
+
+A realistic British cul-de-sac should have a logical termination, such as:
+
+* A turning circle.
+* A turning head.
+* A small landscaped central island.
+* A properly designed parking or residential arrangement.
+* A clearly intentional connection to a pedestrian route where appropriate.
+
+Identify and correct:
+
+* Cul-de-sacs that terminate beside enormous unexplained car parks.
+* Roads that end against the backs of unrelated buildings.
+* Turning areas that are too large, too small or incorrectly positioned.
+* Houses placed in ways that obstruct turning or access.
+* Dead-end streets that appear to lead somewhere but terminate without explanation.
+* Residential streets with no sensible relationship between houses, pavements and gardens.
+* Roads that abruptly change direction or width without a logical reason.
+
+Do not automatically remove every car park near a cul-de-sac. Establish whether it belongs to a nearby development and whether there is a sensible entrance and access arrangement.
+
+3. Building placement and land-use relationships
+
+Review building placement in relation to surrounding infrastructure.
+
+Every building should occupy a believable position within its environment.
+
+Examples:
+
+Schools
+
+* Should have appropriate entrances and pedestrian access.
+* Should have sensible relationships with surrounding roads.
+* Should have playgrounds and grounds within their own boundaries.
+* Should have appropriately positioned parking, drop-off areas and service access where required.
+* Should not have public footpaths accidentally cutting through private gardens or terminating at residential back fences.
+
+Shops and commercial buildings
+
+* Should have sensible customer access.
+* Should relate logically to nearby pavements and roads.
+* Should have appropriate servicing and parking arrangements where needed.
+
+Residential properties
+
+* Should have believable frontages, rear gardens and boundaries.
+* Should not overlap neighbouring properties or public infrastructure.
+* Should have sensible pedestrian access and street orientation.
+* Should not have public paths randomly entering private garden space.
+
+Industrial buildings
+
+* Should have appropriate vehicle access, loading areas and service yards.
+* Should not be placed in the middle of residential layouts without a believable planning context.
+
+Correct misplaced buildings individually wherever possible. Do not destroy good neighbouring arrangements to correct one defective placement.
+
+4. Roads, paths and pedestrian connectivity
+
+Inspect the entire road and footpath network for logical continuity.
+
+Identify:
+
+* Roads that terminate unexpectedly.
+* Footpaths leading into buildings, fences or private gardens.
+* Paths that cross through inappropriate land.
+* Pedestrian routes with no meaningful destination.
+* Roads that connect to car parks or facilities incorrectly.
+* Pavements that disappear or change position unexpectedly.
+* Unnecessary road intersections.
+* Buildings that block pedestrian access.
+* Footpaths that should connect to nearby public spaces but currently do not.
+
+A path should connect meaningful public destinations or terminate somewhere that makes sense.
+
+Examples include:
+
+* Residential streets connecting to parks.
+* Schools connecting to appropriate public pavements and entrances.
+* Footpaths connecting neighbourhoods.
+* Rural paths connecting fields, woodland and established walking routes.
+* Commercial areas connecting to nearby pedestrian infrastructure.
+
+Do not create shortcuts through private residential property.
+
+5. Car parks and vehicle access
+
+Inspect every major car park and its relationship with nearby roads and buildings.
+
+A car park must have:
+
+* A believable purpose.
+* A sensible entrance and exit arrangement.
+* Appropriate road connections.
+* Logical positioning relative to the facility it serves.
+* Suitable pedestrian connections.
+
+Correct isolated car parks, oversized parking areas, parking lots positioned behind unrelated residential developments and parking areas without proper access.
+
+Ensure school, retail, industrial and public facility parking is positioned appropriately.
+
+6. Introduce spatial validation rules
+
+Wherever possible, fix the underlying procedural generation rules so these problems do not return during future world generation.
+
+Develop or improve validation for:
+
+* Road and cul-de-sac termination.
+* Building-to-road relationships.
+* Building-to-building collisions.
+* Property boundaries.
+* Public versus private pedestrian access.
+* Footpath connectivity.
+* Car park accessibility.
+* Building frontage and entrance orientation.
+* Inappropriate land-use combinations.
+* Roads and paths intersecting buildings or other obstructions.
+
+Use the existing world-generation architecture and data structures. Do not introduce an unnecessarily complicated replacement system.
+
+Where a placement is genuinely ambiguous, flag it for inspection rather than automatically moving important buildings.
+
+7. Targeted correction strategy
+
+Work in a controlled sequence:
+
+1. Inspect the existing world and identify spatial inconsistencies.
+2. Establish which placements are genuinely incorrect.
+3. Identify the underlying cause of each problem.
+4. Correct the affected buildings, roads, paths and boundaries.
+5. Improve the procedural rules responsible for repeated mistakes.
+6. Reinspect the corrected locations in Unity.
+7. Check surrounding areas to ensure corrections have not created new problems.
+
+Important: Do not spend time polishing already-correct locations. Focus effort on the defective 10%.
+
+Preserve the existing district layouts and the distinctive character already achieved.
+
+8. Visual quality assurance
+
+Use actual Unity screenshots to inspect corrected locations from multiple angles.
+
+For every corrected area, check:
+
+* Does the road layout make sense?
+* Does every building belong where it is positioned?
+* Are the pedestrian routes believable?
+* Are private gardens protected from inappropriate public access?
+* Does the car park serve an identifiable purpose?
+* Are the entrances and exits logical?
+* Does the surrounding neighbourhood still look natural?
+* Have any new visual or structural problems appeared?
+
+Inspect more than one camera angle. A layout that looks convincing from above may reveal serious problems at street level.
+
+FINAL OBJECTIVE
+
+We already have a beautiful world. The aim is to make it believable.
+
+Every cul-de-sac, road, school, shop, house, car park, footpath and green space must feel as though it was deliberately planned and constructed as part of a real British town.
+
+The player should never encounter an arrangement and wonder why something is there, where a road is supposed to lead, or why a footpath runs into somebody’s back garden.
+
+Do not sacrifice the existing 90% to fix the remaining 10%.
+
+Bring the entire world to a consistent standard of geographical logic, urban planning, environmental integration and professional polish.
+
+Implement the corrections directly. Do not finish with an inspection report instead of making the improvements.

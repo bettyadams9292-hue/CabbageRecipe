@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Unity.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HardGraft.Game.TownPlan
 {
@@ -16,7 +19,11 @@ namespace HardGraft.Game.TownPlan
         const int Surfaces = 12;
         static readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>(); static readonly Dictionary<float, Material> mats = new Dictionary<float, Material>();
         static Texture2DArray colours, normals; static readonly int A = Shader.PropertyToID("_KitA"), N = Shader.PropertyToID("_KitN");
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { Off = false; meshes.Clear(); mats.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { Off = OldToo = Heavy = false; meshes.Clear(); mats.Clear(); curves = null; }
+        /// <summary>On: the old model that a rebuilt house stands in for is loaded and stood behind it, hidden, as before.</summary>
+        public static bool OldToo;
+        /// <summary>On: points at full size, with a second copy kept for the processor, as before. Both take effect from the next play.</summary>
+        public static bool Heavy;
 
         public static bool Has(string id) => Get(id) != null;
         static readonly Dictionary<string, Vector3> sizes = new Dictionary<string, Vector3>();
@@ -28,7 +35,7 @@ namespace HardGraft.Game.TownPlan
         {
             if (Off || string.IsNullOrEmpty(id)) return null; if (meshes.TryGetValue(id, out var m)) return m;
             var t = Resources.Load<TextAsset>("Rebuilt/" + id); if (t == null) return meshes[id] = null;
-            try { m = Read(id, t.bytes); } catch (Exception e) { Debug.LogError("[rebuilt] " + id + ": " + e); m = null; }
+            try { m = Heavy || !Application.isPlaying ? Read(id, t.bytes) : Light(id, t); if (m.lodCount > 1) Curve(id, m); } catch (Exception e) { Debug.LogError("[rebuilt] " + id + ": " + e); m = null; }
             Resources.UnloadAsset(t); return meshes[id] = m;
         }
 
@@ -46,6 +53,71 @@ namespace HardGraft.Game.TownPlan
             for (int l = 0; l < levels; l++) { int k = BitConverter.ToInt32(b, o); o += 4; var t = sets[l] = new int[k]; for (int i = 0; i < k; i++) { t[i] = wide ? BitConverter.ToInt32(b, o) : BitConverter.ToUInt16(b, o); o += wide ? 4 : 2; } }
             m.SetTriangles(sets[0], 0, false); m.RecalculateBounds(); Levels(m, sets); return m;
         }
+
+        // ---- read straight from the file, into fewer bytes, with nothing kept back
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Dot { public Vector3 p; public short nx, ny, nz, nw; public sbyte tx, ty, tz, tw; public Color32 c; public Vector2 uv; }
+        static readonly VertexAttributeDescriptor[] AsDot =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm16, 4), new VertexAttributeDescriptor(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+        };
+        static float[] sums = new float[0]; static Dot[] dots = new Dot[0]; static Color32[] paints = new Color32[0];
+        static int Whole(NativeArray<byte> b, int o) => b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24;
+        static void Room(int n) { if (dots.Length >= n) return; n = Mathf.NextPowerOfTwo(n); sums = new float[n * 12]; dots = new Dot[n]; paints = new Color32[n]; }
+
+        static Mesh Light(string id, TextAsset file)
+        {
+            var b = file.GetData<byte>(); if (Whole(b, 0) != 0x424B4748 || Whole(b, 4) != 1) throw new Exception("not a rebuilt building"); int n = Whole(b, 8), o = 24; Room(Mathf.Max(n, 3));
+            NativeArray<float>.Copy(b.GetSubArray(12, 12).Reinterpret<float>(1), 0, sums, 0, 3); sizes[id] = new Vector3(sums[0], sums[1], sums[2]);
+            NativeArray<float>.Copy(b.GetSubArray(o, n * 48).Reinterpret<float>(1), 0, sums, 0, n * 12); o += n * 48; NativeArray<Color32>.Copy(b.GetSubArray(o, n * 4).Reinterpret<Color32>(1), 0, paints, 0, n); o += n * 4; var f = sums; Vector3 lo = Vector3.one * float.MaxValue, hi = -lo;
+            for (int i = 0; i < n; i++)
+            {
+                ref var d = ref dots[i]; int q = i * 3; var p = d.p = new Vector3(f[q], f[q + 1], f[q + 2]); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); q += n * 3; d.nx = MeshPen.Short(f[q]); d.ny = MeshPen.Short(f[q + 1]); d.nz = MeshPen.Short(f[q + 2]); d.nw = 0;
+                q = n * 6 + i * 4; d.tx = MeshPen.Byte(f[q]); d.ty = MeshPen.Byte(f[q + 1]); d.tz = MeshPen.Byte(f[q + 2]); d.tw = (sbyte)(f[q + 3] < 0 ? -127 : 127); q = n * 10 + i * 2; d.uv = new Vector2(f[q], f[q + 1]); d.c = paints[i];
+            }
+            const MeshUpdateFlags quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices; var m = new Mesh { name = id + " rebuilt", hideFlags = Made.Kept, indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            m.SetVertexBufferParams(n, AsDot); m.SetVertexBufferData(dots, 0, 0, n, 0, quiet); var sets = Sets(b, o, n > 65000); m.SetTriangles(sets[0], 0, false); var box = new Bounds(); box.SetMinMax(lo, hi); m.bounds = box; Levels(m, sets); m.bounds = box; m.UploadMeshData(true); return m;
+        }
+        static int[][] Sets(NativeArray<byte> b, int o, bool wide, int most = int.MaxValue)
+        {
+            var sets = new int[Mathf.Min(most, Whole(b, o))][]; o += 4;
+            for (int l = 0; l < sets.Length; l++)
+            {
+                int k = Whole(b, o); o += 4; var t = sets[l] = new int[k]; if (k == 0) continue;
+                if (wide) { var from = b.GetSubArray(o, k * 4).ToArray(); Buffer.BlockCopy(from, 0, t, 0, k * 4); o += k * 4; } else { var from = b.GetSubArray(o, k * 2).ToArray(); for (int i = 0; i < k; i++) t[i] = from[i * 2] | from[i * 2 + 1] << 8; o += k * 2; }
+            }
+            return sets;
+        }
+        /// <summary>A house's points and full-detail triangles, for measuring it (TownShape), read again from its file: the mesh in use can't be read back. Added on to the lists.</summary>
+        public static bool Raw(string id, Mesh of, List<Vector3> v, List<int> tri)
+        {
+            if (of == null || !meshes.TryGetValue(id, out var m) || m != of) return false; var t = Resources.Load<TextAsset>("Rebuilt/" + id); if (t == null) return false;
+            var b = t.GetData<byte>(); int n = Whole(b, 8), o = 24, at = v.Count; Room(n); NativeArray<float>.Copy(b.GetSubArray(o, n * 12).Reinterpret<float>(1), 0, sums, 0, n * 3); for (int i = 0; i < n; i++) v.Add(new Vector3(sums[i * 3], sums[i * 3 + 1], sums[i * 3 + 2]));
+            foreach (int i in Sets(b, o + n * 52, n > 65000, 1)[0]) tri.Add(i + at); Resources.UnloadAsset(t); return true;
+        }
+
+        // ---- how soon each goes to its lighter versions
+        static Dictionary<string, byte[]> curves;
+        /// <summary>The old model's own rule for when to go lighter, written down once in the editor (Resources/World/levels.txt: Hard Graft > Town > Write down when the houses go lighter), so the old model needn't be loaded to ask it.</summary>
+        static void Curve(string id, Mesh m)
+        {
+            if (!Written(id, out var b)) return; var c = m.lodSelectionCurve; var to = MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref c, 1)); if (to.Length != b.Length) return; b.AsSpan().CopyTo(to); m.lodSelectionCurve = c;
+        }
+        /// <summary>The list has just been written again.</summary>
+        public static void Forgotten() => curves = null;
+        /// <summary>A mesh's rule as text, for the list.</summary>
+        public static string CurveOf(Mesh m) { var c = m.lodSelectionCurve; return Convert.ToBase64String(MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref c, 1)).ToArray()); }
+        static bool Written(string id, out byte[] b)
+        {
+            if (curves == null)
+            {
+                curves = new Dictionary<string, byte[]>(); var t = Resources.Load<TextAsset>("World/levels");
+                if (t != null) foreach (var line in t.text.Split('\n')) { var f = line.Trim().Split(' '); if (f.Length == 2) try { curves[f[0]] = Convert.FromBase64String(f[1]); } catch (FormatException) { } }
+            }
+            return curves.TryGetValue(id, out b);
+        }
+        /// <summary>Made again, and with all it needs: the old model needn't be there at all. Asks nothing of the building itself, so nothing is loaded by asking.</summary>
+        public static bool Alone(string id) => Application.isPlaying && !Off && !OldToo && !string.IsNullOrEmpty(id) && Written(id, out _) && Has(id);
 
         /// <summary>The further-off versions, in the same mesh. If this Unity won't have it, the near one does for every distance.</summary>
         static void Levels(Mesh m, int[][] sets)

@@ -1,0 +1,181 @@
+HARD GRAFT — TREE ASSET REALISM & FOLIAGE RECONSTRUCTION
+
+Objective: Replace paper-like trees with convincing, professionally modelled 3D vegetation.
+
+The current tree assets have a noticeable visual-quality problem throughout the world.
+
+Their foliage looks flat and paper-like, with leaves appearing to use approximately eight intersecting planes or similar crossed-card geometry. Textures are visibly stretched or distorted across the foliage, producing an artificial appearance.
+
+This needs to be properly corrected across the entire existing tree asset library and world.
+
+This is an asset-quality improvement task, not simply a vegetation-density adjustment.
+
+STRICT EXECUTION RULES
+
+* One Claude agent only.
+* No subagents or background agents.
+* Preserve the existing world layout, successful building improvements and vegetation placement.
+* Do not simply increase texture resolution and consider the problem solved.
+* Inspect the actual tree meshes, UVs, materials and shaders.
+* Use Blender for genuine geometry and UV reconstruction where required.
+* Integrate the improved assets into the existing Unity HDRP project.
+
+1. Inspect existing tree construction
+
+Investigate representative tree assets across the project.
+
+Identify:
+
+* Trees constructed primarily from intersecting flat planes.
+* Foliage cards with stretched or distorted UVs.
+* Repeated leaf clusters producing obvious geometric patterns.
+* Branches that disappear unnaturally into foliage.
+* Trees with insufficient canopy depth and volume.
+* Low-quality bark textures.
+* Poorly constructed trunks and branches.
+* Incorrect material transparency and foliage shading.
+* Inconsistent geometry and texture quality between species.
+
+Determine whether the problems originate in the original meshes, UV maps, materials, shaders or a combination.
+
+Do not assume every tree has the same defect.
+
+2. Reconstruct convincing 3D foliage
+
+The main priority is eliminating the obvious paper-like appearance.
+
+Develop proper three-dimensional foliage with:
+
+* Volumetric leaf clusters.
+* Natural canopy depth and irregular silhouettes.
+* Individual visible leaves or convincing small leaf clusters where appropriate.
+* Varied leaf orientation and natural overlap.
+* Properly modelled branches supporting the canopy.
+* Natural gaps that allow light through the tree.
+* Different canopy structures depending on species.
+
+Do not simply replace eight crossed planes with sixteen crossed planes.
+
+The objective is genuine volume and believable foliage geometry.
+
+Use an appropriate hybrid approach where necessary: detailed leaf clusters close to the player, efficient volumetric canopy structures at medium distance and optimised representations at long distance.
+
+3. Correct UV mapping and textures
+
+The current foliage textures appear distorted across the tree models.
+
+Rebuild or correct UV maps where necessary.
+
+Requirements:
+
+* No visibly stretched foliage textures.
+* Correct texture proportions.
+* Consistent texel density.
+* Proper UV islands and minimal unnecessary distortion.
+* Appropriate texture resolution for viewing distance.
+* Natural colour variation across leaves.
+* Realistic leaf surface detail and translucency.
+* No obvious repeated texture patterns.
+
+Create or source appropriate species-specific foliage textures rather than applying one generic leaf texture to every tree.
+
+4. Improve trunks and branches
+
+Trees need convincing structure beneath their canopies.
+
+Improve:
+
+* Trunk proportions and tapering.
+* Bark geometry and surface detail.
+* Branch distribution.
+* Branch thickness and natural transitions.
+* Exposed roots where appropriate.
+* Species-specific trunk and branching characteristics.
+
+Oak, birch, beech, ash, sycamore and other species should have distinguishable structures, not just different leaf colours.
+
+5. HDRP material and lighting correction
+
+Inspect the actual HDRP foliage rendering.
+
+Correct:
+
+* Alpha clipping and transparency issues.
+* Double-sided material behaviour where appropriate.
+* Subsurface scattering or suitable foliage translucency.
+* Specular and roughness response.
+* Wind animation that does not distort or detach foliage.
+* Shadow behaviour.
+* Lighting interactions between leaves, branches and trunks.
+
+Avoid excessively glossy, plastic-looking foliage.
+
+Leaves should respond naturally to daylight, overcast conditions and changing sunlight.
+
+6. Build a reusable tree-quality pipeline
+
+Do not manually fix one tree and leave hundreds of defective assets untouched.
+
+Create a reusable Blender workflow for:
+
+* Geometry inspection.
+* Foliage reconstruction.
+* UV correction.
+* Material assignment.
+* Texture validation.
+* Export into Unity.
+
+Process the existing tree library in manageable batches, prioritising assets used most frequently throughout the world.
+
+Retain original source assets and establish a safe replacement process so existing prefab references and placement are not unnecessarily broken.
+
+7. LOD and performance
+
+High-quality foliage must remain performant.
+
+Implement appropriate:
+
+* High-detail close-range foliage.
+* Medium-detail canopy representations.
+* Optimised distant tree LODs.
+* GPU instancing where compatible.
+* Efficient foliage materials.
+* Appropriate shadow distances.
+* World-streaming integration.
+
+Do not use poor-quality flat foliage at distances where the player can clearly see its defects.
+
+8. Actual visual quality assurance
+
+Use Unity screenshots and compare the results at:
+
+* Close range, approximately 1–3 metres.
+* Normal street distance.
+* Medium distance.
+* Distant landscape views.
+
+Test several tree species in different lighting conditions.
+
+Inspect:
+
+* Individual leaf shapes.
+* Canopy depth.
+* Texture distortion.
+* Trunk and branch quality.
+* Silhouette.
+* Lighting and shadows.
+* Transitions between LODs.
+
+Do not approve an asset just because it looks acceptable from a distant camera.
+
+FINAL QUALITY STANDARD
+
+Trees throughout Hard Graft must look like properly constructed 3D vegetation, not paper models with stretched leaf textures.
+
+The player should be able to walk beneath trees, look upwards into the canopy and see convincing branches, leaves, depth and natural light passing through the foliage.
+
+Correct the underlying asset problems and propagate the improvements throughout the world.
+
+Preserve the existing successful landscape and building work. Focus specifically on bringing the tree assets and their rendering up to the same visual standard as the rest of the improved environment.
+
+Implement and verify the improvements directly in Unity.
