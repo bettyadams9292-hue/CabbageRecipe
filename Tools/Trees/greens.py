@@ -94,7 +94,10 @@ def tree(sp, seed):
             t = k / max(1, N1 - 1); z = sp['clear'] + (lead * .96 - sp['clear']) * t ** sp.get('low', .8); q, r = at(min(.995, z / lead)); turn += 2.4 + R.gauss(0, .3); L = max(.35, sp['wide'] / 2 * sp['env'](t) * R.uniform(.78, 1.15)); pitch = sp['pitch'][0] + (sp['pitch'][1] - sp['pitch'][0]) * t + R.gauss(0, .12)
             fork(R, P, q, Vector((math.cos(turn) * math.cos(pitch), math.sin(turn) * math.cos(pitch), math.sin(pitch))), L * .95, min(r * .66, .015 + L * .026), 1, sp, sp.get('lift', .10))
         for _ in range(3): fork(R, P, T[-1], (d + Vector((R.gauss(0, .4), R.gauss(0, .4), .4))).normalized(), lead * .14, rad[-1], 2, sp, .1)
-    k = H / max(q.z for q, _ in P.cards); P.tubes = [([q * k for q in p], [v * k for v in r], o) for p, r, o in P.tubes]; P.cards = [(q * k, d) for q, d in P.cards]; return P
+    k = H / max(q.z for q, _ in P.cards); P.tubes = [([q * k for q in p], [v * k for v in r], o) for p, r, o in P.tubes]; P.cards = [(q * k, d) for q, d in P.cards]
+    if sp.get('under'):   # room to walk beneath: pruned up in a street or a park, browsed level by cattle in a field. Low boughs are bent up, not cut off
+        U_ = sp['under']; up = lambda q: Vector((q.x, q.y, U_ + .8 * math.log1p(math.exp(min(60, (q.z - U_) / .8))))); P.tubes = [(p if o == 0 else [up(q) for q in p], r, o) for p, r, o in P.tubes]; P.cards = [(up(q), Vector((d.x, d.y, max(d.z, -.1))).normalized() if q.z < U_ + 1 else d) for q, d in P.cards]
+    return P
 def hedge(sp, seed):
     """A length of field hedge along x: stems at the bottom, the rest leaf. Its ends run past its length, so the next one closes on it."""
     R = random.Random(seed); P = Plant(); L, H, W = sp['long'], sp['h'], sp['wide']; bump = [R.uniform(-1, 1) for _ in range(8)]
@@ -126,13 +129,13 @@ def meshes(P, sp, seed):
     pts = np.array([tuple(q) for q, _ in P.cards]); c = pts.mean(0); half = np.maximum(pts.std(0) * 1.95, .3); c[2] -= half[2] * .2; out = []; is_hedge = hasattr(P, 'core'); H = float(pts[:, 2].max()); big = H > 5 and not is_hedge; tight = sp.get('tight', 1)
     area = 4 * math.pi * ((half[0] * half[1] + half[0] * half[2] + half[1] * half[2]) / 3) * sp.get('thick', 1)
     if is_hedge: area = sp['long'] * (sp['h'] * 2 + sp['wide']) * 2.7
-    if big: PLAN = [((BOUGH * .70 * tight, area * 1.9, 1900, 2), (SPRAY * 1.05, area * .60, 4000, 2)), ((BOUGH * .80 * tight, area * 2.1, 1500, 1), (SPRAY * 1.3, area * .30, 900, 1)), ((BOUGH * 1.05, area * 2.2, 760, 1),), ((BOUGH * 1.5, area * 2.1, 330, 1),)]
+    if big: PLAN = [((BOUGH * .70 * tight, area * 1.9, 1900, 2), (SPRAY * 1.05, area * .60, 4000, 2)), ((BOUGH * .80 * tight, area * 2.1, 1500, 1), (SPRAY * 1.3, area * .30, 900, 1)), ((BOUGH * .82, area * 2.2, 1150, 1),), ((BOUGH * 1.05, area * 2.2, 640, 1),)]
     else: PLAN = [((SPRAY * 1.02 * tight, area * 3.1, 2600, 2),), ((BOUGH * .52 * tight, area * 2.6, 700, 2),), ((BOUGH * .78 * tight, area * 2.0, 200, 1),), ((BOUGH * 1.0 * tight, area * 1.5, 60, 1),)]
-    lines = [(8, 9, (16, 8, 5, 3), 3), (3, 1, (9, 5, 3, 3), 2), (2, 1, (6, 3, 3, 3), 1), (0, 0, (5, 3, 3, 3), 1)]
+    lines = [(8, 9, (16, 8, 5, 3), 3), (3, 2, (9, 5, 3, 3), 2), (2, 2, (6, 3, 3, 3), 1), (0, 1, (5, 3, 3, 3), 1)]   # enough of the twigs that no spray hangs in the air by itself
     for lod in range(4):
         R = random.Random(seed + 5); V, N, T, U, C, fb, fl = [], [], [], [], [], [], []; _, orders, sides, fine = lines[lod]
         for p, r, o in P.tubes:
-            if o > orders or (lod >= 1 and o == 1 and r[0] < (.03 if lod == 1 else .06)): continue
+            if o > orders or (lod >= 1 and o == 1 and r[0] < (.0, .0, .025, .05)[lod]) or (o == 2 and r[0] < (0, .011, .017, 1)[lod]): continue
             if lod == 0 and o >= 3 and R.random() < .55: continue
             if o == 0 and lod < 2: p, r = smooth(p, r, 4 if lod == 0 else 2)
             elif lod == 0 and o == 1 and r[0] > .05: p, r = smooth(p, r, 2)
@@ -140,7 +143,7 @@ def meshes(P, sp, seed):
             for j, i in enumerate(idx):
                 d = (p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]).normalized(); a = (a - d * a.dot(d)).normalized() if a is not None else d.cross(Vector((1, 0, .01)) if abs(d.x) < .9 else Vector((0, 1, 0))).normalized(); b = d.cross(a)
                 if j: run += (p[i] - p[idx[j - 1]]).length
-                collar = 1 + (.42 * max(0, 1 - run / (r[0] * 3 + .02)) if o else 0); z = p[i].z
+                collar = 1 + (.20 * max(0, 1 - run / (r[0] * 3 + .02)) if o else 0) if j or not o else .42; z = p[i].z
                 for k in range(s + 1):
                     t = 2 * math.pi * k / s; w = a * math.cos(t) + b * math.sin(t); q = r[i] * collar
                     if o == 0 and not is_hedge:   # roots spreading into the ground, and a trunk that isn't turned on a lathe
@@ -189,11 +192,11 @@ def write(name, sp, M, scale=1):
 cosy = lambda a, k=.55, lo=.28: (lambda t: max(lo, math.cos(t * a) ** k)); tall = lambda t: max(.22, s_(math.pi * min(1, .22 + .78 * t)) ** .65)
 KINDS = {
  # Standing in the open: big, low and wide.
- 'oak.field': dict(leaves='oak', bark='oak', h=14.5, clear=2.6, wide=15, r=.48, limbs=15, kids=(5, 4), cards=5, card=1.12, pitch=(.05, 1.1), lead=.72, env=cosy(1.3), crook=.08, bend=.15, solid=.55),
- 'oak.old': dict(leaves='oak', bark='oak', h=11.5, clear=2.0, wide=14, r=.62, limbs=13, kids=(5, 4), cards=5, card=1.02, pitch=(.08, .95), lead=.64, env=cosy(1.2), crook=.13, bend=.19, solid=.7),
- 'beech.park': dict(leaves='beech', bark='smooth', h=18, clear=2.4, wide=15, r=.52, limbs=19, kids=(5, 4), cards=5, card=1.18, pitch=(.10, 1.15), lead=.84, env=tall, solid=.6),
- 'syc.field': dict(leaves='sycamore', bark='syc', h=15, clear=2.4, wide=13, r=.42, limbs=17, kids=(5, 4), cards=5, card=1.12, pitch=(.20, 1.1), lead=.82, env=tall, solid=.5),
- 'ash.field': dict(leaves='ash', bark='ash', h=16.5, clear=3.2, wide=11.5, r=.38, limbs=15, kids=(5, 4), cards=5, card=1.12, pitch=(.45, 1.15), lead=.84, env=tall, solid=.45),
+ 'oak.field': dict(under=2.3, leaves='oak', bark='oak', h=14.5, clear=2.6, wide=15, r=.48, limbs=15, kids=(5, 4), cards=5, card=1.12, pitch=(.05, 1.1), lead=.72, env=cosy(1.3), crook=.08, bend=.15, solid=.55),
+ 'oak.old': dict(under=2.1, leaves='oak', bark='oak', h=11.5, clear=2.0, wide=14, r=.62, limbs=13, kids=(5, 4), cards=5, card=1.02, pitch=(.08, .95), lead=.64, env=cosy(1.2), crook=.13, bend=.19, solid=.7),
+ 'beech.park': dict(under=2.5, leaves='beech', bark='smooth', h=18, clear=2.4, wide=15, r=.52, limbs=19, kids=(5, 4), cards=5, card=1.18, pitch=(.10, 1.15), lead=.84, env=tall, solid=.6),
+ 'syc.field': dict(under=2.3, leaves='sycamore', bark='syc', h=15, clear=2.4, wide=13, r=.42, limbs=17, kids=(5, 4), cards=5, card=1.12, pitch=(.20, 1.1), lead=.82, env=tall, solid=.5),
+ 'ash.field': dict(under=2.4, leaves='ash', bark='ash', h=16.5, clear=3.2, wide=11.5, r=.38, limbs=15, kids=(5, 4), cards=5, card=1.12, pitch=(.45, 1.15), lead=.84, env=tall, solid=.45),
  # Grown up close in a wood: drawn up tall, bare below.
  'oak.wood': dict(leaves='oak', bark='oak', h=17, clear=5.6, wide=11, r=.32, limbs=12, kids=(5, 3), cards=5, card=1.12, pitch=(.35, 1.1), lead=.86, env=dome, crook=.05, solid=.38),
  'beech.wood': dict(leaves='beech', bark='smooth', h=20, clear=6.5, wide=12, r=.36, limbs=13, kids=(5, 3), cards=5, card=1.18, pitch=(.35, 1.1), lead=.88, env=dome, solid=.42),
@@ -203,7 +206,7 @@ KINDS = {
  'birch.b': dict(leaves='birch', bark='birch', h=10, clear=2.4, wide=5, r=.12, limbs=16, kids=(4, 3), cards=3, card=.85, pitch=(.5, 1.1), hang=.32, lead=.95, env=tall, lean=.10, solid=.18),
  'pine': dict(leaves='pine', bark='pine', h=17, clear=8.5, wide=7.5, r=.27, limbs=13, kids=(4, 3), cards=5, card=1.02, pitch=(.05, .8), lead=.95, env=cosy(1.2, .5, .3), bend=.16, turns=0, solid=.35),
  'alder': dict(leaves='alder', bark='syc', h=12, clear=1.8, wide=6, r=.18, limbs=18, kids=(4, 3), cards=4, card=.92, pitch=(.25, 1.1), lead=.94, env=tall, stems=2, spread=.35, solid=.3),
- 'willow': dict(leaves='willow', bark='oak', h=12, clear=1.9, wide=12, r=.42, limbs=15, kids=(5, 4), cards=5, card=1.12, pitch=(.35, 1.1), hang=.20, lead=.68, env=cosy(1.1), crook=.10, lean=.12, solid=.55),
+ 'willow': dict(under=1.5, leaves='willow', bark='oak', h=12, clear=1.9, wide=12, r=.42, limbs=15, kids=(5, 4), cards=5, card=1.12, pitch=(.35, 1.1), hang=.20, lead=.68, env=cosy(1.1), crook=.10, lean=.12, solid=.55),
  'rowan': dict(leaves='rowan', bark='smooth', h=7.5, clear=1.8, wide=4.6, r=.11, limbs=14, kids=(4, 3), cards=3, card=.80, pitch=(.5, 1.15), env=dome, solid=.18),
  'haw.tree': dict(leaves='haw', bark='thorn', h=5.8, clear=1.1, wide=5.6, r=.16, limbs=14, kids=(5, 4), cards=3, card=.70, pitch=(.10, 1.0), lead=.75, env=cosy(1.25), crook=.12, bend=.2, lean=.12, solid=.28),
  'holly': dict(leaves='holly', bark='smooth', h=6, clear=.5, wide=3.6, r=.10, limbs=20, kids=(4, 3), cards=3, card=.62, pitch=(.05, 1.0), lead=.95, env=cosy(1.4, .8, .15), turns=0, flutter=.4, solid=.3),
@@ -218,12 +221,12 @@ KINDS = {
  'briar': dict(leaves='briar', bark='thorn', h=1.7, clear=.1, wide=2.6, r=.018, limbs=18, kids=(3,), orders=2, cards=3, card=.55, pitch=(.35, 1.0), hang=.30, stems=8, spread=.6, env=cosy(1.1), solid=0),
  'gorse': dict(leaves='gorse', bark='thorn', h=1.6, clear=.1, wide=1.9, r=.03, limbs=22, kids=(4,), orders=2, cards=3, card=.48, pitch=(.05, 1.0), stems=6, spread=.55, env=cosy(1.2), turns=0, flutter=.25, solid=.8),
  # In the streets and parks: planted, pruned up to let people under. The sizes of the trees they stand in for (grow.py).
- 'lime.a': dict(leaves='lime', bark='smooth', h=8.2, clear=2.4, wide=5.2, r=.15, limbs=19, kids=(5, 3), cards=4, pitch=(.30, 1.1), env=dome, solid=.2), 'lime.b': dict(leaves='lime', bark='smooth', h=7.2, clear=2.2, wide=4.8, r=.13, limbs=17, kids=(5, 3), cards=4, pitch=(.30, 1.1), env=dome, lean=.05, solid=.2),
- 'syc.town': dict(leaves='sycamore', bark='syc', h=8.8, clear=2.4, wide=6.6, r=.18, limbs=18, kids=(5, 3), cards=4, pitch=(.25, 1.05), env=dome, solid=.24), 'ash.town': dict(leaves='ash', bark='ash', h=9.2, clear=2.7, wide=6.2, r=.17, limbs=16, kids=(5, 3), cards=4, pitch=(.50, 1.15), env=dome, solid=.22),
- 'oak.town': dict(leaves='oak', bark='oak', h=10, clear=2.4, wide=9.4, r=.28, limbs=16, kids=(5, 3), cards=5, pitch=(.10, 1.05), lead=.80, env=cosy(1.35), crook=.07, bend=.14, solid=.36), 'oak.town2': dict(leaves='oak', bark='oak', h=9.2, clear=2.2, wide=8.6, r=.25, limbs=15, kids=(5, 3), cards=5, pitch=(.12, 1.05), lead=.78, env=cosy(1.3), crook=.10, bend=.16, lean=.06, solid=.34),
- 'birch.town': dict(leaves='birch', bark='birch', h=7.6, clear=2.0, wide=3.8, r=.09, limbs=20, kids=(4, 3), cards=3, pitch=(.55, 1.15), hang=.32, lead=.96, env=tall, solid=.14), 'birch.town2': dict(leaves='birch', bark='birch', h=6.8, clear=1.7, wide=3.6, r=.08, limbs=18, kids=(4, 3), cards=3, pitch=(.5, 1.1), hang=.36, lead=.95, env=tall, lean=.08, solid=.12),
- 'rowan.town': dict(leaves='rowan', bark='smooth', h=5.8, clear=1.8, wide=3.6, r=.08, limbs=15, kids=(4, 3), cards=3, pitch=(.5, 1.15), env=dome, solid=.13), 'haw.town': dict(leaves='haw', bark='thorn', h=5.0, clear=1.3, wide=4.4, r=.11, limbs=15, kids=(5, 3), cards=3, pitch=(.15, 1.0), lead=.78, env=cosy(1.25), crook=.10, bend=.18, solid=.18),
- 'plum': dict(leaves='plum', bark='thorn', h=5.2, clear=1.6, wide=4.2, r=.10, limbs=17, kids=(5, 3), cards=3, pitch=(.4, 1.05), env=dome, turns=0, solid=.15), 'pine.town': dict(leaves='pine', bark='pine', h=8.4, clear=2.6, wide=4.6, r=.15, limbs=17, kids=(4, 3), cards=4, pitch=(.10, .9), lead=.96, env=cosy(1.35, .6, .2), bend=.13, turns=0, solid=.2),
+ 'lime.a': dict(under=2.5, leaves='lime', bark='smooth', h=8.2, clear=2.4, wide=5.2, r=.15, limbs=19, kids=(5, 3), cards=4, pitch=(.30, 1.1), env=dome, solid=.2), 'lime.b': dict(under=2.4, leaves='lime', bark='smooth', h=7.2, clear=2.2, wide=4.8, r=.13, limbs=17, kids=(5, 3), cards=4, pitch=(.30, 1.1), env=dome, lean=.05, solid=.2),
+ 'syc.town': dict(under=2.5, leaves='sycamore', bark='syc', h=8.8, clear=2.4, wide=6.6, r=.18, limbs=18, kids=(5, 3), cards=4, pitch=(.25, 1.05), env=dome, solid=.24), 'ash.town': dict(under=2.5, leaves='ash', bark='ash', h=9.2, clear=2.7, wide=6.2, r=.17, limbs=16, kids=(5, 3), cards=4, pitch=(.50, 1.15), env=dome, solid=.22),
+ 'oak.town': dict(under=2.5, leaves='oak', bark='oak', h=10, clear=2.4, wide=9.4, r=.28, limbs=16, kids=(5, 3), cards=5, pitch=(.10, 1.05), lead=.80, env=cosy(1.35), crook=.07, bend=.14, solid=.36), 'oak.town2': dict(under=2.4, leaves='oak', bark='oak', h=9.2, clear=2.2, wide=8.6, r=.25, limbs=15, kids=(5, 3), cards=5, pitch=(.12, 1.05), lead=.78, env=cosy(1.3), crook=.10, bend=.16, lean=.06, solid=.34),
+ 'birch.town': dict(under=2.0, leaves='birch', bark='birch', h=7.6, clear=2.0, wide=3.8, r=.09, limbs=20, kids=(4, 3), cards=3, pitch=(.55, 1.15), hang=.32, lead=.96, env=tall, solid=.14), 'birch.town2': dict(under=1.9, leaves='birch', bark='birch', h=6.8, clear=1.7, wide=3.6, r=.08, limbs=18, kids=(4, 3), cards=3, pitch=(.5, 1.1), hang=.36, lead=.95, env=tall, lean=.08, solid=.12),
+ 'rowan.town': dict(under=1.9, leaves='rowan', bark='smooth', h=5.8, clear=1.8, wide=3.6, r=.08, limbs=15, kids=(4, 3), cards=3, pitch=(.5, 1.15), env=dome, solid=.13), 'haw.town': dict(under=1.7, leaves='haw', bark='thorn', h=5.0, clear=1.3, wide=4.4, r=.11, limbs=15, kids=(5, 3), cards=3, pitch=(.15, 1.0), lead=.78, env=cosy(1.25), crook=.10, bend=.18, solid=.18),
+ 'plum': dict(under=1.8, leaves='plum', bark='thorn', h=5.2, clear=1.6, wide=4.2, r=.10, limbs=17, kids=(5, 3), cards=3, pitch=(.4, 1.05), env=dome, turns=0, solid=.15), 'pine.town': dict(under=2.3, leaves='pine', bark='pine', h=8.4, clear=2.6, wide=4.6, r=.15, limbs=17, kids=(4, 3), cards=4, pitch=(.10, .9), lead=.96, env=cosy(1.35, .6, .2), bend=.13, turns=0, solid=.2),
  # Field hedges, two and a half metres at a time.
  'hedge.a': dict(leaves='haw', bark='thorn', turns=.35, long=2.5, h=1.9, wide=1.7, uneven=.13, leafy=26, card=.60, stray=3), 'hedge.b': dict(leaves='haw', bark='thorn', long=2.5, h=2.2, wide=1.9, uneven=.18, leafy=26, card=.62, stray=4),
  'hedge.sloe': dict(leaves='sloe', bark='thorn', turns=.35, long=2.5, h=1.8, wide=1.9, uneven=.16, leafy=27, card=.58, stray=4), 'hedge.hazel': dict(leaves='hazel', bark='thorn', long=2.5, h=2.4, wide=1.9, uneven=.16, leafy=19, card=.78, stray=3),

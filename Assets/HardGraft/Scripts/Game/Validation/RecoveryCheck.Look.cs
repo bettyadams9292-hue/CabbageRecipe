@@ -25,7 +25,7 @@ namespace HardGraft.Game.Validation
         {
             if (sheetCam == null) { sheetCam = new GameObject("audit camera").AddComponent<Camera>(); sheetCam.enabled = false; sheetRt = new RenderTexture(Tw, Th, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 }; }
             var main = Camera.main; if (main != null) sheetCam.CopyFrom(main); sheetCam.enabled = false; sheetCam.fieldOfView = fov; sheetCam.transform.position = from; sheetCam.transform.LookAt(to);
-            TownCars.Draw(sheetCam, true); sheetCam.targetTexture = sheetRt; sheetCam.Render(); sheetCam.targetTexture = null; var was = RenderTexture.active; RenderTexture.active = sheetRt; sheet.ReadPixels(new Rect(0, 0, Tw, Th), col * Tw, sheet.height - (row + 1) * Th); RenderTexture.active = was;
+            TownCars.Draw(sheetCam, true); Cover.GroundCover.Draw(sheetCam, true); Green.GreensView.Picture(sheetCam); /* the grass and the trees are only queued for the player's own camera */ sheetCam.targetTexture = sheetRt; sheetCam.Render(); sheetCam.targetTexture = null; var was = RenderTexture.active; RenderTexture.active = sheetRt; sheet.ReadPixels(new Rect(0, 0, Tw, Th), col * Tw, sheet.height - (row + 1) * Th); RenderTexture.active = was;
         }
         /// <summary>What the player sees now, without the HUD.</summary>
         void PlayerTile(int col, int row) { var m = Camera.main; if (m != null) Tile(col, row, m.transform.position, m.transform.position + m.transform.forward * 10, m.fieldOfView); }

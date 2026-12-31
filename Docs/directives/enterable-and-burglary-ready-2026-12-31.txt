@@ -1,0 +1,233 @@
+ADDITIONAL REQUIREMENT — ENTERABLE PROPERTIES, BURGLARY AND PROPERTY SEARCH SYSTEM READINESS
+
+PRIMARY OBJECTIVE
+
+The building and interior development must account for Hard Graft’s planned burglary, raiding, property searching and stealing mechanics.
+
+This is not an optional future consideration.
+
+The world must be architecturally prepared for these mechanics before interior development is considered complete.
+
+Although the actual gameplay systems will be developed separately, every relevant building, entrance, interior and searchable object must be designed with future interaction in mind.
+
+We must avoid having to rebuild buildings, redesign entrances or restructure interiors when burglary mechanics are introduced.
+
+1. SINGLE-PLAYER SHEDS AND OUTBUILDINGS
+
+The existing shed assets already present in the world must be revisited.
+
+The current polished shed model should be retained as the exterior reference and upgraded with a complete, enterable interior.
+
+Requirements:
+
+* A properly modelled, functional-looking entrance door.
+* Door geometry that supports opening and closing animations later.
+* Realistic hinges, handles, locks and door frames.
+* A properly modelled interior with believable dimensions.
+* Correct alignment between exterior and interior geometry.
+* No gaps, clipping or visible geometry inconsistencies.
+* Appropriate interior lighting.
+* Shelving, storage, clutter and other believable objects.
+* Appropriate floor, wall and ceiling materials.
+
+The shed must be physically enterable, not simply a decorative building.
+
+Shed contents
+
+Sheds should support different believable contents and loot configurations, including:
+
+* Drug stashes and concealed packages.
+* Motorbikes and motorcycle-related equipment.
+* Tools and workshop equipment.
+* Electronics.
+* Jewellery and valuables.
+* Household possessions.
+* Collectables.
+* Items that can eventually be sold.
+* Other suitable valuable or unusual objects.
+
+Do not put every possible item into every shed.
+
+Create different shed layouts and furnishing configurations so that properties feel individually populated.
+
+Some sheds should be ordinary storage spaces, some should contain valuable possessions and some may contain concealed or illegal goods.
+
+The existing world should support these variations without requiring an entirely different building model for every shed.
+
+2. SINGLE-PLAYER PROPERTY SEARCHING
+
+The interior architecture must support future searching and discovery mechanics.
+
+Consider where players could realistically search:
+
+* Shelves.
+* Cupboards.
+* Drawers.
+* Storage boxes.
+* Tool cabinets.
+* Lockers.
+* Workbenches.
+* Containers.
+* Concealed storage locations.
+
+Create believable physical locations for searchable objects.
+
+Do not scatter valuable objects randomly across the floor.
+
+Items should be positioned logically and consistently with their environment.
+
+Prepare object interaction points and appropriate metadata so the future gameplay system can identify which objects and storage locations are searchable.
+
+3. MULTIPLAYER RESIDENTIAL PROPERTIES
+
+Multiplayer houses must also be designed with future burglary mechanics in mind.
+
+Residential buildings cannot simply be exterior shells with decorative windows.
+
+The houses need proper, enterable interiors.
+
+Requirements:
+
+* Functional entrance-door geometry.
+* Properly aligned door frames.
+* Realistic interior layouts.
+* Hallways and connecting rooms.
+* Kitchens.
+* Living rooms.
+* Bedrooms.
+* Bathrooms.
+* Storage areas.
+* Appropriate furniture and possessions.
+* Realistic doors between rooms.
+* Suitable lighting.
+* Proper collision and navigation considerations.
+
+House interiors should feel like believable British homes, reflecting the different residential districts throughout Hard Graft.
+
+Avoid making every house identical.
+
+Different properties should have different furniture, layouts, decoration, household items and levels of furnishing.
+
+Multiplayer property preparation
+
+Each residential property must be capable of supporting an individual interior and property identity.
+
+Prepare the architecture for future systems involving:
+
+* Property ownership.
+* Player-owned houses.
+* Enterable residential properties.
+* Door access and locking.
+* Authorised and unauthorised entry.
+* Burglary attempts.
+* Searchable household storage.
+* Stolen possessions.
+* Property-specific item persistence.
+
+Do not implement multiplayer ownership, permissions or burglary gameplay prematurely.
+
+However, do not design the buildings in a way that makes these systems difficult to introduce later.
+
+4. DOOR AND ENTRANCE ARCHITECTURE
+
+Establish a consistent approach to enterable buildings.
+
+Every relevant building should have a clearly defined entrance and appropriate door configuration.
+
+Prepare:
+
+* Separate door meshes where appropriate.
+* Correct pivots for opening.
+* Door interaction positions.
+* Doorway clearance.
+* Interior and exterior alignment.
+* Collision considerations.
+* Lock-compatible door structures.
+* Appropriate indoor and outdoor lighting transitions.
+
+Avoid doors that are merely painted onto building textures.
+
+The player must eventually be able to physically enter and leave the property.
+
+5. INTERIOR LOOT AND OBJECT PLACEMENT
+
+The existing item catalogue and new product-generation work must complement the burglary system.
+
+Ensure the interior furnishing system can distinguish between:
+
+* Decorative objects.
+* Searchable containers.
+* Valuable possessions.
+* Purchasable products.
+* Household equipment.
+* Collectables.
+* Objects that can eventually be picked up.
+* Objects that can eventually be sold.
+
+Use the existing item definitions wherever possible.
+
+All appropriate physical objects should reference their corresponding item definitions rather than becoming disconnected decorative models.
+
+Prepare loot-placement categories and configurable furnishing arrangements.
+
+Different property types should support different levels of potential valuables and searchable storage.
+
+Do not implement actual loot probabilities, criminal progression or selling mechanics in this task.
+
+Those belong to the future gameplay development phase.
+
+6. PERFORMANCE AND MULTIPLAYER CONSIDERATIONS
+
+Because the world contains many buildings, avoid loading every interior simultaneously.
+
+Prepare an architecture that supports:
+
+* Interior loading when required.
+* Interior unloading when no longer needed.
+* Efficient asset reuse.
+* Appropriate interior LOD handling.
+* Visibility and occlusion.
+* Multiplayer-safe property identification.
+* Separate property interior instances where necessary.
+* Persistent property state compatibility.
+
+Do not allow enterable buildings to create unnecessary performance overhead for players simply walking through the streets.
+
+Consider how multiplayer properties can be instantiated and synchronised without duplicating the entire world.
+
+7. VALIDATION BEFORE INTERIOR DEVELOPMENT IS COMPLETE
+
+Test representative examples of:
+
+1. An existing shed.
+2. A residential house.
+3. A shop.
+4. A garage.
+5. Another appropriate commercial property.
+
+Check:
+
+* The player can physically enter and exit.
+* Doors are correctly positioned.
+* Interior and exterior geometry align.
+* There are no obvious gaps or clipping.
+* Objects are properly scaled.
+* Searchable storage locations are sensibly placed.
+* Interior lighting works.
+* Collision and navigation are appropriate.
+* Interior assets are correctly organised.
+* The architecture can accommodate future property and burglary mechanics.
+
+FINAL REQUIREMENT
+
+Do not treat burglary readiness as a separate decorative feature.
+
+It must influence how sheds, houses, doors, interiors, storage locations and household possessions are constructed.
+
+Hard Graft needs a world where players can eventually enter properties, search their contents, discover valuables and steal possessions through the appropriate gameplay systems.
+
+Build the physical foundations now so that the future gameplay development can focus on mechanics rather than rebuilding the entire world architecture.
+
+--- Leeko, 31 December 2026, 19:11 (this wins over the brief above):
+Only certain homes should be enterable which goes along with the rule about certain buildings having interiors, the game wouldn't be able to handle every house to have an interior, maybe a rule of 20-30 per district and they all have different valuables scale, some can have nothing some can have loads, must be randomly generated each game save too so players can learn spots. All sheds must be enterable in single player and multiplayer, if it's possible to make every building enterable on single player without causing extra performance issue and can make sure each interior is different across each gameplay then do it, only if you are sure, if not, stick with what I've said above.
+(Read as "so players can't learn spots".)

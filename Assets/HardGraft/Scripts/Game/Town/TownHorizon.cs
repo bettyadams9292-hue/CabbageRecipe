@@ -89,11 +89,20 @@ namespace HardGraft.Game.TownPlan
         }
         void Tree(Vector2 at, float r, float high, Color c)
         {
-            about = new Vector3(at.x, at.y, NearTree); float up = World.Land.At(at.x, at.y); var top = new Vector3(at.x, high, at.y); var foot = new Vector3(at.x, high * 0.16f, at.y); int q = v.Count; Color32 l = c.linear; l.a = 0; Color32 low = (c * 0.55f).linear; low.a = 0;
+            about = new Vector3(at.x, at.y, NearTree); float up = World.Land.At(at.x, at.y); int q = v.Count; Color32 l = c.linear; l.a = 0; Color32 low = (c * 0.55f).linear; low.a = 0;
             void V(Vector3 p, Vector3 n, Color32 k) { v.Add(p + Vector3.up * up - org); nrm.Add(n); col.Add(k); uv.Add(Vector2.zero); anchor.Add(about); }
-            V(top, Vector3.up, l); V(foot, Vector3.down, low);
-            for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3 + at.x; var o = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); V(new Vector3(at.x, high * 0.74f, at.y) + o * r * 0.78f, (o + Vector3.up).normalized, l); V(new Vector3(at.x, high * 0.4f, at.y) + o * r, (o + Vector3.up * 0.2f).normalized, low); }
-            for (int i = 0; i < 6; i++) { int a = q + 2 + i * 2, b = q + 2 + (i + 1) % 6 * 2; void T(int x, int y, int z) { tri.Add(x); tri.Add(y); tri.Add(z); } T(q, b, a); T(a, b, a + 1); T(b, b + 1, a + 1); T(q + 1, a + 1, b + 1); }
+            // A trunk to the ground, then a crown of uneven rings: no two alike, and none of them a diamond.
+            Color32 bark = new Color(.16f, .14f, .12f).linear; bark.a = 0; Color32 mid = Color.Lerp(c * 0.55f, c, 0.6f).linear; mid.a = 0; float own = Mathf.Repeat(at.x * 0.37f + at.y * 0.61f, 1);
+            float Out(int ring, int i) => 0.82f + 0.36f * Mathf.Repeat(own * 7.3f + ring * 0.37f + i * 0.618f, 1);
+            for (int ring = 0; ring < 5; ring++) for (int i = 0; i < 5; i++)
+            {
+                float a = i * Mathf.PI * 0.4f + own * 6.28f + ring * 0.5f * (ring > 1 ? 1 : 0); var o = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); float wide = ring switch { 0 => 0.09f, 1 => 0.08f, 2 => 0.86f * Out(2, i), 3 => 1.0f * Out(3, i), _ => 0.66f * Out(4, i) } * r, y = ring switch { 0 => -0.3f, 1 => high * 0.26f, 2 => high * (0.30f + 0.06f * Out(5, i)), 3 => high * 0.58f, _ => high * (0.78f + 0.08f * Out(6, i)) };
+                V(new Vector3(at.x, y, at.y) + o * wide, ring < 2 ? o : ring == 2 ? (o - Vector3.up * 0.4f).normalized : ring == 3 ? (o + Vector3.up * 0.25f).normalized : (o * 0.7f + Vector3.up).normalized, ring < 2 ? bark : ring == 2 ? low : ring == 3 ? mid : l);
+            }
+            V(new Vector3(at.x, high, at.y), Vector3.up, l);
+            void T(int x, int y, int z) { tri.Add(x); tri.Add(y); tri.Add(z); }
+            for (int ring = 0; ring < 4; ring++) for (int i = 0; i < 5; i++) { int a = q + ring * 5 + i, b = q + ring * 5 + (i + 1) % 5; T(a, a + 5, b); T(b, a + 5, b + 5); }
+            for (int i = 0; i < 5; i++) T(q + 20 + i, q + 25, q + 20 + (i + 1) % 5);
         }
 
         static Color C(float r, float g, float b) => new Color(r, g, b);
@@ -132,7 +141,7 @@ namespace HardGraft.Game.TownPlan
                 }
                 // The woods and hedgerow trees, which stand by themselves nearer than this (Greens, GreensView).
                 for (int cx = 0; cx < Tile; cx += Cells.Size) for (int cz = 0; cz < Tile; cz += Cells.Size) foreach (var (at, across, high, id) in global::HardGraft.Game.Green.Greens.Tall(new RectInt(tx * Tile + cx, tz * Tile + cz, Cells.Size, Cells.Size)))
-                { uint h = TownBuildings.Hash((int)(at.x * 5), (uint)(int)(at.y * 3)); if (high < 9 && (h & 1) == 0) continue; Tree(at, across * 0.42f, high * 0.96f, id == "pine" || id == "holly" ? C(.13f, .20f, .12f) : Color.Lerp(C(.20f, .30f, .10f), C(.34f, .42f, .14f), (h & 255) / 255f)); for (int i = anchor.Count - 14; i < anchor.Count; i++) anchor[i] = new Vector3(at.x, at.y, NearGreen); }
+                { uint h = TownBuildings.Hash((int)(at.x * 5), (uint)(int)(at.y * 3)); if (high < 9 && (h & 1) == 0) continue; Tree(at, across * 0.42f, high * 0.96f, id == "pine" || id == "holly" ? C(.13f, .20f, .12f) : Color.Lerp(C(.20f, .30f, .10f), C(.34f, .42f, .14f), (h & 255) / 255f)); for (int i = anchor.Count - 26; i < anchor.Count; i++) anchor[i] = new Vector3(at.x, at.y, NearGreen); }
                 foreach (var t in d.strips) Rows(t, tx, tz); if (tz * Tile < -850) SouthBank(tx, tz);
                 if (tri.Count > 0) Finish(tx, tz);
                 yield return null;

@@ -755,13 +755,15 @@ def pack(a):
     for i, n in zip(s, l):
         while n > 0: c = min(n, 65535); out.append(struct.pack('<BH', int(v[i]), int(c))); n -= c
     return struct.pack('<i', len(out)) + b''.join(out)
+TILLED = set()   # Leeko, 31 Dec: more of the fields in crop, bare earth and rows; every other hay meadow or rough field goes under the plough
+for n_, (k_, q_) in enumerate([(k, q) for k, q in FIELD.items() if q[0] in (7, 5)]):
+    if n_ % 2 == 0 and reached.get(k_) != 'none': FIELD[k_] = (3 if n_ % 4 == 0 else 4, *tuple(q_)[1:]); TILLED.add(k_)
+before_ = len(plants); plants = [p for p in plants if not (at1(label, p[1], p[2]) in TILLED and at1(edge1, p[1], p[2]) > 3 and not p[0].startswith(('barn', 'silage', 'pole', 'hedge')))]; say('cleared off the new plough', before_ - len(plants))   # nobody ploughs round a gorse bush
 remap = {f: k_ + 1 for k_, f in enumerate(FIELD)}; lut = np.zeros(NF + 2, np.uint8); [lut.__setitem__(f, k_) for f, k_ in remap.items()]; fr = lut[label]
 assert len(FIELD) <= 200; order = sorted(plants, key=lambda p: (int((p[1] - gx) // 64), int((p[2] - gz) // 64), nd_[p[0]]))
 wbounds = [b_ for b_ in wbounds if math.dist(b_[2:4], b_[4:6]) > .3]
 with open(os.path.join(OUT, 'greens.bytes'), 'wb') as f:
     f.write(struct.pack('<ii', 0x534E5247, 1)); f.write(struct.pack('<i', len(nd_))); [f.write(struct.pack('<H', len(n.encode())) + n.encode()) for n in nd_]
-    for n_, (k_, q_) in enumerate([(k, q) for k, q in FIELD.items() if q[0] in (7, 5)]):   # Leeko, 31 Dec: more of the fields in crop, bare earth and rows; every other hay meadow or rough field goes under the plough
-        if n_ % 2 == 0: FIELD[k_] = (3 if n_ % 4 == 0 else 4, *tuple(q_)[1:])
     f.write(struct.pack('<i', len(FIELD))); [f.write(struct.pack('<Bff', q[0], q[1], q[2])) for q in FIELD.values()]
     f.write(pack(fr)); f.write(pack(ground)); f.write(struct.pack('<i', len(wbounds))); [f.write(struct.pack('<Bfffff', *b_)) for b_ in wbounds]
     f.write(struct.pack('<i', len(order))); [f.write(struct.pack('<BHHBBBB', nd_[n], int(round((x - gx) / .05)), int(round((z - gz) / .05)), int(round(ya / 360 * 256)) % 256, int(round(s * 100)), t, fl)) for n, x, z, ya, s, t, fl in order]

@@ -275,12 +275,12 @@ Shader "HardGraft/Ground"
                 // ---- wet
                 half still = HGStillWet(_HGWet, first), wet = still * lerp(0.45, 1, up); half lum = Grey(c);
                 // Water stands where it's level and a little low, spreads as the rain goes on, and is the last to dry: in the ruts, and down the low side.
-                half stand = sqrt(saturate(_HGWet)) * smoothstep(0.975, 0.996, up), level = mid.y * 0.62 + fine * 0.26 + (1 - saturate(lum * 3)) * 0.12 + hole * 0.8 + 0.10 * saturate(tracks) + 0.34 * gutter * low, line_ = 1 - _Rain.z * lerp(0.9, 1.9, _HGRain); half pool = stand * smoothstep(line_, line_ + 0.085, level), rim = stand * smoothstep(line_ - 0.10, line_, level);
+                half stand = sqrt(saturate(_HGWet)) * smoothstep(0.975, 0.996, up), level = mid.y * 0.62 + fine * 0.26 + (1 - saturate(lum * 3)) * 0.12 + hole * 0.8 + 0.10 * saturate(tracks) + 0.34 * gutter * low, line_ = 1 - _Rain.z * lerp(0.9, 1.9, _HGRain) + (grass ? 0.10 : 0); half pool = stand * smoothstep(line_, line_ + 0.085, level), rim = stand * smoothstep(line_ - 0.10, line_, level);
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = max(c, 0.004) * lerp(1, _Rain.x, wet) * lerp(1, 0.86, rim) * lerp(1, 0.58, pool);
                 // Dry, it's dull: the stone in tarmac scatters what light it gets, and more so the further off and flatter you see it.
                 half dry = _Smoothness * (0.6 + lum) * shine; if (blacktop) dry *= 0.62 * lerp(1, 0.6, smoothstep(12, 60, away));
-                s.smoothness = saturate(lerp(lerp(lerp(dry, 0.30, oil), lerp(_Rain.y * 0.8, _Rain.y, rim) * lerp(0.86, 1.06, saturate(tracks + rough)), wet), 0.94, pool));
+                s.smoothness = saturate(lerp(lerp(lerp(dry, 0.30, oil), lerp(_Rain.y * 0.8, _Rain.y, rim) * lerp(0.86, 1.06, saturate(tracks + rough)) * (grass ? 0.45 : 1), wet), 0.94, pool));
                 s.occlusion = lerp(1, 0.80, wet * (1 - pool)) * (1 - 0.30 * saturate(foot * 0.7 + damp)); s.alpha = 1;
                 half2 drops = 0; [branch] if (pool > 0.02 && _HGRain > 0.02 && away < 30) drops = Rings(at) * 0.35 * (1 - smoothstep(18, 30, away));
                 nt = SafeNormalize(lerp(nt, half3(drops, 1), pool * 0.96));
@@ -298,7 +298,7 @@ Shader "HardGraft/Ground"
                 d.preExposureMultiplier = GetPreExposureMultiplier();
                 half4 o = UniversalFragmentPBR(d, s);
                 // The shops, the lamps and the people in it as well as the sky.
-                [branch] if (_HGLastOn > 0.5 && up > 0.8 && away < 90) { half much = saturate(max(wet * 0.8, pool)) * (1 - smoothstep(65, 90, away)); if (much > 0.02) o.rgb += HGStreetIn(s, d, i.positionCS, much, d.preExposureMultiplier); }
+                [branch] if (_HGLastOn > 0.5 && up > 0.8 && away < 90) { half much = saturate(max(wet * (grass ? 0.04 : 0.8), pool)) * (1 - smoothstep(65, 90, away));   /* wet grass glistens; it doesn't mirror the flats behind it */ if (much > 0.02) o.rgb += HGStreetIn(s, d, i.positionCS, much, d.preExposureMultiplier); }
                 o.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(o.rgb, i.positionCS));
                 return half4(o.rgb, 1);
             }

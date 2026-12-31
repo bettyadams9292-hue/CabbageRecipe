@@ -1,0 +1,23 @@
+Leeko, 31 December 2026, 15:07 (his words, whole):
+
+So for the pet shops and garages, I will go into more detail so you can update the to do list.
+
+We need a pet shop and a garage in the first district, these must be beginner/entry level shops, so the pet shop you'll be able to buy every breed of dog that Derek is working on, alongside the beginner leads and beginner training equipment and the car garage allows you buy vehicles and beginner customiser so basic customisation options for the vehicles can only be found here, in the middle of the game in the middle district you should unlock the next pet shop and next garage, which unlocks more items such more pet equipment, pet accessories, etc there is only dogs at the moment but more animals to come so the shops themselves must be expandable for more stuff, then the final ending district will have the best options in both shops, fully customisation shop for vehicles allowing all customisation options and the same with the pet shop.
+
+We need to create interiors for all stores and all business and all interiors found throughout the world, there is an issue with furniture assets too, there isn't enough variantion for the full interiors, like for every building, it doesn't have its own unique furniture sets for things such as shops etc, we need to work on this to match the aesthetics and the stage of polish the outside world is.
+
+Looking at the map you sent earlier I've noticed a few road endings going nowhere, a railway ending nowhere, if they're intentional dead ends then they need to feel like they're intentional and not just the end of nothingness.
+
+We need to continue on the rest of the buildings and rebuild the whole world once every building from the current world has been remade upto our directive and spec
+
+--- Leeko, 31 December 2026, 15:19 (his words, whole). Where it differs from the above, this wins:
+
+Yes put the shops there, pet shops name you can create match the rest of the style of business names found within the game, the vehicle work will start once the world is fully polished and all buildings and interiors are fully finished.
+
+460 shops and 225 offices do not need enterable but a certain percentage that helps make the world feel alive, shops such as corner shops and food shops should be accessible and other shops found in the original game.
+
+Along with the pet shop and garage, we also need a hydrophonic shop in 3 districts following the same directive as the pet shops and garage offering beginner cannabis growing equipment at the very start and scaling up with each shop you gain access too.
+
+The interior furnitures models need to match UK furniture aesthetic, you will have to google UK interiors for houses and shops for design inspiration and to see what furniture and items are actually used and found in each, like how you have been working with the houses.
+
+This must also be added to the list for when the pc turns back on and it will resume at finishing all of the buildings including all the new stores and the garages (they must scale in design and look by the district they're in, so the first pet shop will look rubbish compared to neon miles superstore etc) then onto the dead ends of the roads and railways etc, then onto the rest of the list, vehicle generation and custom parts will be last once the world is polished and ready

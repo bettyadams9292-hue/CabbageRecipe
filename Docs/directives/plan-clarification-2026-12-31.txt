@@ -1,0 +1,8 @@
+Leeko, 31 December 2026, 19:53. The eight stages are approved: do not restructure, restart or replace. Requirements within the stages, not new ones:
+Stage 2, doors: reusable enterable-property architecture for houses, all 2,921 sheds, lock-ups and relevant buildings: pivots, interaction points, collision, opening and closing, interior access, unique property identification. Test physical entry and exit in the running game. A door is not complete simply because its model exists.
+Stage 5, items and furniture: ready for ordinary retail and future burglary: searchable storage, valuables, household possessions, shed contents, motorbikes, drug stashes, collectables. Keep existing inventory definitions, and Derek's responsibilities for UMA 3 clothing, textures and weapons.
+Stage 6, interiors: all relevant houses, sheds, lock-ups and commercial buildings physically enterable; ready for searching, stealing and multiplayer burglary; believable layouts, storage, furniture, possessions, variations; room for ownership, locking, permissions and persistent contents without building them.
+Stage 7, district validation: outside and inside, access, lighting, detail, performance; representative properties in every district; the same standard for sheds, houses and commercial buildings.
+And still: batch the work; try one first; not sit waiting; save after every job, on his PC only.
+
+Leeko, 19:53, straight after: Ignore the vehicle part as they come with the vehicle generator after these tasks. (No motorbikes in stages 5 and 6.)

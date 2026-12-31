@@ -17,7 +17,7 @@ namespace HardGraft.Game.Core
             if (tex == null) { tex = new RenderTexture(128, 128, 16, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { name = "sky mirror", dimension = TextureDimension.Cube, useMipMap = true, autoGenerateMips = false, hideFlags = HideFlags.HideAndDontSave }; tex.Create(); }
             if (cam == null) { var go = new GameObject("sky mirror") { hideFlags = HideFlags.HideAndDontSave }; cam = go.AddComponent<Camera>(); cam.enabled = false; cam.cullingMask = 0; cam.clearFlags = CameraClearFlags.Skybox; cam.allowHDR = true; cam.allowMSAA = false; cam.nearClipPlane = 0.1f; cam.farClipPlane = 10; }
         }
-        static void Show(float power) { Shader.SetGlobalTexture(Sky, tex); Shader.SetGlobalVector(Power, new Vector4(power, 1, 0, 0)); }
+        static void Show(float power) { Shader.SetGlobalTexture(Sky, tex); Shader.SetGlobalVector(Power, new Vector4(power, 1, 0, 0)); if (Application.isPlaying && RenderSettings.customReflectionTexture != tex) { RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = tex; } }   /* and Unity's own materials mirror the same sky, not its stock blue one */
 
         /// <summary>All of it at once: the first time, and for pictures in the editor.</summary>
         public static bool Take(float power = 1) { Ready(); bool ok = cam.RenderToCubemap(tex, 63); tex.GenerateMips(); side = 0; Show(power); return ok; }

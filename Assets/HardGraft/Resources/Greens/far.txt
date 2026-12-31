@@ -1,7 +1,7 @@
 # plant, which square (five across, from the top), metres across, middle.  Tools/Trees/far.py
-oak.field 0 16.63 -0.35
-oak.old 1 16.99 -0.32
-beech.park 2 19.08 -1.31
+oak.field 0 16.65 -0.36
+oak.old 1 16.96 -0.32
+beech.park 2 19.07 -1.31
 syc.field 3 15.81 -0.06
 ash.field 4 17.45 0.33
 oak.wood 5 18.22 1.56
@@ -12,7 +12,7 @@ birch.a 9 14.21 0.28
 birch.b 10 10.73 -0.27
 pine 11 17.82 -0.77
 alder 12 12.71 0.43
-willow 13 14.30 0.63
+willow 13 14.08 0.52
 rowan 14 8.22 0.54
 haw.tree 15 9.14 0.75
 holly 16 6.68 -0.22

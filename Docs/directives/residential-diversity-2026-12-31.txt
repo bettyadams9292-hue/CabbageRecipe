@@ -1,0 +1,134 @@
+HARD GRAFT — RESIDENTIAL DIVERSITY & SOCIOECONOMIC WORLD DESIGN DIRECTIVE
+
+IMPORTANT: This is an additional world-design requirement, NOT a request to interrupt current work, restart development, create a parallel task or change the existing eight-stage development order.
+
+Preserve the current task queue and execution priorities. Incorporate these requirements into the relevant existing stages when they are reached.
+
+1. DISTINCTIVE NEIGHBOURHOODS
+
+Hard Graft must represent the genuine diversity of North East England housing and neighbourhoods.
+
+The world must not feel as though the same house generator has been repeated across the entire map.
+
+Create recognisably different residential environments, including:
+
+* Affluent detached residential neighbourhoods.
+* Executive housing developments.
+* Traditional Victorian and Edwardian terraces.
+* Older working-class terraced streets.
+* Post-war council estates.
+* 1960s–1990s suburban housing.
+* Modern semi-detached developments.
+* Older flats and maisonettes.
+* Rural village properties and larger countryside homes.
+* Mixed and transitional neighbourhoods.
+
+Each area should have a recognisable architectural identity, housing density, property size, landscaping style and general appearance.
+
+2. SOCIOECONOMIC VISUAL DIFFERENCES
+
+Property appearance must reflect its surroundings and intended character.
+
+Affluent areas should feature larger houses, larger plots, attractive driveways, landscaped gardens, mature trees, ornamental plants, decorative walls, premium fencing and carefully maintained outdoor spaces.
+
+Working-class neighbourhoods should have realistic smaller gardens, practical outdoor spaces, varied fencing, sheds, washing lines, ordinary garden furniture and a mixture of property conditions.
+
+Older and more neglected areas should feature believable signs of age, weathering, worn materials, overgrown gardens, damaged fencing and accumulated everyday clutter.
+
+Modern developments should feature contemporary architecture, block paving, modern windows, composite decking, contemporary landscaping and newer garden furniture.
+
+Do not exaggerate these differences into caricatures. Every neighbourhood should feel like somewhere real people live.
+
+3. GARDENS MUST REFLECT PROPERTY VALUE AND CHARACTER
+
+This is particularly important.
+
+Generate and use a diverse library of outdoor assets appropriate to different property types.
+
+Include:
+
+* Premium outdoor seating and dining sets.
+* Garden sofas and parasols.
+* Ornamental planters and decorative pots.
+* Mature shrubs and landscaped flowerbeds.
+* Garden fountains and water features.
+* Garden ornaments and sculptures.
+* Outdoor lighting and feature lighting.
+* Premium paving and decking.
+* BBQs and outdoor cooking areas.
+* Standard garden tables and chairs.
+* Children’s play equipment.
+* Washing lines and practical garden equipment.
+* Sheds, greenhouses and outbuildings.
+* Fencing, gates, hedges and garden walls.
+
+Ensure garden layouts, asset quality, maintenance and landscaping are consistent with the surrounding property.
+
+4. INTERIOR FURNISHING MUST MATCH THE PROPERTY
+
+When Stage 6 reaches residential interiors, the same socioeconomic differentiation must continue inside.
+
+Affluent houses should feature larger, higher-quality furniture, decorative lighting, premium kitchens, quality flooring, attractive bathrooms, artwork and tasteful decoration.
+
+Ordinary suburban houses should have believable everyday furniture, televisions, sofas, dining tables, household appliances, toys and personal belongings.
+
+Older or neglected properties should have appropriate worn furnishings, older appliances, dated decoration and realistic household clutter.
+
+Each house should feel individually occupied rather than furnished from one universal template.
+
+5. NEIGHBOURHOOD PLACEMENT AND TRANSITIONS
+
+Do not scatter random property types across the map without considering geography.
+
+Study the existing district layout and establish coherent neighbourhood identities.
+
+Residential areas should transition naturally into surrounding streets, commercial areas, parks and industrial districts.
+
+Affluent housing should have appropriate space, road layouts, gardens and landscaping.
+
+Higher-density working-class areas should have appropriately sized properties, narrower streets and more compact outdoor spaces where historically appropriate.
+
+Include occasional mixed streets and transitional areas to prevent artificial, overly uniform boundaries.
+
+6. PERFORMANCE AND REUSABILITY
+
+Use reusable asset families, modular construction and appropriate LODs.
+
+Create sufficient variations in:
+
+* Building architecture.
+* Brickwork and exterior finishes.
+* Windows and doors.
+* Garden layouts.
+* Fencing and boundaries.
+* Landscaping.
+* Outdoor furniture.
+* Interior furnishings.
+
+Avoid simply changing material colours to create the illusion of variety.
+
+Preserve visual quality while keeping performance suitable for the complete playable world.
+
+FINAL OBJECTIVE
+
+When a player drives from one side of Hard Graft to another, they should naturally recognise changes in the character, appearance and quality of neighbourhoods.
+
+The difference between an affluent residential street, an older terraced estate, a modern development and a neglected housing area should be immediately apparent.
+
+The buildings, gardens, street furniture, interiors and surrounding environment must all tell the same story.
+
+This is a living North East town, not a collection of randomly generated buildings.
+
+Do not begin this as a separate task. Integrate it into the existing development stages and maintain the established execution order.
+
+--- Leeko, 31 December 2026, 20:37 (his words):
+That all sounds spot on. I'm happy with the approach and the proposed locations. Keep the eight stages in their existing order and don't start moving or replacing houses until I've seen the who-lives-where sheet and the plan drawing.
+One thing I want to make sure we get right is that the wealth and maintenance numbers also influence the belongings inside properties, potential valuables, garden assets and furniture, so the entire property feels consistent. This will also give us a good foundation for the future burglary and property-search mechanics.
+Please make sure the new-build estate and village feel like genuine parts of the North East rather than isolated housing collections. They need believable connecting roads, amenities, boundaries and surrounding environments.
+I also want plenty of individual variation within each neighbourhood. Not every expensive house should look identical, and not every working-class property should look neglected. Give properties their own character.
+Otherwise, I'm happy. Keep everything documented, preserve what's already working and continue with the existing plan when the PC is back on. Don't sacrifice existing quality or functionality to speed things up.
+
+--- Leeko, 20:39: likes all four places (Enterprise Way, Crown Heights and Hale House, Ironbridge Fields, the village on the country side). "make them utilitise dead ends, dead space, or space that doesn't make sense."
+
+--- Leeko, 20:43 (this lifts the wait at 20:37):
+I trust your judgement and the workflow you've been following. I don't want to approve every individual plot or make you stop and wait for my permission before progressing. Use the same research-led approach: research real North East towns, reference genuine street layouts, housing developments and surrounding environments, and make informed decisions based on what would realistically belong in each location. The plan drawing and ground audit are for your own planning and documentation; they don't need to come back to me for individual approval. You have my approval to proceed autonomously with the improvements, provided you follow the established world visual directive and preserve existing quality. Prioritise unused and wasted ground before touching existing buildings. Correct the oversized car parks, dead spaces and illogical layouts where appropriate, but don't turn every empty space into housing: some should become amenities, green spaces, garages, allotments or other realistic features. The four proposed locations are approved. Continue researching, referencing, generating, implementing and quality-checking without waiting for further approval at each stage. Keep the existing eight-stage order, document significant changes and preserve everything already working. The objective is the best possible finished world, not a process where development constantly stops for permission.

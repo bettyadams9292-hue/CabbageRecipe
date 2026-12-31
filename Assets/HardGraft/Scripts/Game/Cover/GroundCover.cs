@@ -153,10 +153,13 @@ namespace HardGraft.Game.Cover
             GraphicsBuffer b; if (picture) { b = new GraphicsBuffer(GraphicsBuffer.Target.Structured, n, 16); spent.Add(b); } else { if (squares == null || squares.count < n) { squares?.Release(); squares = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(Mathf.Max(n, 2048)), 16); } b = squares; } b.SetData(all, 0, 0, n);
             foreach (var s in sorts)
             {
-                if (s.squares.Count == 0) continue; var with = s.with; if (picture) with = new MaterialPropertyBlock(); with.SetBuffer("_Patches", b); with.SetFloat("_First", s.first); int per = s.things != 0 || s.single ? 1 : 16; with.SetFloat("_Per", per);
+                if (s.squares.Count == 0 || only != null && s.name != only) continue; var with = s.with; if (picture) with = new MaterialPropertyBlock(); with.SetBuffer("_Patches", b); with.SetFloat("_First", s.first); int per = s.things != 0 || s.single ? 1 : 16; with.SetFloat("_Per", per);
                 var p = new RenderParams(s.mat) { camera = cam, matProps = with, worldBounds = new Bounds(eye, Vector3.one * 500), receiveShadows = true, shadowCastingMode = s.shadow ? ShadowCastingMode.On : ShadowCastingMode.Off, lightProbeUsage = LightProbeUsage.Off }; Graphics.RenderMeshPrimitives(p, s.mesh, 0, s.squares.Count * per); Triangles += (long)s.tris * s.squares.Count * per; Calls++;
             }
         }
+        /// <summary>Set, only this sort is drawn: for finding out what something in a picture is.</summary>
+        public static string only;
+        public static IEnumerable<string> Names() { Ready(); foreach (var s in sorts) yield return s.name; }
         /// <summary>Has this metre anything for it: the right ground, or the right ground beside a wall or a kerb.</summary>
         static bool In(ushort m, Sort s) => (m & s.mask) != 0 || (m & 0x8000) != 0 && (m & s.near) != 0;
         static float Away(RectInt r, Vector3 p) { float x = Mathf.Max(0, Mathf.Max(r.xMin - p.x, p.x - r.xMax)), z = Mathf.Max(0, Mathf.Max(r.yMin - p.z, p.z - r.yMax)); return Mathf.Sqrt(x * x + z * z); }

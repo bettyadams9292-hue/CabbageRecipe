@@ -36,6 +36,37 @@ namespace HardGraft.EditorTools
                 RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; RenderSettings.reflectionIntensity = shine; Shader.SetGlobalFloat("_HGWet", 0); Shader.SetGlobalFloat("_HGRain", 0); Shader.SetGlobalFloat("_HGWindows", 0); Shader.SetGlobalFloat("_HGCurtains", 0); HardGraft.Game.TownPlan.TownShopfronts.Hour(13, 0);
             };
         }
+        /// <summary>What's drawn at a point of the picture ("name@0.5,0.3": across and up, 0 to 1): each thing the look passes through is hidden in turn, and what changes that point is named.</summary>
+        static string Who(Camera cam, string where)
+        {
+            var q = where.Split(','); var ci = System.Globalization.CultureInfo.InvariantCulture; var at = new Vector3(float.Parse(q[0], ci), float.Parse(q[1], ci), 0); var rt = new RenderTexture(1600, 900, 24); var tex = new Texture2D(5, 5, TextureFormat.RGB24, false); var said = new StringBuilder($"   at {where}:\n"); cam.targetTexture = rt;
+            Color See() { cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(Mathf.Clamp(at.x * 1600 - 2, 0, 1595), Mathf.Clamp(at.y * 900 - 2, 0, 895), 5, 5), 0, 0); RenderTexture.active = null; Color c = Color.clear; foreach (var x in tex.GetPixels()) c += x / 25; return c; }
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; var ray = cam.ViewportPointToRay(at); var was = See(); said.AppendLine($"      there: {was}"); int n = 0;
+            // What isn't an object but is queued for the picture: cars, trees, and each sort of ground cover.
+            bool Same(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.45f;
+            TownCars.Draw(cam, true); if (!Same(See(), was)) said.AppendLine("      parked cars"); HardGraft.Game.Green.GreensView.Picture(cam); if (!Same(See(), was)) said.AppendLine("      trees and hedges (GreensView)");
+            foreach (var name in HardGraft.Game.Cover.GroundCover.Names()) { HardGraft.Game.Cover.GroundCover.only = name; HardGraft.Game.Cover.GroundCover.Draw(cam, true); HardGraft.Game.Cover.GroundCover.only = null; if (!Same(See(), was)) said.AppendLine($"      ground cover: {name}"); }
+            foreach (var r in Object.FindObjectsByType<Renderer>())
+            {
+                if (!r.enabled || !r.bounds.IntersectRay(ray)) continue; n++; r.enabled = false; var now = See(); r.enabled = true; if (Mathf.Abs(now.r - was.r) + Mathf.Abs(now.g - was.g) + Mathf.Abs(now.b - was.b) < 0.45f) continue;
+                // Which of its materials: each in turn left out goes bright pink.
+                var worn = r.sharedMaterials; if (worn.Length > 1) for (int k = 0; k < worn.Length; k++) { var less = (Material[])worn.Clone(); less[k] = null; r.sharedMaterials = less; var c = See(); if (c.r > 0.5f && c.b > 0.5f && c.g < 0.4f) said.AppendLine($"      it's the {worn[k].name} of the next one"); } r.sharedMaterials = worn;
+                string path = r.name; for (var t = r.transform.parent; t != null; t = t.parent) path = t.name + "/" + path; var m = r.TryGetComponent<MeshFilter>(out var f) ? f.sharedMesh : null; var mats = new List<string>(); foreach (var x in r.sharedMaterials) mats.Add(x != null ? x.name + " (" + x.shader.name + ")" : "none"); said.AppendLine($"      {path} | mesh {(m != null ? m.name + " " + m.vertexCount : "?")} | {r.bounds.center} size {r.bounds.size} | {string.Join(", ", mats)}");
+            }
+            if (n > 0 && said.ToString().Split('\n').Length < 60)
+            {
+                // Something drawn outside its own bounds is missed above: everything there is, hidden by halves until one is left.
+                var all = new List<Renderer>(); foreach (var r in Object.FindObjectsByType<Renderer>()) if (r.enabled) all.Add(r); var need = new HashSet<Renderer>(); bool Gone(int b) { for (int i = 0; i < all.Count; i++) all[i].enabled = !(i < b || need.Contains(all[i])); bool gone = !Same(See(), was); foreach (var r in all) r.enabled = true; return gone; }
+                if (Gone(all.Count))
+                {
+                    // It may take several together (one behind another, much the same colour): the last one needed, then the last needed as well as that, and so on.
+                    while (need.Count < 8 && !Gone(0)) { int lo = 0, hi = all.Count; while (hi - lo > 1) { int m = (lo + hi) / 2; if (Gone(m)) hi = m; else lo = m; } if (!need.Add(all[hi - 1])) break; }
+                    foreach (var r in need) { string path = r.name; for (var t = r.transform.parent; t != null; t = t.parent) path = t.name + "/" + path; var mats = new List<string>(); foreach (var x in r.sharedMaterials) mats.Add(x != null ? x.name + " (" + x.shader.name + ")" : "none"); said.AppendLine($"      by halves: {path} | {r.bounds.center} size {r.bounds.size} | {string.Join(", ", mats)} | at {r.transform.position} turn {r.transform.eulerAngles} scale {r.transform.lossyScale}"); }
+                }
+                else said.AppendLine($"      by halves: none of {all.Count}");
+            }
+            cam.targetTexture = null; Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); return said.AppendLine($"      ({n} things looked at)").ToString();
+        }
         /// <summary>From a street address: standing on the pavement opposite, or wherever asked, looking at the house.</summary>
         public static bool Address(string street, int no, out TownData.Plot plot)
         {
@@ -58,7 +89,7 @@ namespace HardGraft.EditorTools
                     if ((s.eye - built).sqrMagnitude > 60 * 60) { var sw = Stopwatch.StartNew(); cells = WorldStreaming.BuildAround(new Vector3(s.eye.x, 0, s.eye.z), within); built = s.eye; said.AppendLine($"{s.name}: built in {sw.Elapsed.TotalSeconds:0.0} s"); foreach (var l in cells.Stats) said.AppendLine($"   {l.name}: {l.built} cells, {l.failed} failed, {l.totalMs:0} ms, worst step {l.worstStepMs:0.0} ms"); }
                     if (far == null) { far = TownHorizon.Make(null); far.BuildNow(); said.AppendLine($"distant town: {far.Tiles} squares, {far.Triangles} triangles"); }
                     var cam = Eye(); far.See(cam); cam.targetTexture = rt; cam.transform.position = s.eye; cam.transform.LookAt(s.look); cam.fieldOfView = s.fov > 0 ? s.fov : 60;
-                    TownCars.Draw(cam, true); HardGraft.Game.Cover.GroundCover.Draw(cam, true); HardGraft.Game.Green.GreensView.Picture(cam); said.AppendLine($"{s.name}: {HardGraft.Game.Cover.GroundCover.Said()}\n      {HardGraft.Game.Green.GreensView.Said()}"); var trains = NetroTrains.Preview(s.time > 0 ? s.time : 400, s.eye); var folk = NetroFolk.Preview(s.eye); foreach (var b in Object.FindObjectsByType<NetroBoard>()) b.Show(s.time > 0 ? s.time : 400); var light = LightUp(s); try { cam.Render(); if (Shader.GetGlobalFloat("_HGWet") > 0.04f) cam.Render(); } finally { light(); } Object.DestroyImmediate(trains); Object.DestroyImmediate(folk); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
+                    bool Without(string w) => s.name.EndsWith("!" + w); /* "name!cars" leaves the cars out: for finding out what something is */ if (!Without("cars")) TownCars.Draw(cam, true); if (!Without("cover")) HardGraft.Game.Cover.GroundCover.Draw(cam, true); if (!Without("greens")) HardGraft.Game.Green.GreensView.Picture(cam); said.AppendLine($"{s.name}: {HardGraft.Game.Cover.GroundCover.Said()}\n      {HardGraft.Game.Green.GreensView.Said()}"); var trains = Without("trains") ? null : NetroTrains.Preview(s.time > 0 ? s.time : 400, s.eye); var folk = Without("folk") ? null : NetroFolk.Preview(s.eye); if (Without("litter")) foreach (var r in Object.FindObjectsByType<Renderer>()) if (r.transform.parent != null && r.transform.parent.name.StartsWith("town litter")) r.enabled = false; foreach (var b in Object.FindObjectsByType<NetroBoard>()) b.Show(s.time > 0 ? s.time : 400); var light = LightUp(s); try { cam.Render(); if (Shader.GetGlobalFloat("_HGWet") > 0.04f) { TownCars.Draw(cam, true); HardGraft.Game.Cover.GroundCover.Draw(cam, true); HardGraft.Game.Green.GreensView.Picture(cam); cam.Render(); } if (s.name.IndexOf('@') is int at_ and > 0) said.Append(Who(cam, s.name.Substring(at_ + 1))); cam.targetTexture = rt; } finally { light(); } if (trains != null) Object.DestroyImmediate(trains); if (folk != null) Object.DestroyImmediate(folk); cam.targetTexture = null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = null;
                     if (jpg) File.WriteAllBytes(Path.Combine(dir, s.name + ".jpg"), tex.EncodeToJPG(88)); else File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 }
             }

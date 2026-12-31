@@ -1,0 +1,404 @@
+NEW TASK 4 — COMPLETE WORLD ITEM ECOSYSTEM, ASSET AUDIT & GENERATION
+
+PRIMARY OBJECTIVE
+
+Before beginning interior development, establish and build the complete item and purchasable asset ecosystem for Hard Graft.
+
+This is a major world-development task, not simply an exercise in creating miscellaneous 3D objects.
+
+The objective is to make Hard Graft feel like a genuinely populated, commercially believable British world, where shops sell recognisable products, houses contain believable possessions, businesses have appropriate equipment, and the player can interact with the objects they encounter.
+
+We need to establish what already exists, what is missing, what needs improving and what needs creating from scratch.
+
+Do not start generating interiors until this task has been properly completed and its assets are organised, documented and ready for integration.
+
+⸻
+
+1. AUDIT THE ORIGINAL GAME AND ITS SOURCE OF TRUTH
+
+Start by thoroughly examining the original Hard Graft game and its existing source material.
+
+Identify:
+
+* Every existing item, object and purchasable product.
+* Existing phones and electronic devices.
+* Jewellery, watches and accessories.
+* Clothing and wearable items.
+* Food, drinks and household products.
+* Pet-related products and equipment.
+* Garage products, tools and automotive accessories.
+* Hydroponics products and equipment.
+* Furniture, decorations and household possessions.
+* Existing shop-specific products.
+* Collectable objects and miscellaneous possessions.
+* Anything else already established in the original game.
+
+The original game is the source of truth for established content. Preserve recognisable existing items and expand the catalogue around them rather than unnecessarily replacing established content.
+
+Create a comprehensive inventory of existing assets and identify gaps.
+
+Categorise each item as:
+
+1. Already exists and is suitable.
+2. Exists but needs visual improvement.
+3. Exists as a concept or gameplay item but lacks a suitable 3D asset.
+4. Completely missing and needs creating.
+
+Do not duplicate assets unnecessarily.
+
+2. DEREK’S EXISTING WEAPON AND ITEM WORK — REFERENCE AND INTEGRATION AUDIT
+
+Derek has already developed weapons and combat-related content, including NPC-related assets.
+
+Weapons and combat development are explicitly outside the scope of this task.
+
+However, his existing work is an important aesthetic and compatibility reference.
+
+Examine all accessible GitHub files, project assets, documentation, screenshots and other available material associated with Derek’s work.
+
+Pay particular attention to:
+
+* Existing weapon asset screenshots.
+* Existing 3D models and textures.
+* Any store-related items he has already created.
+* Existing non-weapon inventory objects.
+* Existing naming conventions.
+* Material quality, texture resolution and visual style.
+* Scale, proportions, modelling standards and presentation.
+* Existing item definitions and inventory architecture.
+
+Use this material to establish a consistent visual standard for all newly created assets.
+
+Where Derek has already created a suitable store item or non-combat object, reuse it or improve it rather than making another version.
+
+Do not modify, replace or interfere with his weapon systems.
+
+If GitHub files or screenshots are inaccessible, investigate the available local project files and report precisely what was and wasn’t accessible. Do not invent findings.
+
+3. PUN NAMING CONVENTION — NON-NEGOTIABLE
+
+All newly introduced item names must follow Hard Graft’s established pun-based naming convention.
+
+This is part of the game’s identity.
+
+Do not fill the world with generic, unimaginative placeholder names.
+
+Examine existing original-game names first and understand the humour, tone and naming style.
+
+Create original, memorable British-themed puns for new products while ensuring players can still understand what each product actually is.
+
+This applies to:
+
+* Electronics.
+* Phones.
+* Jewellery.
+* Clothing.
+* Food and drink.
+* Pet supplies.
+* Household products.
+* Garage products.
+* Decorations.
+* Accessories.
+* Collectables.
+* Every other suitable purchasable product.
+
+Keep names consistent across shop displays, inventory descriptions, shop menus and item databases.
+
+Do not rename established original-game items without a good reason.
+
+4. COMPLETE SHOP PRODUCT ECOSYSTEM
+
+Create a comprehensive product catalogue covering everything that should realistically be available to purchase in the Hard Graft world.
+
+Do not restrict this to the nine new shops.
+
+Consider every type of commercial establishment that exists or is planned in the world, including convenience stores, supermarkets, pet shops, garages, hydroponics shops, clothing shops, electronics retailers, jewellers, takeaways and other appropriate businesses.
+
+Every shop should have a believable selection of products relevant to its business.
+
+Pet shops — particularly important
+
+Derek has already created dogs.
+
+Examine the existing dog assets and associated content before creating anything.
+
+Pet shops must properly support everything already implemented for dogs.
+
+Audit existing dog-related assets and functionality, then create additional suitable variations and products.
+
+Include:
+
+* Dog food brands and varieties.
+* Treats and snacks.
+* Food and water bowls.
+* Leads, collars and harnesses.
+* Beds and blankets.
+* Toys and chew toys.
+* Grooming equipment.
+* Brushes and shampoos.
+* Dog clothing and accessories.
+* Carriers and travel equipment.
+* Training accessories.
+* Pet-care equipment.
+* Different visual variations, colours, designs and sizes.
+
+Where existing dog assets support particular breeds, sizes or variations, make sure the product catalogue complements them.
+
+Expand into other appropriate pet products where they make sense.
+
+The three pet shops should not all look like identical copies of one another. Give them different product selections, stock arrangements and identities.
+
+Garages
+
+Develop a comprehensive non-weapon automotive retail catalogue.
+
+Include:
+
+* Motor oils and fluids.
+* Cleaning products.
+* Car-care equipment.
+* Tyre accessories.
+* Tools and workshop equipment.
+* Batteries and electrical accessories.
+* Car accessories.
+* Interior accessories.
+* Exterior accessories.
+* Replacement parts.
+* Garage equipment.
+* Automotive decorations and merchandise.
+
+Ensure the assets complement the vehicle customisation systems planned for the final development stage.
+
+Hydroponics shops
+
+Develop a comprehensive retail ecosystem for the three hydroponics shops.
+
+Include:
+
+* Growing equipment.
+* Pots and containers.
+* Lighting equipment.
+* Irrigation equipment.
+* Fans and ventilation.
+* Growing mediums.
+* Nutrient products.
+* Measuring equipment.
+* Environmental monitoring equipment.
+* Storage containers.
+* Relevant accessories and retail packaging.
+
+Keep these assets consistent with the game’s established world and avoid generic placeholder models.
+
+General retail and other shops
+
+Audit the original game and planned businesses to determine the complete remaining product range.
+
+Pay particular attention to:
+
+* Mobile phones and accessories.
+* Jewellery and watches.
+* Clothing and footwear.
+* Bags and accessories.
+* Electronics.
+* Food and drink.
+* Household cleaning products.
+* Kitchenware.
+* Furniture.
+* Decorations.
+* Toiletries.
+* Collectables.
+* Entertainment products.
+* Everyday British convenience-store purchases.
+
+Think about what people would realistically buy when walking around a British town.
+
+We should not have beautiful shops with empty shelves or repetitive, identical products.
+
+⸻
+
+5. ASSET CREATION AND VISUAL QUALITY
+
+Every new item must follow the existing Hard Graft visual directive.
+
+The target is a polished, cohesive modern 3D game world.
+
+Do not introduce assets that look like they belong to a completely different game.
+
+Requirements:
+
+* High-quality, properly modelled 3D objects.
+* Appropriate geometry and believable proportions.
+* High-resolution, properly authored textures.
+* Realistic materials and surface properties.
+* Properly implemented glass, plastic, metal, fabric and packaging.
+* Appropriate roughness, reflections and lighting response.
+* Distinctive product designs.
+* Consistent visual quality across the entire catalogue.
+* Correct real-world scale.
+* Proper pivots and placement orientation.
+* Performance-conscious geometry and texture usage.
+* Appropriate LODs for objects used throughout the world.
+
+Avoid:
+
+* Flat cardboard-looking products.
+* Poorly stretched textures.
+* Plastic-looking materials where they shouldn’t be plastic.
+* Repeated generic models with only colour changes.
+* Low-poly placeholder objects.
+* Floating or incorrectly scaled objects.
+* Inconsistent asset quality.
+
+Where variations are required, create genuinely believable product variations rather than simply recolouring everything.
+
+For example, different phone models should have different shapes, camera layouts, dimensions and designs.
+
+Different jewellery pieces should have their own geometry and detailing.
+
+Product packaging should have distinctive branding and coherent presentation.
+
+Use existing Sloyd workflows and other established asset-generation tools where appropriate, but inspect and quality-check generated assets before accepting them.
+
+Do not allow poor-quality generated assets into the final catalogue.
+
+⸻
+
+6. INVENTORY AND PHYSICAL WORLD INTEGRATION
+
+All suitable purchasable objects must be designed with the eventual gameplay inventory system in mind.
+
+A physical product and its inventory representation must reference the same underlying item definition.
+
+Establish a centralised item catalogue containing, where appropriate:
+
+* Unique item ID.
+* Pun-based display name.
+* Item category and subcategory.
+* Description.
+* 3D asset reference.
+* Inventory icon.
+* Physical dimensions and weight.
+* Purchase price.
+* Shop availability.
+* Stackability.
+* Consumable or usable properties.
+* Interaction requirements.
+* Variations and product metadata.
+
+Do not invent unnecessary gameplay mechanics or interfere with existing inventory systems.
+
+Where functionality already exists, integrate with it.
+
+Where functionality is not yet implemented, establish the appropriate definitions and integration requirements without prematurely building unrelated gameplay systems.
+
+The intended result is that a product displayed in a shop can eventually be purchased, added to inventory, used, dropped, stored or otherwise interacted with according to its item type.
+
+Physical objects and inventory icons should visually represent the same product.
+
+⸻
+
+7. PREPARE EVERYTHING FOR THE UPCOMING INTERIORS
+
+This task must directly support the next development phase.
+
+Organise the completed assets into a logical structure so that interior generation can use them immediately.
+
+Every shop type should have:
+
+* Its own relevant product catalogue.
+* Suitable shelf and display products.
+* Appropriate counters and equipment.
+* Stockroom products and storage assets.
+* Product variations.
+* Appropriate decorative assets.
+* Consistent branding and presentation.
+
+Establish sensible placement categories and compatibility information so the interior system knows what belongs on shelves, counters, display cabinets, walls, floors, fridges and storage units.
+
+Products should be distributed intelligently rather than randomly scattered.
+
+Create the foundations for believable retail stock density, product variety and shop-specific layouts.
+
+The three shops of each new business type should have meaningful differences.
+
+Also prepare the appropriate furniture, household objects, electronics, kitchen equipment and decorations for the upcoming residential interiors.
+
+⸻
+
+8. PERFORMANCE AND ASSET MANAGEMENT
+
+The catalogue must be comprehensive without making the game unnecessarily heavy.
+
+Consider:
+
+* Shared materials where appropriate.
+* Texture atlasing where beneficial.
+* Mesh optimisation.
+* LOD systems.
+* Occlusion and visibility.
+* Asset streaming.
+* Efficient prefab organisation.
+* Reusable item definitions.
+* Appropriate texture resolution based on viewing distance.
+
+Do not sacrifice close-up visual quality just to reduce asset size.
+
+Maintain the existing URP rendering configuration and world visual directive.
+
+Ensure assets are compatible with the project’s existing rendering and asset-management architecture.
+
+⸻
+
+9. COMPLETION AND VALIDATION
+
+Before declaring this task complete:
+
+1. Audit the original game’s established items.
+2. Audit Derek’s accessible existing work.
+3. Produce a complete missing-item assessment.
+4. Create and organise the new item catalogue.
+5. Generate the required 3D assets and inventory representations.
+6. Check the quality of generated models and textures.
+7. Validate naming conventions.
+8. Check for duplicates.
+9. Verify compatibility with existing project architecture.
+10. Prepare and validate the asset collections for interior development.
+
+Produce a clear completion report containing:
+
+* Existing assets retained.
+* Existing assets improved.
+* New assets created.
+* Items still requiring creation.
+* Any inaccessible source material.
+* Integration requirements.
+* Asset quality issues.
+* Performance considerations.
+* Confirmation that the interior development phase can now proceed.
+
+Do not mark this task complete simply because a catalogue or list has been written. The actual asset creation and organisation must be completed to the extent supported by the existing project and tools.
+
+⸻
+
+UPDATED MASTER DEVELOPMENT ORDER
+
+Insert this task into the existing task list as follows:
+
+1. Finish the buildings: 122 industrial units, plus nine new shops (three pet shops, three garages and three hydroponics shops).
+2. Dead ends: roads, back lanes and railway.
+3. Checks left from today: new trees up close, strip lying across the road, memory and speed test, pink items and lighting.
+4. Complete World Item Ecosystem, Asset Audit and Generation — NEW TASK.
+5. Interiors: use the completed asset catalogue to furnish shops, stores, houses and other buildings.
+6. The whole world, district by district.
+7. Vehicles and custom parts, last of all.
+
+IMPORTANT: Do not interrupt or restart the work currently underway. Preserve all existing task progress, completed work and established priorities. Insert this task at the correct position and execute it when the existing first three tasks have been completed.
+
+The goal is to avoid building interiors twice, avoid duplicated assets and ensure the entire world has a coherent product ecosystem before interior development begins.
+
+FINAL DIRECTIVE: Hard Graft should not feel like a world containing buildings with decorative objects inside them. It should feel like a living British town where the shops have real products, the houses have believable possessions, the businesses have appropriate equipment and the player can meaningfully interact with the things they encounter.
+
+Every asset should feel like it belongs in Hard Graft.
+
+--- Leeko, 31 December 2026, 17:40 (this wins over the brief above wherever it mentions clothing or wearables):
+You don't need to touch clothing as dereks work is building characters, NPCs, dogs, and UMA 3 which includes clothing, he himself is working through clothing items so we don't need to conflict work and there is no point in making models/assets for clothes that won't even fit our UMA3 character.

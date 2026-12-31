@@ -42,6 +42,8 @@ Look here before naming, writing or drawing anything a player can read or hear: 
 
 - **Garage that sells cars and does the mods:** Arnold Shark, "New & used, finance arranged".
 - **Bikes and scooters:** Halfrauds.
+- **Pet shop:** Pets at Hyem (new, 31 December 2026; "hyem" is home). Three: Home Estate, Trading Estate, Neon Mile.
+- **Hydroponics:** B&THC, from the original game. Three, in the same districts, and three Arnold Sharks.
 - **Cabs:** Duber.
 - **Mod names and prices** (paint, finish, alloys, tint, spoiler, kit, ride height, callipers, exhaust, plates, decals): `src/property/carMods.ts`. The new customisation system starts from these.
 - **Joke plates:** GR4 FTY, H4 RDG, B055 MAN, L4D 5, K1 NGS, CAL 1B, GRAFT 1, N1 CKED, DO5 H, R3 DLN.

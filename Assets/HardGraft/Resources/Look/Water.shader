@@ -110,12 +110,12 @@ Shader "HardGraft/Water"
 
             Varyings Vert(Attributes i)
             {
-                Varyings o = (Varyings)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o); float3 at = TransformObjectToWorld(i.positionOS.xyz); bool ours = i.lap.x > 0.5;
+                Varyings o = (Varyings)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o); float3 at = TransformObjectToWorld(i.positionOS.xyz);
+                // The ground's own sheet (Town/TownGround.cs) stands on the corner of its 64 m square; nothing else drawn in this does. It carries no lap of its own, so that's asked first:
+                // what the card finds there instead can be anything, and one corner that thinks it's river while the rest hide is a strip dragged right across the town.
+                float3 stands = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23); float2 off = abs(frac(stands.xz / 64.0 + 0.5) - 0.5); bool sheet = max(off.x, off.y) < 0.0005 && abs(stands.y) < 0.01, ours = !sheet && i.lap.x > 0.5;
                 if (ours) { float2 s; at.y += HGWave(at.xz, s) * i.lap.z; o.lap = i.lap.yzw; o.run = i.run; } else o.lap = float3(3, 0, 0.8);
-                o.positionWS = at; o.positionCS = TransformWorldToHClip(at);
-                // The ground's own sheet (Town/TownGround.cs) stands on the corner of its 64 m square; nothing else drawn in this does.
-                float3 stands = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23); float2 off = abs(frac(stands.xz / 64.0 + 0.5) - 0.5);
-                if (!ours && _HGWaterOwn > 0.5 && max(off.x, off.y) < 0.0005 && abs(stands.y) < 0.01) o.positionCS = float4(2, 2, 2, 1);
+                o.positionWS = at; o.positionCS = sheet && _HGWaterOwn > 0.5 ? asfloat(0x7FC00000).xxxx : TransformWorldToHClip(at);   // not a number: all of it goes
                 return o;
             }
 
