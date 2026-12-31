@@ -74,3 +74,30 @@ No work on Netro (the metro), hills, roads, buildings, street furniture or light
 
 ## Waiting on Leeko
 - The real names for Micky's house and his firm.
+
+## Added by Leeko, 31 December 2026
+From Leeko, lead tech: jobs to do, after whatever is half finished. Nothing above has been changed. Seen from `FRIEND_NOTES.md` (28 December): the seven breeds,
+raising and training a dog, UMA 3 and the clothes are already in, so they aren't asked for again. Stay on `derek`; nothing is merged until Leeko says.
+
+### Do first: the world is waiting on these
+1. **Save number.** In `GameSession.cs`, make one random whole number at New Game, keep it in the save and read it back on load. Online: one per server, the same for every player.
+   Call it `WorldSeed`, readable from anywhere. An old save without one gets one the first time it loads. The world uses it to work out which homes open, how they're furnished
+   and where things are hidden, so every new game is different. Keep the change small: that file is shared.
+2. **Doors.** Doors that open are about to be made for the houses, every shed and the shops. Write down what your characters need: how near they stand and on which side, handle height, width of the gap.
+3. **People indoors.** What NPCs and dogs need to find their way round a room: doorway width, stairs, clear floor. (Your notes say dogs in tight rooms aren't tested yet.)
+
+### Then
+4. **Clothes stay yours**, and anything else that's worn: shoes, hats, gloves, glasses. Leeko's side makes none. Clothes shops will be built with empty rails for yours. Write down the ids of
+   what's finished, and whether bags are yours too.
+5. **Pink hair and glasses.** In `LookMaterials.Fix` and `LookMaterials.Run`, any material made while the game runs needs `hideFlags` that keep it, or it can turn pink after play stops.
+   Skip this if UMA has replaced that code.
+
+### Later, when the new shops and their stock are in
+6. **Pet shops.** Leeko's side is building three, called **Pets at Hyem**: Home Estate, Trading Estate, Neon Mile. Buying a dog moves into them. The first sells every breed you've made, with beginner leads and
+   training gear; the second has more equipment and accessories; the last has the best of everything and all that the others sell. Leeko's side makes the shops and the things on the shelves. How a collar, lead, harness or
+   coat sits on the dog, and what the gear does, are yours. More kinds of animal come after dogs, so leave room for them.
+7. **Growing at home.** Placing gear in the player's basement or attic, planting, growing, harvesting, selling. The original game has it to work from: `src/business/` in `street-fight-uk`
+   (`catalogue.ts`, `basement.ts`, `production.ts`). Three **B&THC** shops sell the gear, same districts, beginner to best. Leeko's side makes the shops and every model.
+8. **Burglary.** Breaking in, searching, stealing, selling on, owning property. Not yet. Every shed and 20 to 30 homes a district will be open to go into, with drawers and cupboards ready to search.
+
+Put your answers to 2, 3 and 4 in `FRIEND_NOTES.md`. "Changes wanted in your files" there has been read and is on Leeko's list.
