@@ -26,7 +26,7 @@ def tiles(cols, rows, base, spread, seed, round_=0.0):
     edge = np.minimum(fx, 1 - fx) * 1024 / cols; c = c * (1 - 0.65 * np.exp(-(edge / 1.6) ** 2))[..., None] * (1 - 0.55 * np.exp(-((fy) * 1024 / rows / 5) ** 2))[..., None]
     h = fy * 1.0 - 0.8 * np.exp(-(edge / 2.0) ** 2) + r.normal(0, 0.10, (rows, cols))[row, col] + (np.sin(fx * np.pi) * round_ if round_ else 0); return np.clip(c, 0, 1), bumps(h + noise(seed + 3, 2) * 0.02, 5)
 S = {}
-S[0] = level(old(load(G + 'ph_brick_wall_006_diff.jpg'), 40), lin(112, 78, 65), .85), load(G + 'ph_brick_wall_006_nor_gl.jpg')            # red stock brick, 2.7 m
+S[0] = level(old(np.roll(load(G + 'ph_red_brick_03_diff.jpg'), (512, 387), (0, 1)), 40), lin(118, 80, 66), .9), np.roll(load(G + 'ph_red_brick_03_nor_gl.jpg'), (512, 387), (0, 1))            # red stock brick, 2.7 m
 S[1] = level(old(load(G + 'ph_red_brick_03_diff.jpg'), 50), lin(105, 76, 66)), load(G + 'ph_red_brick_03_nor_gl.jpg')                # dark red facing brick, 1.05 m
 S[2] = level(old(load(G + 'ph_brick_wall_10_diff.jpg'), 60), lin(70, 59, 54), 0.95), load(G + 'ph_brick_wall_10_nor_gl.jpg')           # soot-brown, 1.65 m
 S[3] = level(old(load(G + 'ph_factory_brick_diff.jpg'), 70, .30), lin(120, 100, 78)), load(G + 'ph_factory_brick_nor_gl.jpg')             # buff, 1.2 m

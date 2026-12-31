@@ -6,83 +6,91 @@ One record for the rebuild (`Docs/prompts/building-refinement.md`). Old models a
 **Rules from Leeko (31 Dec):** nothing built blind; doors and windows where a real house has them, back and sides too; aged brick, never new; no two houses with the same grime; textured doors, frames and fittings; proper plumbing outside; rooms behind the glass, curtains drawn and lights on at night.
 
 ## Done
-| id | What | In town | Reference |
-|---|---|---|---|
-| dfcrutfw | Bay terrace, red-brown brick, painted dressings | 292 | Back lanes at Burdon Terrace, Jesmond and Simpson/Spencer Terrace, Blucher (Geograph, Andrew Curtis); Bensham Tyneside flats study |
-| 1wziw98c | Bay terrace, stock brick | 210 | Back lanes at Burdon Terrace, Jesmond and Simpson/Spencer Terrace, Blucher (Geograph, Andrew Curtis); Bensham Tyneside flats study |
-| ns051 | Bay terrace, stone dressings | 117 | Back lanes at Burdon Terrace, Jesmond and Simpson/Spencer Terrace, Blucher (Geograph, Andrew Curtis); Bensham Tyneside flats study |
-| ns052 | Bay terrace, sooty brick, dormer (not placed in town yet) | 0 | Back lanes at Burdon Terrace, Jesmond and Simpson/Spencer Terrace, Blucher (Geograph, Andrew Curtis); Bensham Tyneside flats study |
-| xxjwcyov | Three-storey corner offices | 141 | 105 Howard Street, North Shields; former Lloyds, Gateshead |
+Every model the town plan uses, 31 Dec 07:30 (Unity editor pictures by day and night; **not played, no fps or memory measured since**).
+References: Geograph and Wikimedia Commons: back lanes at Burdon Terrace, Jesmond and Blucher; Tyneside flats at Benwell, Heaton and Wallsend; pit rows at Ashington and Pelton Fell; council semis; 105 Howard Street, North Shields. Widths: a house in a row is exactly as wide as its plot (`house()`).
 
-## To rebuild, most used first
-| id | In town | Kind of street |
+| id | What | In town |
 |---|---|---|
-| ns063 | 314 | pitrow |
-| ns048 | 301 | edwardian, victorian, terrace |
-| ns003 | 248 | council, postwar, interwar |
-| ns246 | 237 | terrace, pitrow |
-| tyeutkk8 | 205 | edwardian, victorian |
-| ns008 | 203 | postwar |
-| ns001 | 188 | interwar |
-| ns002 | 182 | interwar |
-| o7qvar85 | 180 | terrace, pitrow |
-| ns004 | 163 | terrace, victorian |
-| qfn6cfjv | 162 | terrace, pitrow, victorian |
-| ns055 | 159 | edwardian, victorian |
-| ns068 | 157 | council, postwar |
-| ns042 | 153 | pitrow, victorian, terrace |
-| ye9tf391 | 147 | offices, highstreet, shops |
-| wp616slp | 137 | modern, villa, interwar |
-| ns062 | 125 | terrace, pitrow |
-| k6ilm3yo | 125 | victorian, edwardian |
-| ns038 | 121 | council, postwar |
-| ns039 | 120 | council, postwar |
-| ns070 | 117 | council, postwar |
-| ns043 | 116 | pitrow |
-| ns045 | 115 | pitrow |
-| ns007 | 108 | council, postwar |
-| ns011 | 107 | interwar |
-| ns031 | 102 | interwar |
-| ji1y3hr1 | 101 | modern, interwar |
-| 103qu7uv | 92 | modern, villa, interwar |
-| q5992fok | 92 | interwar |
-| ns030 | 90 | interwar |
-| shed | 87 | works |
-| ns245 | 85 | edwardian, victorian |
-| ns027 | 75 | villa, interwar |
-| unit | 75 | workshops |
-| ns049 | 74 | edwardian, victorian, terrace |
-| ns046 | 72 | pitrow, terrace |
-| lj3vm7lz | 69 | highstreet, shops |
-| uy0rfqr3 | 69 | highstreet, shops |
-| 1g4et8iu | 67 | highstreet, shops |
-| ns010 | 64 | modern |
-| u3y87se0 | 62 | interwar |
-| 21xr9lyi | 61 | highstreet, shops |
-| 4byg2qcs | 59 | highstreet, shops |
-| vfkgffjv | 55 | terrace, pitrow, victorian, edwardian |
-| 1qjlcx68 | 55 | highstreet, shops |
-| ns040 | 44 | council, postwar |
-| ns251 | 40 | pitrow, victorian, terrace |
-| ns247 | 38 | terrace, pitrow |
-| ypf7j95o | 36 | council, postwar |
-| ja6te2kh | 32 | council, postwar |
-| ns005 | 31 | terrace, victorian |
-| 4yptulcz | 31 | postwar |
-| ns047 | 24 | terrace, pitrow |
-| ns044 | 24 | pitrow, victorian, terrace |
-| ns249 | 16 | villa, edwardian |
-| ns009 | 14 | modern |
-| ns012 | 14 | villa |
-| rx8tv15v | 12 | villa |
-| ns056 | 11 | edwardian, victorian |
-| rl5wrk3s | 10 | offices |
-| 38edw8ne | 10 | villa |
-| kkm2fgkl | 7 | villa |
-| 22j4dcdp | 7 | highstreet, shops |
-| ns250 | 5 | victorian, pitrow, terrace |
-| ns006 | 1 | terrace |
-| ns050 | 1 | victorian |
+| ns063 | A pit cottage: one storey and an attic, as in the rows at Ashington and Pelton Fell. | 314 |
+| ns048 | A plain-fronted terrace with one canted bay. | 301 |
+| dfcrutfw | Bay terrace, red-brown brick, painted dressings | 292 |
+| ns003 | A pair of council semis of the twenties: brick, casements, a flat hood over each door. | 248 |
+| ns246 | Tyneside flats: a pair of doors, one flat over another, one window over both doors. | 237 |
+| 1wziw98c | Bay terrace, stock brick | 210 |
+| tyeutkk8 | Raised terraces with a garden and a stone bay under a slate cap. | 205 |
+| ns008 | A seventies terrace: brown brick below, painted boards above, big panes and a porch right across. | 203 |
+| ns001 | The thirties semi: two-storey bays, render above and brick below, a hipped roof, a round-headed porch. | 188 |
+| ns002 | A thirties pair with half-timbered gables over square bays. | 182 |
+| o7qvar85 | A tall plain terrace with a band between the floors. | 180 |
+| ns004 | Tyneside flats with a bay for the one downstairs and a scullery wing. | 163 |
+| qfn6cfjv | A narrow terrace with a gabled attic window and a bay. | 162 |
+| ns055 | A variant of tyeutkk8 | 159 |
+| ns068 | Council semis of the fifties: buff brick, wide casements, concrete tiles. | 157 |
+| ns042 | A variant of qfn6cfjv | 153 |
+| ye9tf391 | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 147 |
+| xxjwcyov | Three-storey corner offices | 141 |
+| wp616slp | A small double-fronted villa. | 137 |
+| ns062 | Flat-fronted, straight on to the pavement. | 125 |
+| k6ilm3yo | A variant of ns048 | 125 |
+| ns038 | Pebbledashed post-war terraces. | 121 |
+| ns039 | A variant of ns038 | 120 |
+| ns070 | Cottage flats: four homes that look like a pair of houses. | 117 |
+| ns051 | Bay terrace, stone dressings | 117 |
+| ns043 | A variant of qfn6cfjv | 116 |
+| ns045 | A variant of o7qvar85 | 115 |
+| ns007 | A fifties council terrace. | 108 |
+| ns011 | An interwar bungalow. | 107 |
+| ns031 | A thirties council pair: brick below, pebbledash above, one tiled hood over both doors. | 102 |
+| ji1y3hr1 | A small hipped house on its own. | 101 |
+| q5992fok | A variant of ns031 | 92 |
+| 103qu7uv | A terrace with a bay and a single storey across the back. | 92 |
+| ns030 | A variant of ns031 | 90 |
+| ns245 | A stone terrace with a canted bay. | 85 |
+| ns027 | New houses in an old manner, as the builders do them now. | 75 |
+| ns049 | A variant of ns048 | 74 |
+| ns046 | A variant of o7qvar85 | 72 |
+| uy0rfqr3 | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 69 |
+| lj3vm7lz | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 69 |
+| 1g4et8iu | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 67 |
+| ns010 | New houses in an old manner, as the builders do them now. | 64 |
+| u3y87se0 | A variant of ns031 | 62 |
+| 21xr9lyi | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 61 |
+| 4byg2qcs | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 59 |
+| vfkgffjv | Shops: homes and stores over a shopfront. What's below `shop` at the front is the shopfront's own (ShopFit): (how high, half how wide). | 55 |
+| 1qjlcx68 | Stucco, with a parapet; brick at the back, where nobody was meant to look. | 55 |
+| ns040 | A variant of ns038 | 44 |
+| ns251 | Empty, and boarded up: steel over every opening. | 40 |
+| ns247 | Tyneside flats, the one downstairs with the bay. | 38 |
+| ypf7j95o | Empty, and boarded up: steel over every opening. | 36 |
+| ja6te2kh | A variant of ns038 | 32 |
+| ns005 | A bay-fronted terrace with a scullery wing. | 31 |
+| 4yptulcz | Deck-access flats of the sixties: a walkway along the front, a stair at the end. | 31 |
+| ns047 | A variant of o7qvar85 | 24 |
+| ns044 | A variant of qfn6cfjv | 24 |
+| ns249 | A double-fronted end house with a bay each side of the door. | 16 |
+| ns012 | A big Edwardian semi-villa. | 14 |
+| ns009 | A detached house of the nineties: a garage under a rendered gable. | 14 |
+| rx8tv15v | A tall Georgian front with stone to it, gables carried up as parapets. | 12 |
+| ns056 | A variant of tyeutkk8 | 11 |
+| rl5wrk3s | An office block of the eighties: brick with darker bands, aluminium windows, a glass way in. | 10 |
+| 38edw8ne | A tall Georgian front with stone to it, gables carried up as parapets. | 10 |
+| kkm2fgkl | A tall Georgian front with stone to it, gables carried up as parapets. | 7 |
+| 22j4dcdp | The pub on the corner. | 7 |
+| ns250 | A big Edwardian semi-villa. | 5 |
+| ns050 | A variant of ns048 | 1 |
+| ns006 | Stucco, with a parapet; brick at the back, where nobody was meant to look. | 1 |
+| ns052 | Bay terrace, sooty brick, dormer | 0 |
+
+**Works units** (`shed` 87, `unit` 75) are drawn by `TownBuildings.Works`, not models: looked at 31 Dec, brick and sheet match, left as they are.
+
+## New types, in town
+Made by `Tools/Buildings/blocks.py`, placed by `Town/Estates.cs` from `Resources/World/estates.txt` (`Tools/Town/estates.py` finds the room: open grass only, nothing knocked down).
+| id | What | In town | From |
+|---|---|---|---|
+| tower.clad | 17 storeys, white render, coloured panels | 2 (Kielder Green) | Shieldfield, Newcastle (Paul Harrop, Geograph 8409587) |
+| tower.brick | 15 storeys, brown brick, white balconies | 1 (Tennyson Close) | Riverside towers, Newcastle |
+| tower.frame | 11 storeys, concrete frame, blue balconies | 2 (Coast Road, Rivet Close) | Tower blocks of Tyne and Wear, Wikimedia Commons |
+| flats.walkup | 4 storeys, two stairs, balconies | 6 | Walk-up flats of the sixties |
 
 ## New types to add (Leeko agreed, 31 Dec 02:38)
 Aim: 3 to 6 variants of each common model, then about 30 to 40 new types, each district with its own mix.

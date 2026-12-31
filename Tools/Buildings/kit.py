@@ -2,8 +2,8 @@
 of someone standing inside looking out, y up, the front to +z, the floor at 0. A surface's picture runs in real metres, so brick
 courses are 75 mm everywhere and carry on round corners. Each piece belongs to a level: 0 is drawn close by only, 1 further, 2 always; 3 takes level 0's place further off."""
 import math, struct, numpy as np
-RED, DARK, SOOT, BUFF, STONE, SLATE, PAINT, CLAY, RENDER, CONC, WOOD, METAL, DOOR, BACKDOOR = range(14)
-TILE = {RED: 2.7, DARK: 1.05, SOOT: 1.65, BUFF: 1.2, STONE: 1.5, SLATE: 1.0, PAINT: 1.0, CLAY: 1.0, RENDER: 1.2, CONC: 1.3, WOOD: 0.6, METAL: 0.5, DOOR: 0.6, BACKDOOR: 0.6}
+RED, DARK, SOOT, BUFF, STONE, SLATE, PAINT, CLAY, RENDER, CONC, WOOD, METAL, DOOR, BACKDOOR, LOCAL, LINTEL = range(16)
+TILE = {RED: 1.05, DARK: 1.05, SOOT: 1.65, BUFF: 1.2, STONE: 1.5, SLATE: 1.0, PAINT: 1.0, CLAY: 1.0, RENDER: 1.2, CONC: 1.3, WOOD: 0.6, METAL: 0.5, DOOR: 0.6, BACKDOOR: 0.6, LOCAL: 1.0, LINTEL: 1.0}
 V = lambda *a: np.array(a, float)
 class Kit:
     def __init__(s): s.P = []; s.N = []; s.T = []; s.U = []; s.C = []; s.S = []; s.tri = {0: [], 1: [], 2: [], 3: []}; s.tint = (1, 1, 1); s.mat = RED; s.level = 2

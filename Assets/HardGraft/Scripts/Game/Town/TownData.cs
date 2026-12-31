@@ -154,7 +154,7 @@ namespace HardGraft.Game.TownPlan
 
         void Prepare()
         {
-            Netro.Clear(this, wild);
+            Netro.Clear(this, wild); Estates.Place(this, wild);
             foreach (var e in edges) OnStreet(e);
             foreach (var e in edges) { nodes[e.from].edges.Add(e.id); nodes[e.to].edges.Add(e.id); }
             openStart = new bool[streets.Length]; openEnd = new bool[streets.Length];

@@ -19,6 +19,9 @@ namespace HardGraft.Game.TownPlan
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { Off = false; meshes.Clear(); mats.Clear(); }
 
         public static bool Has(string id) => Get(id) != null;
+        static readonly Dictionary<string, Vector3> sizes = new Dictionary<string, Vector3>();
+        /// <summary>How big it is, for a building the library never had.</summary>
+        public static Vector3 Size(string id) { var m = Get(id); return m == null ? Vector3.zero : sizes.TryGetValue(id, out var s) ? s : m.bounds.size; }
 
         /// <summary>The rebuilt building's mesh, in the model's own measure (metres, front to +z, floor at 0), or null if it hasn't been.</summary>
         public static Mesh Get(string id)
@@ -31,7 +34,7 @@ namespace HardGraft.Game.TownPlan
 
         static Mesh Read(string id, byte[] b)
         {
-            if (BitConverter.ToInt32(b, 0) != 0x424B4748 || BitConverter.ToInt32(b, 4) != 1) throw new Exception("not a rebuilt building"); int n = BitConverter.ToInt32(b, 8), o = 24;
+            if (BitConverter.ToInt32(b, 0) != 0x424B4748 || BitConverter.ToInt32(b, 4) != 1) throw new Exception("not a rebuilt building"); int n = BitConverter.ToInt32(b, 8), o = 24; sizes[id] = new Vector3(BitConverter.ToSingle(b, 12), BitConverter.ToSingle(b, 16), BitConverter.ToSingle(b, 20));
             var f = new float[n * 12]; Buffer.BlockCopy(b, o, f, 0, n * 48); o += n * 48; var p = new Vector3[n]; var nn = new Vector3[n]; var tt = new Vector4[n]; var uv = new Vector2[n]; var c = new Color32[n];
             for (int i = 0; i < n; i++)
             {

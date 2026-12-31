@@ -119,7 +119,7 @@ namespace HardGraft.Game.TownPlan
                     {
                         var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; Vector3 s; Color wall, roof = Slate; uint h = TownBuildings.Hash(p.half == 0 ? p.row : p.seed, 11); bool works = TownBuildings.Drawn(id);
                         if (works) { s = TownBuildings.WorksSize(id == "unit"); wall = id == "unit" ? Wall("") : new[] { C(.55f, .60f, .63f), C(.30f, .42f, .56f), C(.34f, .46f, .34f), C(.52f, .49f, .42f) }[h % 4]; roof = C(.50f, .52f, .54f); }
-                        else { var m = ModelStock.Get(id); if (m == null) continue; s = m.size; wall = Wall(prof) * (0.88f + 0.08f * (h % 4)); if (prof == "interwar" || prof == "modern") roof = (h & 8) != 0 ? Tile1 : Slate; }
+                        else { var m = ModelStock.Get(id); if (m == null) continue; s = m.size; wall = Wall(prof) * (0.88f + 0.08f * (h % 4)); if (prof == "interwar" || prof == "modern") roof = (h & 8) != 0 ? Tile1 : Slate; if (Estates.Is(id)) { wall = id.EndsWith("clad") ? C(.66f, .65f, .61f) : C(.40f, .33f, .30f); roof = C(.24f, .24f, .25f); } }
                         bool flat = s.y > 9.5f && !works; float ridge = s.y * (works ? 0.97f : flat ? 0.93f : 0.84f), eave = flat ? ridge : ridge * (works ? 0.8f : 0.68f);
                         House(p.house, p.yaw, s.x * 0.95f, s.z * 0.9f, eave, ridge, wall, roof, NearHouse, !works);
                     }

@@ -29,6 +29,8 @@ namespace HardGraft.Game.TownPlan
             if (id.StartsWith("made.")) return models[id] = TownKit.Make(id);
             if (id == "bramble" || id == "crop" || id.StartsWith("container.")) return models[id] = null;   // Cover/CoverMap.cs and TownContainers see to these
             if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.Has && !byId.ContainsKey(q.id)) byId[q.id] = q; }
+            // A building of our own that the library never had (Tools/Buildings).
+            if (!byId.ContainsKey(Real(id)) && Rebuilt.Get(id) is Mesh own && own != null) { m = new Model { id = id, size = Rebuilt.Size(id) }; m.parts.Add(new Part { mesh = own, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }
             m = new Model { id = id, entry = e, size = e.size };
             // Made again: the same id and size, a clean mesh and the shared surfaces.

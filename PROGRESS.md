@@ -18,7 +18,7 @@ Models: no model goes in without being looked at and judged; how is in `Docs/aud
 **The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
-**Now:** rebuild the buildings, most used first, from `Docs/BUILDING_REGISTER.md`; then the new types. After that: rerun the tour (memory and fps before/after, the 4.8 s hitch on the first leg, 40 frames with ground missing), rerun the indoor camera test (its last guard is untested), look at the lighting in the game, Hale House tidy, railing colours.
+**Now:** the fight streets' own buildings, then more new types (riverside flats, commercial, everyday buildings) and variants, from `Docs/BUILDING_REGISTER.md`. After that: rerun the tour (memory and fps before/after, the 4.8 s hitch on the first leg, 40 frames with ground missing), rerun the indoor camera test (its last guard is untested), look at the lighting in the game, Hale House tidy, railing colours.
 Older list:
 Order and reasons: `Docs/audit/WORLD-AUDIT.md`.
 0. **Prove the white-screen repair**: refresh Unity, check it compiles and the shaders have no errors, run Hard Graft > Validation > Look for white screens. Wanted: broken pixels 0, no white patches in the wet pictures (`Logs/white`). The pictures starting `broken-` mark any left in pink: mend those models.
@@ -39,6 +39,12 @@ don't bring his branch or `main` into `leeko` until he and Leeko decide to merge
 - 31 Dec: `Assets/Settings/PC_RPAsset.asset` and `PC_Renderer.asset` (shadow distance and map, HDR grading, softer SSAO); `Scripts/Game/CameraRig.cs` (indoors only).
 
 ## Development log
+- **31 Dec 07:30, every building in the town plan rebuilt, compiled, photographed in the editor by day and night, not played:**
+  - All the plan's houses, shops, offices and the pub (see the register), each with a front, sides and back that make sense, and the shopfronts of 26 Dec fitted into the new shops.
+  - New: 5 tower blocks and 6 walk-up flats on open greens (`Estates.cs`), with lit rooms at night. Nothing was knocked down.
+  - Hedges made again: one kind to a garden, real leaf sprays, rounded ends (`TownBoundaries.cs`, `MeshPen.Spray`). Garden walls in the same brick as their house. Paving darker and trodden. Less moss on roofs.
+  - Fixed on the way: chimneys floating over hipped roofs (Leeko, 06:53); all 65 checked against their roofs. The parcel tool now reloads scripts, or Unity went on using the old models.
+  - **Not checked:** playing it, fps, memory, walking into the new blocks.
 - **31 Dec 02:50, buildings rebuilt (r4 to r8), compiled, photographed in the editor by day and night, not played:**
   - 5 models made again from real references (760 buildings in town): see the register. Clean geometry, 3 levels of detail, 12 shared surfaces, every house aged by where it stands. Front and back doors take their own colours.
   - Outside: gutters on brackets, downpipes with swan necks, soil stacks with branches, boiler flues, overflows, yard steps.

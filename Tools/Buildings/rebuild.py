@@ -12,12 +12,12 @@ def openings(id, side, Y=lambda y: y):
         if len(f) >= 11 and f[0] == id and f[1] == side: a = [float(x) for x in f[3:9]]; out.append((a[0], Y(a[1]), a[2], Y(a[3]), (a[4] + a[5]) / 2, int(f[2])))
     return out
 WHITE = (.80, .78, .73); LEAD = (.30, .32, .35); BLACK = (.035, .035, .04); IRON = (.05, .055, .06)
-def surround(k, at, along, n, u0, v0, u1, v1, key=True, w=.15, out=.05, tint=(1, 1, 1)):
+def surround(k, at, along, n, u0, v0, u1, v1, key=True, w=.15, out=.05, tint=(1, 1, 1), stone=STONE):
     """Dressed stone round a window: jambs, a moulded head, a keystone, a sill with its drip."""
     A = V(*at); L = V(*along); N = V(*n)
     def B(a0, h0, a1, h1, o, c, level=1): # a block on the wall
         k.level = level; p = A + L * a0 + V(0, h0, 0) - N * .10; q = A + L * a1 + V(0, h1, 0) + N * o; k.box(p, q, c)
-    k.ink(STONE, tint, 1); B(u0 - w, v0, u0 + .005, v1, out, .012); B(u1 - .005, v0, u1 + w, v1, out, .012); B(u0 - w - .03, v1 - .005, u1 + w + .03, v1 + .22, out + .02, .014); B(u0 - w - .08, v1 + .22, u1 + w + .08, v1 + .285, out + .09, .018); B(u0 - w - .06, v0 - .12, u1 + w + .06, v0 + .008, out + .08, .014)
+    k.ink(stone, tint, 1); B(u0 - w, v0, u0 + .005, v1, out, .012); B(u1 - .005, v0, u1 + w, v1, out, .012); B(u0 - w - .03, v1 - .005, u1 + w + .03, v1 + .22, out + .02, .014); B(u0 - w - .08, v1 + .22, u1 + w + .08, v1 + .285, out + .09, .018); B(u0 - w - .06, v0 - .12, u1 + w + .06, v0 + .008, out + .08, .014)
     if key: m = (u0 + u1) / 2; B(m - .10, v1 - .03, m + .10, v1 + .30, out + .055, .016, 0)
     for u in (u0 - w / 2, u1 + w / 2): B(u - .055, v0 - .27, u + .055, v0 - .115, out + .03, .016, 0)
 def quoins(k, x, z, sx, sz, y0, y1, out=.035, h=.30, long_=.46, short=.29):
@@ -122,7 +122,7 @@ def bay_terrace(id):
     """A two-storey bay-fronted terrace house as in Heaton and Whitley Bay: canted bay with stone mullions, the door beside it up two steps with a light over it, a sash over the door;
     behind, the back door off the passage, the kitchen window by it, a bedroom sash over that and a small bathroom window by the soil pipe. Slate, a stack on the party wall, a walled front."""
     o = dict(dfcrutfw=dict(b=DARK, t=(.74, .71, .62), st=PAINT, d=(.10, .15, .12), wall=DARK), ns051=dict(b=DARK, t=(1, 1, 1), st=STONE, d=(.24, .08, .08), wall=DARK, arch=True), ns052=dict(b=SOOT, t=(.78, .76, .72), st=PAINT, d=(.12, .14, .19), wall=SOOT, dormer=True))
-    o['1wziw98c'] = dict(b=RED, t=(.76, .75, .70), st=PAINT, d=(.13, .13, .13), wall=RED); o = o[id]; k = Kit(); X, F, B, E, RG, YR = 2.74, 1.42, -3.26, 6.20, -.92, 7.80; sl = (YR - E) / (F - RG); BR, ST, T = o['b'], o['st'], o['t']; extra = []; FL = .55
+    o['1wziw98c'] = dict(b=RED, t=(.76, .75, .70), st=PAINT, d=(.13, .13, .13), wall=RED); o = o[id]; k = Kit(); X, F, B, E, RG, YR = 2.625, 1.42, -3.26, 6.20, -.92, 7.80; sl = (YR - E) / (F - RG); BR, ST, T = o['b'], o['st'], o['t']; extra = []; FL = .55
     def block(a, b, c=.012, lv=1): k.ink(ST, T, lv); k.box(a, b, c)
     # ---- front wall beside and behind the bay: the door and the window over it
     dx0, dx1, dt = -2.15, -1.15, 3.00; hall = (-2.02, 3.95, -1.20, 5.30); k.ink(BR); k.wall((-X, 0, F), (1, 0, 0), (0, 0, 1), 2 * X, 0, E, [(dx0 + X, FL, dx1 + X, dt), (hall[0] + X, hall[1], hall[2] + X, hall[3]), (-.45 + X, FL, 2.05 + X, E - .5)], .13, (ST, T))
@@ -196,7 +196,7 @@ def bay_terrace(id):
         x = sx * (X - .07); k.ink(o['wall']); k.box((x - .07, 0, F), (x + .07, .80, G - W), 0, 'xXzZ'); block((x - .115 if sx > 0 else x - .07, .80, F), (x + .07 if sx > 0 else x + .115, .87, G - W - .05), .015)
     for x in (gate[0] - .12, gate[1] + .12): k.ink(o['wall']); k.box((x - .14, 0, G - .15), (x + .14, 1.08, G + .15), 0, 'xXzZ'); block((x - .19, 1.08, G - .20), (x + .19, 1.16, G + .20), .02); k.ink(ST, T, 1); k.poly([(x - .17, 1.16, G - .18), (x + .17, 1.16, G - .18), (x, 1.26, G)], (0, 1, -1)); k.poly([(x - .17, 1.16, G + .18), (x + .17, 1.16, G + .18), (x, 1.26, G)], (0, 1, 1)); k.poly([(x - .17, 1.16, G - .18), (x - .17, 1.16, G + .18), (x, 1.26, G)], (-1, 1, 0)); k.poly([(x + .17, 1.16, G - .18), (x + .17, 1.16, G + .18), (x, 1.26, G)], (1, 1, 0))
     k.ink(CLAY, (.95, .90, .86)); k.poly([(gate[0] + .02, .035, F + .3), (gate[1] - .02, .035, F + .3), (gate[1] - .02, .035, G + W), (gate[0] + .02, .035, G + W)], (0, 1, 0)); k.ink(STONE, (.66, .65, .63)); k.poly([(gate[1] - .02, .028, F - .05), (X - .1, .028, F - .05), (X - .1, .028, G - W), (gate[1] - .02, .028, G - W)], (0, 1, 0)); k.poly([(-X + .1, .028, F - .05), (gate[0] + .02, .028, F - .05), (gate[0] + .02, .028, G - W), (-X + .1, .028, G - W)], (0, 1, 0))
-    return k, (5.56, 9.0, 6.7), extra
+    return k, (5.25, 8.5, 6.32), extra
 def door(k, x, y, z, face, w, h, tint, light=True, frame=WHITE, back=False, fan=False):
     """A panelled door in its frame, facing +z (1) or -z (-1). x is its middle, z the face of its frame."""
     s = face; B = lambda a, b, c, d, o0, o1, ch=.004, lv=1: (setattr(k, 'level', lv), k.box((x + a, y + b, z + s * o0), (x + c, y + d, z + s * o1), ch)); f = .06
@@ -225,10 +225,14 @@ def stack(k, x, z, hx, hz, y0, h, pots, brick):
     k.poly(t, (0, 1, 0))
     for i in range(pots): p = z + (i - (pots - 1) / 2) * (2 * hz - .2) / max(pots, 1); ht = (.44, .52, .44, .38)[i % 4]; k.ink(CLAY, ((1.0, .92, .85), (.86, .80, .74), (1.1, 1.0, .92), (.62, .58, .55))[i % 4], 2); k.lathe((x, y0 + h + .06, p), [(.125, 0), (.115, .06), (.10, ht - .08), (.13, ht - .06), (.13, ht), (.09, ht), (.08, ht - .2)], 9)
 def back(h): return lambda y: y if y <= 0 else next((h[i - 2] + (h[i] - h[i - 2]) * (y - h[i - 1]) / (h[i + 1] - h[i - 1]) for i in range(2, len(h), 2) if y <= h[i + 1]), y - h[-1] + h[-2])
-offices.inv = back([0, 0, 3.20, 2.35, 5.55, 4.70])
-bay_terrace.inv = back([0, 0, .90, .55, 3.15, 3.15])
+def _heights():
+    """Where the game has moved a model's storeys (ModelFix.Heights): windows.txt keeps the old model's measure."""
+    import re; t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/HardGraft/Scripts/Game/Town/ModelFix.cs')).read(); return {m.group(1): [float(x.strip().rstrip('f')) for x in m.group(2).split(',')] for m in re.finditer(r'\["(\w+)"\] = new\[\] \{ (0, 0,[^}]*)\}', t)}
+HEIGHTS = _heights()
 BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 'ns051': bay_terrace, 'ns052': bay_terrace}
 if __name__ == '__main__':
+    import houses; BUILD.update({id: houses.house for id in houses.PLANS})
+    import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
     todo = list(BUILD) if sys.argv[1:] in ([], ['all']) else sys.argv[1:]; rows = {}
     for id in todo:
         k, size, extra = BUILD[id](id); n, t = k.save(f'{R}Rebuilt/{id}.bytes', size); print(id, n, 'points', t, 'triangles', os.path.getsize(f'{R}Rebuilt/{id}.bytes') // 1024, 'KB'); rows[id] = extra
@@ -236,15 +240,15 @@ if __name__ == '__main__':
     p = R + 'World/windows.txt'; raw = open(p, newline='').read(); nl = '\r\n' if '\r\n' in raw else '\n'; L = [l for l in raw.split(nl)]; tail = []
     for id, e in rows.items():
         if not e: continue
-        sides = {r[0] for r in e}; L = [l for l in L if not (l.split(' ')[0] == id and len(l.split(' ')) > 1 and l.split(' ')[1] in sides)]; inv = getattr(BUILD[id], 'inv', lambda y: y); room = {}; ups = {}
+        sides = {r[0] for r in e}; L = [l for l in L if not (l.split(' ')[0] == id and len(l.split(' ')) > 1 and l.split(' ')[1] in sides)]; inv = back(HEIGHTS[id]) if id in HEIGHTS else lambda y: y; room = {}; ups = {}
         for r in e:
             side, a, y0, b, y1, z0 = r[:6]; z1 = r[6] if len(r) > 6 else z0
             if a > b: a, b, z0, z1 = b, a, z1, z0
-            n = room.get(side, 0); key = (side, round(y0, 1), len(r) == 7)
-            if len(r) == 7: # the faces of a bay are one window, with one room behind
+            n = room.get(side, 0); key = (side, round(y0, 1), r[10] if len(r) > 10 else len(r) == 7)
+            if len(r) == 7 or len(r) > 10: # the faces of a bay are one window, with one room behind
                 if key not in ups: ups[key] = n; room[side] = n + 1
                 n = ups[key]
             else: room[side] = n + 1
-            tail.append(f'{id} {side} {n} {a:.3f} {inv(y0):.3f} {b:.3f} {inv(y1):.3f} {z0:.3f} {z1:.3f} {1 if b - a < 1.12 else 2} {r[7] if len(r) > 7 else 2}')
+            across = r[9] if len(r) > 9 and r[9] else 1 if b - a < 1.12 else 2 if b - a < 1.9 else 3; low = f' {r[8]:.2f}' if len(r) > 8 and r[8] else ''; tail.append(f'{id} {side} {n} {a:.3f} {inv(y0):.3f} {b:.3f} {inv(y1):.3f} {z0:.3f} {z1:.3f} {across} {r[7] if len(r) > 7 else 2}{low}')
     while L and not L[-1].strip(): L.pop()
     open(p, 'w', newline='').write(nl.join(L + tail) + nl)

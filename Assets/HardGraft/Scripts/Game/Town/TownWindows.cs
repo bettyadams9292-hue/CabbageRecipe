@@ -120,8 +120,8 @@ namespace HardGraft.Game.TownPlan
                     // The bottom sash runs behind the top one.
                     float lo = b0 + each * j, hi = lo + each; if (q.low > 0 && rows == 2) { float cut = b0 + (t1 - b0) * q.low; lo = j == 0 ? b0 : cut; hi = j == 0 ? cut : t1; } float z = j == 0 && rows > 1 ? 0.012f : 0.022f, foot = j == 0 ? 0.062f : rail * 0.6f, head = j == rows - 1 ? sash : rail * 0.6f; Bar(x0, x0 + sash, lo, hi, -0.03f, z); Bar(x1 - sash, x1, lo, hi, -0.03f, z); Bar(x0 + sash, x1 - sash, lo, lo + foot, -0.03f, z); Bar(x0 + sash, x1 - sash, hi - head, hi, -0.03f, z);
                     // The horns at the foot of the top sash, the catch where the two meet, and a pair of lifts to push it up by.
-                    if (rows == 2 && j == 1) { Bar(x0, x0 + sash * 0.8f, lo - 0.045f, lo, -0.004f, z - 0.002f); Bar(x1 - sash * 0.8f, x1, lo - 0.045f, lo, -0.004f, z - 0.002f); }
-                    if (rows == 2 && j == 0 && wide > 0.5f) { Bar(wide * 0.3f - 0.03f, wide * 0.3f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); Bar(wide * 0.7f - 0.03f, wide * 0.7f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); }
+                    if (rows == 2 && j == 1 && q.low <= 0) { Bar(x0, x0 + sash * 0.8f, lo - 0.045f, lo, -0.004f, z - 0.002f); Bar(x1 - sash * 0.8f, x1, lo - 0.045f, lo, -0.004f, z - 0.002f); }
+                    if (rows == 2 && j == 0 && wide > 0.5f && q.low <= 0) { Bar(wide * 0.3f - 0.03f, wide * 0.3f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); Bar(wide * 0.7f - 0.03f, wide * 0.7f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); }
                     float gl = x0 + sash, gr = x1 - sash, gb = lo + foot, gt = hi - head; int cols = Mathf.Max(1, q.across); const float bar = 0.022f; for (int i = 1; i < cols; i++) { float x = Mathf.Lerp(gl, gr, i / (float)cols); Bar(x - bar / 2, x + bar / 2, gb, gt, -0.01f, z - 0.006f); }
                     if (!panesToo) continue; var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : 0), clean); for (int i = 0; i < cols; i++)
                     {

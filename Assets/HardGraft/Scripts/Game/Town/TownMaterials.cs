@@ -19,10 +19,24 @@ namespace HardGraft.Game.TownPlan
             if (made.TryGetValue(name, out var m) && m != null) return m;
             m = System.Enum.TryParse(name, out GroundMaterials.Surface s) ? GroundMaterials.Get(s) : Resources.Load<Material>("Town/" + name) ?? Resources.Load<Material>("Ground/" + name);
             if (m == null) { Debug.LogWarning($"[town] no material \"{name}\": run Hard Graft/Town/Make materials"); m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name + " (missing)", hideFlags = global::HardGraft.Game.Made.Kept }; }
+            if (OldBrick(m, name) is Material aged) m = aged;
+            if (Trodden(name) is float dull && dull < 1) { m = new Material(m) { name = name, hideFlags = global::HardGraft.Game.Made.Kept }; foreach (var p in new[] { "_BaseColor", "_Color" }) if (m.HasProperty(p)) { var c = m.GetColor(p); m.SetColor(p, new Color(c.r * dull, c.g * dull * 0.985f, c.b * dull * 0.95f, c.a)); } }
             if (Weather(name, out float rust, out float green)) m = ModelStock.Worn(m, rust, green);
             if (name == "Water" && Resources.Load<Shader>("Look/Water") is Shader wet) { var pond = new Material(wet) { name = "Water", hideFlags = global::HardGraft.Game.Made.Kept, enableInstancing = true }; pond.SetTexture("_BumpMap", m.GetTexture("_BumpMap")); pond.SetTexture("_Noise", Grass.GetTexture("_Noise")); m = pond; }
             return made[name] = m;
         }
+
+        /// <summary>Garden walls, yard walls and footings are laid in the same old brick as the houses (Resources/Kit, Tools/Buildings/surfaces.py).</summary>
+        static Material OldBrick(Material from, string name)
+        {
+            var (k, metres) = name switch { "BrickRed" => (0, 1.05f), "BrickOld" => (1, 1.05f), "BrickWarm" => (1, 1.05f), "BrickSoot" => (2, 1.65f), "BrickBuff" => (3, 1.2f), _ => (-1, 1f) }; if (k < 0) return null;
+            var a = Resources.Load<Texture2D>($"Kit/k{k}_a"); var n = Resources.Load<Texture2D>($"Kit/k{k}_n"); if (a == null || n == null) return null;
+            var m = new Material(from) { name = name, hideFlags = global::HardGraft.Game.Made.Kept }; foreach (var p in new[] { "_BaseMap", "_MainTex" }) if (m.HasProperty(p)) { m.SetTexture(p, a); m.SetTextureScale(p, Vector2.one / metres); }
+            if (m.HasProperty("_BumpMap")) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); } if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.92f, 0.91f, 0.90f)); if (m.HasProperty("_Color")) m.SetColor("_Color", new Color(0.92f, 0.91f, 0.90f)); return m;
+        }
+
+        /// <summary>Paving that's been walked on in all weathers for forty years: grey-brown, never white.</summary>
+        static float Trodden(string name) => name switch { "Flags" => 0.66f, "Kerb" => 0.74f, "Concrete" => 0.74f, "Coping" => 0.76f, _ => 1f };
 
         /// <summary>Metal rusts, wood goes green, and paint fades.</summary>
         static bool Weather(string name, out float rust, out float green)

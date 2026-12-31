@@ -61,6 +61,13 @@ namespace HardGraft.Game.TownPlan
             p.uv.Add(new Vector2(uv.xMin, uv.yMin)); p.uv.Add(new Vector2(uv.xMax, uv.yMin)); p.uv.Add(new Vector2(uv.xMax, uv.yMax)); p.uv.Add(new Vector2(uv.xMin, uv.yMax));
             p.i.Add(k); p.i.Add(k + 2); p.i.Add(k + 1); p.i.Add(k); p.i.Add(k + 3); p.i.Add(k + 2);
         }
+        /// <summary>A spray of leaves: a card about <paramref name="c"/>, lit as part of the round thing it grows on rather than as a flat sheet.</summary>
+        public void Spray(Material m, Vector3 c, Vector3 right, Vector3 up, Vector3 light, Rect uv)
+        {
+            var p = Of(m); int k = p.v.Count; p.v.Add(c - right - up - origin); p.v.Add(c + right - up - origin); p.v.Add(c + right + up - origin); p.v.Add(c - right + up - origin); var t = right.normalized; var tt = new Vector4(t.x, t.y, t.z, -1);
+            for (int i = 0; i < 4; i++) { p.n.Add(light); p.t.Add(tt); }
+            p.uv.Add(new Vector2(uv.xMin, uv.yMin)); p.uv.Add(new Vector2(uv.xMax, uv.yMin)); p.uv.Add(new Vector2(uv.xMax, uv.yMax)); p.uv.Add(new Vector2(uv.xMin, uv.yMax)); p.i.Add(k); p.i.Add(k + 2); p.i.Add(k + 1); p.i.Add(k); p.i.Add(k + 3); p.i.Add(k + 2);
+        }
         /// <summary>A rough mound of leaves: rings of points, ragged by <paramref name="rag"/>(ring, spoke), textured in metres.</summary>
         public void Mound(Material m, Vector3 at, float yaw, float rx, float rz, float high, System.Func<int, int, float> rag)
         {

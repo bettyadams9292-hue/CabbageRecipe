@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections;
 using HardGraft.Game.World;
 using UnityEngine;
@@ -228,36 +229,56 @@ namespace HardGraft.Game.TownPlan
             float top = shape[shape.Length - 2].x * len / 2, high = shape[shape.Length - 2].y * h; if (shape[shape.Length - 1].y * h <= high) pen.Face(g, At(-top, high, T), At(top, high, T), At(top, high, -T), At(-top, high, -T), i, 0);
             pen.Box(g, foot, u, len + 0.16f, 0.14f, 0.28f, i);
         }
-        static readonly Vector2[] Section = { new Vector2(-0.30f, 0), new Vector2(-0.36f, 0.45f), new Vector2(-0.31f, 0.9f), new Vector2(-0.16f, 1f), new Vector2(0.16f, 1f), new Vector2(0.31f, 0.9f), new Vector2(0.36f, 0.45f), new Vector2(0.30f, 0) };
-        /// <summary>What a hedge is: privet mostly, beech for some, and leylandii where it's been let up to six feet and more.</summary>
+        /// <summary>A hedge cut through: narrower at the foot, fullest at the waist, its shoulders rounded off by the shears.</summary>
+        static readonly Vector2[] Section = { new Vector2(-0.20f, 0), new Vector2(-0.29f, 0.22f), new Vector2(-0.33f, 0.52f), new Vector2(-0.29f, 0.80f), new Vector2(-0.18f, 0.95f), new Vector2(0, 1f), new Vector2(0.18f, 0.95f), new Vector2(0.29f, 0.80f), new Vector2(0.33f, 0.52f), new Vector2(0.29f, 0.22f), new Vector2(0.20f, 0) };
+        /// <summary>What a hedge is: privet mostly, beech for some, and leylandii where it's been let up to six feet and more. One garden has the one kind all round, planted the one afternoon.</summary>
         static string Leaf(TownData d, in TownData.Bound b, uint seed)
         {
-            if (b.plot < 0) return "HedgeBeech"; uint r = Hash((int)(seed & 0xffff), 23) % 10; if (b.h > 1.6f) return r < 6 ? "HedgeConifer" : r < 8 ? "HedgeBeech" : "HedgePrivet"; return r < 7 ? "HedgePrivet" : r < 9 ? "HedgeBeech" : "HedgeConifer";
+            if (b.plot < 0) return "HedgeBeech"; uint r = Hash(d.plots[b.plot].seed, 23) % 10; if (b.h > 1.6f) return r < 6 ? "HedgeConifer" : r < 8 ? "HedgeBeech" : "HedgePrivet"; return r < 7 ? "HedgePrivet" : r < 9 ? "HedgeBeech" : "HedgeConifer";
         }
+        static readonly Dictionary<string, (Material core, Material spray)> leaves = new Dictionary<string, (Material, Material)>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NoLeaves() => leaves.Clear();
+        static (Material core, Material spray) Leaves(string leaf)
+        {
+            if (leaves.TryGetValue(leaf, out var l) && l.core != null && l.spray != null) return l; var from = TownMaterials.Get(leaf); var top = TownMaterials.Get(leaf + "Top"); var t = Resources.Load<Texture2D>("Kit/spray_" + leaf);
+            var core = new Material(from) { name = leaf + " inside", hideFlags = global::HardGraft.Game.Made.Kept }; core.SetColor("_BaseColor", new Color(0.36f, 0.34f, 0.28f)); if (core.HasProperty("_Smoothness")) core.SetFloat("_Smoothness", 0.02f);   // in among the stems it's dark
+            var spray = new Material(top) { name = leaf + " sprays", hideFlags = global::HardGraft.Game.Made.Kept }; if (t != null) { spray.SetTexture("_BaseMap", t); if (spray.HasProperty("_MainTex")) spray.SetTexture("_MainTex", t); } spray.SetTexture("_BumpMap", null); spray.DisableKeyword("_NORMALMAP"); spray.SetTextureScale("_BaseMap", Vector2.one); spray.SetFloat("_Cutoff", 0.45f); spray.SetColor("_BaseColor", new Color(0.88f, 0.95f, 0.80f)); if (spray.HasProperty("_Smoothness")) spray.SetFloat("_Smoothness", 0.18f);
+            return leaves[leaf] = (core, spray);
+        }
+        /// <summary>
+        /// A dark inside of stems and shade, and over it the leaves themselves: sprays cut from photographs of the real hedge, each standing off at its own angle.
+        /// The top wanders a little, as it does when it's done by eye, and an end by a gate is rounded in. How shaggy it is goes by the street.
+        /// </summary>
         void Hedge(Vector2 a, Vector3 u, float len, float h, uint seed, string leaf)
         {
-            var m = TownMaterials.Get(leaf); var fringe = TownMaterials.Get(leaf + "Top"); float tile = leaf == "HedgePrivet" ? 0.957f : leaf == "HedgeBeech" ? 1.457f : 1.757f, fine = leaf == "HedgePrivet" ? tile : tile * 0.5f, tuft = fine * 0.25f, run = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? a.x * Mathf.Sign(u.x) : a.y * Mathf.Sign(u.z); var side = Vector3.Cross(Vector3.up, u); int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.9f)); var o = W(a, -0.06f); int S = Section.Length;
+            if (len < 0.05f) return; var (core, spray) = Leaves(leaf); float tile = leaf == "HedgePrivet" ? 0.957f : leaf == "HedgeBeech" ? 1.457f : 1.757f, run = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? a.x * Mathf.Sign(u.x) : a.y * Mathf.Sign(u.z); var side = Vector3.Cross(Vector3.up, u); int n = Mathf.Max(2, Mathf.CeilToInt(len / 0.45f)); var o = W(a, -0.06f); int S = Section.Length;
+            float wear = TownDistrict.At(a).wear, rough = 0.05f + 0.16f * wear;
             // The same bumps wherever two runs meet: they come from the place, not the run.
-            float Bump(Vector3 p, int k) => (Traffic.VehicleLibrary.Rand((uint)(Mathf.RoundToInt(p.x * 5) * 73856093 ^ Mathf.RoundToInt(p.z * 5) * 19349663), (uint)k) - 0.5f);
+            float At(Vector3 p, float per, float k) => Mathf.PerlinNoise(p.x / per + 100 + k * 7.3f, p.z / per + 100 + k * 3.1f) - 0.5f;
+            Vector3 Skin(float s, float sec, float inset, out Vector3 out_)
+            {
+                float f = Mathf.Clamp(sec, 0, S - 1.001f); int k = (int)f; var q = Vector2.Lerp(Section[k], Section[k + 1], f - k); var c = o + u * s; float end = Mathf.Min(s, len - s), tuck = len > 0.9f ? Mathf.Lerp(0.72f, 1, Mathf.SmoothStep(0, 1, Mathf.Clamp01(end / 0.30f))) : 1;
+                float wide = (1 + At(c, 1.7f, k > S / 2 ? 2 : 1) * rough * 3.2f) * tuck, high = h * (1 + At(c, 2.3f, 5) * rough * 1.1f) * Mathf.Lerp(1, tuck, 0.35f); var g = Section[k + 1] - Section[k]; out_ = (side * (-g.y * h) + Vector3.up * (g.x)).normalized * -1; if (Vector3.Dot(out_, side * q.x + Vector3.up * (q.y - 0.5f)) < 0) out_ = -out_;
+                return c + side * (q.x * wide) + Vector3.up * (q.y * high) - out_ * inset;
+            }
             var last = new Vector3[S]; var now = new Vector3[S];
             for (int i = 0; i <= n; i++)
             {
-                var c = o + u * (len * i / n); float rough = 0.07f + 0.30f * TownDistrict.At(new Vector2(c.x, c.z)).wear;   // clipped square where people see to it, shaggy where they don't
-                for (int k = 0; k < S; k++) { float g = k == 0 || k == S - 1 ? 0 : Bump(c, k) * rough; now[k] = c + side * (Section[k].x * (1 + g)) + Vector3.up * (Section[k].y * h * (1 + g * 0.6f)); }
-                if (i > 0)
-                {
-                    float x0 = len * (i - 1) / n, x1 = len * i / n, v = 0;
-                    for (int k = 1; k < S; k++) { float dv = Vector3.Distance(now[k], now[k - 1]); pen.Face(m, now[k - 1], last[k - 1], last[k], now[k], new Vector2(x1, v), new Vector2(x0, v), new Vector2(x0, v + dv), new Vector2(x1, v + dv)); v += dv; }
-                }
-                if (i > 0)
-                {
-                    // Loose growth along the shoulders and the crown, so it doesn't end in a ruled line. Lit from above, like the leaves under it.
-                    float x0 = (run + len * (i - 1) / n) / fine, x1 = (run + len * i / n) / fine; var sink = Vector3.up * (tuft * 0.16f);
-                    foreach (var (k, lean, off) in new[] { (2, -0.35f, 0f), (S - 3, 0.35f, 0.37f), (3, 0.05f, 0.61f) }) { var up = Vector3.up * tuft + side * (lean * tuft); Vector3 p = last[k] - sink, q = now[k] - sink; if (k == 3) { p = (last[3] + last[4]) / 2 - sink; q = (now[3] + now[4]) / 2 - sink; } pen.Card(fringe, p, q, q + up, p + up, Rect.MinMaxRect(x0 + off, 0.004f, x1 + off, 0.996f)); }
-                }
-                if (i == 0 || i == n) for (int k = 1; k < S - 2; k += 2) { if (i == 0) pen.Face(m, now[k - 1], now[S - k], now[S - 1 - k], now[k]); else pen.Face(m, now[S - k], now[k - 1], now[k], now[S - 1 - k]); }
+                for (int k = 0; k < S; k++) now[k] = Skin(len * i / n, k, 0.075f, out _);
+                if (i > 0) { float x0 = (run + len * (i - 1) / n) / tile, x1 = (run + len * i / n) / tile, v = 0; for (int k = 1; k < S; k++) { float dv = Vector3.Distance(now[k], now[k - 1]) / tile; pen.Face(core, now[k - 1], last[k - 1], last[k], now[k], new Vector2(x1, v), new Vector2(x0, v), new Vector2(x0, v + dv), new Vector2(x1, v + dv)); v += dv; } }
+                if (i == 0 || i == n) for (int k = 1; k <= S / 2; k++) { if (i == 0) pen.Face(core, now[k - 1], now[S - k], now[S - 1 - k], now[k]); else pen.Face(core, now[S - k], now[k - 1], now[k], now[S - 1 - k]); }
                 (last, now) = (now, last);
             }
+            // The sprays: four or five up each side and across the top, every foot along, each turned and tipped its own way.
+            uint r = seed * 2654435761u ^ 0x9E37u; float Rnd() { r ^= r << 13; r ^= r >> 17; r ^= r << 5; return (r & 0xffffff) / 16777216f; }
+            float size = (leaf == "HedgeConifer" ? 0.24f : 0.185f) * Mathf.Lerp(1, 1.12f, wear), step = 0.235f; int along = Mathf.Max(1, Mathf.RoundToInt(len / step)), up_ = Mathf.Clamp(Mathf.RoundToInt((h * 2 + 0.55f) / 0.24f), 8, 18);
+            void One(Vector3 c, Vector3 nrm)
+            {
+                var tip = (nrm + new Vector3(Rnd() - 0.5f, (Rnd() - 0.35f) * 0.9f, Rnd() - 0.5f) * 0.75f).normalized; var x = Vector3.Cross(Mathf.Abs(tip.y) > 0.9f ? u : Vector3.up, tip).normalized; var y = Vector3.Cross(tip, x); float roll = (Rnd() - 0.5f) * 2.6f, sc = size * (0.8f + 0.45f * Rnd()); var rx = (x * Mathf.Cos(roll) + y * Mathf.Sin(roll)) * sc; var ry = (y * Mathf.Cos(roll) - x * Mathf.Sin(roll)) * sc;
+                int cell = (int)(Rnd() * 4) & 3; pen.Spray(spray, c + nrm * (0.02f + Rnd() * (0.03f + 0.05f * wear)), rx, ry, (nrm + Vector3.up * 0.45f).normalized, new Rect((cell & 1) * 0.5f + 0.004f, (cell >> 1) * 0.5f + 0.004f, 0.492f, 0.492f));
+            }
+            for (int i = 0; i < along; i++) for (int k = 0; k < up_; k++) { float s = len * (i + 0.15f + 0.7f * Rnd()) / along, sec = 0.35f + (S - 1.7f) * (k + 0.15f + 0.7f * Rnd()) / up_; var c = Skin(s, sec, 0.05f, out var nn); if (c.y - o.y < 0.16f) c.y = o.y + 0.16f; One(c, nn); }
+            foreach (int e in new[] { 0, 1 }) { float s = e == 0 ? 0 : len; var nn = u * (e == 0 ? -1 : 1); int m = Mathf.Max(3, Mathf.RoundToInt(h / 0.24f)); for (int i = 0; i < m; i++) foreach (float x in new[] { -0.13f, 0.13f }) One(o + u * s + nn * -0.03f + side * (x + (Rnd() - 0.5f) * 0.08f) + Vector3.up * Mathf.Max(0.18f, h * (i + 0.5f) / m * 0.94f), nn); }
         }
     }
 }

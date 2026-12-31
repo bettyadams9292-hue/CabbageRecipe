@@ -31,7 +31,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>These came with pipes (and a dish) moulded on the wall.</summary>
         static bool Piped(string id) => Plumbed(id) || id is "ja6te2kh" or "ns038" or "ns039" or "ns040" or "ypf7j95o" or "ji1y3hr1" or "q5992fok" or "u3y87se0" or "ns030" or "ns031";
         /// <summary>A stone cornice and a parapet: the gutter is behind it.</summary>
-        static bool Parapet(string id) => id is "xxjwcyov" or "1qjlcx68" or "rl5wrk3s";
+        static bool Parapet(string id) => id is "xxjwcyov" or "1qjlcx68" or "rl5wrk3s" || Estates.Is(id);
         /// <summary>The bay terraces: a pipe of their own by the bay, and a light by the door (TownWindows).</summary>
         static bool Bay(string id) => id is "dfcrutfw" or "1wziw98c" or "ns051" or "ns052";
         static bool Old(string prof) => prof is "terrace" or "victorian" or "edwardian" or "pitrow" or "villa" or "highstreet" or "shops" or "offices";
@@ -42,7 +42,7 @@ namespace HardGraft.Game.TownPlan
             var d = TownData.Load(); if (d == null) yield break; pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); int n = 0;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || TownBuildings.Drawn(id) || ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; if (!s.good) continue;
+                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || TownBuildings.Drawn(id) || Estates.Is(id) || ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; if (!s.good) continue;
                 var h = new House(pen, d, p, id, s); if (near) h.Near(); else h.Far(); if ((++n & 3) == 0) yield return null;
             }
             pen.Finish(near ? "fabric detail" : "fabric", parent, near ? ShadowCastingMode.Off : ShadowCastingMode.On);
@@ -300,7 +300,7 @@ namespace HardGraft.Game.TownPlan
             pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); int n = 0;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || TownBuildings.Drawn(id) || ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; if (!s.good) continue;
+                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || TownBuildings.Drawn(id) || Estates.Is(id) || ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; if (!s.good) continue;
                 float kept = TownDistrict.Of(d.profs[p.prof]).wear; if (TownBuildings.Derelict(id)) kept = 1; kept = Mathf.Clamp01(kept * 0.8f + (TownFabric.R(p.seed, 701) - 0.35f) * 0.5f); if (kept < 0.08f) continue; bool shop = ModelFix.Shop(id, out var front);
                 var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, Land.PadOf(d, p).up + 0.01f, p.house.y);
                 foreach (bool back in new[] { false, true })
