@@ -6,7 +6,7 @@ RED, DARK, SOOT, BUFF, STONE, SLATE, PAINT, CLAY, RENDER, CONC, WOOD, METAL, DOO
 TILE = {RED: 1.05, DARK: 1.05, SOOT: 1.65, BUFF: 1.2, STONE: 1.5, SLATE: 1.0, PAINT: 1.0, CLAY: 1.0, RENDER: 1.2, CONC: 1.3, WOOD: 0.6, METAL: 0.5, DOOR: 0.6, BACKDOOR: 0.6, LOCAL: 1.0, LINTEL: 1.0}
 V = lambda *a: np.array(a, float)
 class Kit:
-    def __init__(s): s.P = []; s.N = []; s.T = []; s.U = []; s.C = []; s.S = []; s.tri = {0: [], 1: [], 2: [], 3: []}; s.tint = (1, 1, 1); s.mat = RED; s.level = 2
+    def __init__(s): s.P = []; s.N = []; s.T = []; s.U = []; s.C = []; s.S = []; s.tri = {0: [], 1: [], 2: [], 3: []}; s.tint = (1, 1, 1); s.mat = RED; s.level = 2; s.zoom = {}   # zoom: a surface's picture drawn larger, for big plain walls
     def ink(s, mat, tint=(1, 1, 1), level=2): s.mat, s.tint, s.level = mat, tint, level; return s
     def poly(s, pts, n=None, u=None, shift=(0, 0), smooth=None):
         """A flat piece, its corners in order; n is which way it faces. u: the way the picture runs along it (level, unless said)."""
@@ -18,7 +18,7 @@ class Kit:
         if np.dot(f, n) < 0: pts = pts[::-1]; smooth = smooth[::-1] if smooth else None
         if u is None:
             u = np.cross(V(0, 1, 0), n); u = V(1, 0, 0) if np.linalg.norm(u) < 1e-3 else u
-        u = np.asarray(u, float); u = u - n * np.dot(u, n); u /= np.linalg.norm(u); v = np.cross(n, u); o = len(s.P); k = TILE[s.mat]
+        u = np.asarray(u, float); u = u - n * np.dot(u, n); u /= np.linalg.norm(u); v = np.cross(n, u); o = len(s.P); k = TILE[s.mat] * s.zoom.get(s.mat, 1)
         if v[1] < 0 and abs(n[1]) < 0.99: v = -v
         for i, p in enumerate(pts):
             s.P.append(p); s.N.append(smooth[i] if smooth else n); s.T.append((*u, 1.0 if np.dot(np.cross(n, u), v) > 0 else -1.0)); s.U.append((np.dot(p, u) / k + shift[0], np.dot(p, v) / k + shift[1])); s.C.append(s.tint); s.S.append(s.mat)

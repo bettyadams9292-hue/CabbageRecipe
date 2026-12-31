@@ -835,7 +835,7 @@ namespace HardGraft.Game
                 var flip = new GameObject("mirrored").transform;
                 flip.SetParent(go.transform, false);
                 flip.localScale = new Vector3(-1, 1, 1);
-                n.SetParent(flip, false);
+                n.SetParent(flip, false); var again = go.transform.Find("rebuilt"); if (again != null) again.SetParent(flip, false);   // the new walls turn over with it, or the windows wouldn't meet them
             }
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = TownPlan.ModelStock.Outside(ms[i], TownPlan.TownBuildings.Derelict(e.id) ? 1 : 0.55f); r.sharedMaterials = ms; }
             StreetKit.ApplyTint(go, tint); if (setBack < 0.5f && Edges.TryGetValue(e.id, out var ed)) { float s0 = u.mirror ? 1 : -1; Vector2 On(float l, float r) { float p = u.cx + s0 * l * kx, q = u.cx + s0 * r * kx; return new Vector2(Mathf.Min(p, q), Mathf.Max(p, q)); } stand.Add((On(ed.x, ed.y), On(ed.z, ed.w))); }

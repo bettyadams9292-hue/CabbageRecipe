@@ -91,6 +91,9 @@ Made by `Tools/Buildings/blocks.py`, placed by `Town/Estates.cs` from `Resources
 | tower.brick | 15 storeys, brown brick, white balconies | 1 (Tennyson Close) | Riverside towers, Newcastle |
 | tower.frame | 11 storeys, concrete frame, blue balconies | 2 (Coast Road, Rivet Close) | Tower blocks of Tyne and Wear, Wikimedia Commons |
 | flats.walkup | 4 storeys, two stairs, balconies | 6 | Walk-up flats of the sixties |
+| krai674m, w9yzd0s3, cspmewtp, g2e4tqqu, ykis2hnx | Towers and a tenement, 4 to 16 storeys | fight streets | As above |
+| zfz07mol, ghdoa2as | Parade of six shops, flats over, deck at the back | fight streets | Sixties estate parades |
+| dkktgfjd, eiq97w2s | Lock-up garages | fight streets | |
 
 ## New types to add (Leeko agreed, 31 Dec 02:38)
 Aim: 3 to 6 variants of each common model, then about 30 to 40 new types, each district with its own mix.

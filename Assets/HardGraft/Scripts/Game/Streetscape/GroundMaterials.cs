@@ -49,15 +49,17 @@ namespace HardGraft.Game.Streetscape
         {
             cache = null;
             Kinds();
-            var flags = Get(Surface.Flags);
+            // The same trodden paving as the rest of the town (TownMaterials), or the game's own streets stand out white.
+            static Material Trod(Surface s) => Get(s) == null ? null : TownPlan.TownMaterials.Get(s.ToString());
+            var flags = Trod(Surface.Flags);
             if (flags == null) return;   // not generated: the builder keeps its own
             StreetGround.pavement = flags; StreetGround.pavementTile = 1f;
             StreetGround.plaza = flags; StreetGround.plazaTile = 1f;
-            var kerb = Get(Surface.Kerb);
+            var kerb = Trod(Surface.Kerb);
             if (kerb != null) { StreetGround.kerb = kerb; StreetGround.kerbTile = 1f; }
             var setts = Get(Surface.Setts);
             if (setts != null) { StreetGround.setts = setts; StreetGround.settsTile = 1f; StreetGround.alley = setts; }
-            var yard = Get(Surface.Concrete);
+            var yard = Trod(Surface.Concrete);
             if (yard != null) { StreetGround.yard = yard; StreetGround.yardTile = 1f; }
             var grass = Get(Surface.Grass);
             if (grass != null) StreetGround.garden = grass;

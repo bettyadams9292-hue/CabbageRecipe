@@ -44,7 +44,10 @@ don't bring his branch or `main` into `leeko` until he and Leeko decide to merge
   - New: 5 tower blocks and 6 walk-up flats on open greens (`Estates.cs`), with lit rooms at night. Nothing was knocked down.
   - Hedges made again: one kind to a garden, real leaf sprays, rounded ends (`TownBoundaries.cs`, `MeshPen.Spray`). Garden walls in the same brick as their house. Paving darker and trodden. Less moss on roofs.
   - Fixed on the way: chimneys floating over hipped roofs (Leeko, 06:53); all 65 checked against their roofs. The parcel tool now reloads scripts, or Unity went on using the old models.
-  - **Not checked:** playing it, fps, memory, walking into the new blocks.
+  - **Fight streets:** they only pick rebuilt buildings now (`StreetKit.Buildings`); a mirrored house's new walls turn over with its windows (`StreetBuilder.PlaceUnit`); 5 towers, 2 parades and 2 rows of lock-ups made for them; same trodden paving as the town (`GroundMaterials.Install`). Photographed in the running game in 11 streets, dry and wet, at 07:36 (before the paving change).
+  - Hedges and fences open where a new block's path goes through (`Estates.Gaps`).
+  - **Measured (07:34, five views, same test as 01:31):** fps 77, 77, 86, 83, 88 (before: 78, 77, 86, 80, 87). Memory 7.6 to 7.8 GB (before: 5.7 to 5.9). Only about 0.4 GB of that is the new meshes and surfaces; the rest is graphics memory not explained yet. The editor had made many photographs first, so measure again straight after opening Unity before drawing conclusions.
+  - **Not checked:** walking about in it, fps and memory over the whole map, going up to the new blocks' doors.
 - **31 Dec 02:50, buildings rebuilt (r4 to r8), compiled, photographed in the editor by day and night, not played:**
   - 5 models made again from real references (760 buildings in town): see the register. Clean geometry, 3 levels of detail, 12 shared surfaces, every house aged by where it stands. Front and back doors take their own colours.
   - Outside: gutters on brackets, downpipes with swan necks, soil stacks with branches, boiler flues, overflows, yard steps.
