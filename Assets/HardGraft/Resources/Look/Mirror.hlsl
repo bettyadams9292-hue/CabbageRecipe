@@ -25,8 +25,8 @@ half4 HGMirror(float3 at, float3 dir, half rough, float4 positionCS, int steps)
 /// Added to a lit surface: the street in place of the sky where the ray meets it. exposure: what the finished colour is multiplied by.
 half3 HGStreetIn(SurfaceData s, InputData d, float4 positionCS, half much, half exposure)
 {
-    half rough = 1 - s.smoothness; float3 r = reflect(-d.viewDirectionWS, d.normalWS); r.y = max(r.y, 0.02); r = normalize(r); half4 m = HGMirror(d.positionWS + d.normalWS * 0.02, r, rough, positionCS, much > 0.5 ? 26 : 16); if (m.a <= 0) return 0;
+    half rough = 1 - s.smoothness; float3 r = reflect(-d.viewDirectionWS, d.normalWS); r.y = max(r.y, 0.02); r = normalize(r); half4 m = HGMirror(d.positionWS + d.normalWS * 0.02, r, rough, positionCS, much > 0.5 ? 26 : 16); if (m.a <= 0 || AnyIsNaN(m.rgb)) return 0;
     BRDFData b; half alpha = 1; InitializeBRDFData(s.albedo, s.metallic, s.specular, s.smoothness, alpha, b); half f = Pow4(1 - saturate(dot(d.normalWS, d.viewDirectionWS)));
-    half3 sky = GlossyEnvironmentReflection(r, b.perceptualRoughness, s.occlusion), street = min(m.rgb / max(exposure, 1e-4), 12) * 1.5 * s.occlusion;   /* a film of water shows lights better than the sums say */ return (street - sky) * EnvironmentBRDFSpecular(b, f) * m.a * saturate(much * 1.4);
+    half3 sky = GlossyEnvironmentReflection(r, b.perceptualRoughness, s.occlusion), street = min(m.rgb / max(exposure, 1e-4), 5) * 1.5 * s.occlusion;   /* a film of water shows lights better than the sums say */ return (street - sky) * EnvironmentBRDFSpecular(b, f) * m.a * saturate(much * 1.4);
 }
 #endif

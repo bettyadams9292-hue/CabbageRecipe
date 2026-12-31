@@ -129,7 +129,7 @@ Shader "HardGraft/Vehicle"
                 InputData d2 = (InputData)0;
                 d2.positionWS = i.positionWS;
                 d2.positionCS = i.positionCS;
-                d2.normalWS = normalize(i.normalWS);
+                d2.normalWS = SafeNormalize(i.normalWS);
                 d2.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 d2.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 d2.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
@@ -209,7 +209,7 @@ Shader "HardGraft/Vehicle"
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 return o;
             }
-            half4 Frag(Varyings i) : SV_Target { return half4(PackNormalWSToTexture(normalize(i.normalWS)), 0); }
+            half4 Frag(Varyings i) : SV_Target { return half4(PackNormalWSToTexture(SafeNormalize(i.normalWS)), 0); }
             ENDHLSL
         }
     }

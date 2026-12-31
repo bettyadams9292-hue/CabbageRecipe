@@ -58,6 +58,9 @@ def tubeq(path, r, n=10, m='PLASTIC', **k): return sweep(path, round_(1.0, n), m
 def loft(secs, m='CABIN', caps=True): s = np.array(secs, float); h, w = s.shape[:2]; r = M(s.reshape(-1, 3), grid_faces(h, w, True), m); (r.f.extend([tuple(range(w))[::-1], tuple((h - 1) * w + i for i in range(w))]), r.m.extend([m, m])) if caps else 0; return tidy(r).out()
 def sheet(P, m='CABIN', uv=None): h, w = P.shape[:2]; return M(P.reshape(-1, 3), grid_faces(h, w), m, uv)
 def quad(c, right, up, w, h, m, uv=(0, 0, 1, 1)): c, right, up = [np.array(q, float) for q in (c, right, up)]; right /= np.linalg.norm(right); up /= np.linalg.norm(up); return M([c + right * a * w / 2 + up * b * h / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], m, [(uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3])])
+def mark(name, c, right, up, size, m='SYMBOL'):
+    """one of the switch symbols, printed at a place: right and up are how it reads"""
+    import symbols; right, up = np.array(right, float), np.array(up, float); q = quad(c, right, up, size, size, m, symbols.uv(name)); return q
 def cushion(half, top, m='SEAT', nx=12, nz=12, thick=.10, side=.35, bol=None, seams=()):
     """a stuffed shape: half width along x, length along z from 0 to `top`; its upper face raised by bol(u, v), its edges rolled under. u is -1 to 1 across, v 0 to 1 along"""
     U = np.linspace(-1, 1, nx + 1); V = np.linspace(0, 1, nz + 1); P = np.array([[(u * half(v), bol(u, v) - .035 * (max(abs(u) - .80, 0) / .20) ** 2 - .030 * (max(.10 - v, 0) / .10) ** 2 - .040 * (max(v - .90, 0) / .10) ** 2, v * top) for u in U] for v in V]); h, w = P.shape[:2]; f = grid_faces(h, w); V_ = [P.reshape(-1, 3)]; idx = np.arange(h * w).reshape(h, w); ring = np.r_[idx[0, :], idx[1:, -1], idx[-1, -2::-1], idx[-2:0:-1, 0]]; k = len(ring); c = P.reshape(-1, 3)[ring]; mid = np.array([0, 0, top / 2]); n = h * w; prev = ring

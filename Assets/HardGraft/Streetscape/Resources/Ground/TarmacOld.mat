@@ -46,6 +46,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Break: 0.35
+    - _Grown: 0
+    - _Kind: 2
     - _Smoothness: 0.12
     - _Spots: 1
     - _Vary: 0.24

@@ -1,0 +1,56 @@
+# Hard Graft: the fixed facts
+
+Look here before naming, writing or drawing anything a player can read or hear: signs, screens, badges, plates, posters, radio, street names. If it isn't here, look it up in the places below. If it isn't there either, ask Leeko. Don't make it up.
+
+## Where the truth is kept
+
+| What | Where |
+|---|---|
+| Anything Leeko has said | Wins over every file. Add it here the same day |
+| The 3D town: streets, parks, car parks, river, canal, railway | `Assets/HardGraft/Resources/World/town.bytes` (read it with `Tools/Vehicles/workshop/brack.py`) |
+| Districts, levels, bosses, side streets | `Assets/HardGraft/Resources/Data/levels.json` |
+| Shop names and signs in the 3D town | `Assets/HardGraft/Scripts/Game/Town/TownShopSigns.cs` |
+| The railway | `Docs/NETRO.md` |
+| How the world must look | `HARD_GRAFT_ASSET_LIBRARY/12_LICENCES_AND_DOCUMENTATION/HARD_GRAFT_STYLE_BIBLE.md` |
+| Everything from the original game: cars, bikes, brands, phone apps, songs, radio, property | the `street-fight-uk` repo: `src/property/catalogue.ts`, `src/property/carMods.ts`, `src/city/brands.ts`, `src/progress/phoneApps.ts`, `src/radio/library.ts`, `src/radio/clips.ts` |
+
+## Never changes
+
+- **Radio: Cali Labs FM 42.0, presented by DJ Kilowatt.** The only station in the game. It plays Leeko's songs, with their own titles and covers. (Leeko, 27 December 2026. The original game's files spell it "CaliLabs FM" and have no frequency.)
+- **The town is Brack.** It is made up. It looks like Tyneside, but nothing on a map, screen or road sign names Newcastle or any other real place.
+- **The railway is Netro.** Never the real Metro's name or badge.
+- **The last boss is Micky W.** He replaces Victor Hale (Leeko, 25 December 2026).
+- The game is by **Cali Labs**.
+- Names are parodies of our own. No real makes, badges or logos.
+- **Signs only where a real one would be** (Leeko, 31 December 2026). A business has one name on its own front. Houses never have a board. A block of flats has a small plate by its door.
+- **Boarded-up and derelict houses** are never lit and never have curtains or a working door (Leeko, 24 December 2026).
+
+## Cars
+
+**Makes from the original game:** Vauxford, Mintie, Fordley, Bavaria, Lotte, Kestrel, Kiyo, Range, Landmark, Ironhill, Hornet, Velocita.
+
+| Model | Kind |
+|---|---|
+| Vauxford Corvo 1.2 | hatchback, "first car of half the country" |
+| Mintie Pixie Cooper | hatchback |
+| Fordley Monarch | saloon, the minicab |
+| Bavaria Regent 520 | saloon |
+| Lotte Vixen S, Kestrel GT Roadster | sports |
+| Kiyo Tundra, Range Sovereign | SUV |
+| Landmark Warden 110, Ironhill Brute Pickup | 4x4 |
+| Hornet RS Evo, Velocita Phantom V12 | performance |
+
+- **Garage that sells cars and does the mods:** Arnold Shark, "New & used, finance arranged".
+- **Bikes and scooters:** Halfrauds.
+- **Cabs:** Duber.
+- **Mod names and prices** (paint, finish, alloys, tint, spoiler, kit, ride height, callipers, exhaust, plates, decals): `src/property/carMods.ts`. The new customisation system starts from these.
+- **Joke plates:** GR4 FTY, H4 RDG, B055 MAN, L4D 5, K1 NGS, CAL 1B, GRAFT 1, N1 CKED, DO5 H, R3 DLN.
+
+## The phone
+
+Messages, Maps, Surf, CaliStore, Settings, CaliLabs, Photos, Me, Duber, Jobs, Crew, Heat, Spliffify (music and the radio), CaliHome, Business.
+
+## Waiting for Leeko
+
+- The make and model name for Car 1, the family hatchback. It has none yet.
+- The tyre make moulded into the tyres (they say "MARRA GRIPWELL", which Claude made up).

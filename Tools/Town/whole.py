@@ -31,3 +31,12 @@ for (m, k), l in hit.items():
     w = W[m][k]; r = l[0][0] if sum(1 for (a, b), q in hit.items() if a == m and b != k and q[0][0] == l[0][0]) == 0 else room[m] + 1 + k; z = max(z for _, z in l); out.append(f'{m} f {r} {w[0]} {w[1]} {w[2]} {w[3]} {z:.3f} {z:.3f} {w[4]} {w[5]}'); done += 1
 for m, l in NEW.items(): out = [x for x in out if not x.startswith(m + ' f')] + [f'{m} f {i} {w[0]} {w[1]} {w[2]} {w[3]} {w[6]} {w[6]} {w[4]} {w[5]}' for i, w in enumerate(l)]
 open(F, 'w').write('\n'.join(x for x in out if x.strip()) + '\n'); print(done, 'windows; missing:', [(m, k) for m in W for k in range(len(W[m])) if (m, k) not in hit])
+
+# Whole sides made new: the deck flats' casements (a light over the top; the last figure is how much of the height the bottom one has), and the end walls of the
+# plain offices, whose glass was only ever painted on (r and l: the walls to the model's +x and -x, measured across as you face them).
+rows = [l for l in open(F).read().split('\n') if l.strip() and not l.startswith('4yptulcz f') and not l.startswith(('rl5wrk3s r', 'rl5wrk3s l'))]
+for i, (a, c, b, d) in enumerate([(-5.05, -3.985, 1.08, 2.33), (-1.345, -0.265, 1.08, 2.33), (2.225, 3.36, 1.08, 2.33), (5.67, 6.71, 1.05, 2.30), (-5.03, -3.985, 3.90, 5.115), (-1.33, -0.24, 3.90, 5.115), (2.29, 3.365, 3.90, 5.115), (5.555, 6.72, 3.90, 5.115)]): rows.append(f'4yptulcz f {i} {a} {b} {c} {d} 1.884 1.884 1 2 0.72')
+END = {'r': [(-3.45, -2.06, 8.985), (-7.30, -5.92, 8.955), (1.54, 2.91, 9.125), (-0.96, 0.46, 9.06)], 'l': [(-0.91, 0.58, 9.04), (4.07, 5.43, 9.115), (1.75, 3.14, 9.085), (-3.50, -2.04, 8.995)]}
+for s, l in END.items():
+    for i, (a, c, z) in enumerate(l): rows += [f'rl5wrk3s {s} {i} {a} 1.58 {c} 3.47 {z} {z} 1 2', f'rl5wrk3s {s} {i + 4} {a} 5.43 {c} 7.20 {z} {z} 1 2']
+open(F, 'w').write('\n'.join(rows) + '\n')

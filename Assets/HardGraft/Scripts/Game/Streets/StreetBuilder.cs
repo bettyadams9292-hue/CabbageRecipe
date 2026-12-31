@@ -1052,7 +1052,9 @@ namespace HardGraft.Game
             foreach (var u in units)
             {
                 // A terrace keeps one wash along the row; mixed rows vary house by house.
-                bool named = label.Length > 0 && TownPlan.ModelFix.Shop(u.e.id); if (named) fronts++; var go = PlaceUnit(u, same ? tint : TintFor(r, kind), look: named ? TownPlan.ShopFit.Of(ShopSigns.For(f.kind, label, f.colour)) : (TownPlan.ShopFit.Look?)null, say: u.cx == middle);
+                // The business the row is named for has the middle building, and any with one of its doors. The rest are other people's shops, each with its own name.
+                bool front = TownPlan.ModelFix.Shop(u.e.id), mine = u.cx == middle || kind == "precinct" || kind == "mall" || kind == "leisure" || kind == "stand"; if (!mine) foreach (var dx in doors) if (Mathf.Abs(dx - u.cx) < u.w / 2) mine = true;
+                bool named = label.Length > 0 && front && mine; if (label.Length > 0 && front) fronts++; var go = PlaceUnit(u, same ? tint : TintFor(r, kind), look: named ? TownPlan.ShopFit.Of(ShopSigns.For(f.kind, label, f.colour)) : (TownPlan.ShopFit.Look?)null, say: !named || u.cx == middle);
                 if (go != null) top = Mathf.Max(top, u.e.size.y);
             }
             foreach (var g in gaps) Passage(g.x, g.y, r);
@@ -1061,7 +1063,13 @@ namespace HardGraft.Game
             // A bank's ground floor carries its own name (BankFront): no second board over it.
             bool bank = false;
             foreach (var p in s.props) if (p.kind == "bank_front" && p.x > f.x0 && p.x < f.x1) bank = true;
-            if (label.Length > 0 && !bank && (fronts == 0 || fronts < units.Count))
+            // One name to a business. Homes never carry a board; a block of flats has a plate by its door, and so has a back or works door.
+            bool home = kind == "tower" || kind == "terrace" || kind == "semi" || kind == "house_front" || kind == "mansion" || kind == "garages" || kind == "rear", door = label == "STAFF ONLY" || label == "FIRE EXIT" || label == "NO ENTRY" || label == "PRIVATE" || label == "GOODS IN" || label == "CONDEMNED";
+            if (label.Length > 0 && !bank && fronts == 0 && (home || door))
+            {
+                float cx = doors.Count > 0 ? doors[0] : (f.x0 + f.x1) / 2; if (label != "back" && KeepBuilding(cx)) ShopSigns.Board(signs, label, door ? new Color(0.92f, 0.92f, 0.89f) : Hex("#20242c"), door ? new Color(0.55f, 0.08f, 0.08f) : Hex("#e8e2d4"), new Vector3(cx + 0.95f, 1.62f, -back - 0.05f), Mathf.Clamp(label.Length * 0.055f, 0.36f, 0.95f), 0.17f, 0.015f);
+            }
+            else if (label.Length > 0 && !bank && fronts == 0)
             {
                 var brand = ShopSigns.For(f.kind, label, f.colour);
                 float w = Mathf.Min(f.x1 - f.x0 - 0.8f, Mathf.Max(3.2f, label.Length * 0.36f));
@@ -1132,11 +1140,13 @@ namespace HardGraft.Game
             float top = 0;
             if (units.Count == 0) PlainBlock(f.x0, f.x1, 8f, Hex(r.Pick(s.profile.tints ?? Grit)) * 0.8f);
             else foreach (var g in GapsOf(units, f.x0, f.x1)) Passage(g.x, g.y, r);
-            var look = TownPlan.ShopFit.Of(brand); float middle = Middle(units); int fronts = 0; foreach (var u in units) if (TownPlan.ModelFix.Shop(u.e.id)) fronts++; bool own = units.Count > 0 && fronts == units.Count;   // every one has its own front, awning and name
+            var look = TownPlan.ShopFit.Of(brand); float middle = Middle(units); int fronts = 0; foreach (var u in units) if (TownPlan.ModelFix.Shop(u.e.id)) fronts++; bool own = fronts > 0; if (own) { float to = middle, near = 1e9f; foreach (var u in units) if (TownPlan.ModelFix.Shop(u.e.id) && Mathf.Abs(u.cx - middle) < near) { near = Mathf.Abs(u.cx - middle); to = u.cx; } middle = to; }   // a building with a front of its own carries the name: no second board over it
             foreach (var u in units)
             {
                 if (!KeepBuilding(u.cx)) continue;
-                PlaceUnit(u, tint, trade: brand.text, look: look, say: u.cx == middle);
+                // Two buildings at most to a business, and any with one of its doors; past that they're other people's shops.
+                bool mine = units.Count <= 2 || u.cx == middle || !TownPlan.ModelFix.Shop(u.e.id); if (!mine) foreach (var dx in doors) if (Mathf.Abs(dx - u.cx) < u.w / 2) mine = true;
+                if (mine) PlaceUnit(u, tint, trade: brand.text, look: look, say: u.cx == middle); else PlaceUnit(u, tint);
                 top = Mathf.Max(top, u.e.size.y);
 
             }

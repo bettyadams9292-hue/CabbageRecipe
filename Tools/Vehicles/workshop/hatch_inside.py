@@ -14,8 +14,12 @@ def seat(x, z, y=.475, name='Seat', lean=21, w=.255, rear=False):
         for s in (-1, 1): o = o + block(.018, .022, .24, .006, 'PLASTIC').at((s * w * .72, y - .195, .01)) + block(.028, .050, .20, .015, 'SEATTRIM' if False else 'CABIN').at((s * (w + .005), y - .10, .0))
         o = o + block(.012, .045, .010, .004, 'PLASTIC').at((-np.sign(x) * (w - .005), y + .005, -.17)) + block(.010, .014, .008, .003, 'BUCKLE').at((-np.sign(x) * (w - .005), y + .056, -.17))
     return o.at((x, 0, z)).part(name, pivot=(x, .28, z), sub=2)
-def belt_(s): 
-    p = smoothline([(s * .735, 1.10, -.315), (s * .715, .95, -.325), (s * .705, .62, -.335), (s * .700, .33, -.30)], 14); return sweep(p, sq(.0008, .023, .4, 8), 'BELT', up=(0, 0, 1)) + block(.012, .030, .022, .006, 'CABIN').at((s * .735, 1.10, -.318))
+def belt_(s):
+    """the front belt, on the middle pillar: out of its slot low down, up through the ring, back down to its anchor by the seat, the tongue parked on it"""
+    sec = sq(.0008, .023, .4, 8); ln = lambda *q: np.array([np.array(q[0]) + (np.array(q[1]) - np.array(q[0])) * t for t in np.linspace(0, 1, 10)]); o = sweep(ln((.6865, 1.108, -.243), (.7745, .560, -.243)), sec, 'BELT', up=(0, 0, 1)) + sweep(ln((.6825, 1.108, -.250), (.7120, .770, -.272)), sec, 'BELT', up=(0, 0, 1)) + sweep(ln((.7120, .770, -.272), (.7420, .375, -.300)), sec, 'BELT', up=(0, 0, 1))
+    T = rot(2, 9.5); o = o + block(.0050, .018, .034, .004, 'CABIN').at((.6860, 1.116, -.246), T) + block(.0075, .012, .012, .004, 'CABIN').at((.6955, 1.126, -.246), T) + block(.0026, .0055, .030, .002, 'CHROME').at((.6815, 1.106, -.247), T) + block(.0050, .016, .032, .004, 'CABIN').at((.7770, .552, -.243)) + block(.0016, .030, .021, .003, 'CHROME').at((.7105, .800, -.270)) + block(.0045, .016, .024, .004, 'CABIN').at((.7100, .826, -.268)) + block(.0040, .018, .020, .003, 'CABIN').at((.7440, .365, -.301))
+    return o if s > 0 else o.mirror()
+def facing_x(m, d): n = sum(np.cross(m.v[q[1]] - m.v[q[0]], m.v[q[2]] - m.v[q[0]])[0] for q in m.f); return m if n * d > 0 else m.flip()
 def dash():
     """a profile carried across the car: pad, driver's pod, decor line, vent line, knee roll"""
     xs = np.r_[np.linspace(-.735, .735, 43)]; secs = []; W = .735
@@ -26,6 +30,7 @@ def dash():
     P = np.array(secs); s = sheet(P, 'CABIN'); w = P.shape[1]
     for i, q in enumerate(s.f): j = i % (w - 1); s.m[i] = {9: 'TRIM', 10: 'TRIM', 11: 'TRIM', 13: 'GAP', 6: 'CABIN', 7: 'GLOSS' if abs((P[i // (w - 1), 0, 0]) - DX) < .22 else 'CABIN'}.get(j, 'PADDING' if j < 7 else 'CABIN')
     c = s.v.mean(0); q = s.f[20]; n = np.cross(s.v[q[1]] - s.v[q[0]], s.v[q[2]] - s.v[q[0]]); s = s if n[1] > 0 else s.flip(); o = s
+    for e_ in (0, -1): pr_ = P[e_]; n_ = len(pr_); c_ = pr_.mean(0) + [0, -.02, .02]; cap = M(np.vstack([pr_, c_[None]]), [(q_, (q_ + 1) % n_, n_) for q_ in range(n_)], 'CABIN'); o = o + facing_x(cap, 1 if e_ else -1)
     for i in range(3): o = o + sweep([(x, .7475 + i * .0072, .648 + .055 * (max(abs(x) - .60, 0) / .135)) for x in np.linspace(-.70, .70, 29)], sq(.007, .0014, .5, 8), 'GLOSS')         # the vent line's blades
     for x in (-.56, -.40, .12, -.08, .20, .57): o = o + block(.006, .012, .010, .002, 'TRIM').at((x, .755, .644))
     o = o + block(.055, .012, .006, .004, 'GLOSS').at((.02, .716, .616), rot(0, 8)); [None for _ in ()]
@@ -50,17 +55,17 @@ def build():
     add(dash().part('Dashboard', sub=1)); add(screens().part('Dashboard screens', parent='Dashboard', sub=0))
     w = U_.wheel(); add(w.at(HUB, TILT).part('Steering wheel', pivot=HUB, sub=1)); col = loft([[(a * k, b * k, z) for a, b in sq(.045, .05, .6, 14)] for k, z in ((.86, .036), (.97, .050), (1.0, .13), (1.02, .30))], 'CABIN')
     for s, m in ((-1, 'CABIN'), (1, 'CABIN')): col = col + tubeq([(s * .04, .012, .055), (s * .10, .016, .050), (s * .155, .022, .045)], [.0075, .008, .010], 8, m) + block(.012, .010, .007, .003, 'GLOSS').at((s * .158, .022, .045))
-    add(col.at(HUB, TILT).part('Steering column', sub=1))
+    add(col.at(HUB, TILT).part('Steering column', sub=1)); add(U_.wheel_marks().at(HUB, TILT).part('Steering wheel symbols', pivot=HUB, parent='Steering wheel', sub=0)); R8 = rot(0, 8); add(sum_([mark(n, np.array([x, .716, .611]) - R8 @ np.array([0, 0, .0043]), (1, 0, 0), R8 @ np.array([0, 1, 0]), .0112) for n, x in zip(('front', 'rear', 'hazard', 'recirc', 'lock'), np.linspace(-.022, .062, 5))]).part('Dashboard symbols', parent='Dashboard', sub=0))
     # pedals and footrest: accelerator on the right
     pd = M()
     for x, y, wd, ht in ((.455, .335, .024, .062), (.365, .365, .034, .028), (.275, .365, .030, .028)): pd = pd + block(wd, ht, .006, .004, 'RUBBER').at((x, y, .80), rot(0, 38)) + tubeq([(x, y + .02, .81), (x, y + .13, .87), (x, y + .24, .90)], .007, 6, 'METAL') + sum_([block(wd * .8, .0025, .002, .001, 'METAL').at(np.array([x, y, .80]) + rot(0, 38) @ np.array([0, d, -.007]), rot(0, 38)) for d in np.linspace(-ht * .7, ht * .7, 5 if ht > .04 else 3)])
     add((pd + block(.042, .11, .008, .005, 'CABIN').at((.185, .345, .84), rot(0, 40))).part('Pedals', sub=1))
     # middle console: tunnel, gear lever, parking brake switch, cups, armrest
     sec = lambda z, w0, w1, y: [(-w1, .25, z), (-w1, y * .6 + .1, z), (-w0 - .01, y - .012, z), (-w0 + .006, y, z), (0, y, z), (w0 - .006, y, z), (w0 + .01, y - .012, z), (w1, y * .6 + .1, z), (w1, .25, z), (0, .25, z)]; con = loft([sec(z, a, b, y) for z, a, b, y in ((.72, .075, .10, .60), (.62, .082, .105, .585), (.50, .085, .105, .535), (.38, .085, .105, .500), (.10, .085, .105, .492), (-.12, .085, .10, .492), (-.30, .080, .10, .488), (-.42, .078, .095, .47))], 'CABIN').at((0, 0, 0))
-    con = con + block(.066, .003, .125, .008, 'GLOSS').at((0, .5005, .30), rot(0, 4)) + sum_([block(.010, .004, .007, .002, 'CABIN').at((x, .5045, z)) for x in (-.045, .045) for z in (.36, .33, .30)]) + block(.012, .006, .016, .003, 'CABIN').at((-.045, .505, .235))
+    con = con + block(.066, .003, .125, .008, 'GLOSS').at((0, .5005, .30), rot(0, 4)) + sum_([block(.010, .004, .007, .002, 'CABIN').at((x, .5045, z)) for x in (-.045, .045) for z in (.36, .33, .30)]) + block(.012, .006, .016, .003, 'CABIN').at((-.045, .505, .235)); add((sum_([mark(n, (x, .50865, z), (1, 0, 0), (0, 0, 1), .0125) for n, x, z in (('stop', -.045, .36), ('grip', -.045, .33), ('hold', -.045, .30), ('mode', .045, .36), ('boot', .045, .33), ('lamps', .045, .30))]) + mark('park', (-.045, .51115, .235), (1, 0, 0), (0, 0, 1), .017)).part('Console symbols', parent='Centre console', sub=0))
     for z in (.105, .015): con = con + lathe([(.4935, .040), (.4985, .042), (.4995, .0405), (.4985, .038), (.43, .036), (.43, 0)], 24, 1, 'CABIN').at((0, 0, z)) + lathe([(.4988, .0385), (.500, .0415), (.5008, .0400)], 24, 1, 'CHROME').at((0, 0, z))
     con = con + cushion(lambda v: .078, .26, 'LEATHER', 8, 8, .045, bol=lambda u, v: .004).at((0, .560, -.40)); add(con.part('Centre console', sub=1))
-    gl = loft([[(a * k, y, b * k) for a, b in sq(.040, .050, .7, 14)] for k, y in ((1.05, .000), (.92, .012), (.62, .040), (.36, .068), (.24, .082))], 'LEATHER') + tubeq([(0, .07, 0), (0, .125, -.004)], .0065, 8, 'CHROME') + loft([[(a * k, y, b * k) for a, b in round_(.0225, 14)] for k, y in ((.45, .112), (.80, .122), (1.0, .142), (.98, .158), (.70, .170), (.30, .174))], 'LEATHER') + lathe([(.1746, .0), (.1746, .010)], 14, 1, 'TRIM'); gl.v = gl.v @ rot(0, 6).T; add(gl.at((.0, .503, .295)).part('Gear lever', pivot=(0, .49, .295), sub=1))
+    gl = loft([[(a * k, y, b * k) for a, b in sq(.040, .050, .7, 14)] for k, y in ((1.05, .000), (.92, .012), (.62, .040), (.36, .068), (.24, .082))], 'LEATHER') + tubeq([(0, .07, 0), (0, .125, -.004)], .0065, 8, 'CHROME') + loft([[(a * k, y, b * k) for a, b in round_(.0225, 14)] for k, y in ((.45, .112), (.80, .122), (1.0, .142), (.98, .158), (.70, .170), (.30, .174))], 'LEATHER') + lathe([(.1746, .0), (.1746, .010)], 14, 1, 'TRIM'); gl.v = gl.v @ rot(0, 6).T; add(gl.at((.0, .503, .295)).part('Gear lever', pivot=(0, .49, .295), sub=1)); K6 = rot(0, 6); add(mark('gears', np.array([0, .503, .295]) + K6 @ np.array([0, .1751, 0]), (1, 0, 0), K6 @ np.array([0, 0, 1]), .0165).part('Gear knob symbols', pivot=(0, .49, .295), parent='Gear lever', sub=0))
     add(U_.seat(DX, -.12, .475, 'Seat driver', inner=-1)); add(U_.seat(-DX, -.12, .475, 'Seat passenger', inner=1)); 
     for x, wd in ((-.415, .248), (0, .172), (.415, .248)): add(U_.seat(x, -.93, .515, 'Seat rear ' + {-1: 'L', 0: 'M', 1: 'R'}[int(np.sign(x))], 24, wd, True))
     add(belt_(1).part('Seat belt R', sub=1)); add(belt_(-1).part('Seat belt L', sub=1))
@@ -75,9 +80,9 @@ def build():
     add((block(.075, .012, .055, .008, 'LINING').at((0, 1.372, .06), rot(0, 6)) + block(.022, .004, .016, .003, 'REVERSE').at((.032, 1.358, .06), rot(0, 6)) + block(.022, .004, .016, .003, 'REVERSE').at((-.032, 1.358, .06), rot(0, 6))).part('Roof console', sub=1)); add(sills_().part('Sill trims R', sub=1)); add(sills_().mirror().part('Sill trims L', sub=1)); return P
 def sills_():
     """inside the door openings: carpet edge, plastic tread plate, the seal round the opening"""
-    zz = np.linspace(-1.02, .84, 30); sx = lambda z: float(B.SK.fx(z, .30)); g = np.array([[(.700, .232, z), (.722, .250, z), (.735, .318, z), (.748, .330, z), (.785, .328, z), (sx(z) - .050, .318, z), (sx(z) - .034, .300, z), (sx(z) - .026, .250, z)] for z in zz]); o = sheet(g, 'CABIN'); q = o.f[60]; n = np.cross(o.v[q[2]] - o.v[q[0]], o.v[q[3]] - o.v[q[1]]); o = o if n[1] > 0 else o.flip()
+    zz = np.linspace(-1.02, .84, 30); sx = lambda z: float(B.SK.fx(z, .30)); g = np.array([[(.700, .232, z), (.722, .250, z), (.735, .318, z), (.748, .330, z), (.775, .329, z), (sx(z) - .064, .327, z), (sx(z) - .058, .322, z), (sx(z) - .056, .300, z)] for z in zz]); o = sheet(g, 'CABIN'); q = o.f[60]; n = np.cross(o.v[q[2]] - o.v[q[0]], o.v[q[3]] - o.v[q[1]]); o = o if n[1] > 0 else o.flip()
     o = o + sum_([sweep([(x, .3318, z) for z in np.linspace(-.62, -.34, 6)], sq(.0016, .0014, .6, 6), 'TRIM') + sweep([(x, .3318, z) for z in np.linspace(.12, .62, 8)], sq(.0016, .0014, .6, 6), 'TRIM') for x in (.758, .768, .778)])
-    return o + sweep([(sx(z) - .046, .327, z) for z in zz], sq(.0065, .0085, .8, 8), 'RUBBER')
+    return o
 def step(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 if __name__ == '__main__':
     P = build(); print(len(P), sum(len(p.f) for p in P))

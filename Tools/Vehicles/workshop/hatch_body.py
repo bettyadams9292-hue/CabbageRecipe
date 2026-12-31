@@ -22,7 +22,7 @@ zr = lambda y: float(curve((.25, -.862), (.36, -.880), (.50, -.940), (.70, -1.05
 SILL = .285
 corner = lambda y: float(curve((.98, -1.934), (1.012, -1.895), (1.045, -1.850), (1.12, -1.800), (1.18, -1.750), (1.24, -1.700), (1.30, -1.655), (1.372, -1.594))(y))   # where the tailgate meets the back pillar
 # window opening
-wtop = lambda z: float(curve((-1.36, 1.300), (-1.20, 1.350), (-.90, 1.392), (-.50, 1.404), (-.15, 1.380), (.10, 1.318), (.35, 1.215), (.60, 1.085), (.80, .968))(z))
+wtop = lambda z: float(curve((-1.36, 1.300), (-1.20, 1.350), (-.90, 1.392), (-.50, 1.404), (-.15, 1.382), (.10, 1.322), (.35, 1.207), (.60, 1.060), (.74, .966), (.80, .930))(z))
 WR = [(-1.292, 1.047), (-1.345, 1.115), (-1.335, 1.200), (-1.240, 1.340)]                        # its back edge
 def door_rows(zl, zr_, cols, handle, rad=.016, rows=(4, 8, 9)):
     """rows run with the pressings: sill to the lower line, up to the crease, up to the waist"""
@@ -51,7 +51,6 @@ def build():
     # ---- doors
     hx = lambda z, a, b: (z - a) / (b - a)
     add(press(SK, [door_rows(zb, zd, cols(24, hx(K.handles[0][0], -.245, .79)), 0)], 'Door front R', pivot=S(.76, .60) - [.02, 0, 0])); add(press(SK, [door_rows(zr, zb, cols(22, hx(K.handles[1][0], -1.05, -.245)), 0)], 'Door rear R', pivot=S(-.265, .60) - [.02, 0, 0]))
-    jz = np.linspace(-.02, 1.02, 40); jy = np.linspace(SILL - .012, 1.0, 16); jn = np.array([[(0, min(y, belt(z) + .004), z) for z in (zr(max(y, SILL)) - .012 - .035 * (y > .76) + (zd(min(max(y, SILL), .95)) + .012 - zr(max(y, SILL)) + .012 + .035 * (y > .76)) * u for u in np.linspace(0, 1, 40))] for y in jy]); jx = SK.fx(jn[..., 2], jn[..., 1]); jn[..., 0] = jx; add(press(SK, [jn], 'Door aperture R', lift=-.024, fold=False, sub=1))
     # ---- the side of the body: sill, quarter, back pillar, roof rail, front pillar, all one pressing
     za, zc = wr + np.sqrt(R * R - (SILL - HUB) ** 2), wf - np.sqrt(R * R - (SILL - HUB) ** 2); bot = .208; z0, z1 = wr + np.sqrt(R * R - (bot - HUB) ** 2), wf - np.sqrt(R * R - (bot - HUB) ** 2)
     a_ = lay([S(za, SILL), S(zr(SILL), SILL)], 9); b_ = lay([S(zr(SILL), SILL), S(zd(SILL), SILL)], 34); c_ = lay([S(zd(SILL), SILL), S(zc, SILL)], 9); top = join(a_, b_, c_); base = lay([S(z0, bot), S(0, bot), S(z1, bot)], len(top) - 1); v = 4
@@ -61,16 +60,16 @@ def build():
     ql = lay([S(zr(y), y) for y in np.linspace(SILL, 1.047, 9)], hq); qr = join(lay([S(*J), S(-1.622, .705), S(*LT)], 10), lay([S(*LT), S(-1.800, .908), S(*LU)], hq - 10)); qt = lay([S(-1.292, 1.047), S(-1.46, 1.046), S(-1.68, 1.028), S(*LU)], nq); quarter = shoulder(arch, a_, qt, ql, qr, 16, 7)
     CT = (-1.590, 1.372); cl = lay([S(*q) for q in WR], 14); cr = lay([S(*LU)] + [S(corner(y), y) for y in (1.012, 1.045, 1.12, 1.18, 1.24, 1.30)] + [S(*CT)], 14); ct = lay([S(-1.240, 1.340), S(-1.42, 1.362), S(*CT)], nq); pillar = net(qt, ct, cl, cr)
     ditch = lambda z: float(curve((-1.62, .512), (-1.0, .552), (-.4, .562), (.0, .548), (.14, .535))(z)); RF = .135
-    d1 = lay([T(ditch(z), z) for z in np.linspace(-1.578, -1.235, 5)], nq); d2 = lay([T(ditch(z), z) for z in np.linspace(-1.235, RF, 9)], 22); a0 = T(ditch(RF), RF); scr = [a0, (.600, 1.290, .345), (.665, 1.160, .610), (.735, 1.020, .880), (.752, .985, .945)]; d3 = lay(scr, 20)
-    e4 = 4; ra = net(ct, d1[::-1] , lay([S(-1.240, 1.340), T(ditch(-1.235), -1.235)], e4), lay([S(*CT), T(ditch(-1.578), -1.578)], e4))
-    w1 = lay([S(-1.240, 1.340)] + [S(z, wtop(z)) for z in (-1.0, -.7, -.4, -.15, .05, .135)], 22); w2 = lay([S(.135, wtop(.135))] + [S(z, wtop(z)) for z in (.30, .45, .60, .72)] + [S(.800, .955)], 20)
-    m = lay([S(.135, wtop(.135)), a0], e4); rb = net(w1, d2, lay([S(-1.240, 1.340), T(ditch(-1.235), -1.235)], e4), m); rc = net(w2, d3, m, lay([S(.800, .955), (.800, .972, .885), (.752, .985, .945)], e4))
+    d1 = lay([T(ditch(z), z) for z in np.linspace(-1.578, -1.235, 5)], nq); d2 = lay([T(ditch(z), z) for z in np.linspace(-1.235, RF, 9)], 22); a0 = T(ditch(RF), RF); c0 = T(.603, .128); scr = [c0, T(.643, .35), T(.671, .56), T(.695, .76), T(.713, .955)]; d3 = lay(scr, 20)
+    e4 = 6; ra = net(ct, d1[::-1] , lay([S(-1.240, 1.340), T(ditch(-1.235), -1.235)], e4), lay([S(*CT), T(ditch(-1.578), -1.578)], e4))
+    w1 = lay([S(-1.240, 1.340)] + [S(z, wtop(z)) for z in (-1.0, -.7, -.4, -.15, .05, .135)], 22); w2 = lay([S(.135, wtop(.135))] + [S(z, wtop(z)) for z in (.30, .45, .60, .70)] + [S(.755, .957), S(.800, .925)], 20)
+    m1_ = lay([S(.135, wtop(.135)), c0], 3); m = join(m1_, lay([c0, a0], 3)); rb = net(w1, d2, lay([S(-1.240, 1.340), T(ditch(-1.235), -1.235)], e4), m); rc = net(w2, d3, m1_, lay([S(.800, .925), T(.782, .900), T(.755, .940), scr[-1]], 3)); L_['a0'] = a0
     add(press(SK, [sill] + quarter + [pillar, ra, rb, rc], 'Body side R', pivot=(0, 0, 0))); L_['trims'] = [pillar, ra, rb, rc]; L_['scr'] = scr
     # ---- wing
     TIP = np.array([.800, .770, 1.565]); fj = (wf + np.sqrt(R * R - (.555 - HUB) ** 2), .555); af = np.degrees(np.arctan2(fj[1] - HUB, fj[0] - wf)); nw = 30; wb = arc(wf, 180 - np.degrees(np.arcsin((SILL - HUB) / R)), af, nw + 16)
     shut = [S(.800, .905), T(.792, .885), T(.778, .985), T(.772, 1.15), T(.776, 1.33), SK.onto(TIP[None])[0][0]]; wt = lay(shut, nw); L_['shut'] = lay(shut[2:], 24); wl = lay([S(zd(y), y) for y in np.linspace(SILL, .905, 8)], 16); wrr = lay([S(*fj), S(1.570, .66), SK.onto(TIP[None])[0][0]], 16); add(press(SK, shoulder(wb, c_[::-1], wt, wl, wrr, 16, 6), 'Wing R'))
     # the corner at the foot of the front pillar, under the edges of the wing, the door and the pillar
-    add(press(SK, [net(lay([S(.768, .885), S(.800, .890), T(.784, .905), T(.768, 1.000)], 14), lay([S(.752, 1.000), S(.795, .968), (.795, .980, .885), (.742, .995, .955)], 14), lay([S(.768, .885), S(.752, 1.000)], 6), lay([T(.768, 1.000), (.742, .995, .955)], 6))], 'Pillar foot R', 'GLOSS', gap=0, deep=.006, lift=-.0075))
+    add(press(SK, [net(lay([S(.768, .885), S(.800, .890), T(.784, .905), T(.768, 1.000)], 14), lay([S(.752, .975), S(.795, .940), T(.765, .885), T(.703, .955)], 14), lay([S(.768, .885), S(.752, .975)], 6), lay([T(.768, 1.000), T(.703, .955)], 6))], 'Pillar foot R', 'GLOSS', gap=0, deep=.006, lift=-.0075))
     # ---- bonnet
     lt = [SK.onto(TIP[None])[0][0], E_(.715, .752, 1), E_(.60, .735, 1), E_(.44, .712, 1), E_(.22, .716, 1), E_(0, .720, 1)]; bf = lay(lt, 26)[::-1]; bc = lay([T(0, z) for z in (2.02, 1.8, 1.5, 1.25, 1.03)], 24); bc[0] = bf[0]; cw = lay([T(0, 1.03), T(.3, 1.022), T(.6, 1.004), T(.778, .985)], 26); bc[-1] = cw[0]; add(press(SK, [net(bf, cw, bc, L_['shut'][::-1])], 'Bonnet', mirror=True, pivot=(0, .95, 1.0), deep=.022)); L_['bonnet front'] = bf
     # ---- front bumper: round the intake
@@ -102,7 +101,7 @@ def build():
     for a, b, bars in (('front', 'Door front R', []), ('rear', 'Door rear R', [])):
         W = L_[a + ' window']; h, w = W.shape[:2]; g = 1; rim = [W[:g + 1], W[-g - 1:], W[g:h - g, :g + 1], W[g:h - g, -g - 1:]]; piv = [q for q in P if q.name == b][0].pivot
         add(press(SK, rim, b.replace(' R', '') + ' frame R', 'GLOSS', pivot=piv, parent=b, gap=.001, deep=.010, lift=-.001)); gl = W[g:h - g, g:w - g]; add(press(SK, [gl], b.replace(' R', '') + ' glass R', 'GLASS', pivot=piv, parent=b, gap=0, deep=.004, lift=-.0045))
-    sc = lay(scr, 20); wsb = lay([T(0, 1.035), T(.3, 1.028), T(.6, 1.005), sc[-1]], 24); wst = lay([T(0, .175), T(.25, .17), sc[0]], 24); wsm = lay([T(0, z) for z in (1.035, .8, .5, .175)], 20); W = net(wsb, wst, wsm, sc[::-1]); add(press(SK, [W], 'Windscreen', 'GLASS', mirror=True, gap=.003, deep=.005, lift=-.002)); L_['screen'] = W
+    sc = lay(scr, 20); wsb = lay([T(0, 1.035), T(.3, 1.028), T(.6, 1.005), sc[-1]], 24); wst = lay([T(0, .175), T(.25, .17), L_['a0'] + [0, 0, .003], sc[0]], 24); wsm = lay([T(0, z) for z in (1.035, .8, .5, .175)], 20); W = net(wsb, wst, wsm, sc[::-1]); add(press(SK, [W], 'Windscreen', 'GLASS', mirror=True, gap=.003, deep=.005, lift=-.002)); L_['screen'] = W
     add(press(SK, [net(g0, g1, mid(g0[0], g1[0], 12), gs)], 'Rear glass', 'GLASS', mirror=True, gap=.001, deep=.004, lift=-.003, pivot=(0, 1.36, -1.60), parent='Tailgate')); return P
 if __name__ == '__main__':
     P = build(); print(len(P), sum(len(p.f) for p in P)); [print(p.name, len(p.v), len(p.f), np.isnan(p.v).sum(), p.v.min(0).round(2), p.v.max(0).round(2)) for p in P]

@@ -14,7 +14,7 @@ namespace HardGraft.Render
     {
         const float Least = 0.04f;
         static readonly int Last = Shader.PropertyToID("_HGLast"), From = Shader.PropertyToID("_HGLastFrom"), On = Shader.PropertyToID("_HGLastOn"), Wet = Shader.PropertyToID("_HGWet");
-        static RenderTexture kept; static RTHandle handle; static Keep pass; static Camera whose; static Matrix4x4 seen; static bool any; static int frame;
+        static RenderTexture kept; static RTHandle handle; static Keep pass; static Material clean; static Camera whose; static Matrix4x4 seen; static bool any; static int frame;
 
         #if UNITY_EDITOR
         [UnityEditor.InitializeOnLoadMethod]
@@ -39,7 +39,8 @@ namespace HardGraft.Render
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
             {
                 var from = frameData.Get<UniversalResourceData>().activeColorTexture; if (!from.IsValid() || handle == null) return; var to = graph.ImportTexture(handle);
-                graph.AddBlitPass(from, to, Vector2.one, Vector2.zero, filterMode: RenderGraphUtils.BlitFilterMode.ClampBilinear, passName: "keep the picture for wet roads");
+                if (clean == null) { var sh = Resources.Load<Shader>("Look/Keep"); if (sh != null) clean = CoreUtils.CreateEngineMaterial(sh); } if (clean == null) return;
+                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(from, to, clean, 0), "keep the picture for wet roads");
             }
         }
     }

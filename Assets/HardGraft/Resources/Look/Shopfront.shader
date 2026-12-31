@@ -78,7 +78,7 @@ Shader "HardGraft/Shopfront"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half3 c = i.color, nt = half3(0, 0, 1); half alpha = 1;
-                float3 N = normalize(i.normalWS), T = i.tangentWS.xyz, B = cross(N, T) * i.tangentWS.w; float3 n = N; if (_Cull < 0.5 && !face) { N = -N; n = -n; } float3 at = i.positionWS; float away = distance(at, _WorldSpaceCameraPos);
+                float3 N = SafeNormalize(i.normalWS), T = i.tangentWS.xyz, B = cross(N, T) * i.tangentWS.w; float3 n = N; if (_Cull < 0.5 && !face) { N = -N; n = -n; } float3 at = i.positionWS; float away = distance(at, _WorldSpaceCameraPos);
                 half wear = _HGDistrictRect.z > 0 ? SAMPLE_TEXTURE2D_LOD(_HGDistrict, sampler_LinearClamp_HG, (at.xz - _HGDistrictRect.xy) * _HGDistrictRect.zw, 0).r : 0.4; half kept = saturate(wear * 0.8 + (i.own.x - 0.5) * 0.35) * 0.42;   /* shopkeepers paint and wash their fronts */
                 half up = saturate(N.y), wall = 1 - smoothstep(0.35, 0.75, abs(N.y)); float along = abs(N.x) > abs(N.z) ? at.z : at.x; float2 q = wall > 0.5 ? float2(along, at.y) : at.xz; float high = max(at.y - LandAt(at.xz), 0);
                 half big = Even(q / 9.0 + i.own.y).r, mid = Even(q / 2.1 + 0.37).g, fine = Even(q / 0.43).r, tiny = Even(q / 0.11).g;
@@ -187,7 +187,7 @@ Shader "HardGraft/Shopfront"
                 #if defined(_ALPHATEST_ON)
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a * _BaseColor.a - _Cutoff);
                 #endif
-                return half4(PackNormalWSToTexture(normalize(i.normalWS)), 0);
+                return half4(PackNormalWSToTexture(SafeNormalize(i.normalWS)), 0);
             }
             ENDHLSL
         }
