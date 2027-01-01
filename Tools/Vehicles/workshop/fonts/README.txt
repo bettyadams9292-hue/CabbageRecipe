@@ -1,0 +1,1 @@
+Display lettering for the labels. All from Google Fonts, free to use and pass on under the SIL Open Font Licence 1.1 (openfontlicense.org), except Luckiest Guy, Apache Licence 2.0. Not renamed or altered.

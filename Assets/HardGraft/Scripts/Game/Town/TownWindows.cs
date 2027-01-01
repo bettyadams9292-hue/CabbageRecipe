@@ -62,11 +62,13 @@ namespace HardGraft.Game.TownPlan
             foreach (var p in s.panes) { var r = Rect.MinMaxRect(p.u0, p.v0, p.u1, p.v1); var q = s.rooms[p.room]; s.rooms[p.room] = q.width < 0 ? r : Rect.MinMaxRect(Mathf.Min(q.xMin, r.xMin), Mathf.Min(q.yMin, r.yMin), Mathf.Max(q.xMax, r.xMax), Mathf.Max(q.yMax, r.yMax)); }
         }
         /// <summary>Every window of one side of a model, a rectangle for each room's, as you face it (across, up). Null if none were measured.</summary>
-        internal static List<Rect> Openings(string id, bool back) => Sides().TryGetValue(id + (back ? " b" : " f"), out var s) ? s.rooms : null;
+        /// <summary>A house that's been done up (ns068~3) has the same windows as it had before.</summary>
+        static string Plain(string id) { int at = id.IndexOf('~'); return at < 0 ? id : id.Substring(0, at); }
+        internal static List<Rect> Openings(string id, bool back) => Sides().TryGetValue(Plain(id) + (back ? " b" : " f"), out var s) ? s.rooms : null;
         /// <summary>How far out its furthest pane is (a bay's front), in the model's own measure.</summary>
-        internal static float Out(string id, bool back, int room) { float far = -99; if (Sides().TryGetValue(id + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) if (p.room == room) far = Mathf.Max(far, Mathf.Max(p.z0, p.z1)); return far; }
+        internal static float Out(string id, bool back, int room) { float far = -99; if (Sides().TryGetValue(Plain(id) + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) if (p.room == room) far = Mathf.Max(far, Mathf.Max(p.z0, p.z1)); return far; }
         /// <summary>Every pane of one side: its left and right edges as you face it (across, and how far out), its foot and head, and which window it belongs to.</summary>
-        internal static IEnumerable<(Vector2 a, Vector2 b, float lo, float hi, int room)> Panes(string id, bool back) { if (Sides().TryGetValue(id + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) yield return (new Vector2(p.u0, p.z0), new Vector2(p.u1, p.z1), p.v0, p.v1, p.room); }
+        internal static IEnumerable<(Vector2 a, Vector2 b, float lo, float hi, int room)> Panes(string id, bool back) { if (Sides().TryGetValue(Plain(id) + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) yield return (new Vector2(p.u0, p.z0), new Vector2(p.u1, p.z1), p.v0, p.v1, p.room); }
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 5) & 65535) / 65536f;
 
         /// <summary>Panes being put together into one mesh.</summary>

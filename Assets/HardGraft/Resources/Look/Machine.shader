@@ -117,6 +117,9 @@ Shader "HardGraft/Machine"
 
                 float3 n = N; { float3 r1 = cross(py, N), r2 = cross(N, px); float det = dot(px, r1); float3 slope = ((det < 0 ? -1.0 : 1.0) * (ddx_fine(rise) * r1 + ddy_fine(rise) * r2)) / max(abs(det), 1e-12); slope *= min(1, 0.55 / max(length(slope), 1e-4)); n = SafeNormalize(N - slope * close * (1 - soak * 0.4)); }
                 half open = lerp(0.16, 1, pow(saturate(light * 1.22), 0.75)); SurfaceData s = (SurfaceData)0; s.albedo = c; s.metallic = metal; s.smoothness = saturate(shine); s.occlusion = open; s.alpha = 1; s.clearCoatMask = coat; s.clearCoatSmoothness = .90;
+ 
+                // Indoors there's no sky for bright metal to show, and a looking glass shows a room: pale above, the walls round, the floor below.
+                if (_Indoor > 0.5) { if (k == 17) { half3 R = reflect(-SafeNormalize(GetWorldSpaceViewDir(i.at)), N); half3 room = lerp(half3(.30, .265, .22), half3(.56, .53, .47), smoothstep(-.45, .05, R.y)); room = lerp(room, half3(.74, .72, .66), smoothstep(.18, .55, R.y)); room *= 0.90 + 0.12 * Even(R.xz * 0.9 + R.y * 0.6).r; s.albedo = room; s.metallic = 0; s.smoothness = .80; s.clearCoatMask = 0; s.occlusion = 1; } else if (metal > .5) { s.metallic = metal * .38; s.albedo = saturate(c * 1.05 + .03); } }
                 if (k == 15 || k == 8) s.emission = c * 0.05;
                 InputData d = (InputData)0; d.positionWS = i.at; d.positionCS = i.positionCS; d.normalWS = n; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.at); d.shadowCoord = TransformWorldToShadowCoord(i.at); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS); d.bakedGI = SampleSH(n); d.shadowMask = half4(1, 1, 1, 1); d.preExposureMultiplier = GetPreExposureMultiplier();
                 half4 o = UniversalFragmentPBR(d, s); o.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(o.rgb, i.positionCS)); return half4(o.rgb, 1);

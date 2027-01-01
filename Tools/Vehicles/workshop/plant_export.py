@@ -25,9 +25,9 @@ def light(P, keep, samples=40, dist=.55):
     for q_ in bpy.data.objects: q_.hide_render = q_ not in (o, go); q_.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active = o; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.render.bake.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='AO'); c = np.zeros(len(t) * 12, np.float32); ca.data.foreach_get('color', c); c = c.reshape(-1, 3, 4)[:, ::-1, 0]; full = np.ones((len(inv), 3)); full[good] = c; out = np.ones(len(P)); out[keep] = full.ravel(); [bpy.data.objects.remove(x) for x in (o, go)]; return out
 def write(id, Y, size=None, levels=(1, .42, .14, .035, .010), tint=None):
-    P, N, S, U, K, per = gather(Y); indoor = id.split('.')[0] in ('it', 'fit', 'furn', 'home'); stock = id.startswith(('it.', 'home.')); dd = np.where(np.isin(S, ('DECAL',) if stock else ('DECAL', 'POSTER', 'CLOTH')))[0]; dt = (dd[:, None] * 3 + [0, 2, 1]).ravel(); P, N, U, S, K = np.vstack([P, P[dt]]), np.vstack([N, -N[dt]]), np.vstack([U, U[dt]]), np.r_[S, S[dd]], np.r_[K, K[dd]]; T = len(S); print(T, 'triangles'); gl = np.isin(S, ('GLASS', 'CLEAR')); dec = np.isin(S, ('DECAL', 'POSTER', 'CLOTH')); solid = np.repeat(~gl & ~dec, 3); ao = light(P, solid | np.repeat(np.isin(S, ('POSTER', 'CLOTH')), 3) if indoor else solid); ed = edges(P, N, S, K); ed[~solid] = 0
+    P, N, S, U, K, per = gather(Y); indoor = id.split('.')[0] in ('it', 'fit', 'furn', 'home', 'trade'); stock = id.startswith(('it.', 'home.', 'trade.')); dd = np.where(np.isin(S, ('DECAL',) if stock else ('DECAL', 'POSTER', 'CLOTH')))[0]; dt = (dd[:, None] * 3 + [0, 2, 1]).ravel(); P, N, U, S, K = np.vstack([P, P[dt]]), np.vstack([N, -N[dt]]), np.vstack([U, U[dt]]), np.r_[S, S[dd]], np.r_[K, K[dd]]; T = len(S); print(T, 'triangles'); gl = np.isin(S, ('GLASS', 'CLEAR')); dec = np.isin(S, ('DECAL', 'POSTER', 'CLOTH')); solid = np.repeat(~gl & ~dec, 3); ao = light(P, solid | np.repeat(np.isin(S, ('POSTER', 'CLOTH')), 3) if indoor else solid); ed = edges(P, N, S, K); ed[~solid] = 0
     so = np.array([yard.SORTS.index(s) if s in yard.SORTS else {'GLASS': 0, 'CLEAR': 1}[s] if s in ('GLASS', 'CLEAR') else yard.SORTS.index(s.split(':')[0]) for s in S]); tc = {**yard.LIKE, **(tint or {})}; col = np.array([tc.get(s, tc.get(s.split(':')[0], (.5, .5, .5))) if ':' not in s or s in tc else tuple(float(x) for x in s.split(':')[1].split(',')) for s in S]); col = np.repeat(col, 3, 0); pr = np.repeat(np.isin(S, ('POSTER', 'CLOTH')), 3); col[pr] = np.clip(ao[pr], 0, 1)[:, None] if indoor else col[pr]; so = np.repeat(so, 3); uv = np.where(np.repeat(dec, 3)[:, None] | np.isin(np.repeat(S, 3), ('SCREEN',))[:, None], U, np.c_[ao, ed])
-    F = np.c_[P, N, np.clip(col, 0, 1) ** (1 / 2.2), so / 255., uv]; key = np.round(np.c_[P * 4000, N * 60, col * 255, so, np.where(np.repeat(dec, 3)[:, None], U * 4096, np.c_[ao * 24, ed * 2])]).astype(np.int64); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1).astype(np.uint32); V_ = F[first]
+    F = np.c_[P, N, np.clip(col, 0, 1) ** (1 / 2.2), so / 255., uv]; small = min(1, float(np.linalg.norm(P.max(0) - P.min(0)))) if indoor else 1; key = np.round(np.c_[P * (4000 if small > .12 else 40000), N * 60, col * 255, so, np.where(np.repeat(dec, 3)[:, None], U * 4096, np.c_[ao * 24, ed * 2])]).astype(np.int64); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1).astype(np.uint32); V_ = F[first]
     def sets(mask):
         idx = inv[np.repeat(mask, 3)]; out = []
         if not len(idx): return [idx] * len(levels)
@@ -36,8 +36,8 @@ def write(id, Y, size=None, levels=(1, .42, .14, .035, .010), tint=None):
         big = np.array([ext[k] for k in part]); dc = np.isin(S[mask], ('DECAL', 'POSTER', 'CLOTH')); attr = np.c_[V_[:, 3:6] * .35, V_[:, 6:9] * .6, V_[:, 9:10] * 40].astype(np.float32).copy(order='C')
         for l, share in enumerate(levels):
             if l == 0: out.append(mo_order(idx, len(V_))); continue
-            least = (0, .035, .10, .30, .8)[l]; k = (big > least) & (~dc | (l < 4) | stock); src = tri[k & ~dc].ravel().astype(np.uint32).copy(); want = int(len(tri) * share) * 3; dst = np.zeros_like(src); n = len(src)
-            if n > want: n = simplify(dst, src, pos, attr, want, (0, .004, .015, .05, .15)[l])
+            least = (0, .035, .10, .30, .8)[l] * small; k = (big > least) & (~dc | (l < 4) | stock); src = tri[k & ~dc].ravel().astype(np.uint32).copy(); want = int(len(tri) * share) * 3; dst = np.zeros_like(src); n = len(src)
+            if n > want: n = simplify(dst, src, pos, attr, want, ((0, .0012, .005, .018, .06) if indoor else (0, .004, .015, .05, .15))[l])
             else: dst = src
             res = dst[:n]
             if n > want * 1.35 and l >= 2:   # many small separate pieces won't thin politely: then just as few as asked, near enough from there
@@ -57,7 +57,7 @@ def mo_order(idx, n): idx = np.ascontiguousarray(idx, np.uint32); d = np.zeros_l
 def fresh(name): bpy.ops.wm.read_factory_settings(use_empty=True); Y = yard.Yard(name); Y.mats = Any(); return Y
 if __name__ == '__main__':
     plant_decals.sheet()
-    import sitekit, shells, plant3, fittings, goods, sheds, home; sitekit.MAKES.update({**shells.MAKES, **plant3.MAKES, **fittings.MAKES, **goods.MAKES, **sheds.MAKES, **home.MAKES})
+    import sitekit, shells, plant3, fittings, goods, sheds, home, trade, trade2; sitekit.MAKES.update({**shells.MAKES, **plant3.MAKES, **fittings.MAKES, **goods.MAKES, **sheds.MAKES, **home.MAKES, **trade.MAKES, **trade2.MAKES})
     for who in sys.argv[1:]:
         if who in sitekit.MAKES: Y = fresh(who); sitekit.MAKES[who](Y); per = write(who, Y)
         else: Y = fresh(who); importlib.import_module(who).build(Y); per = write(who, Y); print(per.most_common(22))
