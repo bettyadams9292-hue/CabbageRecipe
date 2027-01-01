@@ -125,3 +125,16 @@ Made by `Tools/Buildings/public.py` (`home.prefab` by `variants.py`). Stood by t
 
 ## Rejected
 - Offices, first back (31 Dec): one door and no windows, which no real building has. Redone from references.
+
+## Works units (1 January 2027)
+Made by `Tools/Buildings/works.py`, put on the plan by the `swap` lines in `Resources/World/estates.txt`. They replace the 122 units that were drawn by code. Every one has shutters and doors that open and a room behind them; the firm's name is the plot's own.
+
+| Model | Size | What it is | Taken from |
+|---|---|---|---|
+| `unit.a1` to `a3` | 13 x 9.5 m | Starter unit of the eighties: brick to 1.9 m, profiled sheet over, one 3.1 m shutter, rooflights | Agents' particulars for starter units on Team Valley: brick and block to about 1.8 m, 4 m eaves, 3 x 3 m shutter |
+| `unit.b1` to `b3` | 13 x 9.5 m | Nursery factory of the thirties: brick, flat roof, glass lantern, long steel windows, streamlined doorway | Sitelines record of the Team Valley nursery factories (HER 7631) |
+| `unit.c1` to `c3` | 13 x 9.5 m | Backstreet workshop: two brick gables, round vents, cement sheet roofs | General knowledge of the type; no single building |
+| `shed.a1` to `a3` | 22 x 16 m | Steel portal factory, gable to the road, two 4.8 m shutters, two floors of office in the corner | Agents' particulars, Team Valley: 6 m eaves, 3.5 x 4.8 m shutters, brick to 2 m |
+| `shed.b1` to `b3` | 22 x 16 m | Engineering works with a saw-toothed north-light roof | General knowledge of the type |
+| `shed.c1` to `c3` | 22 x 16 m | Sixties factory: two-storey office front with banded windows and a hall behind | Particulars of a 1960s Team Valley factory with brick infill and cement cladding |
+| `shed.d1` to `d3` | 22 x 16 m | This century's: flat panels, level parapet, glazed corner | Agents' particulars for recent trade units |

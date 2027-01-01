@@ -35,4 +35,5 @@ swap | xxjwcyov | office.slab | 34 | * | offices
 swap | xxjwcyov | bank.a bank.b | 34 | * | highstreet
 swap | rl5wrk3s | office.glass office.concrete office.concrete | 60 | * | *
 swap | shed | retail.a retail.b retail.c retail.d retail.e | 100 | Bypass Trade Park,Enterprise Way | *
-swap | unit | trade.a trade.b | 45 | * | *
+swap | shed | shed.a1 shed.a2 shed.a3 shed.b1 shed.b2 shed.b3 shed.c1 shed.c2 shed.c3 shed.d1 shed.d2 shed.d3 | 100 | * | *
+swap | unit | unit.a1 unit.a2 unit.a3 unit.b1 unit.b2 unit.b3 unit.c1 unit.c2 unit.c3 trade.a trade.b | 100 | * | *

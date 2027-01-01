@@ -26,7 +26,7 @@ Shader "HardGraft/LitWindow"
             #define unity_SpecCube0 _HGSky
             #define unity_SpecCube0_HDR _HGSkyPower
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            float4 _HGHome, _HGHomeSize; float _HGWindows, _HGCurtains, _HGWet, _HGRain;   // how many rooms have the light on, and how many households have drawn their curtains, 0 to 1
+            float4 _HGHomes[8], _HGHomeSizes[8]; int _HGHomeCount; float _HGWindows, _HGCurtains, _HGWet, _HGRain;   // how many rooms have the light on, and how many households have drawn their curtains, 0 to 1
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 uv : TEXCOORD0; float4 room : TEXCOORD1; float4 glass : TEXCOORD2; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 uv : TEXCOORD0; float3 at : TEXCOORD1; nointerpolation float3 n : TEXCOORD2; nointerpolation float4 room : TEXCOORD3; nointerpolation float4 glass : TEXCOORD4; };
@@ -47,7 +47,7 @@ Shader "HardGraft/LitWindow"
             {
                 Varyings o = (Varyings)0; o.at = TransformObjectToWorld(i.positionOS.xyz); bool gone = (i.room.z > 0.5 && i.room.z < 1.5 && i.room.x >= _HGWindows) || distance(o.at, _WorldSpaceCameraPos) > 290;
                 // A house with a real room in it (Town/Doorways.cs): its downstairs panes step aside. The woodwork stays.
-                if (_HGHomeSize.w > 0.5 && (i.room.z < 8.5 || i.room.x < -1.5)) { float2 d = o.at.xz - _HGHome.xy; float2 l = float2(d.x * _HGHome.z - d.y * _HGHome.w, d.x * _HGHome.w + d.y * _HGHome.z); gone = gone || (abs(l.x) < _HGHomeSize.x && abs(l.y) < _HGHomeSize.y && o.at.y < _HGHomeSize.z); }
+                if (i.room.z < 8.5 || i.room.x < -1.5) for (int h_ = 0; h_ < _HGHomeCount; h_++) { float4 c_ = _HGHomes[h_], s_ = _HGHomeSizes[h_]; float2 d = o.at.xz - c_.xy; float2 l = float2(d.x * c_.z - d.y * c_.w, d.x * c_.w + d.y * c_.z); gone = gone || (abs(l.x) < s_.x && abs(l.y) < s_.y && o.at.y < s_.z); }
                 o.positionCS = gone ? asfloat(0x7FC00000).xxxx : TransformWorldToHClip(o.at);   /* not a number: the whole pane goes, never one corner of it dragged across the view */ o.n = normalize(TransformObjectToWorldNormal(i.normalOS)); o.uv = i.uv; o.room = i.room; o.glass = i.glass; return o;
             }
 
@@ -143,7 +143,7 @@ Shader "HardGraft/LitWindow"
                 }
                 // Daylight comes from the window and dies away into the room; corners and the undersides of things stay dark. The sun lies in a patch where it gets in.
                 half reach = 1 / (1 + 0.28 * q.z * q.z) * (0.45 + 0.75 * saturate(size.x * size.y / 2.2)), toward = 0.55 + 0.45 * saturate(-nn.z * 0.9 + max(nn.y, 0) * 0.6 + 0.25), tuck = saturate(0.45 + 2.2 * min(q.y, 0.25)) * saturate(0.55 + 1.8 * min(hw - abs(q.x), 0.25)) * saturate(0.55 + 1.8 * min(deep - q.z, 0.25)); if (t == ty || nn.y > 0.5) tuck = saturate(0.55 + 1.8 * min(hw - abs(q.x), 0.25));
-                half3 inside = wall * day * (reach * 0.62 + 0.055) * toward * tuck * 1.9; float3 Ls = float3(dot(sun.direction, right), sun.direction.y, -dot(sun.direction, n)); if (Ls.z < -0.05) { float2 h = (q.xy - Ls.xy / Ls.z * q.z - origin) / size + float2(0.5, 0); half2 inn = smoothstep(0, 0.03, h) * smoothstep(0, 0.03, 1 - h); inside += wall * sun.color * (inn.x * inn.y * saturate(dot(nn, Ls)) * 0.55 * sun.shadowAttenuation * step(0.004, q.z) * (1 - 0.7 * Line(h.y * 2, 0.03))); }
+                half3 inside = wall * day * (reach * 0.66 + 0.075) * toward * tuck * 2.5; float3 Ls = float3(dot(sun.direction, right), sun.direction.y, -dot(sun.direction, n)); if (Ls.z < -0.05) { float2 h = (q.xy - Ls.xy / Ls.z * q.z - origin) / size + float2(0.5, 0); half2 inn = smoothstep(0, 0.03, h) * smoothstep(0, 0.03, 1 - h); inside += wall * sun.color * (inn.x * inn.y * saturate(dot(nn, Ls)) * 0.55 * sun.shadowAttenuation * step(0.004, q.z) * (1 - 0.7 * Line(h.y * 2, 0.03))); }
                 // Lit: the bulb in its shade, or now and then only the telly.
                 bool telly = lit && front_ && frac(k * 733.9) < 0.16; if (telly) lamp = half3(0.28, 0.42, 0.85) * (0.45 + 0.75 * Soft(float2(_Time.y * 1.9, k * 80)));
                 if (lit) { float3 bulb = float3(0, tall - 0.55, deep * 0.5) - q; half fall = 1.7 / (0.8 + dot(bulb, bulb) * 0.42); inside += wall * lamp * fall * (0.40 + 0.60 * saturate(dot(normalize(bulb), nn))) * tuck; }
@@ -156,7 +156,8 @@ Shader "HardGraft/LitWindow"
                     // Every household draws them in its own time as it gets dark; one in twelve never bothers, one in twelve never opens them. A few leave a chink.
                     float mind = frac(k * 457.7); half drawing = mind > 0.92 || bath || hall ? 0 : mind < 0.08 ? 1 : saturate((_HGCurtains - mind * 0.72) * 5); drawing = drawing * drawing * (3 - 2 * drawing); half shut = lerp(0.09 + 0.10 * r3, r4 < 0.25 ? 0.488 : 0.53, drawing); half edge = min(uv.x + 0.02 * r4, 1 - uv.x), hang = shut + 0.012 * sin(uv.y * 9 + k * 30);
                     if (bath || hall) cloth = 0; else if (r1 < 0.72 && !kitchen) cloth = 1 - smoothstep(hang - 0.004, hang + 0.004, edge); else if (r1 < 0.90 || kitchen) { half drop = lerp(0.10 + 0.35 * r3, 1.02, drawing), slat = r4 < 0.5 ? 0.72 + 0.28 * step(0.3, frac(uv.y * size.y * 22)) : 1; cloth = step(1 - drop, uv.y); dye = (r2 < 0.5 ? half3(0.72, 0.70, 0.66) : half3(0.46, 0.42, 0.36)) * slat; fold = 0.8; }
-                    if (r4 > 0.55 && r1 < 0.80 && !bath && !hall && !kitchen) { half low = r4 > 0.75 ? 1.1 : 0.52; veil = smoothstep(low + 0.004, low - 0.004, uv.y) * (0.50 + 0.22 * fold); }
+                    // Nets: to the middle of the window in one house in five, all the way up in one in twenty; gathered, lacy along the foot, and you can still see there's a room behind them.
+                    if (r4 > 0.74 && r1 < 0.80 && !bath && !hall && !kitchen) { half low = r4 > 0.95 ? 1.1 : 0.50; half tuckt = 0.5 + 0.5 * sin(uv.x * size.x * 74 + sin(uv.y * 3 + k * 20)); float2 lc = uv * size * float2(16, 16); half lace = 1 - 0.30 * smoothstep(0.34, 0.22, length(frac(lc) - 0.5)) * step(uv.y, 0.16); veil = smoothstep(low + 0.004, low - 0.004, uv.y) * (0.26 + 0.34 * tuckt) * lace; }
                 }
                 else if (office) { half drop = r1 < 0.5 ? 0.12 + r3 * 0.6 : 0; cloth = step(1 - drop, uv.y) * step(0.28, frac(uv.y * size.y * 20)); dye = half3(0.62, 0.63, 0.62); fold = 0.8; }
                 if (home && r3 > 0.72) { float2 pr = uv * size * 7 + k * 3; pr.x += 0.5 * fmod(floor(pr.y), 2); pr = frac(pr) - 0.5; dye *= 1 - 0.10 * smoothstep(0.02, -0.06, length(pr) - 0.26 - 0.10 * sin(atan2(pr.y, pr.x) * 5)); } front = dye * (0.45 + 0.65 * fold) * day * 0.50 * (0.65 + 0.35 * uv.y); if (lit) front += dye * lamp * (0.55 + 0.7 * fold) * 1.15 * lerp(0.75, 1.1, uv.y);

@@ -20,7 +20,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The Lord's house has no strip lights in it, nor anybody's curtains.</summary>
         public static bool Dim(string model) => model != null && model.StartsWith("church.");
         /// <summary>Built since plastic and aluminium: dark grey frames, not white wood.</summary>
-        public static bool Modern(string model) => model is "office.glass" or "flats.river.a" or "flats.river.b" or "health.centre" or "shop.super" || model != null && (model.StartsWith("retail.") || model.StartsWith("flats.store"));
+        public static bool Modern(string model) => model is "office.glass" or "flats.river.a" or "flats.river.b" or "health.centre" or "shop.super" || model != null && (model.StartsWith("shed.a") || model.StartsWith("shed.d") || model.StartsWith("unit.a") || model.StartsWith("retail.") || model.StartsWith("flats.store"));
 
         static System.Collections.Generic.Dictionary<string, int> doneUp;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { doneUp = null; signs = null; }
@@ -50,8 +50,27 @@ namespace HardGraft.Game.TownPlan
         public static bool Sign(TownData.Plot p, string id, Transform parent, System.Func<int, string> office, System.Func<int, string> firm)
         {
             Read(); if (!signs.TryGetValue(id, out var all)) return false; var j = new Joinery();
-            foreach (var w in all) { if (w.text == "*door") continue; string text = w.text == "*office" ? office(0) : w.text.StartsWith("*firm") ? firm(w.text[5] - '0') : w.text; if (!string.IsNullOrEmpty(text)) Letters.Write(j, w.face, text, -w.at.x, w.at.y, w.at.z, w.cap, Mathf.Clamp(w.cap * 0.12f, 0.02f, 0.09f), w.room, w.ink, Color.Lerp(w.ink, Color.black, 0.45f), w.glow); }
+            foreach (var w in all) { if (w.text == "*door") continue; if (w.text.StartsWith("*board")) { Board(j, TownShopSigns.FirmBoard(p, w.text[6] - '0'), w.at, w.cap, w.room); continue; } var logo = Logos.Find(w.text); if (logo != null) { float tall = Mathf.Min(w.cap * 2.3f, w.room * 0.96f / logo.box.width); Logos.Draw(j, logo, -w.at.x, w.at.y - tall / 2, w.at.z, tall, logo.dressed ? logo.bg : Color.grey, 1, Mathf.Max(1, tall * 0.9f), 0); continue; } string text = w.text == "*office" ? office(0) : w.text.StartsWith("*firm") ? firm(w.text[5] - '0') : w.text; if (!string.IsNullOrEmpty(text)) Letters.Write(j, w.face, text, -w.at.x, w.at.y, w.at.z, w.cap, Mathf.Clamp(w.cap * 0.12f, 0.02f, 0.09f), w.room, w.ink, Color.Lerp(w.ink, Color.black, 0.45f), w.glow); }
             var go = j.Finish("name on the building", parent, false); if (go == null) return false; go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw, 0)); return true;
+        }
+
+        /// <summary>A firm's own board, designed in Tools/Signs/firms.py: a folded tray, a light box, slats or a painted panel, the size its logo wants, on brackets off the wall.</summary>
+        static void Board(Joinery j, Logos.Logo l, Vector3 at, float high, float room)
+        {
+            if (l == null) return; float tall = Mathf.Min(high * 0.80f, (room - 0.30f) / l.box.width), w = Mathf.Min(room, l.box.width * tall + 0.34f) / 2, h = Mathf.Min(high, tall / 0.80f) / 2, u = -at.x, y = at.y, z = at.z + 0.13f; var steel = new Color(0.62f, 0.63f, 0.64f); float a = u - w, b = u + w;
+            switch (l.board)
+            {
+                case Logos.Logo.Lightbox: j.Ink(steel, 0.55f); j.Box(a, b, y - h, y + h, at.z, z - 0.006f, 0.010f); j.Ink(l.bg, 0.62f, 0.30f); j.Box(a + 0.03f, b - 0.03f, y - h + 0.03f, y + h - 0.03f, at.z, z, 0.003f); break;
+                case Logos.Logo.Slats:
+                    // Boards fixed side to side with a shadow between each, in the firm's own colour.
+                    j.Ink(Color.Lerp(l.bg, Color.black, 0.75f), 0.3f); j.Box(a, b, y - h, y + h, at.z, z - 0.03f, 0.006f); int n = Mathf.Max(3, Mathf.RoundToInt(h * 2 / 0.19f)); for (int i = 0; i < n; i++) { float y0 = Mathf.Lerp(y - h, y + h, i / (float)n), y1 = Mathf.Lerp(y - h, y + h, (i + 1f) / n); j.Ink(Color.Lerp(l.bg, Color.black, (i * 37 % 5) * 0.018f), 0.35f); j.Box(a + 0.004f, b - 0.004f, y0 + 0.006f, y1 - 0.006f, at.z, z, 0.006f); } break;
+                case Logos.Logo.Painted:
+                    j.Ink(Color.Lerp(l.bg, Color.black, 0.25f), 0.45f); j.Box(a - 0.04f, b + 0.04f, y - h - 0.04f, y + h + 0.04f, at.z, z - 0.02f, 0.02f); j.Ink(l.bg, 0.45f); j.Box(a, b, y - h, y + h, at.z, z, 0.008f); j.Ink(l.accent, 0.5f); { const float m = 0.045f, t = 0.012f; j.Box(a + m, b - m, y - h + m, y - h + m + t, z - 0.01f, z + 0.002f, 0.001f); j.Box(a + m, b - m, y + h - m - t, y + h - m, z - 0.01f, z + 0.002f, 0.001f); j.Box(a + m, a + m + t, y - h + m, y + h - m, z - 0.01f, z + 0.002f, 0.001f); j.Box(b - m - t, b - m, y - h + m, y + h - m, z - 0.01f, z + 0.002f, 0.001f); } break;
+                default: j.Ink(l.bg, 0.5f, 0.05f); j.Box(a, b, y - h, y + h, at.z, z, 0.012f); j.Ink(Color.Lerp(l.bg, l.accent, 0.8f), 0.5f); j.Box(a, b, y - h, y - h + 0.03f, at.z, z + 0.004f, 0.003f); break;
+            }
+            Logos.Draw(j, l, u, y - tall / 2, z, tall, l.bg, 1, Mathf.Max(1, tall));
+            // Lamps on arms along the top, for the painted ones.
+            if (l.board == Logos.Logo.Painted) { int k = Mathf.Max(2, Mathf.RoundToInt(w * 2 / 1.9f)); for (int i = 0; i < k; i++) { float x = Mathf.Lerp(a, b, (i + 0.5f) / k); j.Ink(new Color(0.05f, 0.05f, 0.055f), 0.5f); j.Box(x - 0.012f, x + 0.012f, y + h + 0.08f, y + h + 0.10f, at.z, at.z + 0.48f, 0.004f); j.Lathe(x, y + h - 0.06f, at.z + 0.48f, 10, 0.095f, 0, 0.085f, 0.03f, 0.03f, 0.10f, 0.012f, 0.17f, 0, 0.17f); } }
         }
 
         public static void Place(TownData d, byte[] wild)

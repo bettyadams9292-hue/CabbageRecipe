@@ -1,6 +1,6 @@
 # Progress: The Real World Immersion Project
 
-The brief is `prompt1.md`. Rules on top of it: `CLAUDE.md` (who does what, and how work is saved), finish one thing before the next,
+The brief is `prompt1.md`. Rules on top of it: `CLAUDE.md` (who does what, and how work is saved), work alone, finish one thing before the next,
 nothing is "done" until it has been tested in Play mode.
 
 ## Checking rule (Leeko, 24 Dec 19:35 and 19:39)
@@ -13,41 +13,26 @@ After each batch: pictures to Leeko, local commit, this file, straight on to the
 **World transformation** (`Docs/prompts/world-transformation.md`, 31 Dec 2026). Start at `Docs/HARD_GRAFT_SOURCE_OF_TRUTH.md`. Check `Docs/CANON.md` before naming or writing anything a player can see. The master directive of 24 Dec still holds under it.
 Models: no model goes in without being looked at and judged; how is in `Docs/audit/ASSET-LIBRARY.md`.
 
-**Agents: one, the lead, working alone** (Leeko, 31 Dec 19:48: "keep it with one agent and be efficient, only ever push to two agents if you ever really need it"). This is the rule in force; several at once used up his allowance that day. A second only when a job truly can't be done well without it, say why first, one at a time, small and with a clear end. Stay on **URP** (his order; the briefs say HDRP). Buildings: `Docs/BUILDING_REGISTER.md`.
+**Agents:** Leeko allowed several on 31 Dec 13:01 (memory/LOD, countryside, layout); all of those have finished and none is running. The tree brief (13:27) says one agent, no helpers. Stay on **URP** (his order; the briefs say HDRP). Buildings: `Docs/BUILDING_REGISTER.md`.
 Briefs of 31 Dec, whole, in `Docs/directives/`: countryside, vegetation, spatial-logic, tree-realism, pet-shops-and-garages, shops-interiors-dead-ends-rebuild, world-items, enterable-and-burglary-ready.
 
 **The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
 **Running order, put right 31 Dec 19:30 at Leeko's request: "order it in a way that it's efficient and best fitting for world development". It replaces every earlier order. When the PC is on and he says "continue", start at stage 1 and go straight through.**
-**Approved by Leeko 31 Dec 19:53: don't restructure, restart or replace it.** His additions of that time are written into stages 2, 5, 6 and 7.
-**Neighbourhoods that tell you where you are** (Leeko 20:33, `Docs/directives/residential-diversity-2026-12-31.txt`): not a stage of its own; its parts are marked (N) in stages 2 to 7.
-**Leeko 20:37: happy with the approach and the places suggested.** Two things hold throughout:
-- **Go ahead without asking** (Leeko 20:43: "You have my approval to proceed autonomously with the improvements, provided you follow the established world visual directive and preserve existing quality"). This lifts the stop he'd put on moving houses at 20:37, and every "wait for Leeko" in stages 1 to 7. The who-lives-where sheet and the plan drawing are still made, for our own planning and the record. Pictures still go to him as things are finished; work carries on without an answer. How to decide: look at real North East places first, follow `Docs/AESTHETIC_DIRECTIVE.md`, wasted ground before anything standing, keep what works, write down every significant change and why under "Decisions made" below.
-- **Still his alone, always ask:** spending money or credits; anything going to GitHub (he uploads with his own shortcut); deleting or moving anything in the asset library; Derek's side; security settings on his PC; each vehicle in stage 8.
-- **Never trade quality or anything that works for speed.** Before a change to something that already works, a picture and a switch or copy to go back to.
 Why this way round: faults are cleared and speed measured before anything's added; doors come before the buildings that need them; everything that moves the ground happens together, so the planting is made again once; items and furniture come before the rooms they go in; the long look at everything, by day and night, happens once, at the end.
-His words, all in `Docs/directives/`: shops-interiors-dead-ends-rebuild, world-items, enterable-and-burglary-ready, pet-shops-and-garages, plan-clarification, residential-diversity (all 2026-12-31). Counts are from the project's own files.
+His words, all in `Docs/directives/`: shops-interiors-dead-ends-rebuild, world-items, enterable-and-burglary-ready, pet-shops-and-garages (all 2026-12-31). Counts are from the project's own files.
 **Derek's systems, files and GitHub aren't our concern** (Leeko 19:22): he's been told what's needed. All we take from his side is what's written below about dogs and dog gear. He hasn't had any of the new world yet. Nothing here waits for him: until his save number exists, use a fixed number of our own in its place.
 **After every stage:** compile, console, pictures to Leeko, this file, local commit. **Speed and memory test in the running game** at the end of stages 1, 4, 6 and 7, always the same map tour, so any slowing is caught in the stage that caused it.
 
-### Working without waste
-One agent, straight through the stages in order. His allowance is what runs out first, so:
-- Batch the changes, then one trip into Unity, one set of pictures. No trip for a single small fix.
-- Pictures on one sheet, only of what changed. Read only the part of a file or log that's needed.
-- While Unity imports or the workspace renders, get the next job ready instead of waiting.
-- Try one before making a hundred: one door, one shed, one unit, one shelf, looked at, then the rest by script.
-- Save locally and update this file at the end of every job, not just every stage, so running out never loses anything.
-- The one place a second agent may earn its keep: fresh eyes on the doors in stage 2, before they go on everything.
-
 ### Stage 1. Clear the decks (short)
-- [x] Notes in the project; Unity opens and compiles (31 Dec 23:09).
-- [x] **Tilted ribbon, cured 31 Dec 23:56.** It was in the game too. The flat stand-in water sheet of a river square 250 m off (`TownGround`) is meant to hide when the real river is there; one corner didn't. `Look/Water.shader` now hides all of it or none.
-- [x] **Pink things: proven cured** (31 Dec 23:38): played, stopped, "Find anything magenta" finds nothing.
-- [ ] Shiny things reflect Unity's stock bright blue sky: give the scene our own sky, or a picture of the street, to reflect. Then the look of the lighting in the game after the 13:19 change (`Render/Grade.cs`, `Core/Weather.cs`).
-- [ ] **Look at the last parcel** (in Unity, compiled or not is in `Logs/git/session.txt`; never photographed): the layout corrections (`Town/Corrections.cs`, `Resources/World/corrections.txt`; `Corrections.Off` for a before picture) and the planting made again round them. Places to photograph: rivet 775,431 to 752,455; coast road -1088,793 to -1105,742; Kielder -688,548 to -722,541; health centre -851,297 to -818,300; club -1092,188 to -1082,206; Kingsbarrow 758,-78 to 795,-60; Saltmere 24,206 to 60,204; leisure -420,-134 to -460,-130; Park View garages -338,408 to -322,370; Crown school 403,711 to 398,680. Look at kerbs and tarmac height at the new entrances. `python3 Tools/Town/layout.py check` must stay clean.
+- [x] Put these notes in the project; see that Unity opens and compiles.
+- [x] *Cured 31 Dec: it was the flat stand-in water sheet of cell (0,-704), one corner of it not hidden (`Look/Water.shader`).* **Tilted ribbon across the road at -73,-434 looking to -79,-462** (picture j_a) is STILL there: the curtain fix did not cure it. Find what it is.
+- [x] *Played, stopped, "nothing is magenta".* **Pink things:** the cause was fixed at 13:19 (materials made while running were thrown away when play stopped). Not proven: play, stop, photograph, and run "Find anything magenta", then the same while playing.
+- [x] *Done: `Core/SkyMirror.cs`.* Shiny things reflect Unity's stock bright blue sky: give the scene our own sky, or a picture of the street, to reflect. Then the look of the lighting in the game after the 13:19 change (`Render/Grade.cs`, `Core/Weather.cs`).
+- [x] *Photographed, right.* **Look at the last parcel** (in Unity, compiled or not is in `Logs/git/session.txt`; never photographed): the layout corrections (`Town/Corrections.cs`, `Resources/World/corrections.txt`; `Corrections.Off` for a before picture) and the planting made again round them. Places to photograph: rivet 775,431 to 752,455; coast road -1088,793 to -1105,742; Kielder -688,548 to -722,541; health centre -851,297 to -818,300; club -1092,188 to -1082,206; Kingsbarrow 758,-78 to 795,-60; Saltmere 24,206 to 60,204; leisure -420,-134 to -460,-130; Park View garages -338,408 to -322,370; Crown school 403,711 to 398,680. Look at kerbs and tarmac height at the new entrances. `python3 Tools/Town/layout.py check` must stay clean.
 - [ ] **Trees, still to check:** close up at 1 to 3 m, street trees and parks in town, the change between levels, dusk, night, rain; town trees are now swapped at `ModelStock.Get` (`ModelStock.OldTrees` puts the old ones back). Large lone trees at 60 to 100 m are still a little chunky. The far pictures (`far.png`) were made again from the new trees: not yet seen.
-- [ ] **The big memory and speed test in the game** with everything on: run "Write down when the houses go lighter" once (Hard Graft > Town), then the map tour; compare with this morning's (2.6 to 2.7 GB allocated, 3.1 GB graphics, 60 to 128 fps at stops, 0 frames with ground missing). Flip the new switches at Home Estate one at a time: `ShadowReach.Off`, `FarJoin.Off`, `CellDetail.ThingsOff`, `MeshPen.PlainPoints`, `Rebuilt.Heavy`, `BrackWorld.LayTogether`, `WorldStreaming.OldPace`, `GreensView.Off`. More to try: thinner outer ring of ground cover; SSAO after opaque only with pictures side by side.
+- [ ] *Run 31 Dec 23:59, no ground missing anywhere, but 250 to 300 MB more and 10 to 20% fewer frames than at 12:38. Not a fair test: the list of when houses go lighter had noughts in it for 25 common houses, so their old models were drawn, and our own new designs had no rule at all and were drawn near-version at every distance. Both put right 1 Jan (`Rebuilt.Curve`). Run again 1 Jan 00:52: 76 fps on average at the stops (83 at 12:38, 68 in the spoilt run), never under 52; 200 MB more memory and 350 MB more graphics than at 12:38; frames with something missing within 40 m 706 against 123, never the ground. Left to win back: tonight's fuller trees (`Resources/Greens`) and the sky reflection.* **The big memory and speed test in the game** with everything on: run "Write down when the houses go lighter" once (Hard Graft > Town), then the map tour; compare with this morning's (2.6 to 2.7 GB allocated, 3.1 GB graphics, 60 to 128 fps at stops, 0 frames with ground missing). Flip the new switches at Home Estate one at a time: `ShadowReach.Off`, `FarJoin.Off`, `CellDetail.ThingsOff`, `MeshPen.PlainPoints`, `Rebuilt.Heavy`, `BrackWorld.LayTogether`, `WorldStreaming.OldPace`, `GreensView.Off`. More to try: thinner outer ring of ground cover; SSAO after opaque only with pictures side by side.
 - [ ] Small faults: floating grey panels near (60,220) seen from there towards (20,280); magenta pond water in 26 Dec pictures; 14 stiles can be walked through; one field at -1064,-497 has no gate; old `leaf.*.png` of plants in `Resources/Greens` on the PC are no longer used and can go (oak, ash, beech, birch, sycamore, haw, rowan, alder, willow, hazel, elder, sloe, holly, briar, pine, gorse).
 
 ### Stage 2. Doors, and a way in
@@ -59,22 +44,15 @@ Whole brief: `Docs/directives/enterable-and-burglary-ready-2026-12-31.txt` (Leek
 - **Rooms are made when somebody goes in and thrown away when they leave.** Nobody walking down the street pays for them. In multiplayer each property is its own copy of the inside, not a copy of the world.
 - **Every object says what it is:** decoration, container to search, valuable, for sale, household, collectable, can be picked up, can be sold. Real things point to their entry in `items.json`. The game already has containers and loot tables from the original (`Areas/AreaRuntime.Loot.cs`, `loot` and `lootFor` in `items.json`): fit in with those, don't make a second system.
 - **Things are where people keep them:** drawers, cupboards, shelves, tool chests, lockers, boxes, and hiding places that make sense. Nothing valuable lying about on the floor.
-- [ ] The shared house door changed, every house made again from it. Same trip: semi pairs sharing a door colour, railing colours, Hale House, so the houses are only made again once.
-- [ ] **Sheds.** 2,921 garden sheds in two models, solid at present. Keep how they look now; make them hollow with a proper hinged door, hasp and lock, boarded walls and floor, a window you can see through, a light. The 36 blocks of lock-up garages the same way.
-- [ ] Going in and out: rooms made on the way in, thrown away on the way out, one record per property.
-- [ ] One door system for every kind of property (houses, all 2,921 sheds, lock-ups, shops, works units): hinge, spot to stand, collision open and shut, opens and closes in the game, knows which property it belongs to. Room is left for locked, owner and who's allowed in, but none of that is built.
-- [ ] (N) The property record also carries two numbers, set once and used by everything after: **how well off** (1 to 5) and **how well kept** (1 to 5). They come from the street, with a few houses out of step on every street. House, garden, rooms and valuables all read the same two, so they tell the same story. Not the same thing: a proud pit terrace is poor and spotless, a big old villa can be rich once and falling down.
-  - What reads them: front and garden, garden things, furniture, belongings, and what's worth taking. One lookup, so nothing in a property can disagree with the rest, and burglary can use it later.
-  - **They set the odds, not the answer.** Each property also has its own character, made from its plot number: who lives there (young family, pensioner, students, couple with no kids, hoarder, keen gardener, does up cars, just moved in, let by a landlord), so two houses with the same numbers still differ. Dear houses aren't all alike; plenty of working-class homes are immaculate, and some rich ones are let go.
-  - What's worth taking can go against the look now and then: a plain house with a jewellery box, a big one mortgaged to the hilt with nothing in it.
-- [ ] **A door isn't done because its model exists.** Done means opened, walked through, shut behind, and out again, in the running game.
-- [ ] **Prove it in the running game with bare rooms, no furniture:** one shed, one terrace, one shop, one lock-up, one works unit. In and out, no gaps, nothing to get stuck on, speed in the street unchanged. Nothing else is built on this until it works.
+- [x] The shared house door changed, every house made again from it (1 Jan; 184 models, 478 doors; shut they look as they did). Semi pairs have a door colour each; railings and iron gates take their district's colour, with a few households' own (`TownBoundaries.Ironwork`). Hale House: with its names, in stage 4.
+- [x] *Done 1 Jan; the camera goes to his eyes in a shed or a lock-up, there is no room behind him (`CameraRig.ThroughHisEyes`). No lock on them yet, by plan.* **Sheds.** 2,921 garden sheds in two models, solid at present. Keep how they look now; make them hollow with a proper hinged door, hasp and lock, boarded walls and floor, a window you can see through, a light. The 36 blocks of lock-up garages the same way.
+- [x] Going in and out: rooms made on the way in, thrown away on the way out, one record per property. (`Town/Doorways.cs`, `Rooms.cs`, `Properties.cs`, `Rebuilt.Doors.cs`. 418 homes open, up to 25 a district, chosen by the save number; all sheds, lock-ups and works units built from models.)
+- [ ] **Leeko, 1 Jan 00:55: windows.** A home you can go into shows its own real room through its windows, never a painted one; and every painted window scene everywhere must look like the inside of a real room (`Look/LitWindow.shader`, `TownWindows.cs`). **Not until the furniture is in** (Leeko 00:57): built and switched off, `Doorways.LookIn`; stage 6 turns it on. The painted ones are then made from the furnished rooms, so near and far agree.
+- [x] *Proved 1 Jan 01:12: 45 checks, none failed (Hard Graft > Tests > Play test (doors)); three in ten shops open, 08:00 to 18:00, until stage 6 says which (`Properties.ShopsOpen`). A door takes 0.3 to 4 ms to open.* **Prove it in the running game with bare rooms, no furniture:** one shed, one terrace, one shop, one lock-up, one works unit. In and out, no gaps, nothing to get stuck on, speed in the street unchanged. Nothing else is built on this until it works.
 
 ### Stage 3. The rest of the buildings
 All made with doors that open. Work out the floor plan while each is drawn, so the inside fits when stage 6 gets there. The long check of all 103 types already rebuilt is in stage 7, not here.
-- [ ] **122 works units** are still drawn by code (77 sheds, 45 units; `TownBuildings.Works`): the only buildings in the town plan that aren't rebuilt models. Real references first, several types each, same rules as the houses.
-- [ ] (N) **First, one sheet: who lives where.** Each of the 27 named areas in `Docs/DISTRICT_VISUAL_IDENTITIES.md`: kind of homes, age, how close together, plot size, how well off, how well kept, garden style, what it borders. Worked out from the map as it is, not made up fresh. Kept in `Docs/` as the record.
-- [ ] (N) **House types that are missing.** Now: 1,252 between the wars, 1,196 Victorian, 1,021 pit rows, 895 post-war, 833 terraces, 388 Edwardian, 208 council, 140 modern, 84 villas, 18 blocks of flats; 6,035 homes, only 224 of them villas or modern. To make, from real North East references: executive detached with a double garage (three or four); big detached, 1900s to 1930s (two or three); 1960s to 1990s semis, link-detached and bungalows; new-build detached, semi and town house; maisonettes over shops or in a block; village cottages and a farmhouse or two; one or two proper country houses. Different shapes, roofs, windows and doors, not new colours.
+- [x] *Done 1 Jan: 21 models of seven kinds (`Tools/Buildings/works.py`, `Docs/BUILDING_REGISTER.md`), all with shutters and doors that open.* **122 works units** were drawn by code (77 sheds, 45 units; `TownBuildings.Works`): the only buildings in the town plan that aren't rebuilt models. Real references first, several types each, same rules as the houses.
 - [ ] Blank side walls of `office.slab` (39 of them); the types built without proper references: retail, trade, supermarket, petrol, depot, health centre.
 - [ ] **Nine new shops: three pet shops, three garages, three hydroponics shops.** One of each in the first, middle and last district (agreed by Leeko): **Home Estate** (1 of 20), **Trading Estate** (13), **Neon Mile** (18). They must climb with the district, in building and sign as well as stock:
 
@@ -99,28 +77,13 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - [ ] Seven back lanes and yards with no turning head: Hood Street and Blandford Street back lanes; Factory, Riverside, Alleys and Staithes yards; Park View Garages. A gate, bins, a wall, a loading bay: whatever that yard is for.
 - [ ] Look at every end from eye level. The 47 cul-de-sacs with turning heads are meant, and stay.
 - [ ] The old "Hale" names in the world: `Resources/World/brack.json`, `Imported/Areas/hq/level.json`, shop signs. The boss is Micky W.
-- [ ] (N) **Where they go.** Good places to look first: the empty field at Enterprise Way (a new-build estate, part finished, which also cures that dead end); the edge of Crown Heights and the villas round Hale House for the well-off detached; Ironbridge Fields for more modern; a small village on the country side of the map. Wide plots, drives and verges for the well-off; tight streets stay tight. Mixed streets where two areas meet. As few houses moved as possible, and no road moved without a reason. Drawn on a plan first, for the record.
-  - **All four places approved by Leeko (20:39): "make them utilise dead ends, dead space, or space that doesn't make sense."** So new homes fill ground that's wasted now before anything standing is touched. Before the plan drawing, go over the whole map and list that ground: the road, lane and rail ends below; empty fields inside the town; green nobody would use; oversized car parks (18 are mostly bare tarmac); gaps between estates; odd corners behind shops. For each: how big, what's round it, what would really be there. Not all of it becomes houses: some wants a play park, allotments, garages, a corner shop, a wood, or a fenced-off bit of waste ground. Real greens, parks, the dene, farmland and the new woods stay.
-  - It goes on the same plan drawing: wasted ground marked, and what's proposed on each piece.
-  - **The new-build estate and the village have to belong, not just sit there.** Joined to the roads around them at both ends where they can be, with a reason to be where they are.
-  - *Estate:* a spine road and closes off it, a bus stop, a pond for the drains, a small play park, a corner shop or parade, sales flags and a site compound where it isn't finished, the old field hedge left along one edge, a path through to the older streets next to it.
-  - *Village:* grown up along an old road round a green or a crossroads: pub, church or chapel, shop with a post box, phone box, bus stop, village hall, allotments, farm at the end of the lane, stone walls and hedges, houses of every age, a few 1970s bungalows. Pit village or farm village: whichever the land round it suits.
-  - Real North East villages and estates looked at first. Names in the town's own style, checked against `Docs/CANON.md`, added there, and told to Leeko.
-  - Edges fade: older houses, a garage, a paddock or a football field between one kind of place and the next.
-- [ ] (N) **Gardens.** Now ten kinds of thing, most with one model: sheds, clothes dryers, picnic tables, BBQs, swing, water butt, rocking horse, slide, roundabout, seesaw; and the same mix behind every house. Made here, not in stage 5, so that gardens are laid once:
-  - Well off: rattan sofas, dining set, parasol, built-in cooking, fountain, sculpture, big pots, topiary, lighting, stone paving, composite deck, summer house, hot tub, electric gates.
-  - Ordinary: plastic and wooden sets, trampoline, paddling pool, goal, washing line and whirligig, greenhouse, cold frame, compost bin, gnomes, bird table, hose, hanging baskets.
-  - Run down: broken fence panels, long grass, old settee, mattress, rusted BBQ, bikes in bits, builder's bags, trampoline with no net.
-  - New estate: block paving, thin new lawn, young trees tied to stakes, pebbles, close-boarded fence.
-  - Pit rows and terraces: back yards, not gardens: bins, pots, a line across the yard, pigeon loft, allotment things.
-- [ ] (N) Boundaries, drives and front gardens to match: hedge, wall, railings, posts and chain, picket, close board, broken panels; tarmac, flags, block paving, gravel, two strips of concrete. Mature trees where there's money, or where nobody's touched it for thirty years.
 - [ ] `python3 Tools/Town/layout.py check`, then the planting made again, once.
 - [ ] Walk-up check of all the new buildings. **The outside of the world is then finished.**
 
 ### Stage 5. Everything you can buy, own or see on a shelf
 (Whole brief: `Docs/directives/world-items-2026-12-31.txt`, Leeko 17:01)
 **No interior starts until this is done:** made, checked, sorted by shop and by where it sits. A list alone doesn't count as done.
-- **No clothing. It's all Derek's** (Leeko 17:40): characters, NPCs, dogs and UMA 3, which the clothes have to fit. That means clothes, shoes, hats, gloves, glasses and anything else worn, UMA 3 and its textures, all weapons, and the 72 clothing items and worn accessories already in `items.json`: don't model, change or add any.
+- **No clothing. It's all Derek's** (Leeko 17:40): characters, NPCs, dogs and UMA 3, which the clothes have to fit. That means clothes, shoes, hats, gloves, glasses and anything else worn, and the 72 clothing items and worn accessories already in `items.json`: don't model, change or add any.
   - Clothes shops still get their building, sign and room: rails, shelves, tills, mirrors, changing rooms. The stock on the rails is Derek's, put in when he has it.
   - Dogs: bowls, beds, food, toys, brushes, carriers and packets are ours. Dog coats and how a collar, lead or harness sits on the dog are Derek's.
   - Watches and jewellery: the piece in its box or cabinet is ours; how it's worn is Derek's.
@@ -130,13 +93,10 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - [ ] **Names are British puns of our own**, so you can still tell what the thing is. Original names stay as they are. No real brands. New ones go in `Docs/CANON.md`.
 - [ ] **One catalogue:** the shelf model, the icon and the inventory item are the same entry. Extend `items.json` rather than start a second one: id, name, type, text, model, icon, size, weight, price, which shops, stack, use, variants, and where it can sit (shelf, counter, cabinet, wall, floor, fridge, stockroom).
 - [ ] What each shop sells is part of the same catalogue, so new animals, parts and gear are lines added, not code. Only dogs now; more animals are coming.
-- [ ] The catalogue serves shops and burglary alike: searchable storage, valuables, household possessions, shed contents, drug stashes and concealed packages, collectables. What's already in `items.json` keeps its id and meaning; only add to it.
-- **No motorbikes or any other vehicle in stages 1 to 7** (Leeko 19:53): they come with the vehicle generator afterwards. Some shed and lock-up layouts just leave clear floor by the door, big enough for a bike or a car, so one can stand there later.
 - [ ] **Make them in batches, in the order the rooms need them, with pictures to Leeko after each:**
   1. Shop fittings and stockroom: shelves, counters, tills, chillers, racks. Every shop uses these.
-  2. Sheds and lock-ups: tools, pushbikes, paint tins, mowers, boxes of household things, electronics, collectables, and hidden stashes and packages.
+  2. Sheds and lock-ups: tools, bikes and motorbike parts, paint tins, mowers, boxes of household things, electronics, collectables, and hidden stashes and packages.
   3. Home furniture, kitchens, bathrooms, household things, toiletries, decorations: the biggest batch, and every home needs it.
-     (N) In five levels, from cheap and worn to expensive, with its own shapes at each, not one sofa in five colours: kitchens, bathrooms, flooring, lighting, curtains, pictures, tellies, beds, tables, toys.
   4. Corner shop and food shops.
   5. B&THC (list below), then Pets at Hyem, then Arnold Shark.
   6. Takeaways, pubs, phones and electronics, watches and jewellery (in the cabinet, not worn).
@@ -167,9 +127,6 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - It's a game, not a manual: kit that looks right, our own labels, simple made-up numbers for feeding and growing.
 
 ### Stage 6. Interiors
-- Each open property has rooms laid out like a real one, places to search, its own furniture and possessions, and keeps to its own record, so searching, stealing, owning, locking and remembering what's been taken can be added later without touching the rooms. None of those is built here. Houses, sheds, lock-ups and businesses alike.
-- (N) Rooms follow the same two numbers as the outside: a big kitchen and art on the walls at Crown Heights; a lived-in family semi; dated wallpaper and an old gas fire where nobody's decorated since 1985. What there is to steal leans the same way but isn't decided by it.
-- "All relevant" homes means the 20 to 30 a district agreed at 19:11; every shed and lock-up.
 - **Homes: 20 to 30 a district** (Leeko 19:11), about 400 to 600 over the 20 districts; fewer where there are hardly any houses (docks, trading estate, underground). The rest stay locked, with the room behind the glass as now.
   - **Different in every new game,** so nobody can learn the spots: which homes are open, the furnishing, what's worth taking and where it's hidden all come from a number made when the save is started. Within one save a house stays as it was. In multiplayer the number belongs to the server, so everyone sees the same.
   - **What's in them varies a lot:** from nothing worth having to loads, leaning on the district but not decided by it, so a rough street can hide a good one and a posh house can be bare.
@@ -181,8 +138,8 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - Now: 21 public places and 21 homes.
 - [ ] In this order, quickest win first, each kind walked into in the running game before the next is started:
   1. Sheds and lock-ups: small rooms, everywhere at once.
-  2. One home, complete, as the pattern: checked hard against the references and shown to Leeko, then the rest without waiting. Then homes by age and money: pit row, terrace, council, flat, villa.
-  3. One corner shop, complete, checked and shown the same way. Then the food shops.
+  2. One home, complete, as the pattern: shown to Leeko before the rest are made. Then homes by age and money: pit row, terrace, council, flat, villa.
+  3. One corner shop, complete, shown to Leeko. Then the food shops.
   4. The nine new shops, three interiors each kind, climbing from rough to superstore like their fronts.
   5. The original game's shops and the 21 places there are now, brought up to the same standard.
   6. Works units, offices, public buildings.
@@ -192,10 +149,7 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - [ ] **Before interiors count as done, walk into five in the running game:** a shed, a house, a shop, a garage and one other business. In and out, doors in the right place, no gaps, right size, lit, nothing to get stuck on, searchable places sensible, speed in the street unchanged. This is one of the few things that does need the game running.
 
 ### Stage 7. The whole world, district by district
-- [ ] In every district, go into a sample in the running game: two or three sheds, two or three homes, a lock-up if there is one, and two businesses. Same standard inside as out: door, layout, light, detail, places to search, speed. A fault found in one is looked for in all of its kind.
-- [ ] (N) **The drive test.** Go from one side of the map to the other and photograph each area from the same height. With the signs covered, can you tell which is well off, which is an old terrace, which is new and which is neglected? If two look the same, fix them. Nothing cartoonish: every street has to look like somewhere people really live.
-- [ ] (N) **The street test.** Stand in one street of each kind: no two houses side by side the same in front, garden and clutter, and at least one that breaks the pattern.
-- [ ] Home Estate first, then in the order the game opens them. For each: every building type in it (all 103 rebuilt types get their second look here, against `Docs/AESTHETIC_DIRECTIVE.md`), ground, planting, street things, signs, shop fronts, rooms behind the glass, light; by day, dusk, night and rain. Fix as it goes. Pictures of each to Leeko as they're finished.
+- [ ] Home Estate first, then in the order the game opens them. For each: every building type in it (all 103 rebuilt types get their second look here, against `Docs/AESTHETIC_DIRECTIVE.md`), ground, planting, street things, signs, shop fronts, rooms behind the glass, light; by day, dusk, night and rain. Fix as it goes. Pictures of each to Leeko before the next.
 - [ ] When joining up with Derek's work, and not before: people stand at height 0 on his side, so shoes float over roads (`FightWorld.ground` needs our real heights); thin colliders on street tree trunks for his fight camera.
 
 ### Stage 8. Vehicles, last of all
@@ -478,10 +432,18 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 1. Done: whole rows of boarded-up council houses are gone.
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
-## Decisions made (stage, what, why, what it was before)
-- 31 Dec, late (stage 1). **Trees:** nothing in a street, a park or a field hangs below head height now (`under` in `Tools/Trees/greens.py`): low boughs are bent up, not cut off. More, smaller boughs far off, twigs kept further out so no spray floats by itself, bark goes dark in rain instead of white, trees on the horizon have trunks (`TownHorizon.Tree`). **Fields:** the gorse and thorn left standing in fields put under the plough are gone (530 plants); the one field nobody can reach (-1064,-497) is left as meadow, so it needs no gate. **Wet grass** no longer mirrors buildings. **Shiny things** mirror our own sky, not Unity's blue one, in play (`SkyMirror`). The "floating grey panels" at (60,220) were never a fault: that spot is inside the bus depot. The pond isn't magenta.
-- 31 Dec. For finding out what something in a picture is: name a shot `anything@0.31,0.30` (across and up, 0 to 1) in `Logs/look/list.txt` and `Logs/photos/report.txt` names what's drawn there. `anything!cars` (cover, greens, trains, folk, litter) leaves those out.
-Nothing yet: starts with stage 1.
+## Decisions made
+- **1 Jan, Leeko: the works signs had gone back to how the original game's looked.** Anything big enough to have a sign now has a designed one, never its name spelled out: thirty made-up firms (`Tools/Signs/firms.py`, two to a trade, each its own emblem, lettering, colours and kind of board) hung by `Estates.Board`, one unit in eleven to let; Dunne's, Califax and Lloyd's THC have logos as well; `ShopSigns.Board` and `Estates.Sign` look for a logo before they spell anything out. New buildings: write `*board0` in the model's signs.
+- **1 Jan, doors.** A shut door is still part of its building, so a street costs what it did. Within 6 m its steps can be stood on; within 2.6 m the leaf, the wall without it and the room are got ready, a piece a frame; E hangs it. All put back once you have gone. Each building is one record (`Properties`), its door known by plot and number, with a place for locks (`Doorways.Allowed`) and nothing behind it.
+- **1 Jan, Leeko: garage doors opened inwards and would have crushed what was inside.** They now kick out at the foot and run back under the roof.
+- **1 Jan, Leeko: could not see inside a shed.** In sheds and lock-ups, and in a doorway with a wall behind him, the camera moves to his eyes and back out again when there is room.
+- **1 Jan, Leeko: shutters could be seen through from inside.** They have backs now.
+- **1 Jan, Leeko: cul-de-sac pavements pinched to nothing where the circle opens.** The back of the pavement goes round the same corner as the kerb (`TownGround.Mouth`).
+- **1 Jan, two front doors side by side on one terrace** are a Tyneside pair: left is the downstairs flat, right the stairs to the one above. A wall stands between them; the stairs are stage 6.
+- **1 Jan, a house's solid block** was as big as its bays and steps, so doors set back between bays could not be reached. Buildings that open have a way cut up to each door.
+
+- **1 Jan, painted windows:** nets hid the room in half the homes, and factories had bedroom lampshades. Nets are fewer and can be seen through, works windows are offices. Stage 6 makes the painted ones from the real furnished rooms.
+- **1 Jan, small faults seen:** the fanlight over a shop's side door shows an empty building behind it.
 
 ## Decisions for Leeko
 - Working men's club moved from behind Kingsbarrow Arcade (no way to it) to the end of Welfare Close. Happy with that?

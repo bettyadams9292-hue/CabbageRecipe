@@ -21,6 +21,16 @@ namespace HardGraft.Game.TownPlan
             public Logos.Logo logo, emblem; /// <summary>The emblem that hangs out over the pavement and goes on the glass.</summary>
             public Logos.Logo mark;
         }
+        /// <summary>A shop you can go into: its front door drawn by itself so it can swing, the picture through its glass by itself so it can go, and the way in left open between the windows.</summary>
+        public sealed class Way { public float x, w, dz, d0, d1, back, head, half, wall, mid; public int leaves; public readonly Joinery[] leaf = { new Joinery(), new Joinery() }; public readonly Joinery behind = new Joinery(); /// <summary>Where a leaf turns, to the right of the middle as you look at it, and which way along it runs from there.</summary>
+            public (float at, float along) Hinge(int i) { float l = x - w / 2, r = x + w / 2; bool right = leaves == 2 ? i == 1 : x > 0; return right ? (r, -1) : (l, 1); } }
+        /// <summary>Where the way in is, as <see cref="Draw"/> works it out.</summary>
+        public static Way Plan(in ModelFix.Front f, float door, float leaf, in Look k, uint seed, float wide = 1)
+        {
+            float half = f.half * wide, W = f.wall, T = f.top; door *= wide; bool old = k.old, dressed = f.stone; float cornice = old ? 0.13f : 0.05f, board = old ? 0.56f : 0.62f, f1 = T - cornice, f0 = f1 - board, pier = dressed ? 0.42f : old ? 0.27f : 0.17f; bool box = !old && R(seed, 7) < 0.55f; float head = f0 - (box ? 0.24f : 0.05f), half1 = half - pier;
+            leaf = leaf > 1.25f && (!old || dressed) ? 1.60f : 0.92f; float porch = old ? 0.82f : 0.16f, lob = leaf / 2 + (old ? 0.10f : 0.06f); door = Mathf.Clamp(door, -half1 + lob, half1 - lob); float d0 = door - lob, d1 = door + lob; if (d0 + half1 < 0.45f) d0 = -half1; if (half1 - d1 < 0.45f) d1 = half1;
+            return new Way { x = door, w = leaf, dz = W - porch, d0 = d0, d1 = d1, back = W - (old ? 0.94f : 0.72f), head = head, half = half, wall = W, mid = f.mid, leaves = leaf > 1.3f ? 2 : 1 };
+        }
         static float R(uint seed, uint k) => (TownBuildings.Hash((int)seed, k) & 0xffff) / 65536f;
         static float Lum(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
 
@@ -64,7 +74,7 @@ namespace HardGraft.Game.TownPlan
         /// Draw one. <paramref name="door"/> is where the way in is, to the right of the middle as you look at it; <paramref name="wide"/> stretches it along the street with its building.
         /// <paramref name="far"/>: what shows from down the road. <paramref name="near"/>: the letters, mouldings and ironmongery.
         /// </summary>
-        public static void Draw(Joinery j, in ModelFix.Front f, float door, float leaf, in Look k, uint seed, bool far, bool near, bool say, float wide = 1)
+        public static void Draw(Joinery j, in ModelFix.Front f, float door, float leaf, in Look k, uint seed, bool far, bool near, bool say, float wide = 1, Way open = null)
         {
             float half = f.half * wide, W = f.wall, T = f.top; door *= wide; bool old = k.old, dressed = f.stone; var iron = new Color(0.05f, 0.05f, 0.055f); var brass = new Color(0.62f, 0.45f, 0.18f); var steel = new Color(0.62f, 0.63f, 0.64f); var stone = new Color(0.50f, 0.48f, 0.44f); var ashlar = new Color(0.60f, 0.53f, 0.43f); var lead = new Color(0.30f, 0.32f, 0.34f);
             // Joinery in the shop's own colour if it's a dark one, else in something that goes with it.
@@ -75,7 +85,12 @@ namespace HardGraft.Game.TownPlan
             if (far)
             {
                 // The sides, the floor and the ceiling of what's behind, so there's no seeing into an empty building.
-                j.Ink(new Color(0.10f, 0.095f, 0.09f), 0.1f); j.Box(-half + 0.05f, half - 0.05f, -0.02f, f1, W - 1.74f, W - 1.70f, 0); j.Ink(new Color(0.55f, 0.54f, 0.52f), 0.2f, 0.10f); j.Box(-half + 0.1f, half - 0.1f, head - 0.01f, f1, W - 1.72f, W - 0.075f, 0);
+                j.Ink(new Color(0.10f, 0.095f, 0.09f), 0.1f); if (open == null) j.Box(-half + 0.05f, half - 0.05f, -0.02f, f1, W - 1.74f, W - 1.70f, 0);
+                else
+                {
+                    // Boxed in behind each window, with the way through between them.
+                    j.Ink(new Color(0.62f, 0.60f, 0.55f), 0.15f, 0.04f); float z = open.back; j.Box(-half + 0.05f, d0, -0.02f, f1, z, z + 0.03f, 0); j.Box(d1, half - 0.05f, -0.02f, f1, z, z + 0.03f, 0); j.Box(d0, d1, head - 0.03f, f1, z, z + 0.03f, 0); if (dz > z + 0.05f) { j.Box(d0 - 0.02f, d0, 0, head, z, dz - 0.07f, 0); j.Box(d1, d1 + 0.02f, 0, head, z, dz - 0.07f, 0); j.Box(d0, d1, head - 0.03f, head, z, dz - 0.02f, 0); j.Ink(new Color(0.34f, 0.33f, 0.32f), 0.3f); j.Box(d0, d1, -0.02f, 0.036f, z - 0.02f, dz, 0); }
+                } j.Ink(new Color(0.55f, 0.54f, 0.52f), 0.2f, 0.10f); j.Box(-half + 0.1f, half - 0.1f, head - 0.01f, f1, open != null ? open.back + 0.01f : W - 1.72f, W - 0.075f, 0);
                 // The beam behind the cornice, right to the ends: the wall over the shop stands on it, and without it the sky shows through.
                 j.Ink(lead, 0.15f); j.Box(-half - 0.005f, half + 0.005f, f1 - 0.02f, T + 0.012f, W - 0.47f, W + 0.01f, 0.004f);
                 // Piers either end, standing on a block.
@@ -231,16 +246,18 @@ namespace HardGraft.Game.TownPlan
                 // The wall round it: posts, a rail over the door and a light above.
                 if (a < x - w / 2 - 0.05f) j.Box(a, x - w / 2, foot, head, z - 0.07f, z + 0.03f); if (b > x + w / 2 + 0.05f) j.Box(x + w / 2, b, foot, head, z - 0.07f, z + 0.03f); j.Box(x - w / 2, x + w / 2, top, top + 0.06f, z - 0.07f, z + 0.03f); j.Box(x - w / 2, x + w / 2, head - 0.05f, head + 0.02f, z - 0.07f, z + 0.03f);
                 j.Glass(x - w / 2, x + w / 2, top + 0.05f, head - 0.04f, z - 0.02f); int leaves = w > 1.3f ? 2 : 1; float each = w / leaves;
-                for (int i = 0; i < leaves; i++)
+                var wall = j; for (int i = 0; i < leaves; i++)
                 {
+                    if (open != null) j = open.leaf[i];
                     float l = x - w / 2 + each * i + 0.004f, r = l + each - 0.008f, st = old ? 0.105f : 0.065f, low = old ? 0.74f : 0.24f, zd = z - 0.012f; j.Ink(paint, shine); j.Box(l, l + st, foot + 0.008f, top - 0.004f, zd - 0.04f, zd, 0.005f); j.Box(r - st, r, foot + 0.008f, top - 0.004f, zd - 0.04f, zd, 0.005f); j.Box(l + st, r - st, top - st, top - 0.004f, zd - 0.04f, zd, 0.005f); j.Box(l + st, r - st, foot + 0.008f, foot + (old ? 0.20f : low), zd - 0.04f, zd, 0.005f);
                     if (old) { j.Box(l + st, r - st, low, low + 0.10f, zd - 0.04f, zd, 0.005f); j.Box(l + st, r - st, foot + 0.19f, low + 0.01f, zd - 0.04f, zd - 0.018f, 0.002f); if (near) { j.Ink(trim, shine); j.Box(l + st + 0.05f, r - st - 0.05f, foot + 0.25f, low - 0.05f, zd - 0.03f, zd - 0.006f, 0.010f); j.Ink(brass, 0.6f); j.Box((l + r) / 2 - 0.13f, (l + r) / 2 + 0.13f, low + 0.022f, low + 0.078f, zd - 0.01f, zd + 0.005f, 0.002f); j.Box(l + 0.02f, r - 0.02f, foot + 0.02f, foot + 0.16f, zd - 0.01f, zd + 0.003f, 0.001f); } }
                     j.Glass(l + st * 0.8f, r - st * 0.8f, (old ? low + 0.09f : foot + low - 0.01f), top - st * 0.8f, zd - 0.02f);
                     if (near) { float hx = leaves == 2 ? (i == 0 ? r - st * 0.5f : l + st * 0.5f) : door > 0 ? l + st * 0.5f : r - st * 0.5f; j.Ink(old ? brass : steel, 0.65f); j.Box(hx - 0.011f, hx + 0.011f, 0.90f, old ? 1.20f : 1.45f, zd + 0.035f, zd + 0.055f, 0.005f); foreach (float y in new[] { 0.93f, old ? 1.15f : 1.40f }) j.Box(hx - 0.009f, hx + 0.009f, y, y + 0.02f, zd, zd + 0.045f, 0.002f); }
                 }
-                if (near) { float mx = x + (leaves == 2 ? each / 2 : 0); j.Ink(new Color(0.88f, 0.87f, 0.83f), 0.3f); j.Box(mx - 0.13f, mx + 0.13f, 1.52f, 1.65f, z - 0.022f, z - 0.012f, 0.001f); Letters.Write(j, "plain", "OPEN", mx, 1.585f, z - 0.012f, 0.07f, 0.002f, 0.22f, new Color(0.55f, 0.06f, 0.06f), new Color(0.55f, 0.06f, 0.06f), 0, 0.08f); }
+                if (near) { if (open != null) j = open.leaf[leaves - 1]; float mx = x + (leaves == 2 ? each / 2 : 0); j.Ink(new Color(0.88f, 0.87f, 0.83f), 0.3f); j.Box(mx - 0.13f, mx + 0.13f, 1.52f, 1.65f, z - 0.022f, z - 0.012f, 0.001f); Letters.Write(j, "plain", "OPEN", mx, 1.585f, z - 0.012f, 0.07f, 0.002f, 0.22f, new Color(0.55f, 0.06f, 0.06f), new Color(0.55f, 0.06f, 0.06f), 0, 0.08f); }
                 // Through the glass: the way in, not what's in the window.
-                var behind = TownShopfronts.Doorway(k0, out var part); float xa = x - w / 2 - 0.1f, xb = x + w / 2 + 0.1f, tall = head - 0.01f, take = Mathf.Min(1, tall / (xb - xa) * (384f / 896)); if (behind == null) Shown(xa, xb, 0.03f, head + 0.02f, z - 0.55f, 0, true); else { if (take > 0.985f) take = 1; j.Show(behind, xa, xb, 0.03f, head + 0.02f, z - 0.30f, new Rect(part.x, part.y + part.height * (1 - take) * 0.35f, part.width, part.height * take)); }
+                j = open != null ? open.behind : wall; var behind = TownShopfronts.Doorway(k0, out var part); float xa = x - w / 2 - 0.1f, xb = x + w / 2 + 0.1f, tall = head - 0.01f, take = Mathf.Min(1, tall / (xb - xa) * (384f / 896)); if (behind == null) Shown(xa, xb, 0.03f, head + 0.02f, z - 0.55f, 0, true); else { if (take > 0.985f) take = 1; j.Show(behind, xa, xb, 0.03f, head + 0.02f, z - 0.30f, new Rect(part.x, part.y + part.height * (1 - take) * 0.35f, part.width, part.height * take)); }
+                j = wall;
             }
             void Tiles(float a, float b, float z0, float z1)
             {
@@ -287,14 +304,26 @@ namespace HardGraft.Game.TownPlan
         public string Name => "town shopfronts"; public int Order => 11; public float Radius => 380;
         public void Unload(RectInt cell) { }
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent) => Cell(cell, parent, true, false);
-        static void Draw_(Joinery j, ModelFix.Front f, float at, float leaf, ShopFit.Look look, uint seed, bool far, bool near) { ShopFit.Draw(j, f, at - f.mid, leaf, look, seed, far, near, true); j.Pack(); }
+        static void Draw_(Joinery j, ModelFix.Front f, float at, float leaf, ShopFit.Look look, uint seed, bool far, bool near, ShopFit.Way open) { ShopFit.Draw(j, f, at - f.mid, leaf, look, seed, far, near, true, 1, open); j.Pack(); if (open != null) { open.leaf[0].Pack(); open.leaf[1].Pack(); open.behind.Pack(); } }
+        /// <summary>A shop's front as the plan has it: false for a building that hasn't one.</summary>
+        public static bool Of(TownData d, int plot, out ModelFix.Front f, out ShopFit.Look look, out float at, out float leaf)
+        {
+            look = default; at = 0; leaf = 0.9f; var p = d.plots[plot]; string id = d.models[p.model]; if (p.half == 2 || !ModelFix.Shop(id, out f)) { f = default; return false; } if (f.stone) look = ShopFit.Chambers(p); else if (!TownShopSigns.Look(d, p, out look)) return false; var m = ModelStock.Get(id); if (m == null) return false;
+            foreach (var q in DoorTable.Of(m.entry)) if (q.Walk) { at = -q.x; leaf = q.w; break; } return true;
+        }
         internal static IEnumerator Cell(RectInt cell, Transform parent, bool far, bool near)
         {
             var d = TownData.Load(); if (d == null) yield break;
             foreach (int i in d.plotsIn.In(cell))
             {
-                var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || !ModelFix.Shop(id, out var f)) continue; ShopFit.Look look; if (f.stone) look = ShopFit.Chambers(p); else if (!TownShopSigns.Look(d, p, out look)) continue; var m = ModelStock.Get(id); if (m == null) continue; float at = 0, leaf = 0.9f; foreach (var q in DoorTable.Of(m.entry)) if (q.Walk) { at = -q.x; leaf = q.w; break; }
-                var j = new Joinery(); uint seed = (uint)p.seed; if (Application.isPlaying) { Joinery.Ready(); var work = System.Threading.Tasks.Task.Run(() => { Draw_(j, f, at, leaf, look, seed, far, near); }); while (!work.IsCompleted) yield return null; if (work.IsFaulted) { Debug.LogException(work.Exception); continue; } } else Draw_(j, f, at, leaf, look, seed, far, near); if (parent == null) yield break; var go = j.Finish(far ? "shopfront" : "shopfront lettering", parent, far); if (go != null) { var turn = Quaternion.Euler(0, p.yaw, 0); go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y) + turn * new Vector3(-f.mid, 0, 0), turn); } yield return null;
+                if (!Of(d, i, out var f, out var look, out float at, out float leaf)) continue; var p = d.plots[i]; var open = Application.isPlaying && Doorways.Shop(d, i) ? ShopFit.Plan(f, at - f.mid, leaf, look, (uint)p.seed) : null;
+                var j = new Joinery(); uint seed = (uint)p.seed; if (Application.isPlaying) { Joinery.Ready(); var work = System.Threading.Tasks.Task.Run(() => { Draw_(j, f, at, leaf, look, seed, far, near, open); }); while (!work.IsCompleted) yield return null; if (work.IsFaulted) { Debug.LogException(work.Exception); continue; } } else Draw_(j, f, at, leaf, look, seed, far, near, null); if (parent == null) yield break; var go = j.Finish(far ? "shopfront" : "shopfront lettering", parent, far); if (go != null) { var turn = Quaternion.Euler(0, p.yaw, 0); go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y) + turn * new Vector3(-f.mid, 0, 0), turn); }
+                if (open != null && go != null)
+                {
+                    var parts = new GameObject[3]; for (int k = 0; k < 3; k++) { var part = (k < 2 ? open.leaf[k] : open.behind); if (part.Count == 0) continue; var g = part.Finish(k < 2 ? "shop door" : "through the door", parent, far); if (g == null) continue; g.transform.SetPositionAndRotation(go.transform.position, go.transform.rotation); parts[k] = g; }
+                    Doorways.Front(i, open, parts, go.transform, far);
+                }
+                yield return null;
             }
         }
     }

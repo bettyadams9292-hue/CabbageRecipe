@@ -100,7 +100,7 @@ def flat(k, x0, x1, z0, z1, y, par=.5, wall=None, tint=(1, 1, 1), cap=RENDER, ct
         W, T_ = (front if front and n == 'f' else (wall, tint)); u = t if e else 0
         if par > .12: k.ink(cap if W is None else W, ct if W is None else T_, 2); S.box(k, u, y, -t, S.w - u, y + par, 0, 0)
         k.ink(cap, ct, 1); u = t + .04 if e else -.05; S.box(k, u, y + par, -t - .04, S.w - u, y + par + .08, .05, 0 if e else .012)
-def pitched(k, x0, x1, z0, z1, y, h, axis='x', tile=SLATE, tint=(1, 1, 1), over=.3, verge=.2, trim=WOOD, tt=(.72, .70, .65), gut=True):
+def pitched(k, x0, x1, z0, z1, y, h, axis='x', tile=SLATE, tint=(1, 1, 1), over=.3, verge=.2, trim=WOOD, tt=(.72, .70, .65), gut=True, cap=(CLAY, RIDGE)):
     """Two slopes to a ridge along the axis, with eaves, verges and gutters."""
     if axis == 'x': A = lambda a, y_, c: V(a, y_, c); a0, a1, c0, c1 = x0, x1, z0, z1
     else: A = lambda a, y_, c: V(c, y_, a); a0, a1, c0, c1 = z0, z1, x0, x1
@@ -109,7 +109,7 @@ def pitched(k, x0, x1, z0, z1, y, h, axis='x', tile=SLATE, tint=(1, 1, 1), over=
         e = c + s * over; k.ink(tile, tint); k.poly([A(a0 - verge, y - dy + .06, e), A(a1 + verge, y - dy + .06, e), A(a1 + verge, y + h + .06, m), A(a0 - verge, y + h + .06, m)], N((0, half, s * h)), A(1, 0, 0) - A(0, 0, 0)); k.ink(trim, tt, 1); k.poly([A(a0 - verge, y - dy - .14, e), A(a1 + verge, y - dy - .14, e), A(a1 + verge, y - dy + .05, e), A(a0 - verge, y - dy + .05, e)], N((0, 0, s))); k.poly([A(a0 - verge, y - dy - .14, e), A(a1 + verge, y - dy - .14, e), A(a1 + verge, y - dy - .14, c), A(a0 - verge, y - dy - .14, c)], (0, -1, 0))
         for a, q in ((a0 - verge, -1), (a1 + verge, 1)): k.poly([A(a, y - dy - .16, e), A(a, y - dy + .06, e), A(a, y + h + .06, m), A(a, y + h - .16, m)], N((q, 0, 0)), (0, 1, 0)); k.poly([A(a, y - dy - .16, e), A(a, y + h - .16, m), A(a - q * verge, y + h - .16, m), A(a - q * verge, y - dy - .16, e)], N((0, -half, -s * h)))
         if gut: k.ink(METAL, BLACK, 1); k.gutter(tuple(A(a0, y - dy, e + s * .06)), tuple(A(a1, y - dy, e + s * .06)))
-    k.ink(CLAY, RIDGE, 1); k.tube([A(a0 - verge, y + h + .07, m), A(a1 + verge, y + h + .07, m)], .09, 6)
+    k.ink(*cap, 1); k.tube([A(a0 - verge, y + h + .07, m), A(a1 + verge, y + h + .07, m)], .09, 6)
 def hipped(k, x0, x1, z0, z1, y, h, tile=SLATE, tint=(1, 1, 1), over=.4, trim=WOOD, tt=(.72, .70, .65)):
     X0, X1, Z0, Z1 = x0 - over, x1 + over, z0 - over, z1 + over; hw = min(X1 - X0, Z1 - Z0) / 2; long_ = (X1 - X0) >= (Z1 - Z0); p, q = (V(X0 + hw, y + h, (Z0 + Z1) / 2), V(X1 - hw, y + h, (Z0 + Z1) / 2)) if long_ else (V((X0 + X1) / 2, y + h, Z0 + hw), V((X0 + X1) / 2, y + h, Z1 - hw)); C = [V(X0, y, Z0), V(X1, y, Z0), V(X1, y, Z1), V(X0, y, Z1)]; k.ink(tile, tint)
     for i, n in enumerate(((0, hw, -h), (h, hw, 0), (0, hw, h), (-h, hw, 0))):
@@ -193,7 +193,7 @@ def trade(id):
     k = Kit(); E = []; X, F, B = 6.45, 4.6, -4.6; top = 4.5; br, bt = (RED, (1, 1, 1)) if id == 'trade.a' else (BUFF, (1, .98, .95)); c = (.14, .24, .38) if id == 'trade.a' else (.30, .10, .10); w = X; f = []
     for i in (0, 1): u = w * i; f += [('shutter', u + .55, 0, u + 3.85, 3.3, dict(tint=c)), ('door', u + 4.35, .12, u + 5.35, 2.2, dict(tint=c)), ('win', u + 4.2, 2.72, u + 5.9, 3.62, dict(n=2))]
     S = vol(k, E, -X, X, B, F, 0, top, br, bt, f=f, b=[('door', 1.4, .12, 2.4, 2.2), ('door', 8.4, .12, 9.4, 2.2), ('win', 3.6, 2.5, 5.2, 3.2), ('win', 10.4, 2.5, 12, 3.2)], gable='x', h=.8)['f']; k.ink(PAINT, c, 2); S.box(k, .1, 3.78, -.02, S.w - .1, 4.38, .03); k.ink(br, bt, 1); S.box(k, w - .18, -.5, 0, w + .18, top, .10)
-    pitched(k, -X, X, B, F, top, .8, 'x', METAL, (.58, .60, .60), .25, .12, PAINT, c); k.ink(PAINT, (.70, .76, .78), 1); [k.poly([(x - .5, top + .09 + .8 * (F - 1) * 0 + .18, F - 1.0), (x + .5, top + .27, F - 1.0), (x + .5, top + .80, 1), (x - .5, top + .80, 1)], (0, F, .8)) for x in (-3.2, 3.2)] if False else None; pipe(k, 0, F + .16, 0, top - .1, .05, 1); [sign(id, f'*firm{i}', X - w * (i + .5), 4.08, F + .035, .30, 5.6, (.92, .92, .88)) for i in (0, 1)]; return k, (13, 5.4, 9.5), E
+    pitched(k, -X, X, B, F, top, .8, 'x', METAL, (.58, .60, .60), .25, .12, PAINT, c); k.ink(PAINT, (.70, .76, .78), 1); [k.poly([(x - .5, top + .09 + .8 * (F - 1) * 0 + .18, F - 1.0), (x + .5, top + .27, F - 1.0), (x + .5, top + .80, 1), (x - .5, top + .80, 1)], (0, F, .8)) for x in (-3.2, 3.2)] if False else None; pipe(k, 0, F + .16, 0, top - .1, .05, 1); [sign(id, f'*board{i}', X - w * (i + .5), 4.06, F + .035, .84, 5.6) for i in (0, 1)]; return k, (13, 5.4, 9.5), E
 def supermarket(id):
     """The supermarket: low, brick piers and glass along the front, a clock over the doors, loading round the back."""
     k = Kit(); E = []; X, F, B = 21, 15, -17; top = 5.2; br, bt = BUFF, (1, .98, .95); n = 10; w = 2 * X / n; f = []
@@ -208,7 +208,7 @@ def petrol(id):
     for x in (-4.2, 4.2):
         k.ink(RENDER, CONCRETE, 1); k.box((x - .65, -.4, .2), (x + .65, .16, 7.4), .03); k.ink(PAINT, (.80, .80, .78), 1); [k.box((x - .16, .16, z - .16), (x + .16, 4.75, z + .16), .01) for z in (.9, 6.7)]
         for z in (2.6, 5.0): k.ink(PAINT, (.84, .84, .82), 1); k.box((x - .30, .16, z - .55), (x + .30, 1.95, z + .55), .03); k.ink(PAINT, c, 1); k.box((x - .31, 1.55, z - .56), (x + .31, 1.96, z + .56), .02); [(k.ink(PAINT, (.05, .06, .06), 0), k.box((x + s * .30, 1.05, z - .38), (x + s * .315, 1.42, z + .38)), k.tube([(x + s * .32, 1.0, z + .45), (x + s * .5, .5, z + .45), (x + s * .36, .35, z + .5), (x + s * .33, .9, z + .5)], .018, 6)) for s in (1, -1)]
-    sign(id, 'DUNNE MOTORS', 0, 5.17, 9.12, .50, 12, (.95, .94, .90), .9); return k, (17.4, 5.7, 18.4), E
+    sign(id, 'DUNNE MOTORS', 0, 5.17, 9.12, .37, 12, (.95, .94, .90), .9); return k, (17.4, 5.7, 18.4), E
 # ------------------------------------------------------------------------------------------------------------------ parking, buses, fire
 def multistorey(id):
     """A multi-storey of the sixties: decks edged in ribbed concrete, open between, a brick stair tower at the corner."""

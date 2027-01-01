@@ -8,10 +8,11 @@ namespace HardGraft.Game.TownPlan
     /// <summary>A door that's been hung by itself: swings on its edge, tips up (a garage) or rolls up (a shutter). Solid only when it's shut.</summary>
     public sealed class DoorLeaf : MonoBehaviour
     {
-        public int door; public char kind; public float open, high; public Vector3 along, inward; public Quaternion shut; public BoxCollider solid; public bool want; float now; System.Func<bool> clear;
+        public int door; public char kind; public float open, high; public Vector3 along, inward; public Quaternion shut; public BoxCollider solid; public bool want; /// <summary>The other one of two.</summary>
+        public DoorLeaf pair; float now; System.Func<bool> clear;
         /// <summary>0 shut to 1 open.</summary>
         public float Now => now;
-        public void Set(bool isOpen, System.Func<bool> nobodyInTheWay) { want = isOpen; clear = nobodyInTheWay; enabled = true; if (isOpen && solid != null) solid.enabled = false; }
+        public void Set(bool isOpen, System.Func<bool> nobodyInTheWay) { if (pair != null) pair.Set(isOpen, nobodyInTheWay); want = isOpen; clear = nobodyInTheWay; enabled = true; if (isOpen && solid != null) solid.enabled = false; }
         void Update()
         {
             float to = want ? 1 : 0; now = Mathf.MoveTowards(now, to, Time.deltaTime * (kind == 'r' ? 0.45f : kind == 'g' ? 0.9f : 0.5f + Mathf.Abs(to - now) * 1.7f)); Turn(); if (now != to) return;
@@ -63,8 +64,34 @@ namespace HardGraft.Game.TownPlan
             var q = d.plots[plot]; string id = d.models[q.model]; bool works = d.profs[q.prof] is "works" or "workshops"; bool opens = works || Properties.Open(d, plot);
             // A pair is one block: the other half may open though this one doesn't.
             if (!opens && q.half == 1) for (int i = plot + 1; i < Mathf.Min(plot + 3, d.plots.Length) && !opens; i++) opens = d.plots[i].half == 2 && (d.plots[i].house - q.house).sqrMagnitude < 0.01f && Properties.Open(d, i);
-            if (opens && !Rebuilt.Off) Notch(go, Rebuilt.Of(works ? id : Estates.DoneUp(id, TownBuildings.Hash(q.seed, 823)))); Solid(House(plot), go);
+            if (opens && !Rebuilt.Off) Notch(go, Shop(d, plot) ? shops[plot].has : Rebuilt.Of(works ? id : Estates.DoneUp(id, TownBuildings.Hash(q.seed, 823)))); Solid(House(plot), go);
         }
+        // ---- shops: the front is ShopFit's, the building behind it Rebuilt's
+        sealed class Shopfront { public Rebuilt.Openings has, inside; public int front; public ShopFit.Way way; public readonly Transform[] pivot = new Transform[2]; public GameObject behind; public readonly List<GameObject> fine = new List<GameObject>(); }
+        static readonly Dictionary<int, Shopfront> shops = new Dictionary<int, Shopfront>();
+        /// <summary>Can you go into this shop? Not the pubs on corners yet, whose ways in are cut across them.</summary>
+        public static bool Shop(TownData d, int plot)
+        {
+            if (shops.TryGetValue(plot, out var s)) return s != null; shops[plot] = null; var p = d.plots[plot]; string id = d.models[p.model]; if (Rebuilt.Off || p.half == 2 || !ModelFix.Shop(id, out var f0) || f0.corner || f0.stone || !Properties.Open(d, plot)) return false;
+            var b = Rebuilt.Of(id); if (b.rooms.Length == 0 || !TownShopFit.Of(d, plot, out var f, out var look, out float at, out float leaf)) return false; var w = ShopFit.Plan(f, at - f.mid, leaf, look, (uint)p.seed); var (hx, run) = w.Hinge(0); const float foot = 0.043f, tall = 2.04f;
+            // As you look at it, right is the model's -x.
+            Rebuilt.Door Front(float x, float z, float along, float wide, float high) => new Rebuilt.Door { kind = 'h', hinge = new Vector3(-x - f.mid, foot, z), along = new Vector3(-along, 0, 0), outward = Vector3.forward, w = wide, h = high };
+            var r = b.rooms[0]; r.z1 = w.back; r.floor = 0.04f; r.x0 = Mathf.Max(r.x0, -w.half - f.mid); r.x1 = Mathf.Min(r.x1, w.half - f.mid); var doors = new List<Rebuilt.Door>(b.doors); int n = doors.Count; var way = new List<Rebuilt.Door>(b.doors) { Front(w.d0, w.back - 0.02f, 1, w.d1 - w.d0, w.head - 0.03f - foot) }; doors.Add(Front(hx, w.dz - 0.03f, run, w.w, tall));
+            shops[plot] = new Shopfront { way = w, front = n, has = new Rebuilt.Openings { doors = doors.ToArray(), rooms = new[] { r } }, inside = new Rebuilt.Openings { doors = way.ToArray(), rooms = new[] { r } } }; return true;
+        }
+        static Rebuilt.Openings Has(int who, string id) => who < 1000000 && shops.TryGetValue(who, out var s) && s != null ? s.has : Rebuilt.Of(id);
+        /// <summary>A shopfront's loose pieces, as they're stood: the leaves, what's seen through them, and the same again for the lettering and handles when you're near.</summary>
+        public static void Front(int plot, ShopFit.Way way, GameObject[] parts, Transform at, bool far)
+        {
+            if (!shops.TryGetValue(plot, out var s) || s == null) return; if (!far) { foreach (var g in s.fine) if (g != null) Object.Destroy(g); s.fine.Clear(); }
+            for (int i = 0; i < way.leaves; i++)
+            {
+                if (far) { var p = new GameObject("shop door hinge").transform; p.SetParent(at, false); p.localPosition = new Vector3(-way.Hinge(i).at, 0, way.dz - 0.03f); s.pivot[i] = p; }
+                if (parts[i] == null || s.pivot[i] == null) continue; var turned = s.pivot[i].localRotation; s.pivot[i].localRotation = Quaternion.identity; parts[i].transform.SetParent(s.pivot[i], true); s.pivot[i].localRotation = turned; if (!far) s.fine.Add(parts[i]);
+            }
+            if (far) { s.behind = parts[2]; if (places.TryGetValue(plot, out var p)) { p.PutBack(); places.Remove(plot); } }
+        }
+
         /// <summary>Which way he's looking.</summary>
         Vector2 Ahead() { var f = Ctx?.Player; if (f == null) return Vector2.up; var v = GameData.ToUnity(new Sim.V3(f.fwd.x, 0, f.fwd.z)); return new Vector2(v.x, v.z).normalized; }
 
@@ -79,8 +106,8 @@ namespace HardGraft.Game.TownPlan
         public static void Screwed(int plot, int door, Transform t) { plates[(House(plot), door)] = t; if (places.TryGetValue(House(plot), out var p) && p.hung.TryGetValue(door, out var l) && l != null) p.Fix(door, l); }
 
         public static void Solid(int who, GameObject go) { if (go == null) return; solids[who] = go; if (places.TryGetValue(who, out var p)) p.Block(go); }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { stood.Clear(); solids.Clear(); plates.Clear(); places.Clear(); Allowed = null; Shader.SetGlobalVector(Home, Vector4.zero); Shader.SetGlobalVector(HomeSize, Vector4.zero); }
-        static readonly int Home = Shader.PropertyToID("_HGHome"), HomeSize = Shader.PropertyToID("_HGHomeSize");
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { stood.Clear(); solids.Clear(); plates.Clear(); shops.Clear(); places.Clear(); Allowed = null; Shader.SetGlobalInt(HomeCount, 0); }
+        static readonly int Home = Shader.PropertyToID("_HGHomes"), HomeSize = Shader.PropertyToID("_HGHomeSizes"), HomeCount = Shader.PropertyToID("_HGHomeCount"), Windows = Shader.PropertyToID("_HGWindows"); static readonly Vector4[] homes = new Vector4[8], homeSizes = new Vector4[8];
 
         /// <summary>For locks, keys and ownership later: false keeps you out. Who, and which of its doors.</summary>
         public static System.Func<int, int, bool> Allowed;
@@ -90,39 +117,68 @@ namespace HardGraft.Game.TownPlan
         sealed class Place
         {
             public int who; public string id; public Transform body, root; public Rebuilt.Openings has; public readonly Dictionary<int, DoorLeaf> hung = new Dictionary<int, DoorLeaf>(); Mesh was, cut; readonly List<Mesh> mine = new List<Mesh>(); readonly List<Material> coats = new List<Material>(); GameObject blocked; public bool AnyOpen { get { foreach (var l in hung.Values) if (l != null && (l.want || l.Now > 0)) return true; return false; } }
-            public bool shed; string Station(int room) => "room " + who + " " + room; readonly List<string> floors = new List<string>(); readonly HashSet<int> made = new HashSet<int>();
+            readonly Shopfront shop; public bool shed; string Station(int room) => "room " + who + " " + room; readonly List<string> floors = new List<string>(); readonly HashSet<int> made = new HashSet<int>();
 
-            public Place(int who, string id, Transform body) { this.who = who; this.id = id; this.body = body; has = Rebuilt.Of(id); shed = who >= 1000000 && !has.doors[0].Lifts; root = new GameObject("doorway " + id).transform; root.SetPositionAndRotation(body.position, body.rotation); root.localScale = body.lossyScale; was = body.GetComponent<MeshFilter>().sharedMesh; }
+            public Place(int who, string id, Transform body) { this.who = who; this.id = id; this.body = body; has = Has(who, id); shop = who < 1000000 && shops.TryGetValue(who, out var s) ? s : null; shed = who >= 1000000 && !has.doors[0].Lifts; root = new GameObject("doorway " + id).transform; root.SetPositionAndRotation(body.position, body.rotation); root.localScale = body.lossyScale; was = body.GetComponent<MeshFilter>().sharedMesh; }
             /// <summary>How big the building is.</summary>
             public Bounds Size => was != null ? was.bounds : new Bounds();
+            /// <summary>It's had its rooms made to be seen from the street.</summary>
+            public bool Lived; Light[] lamps; public bool Glazed(int room) => made.Contains(room) && shop == null;
+            public void Lamps(bool on) { if (lamps == null || lamps.Length == 0 || lamps[0] == null) { if (made.Count == 0) return; lamps = root.GetComponentsInChildren<Light>(true); } foreach (var l in lamps) if (l != null && l.enabled != on) l.enabled = on; }
+            /// <summary>The next of its rooms; false when they're all there.</summary>
+            public bool Live(TownData d, TownData.Plot q)
+            {
+                if (Lived) return false; for (int k = 0; k < has.doors.Length; k++)
+                {
+                    if (has.doors[k].kind != 'f') continue; if (q.half != 0) { var at = root.TransformPoint(has.doors[k].hinge + has.doors[k].along * has.doors[k].w / 2); var u = q.f1 - q.f0; float s = Vector2.Dot(new Vector2(at.x, at.z) - q.f0, u.normalized); if (s < 0 || s > u.magnitude) continue; }
+                    int room = RoomOf(k); if (room < 0 || !made.Add(room)) continue; lamps = null; Rooms.Make(root, id, has, room, false, Taste()); return true;
+                }
+                Lived = true; return false;
+            }
+            Rooms.Taste? Taste() { if (who >= 1000000) return null; var p = Properties.Of(TownData.Load(), who); return new Rooms.Taste { own = p.own, wealth = p.wealth, upkeep = p.upkeep }; }
             /// <summary>Which room is behind a door.</summary>
-            public int RoomOf(int door) { var d = has.doors[door]; var p = d.hinge + (d.Lifts ? Vector3.zero : d.along * d.w / 2) - d.outward * 0.3f; for (int i = 0; i < has.rooms.Length; i++) if (has.rooms[i].Holds(p.x, p.z, 0.05f)) return i; return -1; }
+            public int RoomOf(int door) { var d = has.doors[door]; if (d.kind == 'h') return 0; var p = d.hinge + (d.Lifts ? Vector3.zero : d.along * d.w / 2) - d.outward * 0.3f; for (int i = 0; i < has.rooms.Length; i++) if (has.rooms[i].Holds(p.x, p.z, 0.05f)) return i; return -1; }
             /// <summary>A garage in a block of them: its door runs back under the roof, so there's less height than there looks.</summary>
             public bool Lockup { get { foreach (var d in has.doors) if (d.kind == 'g') return true; return false; } }
             public void Block(GameObject go) { if (blocked != null && blocked != go) blocked.SetActive(true); blocked = go; go.SetActive(false); }
 
             public DoorLeaf Hang(int k)
             {
-                if (hung.TryGetValue(k, out var l) && l != null) return l; var d = has.doors[k]; var mesh = leafFor == k ? leafReady : null; if (mesh == null) { mesh = Rebuilt.Leaf(id, k); mine.Add(mesh); } var body_ = body.GetComponent<MeshRenderer>();
+                if (hung.TryGetValue(k, out var l) && l != null) return l; var d = has.doors[k]; if (d.kind == 'h') return Front(k); var mesh = leafFor == k ? leafReady : null; if (mesh == null) { mesh = Rebuilt.Leaf(id, k); mine.Add(mesh); } var body_ = body.GetComponent<MeshRenderer>();
                 var hinge = new GameObject("hinge").transform; hinge.SetParent(root, false); hinge.localPosition = d.hinge; var go = new GameObject("leaf"); go.transform.SetParent(hinge, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); var ms = body_.sharedMaterials; for (int i = 0; i < ms.Length; i++) { ms[i] = new Material(ms[i]) { hideFlags = HideFlags.HideAndDontSave }; ms[i].SetVector("_OwnAt", new Vector4(body.position.x, body.position.y, body.position.z, 1)); coats.Add(ms[i]); } r.sharedMaterials = ms;
                 l = go.AddComponent<DoorLeaf>(); l.door = k; l.kind = d.kind; l.along = d.along; l.shut = Quaternion.identity; l.high = d.h; l.inward = -d.outward; var b = go.AddComponent<BoxCollider>(); var mid = d.Lifts ? Vector3.down * d.h / 2 : d.along * d.w / 2 + Vector3.up * d.h / 2; b.center = mid + d.outward * 0.04f; b.size = new Vector3(Mathf.Abs(d.along.x) * d.w + Mathf.Abs(d.outward.x) * 0.07f, d.h, Mathf.Abs(d.along.z) * d.w + Mathf.Abs(d.outward.z) * 0.07f); l.solid = b; l.enabled = false;
                 // House doors open into the house, a shed's out over the grass; a garage door tips up and back.
                 float way = Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, d.along), d.outward)); if (way == 0) way = 1; l.open = d.kind == 'g' ? 86 * Mathf.Sign(Vector3.Dot(Vector3.Cross(d.along, Vector3.down), d.outward)) : shed ? 105 * way : -88 * way;
-                hung[k] = l; Fix(k, l); cut = Swap(k); int room = RoomOf(k); if (room >= 0 && made.Add(room)) Rooms.Make(root, id, has, room, shed); if (room >= 0) Floor(room); if (solids.TryGetValue(who, out var s) && s != null) Block(s); return l;
+                hung[k] = l; Fix(k, l); cut = Swap(k); int room = RoomOf(k); if (room >= 0 && made.Add(room)) Rooms.Make(root, id, shop != null ? shop.inside : has, room, shed, Taste()); lamps = null; if (room >= 0) Floor(room); if (solids.TryGetValue(who, out var s) && s != null) Block(s); return l;
             }
             readonly List<(Transform t, Transform from, Vector3 at, Quaternion turn)> moved = new List<(Transform, Transform, Vector3, Quaternion)>();
             public void Fix(int k, DoorLeaf l) { if (!plates.TryGetValue((who, k), out var t) || t == null) return; moved.Add((t, t.parent, t.localPosition, t.localRotation)); var now = l.transform.localRotation; l.transform.localRotation = l.shut; t.SetParent(l.transform, true); l.transform.localRotation = now; }
             /// <summary>Somebody's coming up to this door: its steps can be stood on before it's opened.</summary>
             public void Ready(int k) { int room = RoomOf(k); if (room >= 0 && !floors.Contains(Station(room))) Floor(room); }
+            /// <summary>Which of the building's own doors are off it (a shop's front door never was on it).</summary>
+            List<int> Cut { get { var c = new List<int>(); foreach (int k in hung.Keys) if (has.doors[k].kind != 'h') c.Add(k); return c; } }
+            /// <summary>A shop's front door: it's there already, and only wants to swing. The picture through the glass goes, and the windows either side stay solid.</summary>
+            DoorLeaf Front(int k)
+            {
+                DoorLeaf first = null; var d = has.doors[k]; for (int i = 0; i < shop.way.leaves; i++)
+                {
+                    if (shop.pivot[i] == null) continue; var (_, along) = shop.way.Hinge(i); float w = shop.way.w / shop.way.leaves; var l = shop.pivot[i].gameObject.AddComponent<DoorLeaf>(); l.door = k; l.kind = 'h'; l.along = new Vector3(-along, 0, 0); l.shut = Quaternion.identity; l.high = d.h; l.open = -86 * Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, l.along), Vector3.forward));
+                    var b = l.gameObject.AddComponent<BoxCollider>(); b.center = l.along * w / 2 + Vector3.up * d.h / 2; b.size = new Vector3(w, d.h, 0.07f); l.solid = b; l.enabled = false; if (first == null) first = l; else first.pair = l;
+                }
+                if (first == null) return null; hung[k] = first; if (shop.behind != null) shop.behind.SetActive(false); if (made.Add(0)) Rooms.Make(root, id, shop.inside, 0, false); Floor(0);
+                foreach (var (a, b_) in new[] { (-shop.way.half, shop.way.d0), (shop.way.d1, shop.way.half) }) { var g = new GameObject("shop window"); g.transform.SetParent(root, false); var c = g.AddComponent<BoxCollider>(); float z0 = shop.way.back - 0.05f, z1 = shop.way.wall + 0.03f; c.center = new Vector3(-(a + b_) / 2 - shop.way.mid, 1.6f, (z0 + z1) / 2); c.size = new Vector3(b_ - a, 3.4f, z1 - z0); }
+                if (solids.TryGetValue(who, out var s) && s != null) Block(s); return first;
+            }
             Mesh leafReady, cutReady; int leafFor = -1, cutFor = -1;
             /// <summary>You're at the door: the next piece of what opening it will need, one a frame, so there's nothing left to make when it's opened. False when it's all there.</summary>
             public bool Warm(int k)
             {
-                if (hung.ContainsKey(k)) return false; if (leafFor != k) { leafReady = Rebuilt.Leaf(id, k); mine.Add(leafReady); leafFor = k; return true; }
-                if (cutFor != k) { cutReady = Rebuilt.Without(id, new List<int>(hung.Keys) { k }); mine.Add(cutReady); cutFor = k; return true; }
-                int room = RoomOf(k); if (room < 0 || !made.Add(room)) return false; Rooms.Make(root, id, has, room, shed); return true;
+                if (hung.ContainsKey(k)) return false; if (has.doors[k].kind == 'h') { if (!made.Add(0)) return false; Rooms.Make(root, id, shop.inside, 0, false); return true; }
+                if (leafFor != k) { leafReady = Rebuilt.Leaf(id, k); mine.Add(leafReady); leafFor = k; return true; }
+                if (cutFor != k) { cutReady = Rebuilt.Without(id, new List<int>(Cut) { k }); mine.Add(cutReady); cutFor = k; return true; }
+                if (shed) return false; int room = RoomOf(k); if (room < 0 || !made.Add(room)) return false; Rooms.Make(root, id, shop != null ? shop.inside : has, room, shed, Taste()); lamps = null; return true;
             }
-            Mesh Swap(int k) { if (cut != null) Object.Destroy(cut); cut = cutFor == k && cutReady != null ? cutReady : Rebuilt.Without(id, new List<int>(hung.Keys)); cutFor = -1; cutReady = null; body.GetComponent<MeshFilter>().sharedMesh = cut; return cut; }
+            Mesh Swap(int k) { if (cut != null) Object.Destroy(cut); cut = cutFor == k && cutReady != null ? cutReady : Rebuilt.Without(id, Cut); cutFor = -1; cutReady = null; body.GetComponent<MeshFilter>().sharedMesh = cut; return cut; }
             /// <summary>Somewhere to stand: the room's floor, and the way up to each of its doors from the ground outside.</summary>
             void Floor(int room)
             {
@@ -133,12 +189,12 @@ namespace HardGraft.Game.TownPlan
                     var d = has.doors[k]; if (RoomOf(k) != room) continue; var c = d.hinge + (d.Lifts ? Vector3.zero : d.along * d.w / 2); c.y = r.floor; var at = W(c.x, c.z, r.floor); var o = root.TransformDirection(d.outward);
                     // The steps: as long as it takes to climb them at a stride, and the threshold level through the thickness of the wall.
                     float run = 0.9f; for (int i = 0; i < 6; i++) { var q = at + o * run; float up = at.y - Land.At(q.x, q.z); float need = Mathf.Max(0.5f, up * 1.5f); if (need <= run + 0.05f) break; run = need; } var foot = at + o * (run + 0.25f); foot.y = Land.At(foot.x, foot.z);
-                    NetroFloors.Add(name, at - o * 0.35f, at + o * 0.25f, d.w + 0.1f); NetroFloors.Add(name, at + o * 0.22f, foot, d.w + 0.5f);
+                    NetroFloors.Add(name, at - o * (d.kind == 'h' ? 1.0f : 0.35f), at + o * 0.25f, d.w + 0.1f); NetroFloors.Add(name, at + o * 0.22f, foot, d.w + 0.5f);
                 }
             }
             public void PutBack()
             {
-                foreach (var (t, from, at, turn) in moved) if (t != null && from != null) { t.SetParent(from, false); t.localPosition = at; t.localRotation = turn; } moved.Clear();
+                foreach (var (t, from, at, turn) in moved) if (t != null && from != null) { t.SetParent(from, false); t.localPosition = at; t.localRotation = turn; } moved.Clear(); if (shop != null) { foreach (var p in shop.pivot) if (p != null) { p.localRotation = Quaternion.identity; if (p.TryGetComponent<DoorLeaf>(out var l)) Object.Destroy(l); if (p.TryGetComponent<BoxCollider>(out var b)) Object.Destroy(b); } if (shop.behind != null) shop.behind.SetActive(true); }
                 foreach (var f in floors) NetroFloors.Drop(f); floors.Clear(); if (body != null && was != null) body.GetComponent<MeshFilter>().sharedMesh = was; if (cut != null) Object.Destroy(cut); foreach (var m in mine) if (m != null) Object.Destroy(m); foreach (var m in coats) if (m != null) Object.Destroy(m); if (blocked != null) blocked.SetActive(true); if (root != null) Object.Destroy(root.gameObject);
             }
             /// <summary>The room he's in, or -1.</summary>
@@ -160,20 +216,20 @@ namespace HardGraft.Game.TownPlan
                 foreach (int i in d.plotsIn.In(cell))
                 {
                     var q = d.plots[i]; if ((q.house - p).sqrMagnitude > 900) continue; string id = d.models[q.model]; bool works = d.profs[q.prof] is "works" or "workshops"; if (!works && !Properties.Open(d, i)) continue;
-                    string real = Rebuilt.Off ? id : Estates.DoneUp(id, TownBuildings.Hash(q.seed, 823)); Doors(House(i), real, works ? "Works" : q.no > 0 ? "No. " + q.no : "Front door", works ? null : q);
+                    if (d.profs[q.prof] is "shops" or "highstreet") { if (Shop(d, i)) Doors(House(i), id, "Shop", null); continue; } string real = Rebuilt.Off ? id : Estates.DoneUp(id, TownBuildings.Hash(q.seed, 823)); Doors(House(i), real, works ? "Works" : q.no > 0 ? "No. " + q.no : "Front door", works ? null : q);
                 }
             }
         }
         void Doors(int who, string id, string what, TownData.Plot home)
         {
-            if (!stood.TryGetValue(who, out var t) || t == null) return; var has = Rebuilt.Of(id); var street = home != null ? (home.f1 - home.f0).normalized : Vector2.zero; float width = home != null ? (home.f1 - home.f0).magnitude : 0;
+            if (!stood.TryGetValue(who, out var t) || t == null) return; var has = Has(who, id); var street = home != null ? (home.f1 - home.f0).normalized : Vector2.zero; float width = home != null ? (home.f1 - home.f0).magnitude : 0;
             for (int k = 0; k < has.doors.Length; k++)
             {
                 var o = has.doors[k]; if (has.rooms.Length == 0) break; var mid = o.hinge + (o.Lifts ? Vector3.down * o.h : o.along * o.w / 2); var at = t.TransformPoint(mid); if ((new Vector2(at.x, at.z) - new Vector2(looked.x, looked.z)).sqrMagnitude > 36) continue;
                 // Next door's, in the other half of the same building.
                 if (home != null && home.half != 0) { float s = Vector2.Dot(new Vector2(at.x, at.z) - home.f0, street); if (s < 0 || s > width) continue; }
                 if (t.TryGetComponent<MeshFilter>(out _)) { if (!places.TryGetValue(who, out var p)) places[who] = p = new Place(who, id, t); p.Ready(k); }
-                near.Add(new Near { who = who, door = k, id = id, what = o.kind == 'r' ? "Shutter" : o.kind == 'b' ? "Back door" : o.kind == 's' && who < 1000000 ? "Yard door" : what, at = at });
+                near.Add(new Near { who = who, door = k, id = id, what = o.kind == 'r' ? "Shutter" : o.kind == 'b' && what == "Shop" ? "Back door" : o.kind == 'b' ? "Back door" : o.kind == 's' && who < 1000000 ? "Yard door" : what, at = at });
             }
         }
 
@@ -182,7 +238,7 @@ namespace HardGraft.Game.TownPlan
             var d = TownData.Load(); if (d == null || Ctx?.areas == null || Ctx.areas.InInterior) yield break; Look(d, me); var ahead = Ahead(); var eye = Camera.main; var seen = eye != null ? new Vector2(eye.transform.forward.x, eye.transform.forward.z).normalized : ahead;
             foreach (var n in near)
             {
-                float range = n.what is "Shutter" or "Lock-up" ? 1.9f : 1.5f; var flat = new Vector2(n.at.x - me.x, n.at.z - me.z); if (flat.sqrMagnitude > range * range) continue; float from = flat.magnitude; bool faced = from < 0.3f || Vector2.Dot(flat / from, ahead) > 0.55f || Vector2.Dot(flat / from, seen) > 0.7f; bool open = places.TryGetValue(n.who, out var p) && p.hung.TryGetValue(n.door, out var l) && l != null && l.want; string stops = open ? null : Stops(n.who, n.door); var q = n;
+                float range = n.what is "Shutter" or "Lock-up" ? 1.9f : 1.5f; var flat = new Vector2(n.at.x - me.x, n.at.z - me.z); if (flat.sqrMagnitude > range * range) continue; float from = flat.magnitude; bool faced = from < 0.3f || Vector2.Dot(flat / from, ahead) > 0.55f || Vector2.Dot(flat / from, seen) > 0.7f; bool open = places.TryGetValue(n.who, out var p) && p.hung.TryGetValue(n.door, out var l) && l != null && l.want; string stops = open ? null : Stops(n.who, n.door); int hour = Core.GameClock.hourOf(GameSession.Clock); if (!open && stops == null && n.what == "Shop" && (hour < 8 || hour >= 18) && (p == null || p.In(me) < 0)) stops = "Shut. Opens at 08:00"; var q = n;
                 yield return new WorldInteraction { /* the door you're looking at before the gate behind you */ at = faced ? new Vector3(me.x + flat.x * 0.1f, me.y, me.z + flat.y * 0.1f) : new Vector3(n.at.x, me.y, n.at.z), range = range, what = n.what, verb = open ? "Shut it" : "Open it", locked = stops != null, use = () => { if (stops != null) { StreetSounds.Play("rattle", q.at + Vector3.up, 0.5f); GameSession.Toast(stops, "warn"); } else Toggle(q.who, q.id, q.door); } };
             }
         }
@@ -192,33 +248,52 @@ namespace HardGraft.Game.TownPlan
         public static bool Toggle(int who, string id, int door)
         {
             if (!places.TryGetValue(who, out var p)) { if (!stood.TryGetValue(who, out var t) || t == null || !t.TryGetComponent<MeshFilter>(out _)) return false; places[who] = p = new Place(who, id, t); }
-            var l = p.Hang(door); bool open = !l.want; var o = p.has.doors[door]; var at = p.root.TransformPoint(o.hinge + (o.Lifts ? Vector3.zero : o.along * o.w / 2));
+            long was = System.Diagnostics.Stopwatch.GetTimestamp(); var l = p.Hang(door); if (l == null) return false; Took = (System.Diagnostics.Stopwatch.GetTimestamp() - was) * 1000f / System.Diagnostics.Stopwatch.Frequency; bool open = !l.want; var o = p.has.doors[door]; var at = p.root.TransformPoint(o.hinge + (o.Lifts ? Vector3.zero : o.along * o.w / 2));
             var outward = p.root.TransformDirection(o.outward); l.Set(open, () => { var v = new Vector3(me.x - at.x, 0, me.z - at.z); float off = Vector3.Dot(v, outward); return Mathf.Abs(off) > 0.40f || (v - outward * off).magnitude > o.w / 2 + 0.4f; }); StreetSounds.Play(o.Lifts ? "gate-iron" : "gate-wood", at + Vector3.up, 0.5f); return open;
         }
         static Vector3 me;
+        /// <summary>How long the last door took to hang, in milliseconds.</summary>
+        public static float Took;
         /// <summary>For checks: the doors of a building, where each is and which way is out; the room he's in (-1: none).</summary>
-        public static (Vector3 at, Vector3 outward, char kind)[] DoorsOf(int who, string id) { if (!stood.TryGetValue(who, out var t) || t == null) return null; var h = Rebuilt.Of(id); var l = new (Vector3, Vector3, char)[h.doors.Length]; for (int i = 0; i < l.Length; i++) { var o = h.doors[i]; l[i] = (t.TransformPoint(o.hinge + (o.Lifts ? Vector3.down * o.h : o.along * o.w / 2)), t.TransformDirection(o.outward), o.kind); } return l; }
+        public static (Vector3 at, Vector3 outward, char kind)[] DoorsOf(int who, string id) { if (!stood.TryGetValue(who, out var t) || t == null) return null; var h = Has(who, id); var l = new (Vector3, Vector3, char)[h.doors.Length]; for (int i = 0; i < l.Length; i++) { var o = h.doors[i]; l[i] = (t.TransformPoint(o.hinge + (o.Lifts ? Vector3.down * o.h : o.along * o.w / 2)), t.TransformDirection(o.outward), o.kind); } return l; }
         public static int RoomAt(int who, Vector3 p) => places.TryGetValue(who, out var q) ? q.In(p) : -1;
-        public static int Live => places.Count;
+        public static int Live => places.Count; public static bool Standing(int who) => places.ContainsKey(who);
+
+        /// <summary>Real rooms seen from the street. Off until they have furniture in them (Leeko, 1 Jan): an empty room behind the glass is worse than a painted one. Stage 6 turns it on.</summary>
+        public static bool LookIn = false;
+        /// <summary>From how far off a home's own room shows through its windows. Beyond that a painted one does.</summary>
+        const float See = 34; float asked; readonly List<int> seen_ = new List<int>();
+        /// <summary>The homes you could see into from here get their rooms, nearest first, one thing a frame.</summary>
+        void Ahead_()
+        {
+            if (!LookIn || Ctx.areas == null || Ctx.areas.InInterior || Rebuilt.Off) return; var d = TownData.Load(); if (d == null) return; var p = new Vector2(me.x, me.z);
+            if (Time.time - asked > 0.5f || Time.time < asked) { asked = Time.time; seen_.Clear(); foreach (int i in Properties.Opened(d)) if ((d.plots[i].house - p).sqrMagnitude < See * See && stood.TryGetValue(i, out var t) && t != null && !Shop(d, i)) seen_.Add(i); seen_.Sort((a, b) => (d.plots[a].house - p).sqrMagnitude.CompareTo((d.plots[b].house - p).sqrMagnitude)); if (seen_.Count > 6) seen_.RemoveRange(6, seen_.Count - 6); }
+            foreach (int i in seen_)
+            {
+                if (!stood.TryGetValue(i, out var t) || t == null || !t.TryGetComponent<MeshFilter>(out _)) continue; var q = d.plots[i]; if (!places.TryGetValue(i, out var place)) { string id = Estates.DoneUp(d.models[q.model], TownBuildings.Hash(q.seed, 823)); if (Rebuilt.Of(id).rooms.Length == 0) continue; places[i] = new Place(i, id, t); return; }
+                if (place.Live(d, q)) return;
+            }
+        }
 
         public override void Tick(float dt)
         {
-            if (Ctx == null) return; me = Ctx.PlayerPos; if (places.Count == 0) { Storeys.StepOut(); return; } bool inside = false; Place at = null; float best = 400; gone.Clear();
+            if (Ctx == null) return; me = Ctx.PlayerPos; Ahead_(); if (places.Count == 0) { Storeys.StepOut(); Shader.SetGlobalInt(HomeCount, 0); return; } bool inside = false; Place at = null; float best = 400; gone.Clear();
             foreach (var kv in places)
             {
                 var p = kv.Value; if (p.body == null || p.root == null) { gone.Add(kv.Key); continue; } float far = (new Vector2(p.root.position.x, p.root.position.z) - new Vector2(me.x, me.z)).sqrMagnitude; int room = p.In(me);
                 if (room >= 0 && !Ctx.areas.InInterior) { var r = p.has.rooms[room]; float s = p.shed ? 0.02f : Rooms.Wall; Storeys.Stand(p.root.position, p.root.rotation, Rect.MinMaxRect(r.x0 + s, r.z0 + s, r.x1 - s, r.z1 - s), p.root.position.y + (p.shed ? r.top : Mathf.Min(r.top, r.floor + (p.Lockup ? 2.1f : Rooms.High)))); inside = true; best = -1; at = p; }
                 else if (far < best) { best = far; at = p; }
-                float big = 14 + p.Size.extents.magnitude; if (room < 0 && (far > 75 * 75 || !p.AnyOpen && far > big * big)) gone.Add(kv.Key);
+                float big = (p.Lived ? See + 10 : 14) + p.Size.extents.magnitude; if (room < 0 && (far > 75 * 75 || !p.AnyOpen && far > big * big)) gone.Add(kv.Key);
             }
             // The one you're nearest, got ready.
             int next = -1; float close = 2.6f * 2.6f; for (int i = 0; i < near.Count; i++) { float s = new Vector2(near[i].at.x - me.x, near[i].at.z - me.z).sqrMagnitude; if (s < close) { close = s; next = i; } }
             if (next >= 0 && places.TryGetValue(near[next].who, out var soon) && soon.body != null) soon.Warm(near[next].door);
             if (!inside) Storeys.StepOut();
-            // Once you're in, the painted rooms behind its downstairs windows step aside for the real one (Look/LitWindow.shader).
-            if (inside && at != null && !at.shed && at.who < 1000000) { var b = at.Size; var c = at.root.TransformPoint(new Vector3(b.center.x, 0, b.center.z)); float a = at.root.eulerAngles.y * Mathf.Deg2Rad; var r = at.has.rooms[0]; Shader.SetGlobalVector(Home, new Vector4(c.x, c.z, Mathf.Cos(a), Mathf.Sin(a))); Shader.SetGlobalVector(HomeSize, new Vector4(b.extents.x + 0.3f, b.extents.z + 0.3f, at.root.position.y + r.floor + Rooms.High + 0.25f, 1)); } else Shader.SetGlobalVector(HomeSize, Vector4.zero);
+            // Wherever there's a real room, the painted ones behind its windows step aside for it (Look/LitWindow.shader), whether you're in it or looking in from the street.
+            int real = 0; float dark = Shader.GetGlobalFloat(Windows); foreach (var p in places.Values) { if (p.shed || p.who >= 1000000 || p.body == null) continue; p.Lamps(p.AnyOpen || p.In(me) >= 0 || TownBuildings.Hash(p.who, 921) % 1000 / 1000f < dark); for (int i = 0; i < p.has.rooms.Length && real < homes.Length; i++) { if (!p.Glazed(i) || !LookIn && !(p.has.rooms[i].Holds(p.root.InverseTransformPoint(me).x, p.root.InverseTransformPoint(me).z))) continue; var r = p.has.rooms[i]; var c = p.root.TransformPoint(new Vector3((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2)); float a = p.root.eulerAngles.y * Mathf.Deg2Rad; homes[real] = new Vector4(c.x, c.z, Mathf.Cos(a), Mathf.Sin(a)); homeSizes[real++] = new Vector4((r.x1 - r.x0) / 2 - 0.02f, (r.z1 - r.z0) / 2 + 1.3f, p.root.position.y + r.floor + Rooms.High + 0.25f, 1); } }
+            Shader.SetGlobalVectorArray(Home, homes); Shader.SetGlobalVectorArray(HomeSize, homeSizes); Shader.SetGlobalInt(HomeCount, real);
             foreach (int k in gone) { if (places.TryGetValue(k, out var p)) p.PutBack(); places.Remove(k); }
         }
-        public override void AreaEntered(string id, string entry, bool interior) { foreach (var p in places.Values) p.PutBack(); places.Clear(); Storeys.StepOut(); Shader.SetGlobalVector(HomeSize, Vector4.zero); looked = Vector3.positiveInfinity; }
+        public override void AreaEntered(string id, string entry, bool interior) { foreach (var p in places.Values) p.PutBack(); places.Clear(); Storeys.StepOut(); Shader.SetGlobalInt(HomeCount, 0); looked = Vector3.positiveInfinity; }
     }
 }

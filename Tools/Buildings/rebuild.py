@@ -243,7 +243,7 @@ BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 
 if __name__ == '__main__':
     import houses, variants; variants.add(); BUILD.update({id: houses.house for id in houses.PLANS})
     import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
-    BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public; BUILD.update(public.MAKES); import sheds; BUILD.update({id: sheds.shed for id in sheds.SHEDS})
+    BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public, works; BUILD.update(public.MAKES); import sheds; BUILD.update({id: sheds.shed for id in sheds.SHEDS})
     todo = list(BUILD) if sys.argv[1:] in ([], ['all']) else sys.argv[1:]; rows = {}
     for id in todo:
         k, size, extra = BUILD[id](id); n, t = k.save(f'{R}Rebuilt/{id}.bytes', size); print(id, n, 'points', t, 'triangles', os.path.getsize(f'{R}Rebuilt/{id}.bytes') // 1024, 'KB'); rows[id] = extra if '~' not in id else ()

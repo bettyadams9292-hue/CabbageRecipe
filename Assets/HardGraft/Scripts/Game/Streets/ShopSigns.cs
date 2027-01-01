@@ -103,6 +103,8 @@ namespace HardGraft.Game
             j.Quad(new Vector3(w / 2, -h / 2, -z), new Vector3(-w / 2, -h / 2, -z), new Vector3(-w / 2, h / 2, -z), new Vector3(w / 2, h / 2, -z), Vector3.back);
             if (big) { float m = Mathf.Min(0.05f, h * 0.09f), t = 0.009f, a = w / 2 - m, b = h / 2 - m; j.Ink(Color.Lerp(bg, fg, 0.65f), 0.45f, glow ? 0.4f : 0); j.Box(-a, a, -b, -b + t, 0, z + 0.003f, 0.001f); j.Box(-a, a, b - t, b, 0, z + 0.003f, 0.001f); j.Box(-a, -a + t, -b, b, 0, z + 0.003f, 0.001f); j.Box(a - t, a, -b, b, 0, z + 0.003f, 0.001f); }
             if (stripe) { j.Ink(accent ?? fg, 0.45f, glow ? 0.4f : 0); j.Box(-w / 2 + 0.01f, w / 2 - 0.01f, -h / 2 + 0.02f, -h / 2 + 0.02f + h * 0.09f, 0, z + 0.004f, 0.001f); }
+            // A business with a sign of its own (Tools/Signs) has that, never its name spelled out.
+            var logo = big ? TownPlan.Logos.Find(text) : null; if (logo != null) { float tall = Mathf.Min(h * 0.86f, (w - 0.15f) / logo.box.width); TownPlan.Logos.Draw(j, logo, 0, -tall / 2, z, tall, bg, 1, 1, glow ? 0.25f : 0); j.Finish("board", go.transform, true); return go; }
             var edge = fg.grayscale > 0.5f ? Color.Lerp(fg, bg, 0.55f) : Color.Lerp(fg, Color.white, 0.25f); TownPlan.Letters.Write(j, typeface ?? (big ? "heavy" : "plain"), text, 0, stripe ? h * 0.05f : 0, z, h * (big ? 0.50f : 0.58f), Mathf.Clamp(h * 0.05f, 0.001f, 0.03f), w * 0.90f, fg, edge, glow ? 1.1f : 0, big ? 0.03f : 0.06f);
             j.Finish("board", go.transform, big); return go;
         }

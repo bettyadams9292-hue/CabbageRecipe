@@ -102,7 +102,13 @@ namespace HardGraft.Game.TownPlan
         {
             string text = v < 0 ? Short[-1 - v] : ShopSigns.For("shop", ShopSigns.Chains[v], null).text; if (text.Length > 11) return;
             var root = new GameObject("hanging sign").transform; root.SetParent(parent, false); var turn = Quaternion.Euler(0, p.yaw, 0); root.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y) + turn * new Vector3(x, y, face + 0.52f), turn * Quaternion.Euler(0, 90, 0));
-            ShopSigns.Board(root, text, bg, fg, Vector3.zero, 0.74f, 0.42f, 0.05f); var other = ShopSigns.Board(root, text, bg, fg, new Vector3(0, 0, 0.0255f), 0.74f, 0.42f, 0.002f); other.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            var mark = Logos.Find("@" + text);
+            if (mark != null)
+            {
+                // Its emblem, both sides, on a board of its own colour.
+                var j = new Joinery(); foreach (bool turned in new[] { false, true }) { j.turn = turned ? Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0)) : (Matrix4x4?)null; j.Ink(bg, 0.5f); j.Box(-0.30f, 0.30f, -0.30f, 0.22f, 0, 0.028f, 0.008f); float k = 0.44f / Mathf.Max(mark.box.width, mark.box.height); Logos.Draw(j, mark, 0, -0.04f - mark.box.center.y * k, 0.028f, k, bg, 0.6f, 0.4f); } j.turn = null; j.Finish("emblem", root, false);
+            }
+            else { ShopSigns.Board(root, text, bg, fg, Vector3.zero, 0.74f, 0.42f, 0.05f); var other = ShopSigns.Board(root, text, bg, fg, new Vector3(0, 0, 0.0255f), 0.74f, 0.42f, 0.002f); other.transform.localRotation = Quaternion.Euler(0, 180, 0); }
             var iron = StreetKit.Colour(new Color(0.03f, 0.03f, 0.035f), 0.4f);
             foreach (var (at, size) in new[] { (new Vector3(0.07f, 0.27f, 0), new Vector3(0.94f, 0.03f, 0.03f)), (new Vector3(-0.3f, 0.235f, 0), new Vector3(0.015f, 0.06f, 0.015f)), (new Vector3(0.3f, 0.235f, 0), new Vector3(0.015f, 0.06f, 0.015f)), (new Vector3(0.53f, 0.20f, 0), new Vector3(0.03f, 0.30f, 0.10f)) })
             { var bar = GameObject.CreatePrimitive(PrimitiveType.Cube); bar.name = "bracket"; Object.DestroyImmediate(bar.GetComponent<Collider>()); bar.transform.SetParent(root, false); bar.transform.localPosition = at; bar.transform.localScale = size; bar.GetComponent<MeshRenderer>().sharedMaterial = iron; }
@@ -122,6 +128,9 @@ namespace HardGraft.Game.TownPlan
 
         /// <summary>Made-up firms: a family or place name and what they do.</summary>
         static readonly string[] Who = { "HOLLINS", "TANPIT", "R. DODDS & SON", "STAITHES", "J. RUTTER", "COLLIERY LANE", "GANTRY", "M. HESLOP", "BRACK", "KIELDER", "T. OXLEY", "FERRYSIDE", "P. STOBBS", "BASIN ST" }, What = { "JOINERY", "TYRES & EXHAUSTS", "FABRICATION", "PALLETS", "MOT & SERVICE", "PLASTICS", "SCAFFOLDING", "COLD STORE", "PRINT", "GLASS", "HAULAGE", "PLANT HIRE", "METALS", "UPHOLSTERY", "PLUMBING SUPPLIES" };
+        const int Firms = 30;
+        /// <summary>Which of the thirty firms (Tools/Signs/firms.py) has this unit; one in eleven is to let. Next door is never the same firm.</summary>
+        public static Logos.Logo FirmBoard(TownData.Plot p, int which) { uint h = TownBuildings.Hash(p.seed, 35 + (uint)which); return h % 11 == 0 ? Logos.Find("firm.let") : Logos.Find("firm." + (p.id * 7 + which * 11 + (int)(h % 3)) % Firms); }
         /// <summary>The firm's name over the door of a unit or across the front of a shed; one in nine is standing empty and to let.</summary>
         static void Firm(TownData d, TownData.Plot p, bool small, Transform parent)
         {

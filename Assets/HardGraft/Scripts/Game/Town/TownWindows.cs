@@ -65,6 +65,8 @@ namespace HardGraft.Game.TownPlan
         internal static List<Rect> Openings(string id, bool back) => Sides().TryGetValue(id + (back ? " b" : " f"), out var s) ? s.rooms : null;
         /// <summary>How far out its furthest pane is (a bay's front), in the model's own measure.</summary>
         internal static float Out(string id, bool back, int room) { float far = -99; if (Sides().TryGetValue(id + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) if (p.room == room) far = Mathf.Max(far, Mathf.Max(p.z0, p.z1)); return far; }
+        /// <summary>Every pane of one side: its left and right edges as you face it (across, and how far out), its foot and head, and which window it belongs to.</summary>
+        internal static IEnumerable<(Vector2 a, Vector2 b, float lo, float hi, int room)> Panes(string id, bool back) { if (Sides().TryGetValue(id + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) yield return (new Vector2(p.u0, p.z0), new Vector2(p.u1, p.z1), p.v0, p.v1, p.room); }
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 5) & 65535) / 65536f;
 
         /// <summary>Panes being put together into one mesh.</summary>
@@ -220,7 +222,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; if (TownBuildings.Derelict(id)) continue; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
-                g.tone = Estates.Modern(id) ? 0.97f : -1; g.office = Estates.Is(id) && trade; bool empty = Estates.Dim(id) || !trade && !Estates.Is(id) && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
+                g.tone = Estates.Modern(id) ? 0.97f : -1; g.office = Estates.Is(id) && (trade || prof is "works" or "workshops"); bool empty = Estates.Dim(id) || !trade && !Estates.Is(id) && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
                 foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1; g.Add(s, p.seed, prof, trade, empty, back, (x, y, z) => house + turn * new Vector3(w * x, y, -w * z)); }
                 if (all.TryGetValue(id + " r", out var east)) g.Add(east, p.seed + 17, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(z, y, x)); if (all.TryGetValue(id + " l", out var west)) g.Add(west, p.seed + 23, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(-z, y, -x));
                 if (panes) g.Dressings(id, p.seed, Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(p.seed, 407) - 0.5f) * 0.7f), (x, y, z) => house + turn * new Vector3(-x, y, z));

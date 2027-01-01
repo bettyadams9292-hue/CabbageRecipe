@@ -56,3 +56,6 @@ Messages, Maps, Surf, CaliStore, Settings, CaliLabs, Photos, Me, Duber, Jobs, Cr
 
 - The make and model name for Car 1, the family hatchback. It has none yet.
 - The tyre make moulded into the tyres (they say "MARRA GRIPWELL", which Claude made up).
+
+## Firms on the works estates
+Two to a trade, signs in `Tools/Signs/firms.py`: Why Aye Joinery, R. Dodds & Son; Wheely Canny Tyres, Stobbs; Sheet Happens, Gantry; The Pallet Cleansers, Tanpit; Brake Dancers, Rutter; Ferryside Plastics, Mould Spice; Pole Position, Collier; Staithes Cold Store, Chill, Man; Ink & Disorderly, Oxley Press; Pane in the Glass, Heslop; Haulway the Lads, Kielder; Can You Dig It?, Dodds Plant Hire; Scrap Happy, Basin Street; Sofa Surgery, Brack Upholstery; Pipe Dreams, Ferryside Plumbing. Letting agent: Elliot Commercial.
