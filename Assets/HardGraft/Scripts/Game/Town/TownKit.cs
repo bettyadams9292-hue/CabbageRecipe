@@ -19,7 +19,7 @@ namespace HardGraft.Game.TownPlan
         public static Rect Cell(int col, int row) => new Rect(col * 0.25f + 0.002f, row * 0.25f + 0.002f, 0.246f, 0.246f);
         public static readonly Rect Flag = Cell(0, 3), Times = Cell(1, 3), NoThrough = Cell(2, 3), Twenty = Cell(3, 3), NoBalls = Cell(0, 2), Cctv = Cell(1, 2), Private = Cell(2, 2), PosterA = Cell(3, 2), PosterB = Cell(0, 1), PosterC = Cell(1, 1), DogFoul = Cell(2, 1), Watch = Cell(3, 1), RoadClosed = Cell(0, 0), Arrow = Cell(1, 0);
 
-        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.cycles", "made.pole", "made.cabinet.broadband", "made.cabinet.feeder", "made.pot.box", "made.pot.rose", "made.pot.lavender", "made.pot.laurel", "made.pot.hydrangea", "made.adpanel", "made.aboard", "made.trough", "made.bench.steel", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
+        public static readonly string[] All = { "made.shelter", "made.shelter.slim", "made.stop", "made.bollard.iron", "made.bollard.steel", "made.bollard.concrete", "made.bollard.verge", "made.bollard.timber", "made.barrier", "made.guardrail", "made.kneerail", "made.grit", "made.cycles", "made.pole", "made.cabinet.broadband", "made.cabinet.feeder", "made.pot.box", "made.pot.rose", "made.pot.lavender", "made.pot.laurel", "made.pot.hydrangea", "made.pub.tub", "made.pub.laurel", "made.pub.basket", "made.pub.table", "made.adpanel", "made.aboard", "made.trough", "made.bench.steel", "made.sign.nothrough", "made.sign.twenty", "made.sign.noballs", "made.sign.cctv", "made.sign.private", "made.sign.dog", "made.sign.watch", "made.sign.closed", "made.boulder" };
 
         public static ModelStock.Model Make(string id)
         {
@@ -63,7 +63,7 @@ namespace HardGraft.Game.TownPlan
                 case "made.adpanel":
                 {
                     // A free-standing poster panel: 1.2 by 1.75 m of poster in a frame, 2.6 m high in all.
-                    p.Box(Paint(Grey), Vector3.zero, Vector3.right, 0.9f, 0.55f, 0.12f); p.Box(Paint(Grey, 0.5f), new Vector3(0, 0.55f, 0), Vector3.right, 1.34f, 2.05f, 0.16f); Picture(p, PosterA, 0, 0.70f, 1.2f, 1.75f, 0.0815f); Picture(p, PosterB, 0, 0.70f, 1.2f, 1.75f, -0.0815f, true); role = "street.advert"; break;
+                    p.Box(Paint(Grey), Vector3.zero, Vector3.right, 0.9f, 0.55f, 0.12f); p.Box(Paint(Grey, 0.5f), new Vector3(0, 0.55f, 0), Vector3.right, 1.34f, 2.05f, 0.16f); Ad(p, 0, 1); role = "street.advert"; break;
                 }
                 case "made.aboard":
                 {
@@ -92,8 +92,18 @@ namespace HardGraft.Game.TownPlan
                 case "made.pot.rose": return Potted(p, id, Paint(new Color(0.10f, 0.11f, 0.12f), 0.3f), 0.20f, 0.38f, "ns132", 0.46f);
                 case "made.pot.lavender": return Potted(p, id, Terracotta, 0.17f, 0.27f, "ns131", 0.66f);
                 case "made.pot.laurel": return Potted(p, id, Paint(new Color(0.42f, 0.43f, 0.42f), 0.15f), 0.23f, 0.42f, "ns126", 0.42f);
+                case "made.pub.tub": return Barrel(p, id, "ns127", 0.56f);
+                case "made.pub.table":
+                {
+                    // The picnic table every pub's had since 1985: five planks, a bench either side, and A-frames under it, gone silver.
+                    for (int i = 0; i < 5; i++) p.Box(Timber, new Vector3(0, 0.70f, -0.296f + 0.148f * i), Vector3.right, 1.72f + (i % 2) * 0.012f, 0.038f, 0.138f); foreach (float s in new[] { 1f, -1f }) for (int i = 0; i < 2; i++) p.Box(Timber, new Vector3(0, 0.42f, s * (0.66f + 0.148f * i)), Vector3.right, 1.72f, 0.038f, 0.138f);
+                    foreach (float x in new[] { -0.60f, 0.60f }) { p.Box(Timber, new Vector3(x, 0.345f, 0), Vector3.forward, 1.66f, 0.075f, 0.040f); p.Box(Timber, new Vector3(x, 0.625f, 0), Vector3.forward, 0.72f, 0.075f, 0.040f); foreach (float s in new[] { 1f, -1f }) for (int k = 0; k < 10; k++) { float q = (k + 0.5f) / 10; p.Box(Timber, new Vector3(x + 0.042f, 0.70f * q - 0.036f, s * Mathf.Lerp(0.66f, 0.24f, q)), Vector3.forward, 0.118f, 0.0715f, 0.040f); } }
+                    role = "district.bench"; break;
+                }
+                case "made.pub.laurel": return Barrel(p, id, "ns126", 0.50f);
+                case "made.pub.basket": return Hanging(p, id);
                 case "made.pot.hydrangea": return Potted(p, id, Paint(new Color(0.16f, 0.24f, 0.36f), 0.55f), 0.21f, 0.34f, "ns127", 0.52f);
-                default: if (id.StartsWith("made.sign.uk.")) { Traffic(p, id[13] - '0'); role = "street.sign"; break; } if (id.StartsWith("made.aboard.")) { Chalkboard(p, int.Parse(id.Substring(12))); role = "street.aboard"; break; } role = id.StartsWith("made.yard.") ? TownYard.Draw(p, id) : null; if (role == null) { Debug.LogWarning("[town] nothing made called " + id); return null; } break;
+                default: if (id.StartsWith("made.sign.uk.")) { Traffic(p, id[13] - '0'); role = "street.sign"; break; } if (id.StartsWith("made.aboard.")) { Chalkboard(p, int.Parse(id.Substring(12))); role = "street.aboard"; break; } if (id.StartsWith("made.adpanel.")) { int k = int.Parse(id.Substring(13)); p.Box(Paint(Grey), Vector3.zero, Vector3.right, 0.9f, 0.55f, 0.12f); p.Box(Paint(Grey, 0.5f), new Vector3(0, 0.55f, 0), Vector3.right, 1.34f, 2.05f, 0.16f); Ad(p, k, k + 5); role = "street.advert"; break; } role = id.StartsWith("made.yard.") ? TownYard.Draw(p, id) : null; if (role == null) { Debug.LogWarning("[town] nothing made called " + id); return null; } break;
             }
             return p.Stock(id, role);
         }
@@ -124,6 +134,24 @@ namespace HardGraft.Game.TownPlan
 
         static Material Terracotta => Paint(new Color(0.50f, 0.24f, 0.15f), 0.12f);
         /// <summary>A pot by a doorstep: turned, with a rim, compost just below it, and one of the garden plants growing out of it.</summary>
+        /// <summary>Half a whisky barrel, hooped and split, with a shrub in it: outside every pub there's ever been.</summary>
+        static ModelStock.Model Barrel(MeshPen p, string id, string plant, float size)
+        {
+            const int n = 18; for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n; var o = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var along = new Vector3(-o.z, 0, o.x); float drop = TownBuildings.Hash(i, 4107) % 100 / 100f * 0.012f; p.Box(Timber, o * 0.262f, along, 0.094f, 0.20f, 0.030f); p.Box(Timber, o * 0.285f + Vector3.up * 0.20f, along, 0.101f, 0.21f - drop, 0.030f); }
+            var iron = Paint(new Color(0.13f, 0.10f, 0.085f), 0.22f); foreach (var (y, r) in new[] { (0.045f, 0.282f), (0.185f, 0.300f), (0.345f, 0.304f) }) p.Lathe(iron, Vector3.up * y, 24, r - 0.004f, 0, r, 0.002f, r, 0.034f, r - 0.004f, 0.036f); p.Lathe(TownMaterials.Get("Soil"), Vector3.zero, 20, 0.275f, 0.345f, 0.16f, 0.375f, 0, 0.385f); return Planted(p, id, (plant, size, new Vector3(0, 0.35f, 0), 0));
+        }
+        /// <summary>A hanging basket on its bracket: a wire cradle lined with moss, and flowers trailing over the edge. Its foot is the pavement under it.</summary>
+        static ModelStock.Model Hanging(MeshPen p, string id)
+        {
+            const float y = 2.28f, z = 0.34f; var iron = Paint(new Color(0.05f, 0.05f, 0.055f), 0.4f); p.Box(iron, new Vector3(0, y + 0.36f, 0.006f), Vector3.right, 0.035f, 0.42f, 0.012f); p.Box(iron, new Vector3(0, y + 0.70f, z / 2), Vector3.right, 0.014f, 0.014f, z); p.Box(iron, new Vector3(0, y + 0.50f, z / 4), Vector3.right, 0.010f, 0.010f, z / 2);
+            p.Lathe(TownMaterials.Get("Hedge"), new Vector3(0, y, z), 16, 0, 0, 0.10f, 0.02f, 0.165f, 0.08f, 0.195f, 0.17f, 0.17f, 0.18f, 0, 0.16f); foreach (var (h, r) in new[] { (0.06f, 0.150f), (0.12f, 0.184f), (0.17f, 0.200f) }) p.Lathe(iron, new Vector3(0, y + h, z), 20, r, 0, r + 0.005f, 0.003f, r, 0.006f); for (int i = 0; i < 3; i++) { float a = i * 2.094f + 0.5f; for (int k = 0; k < 6; k++) { float q = (k + 0.5f) / 6; p.Box(iron, new Vector3(Mathf.Cos(a) * 0.195f * (1 - q), y + 0.17f + 0.52f * q, z + Mathf.Sin(a) * 0.195f * (1 - q)), Vector3.right, 0.007f, 0.05f, 0.007f); } }
+            return Planted(p, id, ("ns132", 0.30f, new Vector3(0.05f, y + 0.13f, z), 40), ("ns127", 0.24f, new Vector3(-0.07f, y + 0.12f, z + 0.05f), 170), ("ns131", 0.34f, new Vector3(0.02f, y + 0.12f, z - 0.06f), 280));
+        }
+        static ModelStock.Model Planted(MeshPen p, string id, params (string plant, float size, Vector3 at, float turn)[] with)
+        {
+            var m = p.Stock(id, "prop.planter"); if (m == null) return null; var all = m.size; foreach (var (plant, size, at, turn) in with) { var g = ModelStock.Get(plant); if (g == null) continue; var q = Quaternion.Euler(0, turn, 0); foreach (var part in g.parts) m.parts.Add(new ModelStock.Part { mesh = part.mesh, mats = part.mats, at = q * (part.at * size) + at, scale = part.scale * size, turn = q * part.turn }); all = Vector3.Max(all, new Vector3(g.size.x * size * 0.8f, at.y + g.size.y * size, g.size.z * size * 0.8f)); }
+            m.size = m.entry.size = all; return m;
+        }
         static ModelStock.Model Potted(MeshPen p, string id, Material clay, float r, float h, string plant, float size)
         {
             p.Lathe(clay, Vector3.zero, 18, r * 0.70f, 0, r * 0.90f, h * 0.80f, r, h * 0.80f, r, h, r * 0.88f, h, r * 0.86f, h * 0.88f); p.Lathe(Paint(new Color(0.07f, 0.05f, 0.04f), 0.05f), Vector3.zero, 18, r * 0.87f, h * 0.88f, 0, h * 0.90f);
@@ -145,10 +173,15 @@ namespace HardGraft.Game.TownPlan
             p.Face(m, a, b, top, top); p.Face(m, b, c, top, top); p.Face(m, c, d, top, top); p.Face(m, d, a, top, top);
         }
         /// <summary>A sheet picture facing +Z at (x, y..y+h, z), as someone in front of it reads it.</summary>
-        static void Picture(MeshPen p, Rect uv, float x, float y, float w, float h, float z, bool back = false)
+        /// <summary>A poster each side of the panel, lit from behind, with the frame proud of it.</summary>
+        static void Ad(MeshPen p, int front, int back)
+        {
+            var trim = Paint(new Color(0.10f, 0.11f, 0.12f), 0.6f); foreach (int s in new[] { 1, -1 }) { Picture(p, Posters.Uv(Posters.Street[(s > 0 ? front : back) % Posters.Street.Length]), 0, 0.72f, 1.2f, 1.70f, s * 0.083f, s < 0, Posters.Lit); foreach (int e in new[] { 1, -1 }) p.Box(trim, new Vector3(e * 0.625f, 0.67f, s * 0.088f), Vector3.right, 0.05f, 1.80f, 0.026f); foreach (float y in new[] { 0.67f, 2.42f }) p.Box(trim, new Vector3(0, y, s * 0.088f), Vector3.right, 1.20f, 0.05f, 0.026f); }
+        }
+        static void Picture(MeshPen p, Rect uv, float x, float y, float w, float h, float z, bool back = false, Material on = null)
         {
             float s = back ? -1 : 1; Vector3 a = new Vector3(x + s * w / 2, y, z), b = new Vector3(x - s * w / 2, y, z), up = Vector3.up * h;
-            p.Face(Signs, a, b, b + up, a + up, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
+            p.Face(on ?? Signs, a, b, b + up, a + up, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
         }
         static void Plate(MeshPen p, Rect uv, float w, float h, float y)
         {
@@ -180,8 +213,8 @@ namespace HardGraft.Game.TownPlan
                     p.Box(frame, new Vector3(s * x0, 0.23f, zb + end / 2), Vector3.forward, end - 0.06f, 1.79f, 0.09f);
                     for (int side = -1; side <= 1; side += 2)
                     {
-                        Vector3 a = new Vector3(s * x0 + side * 0.047f, 0.32f, zb + end / 2 - side * 0.38f), b = a + new Vector3(0, 0, side * 0.76f), up = Vector3.up * 1.6f; var uv = side > 0 ? PosterA : PosterB;
-                        p.Face(Signs, a, b, b + up, a + up, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
+                        float half = Mathf.Min(0.565f, end / 2 - 0.07f); Vector3 a = new Vector3(s * x0 + side * 0.047f, 0.32f, zb + end / 2 - side * half), b = a + new Vector3(0, 0, side * half * 2), up = Vector3.up * (half * 2 / 0.7074f); var uv = Posters.Uv(side > 0 ? "cola" : "sun");
+                        p.Face(Posters.Lit, a, b, b + up, a + up, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
                     }
                 }
             }

@@ -39,6 +39,36 @@ motors.b | 4 -483 0 | 165 |  | yard
 pets.c | 545 -387.5 180 | 152 |  | yard
 grow.c | 553.8 -425 270 | 152 |  | yard
 motors.c | 670 -350.5 285 | 15 |  | yard
+tools.a | -468 189 171 | 245 |  | yard
+tools.b | -22 -480 0 | 165 |  | yard
+tools.c | 626.5 -524.1 44 | 63 | 632.4,-515.9 635.6,-512.6 | yard
+pub.h | -329.7 656.3 359 | 250 | -328.2,662.6 -328.2,667.2 | grass | Northgate
+pub.d | -1164.9 10 90 | 24 | -1160.6,10.4 -1156.0,10.4 | grass | Ashby Moor
+pub.g | 798 -356.3 277 | 223 |  | yard | Abandoned Factory
+pub.a | 182.8 -621.7 5 | 62 |  | yard | Canal Docks
+pub.f | -60.5 -372 268 | 139 |  | yard | Industrial Quarter
+pub.j | 364.9 -323 0 | 160 | 364.9,-316.6 364.9,-312.0 | grass | Kingsway
+pub.c | 494.4 -429.6 83 | 152 |  | yard | Riverside Centre
+pub.b | -435.6 -137.2 90 | 94 |  | yard | Leisure Park
+pub.h | 603.1 -445.2 224 | 63 |  | yard | Neon Mile
+pub.h | -141.2 -157.9 269 | 164 | -147.5,-156.4 -153.1,-156.5 | grass | Back Alleys
+pub.l | 141.9 600 90 | 290 | 147.8,600.0 152.4,600.0 | grass | Crown Heights
+pub.g | 361.5 -426 2 | 153 |  | yard | The Subway
+pub.f | -575.5 -90.5 210 | 97 | -580.0,-95.1 -582.9,-99.9 | grass | Kirkgate
+pub.a | 1071.5 90.3 90 | 197 | 1077.7,92.0 1084.3,92.0 | grass | The Pit
+pub.i | -749.9 237.4 300 | 169 | -755.2,240.0 -762.8,244.4 | grass | Hollins
+pub.k | 914.5 -414.2 180 | 222 |  | yard | Deep Line
+pub.g | 324.5 130 210 | 190 | 322.8,123.8 320.5,119.8 | grass | Dunc’s Territory
+pub.c | -520 495 90 | 256 | -514.1,495.4 -509.3,495.4 | grass | Home Estate
+pub.b | -44.5 169.3 30 | 273 | -41.5,174.5 -39.2,178.4 | grass | Saltmere Road
+pub.l | 899.7 445.3 270 | 236 | 893.8,445.3 886.2,445.3 | grass | Ironbridge Fields
+pub.e | -92.1 -63.7 180 | 4 | -92.1,-70.1 -92.1,-74.7 | grass | High Street
+pub.j | 101.8 -234.6 30 | 154 | 105.0,-229.1 107.8,-224.2 | grass | Old Market
+pub.e | 205.7 -477.4 270 | 9 |  | yard | City Centre
+pub.k | 1127.8 382 330 | 239 | 1124.5,386.9 1121.6,391.9 | grass | Trading Estate
+pub.i | 575.1 -474.8 0 | 14 | 574.7,-468.9 574.7,-464.1 | grass | Multi-storey
+pub.d | 719.5 260.5 90 | 192 | 723.8,260.9 729.1,260.9 | grass | Hale House
+pub.c | 1137 -216 90 | 227 |  | yard | Kingsbarrow
 swap | ns011 | home.prefab home.prefab.b | 100 | Moor Lane | *
 swap | xxjwcyov | office.slab | 34 | * | offices
 swap | xxjwcyov | bank.a bank.b | 34 | * | highstreet

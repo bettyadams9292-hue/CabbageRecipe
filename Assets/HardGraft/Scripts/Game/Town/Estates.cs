@@ -18,8 +18,8 @@ namespace HardGraft.Game.TownPlan
         public const string Civic = "civic";
         public static bool Is(string model) => model != null && model.IndexOf('.') > 0 && !model.StartsWith("home.");
         /// <summary>The Lord's house has no strip lights in it, nor anybody's curtains.</summary>
-        /// <summary>A shop with a building of its own, and what's on its shelves behind the glass (Look/LitWindow.shader): 0 food and everything, 1 pets, 2 growing, 3 cars and parts, 4 carpets and settees. -1 if it's no shop.</summary>
-        public static int Store(string m) => m == null ? -1 : m.StartsWith("pets.") ? 1 : m.StartsWith("grow.") || m == "retail.c" ? 2 : m.StartsWith("motors.") || m == "retail.a" ? 3 : m == "retail.b" || m == "retail.d" ? 4 : m is "shop.super" or "shop.petrol" || m.StartsWith("retail.") ? 0 : -1;
+        /// <summary>A shop with a building of its own, and what's on its shelves behind the glass (Look/LitWindow.shader): 0 food and everything, 1 pets, 2 growing, 3 cars and parts, 4 carpets and settees, 5 tools, 6 a pub. -1 if it's no shop.</summary>
+        public static int Store(string m) => m == null ? -1 : m.StartsWith("pets.") ? 1 : m.StartsWith("tools.") ? 5 : m.StartsWith("pub.") ? 6 : m.StartsWith("grow.") || m == "retail.c" ? 2 : m.StartsWith("motors.") || m == "retail.a" ? 3 : m == "retail.b" || m == "retail.d" ? 4 : m is "shop.super" or "shop.petrol" || m.StartsWith("retail.") ? 0 : -1;
         public static bool Dim(string model) => model != null && model.StartsWith("church.");
         /// <summary>Built since plastic and aluminium: dark grey frames, not white wood.</summary>
         public static bool Modern(string model) => model is "office.glass" or "flats.river.a" or "flats.river.b" or "health.centre" or "shop.super" || model != null && (model.StartsWith("shed.a") || model.StartsWith("shed.d") || model.StartsWith("unit.a") || model.StartsWith("retail.") || model.StartsWith("flats.store"));
@@ -52,8 +52,16 @@ namespace HardGraft.Game.TownPlan
         public static bool Sign(TownData.Plot p, string id, Transform parent, System.Func<int, string> office, System.Func<int, string> firm)
         {
             Read(); if (!signs.TryGetValue(id, out var all)) return false; var j = new Joinery();
-            foreach (var w in all) { if (w.text == "*door") continue; if (w.text.StartsWith("*own:")) { Board(j, Logos.Find(w.text.Substring(5)), w.at, w.cap, w.room); continue; } if (w.text == "*neon") { j.Ink(w.ink, 0.5f, 1.35f); j.Box(-w.at.x - w.room / 2, -w.at.x + w.room / 2, w.at.y - w.cap / 2, w.at.y + w.cap / 2, w.at.z, w.at.z + 0.045f, 0.012f); continue; } if (w.text.StartsWith("*board")) { Board(j, TownShopSigns.FirmBoard(p, w.text[6] - '0'), w.at, w.cap, w.room); continue; } var logo = Logos.Find(w.text); if (logo != null) { float tall = Mathf.Min(w.cap * 2.3f, w.room * 0.96f / logo.box.width); Logos.Draw(j, logo, -w.at.x, w.at.y - tall / 2, w.at.z, tall, logo.dressed ? logo.bg : Color.grey, 1, Mathf.Max(1, tall * 0.9f), 0); continue; } string text = w.text == "*office" ? office(0) : w.text.StartsWith("*firm") ? firm(w.text[5] - '0') : w.text; if (!string.IsNullOrEmpty(text)) Letters.Write(j, w.face, text, -w.at.x, w.at.y, w.at.z, w.cap, Mathf.Clamp(w.cap * 0.12f, 0.02f, 0.09f), w.room, w.ink, Color.Lerp(w.ink, Color.black, 0.45f), w.glow); }
+            foreach (var w in all) { if (w.text == "*door" || w.text.StartsWith("*put:")) continue; if (w.text == "*pub") { Board(j, Logos.Find("PUB." + Called(p.house)), w.at, w.cap, w.room); continue; } if (w.text == "*pubpic") { Hung(j, Logos.Find("PUBPIC." + Called(p.house)), w.at, w.cap); continue; } if (w.text.StartsWith("*own:")) { Board(j, Logos.Find(w.text.Substring(5)), w.at, w.cap, w.room); continue; } if (w.text == "*neon") { j.Ink(w.ink, 0.5f, 1.35f); j.Box(-w.at.x - w.room / 2, -w.at.x + w.room / 2, w.at.y - w.cap / 2, w.at.y + w.cap / 2, w.at.z, w.at.z + 0.045f, 0.012f); continue; } if (w.text.StartsWith("*board")) { Board(j, TownShopSigns.FirmBoard(p, w.text[6] - '0'), w.at, w.cap, w.room); continue; } var logo = Logos.Find(w.text); if (logo != null) { float tall = Mathf.Min(w.cap * 2.3f, w.room * 0.96f / logo.box.width); Logos.Draw(j, logo, -w.at.x, w.at.y - tall / 2, w.at.z, tall, logo.dressed ? logo.bg : Color.grey, 1, Mathf.Max(1, tall * 0.9f), 0); continue; } string text = w.text == "*office" ? office(0) : w.text.StartsWith("*firm") ? firm(w.text[5] - '0') : w.text; if (!string.IsNullOrEmpty(text)) Letters.Write(j, w.face, text, -w.at.x, w.at.y, w.at.z, w.cap, Mathf.Clamp(w.cap * 0.12f, 0.02f, 0.09f), w.room, w.ink, Color.Lerp(w.ink, Color.black, 0.45f), w.glow); }
             var go = j.Finish("name on the building", parent, false); if (go == null) return false; go.transform.SetPositionAndRotation(new Vector3(p.house.x, 0.01f, p.house.y), Quaternion.Euler(0, p.yaw, 0)); return true;
+        }
+
+        /// <summary>A pub's picture (Tools/Signs/pubs.py), hung out over the pavement: painted on both sides of one board, end on to the wall.</summary>
+        static void Hung(Joinery j, Logos.Logo l, Vector3 at, float tall)
+        {
+            if (l == null) return; var was = j.turn; var from = was ?? Matrix4x4.identity; float w = l.box.width * tall / 2, h = tall / 2;
+            foreach (float way in new[] { 90f, -90f }) { j.turn = from * Matrix4x4.TRS(at, Quaternion.Euler(0, way, 0), Vector3.one); j.Ink(Color.Lerp(l.bg, Color.black, 0.45f), 0.4f); j.Box(-w, w, -h, h, 0, 0.026f, 0.004f); Logos.Draw(j, l, 0, -h, 0.026f, tall, l.bg, 1, 1); foreach (float x in new[] { -0.6f, 0.6f }) { j.Ink(new Color(0.05f, 0.05f, 0.055f), 0.5f); j.Box(w * x - 0.008f, w * x + 0.008f, h, h + 0.10f, 0, 0.008f); } }
+            j.turn = was;
         }
 
         /// <summary>A firm's own board, designed in Tools/Signs/firms.py: a folded tray, a light box, slats or a painted panel, the size its logo wants, on brackets off the wall.</summary>
@@ -75,8 +83,27 @@ namespace HardGraft.Game.TownPlan
             if (l.board == Logos.Logo.Painted) { int k = Mathf.Max(2, Mathf.RoundToInt(w * 2 / 1.9f)); for (int i = 0; i < k; i++) { float x = Mathf.Lerp(a, b, (i + 0.5f) / k); j.Ink(new Color(0.05f, 0.05f, 0.055f), 0.5f); j.Box(x - 0.012f, x + 0.012f, y + h + 0.08f, y + h + 0.10f, at.z, at.z + 0.48f, 0.004f); j.Lathe(x, y + h - 0.06f, at.z + 0.48f, 10, 0.095f, 0, 0.085f, 0.03f, 0.03f, 0.10f, 0.012f, 0.17f, 0, 0.17f); } }
         }
 
+        /// <summary>What a building stands out on its own pavement ('*put:' in Resources/World/signs.txt): a pub's barrels of shrubs and its hanging baskets, real plants all of them.</summary>
+        public static void Outside(TownData d)
+        {
+            Read(); var names = new List<string>(d.names); var items = new List<TownData.Item>(d.items); foreach (var p in d.plots)
+            {
+                if (!signs.TryGetValue(d.models[p.model], out var all)) continue; float a = p.yaw * Mathf.Deg2Rad; var fwd = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var right = new Vector2(fwd.y, -fwd.x);
+                foreach (var w in all) { if (!w.text.StartsWith("*put:")) continue; string id = w.text.Substring(5); int m = names.IndexOf(id); if (m < 0) { m = names.Count; names.Add(id); } items.Add(new TownData.Item { m = (ushort)m, p = p.house + right * w.at.x + fwd * w.at.z, yaw = p.yaw, s = w.cap }); }
+            }
+            d.names = names.ToArray(); d.items = items.ToArray();
+        }
+
+        /// <summary>Whose pub it is: some had to go just over the line from the district they serve (the last column of estates.txt).</summary>
+        static readonly Dictionary<Vector2Int, string> called = new Dictionary<Vector2Int, string>(); static Vector2Int Spot(Vector2 p) => new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y));
+        static string Called(Vector2 p) => called.TryGetValue(Spot(p), out var n) ? n : DistrictIdentity.At(p).name;
+        static readonly List<(Vector2 c, Vector2 right, Vector2 fwd, Vector2 half)> kept = new List<(Vector2, Vector2, Vector2, Vector2)>();
+        /// <summary>Ground somebody looks after: round a pub or a hardware shop, and well out in front of it, so you can see it and walk up to it. Nothing wild grows there (Greens.Read asks).</summary>
+        public static bool Covers(Vector2 p) { foreach (var k in kept) { var o = p - k.c; if (Mathf.Abs(Vector2.Dot(o, k.right)) < k.half.x + 6 && Vector2.Dot(o, k.fwd) is var z && z > -k.half.y - 4 && z < k.half.y + 12) return true; } return false; }
+
         public static void Place(TownData d, byte[] wild)
         {
+            kept.Clear(); called.Clear();
             var t = Resources.Load<TextAsset>("World/estates"); if (t == null) return; float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
             var plots = new List<TownData.Plot>(d.plots); var models = new List<string>(d.models); var profs = new List<string>(d.profs); var paths = new List<TownData.Path>(d.paths); byte prof = (byte)profs.IndexOf(Prof); if (profs.IndexOf(Prof) < 0) { prof = (byte)profs.Count; profs.Add(Prof); }
             int green = System.Array.IndexOf(d.kinds, "green"); var away = new Vector2(99999, 99999); int added = 0; var laid = new List<TownData.Surf>(d.surfs); var fresh = new List<TownData.Path>();
@@ -98,9 +125,10 @@ namespace HardGraft.Game.TownPlan
                 string id = f[0].Trim(); if (!Rebuilt.Has(id)) { Debug.LogWarning("[estates] no building " + id); continue; }
                 var at = f[1].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries); var c = new Vector2(F(at[0]), F(at[1])); float yaw = F(at[2]); int street = int.Parse(f[2].Trim()); if (street >= d.streets.Length) continue; var s = Rebuilt.Size(id);
                 int m = Kind(id); bool lived = id.StartsWith("tower.") || id.StartsWith("flats."), yard = f.Length > 4 && f[4].Trim() == "yard"; byte sortOf = prof; if (!lived) { int c0 = profs.IndexOf(Civic); if (c0 < 0) { c0 = profs.Count; profs.Add(Civic); } sortOf = (byte)c0; } if (m > 255) { Debug.LogError("[estates] too many kinds of building"); return; }
-                float a = yaw * Mathf.Deg2Rad; var fwd = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var right = new Vector2(fwd.y, -fwd.x); float w = s.x / 2 + 2, l = s.z / 2 + 2; Vector2 Q(float x, float z) => c + right * x + fwd * z;
+                if (f.Length > 5) called[Spot(c)] = f[5].Trim(); float a = yaw * Mathf.Deg2Rad; var fwd = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var right = new Vector2(fwd.y, -fwd.x); float w = s.x / 2 + 2, l = s.z / 2 + 2; Vector2 Q(float x, float z) => c + right * x + fwd * z;
                 plots.Add(new TownData.Plot { id = plots.Count, street = street, prof = sortOf, model = (byte)m, half = 0, no = 0, count = 1, house = c, yaw = yaw, set = 2, seed = (int)(TownBuildings.Hash((int)(c.x * 7 + c.y * 13), 77) & 0x7fffffff), row = 0x40000000 + added, f0 = Q(-w, l), f1 = Q(w, l), b1 = Q(w, -l), b0 = Q(-w, -l) }); added++;
                 bool In(Vector2 p, float more) { var o = p - c; return Mathf.Abs(Vector2.Dot(o, right)) < s.x / 2 + more && Mathf.Abs(Vector2.Dot(o, fwd)) < s.z / 2 + more; }
+                if (id.StartsWith("pub.") || id.StartsWith("tools.")) { kept.Add((c, right, fwd, new Vector2(s.x / 2, s.z / 2))); for (int i = 0; i < d.items.Length; i++) if (Covers(d.items[i].p)) d.items[i].p = away; }
                 // Whatever was growing or standing there goes, and it's mown all round.
                 for (int i = 0; i < d.items.Length; i++) if (In(d.items[i].p, 3)) d.items[i].p = away; for (int i = 0; i < d.flat.Length; i++) if (In(d.flat[i].p, 1)) d.flat[i].p = away; for (int i = 0; i < d.cars.Length; i++) if (In(d.cars[i].p, 3)) d.cars[i].p = away;
                 if (yard) { for (int i = 0; i < d.lamps.Length; i++) if (In(d.lamps[i].p, 1)) d.lamps[i].p = d.lamps[i].over = away; for (int i = 0; i < laid.Count; i++) { var q = laid[i]; if (q.top == 1 && (In((q.a + q.c) / 2, 0.5f) || In(q.a, 0) || In(q.c, 0))) { q.a = q.b = q.c = q.d = away; laid[i] = q; } } }

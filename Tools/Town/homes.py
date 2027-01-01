@@ -1,7 +1,7 @@
 """New streets of homes, laid on spare ground (stage 4; Docs/WHO_LIVES_WHERE.md). Writes Resources/World/homesteads.txt, read by Town/Homesteads.cs and plan.py after estates.txt and before
 corrections.txt. Everything goes on the ends of the plan's lists, so nothing already in town changes its number.   python3 Tools/Town/homes.py
 Each street says where it runs and, side by side, what stands on it; a plot that would be on a road, in water or on somebody else's ground is left out and said so."""
-import os, sys, math, random
+import re, os, sys, math, random
 H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_); import plan
 from plan import fr, dist, lerp
 from shapely.geometry import Polygon, LineString, Point
@@ -239,6 +239,9 @@ def village():
     # the third house down the lane is the pub
     pub = [o.split(' | ') for o in OUT if o.startswith('plot | Front Lane') and '| vill.b |' in o][0]; c = tuple(float(v) for v in pub[7].split(',')); yaw = float(pub[8]); f, r_ = fr(yaw); sl = d.sizes['vill.b'][2] / 2; stand('pub_board', (c[0] + f[0] * (sl + .04), c[1] + f[1] * (sl + .04)), yaw, 2.80); stand('inn_sign', (c[0] + f[0] * (sl + 3.4) + r_[0] * 5.2, c[1] + f[1] * (sl + 3.4) + r_[1] * 5.2), yaw + 90)
     [out('item', 'm7t9zavy', n2((c[0] + f[0] * (sl + 2.0) + r_[0] * x, c[1] + f[1] * (sl + 2.0) + r_[1] * x)), f'{yaw + 90 + x * 4:.0f}', '1.00') for x in (-3.9, 2.6)]
+    # It's a real pub now (1 January): pub.d, which brings its own boards, lamps and benches. So no beds under its windows and none of the above.
+    near = lambda o: any(o.startswith(k) for k in ('stand | pub_board', 'stand | inn_sign', 'item | m7t9zavy', 'item | made.pot')) or o.startswith('surf | soil'); at_ = lambda o: tuple(float(v) for v in re.search(r'(-?[\d.]+),(-?[\d.]+)', o).groups())
+    OUT[:] = [o.replace('| vill.b |', '| pub.d |') if o.startswith('plot | Front Lane') else o for o in OUT if not (near(o) and math.dist(at_(o), c) < 11)]
 CUTS = []; AREA = []
 def depot(): [stand('buffer', (-1398.0, -386.5 + o), 90, .30) for o in (1.9, -1.9)]
 SITE = [[LC(30, 14.2), LC(-98.5, 14.2), LC(-98.5, 45.8), LC(-43, 57.5), LC(-10.5, 57.5), LC(-9, 42), (1019, 668.5), (1064.5, 668.3), (1064.3, 632), (1060, 600), (1084, 596.6), (1109, 615), (1100, 659), (1078.3, 660.4), (1075.6, 694.1), (1043.6, 694.3), (1037.5, 695.2)]]

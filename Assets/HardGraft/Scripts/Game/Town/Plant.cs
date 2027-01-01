@@ -50,7 +50,7 @@ namespace HardGraft.Game.TownPlan
         public static Mesh Solid(string id) => Get(id) != null && solids.TryGetValue(id, out var m) ? m : null;
 
         /// <summary>Furniture, fittings and stock never see rain or a wheel: the same finish, kept indoors.</summary>
-        public static bool Indoors(string id) => id.StartsWith("fit.", StringComparison.Ordinal) || id.StartsWith("it.", StringComparison.Ordinal) || id.StartsWith("furn.", StringComparison.Ordinal) || id.StartsWith("home.", StringComparison.Ordinal) || id.StartsWith("trade.", StringComparison.Ordinal);
+        public static bool Indoors(string id) => id.StartsWith("fit.", StringComparison.Ordinal) || id.StartsWith("it.", StringComparison.Ordinal) || id.StartsWith("furn.", StringComparison.Ordinal) || id.StartsWith("home.", StringComparison.Ordinal) || id.StartsWith("trade.", StringComparison.Ordinal) || id.StartsWith("shop.", StringComparison.Ordinal);
         public static Material[] Coats(Mesh m)
         {
             if (both == null || both[0] == null)
@@ -59,7 +59,7 @@ namespace HardGraft.Game.TownPlan
                 var g = new Material(Resources.Load<Shader>("Look/MachineGlass")) { name = "site glass", hideFlags = Made.Kept, enableInstancing = true }; g.SetTexture("_Noise", noise); both = new[] { a, g };
             }
             if (!Indoors(m.name)) return m.subMeshCount > 1 ? both : new[] { both[0] };
-            string sheet = m.name.StartsWith("home.", StringComparison.Ordinal) ? "home" : m.name.StartsWith("trade.", StringComparison.Ordinal) ? "trade" : "goods";   // whose printed labels it wears
+            string sheet = m.name.Contains("post_") || m.name.Contains(".menu_") || m.name.EndsWith("_post", StringComparison.Ordinal) ? "posters" : m.name.StartsWith("shop.", StringComparison.Ordinal) ? "shop" : m.name.StartsWith("home.", StringComparison.Ordinal) ? "home" : m.name.StartsWith("trade.", StringComparison.Ordinal) ? "trade" : "goods";   // whose printed labels it wears
             if (!indoors.TryGetValue(sheet, out var use) || use[0] == null)
             {
                 var a = new Material(both[0]) { name = "indoors, " + sheet, hideFlags = Made.Kept, enableInstancing = true }; a.SetFloat("_Indoor", 1); var labels = Resources.Load<Texture2D>("Plant/" + sheet); if (labels != null) a.SetTexture("_Art", labels); indoors[sheet] = use = new[] { a, both[1] };

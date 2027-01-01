@@ -61,6 +61,7 @@ namespace HardGraft.Game.TownPlan
         {
             var m = Plant.Get(id); if (m == null) return default; var t = Plant.Put(id, root, root.TransformPoint(at), root.eulerAngles.y + yaw); if (t == null) return default; t.localPosition = at; t.localRotation = Quaternion.Euler(0, yaw, 0); Count++; var b = m.bounds; var mr = t.GetComponent<MeshRenderer>(); mr.shadowCastingMode = b.size.y > 0.35f && b.size.x * b.size.z > 0.02f ? ShadowCastingMode.On : ShadowCastingMode.Off;
             var s = Stock.Get(id); if (s != null && (s.open != null || s.use is "steal" or "search" or "sell")) t.gameObject.AddComponent<Furnished>().id = id; if (solid) { var c = t.gameObject.AddComponent<BoxCollider>(); c.center = b.center; c.size = new Vector3(Mathf.Max(0.02f, b.size.x - 0.04f), b.size.y, Mathf.Max(0.02f, b.size.z - 0.04f)); }
+            if (at.y < y + 0.02f && b.min.y < 0.06f && b.size.x * b.size.z > 0.03f && b.size.y > 0.04f) { var q = Quaternion.Euler(0, yaw, 0); Skin.Contact(root, new Vector3(at.x, y + 0.0105f, at.z) + q * new Vector3(b.center.x, 0, b.center.z), q, b.size.x + 0.26f, b.size.z + 0.26f); }
             return new Spot { ok = true, id = id, at = at, yaw = yaw, b = b, top = at.y + TopOf(id, b), t = t };
         }
 
@@ -75,7 +76,7 @@ namespace HardGraft.Game.TownPlan
                 foreach (var g in hung) if (g.side == side && g.a < c - 0.005f && g.b > a + 0.005f && g.lo < hi && g.hi > lo) { bad = true; break; } if (bad || stands && !Free(On(side, a, c, 0, d + off + clear))) continue; best = how; at = u;
             }
             if (best > tol || best > 1e9f) return default; bool hard = stands && b.size.y > 0.22f; if (hard) { var q = On(side, at - w / 2, at + w / 2, 0, d + off); if (!Through(q)) return default; solid.Add(q); } float yaw = Yaw(side); var turn = Quaternion.Euler(0, yaw, 0); var into = turn * Vector3.forward; var right = turn * Vector3.right; var wall = side == 0 ? new Vector3(at, 0, r.yMax) : side == 1 ? new Vector3(at, 0, r.yMin) : side == 2 ? new Vector3(r.xMax, 0, at) : new Vector3(r.xMin, 0, at);
-            var p = wall + into * (off - b.min.z) - right * b.center.x; p.y = y + lift; hung.Add(new Gap { side = side, a = at - w / 2, b = at + w / 2, lo = lo, hi = hi }); if (stands) taken.Add(On(side, at - w / 2, at + w / 2, 0, d + off)); return Stand(id, p, yaw, stands && b.size.y > 0.22f);
+            var p = wall + into * (off - b.min.z) - right * b.center.x; p.y = y + lift; hung.Add(new Gap { side = side, a = at - w / 2, b = at + w / 2, lo = lo, hi = hi }); if (stands) taken.Add(On(side, at - w / 2, at + w / 2, 0, d + off)); if (b.size.y > 0.5f && w > 0.4f) Skin.Contact(root, wall + into * 0.006f + Vector3.up * ((lo + hi) / 2), Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(90, 0, 0), w + 0.24f, hi - lo + 0.16f); return Stand(id, p, yaw, stands && b.size.y > 0.22f);
         }
         /// <summary>The first of these walls it'll go on.</summary>
         public Spot Any(string id, float want = -1, float lift = 0, float clear = 0, params int[] sides) { if (sides.Length == 0) { int k = (int)(Rnd() * 3.999f); sides = new[] { k, (k + 1) % 4, (k + 2) % 4, (k + 3) % 4 }; } foreach (int s in sides) { var q = Wall(id, s, want, lift, clear); if (q.ok) return q; } return default; }

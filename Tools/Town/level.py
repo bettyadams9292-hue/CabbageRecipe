@@ -12,7 +12,7 @@ if not os.path.exists(K): open(K, 'wb').write(zlib.compress(b[head:head + nx * n
 H = np.frombuffer(zlib.decompress(open(K, 'rb').read()), '<u2').reshape(nz, nx).astype(float) * unit + low; was = H.copy()
 d = plan.Plan(corrections=W + 'corrections.txt'); X, Z = np.meshgrid(x0 + np.arange(nx) * step, z0 + np.arange(nz) * step)
 def at(G, x, z): return float(nd.map_coordinates(G, [[(z - z0) / step], [(x - x0) / step]], order=1, mode='nearest')[0])
-WHICH = ('unit.', 'shed.', 'trade.', 'retail.', 'pets.', 'motors.', 'grow.', 'bus.depot', 'fire.station', 'shop.petrol', 'shop.super', 'park.decks')
+WHICH = ('unit.', 'shed.', 'trade.', 'retail.', 'pets.', 'motors.', 'grow.', 'tools.', 'bus.depot', 'fire.station', 'shop.petrol', 'shop.super', 'park.decks')
 keep = np.full(H.shape, 1e9)   # how far from anything that mustn't move
 def line(pts, half):
     for a, e in zip(pts, pts[1:]):

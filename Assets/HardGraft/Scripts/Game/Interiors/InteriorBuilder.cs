@@ -307,6 +307,7 @@ namespace HardGraft.Game
             BuildProps();
             Dress();
             BuildLights();
+            TownPlan.Skin.Over(root, shell, new Vector3(minX, 0, back), new Vector3(maxX, H, front), new Vector2((minX + maxX) / 2, front), theme is "jeweller" or "estate_agent" ? 0.25f : theme is "basement" or "boxing_gym" or "pub" ? 0.7f : 0.5f);
             foreach (var r in shell.GetComponentsInChildren<MeshRenderer>()) r.gameObject.isStatic = true;
             return root.gameObject;
         }

@@ -88,18 +88,18 @@ namespace HardGraft.Game.TownPlan
         /// <summary>A strip along the platform between two lines, following the rails' own slope.</summary>
         void Run(Material m, float a0, float a1, float x0, float y0, float x1, float y1, Vector3 to) { for (float a = a0; a < a1 - 0.01f; a += 8) { float b = Mathf.Min(a1, a + 8); Quad(m, V(a, x0, y0), V(b, x0, y0), V(b, x1, y1), V(a, x1, y1), to, a); } }
         /// <summary>A printed face, facing <paramref name="to"/>: its middle, how wide and how high.</summary>
-        void Sign(Rect uv, Vector3 mid, Vector3 to, float w, float h, bool lit = false)
+        void Sign(Rect uv, Vector3 mid, Vector3 to, float w, float h, bool lit = false, Material on = null)
         {
             var side = Vector3.Cross(to, Vector3.up).normalized * (w / 2); var up = Vector3.up * (h / 2); Vector3 a = mid - side - up, b = mid + side - up;   // left to right as you read it
             if (Vector3.Dot(Vector3.Cross(up, b - a), to) < 0) { side = -side; a = mid - side - up; b = mid + side - up; }
-            pen.Face(lit ? NetroSigns.Glowing : NetroSigns.Printed, a, b, b + up * 2, a + up * 2, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
+            pen.Face(on ?? (lit ? NetroSigns.Glowing : NetroSigns.Printed), a, b, b + up * 2, a + up * 2, new Vector2(uv.xMin, uv.yMin), new Vector2(uv.xMax, uv.yMin), new Vector2(uv.xMax, uv.yMax), new Vector2(uv.xMin, uv.yMax));
         }
         /// <summary>The station's name on a dark board, read from both sides or one.</summary>
         void NameBoard(Vector3 mid, Vector3 to, float h, bool both, bool lit = true)
         {
             var uv = NetroSigns.Name(name); float f = NetroSigns.NameWide(name); uv.width *= f; float w = h * 2048 / 176f * f; pen.Soft(Ink, mid - Vector3.up * (h / 2 + 0.03f), Vector3.Cross(Vector3.up, to), w + 0.08f, h + 0.06f, 0.07f); Sign(uv, mid + to * 0.041f, to, w, h, lit); if (both) Sign(uv, mid - to * 0.041f, -to, w, h, lit);
         }
-        void Poster(int i, Vector3 mid, Vector3 to, float h = 1.5f) { float w = h * 512 / 724f; pen.Soft(Ink, mid - Vector3.up * (h / 2 + 0.05f), Vector3.Cross(Vector3.up, to), w + 0.1f, h + 0.1f, 0.05f); Sign(NetroSigns.Poster(i), mid + to * 0.03f, to, w, h); }
+        void Poster(int i, Vector3 mid, Vector3 to, float h = 1.5f) { float w = h * 512 / 724f; pen.Soft(Ink, mid - Vector3.up * (h / 2 + 0.05f), Vector3.Cross(Vector3.up, to), w + 0.1f, h + 0.1f, 0.05f); if (i == 0) Sign(NetroSigns.Poster(0), mid + to * 0.03f, to, w, h); else Sign(Posters.Uv(Posters.At(Posters.Station, mid, (uint)i)), mid + to * 0.03f, to, w, h, false, Posters.Framed); }
         void Post(float a, float x, float y, float h, float w, Material m) => pen.Lathe(m, V(a, x, y), 10, w, 0, w, h);
         /// <summary>Railings: uprights, two rails, and bars between them.</summary>
         void Rail(Vector3 a, Vector3 b, float h = 1.15f, Material m = null, bool solid = true)

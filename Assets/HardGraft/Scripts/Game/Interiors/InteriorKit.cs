@@ -85,9 +85,11 @@ namespace HardGraft.Game
         /// texture covers 1 m × 1 m.</summary>
         public static Material Finish(string pattern, Color a, Color b, float smooth = 0.2f, float metal = 0f)
         {
-            if (pattern == "paint") return Mat(a, Mathf.Max(smooth, 0.12f), metal, Tex("plaster", a, b), null);
-            return Mat(Color.white, smooth, metal, Tex(pattern, a, b));
+            var m = pattern == "paint" ? Mat(a, Mathf.Max(smooth, 0.12f), metal, Tex("plaster", a, b), null) : Mat(Color.white, smooth, metal, Tex(pattern, a, b)); Finished[m] = (pattern, a, b, smooth); return m;
         }
+
+        /// <summary>What each finish was asked for as, so a room that knows its own size can have the real thing in its place (Town/Skin.cs, Over).</summary>
+        public static readonly Dictionary<Material, (string pattern, Color a, Color b, float shine)> Finished = new Dictionary<Material, (string, Color, Color, float)>();
 
         static float N(System.Random r) => (float)r.NextDouble();
 

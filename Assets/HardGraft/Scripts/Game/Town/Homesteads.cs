@@ -18,10 +18,10 @@ namespace HardGraft.Game.TownPlan
         public static readonly Dictionary<int, (int kind, float done)> Raw = new Dictionary<int, (int, float)>();
         static readonly List<(Vector2 lo, Vector2 hi, Vector2[] q)> ours = new List<(Vector2, Vector2, Vector2[])>();
         /// <summary>On ground this has taken: nothing wild grows there (Greens).</summary>
-        public static bool Covers(Vector2 p) { foreach (var o in ours) if (p.x > o.lo.x && p.y > o.lo.y && p.x < o.hi.x && p.y < o.hi.y && Inside(p, o.q)) return true; return false; }
+        public static bool Covers(Vector2 p) { if (cells != null && cells.Contains(Mathf.FloorToInt(p.y - cz) * cw + Mathf.FloorToInt(p.x - cx))) return true; foreach (var o in ours) if (p.x > o.lo.x && p.y > o.lo.y && p.x < o.hi.x && p.y < o.hi.y && Inside(p, o.q)) return true; return false; }
         /// <summary>Off for a before-and-after picture; read when the plan is loaded.</summary>
         public static bool Off;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { Off = false; Stands.Clear(); Raw.Clear(); ours.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { Off = false; Stands.Clear(); Raw.Clear(); ours.Clear(); cells = null; }
 
         static readonly Vector2 Away = new Vector2(99999, 99999);
         static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
@@ -33,7 +33,16 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Called as the plan is read, after Estates and before Corrections (TownData.Prepare).</summary>
         public static void Place(TownData d, byte[] wild)
         {
-            Stands.Clear(); Raw.Clear(); ours.Clear(); if (Off) return; var t = Resources.Load<TextAsset>("World/homesteads"); if (t == null) return;
+            Stands.Clear(); Raw.Clear(); ours.Clear(); cells = null; if (Off) return; Lay(d, wild, "World/homesteads", "World/grounds");
+        }
+        /// <summary>The car parks, and what's been made of the ground they didn't need (Tools/Town/carparks.py): called after Corrections, since it goes over the top of what was there.</summary>
+        public static void Later(TownData d, byte[] wild) { if (!Off) Lay(d, wild, "World/carparks"); }
+
+        static HashSet<int> cells; static float cx, cz; static int cw;
+        static IEnumerable<int> Cells(string s, int wide) { foreach (var q in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) { int c = q.IndexOf(':'), m = q.IndexOf('-', c), j = int.Parse(q.Substring(0, c)), a = int.Parse(q.Substring(c + 1, m - c - 1)), b = int.Parse(q.Substring(m + 1)); for (int i = a; i <= b; i++) yield return j * wide + i; } }
+        static void Lay(TownData d, byte[] wild, params string[] files)
+        {
+            var text = new System.Text.StringBuilder(); foreach (var file in files) { var t = Resources.Load<TextAsset>(file); if (t != null) text.Append(t.text).Append('\n'); } if (text.Length == 0) return;
             var surfs = new List<TownData.Surf>(d.surfs); var bounds = new List<TownData.Bound>(d.bounds); var items = new List<TownData.Item>(d.items); var cars = new List<TownData.Car>(d.cars); var lamps = new List<TownData.Lamp>(d.lamps); var drops = new List<TownData.Drop>(d.drops); var gates = new List<TownData.Gate>(d.gates);
             var flat = new List<TownData.Item>(d.flat); var signs = new List<TownData.Sign>(d.signs); var plots = new List<TownData.Plot>(d.plots); var streets = new List<TownData.Street>(d.streets); var nodes = new List<TownData.Junction>(d.nodes); var edges = new List<TownData.Edge>(d.edges); var names = new List<string>(d.names); var models = new List<string>(d.models); var profs = new List<string>(d.profs); var mine = new Dictionary<string, int>();
             int In(List<string> l, string s) { int i = l.IndexOf(s); if (i < 0) { i = l.Count; l.Add(s); } return i; }
@@ -53,7 +62,7 @@ namespace HardGraft.Game.TownPlan
                 nodes.Add(new TownData.Junction { id = nodes.Count, p = p, kind = last && end == "head" ? TownData.Node.TurningHead : TownData.Node.End }); return nodes.Count - 1;
             }
             int n = 0;
-            foreach (var raw in t.text.Split('\n'))
+            foreach (var raw in text.ToString().Split('\n'))   // the homes, then what's round the pubs (Tools/Town/pubgrounds.py), in the same words
             {
                 n++; var line = raw.Trim(); if (line.Length == 0 || line[0] == '#') continue; var f = line.Split('|'); for (int i = 0; i < f.Length; i++) f[i] = f[i].Trim();
                 try
@@ -73,6 +82,16 @@ namespace HardGraft.Game.TownPlan
                             }
                             break;
                         }
+                        case "cells": { byte kind = (byte)Must(d.kinds, f[1]), w = byte.Parse(f[2]); foreach (int k in Cells(f[3], d.gw)) { d.land[k] = kind; wild[k] = w; } break; }
+                        case "wipe":
+                        {
+                            cells ??= new HashSet<int>(); cx = d.gx; cz = d.gz; cw = d.gw; foreach (int k in Cells(f[1], d.gw)) cells.Add(k); bool On(Vector2 p) => p.x < 99990 && cells.Contains(Mathf.FloorToInt(p.y - cz) * cw + Mathf.FloorToInt(p.x - cx));
+                            for (int i = 0; i < items.Count; i++) if (On(items[i].p)) { var s = items[i]; s.p = Away; items[i] = s; } for (int i = 0; i < flat.Count; i++) if (On(flat[i].p)) { var s = flat[i]; s.p = Away; flat[i] = s; } for (int i = 0; i < cars.Count; i++) if (On(cars[i].p)) { var s = cars[i]; s.p = Away; cars[i] = s; }
+                            for (int i = 0; i < lamps.Count; i++) if (On(lamps[i].p)) { var s = lamps[i]; s.p = s.over = Away; lamps[i] = s; } for (int i = 0; i < gates.Count; i++) if (On(gates[i].p)) { var s = gates[i]; s.p = Away; s.w = 0; gates[i] = s; }
+                            for (int i = 0; i < surfs.Count; i++) { var s = surfs[i]; if (s.top < 1 || !On((s.a + s.c) / 2)) continue; s.a = s.b = s.c = s.d = Away; surfs[i] = s; } for (int i = 0; i < bounds.Count; i++) { var b = bounds[i]; if (!On((b.a + b.b) / 2)) continue; b.a = b.b = Away; bounds[i] = b; }
+                            break;
+                        }
+                        case "strip": { var q = Pts(f[1]); for (int i = 0; i < surfs.Count; i++) { var s = surfs[i]; if (s.top != 1 || !Inside((s.a + s.c) / 2, q)) continue; s.a = s.b = s.c = s.d = Away; surfs[i] = s; } break; }   // old lines and slabs come up
                         case "land":
                         {
                             var q = Pts(f[3]); byte kind = (byte)Must(d.kinds, f[1]), w = byte.Parse(f[2]); Vector2 lo = q[0], hi = q[0]; foreach (var p in q) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }

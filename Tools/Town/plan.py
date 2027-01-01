@@ -28,7 +28,7 @@ def thash(a, b):
     h = u32(u32(a * 2654435761) ^ u32((b + 0x9e3779b9) * 2246822519)); h ^= h >> 15; h = u32(h * 2246822507); h ^= h >> 13; h = u32(h * 3266489909); return h ^ (h >> 16)
 
 class Plan:
-    def __init__(d, estates=True, corrections=None, homesteads=True):
+    def __init__(d, estates=True, corrections=None, homesteads=True, grounds=True, carparks=True):
         d.repo = root(); W = os.path.join(d.repo, 'Assets/HardGraft/Resources/World/'); d.W = W; b = open(W + 'town.bytes', 'rb').read(); o = [0]
         def u(f): v = struct.unpack_from('<' + f, b, o[0]); o[0] += struct.calcsize('<' + f); return v if len(v) > 1 else v[0]
         def S(): n = u('H'); s = b[o[0]:o[0] + n].decode(); o[0] += n; return s
@@ -68,9 +68,10 @@ class Plan:
             if len(f) > 3 and f[1] == '*door': v = [float(x) for x in f[2].split()]; d.doors[f[0]] = (v[0], v[2])
         d.log = []
         if estates: d.estates()
-        if homesteads and estates and os.path.exists(W + 'homesteads.txt'): d.homesteads(W + 'homesteads.txt')
+        if homesteads and estates and os.path.exists(W + 'homesteads.txt'): [d.homesteads(W + n) for n in ('homesteads.txt', 'grounds.txt')[:2 if grounds else 1] if os.path.exists(W + n)]
         d.after = {k: len(getattr(d, k)) for k in d.n0}
         if corrections: d.correct(corrections)
+        if homesteads and estates and carparks and os.path.exists(W + 'carparks.txt'): d.homesteads(W + 'carparks.txt')
     # ---------------------------------------------------------------- shapes
     def size(d, p): 
         if p.half == 2: p = d.plots[p.id - 1]
@@ -241,6 +242,26 @@ class Plan:
             elif v == 'stand': d.stands.append(O(id=f[1], p=XY(f[2]), yaw=float(f[3]), up=float(f[4]), s=float(f[5])))
             elif v == 'raw': pass
             elif v == 'stuff': [d.surfaces.append(q) for q in f[1].split() if q not in d.surfaces]; [d.kinds.append(q) for q in f[2].split() if q not in d.kinds]
+            elif v in ('wipe', 'cells'):
+                m = np.zeros((d.gh, d.gw), bool)
+                for q in f[-1].split(): j, r_ = q.split(':'); i0, i1 = r_.split('-'); m[int(j), int(i0):int(i1) + 1] = True
+                if v == 'cells': d.land[m] = d.kinds.index(f[1]); d.wild[m] = int(f[2]); continue
+                On = lambda p: 0 <= p[0] - d.gx < d.gw and 0 <= p[1] - d.gz < d.gh and m[int(p[1] - d.gz), int(p[0] - d.gx)]
+                for l in (d.items, d.flat, d.cars):
+                    for i in l:
+                        if On(i.p): i.p = OUT
+                for i in d.lamps:
+                    if On(i.p): i.p = i.over = OUT
+                for i in d.gates:
+                    if On(i.p): i.p = OUT; i.w = 0
+                for s in d.surfs:
+                    if s.top >= 1 and On(lerp(s.q[0], s.q[2], .5)): s.q = [OUT] * 4
+                for b in d.bounds:
+                    if b.a[0] < AWAY - 9 and On(lerp(b.a, b.b, .5)): b.a = b.b = OUT
+            elif v == 'strip':
+                q = PT(f[1])
+                for s in d.surfs:
+                    if s.top == 1 and inside(lerp(s.q[0], s.q[2], .5), q): s.q = [OUT] * 4
             else: raise Exception('homesteads: ' + v)
     # ---------------------------------------------------------------- Corrections.Place, line for line
     def correct(d, path):

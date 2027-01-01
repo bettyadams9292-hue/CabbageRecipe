@@ -57,9 +57,9 @@ namespace HardGraft.Game.Green
             // Each field is a sort of land of its own, so its ground meets the next one's along a clean line.
             int first = d.kinds.Length, wood = Array.IndexOf(d.kinds, "wood"), plain = Array.IndexOf(d.kinds, "field"); if (first + Fields.Length + 2 > 255) throw new Exception("greens.bytes: too many fields"); var kinds = new List<string>(d.kinds); for (int i = 0; i < Fields.Length; i++) kinds.Add(FieldKind + i); int track = kinds.Count; kinds.Add("track"); int margin = kinds.Count; kinds.Add("margin");
             var open = new bool[256]; for (int i = 0; i < d.kinds.Length; i++) open[i] = d.kinds[i] is "field" or "green" or "park" or "canalside" or "riverside" or "railside" or "wood" or "common" or "dene" or "churchyard" or "cemetery" or "gap" or "verge" or "school";
-            for (int i = 0; i < field.Length; i++)
+            int mown = Array.IndexOf(d.kinds, "green"); for (int i = 0; i < field.Length; i++)
             {
-                byte was = d.land[i]; if (!open[was]) continue;
+                byte was = d.land[i]; if (!open[was]) continue; if ((floor[i] > 0 || field[i] > 0 || wild[i] > 0) && TownPlan.Estates.Covers(new Vector2(d.gx + i % d.gw + 0.5f, d.gz + i / d.gw + 0.5f))) { wild[i] = 0; if (mown >= 0) d.land[i] = (byte)mown; continue; }
                 if (floor[i] == 1) { d.land[i] = (byte)wood; if (wild[i] > 0 || was == plain) wild[i] = 3; }
                 else if (floor[i] == 2) { d.land[i] = (byte)track; wild[i] = 0; }
                 else if (floor[i] == 3) { d.land[i] = (byte)margin; wild[i] = 3; }
@@ -72,7 +72,7 @@ namespace HardGraft.Game.Green
             raw = new Raw[r.ReadInt32()];
             for (int i = 0; i < raw.Length; i++)
             {
-                var q = new Raw { kind = r.ReadByte(), x = r.ReadUInt16(), z = r.ReadUInt16(), yaw = r.ReadByte(), scale = r.ReadByte() }; r.ReadByte(); q.flags = r.ReadByte(); raw[i] = q; if (Homesteads.Covers(new Vector2(gx + q.x * 0.05f, gz + q.z * 0.05f))) continue;
+                var q = new Raw { kind = r.ReadByte(), x = r.ReadUInt16(), z = r.ReadUInt16(), yaw = r.ReadByte(), scale = r.ReadByte() }; r.ReadByte(); q.flags = r.ReadByte(); raw[i] = q; if (Homesteads.Covers(new Vector2(gx + q.x * 0.05f, gz + q.z * 0.05f)) || TownPlan.Estates.Covers(new Vector2(gx + q.x * 0.05f, gz + q.z * 0.05f))) continue;
                 long key = Key(Mathf.FloorToInt((gx + q.x * 0.05f) / Cells.Size), Mathf.FloorToInt((gz + q.z * 0.05f) / Cells.Size)); if (!byCell.TryGetValue(key, out var l)) byCell[key] = l = new List<int>(); l.Add(i);
             }
             var away = new Vector2(99999, 99999); for (int k = r.ReadInt32(); k > 0; k--) { int i = r.ReadInt32(); if (i >= 0 && i < d.items.Length) d.items[i].p = away; }

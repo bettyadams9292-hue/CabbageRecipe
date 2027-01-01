@@ -201,7 +201,7 @@ namespace HardGraft.Game.TownPlan
                         {
                             float a = 12 + step * (i + 0.15f + 0.7f * R(seed + t * 7919, 143)); var p = TownData.At(e.pts, e.along, a, out var u); int side = R(seed, 145) < 0.5f ? -1 : 1; var o = Left(u) * side; float off = back ? s.Half - x.deep / 2 - 0.06f : s.w / 2 + 0.5f + x.deep / 2; var q = p + o * off;
                             // Room to get by with a pram: 1.2 m of clear pavement past it.
-                            if (s.fw - 0.5f * (back ? 0 : 1) - x.deep < 1.2f || d.Carriageway(q, true) < 0.2f || InPlot(d, q) >= 0 || !Clear(d, q, 7)) continue; if (Put(x.id, q, Yaw(back ? -o : x.id is "made.adpanel" or "made.cycles" ? u : o), x.room, "along " + s.name)) break;
+                            if (s.fw - 0.5f * (back ? 0 : 1) - x.deep < 1.2f || d.Carriageway(q, true) < 0.2f || InPlot(d, q) >= 0 || !Clear(d, q, 7)) continue; if (Put(x.id == "made.adpanel" ? "made.adpanel." + System.Array.IndexOf(Posters.Street, Posters.At(Posters.Street, new Vector3(q.x, 0, q.y))) : x.id, q, Yaw(back ? -o : x.id is "made.adpanel" or "made.cycles" ? u : o), x.room, "along " + s.name)) break;
                         }
                     }
                 }

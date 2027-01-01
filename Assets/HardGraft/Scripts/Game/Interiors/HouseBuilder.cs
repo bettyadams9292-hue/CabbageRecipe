@@ -32,7 +32,7 @@ namespace HardGraft.Game
             foreach (JObject d in (JArray)house["doors"]) HouseDoor(d);
             foreach (JObject w in (JArray)house["windows"]) HouseWindow(w);
             BuildProps(); HouseDress(); if (open) PublicDress(); if (house["shared"] != null) SharedLanding(); HouseLights();
-            InteriorKit.Combine(shell); InteriorKit.Combine(dress);
+            TownPlan.Skin.Over(root, shell, new Vector3(-999, -999, -999), new Vector3(999, 999, 999), new Vector2(9999, 9999), 0.4f); InteriorKit.Combine(shell); InteriorKit.Combine(dress);
             life.Now();
             return root.gameObject;
         }

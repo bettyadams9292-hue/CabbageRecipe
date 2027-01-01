@@ -2,7 +2,7 @@
 // Behind it a room worked out from the way you look in (walls, floor, a bit of furniture), curtains, nets or a blind; on it
 // the sky, the sun and the rooftops opposite, each pane of old glass a shade out of true; and over it the dirt, by how the
 // house is kept. After dark the room's own light comes on. uv: across and up the whole window; room: when its light comes on
-// (0 first, 1 last, 2 never), which room, what sort (0 home, 1 shop: light only, 2 office, 3 empty, 4 a store: .0 food, .1 pets, .2 growing, .3 motors, .4 carpets), dirt; glass: the window's size, the pane's.
+// (0 first, 1 last, 2 never), which room, what sort (0 home, 1 shop: light only, 2 office, 3 empty, 4 a store: .0 food, .1 pets, .2 growing, .3 motors, .4 carpets, .5 tools, .6 a pub), dirt; glass: the window's size, the pane's.
 Shader "HardGraft/LitWindow"
 {
     SubShader
@@ -65,7 +65,7 @@ Shader "HardGraft/LitWindow"
                     half3 c = coat * (SampleSH(n) + s.color * on) + GlossyEnvironmentReflection(reflect(V, n), 0.28 + 0.35 * old, 1.0) * (0.035 + 0.10 * pow(1 - saturate(-dot(V, n)), 5)) * i.uv.z; return half4(ClampExposed(GetPreExposureMultiplier() * BlendDistanceFog(c, i.positionCS)), 1);
                 }
                 bool store = i.room.z > 3.5, lit = store || i.room.x < _HGWindows, home = i.room.z < 0.5, office = i.room.z > 1.5 && i.room.z < 2.5, empty = i.room.z > 2.5 && !store; int sells = store ? (int)((i.room.z - 4) * 10 + 0.5) : -1; float2 size = i.glass.xy; float r1 = frac(k * 91.3), r2 = frac(k * 37.7), r3 = frac(k * 173.1), r4 = frac(k * 311.9);
-                half3 lamp = (k < 0.55 ? half3(1.0, 0.56, 0.24) : k < 0.93 ? half3(1.0, 0.74, 0.46) : half3(0.38, 0.52, 0.85)) * (0.65 + 0.35 * r2); if (office) lamp = half3(0.92, 0.96, 1.0) * 0.9; if (store) lamp = half3(0.96, 0.98, 1.0) * 0.55;
+                half3 lamp = (k < 0.55 ? half3(1.0, 0.56, 0.24) : k < 0.93 ? half3(1.0, 0.74, 0.46) : half3(0.38, 0.52, 0.85)) * (0.65 + 0.35 * r2); if (office) lamp = half3(0.92, 0.96, 1.0) * 0.9; if (store) lamp = half3(0.96, 0.98, 1.0) * 0.55; if (sells == 6) lamp = half3(1.0, 0.64, 0.34) * 0.62;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.at)); half facing = saturate(dot(n, sun.direction)); half3 sky = SampleSH(n), day = sky + sun.color * (facing * sun.shadowAttenuation * 0.32);
 
@@ -73,7 +73,7 @@ Shader "HardGraft/LitWindow"
                 // What it is comes with the sort: .0 the front room, .1 a bedroom, .2 the kitchen, .3 the bathroom, .4 the hall or the landing.
                 int use = home ? (int)(i.room.z * 10 + 0.5) : -1; bool front_ = use == 0, bed = use == 1, kitchen = use == 2, bath = use == 3, hall = use == 4;
                 float3 d = float3(dot(V, right), V.y, -dot(V, n)); d.x = abs(d.x) < 1e-4 ? 1e-4 : d.x; d.y = abs(d.y) < 1e-4 ? 1e-4 : d.y; d.z = max(d.z, 1e-3); float3 inv = 1 / d;
-                float wide = size.x + (hall ? 0.5 : store ? 5 : 1.7 + r3), tall = store ? max(3.5, size.y + 0.5) : 2.55, deep = store ? 11 : office ? 6 : hall ? 4.2 : bath ? 2.3 : 3.5 + r4 * 0.9, hw = wide * 0.5, sill = clamp(tall - 0.32 - size.y, 0.05, 1.1); float2 origin = float2((r3 - 0.5) * 0.9, sill); float3 p = float3((i.uv.x - 0.5) * size.x + origin.x, sill + i.uv.y * size.y, 0);
+                float wide = size.x + (hall ? 0.5 : store ? 5 : 1.7 + r3), tall = store ? max(3.5, size.y + 0.5) : 2.55, deep = sells == 6 ? 7.5 : store ? 11 : office ? 6 : hall ? 4.2 : bath ? 2.3 : 3.5 + r4 * 0.9, hw = wide * 0.5, sill = clamp(tall - 0.32 - size.y, 0.05, 1.1); float2 origin = float2((r3 - 0.5) * 0.9, sill); float3 p = float3((i.uv.x - 0.5) * size.x + origin.x, sill + i.uv.y * size.y, 0);
                 float tx = (sign(d.x) * hw - p.x) * inv.x, ty = ((d.y > 0 ? tall : 0) - p.y) * inv.y, tz = deep * inv.z, t = min(tx, min(ty, tz)); float3 q = p + d * t, nn = t == ty ? float3(0, -sign(d.y), 0) : t == tz ? float3(0, 0, -1) : float3(-sign(d.x), 0, 0);
                 half3 paint = r2 < 0.18 ? half3(0.62, 0.57, 0.46) : r2 < 0.34 ? half3(0.46, 0.53, 0.49) : r2 < 0.48 ? half3(0.60, 0.50, 0.46) : r2 < 0.62 ? half3(0.36, 0.42, 0.48) : r2 < 0.76 ? half3(0.66, 0.65, 0.61) : r2 < 0.88 ? half3(0.52, 0.36, 0.30) : half3(0.40, 0.45, 0.34); if (office) paint = half3(0.60, 0.61, 0.60); if (bath || kitchen) paint = lerp(paint, half3(0.68, 0.69, 0.66), 0.55); if (empty) paint *= half3(0.62, 0.58, 0.50); if (store) paint = sells == 3 ? half3(0.20, 0.21, 0.23) : sells == 2 ? half3(0.58, 0.60, 0.56) : half3(0.66, 0.66, 0.63);
                 half3 wood = r4 < 0.4 ? half3(0.30, 0.17, 0.09) : r4 < 0.75 ? half3(0.44, 0.30, 0.17) : half3(0.58, 0.56, 0.52), stuff = r1 < 0.25 ? half3(0.26, 0.09, 0.08) : r1 < 0.5 ? half3(0.13, 0.19, 0.25) : r1 < 0.7 ? half3(0.40, 0.36, 0.30) : r1 < 0.85 ? half3(0.17, 0.24, 0.17) : half3(0.24, 0.24, 0.26); half3 wall = paint; half shine = 0;
@@ -81,9 +81,22 @@ Shader "HardGraft/LitWindow"
                 [branch] if (store)
                 {
                     // The shop floor: pale tiles, a suspended ceiling with its rows of tubes, the far wall shelved from end to end.
-                    half3 mark = sells == 1 ? half3(0.05, 0.40, 0.44) : sells == 2 ? half3(0.08, 0.34, 0.13) : sells == 3 ? half3(0.48, 0.05, 0.07) : sells == 4 ? half3(0.36, 0.08, 0.10) : half3(0.08, 0.26, 0.17);
+                    half3 mark = sells == 1 ? half3(0.05, 0.40, 0.44) : sells == 2 ? half3(0.08, 0.34, 0.13) : sells == 3 ? half3(0.48, 0.05, 0.07) : sells == 4 ? half3(0.36, 0.08, 0.10) : sells == 5 ? half3(0.06, 0.13, 0.36) : half3(0.08, 0.26, 0.17);
                     if (t == ty) { if (d.y > 0) { half tube = step(abs(frac(q.x / 2.4) - 0.5), 0.065) * step(abs(frac(q.z / 1.9) - 0.5), 0.36); half3 glow_ = sells == 2 && frac(floor(q.x / 2.4) * 0.5) > 0.25 ? half3(2.6, 0.7, 2.3) : half3(2.5, 2.6, 2.7); wall = lerp(half3(0.60, 0.60, 0.58) * (1 - 0.25 * max(Line(q.x / 0.6, 0.02), Line(q.z / 0.6, 0.02))), glow_, tube); } else { half2 ch = floor(q.xz / 0.5); wall = (sells == 3 ? half3(0.16, 0.16, 0.17) : half3(0.50, 0.49, 0.46)) * (0.93 + 0.10 * H(ch)) * (1 - 0.22 * max(Line(q.x / 0.5, 0.015), Line(q.z / 0.5, 0.015))); shine = 0.3; } }
                     else { half2 g = half2(floor(w2.x / 0.17 + 40), floor(w2.y / 0.42)); half hg = H(g + k * 31), up = frac(w2.y / 0.42); half3 pack = lerp(mark * 1.1, 0.5 + 0.5 * cos(6.283 * (hg * 3.7 + half3(0, 0.33, 0.67))), 0.40) * 0.50; pack = lerp(pack, dot(pack, half3(0.33, 0.5, 0.17)).xxx, 0.45); wall = w2.y > 2.45 ? mark : w2.y > 2.10 ? paint : up < 0.10 ? half3(0.62, 0.62, 0.60) : up < 0.10 + 0.5 + 0.34 * frac(hg * 7.3) ? pack * (0.75 + 0.5 * step(0.55, frac(up * 3 + hg))) : half3(0.10, 0.10, 0.10); }
+                    if (sells == 5 && t == tz && q.y < 2.4)
+                    {
+                        // Tools on hooks, a wall of them: a handle, and whatever's on the end of it.
+                        half2 g5 = half2(floor(q.x / 0.24 + 40), floor(q.y / 0.58)); half h5 = H(g5 + k * 17); float2 c5 = float2(frac(q.x / 0.24) - 0.5, frac(q.y / 0.58)) * float2(0.24, 0.58); wall = half3(0.44, 0.42, 0.37) * (1 - 0.35 * step(length(frac(q.xy / 0.05) - 0.5), 0.16));
+                        if (abs(c5.x) < 0.014 + 0.006 * h5 && c5.y > 0.07 && c5.y < 0.44) wall = h5 < 0.35 ? half3(0.36, 0.22, 0.11) : h5 < 0.7 ? half3(0.42, 0.05, 0.04) : half3(0.05, 0.05, 0.055); if (c5.y > 0.40 && c5.y < 0.50 && abs(c5.x) < 0.035 + 0.05 * frac(h5 * 9)) wall = half3(0.42, 0.43, 0.45) * (0.7 + 0.5 * c5.x * 8); if (c5.y < 0.045 && abs(c5.x) < 0.045) wall = half3(0.70, 0.68, 0.55);
+                    }
+                    if (sells == 6)
+                    {
+                        // A pub: a lid gone brown, dark boards to the waist and red paper over them, and the back of the bar lit up behind its bottles.
+                        if (t == ty) wall = d.y > 0 ? half3(0.46, 0.38, 0.26) * (1 - 0.5 * step(0.90, frac(q.x / 1.5))) : lerp(half3(0.22, 0.05, 0.05), half3(0.34, 0.22, 0.09), 0.6 * smoothstep(0.24, 0.16, length(frac(q.xz / 0.5) - 0.5)));
+                        else { wall = w2.y < 1.05 ? half3(0.15, 0.075, 0.035) * (1 - 0.5 * Line(w2.x / 0.14, 0.08)) : lerp(half3(0.36, 0.13, 0.08), half3(0.24, 0.07, 0.05), smoothstep(0.35, 0.25, length(frac(float2(w2.x * 3.2 + 0.5 * fmod(floor(w2.y * 3.2), 2), w2.y * 3.2)) - 0.5))); if (abs(w2.y - 1.07) < 0.03) wall = half3(0.20, 0.10, 0.05);
+                            if (t == tz && abs(q.x) < hw * 0.62 && q.y > 1.05 && q.y < 2.35) { float up6 = frac((q.y - 1.05) / 0.43); half2 b6 = half2(floor(q.x / 0.085 + 60), floor((q.y - 1.05) / 0.43)); half h6 = H(b6 + k * 29); float bx = abs(frac(q.x / 0.085) - 0.5), neck = up6 > 0.55 ? 0.14 : 0.36; wall = up6 < 0.07 ? half3(0.13, 0.06, 0.03) : bx < neck && up6 < 0.62 + 0.18 * h6 ? (h6 < 0.3 ? half3(0.05, 0.22, 0.08) : h6 < 0.6 ? half3(0.50, 0.24, 0.05) : h6 < 0.85 ? half3(0.55, 0.52, 0.44) : half3(0.34, 0.05, 0.05)) * 1.6 : half3(0.50, 0.44, 0.34) * 1.25; } }
+                    }
                     if (sells == 3 && t == tz && q.y < 2.3) { float2 c_ = float2(frac(q.x / 0.62 + 0.5) - 0.5, frac(q.y / 0.74 + 0.5 * 0) - 0.5) * float2(0.62, 0.74); half rr = length(c_); wall = rr < 0.30 && rr > 0.19 ? half3(0.030, 0.030, 0.032) : rr < 0.19 ? half3(0.42, 0.43, 0.45) * (0.45 + 0.55 * step(0.1, abs(sin(atan2(c_.y, c_.x) * 2.5)))) : paint * 0.7; }
                 }
                 else if (t == ty)
@@ -141,7 +154,19 @@ Shader "HardGraft/LitWindow"
                     else if (store)
                     {
                         // Gondolas running back from the window, goods on both sides and on the end; a till by the glass.
-                        half3 mark = sells == 1 ? half3(0.05, 0.40, 0.44) : sells == 2 ? half3(0.08, 0.34, 0.13) : sells == 3 ? half3(0.48, 0.05, 0.07) : sells == 4 ? half3(0.36, 0.08, 0.10) : half3(0.08, 0.26, 0.17); float run = sells == 4 ? 3.4 : 2.6, high = sells == 4 ? 0.85 : sells == 3 ? 1.15 : 1.62;
+                        half3 mark = sells == 1 ? half3(0.05, 0.40, 0.44) : sells == 2 ? half3(0.08, 0.34, 0.13) : sells == 3 ? half3(0.48, 0.05, 0.07) : sells == 4 ? half3(0.36, 0.08, 0.10) : sells == 5 ? half3(0.06, 0.13, 0.36) : half3(0.08, 0.26, 0.17); float run = sells == 4 ? 3.4 : 2.6, high = sells == 4 ? 0.85 : sells == 3 ? 1.15 : 1.62;
+                        if (sells == 6)
+                        {
+                            if (Block(p, inv, float3(-hw * 0.72, 0, deep - 2.0), float3(hw * 0.72, 1.12, deep - 1.4), t, nn)) { float3 h = p + d * t; wall = nn.y > 0.5 ? half3(0.24, 0.11, 0.05) : half3(0.17, 0.08, 0.04) * (1 - 0.45 * Line(h.x / 0.62, 0.05)) * (h.y > 1.02 ? 1.8 : 1); shine = 0.3; }
+                            [unroll] for (int s6 = -2; s6 <= 2; s6++)
+                            {
+                                float ox = (s6 + (r1 - 0.5) * 0.5) * 1.9, oz = 1.1 + 1.5 * H(float2(s6, k * 5)); if (abs(ox) > hw - 0.6) continue;
+                                if (Block(p, inv, float3(ox - 0.36, 0.70, oz - 0.36), float3(ox + 0.36, 0.74, oz + 0.36), t, nn)) wall = half3(0.24, 0.12, 0.06); if (Block(p, inv, float3(ox - 0.04, 0, oz - 0.04), float3(ox + 0.04, 0.70, oz + 0.04), t, nn)) wall = half3(0.05, 0.05, 0.05); if (Block(p, inv, float3(ox - 0.03, 0.74, oz - 0.10), float3(ox + 0.03, 0.88, oz - 0.04), t, nn)) wall = half3(0.60, 0.34, 0.08);
+                                if (Block(p, inv, float3(ox + 0.45, 0.05, oz - 0.16), float3(ox + 0.78, 0.46, oz + 0.17), t, nn)) wall = nn.y > 0.5 || (p + d * t).y > 0.38 ? half3(0.06, 0.20, 0.13) : half3(0.12, 0.06, 0.03);
+                                if (Block(p, inv, float3(ox - 0.17, tall - 0.98, oz + 1.0), float3(ox + 0.17, tall - 0.80, oz + 1.34), t, nn)) wall = half3(1.5, 0.42, 0.16); if (Block(p, inv, float3(ox - 0.008, tall - 0.80, oz + 1.16), float3(ox + 0.008, tall, oz + 1.18), t, nn)) wall = half3(0.20, 0.14, 0.05);
+                            }
+                        }
+                        else {
                         [unroll] for (int e = -3; e <= 3; e++)
                         {
                             float ox = (e + (r1 - 0.5) * 0.6) * run; if (abs(ox) > hw - 0.5) continue; float oz = 2.1 + 0.8 * H(float2(e, k * 9));
@@ -156,6 +181,7 @@ Shader "HardGraft/LitWindow"
                             if (Block(p, inv, float3(ox + run * 0.5 - 0.55, tall - 1.05, 3.4), float3(ox + run * 0.5 + 0.55, tall - 0.70, 3.44), t, nn)) { float3 h = p + d * t; wall = mark; float2 l2 = float2(h.x - ox - run * 0.5, h.y - tall + 0.875); if (abs(l2.y) < 0.06 && abs(l2.x) < 0.38 && H(float2(floor(l2.x * 17), e)) > 0.18) wall = half3(0.70, 0.70, 0.66); }
                         }
                         if (Block(p, inv, float3(hw - 2.6, 0, 1.0), float3(hw - 1.2, 0.92, 1.55), t, nn)) wall = nn.y > 0.5 ? half3(0.08, 0.08, 0.08) : mark; if (Block(p, inv, float3(hw - 2.0, 0.92, 1.1), float3(hw - 1.7, 1.28, 1.2), t, nn)) wall = half3(0.05, 0.06, 0.08);
+                        }
                     }
                     else if (office)
                     {
@@ -189,7 +215,7 @@ Shader "HardGraft/LitWindow"
                 else if (office) { half drop = r1 < 0.5 ? 0.12 + r3 * 0.6 : 0; cloth = step(1 - drop, uv.y) * step(0.28, frac(uv.y * size.y * 20)); dye = half3(0.62, 0.63, 0.62); fold = 0.8; }
                 if (home && r3 > 0.72) { float2 pr = uv * size * 7 + k * 3; pr.x += 0.5 * fmod(floor(pr.y), 2); pr = frac(pr) - 0.5; dye *= 1 - 0.10 * smoothstep(0.02, -0.06, length(pr) - 0.26 - 0.10 * sin(atan2(pr.y, pr.x) * 5)); } front = dye * (0.45 + 0.65 * fold) * day * 0.50 * (0.65 + 0.35 * uv.y); if (lit) front += dye * lamp * (0.55 + 0.7 * fold) * 1.15 * lerp(0.75, 1.1, uv.y);
                 // Bills stuck on the inside of a shop's glass.
-                float2 bill = floor(i.glass.zw * 10000); half hb = H(bill + k * 23); half2 bp = (i.uv.zw - half2(i.glass.z * (0.35 + 0.3 * frac(hb * 77)), min(i.glass.w * 0.55, 1.15))) / half2(0.21, 0.297); bool stuck = store && hb > 0.76 && i.glass.w > 1.2 && max(abs(bp.x), abs(bp.y)) < 1; half3 paper = 0;
+                float2 bill = floor(i.glass.zw * 10000); half hb = H(bill + k * 23); half2 bp = (i.uv.zw - half2(i.glass.z * (0.35 + 0.3 * frac(hb * 77)), min(i.glass.w * 0.55, 1.15))) / half2(0.21, 0.297); bool stuck = store && sells != 6 && hb > 0.76 && i.glass.w > 1.2 && max(abs(bp.x), abs(bp.y)) < 1; half3 paper = 0;
                 if (stuck)
                 {
                     // A printed bill: a band of colour with a line of capitals in it, a picture or a big figure, small print; gone pale in the sun and curling.
