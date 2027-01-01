@@ -64,7 +64,7 @@ namespace HardGraft.Anim
                 if (w[0][0] == '=')
                 {
                     s = new Seq { name = w[0].Substring(1) }; s.held = s.name.EndsWith("/b"); seqs[s.name] = s;
-                    for (int i = 1; i < w.Length; i++) { if (w[i] == "mirror") { alias.Add((s.name, w[++i])); } else if (w[i] == "loop") s.loops = true; }
+                    for (int i = 1; i < w.Length; i++) { if (w[i] == "mirror") { if (w[i + 1] == "of") i++; alias.Add((s.name, w[++i])); } else if (w[i] == "loop") s.loops = true; }
                     continue;
                 }
                 if (s == null) continue; if (w[0] == "touch") { for (int i = 2; i < w.Length; i++) { int c = w[i].IndexOf('>'); s.touch.Add((D(w[1]), w[i].Substring(0, c), w[i].Substring(c + 1))); } continue; } Read(s, w);
@@ -233,8 +233,8 @@ namespace HardGraft.Anim
             var si = Sk.Transpose(spineR); var hi = Sk.Transpose(hipsR);
             for (int k = 0; k < 2; k++)
             {
-                var sd = (Side)k; var sh = spineP + Sk.Apply(spineR, Sk.Mirror(m.shoulder, sd)); var arm = Sk.SolveLimb(Sk.Apply(si, b.hand[k] + V(18 + k * 3) - sh), Sk.Apply(si, drawn != null ? Drawn.ArmBend(middle, hipsR, spineR, size, k, drawn.elbow[k] + V(12 + k * 3)) : b.elbow[k] + V(12 + k * 3) - sh), m.upperArm, m.foreArm, -1); o.Set(Jn.Shoulder(sd), arm.root); o.Set(Jn.Elbow(sd), new D3(arm.hinge, 0, 0));
-                var hj = hips + Sk.Apply(hipsR, Sk.Mirror(m.hip, sd)); var at = b.ankle[k] + V(30 + k * 3); var leg = Sk.SolveLimb(Sk.Apply(hi, at - hj), Sk.Apply(hi, drawn != null ? Drawn.LegBend(middle, hipsR, Sk.Mul(b.shinR[k], Sk.Euler(p.J(Jn.Foot(sd)))), size, k, drawn.knee[k] + V(24 + k * 3)) : b.knee[k] + V(24 + k * 3) - hj), m.thigh, m.shin, 1); o.Set(Jn.Hip(sd), leg.root); o.Set(Jn.Knee(sd), new D3(leg.hinge, 0, 0));
+                var sd = (Side)k; var sh = spineP + Sk.Apply(spineR, Sk.Mirror(m.shoulder, sd)); var arm = Sk.SolveLimb(Sk.Apply(si, b.hand[k] + V(18 + k * 3) - sh), Sk.Apply(si, drawn != null ? Drawn.ArmBend(middle, hipsR, spineR, size, k, drawn.elbow[k] + V(12 + k * 3), sh, b.hand[k] + V(18 + k * 3), m.upperArm, m.foreArm, m.wrist) : b.elbow[k] + V(12 + k * 3) - sh), m.upperArm, m.foreArm, -1); o.Set(Jn.Shoulder(sd), arm.root); o.Set(Jn.Elbow(sd), new D3(arm.hinge, 0, 0));
+                var hj = hips + Sk.Apply(hipsR, Sk.Mirror(m.hip, sd)); var at = b.ankle[k] + V(30 + k * 3); var leg = Sk.SolveLimb(Sk.Apply(hi, at - hj), Sk.Apply(hi, drawn != null ? Drawn.LegBend(middle, hipsR, Sk.Mul(b.shinR[k], Sk.Euler(p.J(Jn.Foot(sd)))), size, k, drawn.knee[k] + V(24 + k * 3), hj, at, m.thigh, m.shin) : b.knee[k] + V(24 + k * 3) - hj), m.thigh, m.shin, 1); o.Set(Jn.Hip(sd), leg.root); o.Set(Jn.Knee(sd), new D3(leg.hinge, 0, 0));
                 var shin = Sk.Mul(hipsR, Sk.Mul(Sk.Euler(leg.root), Sk.Euler(new D3(leg.hinge, 0, 0)))); var foot = Sk.Mul(b.shinR[k], Sk.Euler(p.J(Jn.Foot(sd)))); o.Set(Jn.Foot(sd), Sk.ToEuler(Sk.Mul(Sk.Transpose(shin), foot)));
                 if (p.Foot(sd) is FootSpec f) { var g = new FootSpec(f.x + d[30 + k * 3], f.z + d[32 + k * 3], f.yaw, f.heel); if (k == 0) o.footL = g; else o.footR = g; }
             }

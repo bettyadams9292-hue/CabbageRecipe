@@ -7,8 +7,8 @@
 1.1 hips .02 .87 -.01 spine -2 16 0
 2.2 as clinch/a
 =clinch/b loop
-0 hips -.03 .85 .80 turn 180 22 0 spine 0 20 0 look 0 1.0 -.2 lh @relbow -.07 .06 0 le .7 -1 .1 rh @lelbow .07 .06 0 re -.7 -1 .1 lf -.18 .68 -176 0 lk -.1 0 -1 rf .14 1.02 156 .03 rk .3 0 -1
-1.1 hips -.03 .84 .79 spine -3 22 0
+0 hips -.03 .87 .80 turn 180 12 0 spine 0 14 0 look 0 1.15 -.2 lh @relbow -.07 .03 0 le .8 -1 .1 rh @lelbow .07 .03 0 re -.8 -1 .1 lf -.18 .68 -176 0 lk -.1 0 -1 rf .14 1.02 156 .03 rk .3 0 -1
+1.1 hips -.03 .86 .79 spine -3 16 0
 2.2 as clinch/b
 
 # Behind them, arms round.
@@ -41,7 +41,7 @@ touch 0 shinL>thighL|hips shinR>thighR|hips
 1.2 spine 0 22 0
 2.4 as back/a
 =back/b loop
-0 hips 0 .15 .38 turn 180 -36 0 spine 0 16 0 look 0 .5 -1 lh @lwrist 0 .04 .05 le .7 -.9 0 rh @lelbow 0 .04 .07 re -.7 -.9 0 la -.12 .09 -.30 -178 0 lk 0 1 0 ra .12 .09 -.24 178 0 rk 0 1 0
+0 hips 0 .15 .38 turn 180 -36 0 spine 0 16 0 look 0 .5 -1 lh @lwrist 0 .04 .05 le .7 -.9 0 rh @rwrist 0 .04 .05 re -.7 -.9 0 la -.12 .09 -.30 -178 0 lk 0 1 0 ra .12 .09 -.24 178 0 rk 0 1 0
 1.2 spine 4 18 0
 2.4 as back/b
 

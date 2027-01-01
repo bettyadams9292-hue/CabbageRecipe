@@ -50,14 +50,35 @@ namespace HardGraft.Anim
             Limbs(q, null, p, b, m, M3.Identity, default); for (int k = 0; k < 2; k++) { o.shoulder[k] = q[k]; o.elbow[k] = q[2 + k]; o.hand[k] = q[4 + k]; o.hipJoint[k] = q[8 + k]; o.knee[k] = q[10 + k]; o.ankle[k] = q[12 + k]; o.shinR[k] = b.shinR[k]; o.thighR[k] = b.thighR[k]; }
             return o;
         }
-        /// <summary>Which way to bend the animator's own arm or leg so the drawn one's elbow or knee comes at `mid`. The hips' middle and the turns are the animator's.</summary>
-        internal static D3 ArmBend(D3 hips, M3 H, M3 C, double z, int k, D3 mid)
+        /// <summary>
+        /// Which way to bend the animator's own arm (from `own`, its shoulder, to `hand`) so the drawn one's elbow comes at `mid`. The two shoulders aren't in the same place, so neither are the lines
+        /// the elbows go round: taken for the same, a folded arm's elbow creeps round a bit more each time it's put back, till it's behind them. The hips' middle and the turns are the animator's.
+        /// </summary>
+        internal static D3 ArmBend(D3 hips, M3 H, M3 C, double z, int k, D3 mid, D3 own, D3 hand, double upper, double fore, double wristAt)
         {
-            Trunk(hips + new D3(0, SOLE * z, 0), H, C, z, out _, out var neck); var sh = neck + Sk.Apply(C, new D3((k == 0 ? 0.1855 : -0.1855) * z, -0.0648 * z, 0.004 * z)); sh = Shoulder(neck, C, z, k, Sk.Norm(mid - sh)); return mid - sh;
+            Trunk(hips + new D3(0, SOLE * z, 0), H, C, z, out _, out var neck); var el = mid; D3 v = mid - own;
+            for (int go = 0; go < 4; go++)
+            {
+                var sh = Shoulder(neck, C, z, k, Sk.Norm(el - own)); var wrist = el + Sk.Norm(hand - el) * wristAt; var stretch = wrist - sh; double over = Sk.Len(stretch) - (UPPER + FORE) * z * 0.985; if (over > 0) sh = sh + Sk.Norm(stretch) * Math.Min(over, 0.06);
+                v = Pole(mid - sh, Sk.Norm(wrist - sh), Sk.Norm(wrist - own)); el = Mid(own, hand, upper, fore, v);
+            }
+            return v;
         }
-        internal static D3 LegBend(D3 hips, M3 H, M3 foot, double z, int k, D3 mid)
+        /// <summary>The same for a leg, from its hip (`own`) to its ankle: the drawn knee leans the way the toes point as well.</summary>
+        internal static D3 LegBend(D3 hips, M3 H, M3 foot, double z, int k, D3 mid, D3 own, D3 ankle, double thigh, double shin)
         {
-            var toes = Sk.Apply(foot, new D3(0, 0, 1)); toes = Sk.Norm(new D3(toes.x, 0, toes.z), new D3(0, 0, 0)); return mid - toes * 0.035 - (hips + new D3(0, SOLE * z, 0) + Sk.Apply(H, new D3((k == 0 ? HIP : -HIP) * z, 0, 0)));
+            var toes = Sk.Apply(foot, new D3(0, 0, 1)); toes = Sk.Norm(new D3(toes.x, 0, toes.z), new D3(0, 0, 0)) * 0.035; var hj = hips + new D3(0, SOLE * z, 0) + Sk.Apply(H, new D3((k == 0 ? HIP : -HIP) * z, 0, 0)); var end = ankle + Sk.Apply(foot, new D3(0, SOLE * z, 0));
+            var line = Sk.Norm(end - hj); var axis = Sk.Norm(ankle - own); var pole = mid - hj; pole = Sk.Norm(pole - line * Dot(pole, line)); var lean = toes - line * Dot(toes, line);
+            // How far off its own line the animator's knee is: the lean counts for less the further out it's bent.
+            double out_ = Sk.Len(Bend(own, Mid(own, ankle, thigh, shin, pole), ankle)), lo = 0, hi = out_ * 3 + 0.2; D3 v = Pole(pole, line, axis);
+            for (int go = 0; go < 14; go++) { double s = (lo + hi) / 2; v = Pole(pole * s - lean, line, axis); if (Sk.Len(v) > out_) hi = s; else lo = s; }
+            return Sk.Len(v) < 1e-6 ? pole : v;
+        }
+        /// <summary>What's square to `axis` and, looked at along `line`, points the way `way` does.</summary>
+        static D3 Pole(D3 way, D3 line, D3 axis) { way = way - line * Dot(way, line); double c = Dot(line, axis); return Math.Abs(c) < 0.2 ? way - axis * Dot(way, axis) : way - line * (Dot(way, axis) / c); }
+        static D3 Mid(D3 a, D3 b, double ab, double bc, D3 bend)
+        {
+            var n = Sk.Norm(b - a); double d = Math.Max(Math.Abs(ab - bc) + 1e-4, Math.Min(ab + bc - 1e-4, Sk.Len(b - a))), x = (ab * ab + d * d - bc * bc) / (2 * d); var p = Sk.Norm(bend - n * Dot(bend, n), new D3(0, 0, 1)); return a + n * x + p * Math.Sqrt(Math.Max(0, ab * ab - x * x));
         }
         static void Trunk(D3 hips, M3 H, M3 C, double z, out D3 spine, out D3 neck)
         {

@@ -118,21 +118,42 @@ namespace HardGraft.Game.Dogs
             var keys = new Dictionary<string, Key> { ["lp"] = Key.J, ["hp"] = Key.I, ["lk"] = Key.K, ["hk"] = Key.L }; int landed = 0, thrown = 0; var wrong = new List<string>();
             var list = new List<(string button, string way, bool special, string move)>();
             foreach (var b in keys.Keys) { list.Add((b, null, false, st.Starter(b))); if (st.Special(b) != null) list.Add((b, null, true, st.Special(b))); foreach (var w in new[] { "toward", "away", "side" }) { var m = st.Way(b, w, 5); if (m != null) list.Add((b, w, false, m)); m = st.Way("sp:" + b, w, 5); if (m != null) list.Add((b, w, true, m)); } }
-            inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f;
+            inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; shy.Clear(); StartCoroutine(Watching(lad));
             foreach (var (button, way, special, move) in list)
             {
                 var mv = st.Move(move); if (mv == null) continue;
                 yield return Until(() => P.IsFree && lad.IsFree, 4);
                 P.pos = spot; P.fwd = ahead; float gap = Mathf.Max(0.62f, mv.reach + mv.lunge * 0.7f); lad.pos = new V3(spot.x + ahead.x * gap, spot.y, spot.z + ahead.z * gap); lad.fwd = ahead * -1; lad.vel = default; P.vel = default; lad.SetState("idle"); P.target = lad; ctx.world.cameraRig.yaw = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
                 P.vitals.health = P.vitals.MaxHealth; P.vitals.stamina = P.vitals.MaxStamina; lad.vitals.health = lad.vitals.MaxHealth; yield return Secs(0.25f);
-                float was = lad.vitals.health; int seq = P.moveSeq; string got = null; var lean = way == "toward" ? Key.W : way == "away" ? Key.S : Key.D;
+                NewBlow(lad); float was = lad.vitals.health; int seq = P.moveSeq; string got = null; var lean = way == "toward" ? Key.W : way == "away" ? Key.S : Key.D;
                 yield return Strip(id + "-" + move.Substring(id.Length + 1), Mathf.Max(0.03f, (mv.startup + 10) / 60f / 6), () => { if (way != null) Press(lean); if (special) Press(Key.O); Press(keys[button]); }, 0, false, lad);
-                Told(move); if (P.moveSeq != seq) got = P.lastMoveId; Release(keys[button]); if (special) Release(Key.O); if (way != null) Release(lean); thrown++;
-                if (got != move) wrong.Add(move + " gave " + (got ?? "nothing")); else if (lad.vitals.health < was || lad.grapple != null) landed++; else wrong.Add(move + " missed"); if (lad.grapple != null) { yield return Secs(2.5f); }
+                Told(move); if (mv.hold == null && mv.anim != "shoot") { Say($"      lands: {landHit * 100:0} cm off their {landHitOn} when it's felt ({landNow} of {mv.startup}; as animated {landRaw * 100:0}), nearest {landBest * 100:0} off their {landOn} at {landAt}"); if (landHit > 0.05f) shy.Add($"{move} {landHit * 100:0}"); } if (P.moveSeq != seq) got = P.lastMoveId; Release(keys[button]); if (special) Release(Key.O); if (way != null) Release(lean); thrown++;
+                if (got != move && !(mv.anim == "shoot" && P.grapple != null)) wrong.Add(move + " gave " + (got ?? "nothing")); else if (lad.vitals.health < was || lad.grapple != null) landed++; else wrong.Add(move + " missed"); if (lad.grapple != null || P.grapple != null) { yield return Secs(1.5f); if (P.grapple != null) Grapple.End(P, ctx.world.Sim.bus, "release"); yield return Secs(1.5f); }
             }
-            Time.captureDeltaTime = 0; Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through));
+            Time.captureDeltaTime = 0; Check(id + ": every blow's touching them when it's felt", shy.Count == 0, shy.Count + ": " + string.Join(", ", shy)); Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through));
             Check(id + ": every button and direction throws its own move, and it lands", wrong.Count == 0, landed + " of " + thrown + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : ""));
             Out(lad);
+        }
+
+        // Where blows land: what's thrown (fist, foot, shin, knee, elbow, head) against the body it's thrown at, both as drawn, every frame.
+        float landBest, landHit, landRaw, rawNow; int landSeq = -1, landAt, landNow; string landOn = "", landHitOn = ""; readonly List<string> shy = new List<string>();
+        IEnumerator Watching(Fighter foe)
+        {
+            NewBlow(foe); var view = ctx.world.Actors.First(x => x.fighter == P).human; void Raw() { var m = P?.move; if (inWith == foe && m != null && P.IsAttacking && P.grapple == null && m.data.hold == null) rawNow = Landing(P, foe, m.data).Item1; } view.posed += Raw;
+            while (inWith == foe && foe != null)
+            {
+                yield return new WaitForEndOfFrame(); var mv = P?.move; if (mv == null || !P.IsAttacking || P.grapple != null || mv.data.hold != null) continue;
+                bool now = landNow == 0 && foe.hitSeq != landSeq; if (mv.frame < mv.startup - 2 && !now) continue; if (mv.frame > mv.startup + mv.active + 4 && !now) continue;
+                var (gap, on) = Landing(P, foe, mv.data); if (gap < landBest) { landBest = gap; landOn = on; landAt = mv.frame; } if (now) { landNow = mv.frame; landHit = gap; landHitOn = on; landRaw = rawNow; }
+            }
+            view.posed -= Raw;
+        }
+        void NewBlow(Fighter foe) { landBest = landHit = 9; landSeq = foe.hitSeq; landAt = landNow = 0; landOn = landHitOn = ""; }
+        /// <summary>How far what's being thrown is off whoever it's thrown at, metres (less than nothing: pressed in), and what part of them that is.</summary>
+        (float, string) Landing(Fighter a, Fighter b, MoveData d)
+        {
+            HumanRigView V(Fighter f) => ctx.world.Actors.FirstOrDefault(x => x.fighter == f)?.human; if (HardGraft.Game.Look.PeopleBridge.Lands == null) return (9, ""); string an = d.anim ?? "";
+            return HardGraft.Game.Look.PeopleBridge.Lands(V(a), V(b), d.limb == "head" || an.Contains("headbutt") ? "head" : an == "shove" || an == "hammer" ? "both" : an.Contains("knee") ? "knee" : an.Contains("elbow") ? "elbow" : d.limb.EndsWith("Foot") ? "foot" : "fist", d.limb.StartsWith("lead") ? 0 : 1);
         }
 
         /// <summary>One of every kind of blow, and what it does to whoever it lands on: "reacts" on their feet, "reacts:ko" as the last one, "/" and move ids for only those.</summary>

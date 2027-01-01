@@ -31,8 +31,23 @@ namespace HardGraft.Game.Dogs
             Directory.CreateDirectory(folder);
             Where(parts); SaveStore.UseTestSaves("dogs");
             SessionState.SetString(KEY, folder + "|" + parts + "|" + breeds);
+            asked = DateTime.UtcNow; EditorApplication.playModeStateChanged -= Again; EditorApplication.playModeStateChanged += Again;
             EditorApplication.EnterPlaymode();
             return "started";
+        }
+
+        static DateTime asked;
+        /// <summary>
+        /// A busy PC can take longer to get into Play than the switch to the test saves lasts, and a run begun as the last one shuts
+        /// has it turned off again: it's thrown once more as this test's own Play begins. Any later Play is the player's.
+        /// </summary>
+        static void Again(PlayModeStateChange s)
+        {
+            if (s != PlayModeStateChange.ExitingEditMode) return;
+            EditorApplication.playModeStateChanged -= Again;
+            if (SessionState.GetString(KEY, "") == "") return;
+            if ((DateTime.UtcNow - asked).TotalSeconds < 120) SaveStore.UseTestSaves("dogs");
+            else SessionState.EraseString(KEY);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -254,7 +254,7 @@ namespace HardGraft.Anim
             ["front_kick:rearFoot"] = new[] { "rk_front_kick", "cm_snap_mid", "cm_front_kick" },
         };
         /// <summary>The original's moves that nobody was filmed doing: written out instead (Keyed).</summary>
-        public static readonly Dictionary<string, string> STRIKE_KEYS = new Dictionary<string, string> { ["uppercut:rearHand"] = "uppercut", ["spin_backfist:rearHand"] = "spin_backfist", ["axe_kick:rearFoot"] = "axe" };
+        public static readonly Dictionary<string, string> STRIKE_KEYS = new Dictionary<string, string> { ["uppercut:rearHand"] = "uppercut", ["spin_backfist:rearHand"] = "spin_backfist", ["axe_kick:rearFoot"] = "axe", ["roundhouse:rearFoot"] = "roundhouse", ["roundhouse:leadFoot"] = "roundhouse_lead", ["low_kick:rearFoot"] = "low_kick", ["low_kick:leadFoot"] = "low_kick_lead", ["headbutt:head"] = "headbutt" };
         public static readonly string[] GUARD_CLIPS = { "rk_guard_a", "rk_guard_b" };
         static readonly HashSet<string> GuardStyles = new HashSet<string> { "street", "boxing", "kickboxing", "muay_thai", "karate" };
 

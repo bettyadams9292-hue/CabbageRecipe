@@ -84,6 +84,12 @@ namespace HardGraft.Anim
                 }
                 return way;
             }
+            /// <summary>A piece of it by name, as it came in: where it runs from and to, and how thick it is.</summary>
+            public bool Place(string name, out D3 a, out D3 b, out double r)
+            {
+                foreach (var q in pieces) if (q.name == name) { a = q.part >= 0 ? joint[q.part] + Sk.Apply(turn[q.part], q.la) : p[q.a]; b = q.part >= 0 ? joint[q.part] + Sk.Apply(turn[q.part], q.lb) : p[q.b]; r = (q.ra + q.rb) / 2; return true; }
+                a = b = default; r = 0; return false;
+            }
             /// <summary>For the tests: how far outside all of it as it came in a place is, metres (less than nothing: inside), the nearest piece, and how far down that piece.</summary>
             public (double past, string piece, double along) Past(D3 at)
             {
@@ -146,7 +152,7 @@ namespace HardGraft.Anim
             var r1 = Sk.Mul(Sk.Mul(FromTo(outTo, way), Exp(new D3(ra + (rb - ra) * t, 0, 0))), hang);
             return sure >= 1 ? r1 : Sk.Mul(plain, Sk.Part(Sk.Mul(Sk.Transpose(plain), r1), sure));
         }
-        static M3 FromTo(D3 a, D3 b)
+        internal static M3 FromTo(D3 a, D3 b)
         {
             var c = Sk.Cross(a, b); double s = Sk.Len(c), d = Sk.Dot(a, b); if (s < 1e-6) return d > 0 ? M3.Identity : Exp(new D3(0, Math.PI, 0)); return Exp(c * (Math.Atan2(s, d) / s));
         }

@@ -40,6 +40,8 @@ namespace HardGraft.Game.Look
         public static Func<(float before, float after, float moved, string what)> Touching;
         /// <summary>The furthest anything that should have hold of the other one is off them, metres, and what.</summary>
         public static Func<(float gap, string what)> Loose;
+        /// <summary>For the tests: how far a fist, foot, knee, elbow, head or both hands (and which side) of one is off the other, as they're drawn, metres, and what of them it's nearest.</summary>
+        public static Func<HumanRigView, HumanRigView, string, int, (float gap, string what)> Lands;
         /// <summary>For trying things out: how many times as fast as a body moves they're let get out of the way.</summary>
         public static float Quick = 1;
         /// <summary>For the tests, after Through: how far the lowest of each one's hips, back and thighs is off the ground, metres.</summary>

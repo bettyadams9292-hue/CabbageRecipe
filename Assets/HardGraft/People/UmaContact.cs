@@ -22,7 +22,14 @@ namespace HardGraft.People
         public static void Join(UmaBody b)
         {
             if (!Everyone.Contains(b)) Everyone.Add(b);
-            if (me == null && Application.isPlaying) { var go = new GameObject("People touching"); DontDestroyOnLoad(go); me = go.AddComponent<UmaContact>(); PeopleBridge.Touching = () => { measure = true; return (before, after, moved, what + (missed > 0.008f ? ", " + missing + " " + (missed * 100).ToString("0.0") + " short" : "")); }; PeopleBridge.Solid = on => { off = !on; if (on) foreach (var o in Everyone) o.flesh?.Fresh(); }; PeopleBridge.Through = Through; PeopleBridge.Loose = () => (loose, loosest); PeopleBridge.Poking = Poking; PeopleBridge.Strain = (v, into) => { into.Clear(); foreach (var o in Everyone) if (o.rig == v) o.Strained(into); }; }
+            if (me == null && Application.isPlaying) { var go = new GameObject("People touching"); DontDestroyOnLoad(go); me = go.AddComponent<UmaContact>(); PeopleBridge.Touching = () => { measure = true; return (before, after, moved, what + (missed > 0.008f ? ", " + missing + " " + (missed * 100).ToString("0.0") + " short" : "")); }; PeopleBridge.Solid = on => { off = !on; if (on) foreach (var o in Everyone) o.flesh?.Fresh(); }; PeopleBridge.Through = Through; PeopleBridge.Lands = Lands; PeopleBridge.Loose = () => (loose, loosest); PeopleBridge.Poking = Poking; PeopleBridge.Strain = (v, into) => { into.Clear(); foreach (var o in Everyone) if (o.rig == v) o.Strained(into); }; }
+        }
+        static (float, string) Lands(HumanRigView x, HumanRigView y, string with, int side)
+        {
+            var a = Everyone.Find(b => b.rig == x); var c = Everyone.Find(b => b.rig == y); if (a == null || c == null) return (9, "nobody"); a.Swap(); c.Swap(); var m = a.Solid(); var o = c.Solid(); a.Swap(); c.Swap();
+            double best = 9; string on = ""; void Piece(string n) { if (!m.Place(n, out var p, out var q, out var r)) return; for (int i = 0; i <= 8; i++) { var (past, what, _) = o.Past(Sk.Lerp(p, q, i / 8.0)); if (past - r < best) { best = past - r; on = what; } } }
+            string s = side == 0 ? "L" : "R"; if (with == "head") { Piece("head"); Piece("face"); } else if (with == "foot") { Piece("foot" + s); Piece("ankle" + s); Piece("shin" + s); } else if (with == "fist") Piece("hand" + s); else foreach (var e in new[] { "L", "R" }) if (with == "both") Piece("hand" + e); else if (with == "knee") { Piece("thigh" + e); Piece("shin" + e); } else { Piece("forearm" + e); }
+            return ((float)best, on);
         }
         /// <summary>Not by the pieces it was worked out with, but by the bodies as they're drawn: each point of one against the nearest bit of the other's surface.</summary>
         static (float, int, string) Through(HumanRigView x, HumanRigView y)
@@ -197,6 +204,7 @@ namespace HardGraft.People
         /// <summary>Where they are now, as something solid.</summary>
         internal Flesh.Man Solid()
         {
+            if (rig != null && rig.animator != null) rig.animator.Skin = build;
             if (ends == null)
             {
                 ends = new Transform[Ends.Length]; for (int i = 0; i < Ends.Length; i++) if (Ends[i] != null) ends[i] = U(Ends[i]); bHips = U("Hips"); bLow = U("LowerBack"); bSpine = U("Spine"); bRibs = U("Spine1"); bNeck = U("Neck"); bHead = U("Head"); made = Lengths();
