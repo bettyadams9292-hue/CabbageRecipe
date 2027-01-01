@@ -86,11 +86,11 @@ def icecream(Y):
         Y.mesh(m, 'basket', fix=False)
     for x in (-w + .12, w - .12):
         for z in (-d + .08, d - .08): Y.turn([(-.014, 0), (-.014, .034), (.014, .034), (.014, 0)], (x, .036, z), (1, 0, 0), 'RUBBER', 20); Y.box((x - .022, .05, z - .022), (x + .022, .095, z + .022), 'METAL:.3,.3,.3', .003)
-def counter(Y):
+def counter(Y, L=.95, glass=True):
     """the till counter: laminate with a worn edge, sweets behind glass where a bairn can see them, a flap at one end"""
-    L, h = .95, .92; Y.plate(box2(-L, -.34, L, .36, .03), h - .038, h, LAM, .005, 'xz', seg=3, name='worktop'); Y.plate(box2(-L - .001, -.341, L + .001, .361, .03), h - .032, h - .006, EDGE, .002, 'xz', name='edging'); Y.box((-L + .02, .0, -.30), (L - .02, .09, .26), KICK, .004)
+    h = .92; Y.plate(box2(-L, -.34, L, .36, .03), h - .038, h, LAM, .005, 'xz', seg=3, name='worktop'); Y.plate(box2(-L - .001, -.341, L + .001, .361, .03), h - .032, h - .006, EDGE, .002, 'xz', name='edging'); Y.box((-L + .02, .0, -.30), (L - .02, .09, .26), KICK, .004)
     for x in (-L + .02, 0, L - .02): Y.box((x - .010, .09, -.32), (x + .010, h - .038, .32), LAM, .002)
-    Y.box((-L + .02, .09, .29), (L - .02, .30, .32), LAM, .003); Y.box((-L + .02, .09, -.02), (L - .02, h - .04, -.005), LAM, .002); [Y.plate(box2(x0 + .012, .30, x1 - .012, h - .045, .004), .305, .311, 'GLASS', .0005, 'xy') for x0, x1 in ((-L + .02, 0), (0, L - .02))]; [Y.box((-L + .03, y, .0), (L - .03, y + .006, .285 - .05 * k), 'CLEAR', .001) for k, y in enumerate((.30, .50, .70))]; [Y.pin((-L + .03, y, .300), (L - .03, y, .300), .006, 'METAL:.5,.5,.5') for y in (.305, h - .05)]
+    Y.box((-L + .02, .09, .29), (L - .02, .30, .32), LAM, .003); Y.box((-L + .02, .09, -.02), (L - .02, h - .04, -.005), LAM, .002); [Y.plate(box2(x0 + .012, .30, x1 - .012, h - .045, .004), .305, .311 if glass else .319, 'GLASS' if glass else LAM, .0005 if glass else .003, 'xy') for x0, x1 in ((-L + .02, 0), (0, L - .02))]; [Y.box((-L + .03, y, .0), (L - .03, y + .006, .285 - .05 * k), 'CLEAR', .001) for k, y in enumerate((.30, .50, .70))]; [Y.pin((-L + .03, y, .300), (L - .03, y, .300), .006, 'METAL:.5,.5,.5') for y in (.305, h - .05)]
     for s in (-1, 0): Y.box((s * (L - .03) + .02, .55, -.315), ((s + 1) * (L - .03) - .01, .565, -.02), LAM, .002)
 def till(Y):
     """a shop till: a drawer, a touch screen leaning back on its stand, the customer's own little screen, a receipt printer with a curl of paper, a card machine on its stalk, a scanner"""
@@ -136,4 +136,4 @@ def baskets(Y):
         for yy in (0, .07, .14, .205, .215): w, d = pr(yy); w += .012 * (yy > .2); d += .012 * (yy > .2); rings.append([(px, yy, pz) for px, pz in box2(-w, -d, w, d, .03)])
         b = loft(rings, red, caps=False); i_ = loft([[(px * .975, yy + .002, pz * .97) for px, yy, pz in r] for r in rings], red, caps=False).flip(); Y.mesh((b + i_).at((0, y, 0), Rk), 'basket', sharp=35, fix=False); w, d = pr(0); Y.mesh(top(np.array([[(x, .004, z) for x in np.linspace(-w, w, 3)] for z in np.linspace(-d, d, 3)]), red).at((0, y, 0), Rk), 'basket foot', fix=False)
         if k == 5: [Y.mesh(tubeq([tuple(Rk @ V(*q) + V(0, y, 0)) for q in smoothline([(-.19, .205, s * .01), (-.17, .24, s * .07), (0, .245, s * .115), (.17, .24, s * .07), (.19, .205, s * .01)], 18)], .0035, 8, 'METAL:.55,.55,.55'), 'handle') for s in (1, -1)]
-MAKES = {'fit.gondola': gondola, 'fit.gondola_end': gondola_end, 'fit.wallbay': wallbay, 'fit.drinks': drinks, 'fit.multideck': multideck, 'fit.icecream': icecream, 'fit.counter': counter, 'fit.till': till, 'fit.tobacco': tobacco, 'fit.racking': racking, 'fit.rollcage': rollcage, 'fit.baskets': baskets}
+MAKES = {'fit.gondola': gondola, 'fit.gondola_end': gondola_end, 'fit.wallbay': wallbay, 'fit.drinks': drinks, 'fit.multideck': multideck, 'fit.icecream': icecream, 'fit.counter': counter, 'fit.counter_plain': lambda Y: counter(Y, .95, False), 'fit.counter_small': lambda Y: counter(Y, .56), 'fit.counter_small_plain': lambda Y: counter(Y, .56, False), 'fit.till': till, 'fit.tobacco': tobacco, 'fit.racking': racking, 'fit.rollcage': rollcage, 'fit.baskets': baskets}

@@ -52,9 +52,9 @@ namespace HardGraft.Game.TownPlan
         public bool Free(Rect q) { const float e = 0.004f; if (q.xMin < r.xMin - e || q.xMax > r.xMax + e || q.yMin < r.yMin - e || q.yMax > r.yMax + e) return false; foreach (var t in taken) if (t.xMin < q.xMax - e && t.xMax > q.xMin + e && t.yMin < q.yMax - e && t.yMax > q.yMin + e) return false; return true; }
         Rect On(int side, float a, float b, float d0, float d1) => side == 0 ? Rect.MinMaxRect(a, r.yMax - d1, b, r.yMax - d0) : side == 1 ? Rect.MinMaxRect(a, r.yMin + d0, b, r.yMin + d1) : side == 2 ? Rect.MinMaxRect(r.xMax - d1, a, r.xMax - d0, b) : Rect.MinMaxRect(r.xMin + d0, a, r.xMin + d1, b);
         public float Length(int side) => side < 2 ? r.width : r.height; float From(int side) => side < 2 ? r.xMin : r.yMin;
-        static float Yaw(int side) => side == 0 ? 180 : side == 1 ? 0 : side == 2 ? 270 : 90;
+        public static float Yaw(int side) => side == 0 ? 180 : side == 1 ? 0 : side == 2 ? 270 : 90;
         /// <summary>How high off its foot things can be stood on it, where that isn't its full height.</summary>
-        static readonly Dictionary<string, float> Tops = new Dictionary<string, float> { ["furn.workbench"] = 0.90f, ["furn.bench_small"] = 0.84f, ["furn.toolchest"] = 0.985f, ["furn.freezer"] = 0.856f, ["home.coffeetable_a"] = 0.42f, ["home.coffeetable_b"] = 0.42f, ["home.sideboard"] = 0.804f, ["home.tvunit_a"] = 0.482f, ["home.tvunit_b"] = 0.482f, ["home.washer"] = 0.85f, ["trade.trimbench"] = 0.90f, ["fit.counter"] = 0.92f, ["trade.bar"] = 1.115f, ["home.fireplace_a"] = 1.195f, ["home.fireplace_b"] = 1.195f, ["home.desk"] = 0.74f, ["home.dresser"] = 0.744f, ["trade.reception"] = 1.115f };
+        static readonly Dictionary<string, float> Tops = new Dictionary<string, float> { ["furn.workbench"] = 0.90f, ["furn.bench_small"] = 0.84f, ["furn.toolchest"] = 0.985f, ["furn.freezer"] = 0.856f, ["home.coffeetable_a"] = 0.42f, ["home.coffeetable_b"] = 0.42f, ["home.sideboard"] = 0.804f, ["home.tvunit_a"] = 0.482f, ["home.tvunit_b"] = 0.482f, ["home.washer"] = 0.85f, ["trade.trimbench"] = 0.90f, ["fit.counter"] = 0.92f, ["fit.counter_plain"] = 0.92f, ["fit.counter_small"] = 0.92f, ["fit.counter_small_plain"] = 0.92f, ["trade.bar"] = 1.115f, ["home.fireplace_a"] = 1.195f, ["home.fireplace_b"] = 1.195f, ["home.desk"] = 0.74f, ["home.dresser"] = 0.744f, ["trade.reception"] = 1.115f };
         static float TopOf(string id, Bounds b) => Tops.TryGetValue(id, out float t) ? t : id.StartsWith("home.unit_", StringComparison.Ordinal) ? 0.911f : id.StartsWith("home.table", StringComparison.Ordinal) ? 0.752f : b.max.y;
 
         Spot Stand(string id, Vector3 at, float yaw, bool solid)
@@ -92,6 +92,10 @@ namespace HardGraft.Game.TownPlan
         {
             if (!on.ok || Plant.Get(id) == null) return default; var b = Plant.Get(id).bounds; var q = Quaternion.Euler(0, on.yaw, 0); var c = on.at + q * new Vector3(on.b.center.x + dx, 0, on.b.center.z + dz); var s = Stand(id, new Vector3(c.x, (up >= 0 ? on.at.y + up : on.top) - b.min.y + 0.001f, c.z), on.yaw + turn, false); return s;
         }
+        /// <summary>Made to go with what it's put in (shelves and their stock): the same place, along by dx, or turned round to face the other way.</summary>
+        public Spot Fill(Spot on, string id, float dx, float turn = 0) => on.ok ? Stand(id, on.at + Quaternion.Euler(0, on.yaw, 0) * new Vector3(dx, 0, 0), on.yaw + turn, false) : default;
+        /// <summary>On a shelf of something: its middle so far along and out from the middle of that, its foot at a height, if it's no taller than the room there.</summary>
+        public Spot Rest(Spot on, string id, float x, float z, float up, float room) { var m = Plant.Get(id); if (!on.ok || m == null || m.bounds.size.y > room) return default; var b = m.bounds; return Stand(id, on.at + Quaternion.Euler(0, on.yaw, 0) * new Vector3(on.b.center.x + x - b.center.x, 0, on.b.center.z + z - b.center.z) + Vector3.up * (up - b.min.y + 0.001f), on.yaw, false); }
         /// <summary>From the ceiling.</summary>
         public Spot Ceiling(string id, Vector2 at, float made = 2.40f) => Stand(id, new Vector3(at.x, top - made, at.y), 0, false);
     }

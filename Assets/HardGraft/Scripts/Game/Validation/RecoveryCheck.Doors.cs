@@ -20,7 +20,7 @@ namespace HardGraft.Game.Validation
             string Real(int i) => Estates.DoneUp(d.models[d.plots[i].model], TownBuildings.Hash(d.plots[i].seed, 823));
             foreach (int i in Properties.Opened(d).OrderBy(x => x)) { string prof = d.profs[d.plots[i].prof]; if (prof is "shops" or "highstreet") continue; Add(prof is "terrace" or "pitrow" ? "terrace" : prof is "interwar" or "postwar" ? "semi" : "home-" + prof, Doorways.House(i), Real(i)); }
             for (int i = 0; i < d.items.Length; i++) { string id = d.names[d.items[i].m]; if (id is "ylw717hs") Add("shed", Doorways.Thing(i), id); else if (id is "dkktgfjd" or "eiq97w2s") Add("lockup", Doorways.Thing(i), id); }
-            for (int i = 0; i < d.plots.Length; i++) { string id = d.models[d.plots[i].model]; if (Doorways.Shop(d, i)) Add("shop", Doorways.House(i), id); if (d.profs[d.plots[i].prof] is "works" or "workshops" && Rebuilt.Of(id).doors.Length > 0) Add("works", Doorways.House(i), id); }
+            for (int i = 0; i < d.plots.Length; i++) { string id = d.models[d.plots[i].model]; if (Doorways.Shop(d, i)) Add("shop", Doorways.House(i), id); { int kind_ = Doorways.Trade(d, i); string sells = kind_ == Shops.Corner ? "shop-corner" : kind_ is Shops.Chippy or Shops.Kebab ? "shop-takeaway" : kind_ == 5 ? "shop-cafe" : null; if (sells != null && Doorways.Shop(d, i)) Add(sells, Doorways.House(i), id); } if (d.profs[d.plots[i].prof] is "works" or "workshops" && Rebuilt.Of(id).doors.Length > 0) Add("works", Doorways.House(i), id); }
             return l;
         }
 

@@ -70,9 +70,17 @@ namespace HardGraft.Game.TownPlan
         sealed class Shopfront { public Rebuilt.Openings has, inside; public int front; public ShopFit.Way way; public readonly Transform[] pivot = new Transform[2]; public GameObject behind; public readonly List<GameObject> fine = new List<GameObject>(); }
         static readonly Dictionary<int, Shopfront> shops = new Dictionary<int, Shopfront>();
         /// <summary>Can you go into this shop? Not the pubs on corners yet, whose ways in are cut across them.</summary>
+        static readonly Dictionary<int, int> trade = new Dictionary<int, int>();
+        /// <summary>What kind of shop it is inside (Shops.Kind), or -1 if it's no shop you can go into.</summary>
+        public static int Trade(TownData d, int plot)
+        {
+            if (trade.TryGetValue(plot, out int k)) return k; var p = d.plots[plot]; k = -1; if (!Rebuilt.Off && p.half != 2 && ModelFix.Shop(d.models[p.model], out var f) && !f.corner && !f.stone && TownShopSigns.Look(d, p, out var look)) { k = Shops.Kind(look); if (k >= 0 && (TownBuildings.Hash(p.seed, 919 + Properties.Save * 7907) % 1000) / 1000f >= Shops.Share(k)) k = -1; } return trade[plot] = k;
+        }
+        /// <summary>For looking at one without the town: its room and its ways in.</summary>
+        public static Rebuilt.Openings Inside(TownData d, int plot) => Shop(d, plot) ? shops[plot].inside : null;
         public static bool Shop(TownData d, int plot)
         {
-            if (shops.TryGetValue(plot, out var s)) return s != null; shops[plot] = null; var p = d.plots[plot]; string id = d.models[p.model]; if (Rebuilt.Off || p.half == 2 || !ModelFix.Shop(id, out var f0) || f0.corner || f0.stone || !Properties.Open(d, plot)) return false;
+            if (shops.TryGetValue(plot, out var s)) return s != null; shops[plot] = null; var p = d.plots[plot]; string id = d.models[p.model]; if (Rebuilt.Off || p.half == 2 || !ModelFix.Shop(id, out var f0) || f0.corner || f0.stone || Trade(d, plot) < 0) return false;
             var b = Rebuilt.Of(id); if (b.rooms.Length == 0 || !TownShopFit.Of(d, plot, out var f, out var look, out float at, out float leaf)) return false; var w = ShopFit.Plan(f, at - f.mid, leaf, look, (uint)p.seed); var (hx, run) = w.Hinge(0); const float foot = 0.043f, tall = 2.04f;
             // As you look at it, right is the model's -x.
             Rebuilt.Door Front(float x, float z, float along, float wide, float high) => new Rebuilt.Door { kind = 'h', hinge = new Vector3(-x - f.mid, foot, z), along = new Vector3(-along, 0, 0), outward = Vector3.forward, w = wide, h = high };
@@ -106,7 +114,7 @@ namespace HardGraft.Game.TownPlan
         public static void Screwed(int plot, int door, Transform t) { plates[(House(plot), door)] = t; if (places.TryGetValue(House(plot), out var p) && p.hung.TryGetValue(door, out var l) && l != null) p.Fix(door, l); }
 
         public static void Solid(int who, GameObject go) { if (go == null) return; solids[who] = go; if (places.TryGetValue(who, out var p)) p.Block(go); }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { stood.Clear(); solids.Clear(); plates.Clear(); shops.Clear(); places.Clear(); Allowed = null; Shader.SetGlobalInt(HomeCount, 0); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { stood.Clear(); solids.Clear(); plates.Clear(); shops.Clear(); trade.Clear(); places.Clear(); Allowed = null; Shader.SetGlobalInt(HomeCount, 0); }
         static readonly int Home = Shader.PropertyToID("_HGHomes"), HomeSize = Shader.PropertyToID("_HGHomeSizes"), HomeCount = Shader.PropertyToID("_HGHomeCount"), Windows = Shader.PropertyToID("_HGWindows"); static readonly Vector4[] homes = new Vector4[8], homeSizes = new Vector4[8];
 
         /// <summary>For locks, keys and ownership later: false keeps you out. Who, and which of its doors.</summary>
@@ -171,7 +179,7 @@ namespace HardGraft.Game.TownPlan
                     if (shop.pivot[i] == null) continue; var (_, along) = shop.way.Hinge(i); float w = shop.way.w / shop.way.leaves; var l = shop.pivot[i].gameObject.AddComponent<DoorLeaf>(); l.door = k; l.kind = 'h'; l.along = new Vector3(-along, 0, 0); l.shut = Quaternion.identity; l.high = d.h; l.open = -86 * Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, l.along), Vector3.forward));
                     var b = l.gameObject.AddComponent<BoxCollider>(); b.center = l.along * w / 2 + Vector3.up * d.h / 2; b.size = new Vector3(w, d.h, 0.07f); l.solid = b; l.enabled = false; if (first == null) first = l; else first.pair = l;
                 }
-                if (first == null) return null; hung[k] = first; if (shop.behind != null) shop.behind.SetActive(false); if (made.Add(0)) Rooms.Make(root, id, shop.inside, 0, false); Floor(0);
+                if (first == null) return null; hung[k] = first; if (shop.behind != null) shop.behind.SetActive(false); if (made.Add(0)) Rooms.Make(root, id, shop.inside, 0, false, null, null, default, who, Trade(TownData.Load(), who)); Floor(0);
                 foreach (var (a, b_) in new[] { (-shop.way.half, shop.way.d0), (shop.way.d1, shop.way.half) }) { var g = new GameObject("shop window"); g.transform.SetParent(root, false); var c = g.AddComponent<BoxCollider>(); float z0 = shop.way.back - 0.05f, z1 = shop.way.wall + 0.03f; c.center = new Vector3(-(a + b_) / 2 - shop.way.mid, 1.6f, (z0 + z1) / 2); c.size = new Vector3(b_ - a, 3.4f, z1 - z0); }
                 if (solids.TryGetValue(who, out var s) && s != null) Block(s); return first;
             }
@@ -179,7 +187,7 @@ namespace HardGraft.Game.TownPlan
             /// <summary>You're at the door: the next piece of what opening it will need, one a frame, so there's nothing left to make when it's opened. False when it's all there.</summary>
             public bool Warm(int k)
             {
-                if (hung.ContainsKey(k)) return false; if (has.doors[k].kind == 'h') { if (!made.Add(0)) return false; Rooms.Make(root, id, shop.inside, 0, false); return true; }
+                if (hung.ContainsKey(k)) return false; if (has.doors[k].kind == 'h') { if (!made.Add(0)) return false; Rooms.Make(root, id, shop.inside, 0, false, null, null, default, who, Trade(TownData.Load(), who)); return true; }
                 if (leafFor != k) { leafReady = Rebuilt.Leaf(id, k); mine.Add(leafReady); leafFor = k; return true; }
                 if (cutFor != k) { cutReady = Rebuilt.Without(id, new List<int>(Cut) { k }); mine.Add(cutReady); cutFor = k; return true; }
                 if (shed) return false; int room = RoomOf(k); if (room < 0 || !made.Add(room)) return false; Build(room); return true;
@@ -223,7 +231,7 @@ namespace HardGraft.Game.TownPlan
                 foreach (int i in d.plotsIn.In(cell))
                 {
                     var q = d.plots[i]; if ((q.house - p).sqrMagnitude > 900) continue; string id = d.models[q.model]; bool works = d.profs[q.prof] is "works" or "workshops"; if (!works && !Properties.Open(d, i)) continue;
-                    if (d.profs[q.prof] is "shops" or "highstreet") { if (Shop(d, i)) Doors(House(i), id, "Shop", null); continue; } string real = Rebuilt.Off ? id : Estates.DoneUp(id, TownBuildings.Hash(q.seed, 823)); Doors(House(i), real, works ? "Works" : q.no > 0 ? "No. " + q.no : "Front door", works ? null : q);
+                    if (Trade(d, i) >= 0 || d.profs[q.prof] is "shops" or "highstreet") { if (Shop(d, i)) Doors(House(i), id, "Shop", null); continue; } string real = Rebuilt.Off ? id : Estates.DoneUp(id, TownBuildings.Hash(q.seed, 823)); Doors(House(i), real, works ? "Works" : q.no > 0 ? "No. " + q.no : "Front door", works ? null : q);
                 }
             }
         }

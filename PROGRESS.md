@@ -110,10 +110,10 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
   1. [x] Shop fittings and stockroom: 13 fittings (`fit.*`, `fittings.py`), 57 packets, tins and bottles of our own brands (`it.*`, `goods.py`, labels `goods_art.py`) and 11 sets of ready-filled shelves (`it.stock.*`). Made and seen in Unity 1 Jan.
   2. [x] Made and seen in Unity 1 Jan: 45 things (`furn.*`, `sheds.py`), nine of them also made open for searching (`_open`). Sheds and lock-ups: tools, bikes and motorbike parts, paint tins, mowers, boxes of household things, electronics, collectables, and hidden stashes and packages.
   3. [x] Made and seen in Unity 1 Jan: 141 things (`home.*`, `home.py`, prints `home_art.py`), three kitchens, beds, bathrooms, front room, hall; cupboards, drawers, fridge, wardrobes also made open. Home furniture, kitchens, bathrooms, household things, toiletries, decorations: the biggest batch, and every home needs it.
-  4. Corner shop and food shops.
-  5. B&THC (list below), then Pets at Hyem, then Arnold Shark.
-  6. Takeaways, pubs, phones and electronics, watches and jewellery (in the cabinet, not worn).
-  7. Everything else, collectables, offices and public buildings.
+  4. [x] Corner shop and food shops (in batch 1 and `trade2.py`). Made 1 Jan.
+  5. [x] B&THC, Pets at Hyem, Arnold Shark: 131 things (`trade.*`, `trade.py`, labels `trade_art.py`). Made and seen in Unity 1 Jan. The display bumper is plain: stage 8 makes real ones.
+  6. [x] (`trade2.py`, 63 things, with 7) Takeaways, pubs, phones and electronics, watches and jewellery (in the cabinet, not worn).
+  7. [x] Everything else, collectables, offices and public buildings.
 - [ ] **Furniture is the real gap.** The library has 7 sofas, 10 chairs, 6 armchairs, 3 beds, 2 desks, 1 table, 4 counters and next to no shop fittings. Batches 1 and 3. Made in Blender the way the buildings were: aged, several of each, no two rooms alike.
 - [ ] Different shapes, not one model in ten colours.
 - [ ] For the brief on burglary: each entry also says whether it's valuable, can be picked up or sold; and storage that can be searched is made to open (drawers, cupboards, tool chests, lockers, boxes, tins).
@@ -150,9 +150,9 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - **Not every shop and office** (Leeko 15:19): enough to make the world feel alive. To walk into: every corner shop and food shop, every shop from the original game, the nine new shops, the public buildings that matter, a few offices. The rest keep the room behind the glass. Count them by trade first and write the list here; a guess to start from is one shop in five and one office in twenty.
 - Now: 21 public places and 21 homes.
 - [ ] In this order, quickest win first, each kind walked into in the running game before the next is started:
-  1. Sheds and lock-ups: small rooms, everywhere at once.
-  2. One home, complete, as the pattern: shown to Leeko before the rest are made. Then homes by age and money: pit row, terrace, council, flat, villa.
-  3. One corner shop, complete, shown to Leeko. Then the food shops.
+  1. [x] *1 Jan: six sorts of owner (`Outhouses.cs`), walked into in the running game.* Sheds and lock-ups: small rooms, everywhere at once.
+  2. *1 Jan: working for every house type that opens, not just one (`Homes.cs`, `Layout.cs`, `Furnished`): rooms, stairs, upstairs, inside doors, furnished by who lives there, how well off and how well kept, different in each new game. `Doorways.LookIn` is on. Still to do: the narrow flats (ns246, ns247) have no bathroom; the inside doors don't shut; searching isn't wired up.* One home, complete, as the pattern: shown to Leeko before the rest are made. Then homes by age and money: pit row, terrace, council, flat, villa.
+  3. *1 Jan: every kind the street shops come in is fitted out (`Shops.cs`): corner shop, off-licence, pound shop, chemist, bakery, butcher, greengrocer, cafe, kebab, pizza, chip shop, launderette, barber, hardware, pets, phones and pawn, estate agent, bookies, furniture, to let; gym, jeweller and tattoo written but none stands on a town plot yet. 269 open: all the food and corner shops, half the rest (`Shops.Share`). Not opened: clothes (Derek's), cards, opticians, florists, nails, tailors, pubs on corners.* One corner shop, complete, shown to Leeko. Then the food shops.
   4. The nine new shops, three interiors each kind, climbing from rough to superstore like their fronts.
   5. The original game's shops and the 21 places there are now, brought up to the same standard.
   6. Works units, offices, public buildings.
@@ -446,6 +446,11 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions made
+- **1 Jan, a shop opens by what it sells,** not by what its street is down as (`Doorways.Trade`, from the name over the door). The running game showed shops among houses saying "Knock". "Hard Graft > Validation > Check every shop inside (no game)" walks all of them and makes a sheet of each kind.
+- **1 Jan, the window of a shop is boarded in behind,** so from inside the front wall is solid with posters on it, and from the street you see the painted display. Seeing right through would mean taking the displays out: for stage 7 if Leeko wants it.
+- **1 Jan, rooms are planned, not modelled.** `Homes.Of` divides up any house from its outside walls, doors and windows, the way houses of that shape really are. `Layout` stands things in a room and refuses anything that would block the way between its doors. "Hard Graft > Validation > Check every home inside (no game)" walks four households through each type; "Audit > Photograph the rooms (no game)" makes a sheet from `Logs/look/rooms.txt`.
+- **1 Jan, a catalogue of its own for made things:** `Resources/Data/stock.json` (438 things, written by `Tools/Items/stock.py`, read by `Interiors/Stock.cs`), not lines added to `items.json`. That file is exported from the original game and checked against it. An entry in the new one names its `items.json` item where there is one.
+- **1 Jan, taken off the list of homes that open** (`World/homes.txt`): 4yptulcz and ns004 (a room 1.2 m wide inside) and rx8tv15v (too shallow for a settee and a way past it).
 - **1 Jan 2027, the end-of-stage-4 speed test** (whole map tour, 04:57): finished, no errors, average 76 frames a second, slowest 52. Before the new ground: 76.3 at 00:52. Two places dropped on the first lap only (Neon Mile 75 to 54, Hale House 75 to 65): still to be looked into. Graphics memory read high (5,025 MB), but the game's own textures and meshes were no bigger; the rest is what the editor was holding.
 - **1 Jan 2027, things indoors have their own finish:** the plant shader with `_Indoor` on: no mud, rust or rain, smoother paint, wood stays varnished. Anything whose id starts `fit.`, `it.`, `furn.` or `home.` gets it (`Plant.Indoors`). Printed faces take their shade from light baked in the workshop, so a tin at the back of a shelf is dark.
 - **1 Jan 2027, `_open` models:** a cupboard, drawer, safe, case or fridge that can be searched is two models, shut and open; the game swaps one for the other. Simpler and lighter than moving parts on every drawer in town.

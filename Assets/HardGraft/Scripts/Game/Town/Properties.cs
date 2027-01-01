@@ -57,15 +57,14 @@ namespace HardGraft.Game.TownPlan
         {
             if (around != null) return around; around = new Dictionary<string, Vector2>(); var t = Resources.Load<TextAsset>("World/districts"); if (t != null) foreach (var l in t.text.Split('\n')) { var f = l.Trim().Split('|'); if (f.Length == 3 && l[0] != '#') around[f[0]] = new Vector2(float.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(f[2], System.Globalization.CultureInfo.InvariantCulture)); } return around;
         }
-        public const int HomesEach = 25; /// <summary>How many of the shops you can go into, until stage 6 says which (Leeko: corner shops, food, and the original game's).</summary>
-        public const float ShopsOpen = 0.3f;
+        public const int HomesEach = 25; // which shops open: Shops.Share
         /// <summary>Can you get into this home? Twenty-five or so in each part of town, others in another new game.</summary>
         public static bool Open(TownData d, int plot)
         {
             Ready(d); if (open == null)
             {
                 open = new HashSet<int>(); var by = new Dictionary<string, List<int>>();
-                for (int i = 0; i < all.Length; i++) { var q = all[i]; if (q.prof is "shops" or "highstreet") { if (R(i, 919 + Save * 7907) < ShopsOpen) open.Add(i); continue; } if (q.no <= 0 || q.who == Living.Nobody || d.plots[i].half == 2 || q.prof is "offices" or "works" or "workshops") continue; if (Rebuilt.Off || !Home(q.model)) continue; string k = q.district; if (!by.TryGetValue(k, out var l)) by[k] = l = new List<int>(); l.Add(i); }
+                for (int i = 0; i < all.Length; i++) { var q = all[i]; if (Doorways.Trade(d, i) >= 0) { open.Add(i); continue; } /* a shop wherever it stands: in a row of houses as much as on the High Street */ if (q.prof is "shops" or "highstreet") continue; if (q.no <= 0 || q.who == Living.Nobody || d.plots[i].half == 2 || q.prof is "offices" or "works" or "workshops") continue; if (Rebuilt.Off || !Home(q.model)) continue; string k = q.district; if (!by.TryGetValue(k, out var l)) by[k] = l = new List<int>(); l.Add(i); }
                 foreach (var l in by.Values) { l.Sort((a, b) => H(a, 917 + Save * 7919).CompareTo(H(b, 917 + Save * 7919))); for (int i = 0; i < Mathf.Min(HomesEach, l.Count); i++) open.Add(l[i]); }
             }
             return open.Contains(plot);

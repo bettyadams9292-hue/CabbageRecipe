@@ -76,3 +76,7 @@ Two to a trade, signs in `Tools/Signs/firms.py`: Why Aye Joinery, R. Dodds & Son
 - **Papers:** The Brack Echo, Daily Clart, Radgie Post. Magazines: Modded, Good Dog, What's On.
 - **Shed:** Bodgers tools, Nivver Dries paint, Slippy Git oil, Clarty Compost, Brack Gas.
 - **Home:** Clattern washers, Het Up cookers, Tick & Son clocks, NE Telly, the job site Gis A Job; records by Coal Porter and by Ethel & the Stotts.
+- **B&THC:** Canny Light Mix, All The Mix, Coco Bonny, Clarty Balls, Rock Wor; feeds Grow Man, Bloomin' Belta, Root Canny, Mag & Bone, Up Ya Go, Doon Ya Come; Scour Power, Hoy It Bugs, Sticky Wicket.
+- **Pets at Hyem:** Puppy Scran, Proper Scran, Big Lad Scran, Good Lad, Nee Breath, Mucky Pup, Nee Flechs, Pick It Up, Squeaky.
+- **Arnold Shark:** Shine On Marra, Nivver Runs, Smells Canny, Rollers, Rasp, Underglow, Limo Scran, Stoppers, Boom.
+- **Pubs, phones, games:** Black Affronted stout, Brack Brewery, CaliPhone, CaliPad, Playdaft, Tockwell watches, Munch Machine, Nudge Nudge.

@@ -77,5 +77,40 @@ namespace HardGraft.EditorTools
             } }
             Directory.CreateDirectory("Logs/rooms"); File.WriteAllText("Logs/rooms/check.txt", $"{homes} homes, {bad} with something wrong, {things / Mathf.Max(1, homes)} things each, {most} at most, {sw.Elapsed.TotalSeconds:0} s\n{said}END\n"); EditorUtility.UnloadUnusedAssetsImmediate();
         }
+
+        /// <summary>Every shop you can go into, as it is in this game: is there a counter, can you get from the front door to the back, and a sheet of one of each kind (Logs/rooms/shop-kind.jpg).</summary>
+        [MenuItem("Hard Graft/Validation/Check every shop inside (no game)")]
+        static void AllShops()
+        {
+            if (Application.isPlaying) return; var d = TownData.Load(); var said = new StringBuilder(); var kinds = new SortedDictionary<int, int>(); int bad = 0, things = 0, most = 0, count = 0; var sw = System.Diagnostics.Stopwatch.StartNew(); Directory.CreateDirectory("Logs/rooms");
+            for (int i = 0; i < d.plots.Length; i++)
+            {
+                int kind = Doorways.Trade(d, i); if (kind < 0) continue; var has = Doorways.Inside(d, i); if (has == null) { said.AppendLine($"{i} {kind}: no way in"); continue; } count++; bool first = !kinds.ContainsKey(kind); kinds.TryGetValue(kind, out int n); kinds[kind] = n + 1; var root = new GameObject("shop preview") { hideFlags = HideFlags.DontSave }.transform; root.position = Away; var wrong = new List<string>();
+                try
+                {
+                    var r = has.rooms[0]; Rooms.Make(root, d.models[d.plots[i].model], has, 0, false, null, null, default, i, kind); Physics.SyncTransforms(); var all = root.GetComponentsInChildren<Renderer>(); things += all.Length; most = Mathf.Max(most, all.Length); var names = string.Join(" ", all.Select(a => a.name));
+                    if (kind is not (Shops.Let or 3 or 9 or 20 or 30) && !names.Contains("fit.counter") && !names.Contains("trade.servery") && !names.Contains("trade.chipcounter")) wrong.Add("no counter"); int real = all.Count(a => a.name.Contains('.')); if (real < (kind == Shops.Let ? 2 : 6)) wrong.Add("only " + real + " things");
+                    float t = Rooms.Wall; var I = Rect.MinMaxRect(r.x0 + t, r.z0 + t, r.x1 - t, r.z1 - t); const float step = 0.1f; int nx = (int)(I.width / step), nz = (int)(I.height / step); var ok = new bool[nx, nz]; for (int a = 0; a < nx; a++) for (int b = 0; b < nz; b++) { var p = root.TransformPoint(new Vector3(I.xMin + (a + 0.5f) * step, r.floor, I.yMin + (b + 0.5f) * step)); ok[a, b] = !Physics.CheckCapsule(p + Vector3.up * 0.55f, p + Vector3.up * 1.5f, 0.26f); }
+                    var ends = has.doors.Where(q => q.hinge.x > r.x0 && q.hinge.x < r.x1 && Mathf.Abs(q.outward.z) > 0.9f).Select(q => { var m = q.hinge + q.along * q.w / 2; return new Vector2(m.x, q.outward.z > 0 ? I.yMax - 0.45f : I.yMin + 0.45f); }).ToList(); var seen = new bool[nx, nz]; var line = new Queue<(int, int)>();
+                    (int, int)? Near(Vector2 p) { for (int e = 0; e < 5; e++) for (int a = -e; a <= e; a++) for (int b = -e; b <= e; b++) { int x = (int)((p.x - I.xMin) / step) + a, z = (int)((p.y - I.yMin) / step) + b; if (x >= 0 && z >= 0 && x < nx && z < nz && ok[x, z]) return (x, z); } return null; }
+                    var from = ends.Count > 0 ? Near(ends.OrderByDescending(e => e.y).First()) : null; if (from == null) wrong.Add("can't get in the front door"); else { line.Enqueue(from.Value); seen[from.Value.Item1, from.Value.Item2] = true; while (line.Count > 0) { var (x, z) = line.Dequeue(); foreach (var (a, b) in new[] { (x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1) }) if (a >= 0 && b >= 0 && a < nx && b < nz && ok[a, b] && !seen[a, b]) { seen[a, b] = true; line.Enqueue((a, b)); } } foreach (var e in ends) { var q = Near(e); if (q == null || !seen[q.Value.Item1, q.Value.Item2]) wrong.Add("can't get to a door at " + e); } }
+                    if (first) Shot(root, r, $"Logs/rooms/shop-{kind}.jpg");
+                }
+                catch (System.Exception e) { wrong.Add(e.ToString()); } finally { Clear(root); } if (wrong.Count > 0) { bad++; said.AppendLine($"{i} {d.models[d.plots[i].model]} kind {kind} ({has.rooms[0].x1 - has.rooms[0].x0:0.0} x {has.rooms[0].z1 - has.rooms[0].z0:0.0}): {string.Join("; ", wrong)}"); }
+            }
+            File.WriteAllText("Logs/rooms/shops.txt", $"{count} shops, {bad} with something wrong, {things / Mathf.Max(1, count)} things each, {most} at most, {sw.Elapsed.TotalSeconds:0} s\nkinds: {string.Join(", ", kinds.Select(k => k.Key + " x" + k.Value))}\n{said}END\n"); EditorUtility.UnloadUnusedAssetsImmediate();
+        }
+        static void Shot(Transform root, Rebuilt.Room r, string file)
+        {
+            const int W = 800, H = 500; float t = Rooms.Wall, wide = r.x1 - r.x0, deep = r.z1 - r.z0, x = (r.x0 + r.x1) / 2; var sheet = new Texture2D(W * 4, H, TextureFormat.RGB24, false); var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            for (int i = 0; i < 4; i++)
+            {
+                var go = new GameObject("room eye") { hideFlags = HideFlags.HideAndDontSave }; var cam = go.AddComponent<Camera>(); cam.enabled = false; cam.allowHDR = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.55f, 0.6f, 0.66f); var urp = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime"); if (urp != null) urp.GetProperty("renderPostProcessing").SetValue(go.AddComponent(urp), true);
+                void From(Vector3 at, Vector3 look) { cam.nearClipPlane = 0.05f; cam.farClipPlane = 60; cam.fieldOfView = 78; go.transform.position = Away + at; go.transform.LookAt(Away + look); }
+                if (i == 0) { cam.orthographic = true; cam.orthographicSize = Mathf.Max(wide / 2, deep / 2 * H / W) + 0.2f; go.transform.position = Away + new Vector3(x, r.floor + 3.4f, (r.z0 + r.z1) / 2); go.transform.rotation = Quaternion.LookRotation(Vector3.down, Vector3.right); cam.nearClipPlane = 1; cam.farClipPlane = 3.8f; } else if (i == 1) From(new Vector3(x, r.floor + 1.65f, r.z1 - t - 0.1f), new Vector3(x, r.floor + 0.9f, (r.z0 + r.z1) / 2)); else if (i == 2) From(new Vector3(r.x0 + t + 0.4f, r.floor + 1.9f, r.z1 - t - 0.2f), new Vector3(r.x1 - 0.5f, r.floor + 0.7f, (r.z0 + r.z1) / 2 + 0.8f)); else From(new Vector3(r.x1 - t - 0.4f, r.floor + 1.9f, r.z1 - t - 0.2f), new Vector3(r.x0 + 0.5f, r.floor + 0.7f, (r.z0 + r.z1) / 2 + 0.8f));
+                cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, W, H), i * W, 0); RenderTexture.active = null; cam.targetTexture = null; Object.DestroyImmediate(go);
+            }
+            File.WriteAllBytes(file, sheet.EncodeToJPG(86)); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(sheet);
+        }
     }
 }
