@@ -50,7 +50,7 @@ namespace HardGraft.Game.TownPlan
         public static Mesh Solid(string id) => Get(id) != null && solids.TryGetValue(id, out var m) ? m : null;
 
         /// <summary>Furniture, fittings and stock never see rain or a wheel: the same finish, kept indoors.</summary>
-        public static bool Indoors(string id) => id.StartsWith("fit.", StringComparison.Ordinal) || id.StartsWith("it.", StringComparison.Ordinal) || id.StartsWith("furn.", StringComparison.Ordinal) || id.StartsWith("home.", StringComparison.Ordinal) || id.StartsWith("trade.", StringComparison.Ordinal) || id.StartsWith("shop.", StringComparison.Ordinal);
+        public static bool Indoors(string id) => id.StartsWith("fit.", StringComparison.Ordinal) || id.StartsWith("it.", StringComparison.Ordinal) || id.StartsWith("furn.", StringComparison.Ordinal) || id.StartsWith("home.", StringComparison.Ordinal) || id.StartsWith("trade.", StringComparison.Ordinal) || id.StartsWith("shop.", StringComparison.Ordinal) || id.StartsWith("works.", StringComparison.Ordinal) || id.StartsWith("hall.", StringComparison.Ordinal);
         public static Material[] Coats(Mesh m)
         {
             if (both == null || both[0] == null)

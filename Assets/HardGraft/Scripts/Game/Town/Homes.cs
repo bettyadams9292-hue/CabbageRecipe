@@ -35,6 +35,12 @@ namespace HardGraft.Game.TownPlan
             {
                 // All on one floor. Wide: a passage from the front door, front room and kitchen one side of it, bed and bath the other. Narrow: straight into the front room.
                 if (w > 6.4f && D > 4.6f) { float a = Mathf.Clamp(xf - 0.58f, I.xMin + 2.3f, I.xMax - 3.5f), b = a + 1.16f, c = D * 0.57f; bool kl = float.IsNaN(xb) || xb < (a + b) / 2; Along(a, 0, D, false, F(1.5f), F(c + 0.9f)); Along(b, 0, D, false, F(1.5f), F(c + 0.9f)); Across(c, I.xMin, a, false); Across(c, b, I.xMax, false); Add("hall", a + e, b - e, 0, D); Add("front", kl ? I.xMin : b + e, kl ? a - e : I.xMax, 0, c - e); Add("kitchen", kl ? I.xMin : b + e, kl ? a - e : I.xMax, c + e, D); Add("bed", kl ? b + e : I.xMin, kl ? I.xMax : a - e, 0, c - e); Add("bath", kl ? b + e : I.xMin, kl ? I.xMax : a - e, c + e, D); }
+                else if (D > 6.3f && w > 2.45f)
+                {
+                    // A Tyneside flat, long and thin: the front room he sleeps in, a bathroom and a passage past it, the kitchen at the back.
+                    float c = D * 0.42f, c2 = c + 1.86f, bw = Mathf.Min(w - 1.02f, 1.75f); bool right = (float.IsNaN(xb) ? xf : xb) > I.center.x; float wx = right ? I.xMin + bw : I.xMax - bw, way = right ? (wx + I.xMax) / 2 : (wx + I.xMin) / 2;
+                    Across(c, I.xMin, I.xMax, false, way); Across(c2, I.xMin, I.xMax, false, way); Along(wx, c, c2, false, F(c + 0.72f)); Add("front", I.xMin, I.xMax, 0, c - e); Add("bath", right ? I.xMin : wx + e, right ? wx - e : I.xMax, c + e, c2 - e); Add("lobby", right ? wx + e : I.xMin, right ? I.xMax : wx - e, c + e, c2 - e); Add("kitchen", I.xMin, I.xMax, c2 + e, D);
+                }
                 else if (D > 4.4f) { float c = D > 6 ? D * 0.5f : D * 0.55f, door = float.IsNaN(xb) ? I.center.x : Mathf.Clamp(xb, I.xMin + 0.6f, I.xMax - 0.6f); Across(c, I.xMin, I.xMax, false, door); Add("front", I.xMin, I.xMax, 0, c - e); Add("kitchen", I.xMin, I.xMax, c + e, D); }
                 else Add("living", I.xMin, I.xMax, 0, D);
                 return p;
@@ -234,6 +240,8 @@ namespace HardGraft.Game.TownPlan
         {
             float lo = g.side < 2 ? c.r.xMin : c.r.yMin, hi = g.side < 2 ? c.r.xMax : c.r.yMax; bool first = g.a - lo < hi - g.b; float u = first ? g.a + 0.024f : g.b - 0.024f; Vector3 along = g.side < 2 ? Vector3.right : Vector3.forward, into = g.side == 0 ? Vector3.back : g.side == 1 ? Vector3.forward : g.side == 2 ? Vector3.left : Vector3.right; var at = g.side == 0 ? new Vector3(u, c.y, c.r.yMax) : g.side == 1 ? new Vector3(u, c.y, c.r.yMin) : g.side == 2 ? new Vector3(c.r.xMax, c.y, u) : new Vector3(c.r.xMin, c.y, u);
             var d = into + along * ((first ? -1 : 1) * l.Rnd(-0.10f, 0.03f)); var t = Plant.Put(who.wealth > 3 ? "home.door_b" : who.own % 3 == 0 ? "home.door_c" : "home.door_a", l.root, Vector3.zero, 0); if (t == null) return; t.localPosition = at + Vector3.up * 0.008f; t.localRotation = Quaternion.Euler(0, Mathf.Atan2(-d.z, d.x) * Mathf.Rad2Deg, 0);
+            // It swings, and shut it's solid.
+            var across = along * (first ? 1 : -1); var leaf = t.gameObject.AddComponent<DoorLeaf>(); leaf.kind = 'i'; leaf.along = across; leaf.shut = Quaternion.Euler(0, Mathf.Atan2(-across.z, across.x) * Mathf.Rad2Deg, 0); leaf.open = Vector3.SignedAngle(across, d, Vector3.up); var b = t.GetComponent<MeshFilter>().sharedMesh.bounds; var box = t.gameObject.AddComponent<BoxCollider>(); box.center = b.center; box.size = new Vector3(b.size.x, b.size.y, 0.05f); box.enabled = false; leaf.solid = box; leaf.Ajar();
         }
         static void Light(Layout l, Cell c, Property who)
         {

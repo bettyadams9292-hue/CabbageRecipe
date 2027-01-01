@@ -31,7 +31,7 @@ namespace HardGraft.Game
             HouseFloors(); HouseWalls(); HouseStairs();
             foreach (JObject d in (JArray)house["doors"]) HouseDoor(d);
             foreach (JObject w in (JArray)house["windows"]) HouseWindow(w);
-            BuildProps(); HouseDress(); if (open) PublicDress(); if (house["shared"] != null) SharedLanding(); HouseLights();
+            BuildProps(); HouseDress(); if (L.id == "home") Ours("home.loft_hatchshut", PropFloor(new JObject { ["y"] = rise }), P(1.45f, H, 4.6f), 90); if (open) PublicDress(); if (house["shared"] != null) SharedLanding(); HouseLights();
             TownPlan.Skin.Over(root, shell, new Vector3(-999, -999, -999), new Vector3(999, 999, 999), new Vector2(9999, 9999), 0.4f); InteriorKit.Combine(shell); InteriorKit.Combine(dress);
             life.Now();
             return root.gameObject;

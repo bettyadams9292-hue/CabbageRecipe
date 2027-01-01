@@ -27,7 +27,7 @@ namespace HardGraft.Game.TownPlan
         }
         /// <summary>From the outside face of a house wall to the inside one; how high a downstairs room is.</summary>
         public const float Wall = 0.28f, High = 2.55f; const float Skin = 0.02f;
-        struct Hole { public float a, b, lo, hi; public bool door, bay; public float sill; public int window; }
+        struct Hole { public float a, b, lo, hi; public bool door, bay; public float sill; public int window; public bool way; public float other; }
         /// <summary>Who lives there, as far as the bare room shows it yet: their curtains.</summary>
         public struct Taste { public uint own; public int wealth, upkeep; }
         static readonly string[] Cloths = { "#7a2f2a", "#a8977a", "#44546b", "#c9c2b2", "#6d7350", "#7b6376", "#8c8f92", "#3d4a45", "#b58a5a", "#d8d2c4" };
@@ -48,6 +48,10 @@ namespace HardGraft.Game.TownPlan
                 {
                     if (Vector3.Dot(d.outward, n) < 0.9f) continue; float at = ends ? d.hinge.x : d.hinge.z; if (Mathf.Abs(at - face) > 0.5f) continue; var mid = d.Lifts ? d.hinge : d.hinge + d.along * d.w / 2; float m = ends ? mid.z : mid.x; if (m < u0 || m > u1) continue; float low = d.Lifts ? d.hinge.y - d.h : d.hinge.y; holes.Add(new Hole { a = m - d.w / 2, b = m + d.w / 2, lo = r.floor - 0.02f, hi = low + d.h, door = true });
                 }
+                // The two leaves of a pair are one opening, with nothing between them.
+                if (storey == 0 && holes.Count > 1) { holes.Sort((x, y) => x.a.CompareTo(y.a)); for (int i = holes.Count - 1; i > 0; i--) { var x = holes[i - 1]; var y = holes[i]; if (y.a - x.b > 0.12f || Mathf.Abs(y.hi - x.hi) > 0.05f) continue; x.b = Mathf.Max(x.b, y.b); holes[i - 1] = x; holes.RemoveAt(i); } }
+                // And the ways through to the rest of a public building.
+                if (trade >= Halls.First) foreach (var gate in Halls.Ways(id)) { if (gate.a != room && gate.b != room) continue; var next = has.rooms[gate.a == room ? gate.b : gate.a]; if (Halls.Side(r, next) != side) continue; holes.Add(new Hole { a = gate.at - gate.wide / 2, b = gate.at + gate.wide / 2, lo = r.floor - 0.02f, hi = Mathf.Max(r.floor, next.floor) + gate.high, door = true, way = true, other = next.floor }); }
                 if (!shed && !ends && TownWindows.Openings(id, side == 1) is List<Rect> seen) for (int at_ = 0; at_ < seen.Count; at_++)
                 {
                     var q = seen[at_]; float jut = side == 0 ? TownWindows.Out(id, false, at_) - face - 0.24f : 0;
@@ -94,7 +98,7 @@ namespace HardGraft.Game.TownPlan
                     {
                         if (!h.door) Curtains(h, h.lo - 0.16f);
                         // The lining, through to the frame, and an architrave round a door.
-                        float deep = h.door ? 0.175f : 0.10f; Slab("lining", h.a - 0.02f, h.a, h.lo, h.hi, deep, t, wood); Slab("lining", h.b, h.b + 0.02f, h.lo, h.hi, deep, t, wood); Slab("lining", h.a - 0.02f, h.b + 0.02f, h.hi, h.hi + 0.02f, deep, t, wood); if (h.door) { Slab("threshold", h.a, h.b, r.floor - 0.03f, r.floor + 0.004f, 0.02f, t, home ? wood : floor); if (home) { Slab("architrave", h.a - 0.085f, h.a - 0.015f, r.floor, h.hi + 0.085f, t, t + 0.016f, wood); Slab("architrave", h.b + 0.015f, h.b + 0.085f, r.floor, h.hi + 0.085f, t, t + 0.016f, wood); Slab("architrave", h.a - 0.015f, h.b + 0.015f, h.hi + 0.015f, h.hi + 0.085f, t, t + 0.016f, wood); } } else Slab("sill", h.a - 0.03f, h.b + 0.03f, h.lo - 0.025f, h.lo, -h.sill, t + 0.035f, wood);
+                        float deep = h.way ? -0.10f : h.door ? 0.175f : 0.10f; if (h.way && h.other > r.floor + 0.02f) { Slab("step", h.a, h.b, r.floor - 0.02f, h.other, 0, t + 0.02f, floor); if (h.other > r.floor + 0.19f) Slab("step", h.a - 0.1f, h.b + 0.1f, r.floor, (r.floor + h.other) / 2, t + 0.02f, t + 0.32f, floor); } Slab("lining", h.a - 0.02f, h.a, h.lo, h.hi, deep, t, wood); Slab("lining", h.b, h.b + 0.02f, h.lo, h.hi, deep, t, wood); Slab("lining", h.a - 0.02f, h.b + 0.02f, h.hi, h.hi + 0.02f, deep, t, wood); if (h.door) { Slab("threshold", h.a, h.b, r.floor - 0.03f, r.floor + 0.004f, 0.02f, t, home ? wood : floor); if (home) { Slab("architrave", h.a - 0.085f, h.a - 0.015f, r.floor, h.hi + 0.085f, t, t + 0.016f, wood); Slab("architrave", h.b + 0.015f, h.b + 0.085f, r.floor, h.hi + 0.085f, t, t + 0.016f, wood); Slab("architrave", h.a - 0.015f, h.b + 0.015f, h.hi + 0.015f, h.hi + 0.085f, t, t + 0.016f, wood); } } else Slab("sill", h.a - 0.03f, h.b + 0.03f, h.lo - 0.025f, h.lo, -h.sill, t + 0.035f, wood);
                     }
                     u = Mathf.Max(u, h.b);
                 }

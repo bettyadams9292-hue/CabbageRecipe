@@ -460,6 +460,7 @@ namespace HardGraft.Game
 
         void BuildProp(LevelData.Prop p, JObject raw, int index)
         {
+            if (p.kind == "kit") { Kit(p, raw); return; }
             string key = string.IsNullOrEmpty(p.item) ? p.kind : p.kind + ":" + p.item;
             var spec = InteriorProps.SpecFor(p.kind, p.item);
             var props = PropFloor(raw);

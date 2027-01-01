@@ -12,6 +12,8 @@ namespace HardGraft.Game.TownPlan
         public DoorLeaf pair; float now; System.Func<bool> clear;
         /// <summary>0 shut to 1 open.</summary>
         public float Now => now;
+        /// <summary>Stood open from the start, as the inside doors of a house are.</summary>
+        public void Ajar() { now = 1; want = true; enabled = false; }
         public void Set(bool isOpen, System.Func<bool> nobodyInTheWay) { if (pair != null) pair.Set(isOpen, nobodyInTheWay); want = isOpen; clear = nobodyInTheWay; enabled = true; if (isOpen && solid != null) solid.enabled = false; }
         void Update()
         {
@@ -165,7 +167,7 @@ namespace HardGraft.Game.TownPlan
                 l = go.AddComponent<DoorLeaf>(); l.door = k; l.kind = d.kind; l.along = d.along; l.shut = Quaternion.identity; l.high = d.h; l.inward = -d.outward; var b = go.AddComponent<BoxCollider>(); var mid = d.Lifts ? Vector3.down * d.h / 2 : d.along * d.w / 2 + Vector3.up * d.h / 2; b.center = mid + d.outward * 0.04f; b.size = new Vector3(Mathf.Abs(d.along.x) * d.w + Mathf.Abs(d.outward.x) * 0.07f, d.h, Mathf.Abs(d.along.z) * d.w + Mathf.Abs(d.outward.z) * 0.07f); l.solid = b; l.enabled = false;
                 // House doors open into the house, a shed's out over the grass; a garage door tips up and back.
                 float way = Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, d.along), d.outward)); if (way == 0) way = 1; l.open = d.kind == 'g' ? 86 * Mathf.Sign(Vector3.Dot(Vector3.Cross(d.along, Vector3.down), d.outward)) : shed ? 105 * way : -88 * way;
-                if (id.StartsWith("consbase", System.StringComparison.Ordinal)) Renewed.Glaze(go.transform, d, body, away); hung[k] = l; Fix(k, l); cut = Swap(k); int room = RoomOf(k); if (room >= 0 && made.Add(room)) Build(room); lamps = null; if (room >= 0) Floor(room); if (solids.TryGetValue(who, out var s) && s != null) Block(s); return l;
+                if (id.StartsWith("consbase", System.StringComparison.Ordinal)) Renewed.Glaze(go.transform, d, body, away); hung[k] = l; Fix(k, l); cut = Swap(k); int room = RoomOf(k); if (room >= 0) foreach (int j in Halls.Joined(id, room)) { if (made.Add(j)) Build(j); Floor(j); } lamps = null; if (solids.TryGetValue(who, out var s) && s != null) Block(s); return l;
             }
             readonly List<(Transform t, Transform from, Vector3 at, Quaternion turn)> moved = new List<(Transform, Transform, Vector3, Quaternion)>();
             public void Fix(int k, DoorLeaf l) { if (!plates.TryGetValue((who, k), out var t) || t == null) return; moved.Add((t, t.parent, t.localPosition, t.localRotation)); var now = l.transform.localRotation; l.transform.localRotation = l.shut; t.SetParent(l.transform, true); l.transform.localRotation = now; }
@@ -192,7 +194,7 @@ namespace HardGraft.Game.TownPlan
                 if (hung.ContainsKey(k)) return false; if (has.doors[k].kind == 'h') { if (!made.Add(0)) return false; Rooms.Make(root, id, shop.inside, 0, false, null, null, default, who, Trade(TownData.Load(), who)); return true; }
                 if (leafFor != k) { leafReady = Rebuilt.Leaf(id, k); mine.Add(leafReady); leafFor = k; return true; }
                 if (cutFor != k) { cutReady = Rebuilt.Without(id, new List<int>(Cut) { k }); mine.Add(cutReady); cutFor = k; return true; }
-                if (shed) return false; int room = RoomOf(k); if (room < 0 || !made.Add(room)) return false; Build(room); return true;
+                if (shed) return false; int room = RoomOf(k); if (room < 0) return false; foreach (int j in Halls.Joined(id, room)) if (made.Add(j)) { Build(j); return true; } return false;
             }
             Mesh Swap(int k) { if (cut != null) Object.Destroy(cut); cut = cutFor == k && cutReady != null ? cutReady : Rebuilt.Without(id, Cut); cutFor = -1; cutReady = null; body.GetComponent<MeshFilter>().sharedMesh = cut; return cut; }
             /// <summary>Somewhere to stand: the room's floor, and the way up to each of its doors from the ground outside.</summary>
@@ -201,6 +203,8 @@ namespace HardGraft.Game.TownPlan
                 string name = Station(room); var r = has.rooms[room]; float inset = shed ? 0 : 0.10f; Vector3 W(float x, float z, float y) => root.TransformPoint(new Vector3(x, y, z)); var mid = W((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.floor); NetroFloors.Start(name, mid); if (!floors.Contains(name)) floors.Add(name);
                 NetroFloors.Add(name, W((r.x0 + r.x1) / 2, r.z0 + inset, r.floor), W((r.x0 + r.x1) / 2, r.z1 - inset, r.floor), r.x1 - r.x0 - inset * 2);
                 var plan = Plan(room); if (plan != null) Homes.Floors(name, root, plan);
+                // Through to the next of its rooms, up or down whatever there is between them.
+                foreach (var w in Halls.Ways(id)) if (w.a == room || w.b == room) { var o = has.rooms[w.a == room ? w.b : w.a]; int side = Halls.Side(r, o); float s = side is 0 or 2 ? 1 : -1, face = side == 0 ? r.z1 : side == 1 ? r.z0 : side == 2 ? r.x1 : r.x0; Vector3 T(float u, float y) => side < 2 ? W(w.at, face + s * u, y) : W(face + s * u, w.at, y); bool up = r.floor < o.floor; float own = up ? o.floor : r.floor; NetroFloors.Add(name, T(-0.30f, own), T(0.32f, own), w.wide); if (up) NetroFloors.Add(name, T(-0.95f, r.floor), T(-0.28f, o.floor), w.wide); }
                 for (int k = 0; k < has.doors.Length; k++)
                 {
                     var d = has.doors[k]; if (RoomOf(k) != room) continue; var c = d.hinge + (d.Lifts ? Vector3.zero : d.along * d.w / 2); c.y = r.floor; var at = W(c.x, c.z, r.floor); var o = root.TransformDirection(d.outward);
@@ -282,7 +286,16 @@ namespace HardGraft.Game.TownPlan
         /// <summary>How long the last door took to hang, in milliseconds.</summary>
         public static float Took;
         /// <summary>For checks: the doors of a building, where each is and which way is out; the room he's in (-1: none).</summary>
+        /// <summary>For checks: the ways through inside a public building, from a step one side to a step the other, and the room each is in.</summary>
+        public static List<(Vector3 from, Vector3 to, int a, int b)> Gates(int who, string id)
+        {
+            var l = new List<(Vector3, Vector3, int, int)>(); if (!stood.TryGetValue(who, out var t) || t == null) return l; var h = Has(who, id);
+            foreach (var w in Halls.Ways(id)) { var r = h.rooms[w.a]; int side = Halls.Side(r, h.rooms[w.b]); float s = side is 0 or 2 ? 1 : -1, face = side == 0 ? r.z1 : side == 1 ? r.z0 : side == 2 ? r.x1 : r.x0; Vector3 T(float u) => t.TransformPoint(side < 2 ? new Vector3(w.at, r.floor, face + s * u) : new Vector3(face + s * u, r.floor, w.at)); l.Add((T(-1.0f), T(0.95f), w.a, w.b)); }
+            return l;
+        }
         public static (Vector3 at, Vector3 outward, char kind)[] DoorsOf(int who, string id) { if (!stood.TryGetValue(who, out var t) || t == null) return null; var h = Has(who, id); var l = new (Vector3, Vector3, char)[h.doors.Length]; for (int i = 0; i < l.Length; i++) { var o = h.doors[i]; l[i] = (t.TransformPoint(o.hinge + (o.Lifts ? Vector3.down * o.h : o.along * o.w / 2)), t.TransformDirection(o.outward), o.kind); } return l; }
+        /// <summary>Whose rooms he's in, and everything in them; -1 when he's in none.</summary>
+        public static int Within(Vector3 p, out Transform root, out string id) { foreach (var q in places.Values) if (q.In(p) >= 0) { root = q.root; id = q.id; return q.who; } root = null; id = null; return -1; }
         public static int RoomAt(int who, Vector3 p) => places.TryGetValue(who, out var q) ? q.In(p) : -1;
         /// <summary>For checks: the stairs of the home he's in, from the foot to the landing, and how high the landing is.</summary>
         public static bool StairsAt(int who, Vector3 p, out Vector3 foot, out Vector3 head) { foot = head = default; if (!places.TryGetValue(who, out var q)) return false; int room = q.In(p); if (room < 0 || !(q.Plan(room) is Homes.Plan h) || !h.up) return false; foot = q.root.TransformPoint(new Vector3(h.stair.center.x, h.low, h.foot + 0.40f)); head = q.root.TransformPoint(new Vector3(h.stair.center.x, h.mid, h.head - 0.40f)); return true; }

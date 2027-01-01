@@ -32,7 +32,7 @@ namespace HardGraft.Game.TownPlan
         {
             var s = new Skin(root, shell, lo, hi, door, wear); foreach (var r in shell.GetComponentsInChildren<MeshRenderer>(true))
             {
-                var m = r.sharedMaterial; if (m == null || !InteriorKit.Finished.TryGetValue(m, out var f) || f.pattern is "casino") continue; var b = r.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < 0.9f) continue; string a = "#" + ColorUtility.ToHtmlStringRGB(f.a), c = "#" + ColorUtility.ToHtmlStringRGB(f.b);
+                var m = r.sharedMaterial; if (m == null || !InteriorKit.Finished.TryGetValue(m, out var f) || f.pattern is "casino") continue; var b = r.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < (r.name == "board" ? 0.2f : 0.9f)) continue; string a = "#" + ColorUtility.ToHtmlStringRGB(f.a), c = "#" + ColorUtility.ToHtmlStringRGB(f.b);
                 r.sharedMaterial = r.name == "ceiling" ? s.Of(K.Plaster, a, null, 1, 1, 0, 0, 0.06f) : f.pattern is "stripes" ? s.Of(K.Paper, a, c, 1, 0) : f.pattern == "carpet" ? s.Of(K.Carpet, a, c, 60, 60) : s.Like(f.pattern, a, c, f.shine);
             }
         }

@@ -47,7 +47,7 @@ namespace HardGraft.EditorTools
                     }
                     else if (built != f[1])
                     {
-                        if (root != null) Object.DestroyImmediate(root); InteriorBuilder.ResetReport(); string area = f[1].StartsWith("was ") ? f[1].Substring(4) : LevelData.Houses?[f[1]] != null && LevelData.Levels.ContainsKey(f[1]) ? f[1] : "property"; LevelData.Dress(area, f[1]); var lv = LevelData.Get(area);
+                        if (root != null) Object.DestroyImmediate(root); InteriorBuilder.ResetReport(); string area = f[1].StartsWith("was ") ? f[1].Substring(4) : f[1] is "attic" or "basement" || LevelData.Houses?[f[1]] != null && LevelData.Levels.ContainsKey(f[1]) ? f[1] : "property"; LevelData.Dress(area, f[1]); var lv = LevelData.Get(area);
                         if (f[1].StartsWith("was ")) { var raw = (Newtonsoft.Json.Linq.JObject)Newtonsoft.Json.Linq.JObject.Parse(Resources.Load<TextAsset>("Data/levels").text)["levels"][area]; lv = raw.ToObject<LevelData.Level>(); lv.raw = raw; }
                         root = new GameObject("house preview") { hideFlags = HideFlags.DontSave }; root.transform.position = o; var sw = System.Diagnostics.Stopwatch.StartNew(); InteriorBuilder.Build(lv, root.transform, HGAssetLibrary.Load()); built = f[1]; var folk = InteriorPeople.Fill(lv, root, o); if (folk != null) said.AppendLine(folk.Count + " people in; standing in for: " + string.Join(", ", HardGraft.Game.People.PeopleLooks.Missing));
                         said.AppendLine($"{built}: {sw.ElapsedMilliseconds} ms, {root.GetComponentsInChildren<Renderer>().Length} things drawn, {root.GetComponentsInChildren<Collider>().Length} solid\n{InteriorBuilder.Report()}");

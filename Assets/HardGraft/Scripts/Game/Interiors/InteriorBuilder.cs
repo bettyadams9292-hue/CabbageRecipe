@@ -41,7 +41,7 @@ namespace HardGraft.Game
         public static bool IsInterior(LevelData.Level level)
         {
             if (level == null) return false;
-            if (level.theme == "metro" || level.theme == "home" || level.theme == "basement") return true;
+            if (level.theme == "metro" || level.theme == "home" || level.theme == "basement" || level.theme == "attic") return true;
             if (level.facades != null)
                 foreach (var f in level.facades)
                     if (f != null && (f.kind == "room" || f.kind == "interior" || f.kind == "basement" || f.kind == "metro")) return true;
@@ -294,6 +294,7 @@ namespace HardGraft.Game
         internal GameObject Run()
         {
             if (L.raw?["house"] != null) return RunHouse();
+            if (theme == "attic") return RunAttic();
             if (theme == "metro") { TownPlan.NetroBelow.Build(L.id != null && L.id.StartsWith("metro_") ? L.id.Substring(6) : "", root, shell, lights); return root.gameObject; }
             else
             {
