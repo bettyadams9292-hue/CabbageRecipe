@@ -30,6 +30,15 @@ health.centre | -808.0 327.0 60 | 64 | -796.3,333.8 -796.5,292.5 | grass
 club.social | 1020.0 -133.0 180 | 34 | 1022.0,-166.0 | grass
 flats.deck | -164.0 -135.0 90 | 164 | -153.3,-155.8 | grass
 flats.deck | 1015.0 -203.0 0 | 34 | 1035.8,-176.3 | grass
+motors.a | -430.1 142.9 270 | 242 |  | yard
+grow.a | -430.8 152.6 270 | 242 |  | yard
+pets.a | -430.8 160.4 270 | 242 |  | yard
+pets.b | -86.3 -518.6 90 | 139 |  | yard
+grow.b | -87 -539.6 90 | 139 |  | yard
+motors.b | 4 -483 0 | 165 |  | yard
+pets.c | 545 -387.5 180 | 152 |  | yard
+grow.c | 553.8 -425 270 | 152 |  | yard
+motors.c | 670 -350.5 285 | 15 |  | yard
 swap | ns011 | home.prefab home.prefab.b | 100 | Moor Lane | *
 swap | xxjwcyov | office.slab | 34 | * | offices
 swap | xxjwcyov | bank.a bank.b | 34 | * | highstreet

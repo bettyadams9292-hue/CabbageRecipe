@@ -11,13 +11,37 @@ club.social|*door|-3.176 0.000 12.276 0.00 0.00 0.00 0.00 0.00 0|plain
 fire.station|FIRE STATION|8.000 3.300 6.325 0.42 9.00 0.94 0.93 0.90 0|heavy
 fire.station|*door|4.000 0.000 6.275 0.00 0.00 0.00 0.00 0.00 0|plain
 flats.deck|*door|21.000 0.000 5.700 0.00 0.00 0.00 0.00 0.00 0|plain
+grow.a|*own:B&THC.a|0.000 3.020 4.652 0.66 4.40 0.92 0.92 0.90 0|heavy
+grow.b|*neon|-2.325 3.700 6.921 0.04 12.55 0.70 1.00 0.40 1|heavy
+grow.b|*own:B&THC.b|-2.300 4.820 6.809 1.75 11.80 0.92 0.92 0.90 0|heavy
+grow.c|*neon|-1.785 3.300 8.038 0.05 18.90 1.00 0.25 0.95 1|heavy
+grow.c|*neon|-0.135 6.550 4.118 0.05 24.00 0.70 1.00 0.30 1|heavy
+grow.c|*neon|-11.235 1.900 8.038 2.80 0.04 1.00 0.25 0.95 1|heavy
+grow.c|*neon|7.665 1.900 8.038 2.80 0.04 1.00 0.25 0.95 1|heavy
+grow.c|*own:B&THC.c|9.815 4.550 4.108 1.70 3.90 0.92 0.92 0.90 0|heavy
 health.centre|HEALTH CENTRE|9.650 2.980 4.280 0.32 8.00 0.93 0.94 0.94 0|heavy
 health.centre|*door|1.000 0.000 7.350 0.00 0.00 0.00 0.00 0.00 0|plain
 library.town|PUBLIC LIBRARY|0.000 4.950 6.410 0.36 4.20 0.20 0.17 0.13 0|serif
 library.town|*door|0.000 0.000 7.140 0.00 0.00 0.00 0.00 0.00 0|plain
+motors.a|*own:ARNOLD SHARK.a|0.000 5.060 6.354 0.86 7.60 0.92 0.92 0.90 0|heavy
+motors.b|*neon|-4.825 3.700 6.921 0.04 13.15 0.30 0.75 1.00 1|heavy
+motors.b|*own:ARNOLD SHARK.b|-4.800 4.820 6.809 1.75 12.40 0.92 0.92 0.90 0|heavy
+motors.c|*neon|-6.355 5.300 9.027 0.06 17.80 1.00 0.10 0.16 1|heavy
+motors.c|*neon|2.715 2.700 9.027 5.20 0.06 1.00 0.10 0.16 1|heavy
+motors.c|*neon|-0.155 7.420 7.563 0.05 30.40 1.00 0.10 0.16 1|heavy
+motors.c|*neon|-6.305 0.200 7.563 0.03 17.50 0.35 0.70 1.00 1|heavy
+motors.c|ARNOLD SHARK.c|-3.755 6.560 7.563 0.62 7.40 0.92 0.92 0.90 0|heavy
 office.glass|THE PINNACLE|1.200 4.420 7.430 0.42 9.00 0.90 0.91 0.92 0.6|plain
 office.slab|*office|0.000 3.060 4.025 0.24 7.50 0.12 0.13 0.14 0|plain
 park.decks|NO CHANCE PARKING|-6.097 6.020 15.140 0.72 17.00 0.90 0.72 0.12 0.5|heavy
+pets.a|*own:PETS AT HYEM.a|0.303 2.810 4.605 0.60 5.60 0.92 0.92 0.90 0|heavy
+pets.b|*neon|-2.325 3.700 6.921 0.04 12.55 1.00 0.83 0.35 1|heavy
+pets.b|*own:PETS AT HYEM.b|-2.300 4.820 6.809 1.75 11.80 0.92 0.92 0.90 0|heavy
+pets.c|*neon|-8.650 4.500 7.001 0.05 9.10 1.00 0.55 0.20 1|heavy
+pets.c|*neon|8.650 4.500 7.001 0.05 9.10 1.00 0.55 0.20 1|heavy
+pets.c|*neon|-8.650 6.840 7.001 0.05 9.10 0.30 0.95 1.00 1|heavy
+pets.c|*neon|8.650 6.840 7.001 0.05 9.10 0.30 0.95 1.00 1|heavy
+pets.c|PETS AT HYEM.c|0.000 6.400 9.683 0.80 4.90 0.92 0.92 0.90 0|heavy
 retail.a|HALFRAUDS|0.000 5.550 8.520 0.92 7.60 0.93 0.93 0.91 0.9|heavy
 retail.b|CARPETWRONG|0.000 5.550 8.520 0.92 7.60 0.95 0.85 0.30 0.9|heavy
 retail.c|B&THC|0.000 5.550 8.520 0.92 7.60 0.95 0.95 0.92 0.9|heavy
@@ -39,6 +63,15 @@ shed.d1|*board0|3.300 6.020 7.935 1.36 8.60 0.92 0.92 0.90 0|heavy
 shed.d2|*board0|3.300 6.020 7.935 1.36 8.60 0.92 0.92 0.90 0|heavy
 shed.d3|*board0|3.300 6.020 7.935 1.36 8.60 0.92 0.92 0.90 0|heavy
 shop.petrol|DUNNE MOTORS|0.000 5.170 9.230 0.37 12.00 0.95 0.94 0.90 0.9|heavy
+shop.petrol|DUNNE MOTORS|-11.200 5.450 8.475 0.42 1.90 0.92 0.92 0.90 0|heavy
+shop.petrol|GAS OIL|-10.780 1.860 8.490 0.11 0.84 0.92 0.92 0.90 0.3|plain
+shop.petrol|109.9|-11.620 1.860 8.490 0.30 0.86 1.00 0.62 0.10 1|heavy
+shop.petrol|SUPER|-10.780 2.580 8.490 0.11 0.84 0.92 0.92 0.90 0.3|plain
+shop.petrol|158.9|-11.620 2.580 8.490 0.30 0.86 1.00 0.62 0.10 1|heavy
+shop.petrol|DIESEL|-10.780 3.300 8.490 0.11 0.84 0.92 0.92 0.90 0.3|plain
+shop.petrol|149.9|-11.620 3.300 8.490 0.30 0.86 1.00 0.62 0.10 1|heavy
+shop.petrol|UNLEADED|-10.780 4.020 8.490 0.11 0.84 0.92 0.92 0.90 0.3|plain
+shop.petrol|142.9|-11.620 4.020 8.490 0.30 0.86 1.00 0.62 0.10 1|heavy
 shop.super|DUNNE’S STORES|0.000 5.600 19.050 0.74 7.20 0.95 0.93 0.86 0.9|serif
 shop.super|*door|0.000 0.000 19.050 0.00 0.00 0.00 0.00 0.00 0|plain
 trade.a|*board0|3.225 4.060 4.635 0.84 5.60 0.92 0.92 0.90 0|heavy

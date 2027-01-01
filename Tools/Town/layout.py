@@ -14,6 +14,9 @@ HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 FILE = os.path.join(HERE, 'Assets/HardGraft/Resources/World/corrections.txt')
 # Looked at and left as they are: kind of fault, near where, why.
 KNOWN = [
+    ("building on somebody else's garden", -430, 142.9, 'a parade: three little shops shoulder to shoulder on Fairclough Road'),
+    ("building on somebody else's garden", -430.8, 152.6, 'the same'),
+    ("building on somebody else's garden", -430.8, 160.4, 'the same'),
     ('path hugs the turning head', 186, 149, 'the walk along the canal goes past the end of Narrowboat Close'),
     ('path hugs the turning head', 321, 117, 'the way through from Wilson Close to Wharf Drive goes past the end of Mooring Close'),
     ('garden in the turning head', 289, 371, 'a corner of a garden on Larch Close, under the back of the pavement'),

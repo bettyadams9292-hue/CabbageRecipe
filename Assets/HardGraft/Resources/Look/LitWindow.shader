@@ -2,7 +2,7 @@
 // Behind it a room worked out from the way you look in (walls, floor, a bit of furniture), curtains, nets or a blind; on it
 // the sky, the sun and the rooftops opposite, each pane of old glass a shade out of true; and over it the dirt, by how the
 // house is kept. After dark the room's own light comes on. uv: across and up the whole window; room: when its light comes on
-// (0 first, 1 last, 2 never), which room, what sort (0 home, 1 shop: light only, 2 office, 3 empty), dirt; glass: the window's size, the pane's.
+// (0 first, 1 last, 2 never), which room, what sort (0 home, 1 shop: light only, 2 office, 3 empty, 4 a store: .0 food, .1 pets, .2 growing, .3 motors, .4 carpets), dirt; glass: the window's size, the pane's.
 Shader "HardGraft/LitWindow"
 {
     SubShader
@@ -64,8 +64,8 @@ Shader "HardGraft/LitWindow"
                     coat *= (0.90 + 0.10 * Soft(m * 6)) * (0.35 + 0.65 * i.uv.z); Light s = GetMainLight(TransformWorldToShadowCoord(i.at)); half on = saturate(dot(n, s.direction)) * s.shadowAttenuation;
                     half3 c = coat * (SampleSH(n) + s.color * on) + GlossyEnvironmentReflection(reflect(V, n), 0.28 + 0.35 * old, 1.0) * (0.035 + 0.10 * pow(1 - saturate(-dot(V, n)), 5)) * i.uv.z; return half4(ClampExposed(GetPreExposureMultiplier() * BlendDistanceFog(c, i.positionCS)), 1);
                 }
-                bool lit = i.room.x < _HGWindows, home = i.room.z < 0.5, office = i.room.z > 1.5 && i.room.z < 2.5, empty = i.room.z > 2.5; float2 size = i.glass.xy; float r1 = frac(k * 91.3), r2 = frac(k * 37.7), r3 = frac(k * 173.1), r4 = frac(k * 311.9);
-                half3 lamp = (k < 0.55 ? half3(1.0, 0.56, 0.24) : k < 0.93 ? half3(1.0, 0.74, 0.46) : half3(0.38, 0.52, 0.85)) * (0.65 + 0.35 * r2); if (office) lamp = half3(0.92, 0.96, 1.0) * 0.9;
+                bool store = i.room.z > 3.5, lit = store || i.room.x < _HGWindows, home = i.room.z < 0.5, office = i.room.z > 1.5 && i.room.z < 2.5, empty = i.room.z > 2.5 && !store; int sells = store ? (int)((i.room.z - 4) * 10 + 0.5) : -1; float2 size = i.glass.xy; float r1 = frac(k * 91.3), r2 = frac(k * 37.7), r3 = frac(k * 173.1), r4 = frac(k * 311.9);
+                half3 lamp = (k < 0.55 ? half3(1.0, 0.56, 0.24) : k < 0.93 ? half3(1.0, 0.74, 0.46) : half3(0.38, 0.52, 0.85)) * (0.65 + 0.35 * r2); if (office) lamp = half3(0.92, 0.96, 1.0) * 0.9; if (store) lamp = half3(0.96, 0.98, 1.0) * 0.55;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.at)); half facing = saturate(dot(n, sun.direction)); half3 sky = SampleSH(n), day = sky + sun.color * (facing * sun.shadowAttenuation * 0.32);
 
@@ -73,12 +73,20 @@ Shader "HardGraft/LitWindow"
                 // What it is comes with the sort: .0 the front room, .1 a bedroom, .2 the kitchen, .3 the bathroom, .4 the hall or the landing.
                 int use = home ? (int)(i.room.z * 10 + 0.5) : -1; bool front_ = use == 0, bed = use == 1, kitchen = use == 2, bath = use == 3, hall = use == 4;
                 float3 d = float3(dot(V, right), V.y, -dot(V, n)); d.x = abs(d.x) < 1e-4 ? 1e-4 : d.x; d.y = abs(d.y) < 1e-4 ? 1e-4 : d.y; d.z = max(d.z, 1e-3); float3 inv = 1 / d;
-                float wide = size.x + (hall ? 0.5 : 1.7 + r3), tall = 2.55, deep = office ? 6 : hall ? 4.2 : bath ? 2.3 : 3.5 + r4 * 0.9, hw = wide * 0.5, sill = clamp(tall - 0.32 - size.y, 0.05, 1.1); float2 origin = float2((r3 - 0.5) * 0.9, sill); float3 p = float3((i.uv.x - 0.5) * size.x + origin.x, sill + i.uv.y * size.y, 0);
+                float wide = size.x + (hall ? 0.5 : store ? 5 : 1.7 + r3), tall = store ? max(3.5, size.y + 0.5) : 2.55, deep = store ? 11 : office ? 6 : hall ? 4.2 : bath ? 2.3 : 3.5 + r4 * 0.9, hw = wide * 0.5, sill = clamp(tall - 0.32 - size.y, 0.05, 1.1); float2 origin = float2((r3 - 0.5) * 0.9, sill); float3 p = float3((i.uv.x - 0.5) * size.x + origin.x, sill + i.uv.y * size.y, 0);
                 float tx = (sign(d.x) * hw - p.x) * inv.x, ty = ((d.y > 0 ? tall : 0) - p.y) * inv.y, tz = deep * inv.z, t = min(tx, min(ty, tz)); float3 q = p + d * t, nn = t == ty ? float3(0, -sign(d.y), 0) : t == tz ? float3(0, 0, -1) : float3(-sign(d.x), 0, 0);
-                half3 paint = r2 < 0.18 ? half3(0.62, 0.57, 0.46) : r2 < 0.34 ? half3(0.46, 0.53, 0.49) : r2 < 0.48 ? half3(0.60, 0.50, 0.46) : r2 < 0.62 ? half3(0.36, 0.42, 0.48) : r2 < 0.76 ? half3(0.66, 0.65, 0.61) : r2 < 0.88 ? half3(0.52, 0.36, 0.30) : half3(0.40, 0.45, 0.34); if (office) paint = half3(0.60, 0.61, 0.60); if (bath || kitchen) paint = lerp(paint, half3(0.68, 0.69, 0.66), 0.55); if (empty) paint *= half3(0.62, 0.58, 0.50);
+                half3 paint = r2 < 0.18 ? half3(0.62, 0.57, 0.46) : r2 < 0.34 ? half3(0.46, 0.53, 0.49) : r2 < 0.48 ? half3(0.60, 0.50, 0.46) : r2 < 0.62 ? half3(0.36, 0.42, 0.48) : r2 < 0.76 ? half3(0.66, 0.65, 0.61) : r2 < 0.88 ? half3(0.52, 0.36, 0.30) : half3(0.40, 0.45, 0.34); if (office) paint = half3(0.60, 0.61, 0.60); if (bath || kitchen) paint = lerp(paint, half3(0.68, 0.69, 0.66), 0.55); if (empty) paint *= half3(0.62, 0.58, 0.50); if (store) paint = sells == 3 ? half3(0.20, 0.21, 0.23) : sells == 2 ? half3(0.58, 0.60, 0.56) : half3(0.66, 0.66, 0.63);
                 half3 wood = r4 < 0.4 ? half3(0.30, 0.17, 0.09) : r4 < 0.75 ? half3(0.44, 0.30, 0.17) : half3(0.58, 0.56, 0.52), stuff = r1 < 0.25 ? half3(0.26, 0.09, 0.08) : r1 < 0.5 ? half3(0.13, 0.19, 0.25) : r1 < 0.7 ? half3(0.40, 0.36, 0.30) : r1 < 0.85 ? half3(0.17, 0.24, 0.17) : half3(0.24, 0.24, 0.26); half3 wall = paint; half shine = 0;
                 bool close = away < 60; half shade = 1; float2 w2 = t == tz ? q.xy : q.zy;
-                if (t == ty)
+                [branch] if (store)
+                {
+                    // The shop floor: pale tiles, a suspended ceiling with its rows of tubes, the far wall shelved from end to end.
+                    half3 mark = sells == 1 ? half3(0.05, 0.40, 0.44) : sells == 2 ? half3(0.08, 0.34, 0.13) : sells == 3 ? half3(0.48, 0.05, 0.07) : sells == 4 ? half3(0.36, 0.08, 0.10) : half3(0.08, 0.26, 0.17);
+                    if (t == ty) { if (d.y > 0) { half tube = step(abs(frac(q.x / 2.4) - 0.5), 0.065) * step(abs(frac(q.z / 1.9) - 0.5), 0.36); half3 glow_ = sells == 2 && frac(floor(q.x / 2.4) * 0.5) > 0.25 ? half3(2.6, 0.7, 2.3) : half3(2.5, 2.6, 2.7); wall = lerp(half3(0.60, 0.60, 0.58) * (1 - 0.25 * max(Line(q.x / 0.6, 0.02), Line(q.z / 0.6, 0.02))), glow_, tube); } else { half2 ch = floor(q.xz / 0.5); wall = (sells == 3 ? half3(0.16, 0.16, 0.17) : half3(0.50, 0.49, 0.46)) * (0.93 + 0.10 * H(ch)) * (1 - 0.22 * max(Line(q.x / 0.5, 0.015), Line(q.z / 0.5, 0.015))); shine = 0.3; } }
+                    else { half2 g = half2(floor(w2.x / 0.17 + 40), floor(w2.y / 0.42)); half hg = H(g + k * 31), up = frac(w2.y / 0.42); half3 pack = lerp(mark * 1.1, 0.5 + 0.5 * cos(6.283 * (hg * 3.7 + half3(0, 0.33, 0.67))), 0.40) * 0.50; pack = lerp(pack, dot(pack, half3(0.33, 0.5, 0.17)).xxx, 0.45); wall = w2.y > 2.45 ? mark : w2.y > 2.10 ? paint : up < 0.10 ? half3(0.62, 0.62, 0.60) : up < 0.10 + 0.5 + 0.34 * frac(hg * 7.3) ? pack * (0.75 + 0.5 * step(0.55, frac(up * 3 + hg))) : half3(0.10, 0.10, 0.10); }
+                    if (sells == 3 && t == tz && q.y < 2.3) { float2 c_ = float2(frac(q.x / 0.62 + 0.5) - 0.5, frac(q.y / 0.74 + 0.5 * 0) - 0.5) * float2(0.62, 0.74); half rr = length(c_); wall = rr < 0.30 && rr > 0.19 ? half3(0.030, 0.030, 0.032) : rr < 0.19 ? half3(0.42, 0.43, 0.45) * (0.45 + 0.55 * step(0.1, abs(sin(atan2(c_.y, c_.x) * 2.5)))) : paint * 0.7; }
+                }
+                else if (t == ty)
                 {
                     if (d.y > 0) wall = half3(0.70, 0.69, 0.65) * (1 - 0.12 * smoothstep(0.35, 0.0, abs(length(q.xz - float2(0, deep * 0.5)) - 0.22)));   // a plaster rose
                     else { bool boards = r4 > 0.45 && !kitchen && !bath; wall = boards ? wood * (0.62 + 0.35 * H(float2(floor(q.x * 7.5), floor(q.z * 0.6 + H(float2(floor(q.x * 7.5), 1)) * 3)))) * (1 - 0.5 * Line(q.x * 7.5, 0.05)) : kitchen || bath ? lerp(half3(0.36, 0.34, 0.31), half3(0.17, 0.16, 0.16), step(0.5, frac((floor(q.x * 3) + floor(q.z * 3)) * 0.5)) * step(0.5, r1)) : stuff * 0.75 + 0.05;
@@ -91,7 +99,7 @@ Shader "HardGraft/LitWindow"
                     if ((kitchen || bath) && w2.y < (bath ? 1.9 : 1.45)) { wall = half3(0.68, 0.69, 0.67) * (1 - 0.25 * max(Line(w2.x * 6.6, 0.03), Line(w2.y * 6.6, 0.03))); shine = 0.2; }
                     if (abs(w2.y - 2.12) < 0.025 || w2.y < 0.15) wall = half3(0.68, 0.67, 0.62); wall *= 1 - 0.35 * smoothstep(0.02, 0.0, abs(w2.y - 0.15));
                 }
-                if (t == tz && !empty)
+                if (t == tz && !empty && !store)
                 {
                     // On the far wall: the door, a picture or two, and in the front room the chimney breast.
                     float at = (r1 > 0.5 ? 1 : -1) * (hw - 0.62); float2 b = float2(q.x - at, q.y); if (abs(b.x) < 0.46 && b.y < 2.08) { float2 c = float2(abs(b.x), b.y); wall = half3(0.62, 0.61, 0.56) * (c.x > 0.39 || c.y > 2.01 ? 1.08 : 1); float2 pn = float2(abs(c.x - 0.19) - 0.13, min(abs(c.y - 0.45) - 0.27, abs(c.y - 1.42) - 0.45)); wall *= 1 - 0.28 * smoothstep(0.03, 0.0, abs(max(pn.x, pn.y))); if (length(b - float2(0.32, 1.0)) < 0.03) wall = half3(0.45, 0.35, 0.15); }
@@ -130,6 +138,25 @@ Shader "HardGraft/LitWindow"
                         if (Block(p, inv, float3(origin.x + 0.12, sill, 0.05), float3(origin.x + 0.18, sill + 0.21, 0.11), t, nn)) wall = half3(0.10, 0.42, 0.16);
                     }
                     else if (hall) { if (Block(p, inv, float3(-hw, 0.0, 1.4), float3(-hw + 0.75, 1.15, deep), t, nn)) wall = half3(0.62, 0.61, 0.56); }
+                    else if (store)
+                    {
+                        // Gondolas running back from the window, goods on both sides and on the end; a till by the glass.
+                        half3 mark = sells == 1 ? half3(0.05, 0.40, 0.44) : sells == 2 ? half3(0.08, 0.34, 0.13) : sells == 3 ? half3(0.48, 0.05, 0.07) : sells == 4 ? half3(0.36, 0.08, 0.10) : half3(0.08, 0.26, 0.17); float run = sells == 4 ? 3.4 : 2.6, high = sells == 4 ? 0.85 : sells == 3 ? 1.15 : 1.62;
+                        [unroll] for (int e = -3; e <= 3; e++)
+                        {
+                            float ox = (e + (r1 - 0.5) * 0.6) * run; if (abs(ox) > hw - 0.5) continue; float oz = 2.1 + 0.8 * H(float2(e, k * 9));
+                            if (Block(p, inv, float3(ox - 0.48, 0, oz), float3(ox + 0.48, 0.16, deep - 1.6), t, nn)) wall = half3(0.20, 0.20, 0.20);
+                            if (Block(p, inv, float3(ox - 0.42, 0.14, oz + 0.04), float3(ox + 0.42, high, deep - 1.6), t, nn))
+                            {
+                                float3 h = p + d * t; float a = abs(nn.x) > 0.5 ? h.z : h.x + 9; float shelf = 0.37, up = frac((h.y - 0.14) / shelf); half w_ = 0.10 + 0.09 * H(float2(floor((h.y - 0.14) / shelf), e + k * 7)); half hg = H(float2(floor(a / w_), floor((h.y - 0.14) / shelf) + e * 13 + k * 50)), grp = H(float2(floor(a / (w_ * 4)), floor((h.y - 0.14) / shelf) + e * 3 + k * 20));
+                                half3 pack = lerp(mark * 1.2, 0.5 + 0.5 * cos(6.283 * (grp * 3.1 + half3(0, 0.33, 0.67))), 0.62) * (0.44 + 0.22 * hg); pack = lerp(pack, dot(pack, half3(0.33, 0.5, 0.17)).xxx, 0.42); pack = lerp(pack, half3(0.66, 0.65, 0.60), step(0.42, frac(a / w_ + 0.1)) * step(frac(a / w_ + 0.1), 0.72) * step(0.25, up) * step(up, 0.5)); pack *= 1 - 0.55 * Line(a / w_, 0.06);
+                                wall = nn.y > 0.5 ? half3(0.55, 0.55, 0.53) : up < 0.11 ? lerp(half3(0.62, 0.62, 0.60), half3(0.60, 0.50, 0.08), step(0.5, hg) * step(0.3, frac(a / w_))) : up < 0.55 + 0.33 * grp ? pack : half3(0.09, 0.09, 0.09); if (sells == 4) wall = nn.y > 0.5 ? pack * 1.1 : pack * (0.8 + 0.2 * step(0.5, frac(h.y * 9)));
+                            }
+                            // What's in the aisle, on a board hung from the ceiling.
+                            if (Block(p, inv, float3(ox + run * 0.5 - 0.55, tall - 1.05, 3.4), float3(ox + run * 0.5 + 0.55, tall - 0.70, 3.44), t, nn)) { float3 h = p + d * t; wall = mark; float2 l2 = float2(h.x - ox - run * 0.5, h.y - tall + 0.875); if (abs(l2.y) < 0.06 && abs(l2.x) < 0.38 && H(float2(floor(l2.x * 17), e)) > 0.18) wall = half3(0.70, 0.70, 0.66); }
+                        }
+                        if (Block(p, inv, float3(hw - 2.6, 0, 1.0), float3(hw - 1.2, 0.92, 1.55), t, nn)) wall = nn.y > 0.5 ? half3(0.08, 0.08, 0.08) : mark; if (Block(p, inv, float3(hw - 2.0, 0.92, 1.1), float3(hw - 1.7, 1.28, 1.2), t, nn)) wall = half3(0.05, 0.06, 0.08);
+                    }
                     else if (office)
                     {
                         [unroll] for (int e = 0; e < 3; e++) { float ox = (e - 1) * wide * 0.34, oz = 1.0 + 1.35 * e; if (Block(p, inv, float3(ox - 0.75, 0.68, oz), float3(ox + 0.75, 0.73, oz + 0.75), t, nn)) wall = half3(0.55, 0.53, 0.49); if (Block(p, inv, float3(ox - 0.27, 0.84, oz + 0.38), float3(ox + 0.27, 1.18, oz + 0.42), t, nn)) wall = lit ? half3(0.35, 0.5, 0.8) : half3(0.03, 0.03, 0.035); if (Block(p, inv, float3(ox - 0.24, 0.1, oz + 0.95), float3(ox + 0.24, 1.0, oz + 1.05), t, nn)) wall = half3(0.08, 0.09, 0.11); }
@@ -138,7 +165,7 @@ Shader "HardGraft/LitWindow"
                     // Something on the sill in one front window in three: a vase, or the cat.
                     if ((front_ || bed) && frac(k * 517.3) < 0.36) { float vx = origin.x + (r4 - 0.5) * size.x * 0.5; float2 v2 = (p + d * (0.09 * inv.z)).xy - float2(vx, sill); float body_ = 0.045 + 0.028 * sin(saturate(v2.y / 0.24) * 5.2); if (0.09 * inv.z < t && v2.y > 0 && v2.y < 0.24 && abs(v2.x) < body_) { t = 0.09 * inv.z; nn = float3(v2.x / body_, 0, -1); wall = lerp(half3(0.55, 0.53, 0.50), half3(0.12, 0.22, 0.42), step(0.5, r3)); } else if (r3 > 0.45 && 0.09 * inv.z < t && v2.y >= 0.24 && v2.y < 0.52 && Soft(v2 * 26 + k * 70) > 0.45 + abs(v2.x) * 2.6 + (v2.y - 0.3) * 0.5) { t = 0.09 * inv.z; nn = float3(0, 0, -1); wall = Soft(v2 * 40 + 5) > 0.62 ? half3(0.62, 0.28, 0.22) : half3(0.12, 0.20, 0.08); } }
                     // The light in the middle of the ceiling.
-                    if (!office && !bath) { float th = deep * 0.5 * inv.z; float2 h = (p + d * th).xy; float2 sh = h - float2(0, tall - 0.48); if (th < t && ((abs(sh.y) < 0.12 && abs(sh.x) < 0.17 - sh.y * 0.45) || (abs(sh.x) < 0.006 && sh.y > 0.1))) { t = th; nn = float3(0, 0, -1); wall = half3(0.62, 0.56, 0.44) * (lit ? 3.4 * step(abs(sh.y), 0.12) + 0.3 : 1); } }
+                    if (!office && !bath && !store) { float th = deep * 0.5 * inv.z; float2 h = (p + d * th).xy; float2 sh = h - float2(0, tall - 0.48); if (th < t && ((abs(sh.y) < 0.12 && abs(sh.x) < 0.17 - sh.y * 0.45) || (abs(sh.x) < 0.006 && sh.y > 0.1))) { t = th; nn = float3(0, 0, -1); wall = half3(0.62, 0.56, 0.44) * (lit ? 3.4 * step(abs(sh.y), 0.12) + 0.3 : 1); } }
                     q = p + d * t;
                 }
                 // Daylight comes from the window and dies away into the room; corners and the undersides of things stay dark. The sun lies in a patch where it gets in.
@@ -146,7 +173,7 @@ Shader "HardGraft/LitWindow"
                 half3 inside = wall * day * (reach * 0.66 + 0.075) * toward * tuck * 2.5; float3 Ls = float3(dot(sun.direction, right), sun.direction.y, -dot(sun.direction, n)); if (Ls.z < -0.05) { float2 h = (q.xy - Ls.xy / Ls.z * q.z - origin) / size + float2(0.5, 0); half2 inn = smoothstep(0, 0.03, h) * smoothstep(0, 0.03, 1 - h); inside += wall * sun.color * (inn.x * inn.y * saturate(dot(nn, Ls)) * 0.55 * sun.shadowAttenuation * step(0.004, q.z) * (1 - 0.7 * Line(h.y * 2, 0.03))); }
                 // Lit: the bulb in its shade, or now and then only the telly.
                 bool telly = lit && front_ && frac(k * 733.9) < 0.16; if (telly) lamp = half3(0.28, 0.42, 0.85) * (0.45 + 0.75 * Soft(float2(_Time.y * 1.9, k * 80)));
-                if (lit) { float3 bulb = float3(0, tall - 0.55, deep * 0.5) - q; half fall = 1.7 / (0.8 + dot(bulb, bulb) * 0.42); inside += wall * lamp * fall * (0.40 + 0.60 * saturate(dot(normalize(bulb), nn))) * tuck; }
+                if (lit) { float3 bulb = float3(0, tall - 0.55, deep * 0.5) - q; half fall = 1.7 / (0.8 + dot(bulb, bulb) * 0.42); if (store) { fall = 1.45 - 0.05 * q.z; bulb = float3(0.1, 1, -0.5); } inside += wall * lamp * fall * (0.40 + 0.60 * saturate(dot(normalize(bulb), nn))) * tuck; }
                 if (bath) { half cell_ = Soft(i.at.xy * 60 + i.at.zz * 60); half3 fog = half3(0.60, 0.63, 0.62) * (day * 0.36 + (lit ? lamp * 0.95 : 0)) * (0.72 + 0.34 * cell_) * (0.85 + 0.3 * Soft(i.uv.xy * 3 + k * 9)); inside = lerp(fog, inside, 0.10); }   // obscured glass
 
                 // ---- at the window: curtains drawn or back, nets, a blind, or nothing
@@ -161,7 +188,16 @@ Shader "HardGraft/LitWindow"
                 }
                 else if (office) { half drop = r1 < 0.5 ? 0.12 + r3 * 0.6 : 0; cloth = step(1 - drop, uv.y) * step(0.28, frac(uv.y * size.y * 20)); dye = half3(0.62, 0.63, 0.62); fold = 0.8; }
                 if (home && r3 > 0.72) { float2 pr = uv * size * 7 + k * 3; pr.x += 0.5 * fmod(floor(pr.y), 2); pr = frac(pr) - 0.5; dye *= 1 - 0.10 * smoothstep(0.02, -0.06, length(pr) - 0.26 - 0.10 * sin(atan2(pr.y, pr.x) * 5)); } front = dye * (0.45 + 0.65 * fold) * day * 0.50 * (0.65 + 0.35 * uv.y); if (lit) front += dye * lamp * (0.55 + 0.7 * fold) * 1.15 * lerp(0.75, 1.1, uv.y);
-                half3 c = lerp(inside, half3(0.72, 0.72, 0.70) * (day * 0.42 + (lit ? lamp * 0.5 : 0)), veil); c = lerp(c, front, cloth);
+                // Bills stuck on the inside of a shop's glass.
+                float2 bill = floor(i.glass.zw * 10000); half hb = H(bill + k * 23); half2 bp = (i.uv.zw - half2(i.glass.z * (0.35 + 0.3 * frac(hb * 77)), min(i.glass.w * 0.55, 1.15))) / half2(0.21, 0.297); bool stuck = store && hb > 0.76 && i.glass.w > 1.2 && max(abs(bp.x), abs(bp.y)) < 1; half3 paper = 0;
+                if (stuck)
+                {
+                    // A printed bill: a band of colour with a line of capitals in it, a picture or a big figure, small print; gone pale in the sun and curling.
+                    half3 tone = hb > 0.93 ? half3(0.46, 0.07, 0.06) : hb > 0.85 ? half3(0.08, 0.17, 0.33) : half3(0.10, 0.27, 0.17), white_ = half3(0.66, 0.65, 0.60); half head = step(0.42, bp.y), caps = step(abs(bp.y - 0.70), 0.13) * step(abs(bp.x), 0.80) * step(0.24, frac(bp.x * 4.6)); paper = lerp(white_, lerp(tone, white_, caps), head);
+                    half2 pq = half2(bp.x, bp.y + 0.05); if (abs(pq.y) < 0.36 && abs(pq.x) < 0.82) { half blob = Soft(pq * 3.1 + hb * 90); paper = lerp(lerp(tone, white_, 0.55), lerp(tone * 0.7, half3(0.50, 0.40, 0.26), frac(hb * 31)), smoothstep(0.42, 0.58, blob)); } half small = step(frac(bp.y * 9), 0.45) * step(-0.90, bp.y) * step(bp.y, -0.50) * step(abs(bp.x), 0.55 + 0.25 * H(half2(floor(bp.y * 9), hb))); paper = lerp(paper, tone * 0.8, small * 0.8);
+                    paper = lerp(paper, dot(paper, half3(0.3, 0.6, 0.1)).xxx * 1.1, 0.22) * (day * 0.80 + lamp * 0.25);
+                }
+                half3 c = lerp(inside, half3(0.72, 0.72, 0.70) * (day * 0.42 + (lit ? lamp * 0.5 : 0)), veil); c = lerp(c, front, cloth); if (stuck) c = paper;
 
                 // ---- the glass: no two panes quite flat, or quite in line
                 float2 pane = floor(i.glass.zw * 10000); float2 off = float2(H(pane + k * 91), H(pane + k * 57 + 7)) - 0.5; float2 m = float2(dot(i.at, right), i.at.y); float2 wave = float2(Soft(m * 2.3 + k * 31), Soft(m * 2.1 + k * 77)) - 0.5;
@@ -177,7 +213,7 @@ Shader "HardGraft/LitWindow"
 
                 // ---- the dirt: thickest in the corners and along the bottom, run down in lines by the rain; a bird now and then
                 float2 e = i.uv.zw; e = max(min(e, i.glass.zw - e), 0); half rim = exp(-min(e.x, e.y) * 26), corner = exp(-(e.x + e.y) * 11), streak = pow(Soft(float2(m.x * 27 + k * 9, m.y * 1.3)), 3), cloud = Soft(m * 5.1 + k * 13);
-                half film = saturate(dirt * (0.03 + 0.12 * cloud + 0.30 * rim + 0.48 * corner + 0.30 * streak * (0.4 + cloud)) * (home || office ? 0.85 : 1.35)); if (dirt > 0.35 && frac(k * 711.3) < 0.05) { float2 g = uv - float2(0.3 + r3 * 0.4, 0.55 + r4 * 0.3); film = max(film, step(length(g * size * float2(1.6, 0.8 + g.y * 3)), 0.035) * 0.9); }
+                half film = saturate(dirt * (0.03 + 0.12 * cloud + 0.30 * rim + 0.48 * corner + 0.30 * streak * (0.4 + cloud)) * (home || office || store ? 0.85 : 1.35)); if (dirt > 0.35 && frac(k * 711.3) < 0.05) { float2 g = uv - float2(0.3 + r3 * 0.4, 0.55 + r4 * 0.3); film = max(film, step(length(g * size * float2(1.6, 0.8 + g.y * 3)), 0.035) * 0.9); }
                 half3 grime = lerp(half3(0.30, 0.27, 0.22), half3(0.42, 0.41, 0.38), cloud) * day * 0.62;
                 // Rain on it: beads, and runs that wander down. Cold nights mist the bottom of a lit one.
                 [branch] if (_HGWet > 0.3 && away < 26)

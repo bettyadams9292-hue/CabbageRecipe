@@ -341,7 +341,7 @@ def middle(make):
     def go(id):
         SIGNS.pop(id, None); k, size, E = make(id); P = np.array(k.P, float); S_ = np.array(k.S); C = np.array(k.C, float); C[S_ == RENDER] *= (.95, 1.0, 1.04); k.C = [tuple(c) for c in np.clip(C, 0, 1)]
         if id.startswith(FIXED): return k, size, E
-        lo, hi = P.min(0), P.max(0); dx, dz = -(lo[0] + hi[0]) / 2, -(lo[2] + hi[2]) / 2; k.P = [V(p[0] + dx, p[1], p[2] + dz) for p in P]; [d.__setitem__(1, d[1] + V(dx, 0, dz)) for d in k.doors]; k.rooms = [(r[0] + dx, r[1] + dx, r[2] + dz, r[3] + dz, *r[4:]) for r in k.rooms]; out = []
+        lo, hi = getattr(k, 'ground', (P.min(0), P.max(0))); dx, dz = -(lo[0] + hi[0]) / 2, -(lo[2] + hi[2]) / 2; k.P = [V(p[0] + dx, p[1], p[2] + dz) for p in P]; [d.__setitem__(1, d[1] + V(dx, 0, dz)) for d in k.doors]; k.rooms = [(r[0] + dx, r[1] + dx, r[2] + dz, r[3] + dz, *r[4:]) for r in k.rooms]; out = []
         for r in E: u, o = {'f': (-dx, dz), 'b': (dx, -dz), 'r': (dz, dx), 'l': (-dz, -dx)}[r[0]]; out.append((r[0], r[1] + u, r[2], r[3] + u, r[4], r[5] + o, r[6] + o, *r[7:]))
         SIGNS[id] = [(s[0], s[1] + dx, s[2], s[3] + dz, *s[4:]) for s in SIGNS.get(id, [])]
         if id in DOORS: SIGNS[id].append(('*door', DOORS[id][0] + dx, 0, DOORS[id][1] + dz, 0, 0, 0, 0, 0, 0, 'plain'))

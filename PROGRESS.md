@@ -53,8 +53,8 @@ Whole brief: `Docs/directives/enterable-and-burglary-ready-2026-12-31.txt` (Leek
 ### Stage 3. The rest of the buildings
 All made with doors that open. Work out the floor plan while each is drawn, so the inside fits when stage 6 gets there. The long check of all 103 types already rebuilt is in stage 7, not here.
 - [x] *Done 1 Jan: 21 models of seven kinds (`Tools/Buildings/works.py`, `Docs/BUILDING_REGISTER.md`), all with shutters and doors that open.* **122 works units** were drawn by code (77 sheds, 45 units; `TownBuildings.Works`): the only buildings in the town plan that aren't rebuilt models. Real references first, several types each, same rules as the houses.
-- [ ] Blank side walls of `office.slab` (39 of them); the types built without proper references: retail, trade, supermarket, petrol, depot, health centre.
-- [ ] **Nine new shops: three pet shops, three garages, three hydroponics shops.** One of each in the first, middle and last district (agreed by Leeko): **Home Estate** (1 of 20), **Trading Estate** (13), **Neon Mile** (18). They must climb with the district, in building and sign as well as stock:
+- [x] *Done 1 Jan (`Tools/Buildings/stores.py`, the `_more` functions): pipes, lamps, rails, trolleys, cash machines, a price sign, roof vents; slab ends have floor bands, cast panels and a stair window.* Blank side walls of `office.slab` (39 of them); the types built without proper references: retail, trade, supermarket, petrol, depot, health centre.
+- [x] *Built and standing 1 Jan: Fairclough Road (parade), Staithes Road and Staithes Yard, and the car parks behind the Neon Mile. Glass doors on the big ones don't open yet (stage 6).* **Nine new shops: three pet shops, three garages, three hydroponics shops.** One of each in the first, middle and last district (agreed by Leeko): **Home Estate** (1 of 20), **Trading Estate** (13), **Neon Mile** (18). They must climb with the district, in building and sign as well as stock:
 
 | | Home Estate: rough | Trading Estate: decent | Neon Mile: superstore |
 |---|---|---|---|
@@ -69,7 +69,8 @@ All made with doors that open. Work out the floor plan while each is drawn, so t
 
 ### Stage 4. Finish the ground
 Everything that moves land, together: then `Tools/Town/greens.py` is run once, not after each job.
-- [ ] Stand the new shops and works units in their places, with yards, parking and a way in.
+- [x] *Done 1 Jan.* Stand the new shops and works units in their places, with yards, parking and a way in.
+- [x] *Done 1 Jan (`Tools/Town/level.py`, run after `land.py`): ground dug level for 177 sites a vehicle goes into. Steps over 15 cm at the front: 110 before, 31 now, worst 58 cm; those are hard against a sloping street and want a ramp.*
 - [ ] Four main roads stop at the edge of the map: High Street West (-1500,-108), Coast Road at both ends (-1500,770 and 1420,790), Saltmere Turnpike (1420,-145). Each needs a reason to stop and something beyond it: roadworks and a diversion, a closed level crossing, a flood gate, the road running on into the distance.
 - [ ] Brack Bypass stops over the river (1288,-640): an unfinished flyover with barriers, cones and a site compound; or carry it over.
 - [ ] Enterprise Way ends in an empty field: "plots to let", kerbs and lamps laid, weeds coming through.
@@ -433,6 +434,9 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions made
+- **1 Jan, the nine shops** stand where there was spare ground: a strip of verge on Fairclough Road, scrub at the foot of Staithes Road and the dead end of Staithes Yard, and two half empty car parks behind the Neon Mile. Signs in three grades (`CLIMB` in `Tools/Signs/firms.py`), lit tubes as `*neon`, a named board as `*own:`.
+- **1 Jan, shop windows.** Retail sheds, the supermarket and the filling station showed office desks. They show a shop floor by what they sell (`Estates.Store`, LitWindow sort 4), until stage 6 puts the real rooms in.
+- **1 Jan, ground.** `land-natural` keeps the land as it was; `level.py` always starts from that, so it can be run again.
 - **1 Jan, Leeko: the works signs had gone back to how the original game's looked.** Anything big enough to have a sign now has a designed one, never its name spelled out: thirty made-up firms (`Tools/Signs/firms.py`, two to a trade, each its own emblem, lettering, colours and kind of board) hung by `Estates.Board`, one unit in eleven to let; Dunne's, Califax and Lloyd's THC have logos as well; `ShopSigns.Board` and `Estates.Sign` look for a logo before they spell anything out. New buildings: write `*board0` in the model's signs.
 - **1 Jan, doors.** A shut door is still part of its building, so a street costs what it did. Within 6 m its steps can be stood on; within 2.6 m the leaf, the wall without it and the room are got ready, a piece a frame; E hangs it. All put back once you have gone. Each building is one record (`Properties`), its door known by plot and number, with a place for locks (`Doorways.Allowed`) and nothing behind it.
 - **1 Jan, Leeko: garage doors opened inwards and would have crushed what was inside.** They now kick out at the foot and run back under the roof.

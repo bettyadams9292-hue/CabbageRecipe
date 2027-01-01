@@ -47,6 +47,7 @@ for w, (c, b) in trades.WORDS.items(): E.append(entry('led:' + w, trades.led(w, 
 for i in range(len(firms.FIRMS)): a, bg, fg, ac, bd = firms.firm(i); E.append(entry(f'firm.{i}', a, bd, '', '', '', bg, fg, ac))
 E.append(entry('firm.let', firms.tolet(), 'tray', '', '', '', '#f2f2ee', '#b01020', '#1c2a44'))
 for n, (f, bg) in firms.NAMED.items(): E.append(entry(n, f(), 'tray', '', '', '', bg, '#ffffff', '#ffffff'))
+for n, (f, bg, bd) in firms.CLIMB.items(): E.append(entry(n, f(), bd, '', '', '', bg, '#ffffff', {'P': '#ffd45a', 'A': '#c83a2a', 'B': '#a8c46a'}[n[0]]))
 # Opening hours, on the glass by the door.
 for i, rows in enumerate(([('MON - FRI', '9.00 - 5.30'), ('SATURDAY', '9.00 - 5.00'), ('SUNDAY', 'CLOSED')], [('MON - SAT', '8.00 - 6.00'), ('SUNDAY', '10.00 - 4.00')], [('MON - THU', '4PM - MIDNIGHT'), ('FRI & SAT', '4PM - 3AM'), ('SUNDAY', '4PM - 11PM')])):
     a = Art(); n = len(rows); a.add(fuse(text('OPENING HOURS', 'league-spartan:700', .13, 0, n * .20 + .06), rbox(-.92, n * .20, .92, n * .20 + .012, .001), *[text(l, 'league-spartan:600', .095, -.92, (n - 1 - k) * .20 + .03, 'l') for k, (l, r) in enumerate(rows)], *[text(r, 'league-spartan:600', .095, .92, (n - 1 - k) * .20 + .03, 'r') for k, (l, r) in enumerate(rows)]), '#f4f4f0', 0, .0008); E.append(entry(f'hours.{i}', a))

@@ -73,7 +73,8 @@ namespace HardGraft.Game.TownPlan
         sealed class Glazing
         {
             /// <summary>What to make: the glass (with a flat of paint behind it, which is all the frame there is from a way off), the woodwork itself, or both.</summary>
-            public bool panesToo = true, wood = true, office; public float tone = -1;
+            public bool panesToo = true, wood = true, office; public float tone = -1; public int store = -1; /// <summary>A store that's glass all the way up; and a shop with somebody's flat over it.</summary>
+            public bool tall, flat;
             public readonly List<Vector3> v = new List<Vector3>(), nrm = new List<Vector3>(); public readonly List<Vector4> uv = new List<Vector4>(), room = new List<Vector4>(), glass = new List<Vector4>(); public readonly List<int> tri = new List<int>();
             /// <summary>One side of one building. <paramref name="P"/> puts a point of its front, as you face it, where it stands.</summary>
             public void Add(Side s, int house, string prof, bool trade, bool empty, bool back, System.Func<float, float, float, Vector3> P)
@@ -84,12 +85,12 @@ namespace HardGraft.Game.TownPlan
                     // Shops and offices shut and mostly put their lights out; upstairs over a shop is somebody's flat.
                     int seed = house * 31 + q.room * 7 + (back ? 3 : 0); var r = s.rooms[q.room]; float on = R(seed, 403); if (prof is "offices" or Estates.Civic) on = 0.6f + on * 0.9f; else if (trade && r.yMin < 2.4f) on = 0.35f + on; if (empty) on = 2;
                     // What's behind the glass: 0 a home, 1 a shop's own window (its display is drawn by TownShopfronts, so only the light at night), 2 an office, 3 nobody.
-                    int sort = empty ? 3 : prof is "offices" or Estates.Civic || office ? 2 : trade && r.yMin < 2.4f ? 1 : 0; if (sort == 1 && on >= 1) continue; float clean = Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(house, 407) - 0.5f) * 0.7f + (empty ? 0.45f : 0) + (R(seed, 409) - 0.5f) * 0.15f);
+                    int sort = empty ? 3 : store >= 0 && (r.yMin < 2.9f || tall) ? 4 : flat ? 0 : prof is "offices" or Estates.Civic || office ? 2 : trade && r.yMin < 2.4f ? 1 : 0; if (sort == 1 && on >= 1) continue; float clean = Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(house, 407) - 0.5f) * 0.7f + (empty ? 0.45f : 0) + (R(seed, 409) - 0.5f) * 0.15f);
                     if (q.across > 0) { Window(q, r, on, seed, house, sort, clean, back, P); continue; }
                     const float e = 0.014f; /* sashes measured as two leave a black line between them */ float pw = q.u1 - q.u0, ph = q.v1 - q.v0; int k = v.Count; Vector3 a = P(q.u0, q.v0 - e, q.z0), b = P(q.u1, q.v0 - e, q.z1); var face = Vector3.Cross(b - a, Vector3.up).normalized;
                     v.Add(a); v.Add(b); v.Add(P(q.u1, q.v1 + e, q.z1)); v.Add(P(q.u0, q.v1 + e, q.z0)); float U(float x) => (x - r.xMin) / Mathf.Max(0.1f, r.width); float V(float y) => (y - r.yMin) / Mathf.Max(0.1f, r.height);
                     uv.Add(new Vector4(U(q.u0), V(q.v0), 0, 0)); uv.Add(new Vector4(U(q.u1), V(q.v0), pw, 0)); uv.Add(new Vector4(U(q.u1), V(q.v1), pw, ph)); uv.Add(new Vector4(U(q.u0), V(q.v1), 0, ph));
-                    var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : 0), clean); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), Mathf.Max(0.1f, Mathf.Abs(pw)), Mathf.Max(0.1f, ph) + 0.0001f * (s.panes.IndexOf(q) % 37)); for (int c = 0; c < 4; c++) { room.Add(kind); glass.Add(size); nrm.Add(face); }
+                    var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : sort == 4 ? store * 0.1f : 0), clean); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), Mathf.Max(0.1f, Mathf.Abs(pw)), Mathf.Max(0.1f, ph) + 0.0001f * (s.panes.IndexOf(q) % 37)); for (int c = 0; c < 4; c++) { room.Add(kind); glass.Add(size); nrm.Add(face); }
                     tri.Add(k); tri.Add(k + 2); tri.Add(k + 1); tri.Add(k); tri.Add(k + 3); tri.Add(k + 2);
                 }
             }
@@ -127,7 +128,7 @@ namespace HardGraft.Game.TownPlan
                     if (rows == 2 && j == 1 && q.low <= 0) { Bar(x0, x0 + sash * 0.8f, lo - 0.045f, lo, -0.004f, z - 0.002f); Bar(x1 - sash * 0.8f, x1, lo - 0.045f, lo, -0.004f, z - 0.002f); }
                     if (rows == 2 && j == 0 && wide > 0.5f && q.low <= 0) { Bar(wide * 0.3f - 0.03f, wide * 0.3f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); Bar(wide * 0.7f - 0.03f, wide * 0.7f + 0.03f, lo + 0.022f, lo + 0.036f, z, z + 0.018f); }
                     float gl = x0 + sash, gr = x1 - sash, gb = lo + foot, gt = hi - head; int cols = Mathf.Max(1, q.across); const float bar = 0.022f; for (int i = 1; i < cols; i++) { float x = Mathf.Lerp(gl, gr, i / (float)cols); Bar(x - bar / 2, x + bar / 2, gb, gt, -0.01f, z - 0.006f); }
-                    if (!panesToo) continue; var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : 0), clean); for (int i = 0; i < cols; i++)
+                    if (!panesToo) continue; var kind = new Vector4(on, R(seed, 405), sort + (sort == 0 ? Use(r, back) : sort == 4 ? store * 0.1f : 0), clean); for (int i = 0; i < cols; i++)
                     {
                         float a = Mathf.Lerp(gl, gr, i / (float)cols), b = Mathf.Lerp(gl, gr, (i + 1f) / cols), pw = b - a, ph = gt - gb, ua = U(pane.u0 + a / run), ub = U(pane.u0 + b / run); var size = new Vector4(Mathf.Max(0.3f, r.width), Mathf.Max(0.3f, r.height), pw, ph + 0.0001f * ((j * 5 + i + pane.room * 3) % 37));
                         Quad(At(a, gb, 0), At(b, gb, 0), At(b, gt, 0), At(a, gt, 0), face, new Vector4(ua, V(gb), 0, 0), new Vector4(ub, V(gb), pw, 0), new Vector4(ub, V(gt), pw, ph), new Vector4(ua, V(gt), 0, ph), kind, size);
@@ -222,7 +223,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model], prof = d.profs[p.prof]; if (TownBuildings.Derelict(id)) continue; bool trade = prof is "shops" or "highstreet" or "offices"; var turn = Quaternion.Euler(0, p.yaw, 0); var house = new Vector3(p.house.x, 0.01f, p.house.y) - o;
-                g.tone = Estates.Modern(id) ? 0.97f : -1; g.office = Estates.Is(id) && (trade || prof is "works" or "workshops"); bool empty = Estates.Dim(id) || !trade && !Estates.Is(id) && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
+                g.tone = Estates.Modern(id) ? 0.97f : id.StartsWith("motors.") || id is "pets.b" or "grow.b" ? 0.87f : id is "pets.c" or "grow.c" or "shop.super" ? 0.3f : -1; g.store = Estates.Store(id); g.tall = g.store >= 0 && id.EndsWith(".c"); g.flat = id == "pets.a"; g.office = Estates.Is(id) && (trade || prof is "works" or "workshops"); bool empty = Estates.Dim(id) || !trade && !Estates.Is(id) && p.count <= 1 && R(p.seed, 401) < 0.06f;   // nobody in at all
                 foreach (bool back in new[] { false, true }) if (all.TryGetValue(id + (back ? " b" : " f"), out var s)) { float w = back ? 1 : -1; g.Add(s, p.seed, prof, trade, empty, back, (x, y, z) => house + turn * new Vector3(w * x, y, -w * z)); }
                 if (all.TryGetValue(id + " r", out var east)) g.Add(east, p.seed + 17, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(z, y, x)); if (all.TryGetValue(id + " l", out var west)) g.Add(west, p.seed + 23, prof, trade, empty, false, (x, y, z) => house + turn * new Vector3(-z, y, -x));
                 if (panes) g.Dressings(id, p.seed, Mathf.Clamp01(TownDistrict.Of(prof).wear * 0.8f + (R(p.seed, 407) - 0.5f) * 0.7f), (x, y, z) => house + turn * new Vector3(-x, y, z));
