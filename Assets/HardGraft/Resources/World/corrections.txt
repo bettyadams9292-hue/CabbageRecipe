@@ -84,7 +84,7 @@ drop | 1030.0,642.6 | 6 | kerb dropped for it
 bays | 1024.6,654.2 | 270 | 6 | 60 | tarmac | parking for the flats
 bays | 1035.4,657.0 | 90 | 4 | 50 | tarmac | parking for the flats
 lamp | 1030.0,664.6 | 1030.0,662.0 | a lamp at the end
-bound | rail | 1.1 | 1016.0,645.0 1016.0,667.0 1064.0,667.0 1064.0,624.0 | a fence between the flats and the farm
+bound | rail | 1.1 | 1016.0,645.0 1016.0,661.5 1022.5,666.6 1064.0,667.0 1064.0,624.0 | a fence between the flats and the farm
 item | ntsycamore1 | 1052.0,657.0 | 20 | 0.95 | a tree on the green
 
 # ---- Kingsbarrow: deck flats whose way out ran through the backs of the shops on Kingsbarrow Arcade

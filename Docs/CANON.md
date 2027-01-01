@@ -59,3 +59,7 @@ Messages, Maps, Surf, CaliStore, Settings, CaliLabs, Photos, Me, Duber, Jobs, Cr
 
 ## Firms on the works estates
 Two to a trade, signs in `Tools/Signs/firms.py`: Why Aye Joinery, R. Dodds & Son; Wheely Canny Tyres, Stobbs; Sheet Happens, Gantry; The Pallet Cleansers, Tanpit; Brake Dancers, Rutter; Ferryside Plastics, Mould Spice; Pole Position, Collier; Staithes Cold Store, Chill, Man; Ink & Disorderly, Oxley Press; Pane in the Glass, Heslop; Haulway the Lads, Kielder; Can You Dig It?, Dodds Plant Hire; Scrap Happy, Basin Street; Sofa Surgery, Brack Upholstery; Pipe Dreams, Ferryside Plumbing. Letting agent: Elliot Commercial.
+
+## Building sites
+- **Belter Homes**, the house builder: deep green, cream and coral, two gables with a low sun behind them. Its estate by the canal is **Keelman's Reach** (Ironbridge Fields): Keelman Drive and Puddler Close. Lines: "Howay home.", "Your street, but finished."
+- **HOWK**, plant maker, yellow with a red tooth: HX130 digger, HT 14-40 telehandler, HD 6T dumper. Hired from **Borrowed & Blue**. Skips by **Skip to My Loo**, insulation by **Warm & Bairn**.

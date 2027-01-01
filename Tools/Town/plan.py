@@ -28,7 +28,7 @@ def thash(a, b):
     h = u32(u32(a * 2654435761) ^ u32((b + 0x9e3779b9) * 2246822519)); h ^= h >> 15; h = u32(h * 2246822507); h ^= h >> 13; h = u32(h * 3266489909); return h ^ (h >> 16)
 
 class Plan:
-    def __init__(d, estates=True, corrections=None):
+    def __init__(d, estates=True, corrections=None, homesteads=True):
         d.repo = root(); W = os.path.join(d.repo, 'Assets/HardGraft/Resources/World/'); d.W = W; b = open(W + 'town.bytes', 'rb').read(); o = [0]
         def u(f): v = struct.unpack_from('<' + f, b, o[0]); o[0] += struct.calcsize('<' + f); return v if len(v) > 1 else v[0]
         def S(): n = u('H'); s = b[o[0]:o[0] + n].decode(); o[0] += n; return s
@@ -68,6 +68,7 @@ class Plan:
             if len(f) > 3 and f[1] == '*door': v = [float(x) for x in f[2].split()]; d.doors[f[0]] = (v[0], v[2])
         d.log = []
         if estates: d.estates()
+        if homesteads and estates and os.path.exists(W + 'homesteads.txt'): d.homesteads(W + 'homesteads.txt')
         d.after = {k: len(getattr(d, k)) for k in d.n0}
         if corrections: d.correct(corrections)
     # ---------------------------------------------------------------- shapes
@@ -175,6 +176,72 @@ class Plan:
                 if k == 0: b.a, b.b = lerp(a0, b0, s), lerp(a0, b0, t)
                 else: more.append(O(kind=b.kind, h=b.h, a=lerp(a0, b0, s), b=lerp(a0, b0, t), plot=b.plot))
         d.bounds += more
+    # ---------------------------------------------------------------- Homesteads.Place, line for line
+    def homesteads(d, path):
+        d.stands = []
+        XY = lambda t: tuple(float(v) for v in t.split(',')); PT = lambda t: [XY(q) for q in t.split()]; OUT = (AWAY, AWAY); S = {}
+        def name(m):
+            if m not in d.names: d.names.append(m)
+            return d.names.index(m)
+        def model(m):
+            if m not in d.models: d.models.append(m)
+            return d.models.index(m)
+        def node(p, last, end):
+            i = next((i for i, n in enumerate(d.nodes) if dist(n.p, p) < 1.5), -1)
+            if i >= 0:
+                if d.nodes[i].kind < 2: d.nodes[i].kind = 2
+                return i
+            for e in list(d.edges):
+                for k in range(1, len(e.pts)):
+                    r, t = segd(p, e.pts[k - 1], e.pts[k])
+                    if r < 1.5 and 0 < t < 1: d.nodes.append(O(p=p, kind=3)); i = len(d.nodes) - 1; d.edges.append(O(street=e.street, a=i, b=e.b, pts=[p] + e.pts[k:])); e.pts = e.pts[:k] + [p]; e.b = i; return i
+            d.nodes.append(O(p=p, kind=1 if last and end == 'head' else 0)); return len(d.nodes) - 1
+        for line in open(path, encoding='utf-8'):
+            f = [x.strip() for x in line.split('|')]; v = f[0]
+            if not v or v[0] == '#': continue
+            if v == 'clear':
+                q = PT(f[1]); lo = (min(p[0] for p in q), min(p[1] for p in q)); hi = (max(p[0] for p in q), max(p[1] for p in q)); In = lambda p: lo[0] < p[0] < hi[0] and lo[1] < p[1] < hi[1] and inside(p, q)
+                for l in (d.items, d.flat, d.cars):
+                    for i in l:
+                        if In(i.p): i.p = OUT
+                for i in d.lamps:
+                    if In(i.p): i.p = i.over = OUT
+                for i in d.gates:
+                    if In(i.p): i.p = OUT
+                more = []
+                for b in d.bounds:
+                    if b.a[0] >= AWAY or max(b.a[0], b.b[0]) < lo[0] or min(b.a[0], b.b[0]) > hi[0] or max(b.a[1], b.b[1]) < lo[1] or min(b.a[1], b.b[1]) > hi[1]: continue
+                    n = max(1, math.ceil(dist(b.a, b.b) / .5)); keep = [not In(lerp(b.a, b.b, (k + .5) / n)) for k in range(n)]
+                    if all(keep): continue
+                    a0, b0 = b.a, b.b; b.a = b.b = OUT; k = 0; fst = True
+                    while k < n:
+                        if not keep[k]: k += 1; continue
+                        j = k
+                        while j + 1 < n and keep[j + 1]: j += 1
+                        if fst: b.a, b.b = lerp(a0, b0, k / n), lerp(a0, b0, (j + 1) / n); fst = False
+                        else: more.append(O(kind=b.kind, h=b.h, a=lerp(a0, b0, k / n), b=lerp(a0, b0, (j + 1) / n), plot=b.plot))
+                        k = j + 1
+                d.bounds += more
+            elif v == 'land':
+                q = PT(f[3]); kd = d.kinds.index(f[1]); im = Image.new('L', (d.gw, d.gh), 0); ImageDraw.Draw(im).polygon([(p[0] - d.gx, p[1] - d.gz) for p in q], fill=1); m = np.array(im) > 0; d.land[m] = kd; d.wild[m] = int(f[2])
+            elif v == 'street':
+                pts = PT(f[7]); s = O(name=f[1], cls=f[2], w=float(f[3]), fw=float(f[4]), mph=int(f[5]), game='', pts=pts, id=len(d.streets)); s.half = s.w / 2 + s.fw; s.len = sum(dist(a, b) for a, b in zip(pts, pts[1:])); d.streets.append(s); S[f[1]] = s.id; a = node(pts[0], False, f[6]); b = node(pts[-1], True, f[6]); d.edges.append(O(street=s.id, a=a, b=b, pts=list(pts)))
+            elif v == 'plot':
+                if f[3] not in d.profs: d.profs.append(f[3])
+                d.plots.append(O(id=len(d.plots), street=S[f[1]], left=int(f[2]), prof=d.profs.index(f[3]), model=model(f[4]), half=int(f[5]), no=int(f[6]), count=1, house=XY(f[7]), yaw=float(f[8]), set=float(f[9]), seed=int(f[10]), row=int(f[11]), q=PT(f[12]), fixed=False))
+            elif v == 'surf': d.surfs.append(O(m=d.surfaces.index(f[1]), top=int(f[2]), q=PT(f[3])))
+            elif v == 'bound': d.bounds.append(O(kind=d.boundKinds.index(f[1]), h=float(f[2]), a=XY(f[3]), b=XY(f[4]), plot=len(d.plots) - 1))
+            elif v == 'gate': d.gates.append(O(m=name(f[1]), p=XY(f[2]), yaw=float(f[3]), w=float(f[4]), h=float(f[5])))
+            elif v == 'item': d.items.append(O(m=name(f[1]), p=XY(f[2]), yaw=float(f[3]), s=float(f[4])))
+            elif v == 'flat': d.flat.append(O(m=name(f[1]), p=XY(f[2]), yaw=float(f[3])))
+            elif v == 'car': d.cars.append(O(p=XY(f[1]), yaw=float(f[2]), k=int(f[3]), f=int(f[4])))
+            elif v == 'lamp': d.lamps.append(O(p=XY(f[1]), over=XY(f[2]), main=int(f[3])))
+            elif v == 'sign': d.signs.append(O(name=f[1], p=XY(f[2]), yaw=float(f[3])))
+            elif v == 'drop': d.drops.append(O(p=XY(f[1]), w=float(f[2])))
+            elif v == 'stand': d.stands.append(O(id=f[1], p=XY(f[2]), yaw=float(f[3]), up=float(f[4]), s=float(f[5])))
+            elif v == 'raw': pass
+            elif v == 'stuff': [d.surfaces.append(q) for q in f[1].split() if q not in d.surfaces]; [d.kinds.append(q) for q in f[2].split() if q not in d.kinds]
+            else: raise Exception('homesteads: ' + v)
     # ---------------------------------------------------------------- Corrections.Place, line for line
     def correct(d, path):
         XY = lambda t: tuple(float(v) for v in t.split(',')); PT = lambda t: [XY(q) for q in t.split()]; OUT = (AWAY, AWAY); d.touched = []

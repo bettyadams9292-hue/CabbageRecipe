@@ -44,7 +44,7 @@ namespace HardGraft.Game.TownPlan
         {
             var d = TownData.Load();
             if (d == null) yield break;
-            TownDistrict.Show(); GroundMaterials.Kinds(); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin));
+            raw = false; if (Homesteads.Raw.Count > 0) foreach (int i in d.segsNear.In(cell)) raw |= Homesteads.Raw.ContainsKey(d.segs[i].street); TownDistrict.Show(); GroundMaterials.Kinds(); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin));
             bool water = false;
             for (int j = 0; j <= N; j++) { water |= Row(d, cell, j); if ((j & 3) == 3) yield return null; }
             StreetMap.Put(cell);
@@ -54,7 +54,7 @@ namespace HardGraft.Game.TownPlan
             if (!water) pen.Ground(TownMaterials.Tarmac, new Vector2(cell.xMin, cell.yMin), new Vector2(cell.xMax, cell.yMin), new Vector2(cell.xMax, cell.yMax), new Vector2(cell.xMin, cell.yMax), RoadY - 0.05f);
             // Gardens, yards, drives and paths.
             int k = 0;
-            foreach (int s in d.surfsIn.In(cell)) { var q = d.surfs[s]; string what = d.surfaces[q.m]; float y = (q.top == 0 ? PlotY : TopY + (q.top - 1) * 0.008f) + q.m * 0.0006f;
+            foreach (int s in d.surfsIn.In(cell)) { var q = d.surfs[s]; string what = d.surfaces[q.m]; float y = (q.top == 0 ? PlotY : q.top == 8 ? RoadY + 0.035f : TopY + (q.top - 1) * 0.008f) + q.m * 0.0006f;   // 8: a road's last coat, on top of its first
                 // Slabs, blocks and setts are laid square to the house, not to the compass.
                 if (what is "flags" or "block" or "patio" or "setts" && (q.b - q.a).sqrMagnitude > 0.01f) pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y, q.a, (q.b - q.a).normalized); else pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y); if ((++k & 31) == 0) yield return null; }
             yield return null;
@@ -162,7 +162,7 @@ namespace HardGraft.Game.TownPlan
             rest.n = 4;
             rest.v[0] = At(i, j); rest.v[1] = At(i + s, j); rest.v[2] = At(i + s, j + s); rest.v[3] = At(i, j + s);
             for (int k = 0; k < 4; k++) rest.e[k] = 0;
-            if (Take(C)) Emit(TownMaterials.Tarmac, C);
+            if (Take(C)) Emit(raw ? Carriage(d, cell) : TownMaterials.Tarmac, C);
             if (rest.n == 0) return;
             // Kerb, then pavement: only where there is a pavement.
             if (Any(P))
@@ -199,9 +199,19 @@ namespace HardGraft.Game.TownPlan
         /// <summary>What the piece of pavement just cut is laid with: as its nearest street's is.</summary>
         Material Footway(TownData d, RectInt cell)
         {
-            var p = Vector2.zero; for (int k = 0; k < part.n; k++) p += new Vector2(part.v[k].x, part.v[k].z); p /= part.n; float best = 1e9f; int street = -1; laid = Vector2.zero;
-            foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out _) - s.w / 2; if (e < best - 0.01f) { best = e; street = g.street; laid = (g.b - g.a).normalized; laidFrom = g.a - laid * g.at + new Vector2(-laid.y, laid.x) * (s.w / 2 + 0.125f); } }
+            var p = Vector2.zero; for (int k = 0; k < part.n; k++) p += new Vector2(part.v[k].x, part.v[k].z); p /= part.n; float best = 1e9f, done = 0; int street = -1; laid = Vector2.zero;
+            foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out float u_) - s.w / 2; if (e < best - 0.01f) { best = e; street = g.street; done = g.at + Mathf.Clamp01(u_) * (g.b - g.a).magnitude; laid = (g.b - g.a).normalized; laidFrom = g.a - laid * g.at + new Vector2(-laid.y, laid.x) * (s.w / 2 + 0.125f); } }
+            if (raw && street >= 0 && Homesteads.Raw.TryGetValue(street, out var how) && Homesteads.Raw.Count > 0) return done > how.done ? TownMaterials.Unfinished(2) : TownMaterials.Get("TarmacOld");
             return street < 0 || d.streets[street].cls == TownData.Cls.Game ? TownMaterials.Flags : TownMaterials.Get(TownDistrict.Footway(d, street));
+        }
+
+        /// <summary>Is a street here still being built (Homesteads.Raw)? Then the ground's cut small enough to tell which road is which.</summary>
+        bool raw;
+        Material Carriage(TownData d, RectInt cell)
+        {
+            var p = Vector2.zero; for (int k = 0; k < part.n; k++) p += new Vector2(part.v[k].x, part.v[k].z); p /= part.n; float best = 1e9f, at = 0; int street = -1;
+            foreach (int i in d.segsNear.In(cell)) { ref var g = ref d.segs[i]; var s = d.streets[g.street]; if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; float e = TownData.SegDist(p, g.a, g.b, out float u_) - s.w / 2; if (e < best - 0.01f) { best = e; street = g.street; at = g.at + Mathf.Clamp01(u_) * (g.b - g.a).magnitude; } }
+            return street >= 0 && Homesteads.Raw.TryGetValue(street, out var how) && at > how.done - 5 ? TownMaterials.Unfinished(how.kind) : TownMaterials.Tarmac;
         }
 
         bool Any(int f) { for (int k = 0; k < rest.n; k++) if (rest.v[k].Get(f) < 0) return true; return false; }
@@ -209,6 +219,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Would one flat piece do? Each edge that comes near must be straight here, and the land all one kind.</summary>
         bool Even(int i, int j, int s)
         {
+            if (raw && s > 1 && (At(i, j).c < 1 || At(i + s, j + s).c < 1 || At(i, j + s).c < 1 || At(i + s, j).c < 1)) return false;
             byte k0 = kind[j * N + i];
             for (int b = 0; b < s; b++) for (int a = 0; a < s; a++) if (kind[(j + b) * N + i + a] != k0) return false;
             ref var p00 = ref At(i, j); ref var p10 = ref At(i + s, j); ref var p01 = ref At(i, j + s); ref var p11 = ref At(i + s, j + s);

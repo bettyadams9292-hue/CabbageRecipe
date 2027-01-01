@@ -50,12 +50,26 @@ namespace HardGraft.Game.TownPlan
         /// <summary>A plot surface (Tools/Town/detail.mjs M).</summary>
         public static Material Surface(string m) => m switch
         {
-            "flags" => Flags, "concrete" => Concrete, "tarmac" => Tarmac, "gravel" => Get("Gravel"), "block" => Get("BlockPaving"), "soil" => Get("Soil"), "setts" => Setts, "patio" => Flags, "line" => Paint, "meadow" => Get("GrassRough"), _ => Get("GrassLawn"),
+            "flags" => Flags, "concrete" => Concrete, "tarmac" => Tarmac, "gravel" => Get("Gravel"), "block" => Get("BlockPaving"), "soil" => Get("Soil"), "setts" => Setts, "patio" => Flags, "line" => Paint, "meadow" => Get("GrassRough"), "binder" or "type1" or "mud" or "ruts" => Site(m), _ => Get("GrassLawn"),
         };
+        /// <summary>The ground of a building site: the road's first coarse coat, black and open and tracked with clay; crushed stone; and clay that wagons have been over.</summary>
+        static Material Site(string what)
+        {
+            string key = "site " + what; if (made.TryGetValue(key, out var m) && m != null) return m;
+            var from = Get(what switch { "binder" => "TarmacNew", "type1" => "Gravel", _ => "Soil" }); var mud = Get("Soil"); m = new Material(from) { name = key, hideFlags = global::HardGraft.Game.Made.Kept };
+            void Tone(string p, Color c) { if (m.HasProperty(p)) m.SetColor(p, m.GetColor(p) * c); }
+            if (what is "binder" or "type1") { m.SetTexture("_SecondMap", mud.GetTexture("_BaseMap")); m.SetTexture("_SecondBump", mud.GetTexture("_BumpMap")); m.SetTextureScale("_SecondMap", mud.GetTextureScale("_BaseMap")); m.SetColor("_SecondColor", mud.GetColor("_BaseColor") * (what == "binder" ? new Color(0.62f, 0.63f, 0.62f) : new Color(0.74f, 0.76f, 0.75f))); }
+            if (what == "binder") { m.SetTextureScale("_BaseMap", Vector2.one / 1.15f); Tone("_BaseColor", new Color(0.74f, 0.73f, 0.72f)); m.SetVector("_Bumps", new Vector4(2.2f, 1.2f, 0, 0)); m.SetVector("_Cover", new Vector4(0.20f, 0.10f, 0.20f, 5)); m.SetFloat("_Vary", 0.20f); m.SetVector("_Rain", new Vector4(0.50f, 0.60f, 0.16f, 0)); }
+            else if (what == "type1") { m.SetTextureScale("_BaseMap", Vector2.one / 1.5f); Tone("_BaseColor", new Color(0.66f, 0.645f, 0.62f)); m.SetFloat("_Vary", 0.30f); m.SetVector("_Bumps", new Vector4(2.0f, 1.6f, 0, 0)); m.SetVector("_Cover", new Vector4(0.30f, 0.15f, 0.25f, 4)); m.SetVector("_Rain", new Vector4(0.55f, 0.48f, 0.22f, 0)); }
+            else { Tone("_BaseColor", what == "ruts" ? new Color(0.56f, 0.57f, 0.57f) : new Color(0.72f, 0.735f, 0.73f)); m.SetTexture("_SecondMap", m.GetTexture("_BaseMap")); m.SetTexture("_SecondBump", m.GetTexture("_BumpMap")); m.SetTextureScale("_SecondMap", m.GetTextureScale("_BaseMap") * 1.63f); m.SetColor("_SecondColor", m.GetColor("_BaseColor") * new Color(0.72f, 0.74f, 0.76f)); m.SetVector("_Cover", new Vector4(0.34f, 0.1f, 0.3f, 6)); m.SetFloat("_Vary", 0.26f); m.SetVector("_Bumps", new Vector4(1.6f, 1.6f, 0, 0)); m.SetVector("_Rain", new Vector4(0.58f, 0.66f, 0.30f, 0)); if (what == "ruts") { m.SetVector("_Rows", new Vector4(0.873f, 0.488f, 2.05f, 1)); m.SetColor("_RowColor", Color.black); } }
+            return made[key] = m;
+        }
+        /// <summary>What a street that isn't finished is made of.</summary>
+        public static Material Unfinished(int kind) => Site(kind == 2 ? "type1" : "binder");
         /// <summary>Open land (Tools/Town/ground.mjs KIND).</summary>
         public static Material Land(string kind) => global::HardGraft.Game.Green.Greens.Ground(kind) ?? kind switch
         {
-            "carpark" => Tarmac, "service" or "quay" or "garages" => Get("TarmacOld"), "yard" or "game" => Concrete, "wood" or "dene" => Get("Woodland"), "field" or "common" or "railside" or "canalside" or "riverside" or "allotments" => Get("GrassRough"), "gap" or "pitch" => Get("GrassWorn"), "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
+            "site" => Site("mud"), "carpark" => Tarmac, "service" or "quay" or "garages" => Get("TarmacOld"), "yard" or "game" => Concrete, "wood" or "dene" => Get("Woodland"), "field" or "common" or "railside" or "canalside" or "riverside" or "allotments" => Get("GrassRough"), "gap" or "pitch" => Get("GrassWorn"), "alley" => Setts, "rail" => Get("Gravel"), _ => Grass,
         };
     }
 }

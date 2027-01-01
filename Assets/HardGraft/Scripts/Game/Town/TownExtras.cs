@@ -147,7 +147,7 @@ namespace HardGraft.Game.TownPlan
                     if (s.cls == TownData.Cls.BackLane) continue;
                     Vector2 At(float along, float back) => p0 + u * (edge + along) + v * (s.w / 2 + back);
                     if (s.cls == TownData.Cls.Close && end == Mouth(d, s)) Put("made.sign.nothrough", At(3.2f, 0.4f), Yaw(-u), 0.35f, "mouth of " + s.name);
-                    else if (s.mph == 20 && R(seed, 51) < 0.35f) Put("made.sign.twenty", At(3.2f, 0.4f), Yaw(-u), 0.35f, "mouth of " + s.name);
+                    else if (s.mph == 20 && !Homesteads.Raw.ContainsKey(s.id) && R(seed, 51) < 0.35f) Put("made.sign.twenty", At(3.2f, 0.4f), Yaw(-u), 0.35f, "mouth of " + s.name);
                     if (s.cls is TownData.Cls.Residential or TownData.Cls.Close)
                     {
                         if (keep.green >= 0.6f && R(seed, 53) < 0.4f) Put("made.sign.watch", At(9f, 0.35f), Yaw(-u), 0.35f, "mouth of " + s.name);

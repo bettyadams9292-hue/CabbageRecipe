@@ -19,6 +19,12 @@ Briefs of 31 Dec, whole, in `Docs/directives/`: countryside, vegetation, spatial
 **The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
+**Leeko, 1 Jan 2027 02:15 to 02:30, the new build site:** it must look still under development: finished streets, half built houses, shells, in real build order and rows, roads and pavements unfinished too. First machines and containers refused ("too low poly, dont look nothing like the ones we are generating"). The standard is now the plant workshop (`Tools/Vehicles/workshop/yard.py`, `digger.py`): same paint, glass, wear and detail as the cars. "same workflow, design and directive for everything that makes up a real new build site, all fencing, barriers, markings, street furniture, it must feel like an actual working living breathing new build site".
+  - Machines: digger, telehandler, dumper, roller. Containers: stacked cabins, store, skip, silo, toilet, generator, bowser. Edge: mesh fencing, hoarding, gates, water and chapter barriers, cones, pedestrian walkway. Signs: site board, sales flags, safety board, road signs, speed limit, plot boards, marker paint, spray marks. Street: lamp columns (some bagged, some stumps), gullies, manholes proud, ducts, kerbs bedded. Stock: bricks, blocks, trusses, timber, tiles, insulation, windows, pipes, sand, stone, spoil.
+  - Life: washing-down bay, mud on the road, tyre tracks, puddles, cones round an open trench, mixer running, radio at the cabin, lights on in the cabins on winter afternoons. People are Derek's side.
+
+**Leeko, 1 Jan 2027 02:13:** work down the stages until every one is finished, polished and tested; then go straight on to the vehicle list (stage 8) without waiting to be told. Each vehicle as worked out before, and with its customising parts as real fitted pieces: spoilers, bumpers, tinted windows, bonnets and the rest, since players will buy them for their own cars. He still gets a picture of each.
+
 **Running order, put right 31 Dec 19:30 at Leeko's request: "order it in a way that it's efficient and best fitting for world development". It replaces every earlier order. When the PC is on and he says "continue", start at stage 1 and go straight through.**
 Why this way round: faults are cleared and speed measured before anything's added; doors come before the buildings that need them; everything that moves the ground happens together, so the planting is made again once; items and furniture come before the rooms they go in; the long look at everything, by day and night, happens once, at the end.
 His words, all in `Docs/directives/`: shops-interiors-dead-ends-rebuild, world-items, enterable-and-burglary-ready, pet-shops-and-garages (all 2026-12-31). Counts are from the project's own files.
@@ -75,7 +81,8 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - [x] *Done 1 Jan (`Tools/Town/level.py`, run after `land.py`): ground dug level for 177 sites a vehicle goes into. Steps over 15 cm at the front: 110 before, 31 now, worst 58 cm; those are hard against a sloping street and want a ramp.*
 - [ ] Four main roads stop at the edge of the map: High Street West (-1500,-108), Coast Road at both ends (-1500,770 and 1420,790), Saltmere Turnpike (1420,-145). Each needs a reason to stop and something beyond it: roadworks and a diversion, a closed level crossing, a flood gate, the road running on into the distance.
 - [ ] Brack Bypass stops over the river (1288,-640): an unfinished flyover with barriers, cones and a site compound; or carry it over.
-- [ ] Enterprise Way ends in an empty field: "plots to let", kerbs and lamps laid, weeds coming through.
+- [x] *Done 1 Jan: Keelman's Reach, the estate being built (`Tools/Town/homes.py`, `Town/Homesteads.cs`, `Town/Plant.cs`, `Tools/Vehicles/workshop`). Photographed in the editor, not yet walked round in the game.* Enterprise Way ended in an empty field.
+- [ ] The well-off road (fine.*) by Crown Heights, and the village on the country side (vill.*): wasted ground, dead ends and oversized car parks first.
 - [ ] Railway: the depot line stops at (-1400,-386), 120 m short of the map edge: buffer stops, sidings, a shed, a fence. Look at both ends of the underground line, (237,-610) and (-262,-374), and where the south line leaves the map (about -1100,-700).
 - [ ] Seven back lanes and yards with no turning head: Hood Street and Blandford Street back lanes; Factory, Riverside, Alleys and Staithes yards; Park View Garages. A gate, bins, a wall, a loading bay: whatever that yard is for.
 - [ ] Look at every end from eye level. The 47 cul-de-sacs with turning heads are meant, and stay.
@@ -436,6 +443,7 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions made
+- **1 Jan, the building site.** It tells its own order: sold plots and turf at the gate, then roofs, first lifts, footings, and bare stone at the back. New roads have no old cracks in them, and the 20 mph sign isn't up yet. Nothing from the old kit is left in the world.
 - **1 Jan, the nine shops** stand where there was spare ground: a strip of verge on Fairclough Road, scrub at the foot of Staithes Road and the dead end of Staithes Yard, and two half empty car parks behind the Neon Mile. Signs in three grades (`CLIMB` in `Tools/Signs/firms.py`), lit tubes as `*neon`, a named board as `*own:`.
 - **1 Jan, shop windows.** Retail sheds, the supermarket and the filling station showed office desks. They show a shop floor by what they sell (`Estates.Store`, LitWindow sort 4), until stage 6 puts the real rooms in.
 - **1 Jan, ground.** `land-natural` keeps the land as it was; `level.py` always starts from that, so it can be run again.

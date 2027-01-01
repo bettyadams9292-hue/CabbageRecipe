@@ -163,6 +163,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Right across, where a joint underneath comes through: run over with bitumen where somebody looks after the road, open where they don't.</summary>
         void Cracks(TownData d, RectInt cell, TownData.Edge e, TownData.Street s, float a0, float a1)
         {
+            if (Homesteads.Raw.ContainsKey(s.id)) return;   // nothing laid this year has cracked yet
             float w = s.w / 2 - (s.cls == TownData.Cls.Game ? 0.85f : 0); int k = 0;
             for (float at = a0 + 6 * R(e.id, 401); at < a1 - 1; at += 7 + 9 * R(e.id * 131 + k, 403), k++)
             {

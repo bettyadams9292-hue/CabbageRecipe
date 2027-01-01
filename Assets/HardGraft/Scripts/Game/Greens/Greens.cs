@@ -68,11 +68,11 @@ namespace HardGraft.Game.Green
             d.kinds = kinds.ToArray();
             // Walls, fences and hedges. A hedge is only something to walk into here: it's plants that are seen.
             int Kind(string s) => Mathf.Max(0, Array.IndexOf(d.boundKinds, s)); var as_ = new[] { Kind("hedge"), Kind("stone"), Kind("rail"), Kind("rail") }; var bounds = new List<TownData.Bound>(d.bounds); int n = r.ReadInt32();
-            for (int i = 0; i < n; i++) { int k = r.ReadByte(); float h = r.ReadSingle(); var a = new Vector2(r.ReadSingle(), 0); a.y = r.ReadSingle(); var b = new Vector2(r.ReadSingle(), 0); b.y = r.ReadSingle(); bounds.Add(new TownData.Bound { kind = (byte)as_[Mathf.Clamp(k, 0, 3)], h = h, a = a, b = b, plot = k is 0 or 3 ? Unseen : k == 1 ? FieldWall : -1 }); }
+            for (int i = 0; i < n; i++) { int k = r.ReadByte(); float h = r.ReadSingle(); var a = new Vector2(r.ReadSingle(), 0); a.y = r.ReadSingle(); var b = new Vector2(r.ReadSingle(), 0); b.y = r.ReadSingle(); if (Homesteads.Covers(a) || Homesteads.Covers(b)) a = b = new Vector2(99999, 99999); bounds.Add(new TownData.Bound { kind = (byte)as_[Mathf.Clamp(k, 0, 3)], h = h, a = a, b = b, plot = k is 0 or 3 ? Unseen : k == 1 ? FieldWall : -1 }); }
             raw = new Raw[r.ReadInt32()];
             for (int i = 0; i < raw.Length; i++)
             {
-                var q = new Raw { kind = r.ReadByte(), x = r.ReadUInt16(), z = r.ReadUInt16(), yaw = r.ReadByte(), scale = r.ReadByte() }; r.ReadByte(); q.flags = r.ReadByte(); raw[i] = q;
+                var q = new Raw { kind = r.ReadByte(), x = r.ReadUInt16(), z = r.ReadUInt16(), yaw = r.ReadByte(), scale = r.ReadByte() }; r.ReadByte(); q.flags = r.ReadByte(); raw[i] = q; if (Homesteads.Covers(new Vector2(gx + q.x * 0.05f, gz + q.z * 0.05f))) continue;
                 long key = Key(Mathf.FloorToInt((gx + q.x * 0.05f) / Cells.Size), Mathf.FloorToInt((gz + q.z * 0.05f) / Cells.Size)); if (!byCell.TryGetValue(key, out var l)) byCell[key] = l = new List<int>(); l.Add(i);
             }
             var away = new Vector2(99999, 99999); for (int k = r.ReadInt32(); k > 0; k--) { int i = r.ReadInt32(); if (i >= 0 && i < d.items.Length) d.items[i].p = away; }
