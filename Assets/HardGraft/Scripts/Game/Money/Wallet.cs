@@ -89,7 +89,7 @@ namespace HardGraft.Game.Money
             if (S.bank != null) GameSession.Bank += n; else GameSession.Cash += n;
             GameSession.Notify();
         }
-        public static bool InHouse => GameSession.Area == "home" || GameSession.Area == "basement";
+        public static bool InHouse => GameSession.Area is "home" or "basement" or "attic";
         public static int ToTin(double amount)
         {
             int n = (int)Math.Min(Math.Floor(amount), GameSession.Cash);

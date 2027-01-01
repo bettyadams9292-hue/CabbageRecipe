@@ -373,7 +373,7 @@ namespace HardGraft.Game.Areas
             if (tripArea != null && tripArea != lv.id) GameSession.Tick();
             GameSession.EnterDistrict(lv.district);
             tripArea = lv.id;
-            GameSession.InHouse = lv.id == "home" || lv.id == "basement";
+            GameSession.InHouse = lv.id is "home" or "basement" or "attic";
             GameSession.Area = lv.id;
             GameSession.AreaName = lv.name;
             GameSession.District = lv.district;

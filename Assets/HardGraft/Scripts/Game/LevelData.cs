@@ -103,6 +103,12 @@ namespace HardGraft.Game
             if (Resources.Load<TextAsset>("Data/public_plans") is TextAsset places) { Houses ??= new JObject(); foreach (var kv in JObject.Parse(places.text)) Houses[kv.Key] = kv.Value; }
             Dress("home", null);
             if (Houses != null) foreach (var kv in Houses) if (kv.Key != "home" && Levels.ContainsKey(kv.Key)) Dress(kv.Key, null);
+            // The loft over the house, its ladder, and what else is in the basement (Resources/Data/loft.json).
+            if (Resources.Load<TextAsset>("Data/loft") is TextAsset loft)
+            {
+                var more = JObject.Parse(loft.text); foreach (var kv in (JObject)more["levels"]) { var lv = ((JObject)kv.Value).ToObject<Level>(ser); lv.raw = (JObject)kv.Value; Levels[kv.Key] = lv; }
+                foreach (var kv in (JObject)more["add"]) { if (!Levels.TryGetValue(kv.Key, out var was)) continue; var o = (JObject)was.raw.DeepClone(); foreach (var part in (JObject)kv.Value) { if (!(o[part.Key] is JArray l)) o[part.Key] = l = new JArray(); foreach (var q in (JArray)part.Value) l.Add(q.DeepClone()); } var lv = o.ToObject<Level>(ser); lv.raw = o; Levels[kv.Key] = lv; }
+            }
             Profiles = root["districts"].ToObject<Dictionary<string, StreetProfile>>(ser);
             Strip = root["strip"].ToObject<List<string>>();
             SideStreets = (JObject)root["sideStreets"];

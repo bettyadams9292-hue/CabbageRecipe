@@ -85,3 +85,4 @@ Two to a trade, signs in `Tools/Signs/firms.py`: Why Aye Joinery, R. Dodds & Son
 
 - **Waste (1 January 2027):** the trade bins are Knacker & Sons, Brack; wheelie bins say Brack Council.
 - **Alarm firms (1 January 2027):** Nebby Security ("We see owt"), Canny Lock, Howay Safe, and Dinger (gone bust; only the old boxes are left).
+- **On machines and fittings indoors (1 January 2027):** Hefty (lifts and hoists), Gripper (tools and clamps), Heidleborough (printing presses), Suds & Change (launderette), Glowarm (boilers), Mended While You Wait (phone repairs).

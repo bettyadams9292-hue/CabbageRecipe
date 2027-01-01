@@ -31,7 +31,7 @@ namespace HardGraft.Game.Core
         public override void Boot() { modKey = Needs.needsModifierKey(GameSession.Data.needs); Feed(); }
         public override void NewGame() { warned.Clear(); modKey = ""; }
 
-        bool Home => GameSession.Area == "home" || GameSession.Area == "basement";
+        bool Home => GameSession.Area is "home" or "basement" or "attic";
 
         /// <summary>A fight on, or someone against you within six metres (house.ts tickNeeds' "fighting").</summary>
         bool Fighting

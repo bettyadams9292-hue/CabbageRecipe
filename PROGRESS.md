@@ -19,6 +19,28 @@ Briefs of 31 Dec, whole, in `Docs/directives/`: countryside, vegetation, spatial
 **The look is set:** `Docs/AESTHETIC_DIRECTIVE.md` (approved 31 Dec 02:51). Hold everything against it.
 
 ## Next step
+**STOPPED HERE, 1 January 2027, 21:45, at Leeko's request (usage run out). Start from this list next time he says continue. The eight stages are unchanged: this is stage 6, nearly done, then 7, then 8.**
+Saved on his PC only, nothing uploaded. Everything below "Done" is in the project and compiles.
+
+*Left in stage 6 (insides):*
+- [ ] **Unity froze at 21:37** in the last play test, just after the supermarket's door had been walked through and shut. The loop breaker stopped the game inside the pedestrians' step-round-things code (`CivilianBrain.planDetour`, old code, not changed today), and Unity never came back. Not known whether that code was the cause or only where it happened to be. It had not happened in the other five runs today. Find out first: run the doors test with `home-` in `Logs/recovery/only.txt`, and watch for it in ordinary play.
+- [ ] Finish that run: council, modern, villa, Edwardian and Victorian homes all passed (in, searched, up and down the stairs, out); the supermarket's last steps and any homes after it were not reached.
+- [ ] **Speed and memory test, whole map tour: due at the end of stage 6, NOT run.** Compare with 1 Jan 04:57: 76 frames a second on average, slowest 52.
+- [ ] Butchers' back door (model 1qjlcx68, plots 931, 4319, 4415) blocked by the counter.
+- [ ] Narrow flats (ns246, ns247) have no bed.
+- [ ] Inside doors: shutting one has not been tried in the running game, only built.
+- [ ] Searching: safes stay shut; big things (tellies, bikes, tools) can't be taken, the game has no items for them; nobody notices you doing it.
+- [ ] Pubs: hiring teammates isn't wired to the 28 open pubs. Hardware shops: nothing can be bought or used yet.
+- [ ] Supermarket tills and front still thin. Home wall pictures still to come. Alarm box missing where a house has no clear wall for it.
+- [ ] Gym, jeweller and tattoo parlour are fitted out but no town plot is one yet. Write the list of which shops open.
+- [ ] Fire station and bus depot floors are empty until stage 8 gives them engines and buses.
+- [ ] Old objects not remade yet: yard trailer and cabin, concrete planter (axej90cx), stone benches (zgd1clbw, hdig1uy1), noticeboard (rwouytxx), pergola (v7gkrdxs), basketball courts (pwr3fxs2), old garages ns013 and ns014 inside, market stall and skip on fight streets.
+- [ ] Picture of a fight street with the remade bins: not taken yet.
+
+*Small things left from earlier stages:* 14 stiles can be walked through; brown patch near (1205,-406); parking lines near the Neon Mile garage; pub carpets; grounds of pub.f; Neon Mile and Hale House slow on the first lap; the five `customizer_base` models; stage 5's report.
+
+*Then:* **stage 7**, the whole world district by district, Home Estate first, by day, dusk, night and rain, pictures of each. **Stage 8**, the vehicles with all their customising parts (spoilers, bumpers, tinted windows, bonnets and the rest), a picture of each to Leeko.
+
 **Leeko, 1 Jan 2027, 11:56 to 13:57 (all part of stage 6 unless it says otherwise):**
 - **A pub open in every district**, because teammates are hired in pubs. *Made and standing: 28, all with doors, a bar room and a cellar. Twelve buildings in five sorts, own name, own painted sign, wallpaper and carpet that differ. Hiring itself isn't wired to them: that's the original game's pub screen, still to join up.*
 - **A hardware chain, SPANNERS**: tools, bolt cutters, mowers, the things a shed has, later used for getting into sheds, for burglary and for mowing the garden. *Three shops made and standing (Home Estate, Trading Estate, by the Neon Mile). Buying and using the tools: not made.*
@@ -159,13 +181,13 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - Now: 21 public places and 21 homes.
 - [ ] In this order, quickest win first, each kind walked into in the running game before the next is started:
   1. [x] *1 Jan: six sorts of owner (`Outhouses.cs`), walked into in the running game.* Sheds and lock-ups: small rooms, everywhere at once.
-  2. *1 Jan: working for every house type that opens, not just one (`Homes.cs`, `Layout.cs`, `Furnished`): rooms, stairs, upstairs, inside doors, furnished by who lives there, how well off and how well kept, different in each new game. `Doorways.LookIn` is on. Still to do: the narrow flats (ns246, ns247) have no bathroom; the inside doors don't shut; searching isn't wired up.* One home, complete, as the pattern: shown to Leeko before the rest are made. Then homes by age and money: pit row, terrace, council, flat, villa.
+  2. *1 Jan: working for every house type that opens, not just one (`Homes.cs`, `Layout.cs`, `Furnished`): rooms, stairs, upstairs, inside doors, furnished by who lives there, how well off and how well kept, different in each new game. `Doorways.LookIn` is on. The narrow flats, inside doors and searching: done the same evening.* One home, complete, as the pattern: shown to Leeko before the rest are made. Then homes by age and money: pit row, terrace, council, flat, villa.
   3. *1 Jan: every kind the street shops come in is fitted out (`Shops.cs`): corner shop, off-licence, pound shop, chemist, bakery, butcher, greengrocer, cafe, kebab, pizza, chip shop, launderette, barber, hardware, pets, phones and pawn, estate agent, bookies, furniture, to let; gym, jeweller and tattoo written but none stands on a town plot yet. 269 open: all the food and corner shops, half the rest (`Shops.Share`). Not opened: clothes (Derek's), cards, opticians, florists, nails, tailors, pubs on corners.* One corner shop, complete, shown to Leeko. Then the food shops.
   4. The nine new shops, three interiors each kind, climbing from rough to superstore like their fronts.
   5. The original game's shops and the 21 places there are now, brought up to the same standard.
-  6. Works units, offices, public buildings. *Done 1 Jan (parish church shut); walk-in test still to do.*
+  6. Works units, offices, public buildings. *Done 1 Jan (parish church shut), walked into in the running game.*
 - [ ] A furniture set of its own for each trade that can be walked into. Floor plans that fit the outside: stock rooms and toilets, stairs where there's an upstairs.
-- [ ] **Basement:** at home. In the game now as a plain room at 14 Tanner Road. **Attic:** there isn't one in either game: it needs a room, a hatch and ladder, sloping roof, joists and insulation. Same pieces fit both; low headroom decides what goes up there.
+- [x] *Done 1 Jan, both walked into in the running game.* **Basement:** at home. In the game now as a plain room at 14 Tanner Road. **Attic:** there isn't one in either game: it needs a room, a hatch and ladder, sloping roof, joists and insulation. Same pieces fit both; low headroom decides what goes up there.
 - The growing itself (placing, planting, harvesting) is a game system and Derek's. The pieces are made ready for it.
 - [ ] **Before interiors count as done, walk into five in the running game:** a shed, a house, a shop, a garage and one other business. In and out, doors in the right place, no gaps, right size, lit, nothing to get stuck on, searchable places sensible, speed in the street unchanged. This is one of the few things that does need the game running.
 
@@ -188,6 +210,7 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 - `.gitattributes`: line endings for the double-click files and scripts. Nothing else.
 - 31 Dec: `Assets/Settings/PC_RPAsset.asset` and `PC_Renderer.asset` (shadow distance and map, HDR grading, softer SSAO); `Scripts/Game/CameraRig.cs` (indoors only).
 - 31 Dec, 12:30 to 14:15: `Scripts/Game/BrackWorld.cs`, `HGAssetLibrary.cs`, `HGModelRef.cs` (streets laid in pieces, lighter models). `Brack.unity`, `levels.json`, `town.bytes`, `GameSession.cs`, `Hud.cs`, project settings: not touched.
+- 1 Jan: `LevelData.cs` (reads `loft.json`), `Areas/AreaRuntime.cs`, `Money/Wallet.cs`, `Core/ConditionSystem.cs` (one line each: the loft is home).
 
 ## Development log
 
@@ -458,7 +481,14 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 - **17:20. Door gaps.** French doors, shop pairs and single shop doors now meet at the middle and the sill, with a cover bead and a weather bar on the French ones.
 - **17:20. Old library objects remade** (`Tools/Vehicles/workshop/street.py`, mapped in `World/renewed.txt`, drawn through `Renewed.For`): bins, airers, swings, picnic tables, pallets, barbecues, grit bins, trade bins, benches, litter bins, drums, tyres, crates, rubbish bags, playground kit, and everything in the works yards (`made.yard.*`). The old ones are still there: take a line out of `renewed.txt` to get one back.
 - **20:55. Every trade has a shop.** New fittings in `Tools/Vehicles/workshop/counters.py` and `counters2.py`: baker's counter, dryers, phone cases, butcher's rail, estate agent's wall, then dry cleaner, optician, cards and gifts, nail bar, travel agent, florist (the town's own flowers) and a dentist (seen through the window only). Half of each open, as with the rest (`Shops.Share`). Clothes and sports shops are still pictures: clothing is Derek's.
-- **Later on 1 Jan. Works units and public buildings have insides.** `Town/Works.cs` fits all 152 works units by trade (16 trades, `machines.py`, 39 machines). `Town/Halls.cs` fits the five retail sheds (car parts, carpets, garden, settees, pound shop), banks, chapel, social club, library, fire station, bus depot, both schools, health centre, petrol station shop and offices (`halls.py`, 25 fittings). Each has its own ceiling height, walls and floor, and its doors open. Rooms take numbers from 330. The parish church stays shut: its only room is the tower. The fire station and depot floors are left clear for the engines and buses, which come with stage 8. Checked in the editor by `Check every shop inside`; not yet walked in the running game.
+- **Later on 1 Jan. Works units and public buildings have insides.** `Town/Works.cs` fits all 152 works units by trade (16 trades, `machines.py`, 39 machines). `Town/Halls.cs` fits the five retail sheds (car parts, carpets, garden, settees, pound shop), banks, chapel, social club, library, fire station, bus depot, both schools, health centre, petrol station shop and offices (`halls.py`, 25 fittings). Each has its own ceiling height, walls and floor, and its doors open. Rooms take numbers from 330. The parish church stays shut: its only room is the tower. The fire station and depot floors are left clear for the engines and buses, which come with stage 8. Rooms of one building lead into each other (`Halls.Ways`, cut through the brickwork in `public.py`). Every kind walked into, through and out of in the running game.
+- **The two leaves of a pair of doors are one opening** (`Rooms.cs`): the white post between them on public buildings has gone, and a bead covers the line where they meet.
+- **Windows one above another were each plastered over by the other.** Put right in `Rooms.cs`; it showed in the fire station.
+- **The loft (`Interiors/AtticBuilder.cs`, `Resources/Data/loft.json`, models in `Tools/Vehicles/workshop/loft.py`).** Area `attic`: up a ladder from the landing at 14 Tanner Road. Counts as being at home. The middle is clear for growing; nothing can be grown there yet, that's the growing system. The basement has a boiler, freezer, workbench, chair, locker and boxes as well.
+- **Searching (`Town/Rummage.cs`).** In homes, sheds, lock-ups, works units and public buildings, not in shops. Uses the original loot tables (`drawers`, `cupboard`, `wardrobe_loot`, `locker`, `crate`, `bin`) and the game's own pockets and save; how much there is goes by who lives there. Small things lying about can be taken if the game has an item for them. Tellies, bikes and other big things can't be taken yet: the game has no items for them. Safes stay shut. Nobody notices you at it yet: that's police and people.
+- **Inside doors swing and shut**, and are solid when shut.
+- **Narrow one-floor flats (ns246, ns247) have a bathroom** and a passage past it. There's no room left for a bed: the settee has to do.
+- **Gave up for now: the back door of three butchers** (model 1qjlcx68, plots 931, 4319, 4415) is blocked by the counter. Tried twice.
 - **20:30. What's behind a shut shop's glass is now our own shop**, photographed in Unity (*Audit > Photograph the shop windows*, then `Tools/Shops/sheets.py`). Run both again after changing the fittings.
 - **19:10. Fight streets use the remade bins, skips, crates and so on** (`HGAssetLibrary.Spawn` asks `Renewed.For`).
 - **18:45. The rest of the street furniture remade** (`street.py` K3): bus shelters and stops, bollards, guard and knee rails, cycle stands, cabinets, poster panels, telegraph poles, sign posts, A-boards, road barriers, planters, trolleys. `TownKit.Make` keeps the pictures (posters, timetables, sign faces) and swaps what they're on. Every pub has a proper chalkboard (`World/pubboards.txt`, last row of `ShopBoards.png`).
