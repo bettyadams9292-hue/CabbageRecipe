@@ -120,6 +120,7 @@ namespace HardGraft.Game.TownPlan
                 else if (s.cls == TownData.Cls.Main || s.cls == TownData.Cls.Avenue)
                 {
                     // The edge of the map: closed for works, right across both pavements.
+                    if (Homesteads.Stands.Exists(q => (q.p - n.p).sqrMagnitude < 9)) continue;   // shut properly already (homes.py, ends)
                     float half = s.Half; int m = Mathf.CeilToInt(2 * half / 2.5f); for (int k = 0; k < m; k++) Put("made.barrier", n.p - u * 3 + v * (-half + (k + 0.5f) * 2 * half / m), Yaw(-u), 0.1f, "edge of town");
                     Put("made.sign.closed", n.p - u * 4.2f + v * (s.w / 2 - 0.8f), Yaw(-u), 0.3f, "edge of town"); for (int k = -1; k <= 1; k++) Put("jp5cdofe", n.p - u * 6.5f + v * (k * 2.2f), 0, 0.3f, "edge of town");
                 }

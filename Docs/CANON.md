@@ -63,3 +63,8 @@ Two to a trade, signs in `Tools/Signs/firms.py`: Why Aye Joinery, R. Dodds & Son
 ## Building sites
 - **Belter Homes**, the house builder: deep green, cream and coral, two gables with a low sun behind them. Its estate by the canal is **Keelman's Reach** (Ironbridge Fields): Keelman Drive and Puddler Close. Lines: "Howay home.", "Your street, but finished."
 - **HOWK**, plant maker, yellow with a red tooth: HX130 digger, HT 14-40 telehandler, HD 6T dumper. Hired from **Borrowed & Blue**. Skips by **Skip to My Loo**, insulation by **Warm & Bairn**.
+
+## Places added 1 January 2027
+- **Nether Brack**, a village off the Coast Road: Front Lane, Green Row, a chapel, a green with a stone cross. Its pub is **The Canny Ewe**.
+- **Otter Bank**, a private road off Lock Road.
+- **Brack Council** does the roads: navy, white and yellow, a bridge over two waves. Its dates are always crossed out.

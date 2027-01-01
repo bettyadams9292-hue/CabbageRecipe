@@ -840,7 +840,8 @@ if '--nomap' not in sys.argv:
         if r > 5:
             for _ in range(int(3 + r * .5)): q, w_ = rm.random() * 6.283, r * .62 * math.sqrt(rm.random()); e_ = r * rm.uniform(.13, .26); X, Y = cx - r * .2 + math.cos(q) * w_, cz - r * .16 + math.sin(q) * w_; D.ellipse([X - e_, Y - e_, X + e_, Y + e_], fill=f_(rm.uniform(.98, 1.26)))
     I.save('/tmp/greens_big.png') if '--big' in sys.argv else None
-    U_ = I.transpose(Image.FLIP_TOP_BOTTOM); U_.resize((gw * 2, gh * 2), Image.LANCZOS).save(os.path.join(OUT, 'map.png'))
-    def crop(name, x, z, w=300, h=200): cx, cz = (x - gx) * Z_, (gz + gh - z) * Z_; U_.crop((int(cx - w * Z_ / 2), int(cz - h * Z_ / 2), int(cx + w * Z_ / 2), int(cz + h * Z_ / 2))).save(os.path.join(OUT, f'crop.{name}.png'))
+    MAPS = args[0] if args else __import__('tempfile').gettempdir()   # never among the game's own files
+    U_ = I.transpose(Image.FLIP_TOP_BOTTOM); U_.resize((gw * 2, gh * 2), Image.LANCZOS).save(os.path.join(MAPS, 'map.png'))
+    def crop(name, x, z, w=300, h=200): cx, cz = (x - gx) * Z_, (gz + gh - z) * Z_; U_.crop((int(cx - w * Z_ / 2), int(cz - h * Z_ / 2), int(cx + w * Z_ / 2), int(cz + h * Z_ / 2))).save(os.path.join(MAPS, f'crop.{name}.png'))
     for n, x, z, w, h in [('west', -1300, -330, 480, 400), ('northwest', -1330, 640, 440, 400), ('dene', -930, 330, 420, 420), ('park', 590, 230, 420, 340), ('estate', 230, 330, 420, 340), ('hollins', -760, 470, 420, 340), ('east', 1350, 150, 200, 420), ('north', -500, 830, 560, 140), ('ings', 960, 620, 420, 340), ('heap', 1200, 260, 260, 360), ('farm', *(FARMS[0][1:3] if FARMS else (0, 0)), 260, 200), ('west2', -1300, 0, 440, 260)]: crop(n, x, z, w, h)
     say('map drawn')

@@ -12,7 +12,7 @@ for g in ('gelasio', 'crimsontext', 'cardo'):
     c = [f for f in os.listdir(G + g) if 'Italic' in f and 'Semi' not in f and 'Medium' not in f]
     if c and 'bitter' in SERIF: SERIF = G + g + '/' + ([f for f in c if 'Bold' in f] or c)[0]
 F = lambda p, s: ImageFont.truetype(p, int(s * K)); GREEN, DEEP, CREAM, CORAL, GOLD, INK = (18, 62, 50), (11, 42, 34), (241, 235, 219), (224, 92, 62), (233, 178, 92), (24, 28, 27)
-BOX = dict(hoarda=(0, 0, 2048, 617), hoardb=(0, 617, 2048, 1234), sales=(0, 1234, 1024, 1917), plan=(1024, 1234, 2048, 1917), safety=(0, 2048, 1024, 3072), deliver=(1024, 2048, 2048, 2560), heid=(1024, 2560, 2048, 3072), walk=(0, 3072, 1024, 3584), ten=(1024, 3072, 1536, 3584), works=(1536, 3072, 2048, 3512))
+BOX = dict(closed=(0, 3584, 512, 3840), divert=(512, 3584, 1024, 3840), w_hsw=(1024, 3584, 1536, 3840), w_cw=(1536, 3584, 2048, 3840), w_ce=(0, 3840, 512, 4096), w_tp=(512, 3840, 1024, 4096), w_by=(1024, 3840, 1536, 4096), ahead=(1536, 3840, 2048, 4096), hoarda=(0, 0, 2048, 617), hoardb=(0, 617, 2048, 1234), sales=(0, 1234, 1024, 1917), plan=(1024, 1234, 2048, 1917), safety=(0, 2048, 1024, 3072), deliver=(1024, 2048, 2048, 2560), heid=(1024, 2560, 2048, 3072), walk=(0, 3072, 1024, 3584), ten=(1024, 3072, 1536, 3584), works=(1536, 3072, 2048, 3512))
 class C:
     def __init__(s, n, bg): x0, y0, x1, y1 = BOX[n]; s.n = n; s.w, s.h = x1 - x0, y1 - y0; s.im = Image.new('RGBA', (s.w * K, s.h * K), tuple(bg) + (255,)); s.d = ImageDraw.Draw(s.im)
     def t(s, x, y, t, p, size, c, a='ls', track=0):
@@ -99,9 +99,27 @@ def walk():
 def ten(): c = C('ten', (120, 122, 120)); c.r(0, 0, 512, 512, (236, 236, 232), 40); c.e(256, 256, 244, RED); c.e(256, 256, 182, WH); c.t(256, 342, '10', mont(800), 236, BK, 'ms', -10); return c
 def works():
     c = C('works', (110, 112, 110)); c.p([(256, 2), (510, 438), (2, 438)], RED); c.p([(256, 84), (436, 396), (76, 396)], WH); x, y = 226, 200; c.e(x, y, 19, BK); c.l([(x - 4, y + 32), (x - 20, y + 92)], BK, 33); c.l([(x - 20, y + 92), (x + 14, y + 128), (x + 6, y + 176)], BK, 21); c.l([(x - 22, y + 92), (x - 48, y + 134), (x - 78, y + 176)], BK, 21); c.l([(x, y + 32), (x + 42, y + 62), (x + 74, y + 72)], BK, 14); c.l([(x + 20, y + 40), (x + 126, y + 152)], BK, 8); c.d.pieslice(((x + 84) * K, (y + 122) * K, (x + 184) * K, (y + 244) * K), 180, 360, fill=BK); return c
+NAVY, SKY = (20, 38, 74), (120, 190, 226)
+def closed(): c = C('closed', RED); c.r(5, 5, 507, 251, RED, 14, WH, 6); c.t(256, 118, 'ROAD', mont(800), 96, WH, 'ms', 2); c.t(256, 214, 'CLOSED', mont(800), 96, WH, 'ms', 2); return c
+def ahead(): c = C('ahead', RED); c.r(5, 5, 507, 251, RED, 14, WH, 6); c.t(256, 88, 'ROAD', mont(800), 66, WH, 'ms', 2); c.t(256, 158, 'AHEAD', mont(800), 66, WH, 'ms', 2); c.t(256, 224, 'CLOSED', mont(800), 62, WH, 'ms', 2); return c
+def divert(): c = C('divert', YEL); c.r(5, 5, 507, 251, YEL, 14, BK, 6); c.t(256, 92, 'Diversion', mont(800), 78, BK, 'ms'); arrow(c, 176, 172, 130, BK); c.r(120, 156, 190, 188, BK); return c
+def crest(c, x, y, s):
+    """the council's mark: a bridge over two waves, in a shield"""
+    c.p([(x, y), (x + s, y), (x + s, y + .62 * s), (x + .5 * s, y + 1.12 * s), (x, y + .62 * s)], WH); c.d.arc(((x + .14 * s) * K, (y + .20 * s) * K, (x + .86 * s) * K, (y + .92 * s) * K), 180, 360, fill=NAVY, width=int(.09 * s * K)); c.r(x + .08 * s, y + .48 * s, x + .92 * s, y + .55 * s, NAVY); [c.r(x + q * s, y + h * s, x + (q + .035) * s, y + .5 * s, NAVY) for q, h in ((.32, .28), (.48, .24), (.64, .28))]
+    for k in (0, 1): c.l([(x + (.20 + .1 * k + t * (.60 - .2 * k)) * s, y + (.67 + .13 * k + .025 * math.sin(t * 14)) * s) for t in np.linspace(0, 1, 24)], SKY, .05 * s)
+def job(n, road, what, when, line, struck=()):
+    """who's dug it up, what for, and how long they said"""
+    c = C(n, WH); c.r(0, 0, 512, 62, NAVY); crest(c, 14, 7, 40); c.t(66, 29, 'Brack Council', mont(800), 23, WH); c.t(66, 50, 'Highways', mont(600), 17, SKY); c.t(498, 40, road, mont(700), 18, WH, 'rs'); c.t(20, 118, what, mont(800), 42, NAVY); x = 20 + c.t(20, 160, when, mont(600), 25, BK) + 12
+    for i, t in enumerate(struck): w = c.t(x, 160, t, mont(700), 25, BK if i == len(struck) - 1 else (120, 124, 130)); (c.l([(x - 4, 153), (x + w + 4, 149)], RED, 4) if i < len(struck) - 1 else None); x += w + 14
+    c.r(0, 186, 512, 256, YEL); c.t(20, 229, line, mont(700), 21, BK); return c
+def w_hsw(): return job('w_hsw', 'High Street West', 'New gas main', 'Finished by', 'Sorry for the bother. Bins as normal.', ('Easter', 'summer', 'Easter'))
+def w_cw(): return job('w_cw', 'Coast Road', 'Resurfacing', 'For', 'Smooth as owt when it’s done.', ('6 days', '6 weeks', '6 months'))
+def w_ce(): return job('w_ce', 'Coast Road', 'Burst culvert', 'Open again', 'We’ve found where the water goes.', ('Monday', 'soon'))
+def w_tp(): return job('w_tp', 'Saltmere Turnpike', 'Road widening', 'Ready', 'One more lane should sort it.', ('2023', '2025', '2028'))
+def w_by(): return job('w_by', 'Brack Bypass', 'New river bridge', 'Opens', 'Half a bridge is better than none.', ('2019', '2022', '2026', '2030'))
 def sheet(path='/tmp/site_art.png'):
     S = Image.new('RGB', (W, H), (128, 128, 128))
-    for f in (hoarda, hoardb, sales, plan, safety, deliver, heid, walk, ten, works): c = f(); S.paste(c.end().convert('RGB'), BOX[c.n][:2])
+    for f in (hoarda, hoardb, sales, plan, safety, deliver, heid, walk, ten, works, closed, ahead, divert, w_hsw, w_cw, w_ce, w_tp, w_by): c = f(); S.paste(c.end().convert('RGB'), BOX[c.n][:2])
     S.save(path); return path
 def uv(n): x0, y0, x1, y1 = BOX[n]; return (x0 / W, 1 - y1 / H, x1 / W, 1 - y0 / H)
 if __name__ == '__main__': sheet()

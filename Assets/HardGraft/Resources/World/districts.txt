@@ -22,3 +22,4 @@ Hale House|5|5
 Ashby Moor|2|3
 Northgate|3|4
 Kingsbarrow|4|4
+Nether Brack|4|4

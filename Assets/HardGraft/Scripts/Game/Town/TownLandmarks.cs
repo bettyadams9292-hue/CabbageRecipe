@@ -295,7 +295,7 @@ namespace HardGraft.Game.TownPlan
         void Gatepost()
         {
             var s = Ashlar; m.Box(s, 0, -0.5f, 0, 0.62f, 0.82f, 0.62f); m.Box(s, 0, 0.32f, 0, 0.52f, 1.66f, 0.52f); foreach (float y in new[] { 0.72f, 1.16f, 1.60f }) m.Box(s, 0, y, 0, 0.545f, 0.10f, 0.545f); m.Box(s, 0, 1.98f, 0, 0.66f, 0.09f, 0.66f); m.Box(s, 0, 2.07f, 0, 0.56f, 0.07f, 0.56f); m.Taper(s, 0, 2.14f, 0, 0.44f, 0.44f, 0.20f, 0.20f, 0.10f); m.Lathe(s, 0, 0, 0, 24, 0.09f, 2.22f, 0.085f, 2.27f, 0.15f, 2.32f, 0.205f, 2.41f, 0.22f, 2.51f, 0.205f, 2.61f, 0.15f, 2.70f, 0.06f, 2.745f, 0, 2.75f);
-            m.Box(Paint(Black), 0, 1.30f, 0.262f, 0.40f, 0.24f, 0.022f); Text("serif", "HALE", 0, 1.45f, 0.274f, 0.085f, 0.006f, 0.34f, Gold, 0, false, 0.12f); Text("plain", "Private road", 0, 1.35f, 0.274f, 0.034f, 0.004f, 0.34f, White, 0, true); Solid("gatepost", 0, 0, 0, 0.62f, 2.7f, 0.62f);
+            m.Box(Paint(Black), 0, 1.30f, 0.262f, 0.40f, 0.24f, 0.022f); Text("serif", "HALE HOUSE", 0, 1.45f, 0.274f, 0.052f, 0.006f, 0.34f, Gold, 0, false, 0.12f); Text("plain", "Private road", 0, 1.35f, 0.274f, 0.034f, 0.004f, 0.34f, White, 0, true); Solid("gatepost", 0, 0, 0, 0.62f, 2.7f, 0.62f);
         }
 
         /// <summary>A village sign on an oak post: a board in an oak frame, and over it an iron crown, or a five-barred gate.</summary>

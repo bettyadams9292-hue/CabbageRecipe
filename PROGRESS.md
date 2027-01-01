@@ -79,16 +79,19 @@ All made with doors that open. Work out the floor plan while each is drawn, so t
 Everything that moves land, together: then `Tools/Town/greens.py` is run once, not after each job.
 - [x] *Done 1 Jan.* Stand the new shops and works units in their places, with yards, parking and a way in.
 - [x] *Done 1 Jan (`Tools/Town/level.py`, run after `land.py`): ground dug level for 177 sites a vehicle goes into. Steps over 15 cm at the front: 110 before, 31 now, worst 58 cm; those are hard against a sloping street and want a ramp.*
-- [ ] Four main roads stop at the edge of the map: High Street West (-1500,-108), Coast Road at both ends (-1500,770 and 1420,790), Saltmere Turnpike (1420,-145). Each needs a reason to stop and something beyond it: roadworks and a diversion, a closed level crossing, a flood gate, the road running on into the distance.
-- [ ] Brack Bypass stops over the river (1288,-640): an unfinished flyover with barriers, cones and a site compound; or carry it over.
+- [x] *Done 1 Jan: each shut for its own reason, with Brack Council's boards (`homes.py`, `ends`).* Four main roads stop at the edge of the map: High Street West (-1500,-108), Coast Road at both ends (-1500,770 and 1420,790), Saltmere Turnpike (1420,-145). Each needs a reason to stop and something beyond it: roadworks and a diversion, a closed level crossing, a flood gate, the road running on into the distance.
+- [x] *Done 1 Jan: half a bridge, fenced, "opens 2030".* Brack Bypass stops over the river (1288,-640): an unfinished flyover with barriers, cones and a site compound; or carry it over.
 - [x] *Done 1 Jan: Keelman's Reach, the estate being built (`Tools/Town/homes.py`, `Town/Homesteads.cs`, `Town/Plant.cs`, `Tools/Vehicles/workshop`). Photographed in the editor, not yet walked round in the game.* Enterprise Way ended in an empty field.
-- [ ] The well-off road (fine.*) by Crown Heights, and the village on the country side (vill.*): wasted ground, dead ends and oversized car parks first.
-- [ ] Railway: the depot line stops at (-1400,-386), 120 m short of the map edge: buffer stops, sidings, a shed, a fence. Look at both ends of the underground line, (237,-610) and (-262,-374), and where the south line leaves the map (about -1100,-700).
-- [ ] Seven back lanes and yards with no turning head: Hood Street and Blandford Street back lanes; Factory, Riverside, Alleys and Staithes yards; Park View Garages. A gate, bins, a wall, a loading bay: whatever that yard is for.
+- [x] *Done 1 Jan, photographed.* **Otter Bank**, a private road through the trees past the dead end of Lock Road (two big houses; the canal left no room for more). **Nether Brack**, the village off the Coast Road: Front Lane, Green Row, 14 homes, a chapel, a green with its cross, the Canny Ewe. Ironbridge Fields' gaps were filled by Keelman's Reach.
+- [x] *Done 1 Jan: buffer stops; the other ends run underground or over the river bridge, and look right.* Railway: the depot line stops at (-1400,-386), 120 m short of the map edge: buffer stops, sidings, a shed, a fence. Look at both ends of the underground line, (237,-610) and (-262,-374), and where the south line leaves the map (about -1100,-700).
+- [x] *Looked at 1 Jan: five run into car parks, garages or yards laid since; Hood Street's and Blandford Street's end in bollards on the green, as they should.* Seven back lanes and yards with no turning head: Hood Street and Blandford Street back lanes; Factory, Riverside, Alleys and Staithes yards; Park View Garages. A gate, bins, a wall, a loading bay: whatever that yard is for.
 - [ ] Look at every end from eye level. The 47 cul-de-sacs with turning heads are meant, and stay.
-- [ ] The old "Hale" names in the world: `Resources/World/brack.json`, `Imported/Areas/hq/level.json`, shop signs. The boss is Micky W.
-- [ ] `python3 Tools/Town/layout.py check`, then the planting made again, once.
+- [x] *1 Jan: Hale House stays as the name of an old house and its district; the gatepost says so. "Victor Hale" as the boss is in `levels.json`, `bosses.json`, `people.json`: Derek's side.* The old "Hale" names in the world: `Resources/World/brack.json`, `Imported/Areas/hq/level.json`, shop signs. The boss is Micky W.
+- [x] *Done 1 Jan.* `python3 Tools/Town/layout.py check`, then the planting made again, once.
 - [ ] Walk-up check of all the new buildings. **The outside of the world is then finished.**
+
+- [x] *1 Jan: a concrete ramp, solid, at every shutter or garage door left above the ground (`TownFootings.Ramps`).* 31 yards still had a step.
+- [ ] **The forty old level streets** (Hale House, The High Street, Saltmere Quay, Kingsbarrow Plaza and the rest; class Game). In the game `Streets/StreetBuilder.cs` lines them with early library buildings, melted and out of keeping. The editor's pictures don't show them. They need fronts from the rebuilt buildings: take these first in stage 7.
 
 ### Stage 5. Everything you can buy, own or see on a shelf
 (Whole brief: `Docs/directives/world-items-2026-12-31.txt`, Leeko 17:01)
@@ -443,6 +446,7 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions made
+- **1 Jan, where things went.** The village is on the field south of the Coast Road, west of West Lane North; nobody's street was moved for it. Names made up: Nether Brack, Front Lane, Green Row, Otter Bank, the Canny Ewe, Brack Council Highways.
 - **1 Jan, the building site.** It tells its own order: sold plots and turf at the gate, then roofs, first lifts, footings, and bare stone at the back. New roads have no old cracks in them, and the 20 mph sign isn't up yet. Nothing from the old kit is left in the world.
 - **1 Jan, the nine shops** stand where there was spare ground: a strip of verge on Fairclough Road, scrub at the foot of Staithes Road and the dead end of Staithes Yard, and two half empty car parks behind the Neon Mile. Signs in three grades (`CLIMB` in `Tools/Signs/firms.py`), lit tubes as `*neon`, a named board as `*own:`.
 - **1 Jan, shop windows.** Retail sheds, the supermarket and the filling station showed office desks. They show a shop floor by what they sell (`Estates.Store`, LitWindow sort 4), until stage 6 puts the real rooms in.

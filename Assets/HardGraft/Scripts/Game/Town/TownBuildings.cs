@@ -126,20 +126,21 @@ namespace HardGraft.Game.TownPlan
     {
         public string Name => "town footings"; public int Order => 11; public float Radius => 380;
         public void Unload(RectInt cell) { }
-        readonly MeshPen pen = new MeshPen(); readonly List<Vector2> line = new List<Vector2>(), wide = new List<Vector2>();
+        readonly MeshPen pen = new MeshPen(), slope = new MeshPen(); readonly List<Vector2> line = new List<Vector2>(), wide = new List<Vector2>();
         const float Second = 0.62f;   // how far down the wall thickens
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
-            var d = TownData.Load(); if (d == null) yield break; pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool any = false; int n = 0;
+            var d = TownData.Load(); if (d == null) yield break; pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool any = false; int n = 0; slope.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool ramps = false;
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model]; bool works = TownBuildings.Drawn(id); var pad = Land.PadOf(d, p); var turn = Quaternion.Euler(0, p.yaw, 0); var o = new Vector3(p.house.x, pad.up + 0.01f, p.house.y); line.Clear();
                 if (!works) { if (ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; line.AddRange(s.foot); }
                 if (line.Count < 4) { float x = pad.hx - (works ? 0 : 0.10f), z = pad.hz - (works ? 0 : 0.40f); line.Clear(); line.Add(new Vector2(-x, z)); line.Add(new Vector2(x, z)); line.Add(new Vector2(x, -z)); line.Add(new Vector2(-x, -z)); }
-                any |= Plinth(works ? TownBoundaries.Brick(d, p.id) : Foundation(d.profs[p.prof]), o, turn); if (!works) any |= Steps(d, p, id, o, turn); if ((++n & 7) == 0) yield return null;
+                any |= Plinth(works ? TownBoundaries.Brick(d, p.id) : Foundation(d.profs[p.prof]), o, turn); if (!works) { any |= Steps(d, p, id, o, turn); ramps |= Ramps(id, o, turn); } if ((++n & 7) == 0) yield return null;
             }
             if (any) pen.Finish("footings", parent, ShadowCastingMode.On);
+            if (ramps) { var go = slope.Finish("ramps", parent, ShadowCastingMode.On); if (go != null && go.GetComponent<MeshFilter>() is MeshFilter f) go.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh; }
         }
         /// <summary>Sooty brick under the old streets and the shops, a harder red or a buff one under the estates.</summary>
         static Material Foundation(string prof) => TownMaterials.Get(prof switch { "postwar" or "council" => "BrickBuff", "modern" or "interwar" or "villa" or "edwardian" => "BrickRed", _ => "BrickSoot" });
@@ -176,6 +177,24 @@ namespace HardGraft.Game.TownPlan
             }
         }
 
+        /// <summary>A vehicle can't climb a step: wherever a shutter or a garage door is left above the ground, a brushed concrete ramp runs down from it, one in seven, as solid as it looks.</summary>
+        bool Ramps(string id, Vector3 o, Quaternion turn)
+        {
+            bool any = false; var stone = TownMaterials.Get("Concrete"); const float Lip = 0.035f;
+            foreach (var q in Rebuilt.Of(id).doors)
+            {
+                if (!q.Lifts) continue; var out_ = turn * new Vector3(q.outward.x, 0, q.outward.z).normalized; var side = Vector3.Cross(Vector3.up, out_); var sill = o + turn * new Vector3(q.hinge.x, 0, q.hinge.z) - out_ * 0.10f; float half = q.w / 2 + 0.22f, run = 1.2f, rise = 0;
+                for (int k = 0; k < 4; k++) { var at = sill + out_ * (run + 0.1f); rise = o.y - Land.At(at.x, at.z); run = Mathf.Clamp(rise * 7, 0.7f, 6.5f); } if (rise < 0.07f) continue; any = true;
+                float G(Vector3 w) => Mathf.Min(o.y, Land.At(w.x, w.z) + Lip * 0.3f); Vector3 a = sill - side * half, b = sill + side * half, c = b + out_ * run, e = a + out_ * run; a.y = b.y = o.y + 0.004f; c.y = G(c); e.y = G(e); const int parts = 6;
+                for (int i = 0; i < parts; i++)
+                {
+                    // In strips, each at least as high as the ground it crosses.
+                    Vector3 At(Vector3 from, Vector3 to, int k) { var w = Vector3.Lerp(from, to, k / (float)parts); w.y = Mathf.Max(w.y, Mathf.Min(o.y, Land.At(w.x, w.z) + 0.012f)); return w; }
+                    Vector3 a0 = At(a, e, i), a1 = At(a, e, i + 1), b0 = At(b, c, i), b1 = At(b, c, i + 1); slope.Face(stone, a0, b0, b1, a1, 0, i * run / parts); var d = Vector3.down * (rise + 0.3f); slope.Face(stone, a1 + d, a0 + d, a0, a1); slope.Face(stone, b0 + d, b1 + d, b1, b0);
+                }
+            }
+            return any;
+        }
         bool Steps(TownData d, TownData.Plot p, string id, Vector3 o, Quaternion turn)
         {
             if (!TownNumbers.Places().TryGetValue(id, out var doors)) return false; var stone = TownMaterials.Get("Concrete"); var iron = TownMaterials.Get("DarkIron"); var r = turn * Vector3.right; var out_ = turn * Vector3.forward; bool any = false; float half = ModelFix.Shop(id, out var shop) && shop.stone ? 1.0f : 0.575f;

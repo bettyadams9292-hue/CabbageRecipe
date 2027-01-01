@@ -40,7 +40,7 @@ namespace HardGraft.Game.TownPlan
         static Color C(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
         static readonly string[] Pots = { "ywrhvrth", "gvcxikxb" }, Clipped = { "made.pot.box", "made.pot.laurel" }, Cottage = { "made.pot.lavender", "made.pot.rose", "made.pot.hydrangea" }, Tubs = { "vs18kosl", "axej90cx" };
 
-        /// <summary>The twenty-four districts, then the three further out.</summary>
+        /// <summary>The twenty-four districts, then the ones further out.</summary>
         public static readonly DistrictIdentity[] All =
         {
             // ---- terraces
@@ -121,7 +121,7 @@ namespace HardGraft.Game.TownPlan
             // ---- villas
             new DistrictIdentity { name = "Hale House", label = "Hale", line = "Private roads. We mean it", door = C(0x0F1B2D), door2 = C(0x10301F), rail = C(0x0E0F10), lamp = C(0x101214), post = C(0x101214), sign = C(0x10301F), bollard = Post.Iron, bench = Bench.Slats, plate = PlateStyle.Cast, bin = "8xtsc6yc",
                 boundary = "villa", planting = Clipped, footway = "Flags", laid = 10, wear = 0.05f, litter = 0.03f, tags = 0f, green = 1f, mark = Mark.Gateposts, at = new Vector2(475, 183), yaw = 0,
-                streets = new[] { "Hale House", "Hale Road", "Park Terrace", "Hall Drive", "Hall Gardens", "Lock Road" } },
+                streets = new[] { "Hale House", "Hale Road", "Park Terrace", "Hall Drive", "Hall Gardens", "Lock Road", "Otter Bank" } },
             // ---- further out
             new DistrictIdentity { name = "Ashby Moor", label = "Ashby Moor", line = "It’s not the end of the world", door = C(0x6A4A1E), door2 = C(0x27404F), rail = C(0x2A2622), lamp = C(0x5C6266), post = C(0x4A3520), sign = C(0x6A4A1E), bollard = Post.Timber, bench = Bench.Slats, plate = PlateStyle.Cast,
                 boundary = "lowwall", planting = new[] { "ns132", "made.pot.rose" }, footway = "TarmacOld", footway2 = "Flags", laid = 6, wear = 0.66f, litter = 0.46f, tags = 0.26f, green = 0.40f, mark = Mark.Tub, at = new Vector2(-1143.5f, -30), yaw = 270,
@@ -132,6 +132,9 @@ namespace HardGraft.Game.TownPlan
             new DistrictIdentity { name = "Kingsbarrow", label = "Kingsbarrow", line = "No kings. One barrow", door = C(0x3B2C5A), door2 = C(0x23262A), rail = C(0x232026), lamp = C(0x55595D), post = C(0x3B2C5A), sign = C(0x3B2C5A), bollard = Post.Iron, bench = Bench.Steel, plate = PlateStyle.Cast,
                 boundary = "wall", planting = Clipped, footway = "Flags", footway2 = "Concrete", laid = 7, wear = 0.38f, litter = 0.36f, tags = 0.24f, green = 0.40f, mark = Mark.Obelisk, at = new Vector2(1075, -97.5f), yaw = 0,
                 streets = new[] { "Kingsbarrow Gardens", "Kingsbarrow Parade", "Kingsbarrow Arcade", "Kingsbarrow Plaza", "Kingsbarrow Rise", "Rise Gardens", "Cage Road", "Dry Dock Road", "Chain Street", "Anvil Street" } },
+            new DistrictIdentity { name = "Nether Brack", label = "Nether Brack", line = "Slow down. Sheep, bairns, tractors", door = C(0x2F4A3C), door2 = C(0x5C1F22), rail = C(0x1E2420), lamp = C(0x1E2420), post = C(0x4A3826), sign = C(0x23402F), bollard = Post.Timber, bench = Bench.Slats, plate = PlateStyle.Cast,
+                boundary = "stone", planting = Cottage, footway = "Flags", footway2 = "Gravel", laid = 6, wear = 0.20f, litter = 0.05f, tags = 0f, green = 0.9f, mark = Mark.Gate, at = new Vector2(-1343.6f, 772.4f), yaw = 356,
+                streets = new[] { "Front Lane", "Green Row" } },
         };
 
         // ------------------------------------------------------------------------------------------ where you are

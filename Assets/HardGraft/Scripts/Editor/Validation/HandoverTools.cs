@@ -77,6 +77,10 @@ namespace HardGraft.EditorTools
         [MenuItem("Hard Graft/Audit/Remove the house colour trial")]
         static void NoColours() { foreach (var f in new[] { "Assets/HardGraft/Scripts/Game/Town/HouseLooks.cs", "Assets/HardGraft/Resources/Look/House.shader" }) Debug.Log("[house colours] " + f + (AssetDatabase.DeleteAsset(f) ? " deleted" : " not there")); }
 
+        /// <summary>Twelve pictures of the map that Tools/Town/greens.py left among the game's files by mistake (1 January 2027). To the Recycle Bin, these and nothing else.</summary>
+        [MenuItem("Hard Graft/Audit/Remove the planting map pictures")]
+        static void NoMaps() { foreach (var f in new[] { "crop.dene.png", "crop.east.png", "crop.estate.png", "crop.farm.png", "crop.heap.png", "crop.hollins.png", "crop.ings.png", "crop.north.png", "crop.northwest.png", "crop.park.png", "crop.west.png", "crop.west2.png" }) { string at = "Assets/HardGraft/Resources/World/" + f; Debug.Log("[map pictures] " + f + (AssetDatabase.MoveAssetToTrash(at) ? " binned" : " not there")); } }
+
         /// <summary>The badly parked car near (-1314, 137): the traffic test round it.</summary>
         [MenuItem("Hard Graft/Traffic/Soak the west side")]
         static void West() => Save(WestFile, TownSoak.Run(new Vector3(-1388, 0, -98), 4, 40, 5));
