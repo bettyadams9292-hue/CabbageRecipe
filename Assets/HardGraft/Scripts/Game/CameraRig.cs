@@ -246,13 +246,13 @@ namespace HardGraft.Game
         void ThroughHisEyes(Vector3 feet, float dt)
         {
             eyes = Mathf.MoveTowards(eyes, Storeys.Tiny || cramped ? 1 : 0, dt / 0.28f); float k = Mathf.SmoothStep(0, 1, eyes); if (k > 0) { var level = Quaternion.Euler(0, yaw, 0); CameraPosition = Vector3.Lerp(CameraPosition, feet + Vector3.up * (height + 0.07f) + level * Vector3.forward * 0.06f, k); CameraRotation = Quaternion.Slerp(CameraRotation, Quaternion.Euler(pitch, yaw, 0), k); }
-            if (vcam != null) { var lens = vcam.Lens; float wide = Mathf.Lerp(fieldOfView, 70, k); if (Mathf.Abs(lens.FieldOfView - wide) > 0.01f && (k > 0 || wasEyes)) { lens.FieldOfView = wide; vcam.Lens = lens; } }
-            wasEyes = k > 0; bool hide = eyes > 0.55f; if (!hide && unseen.Count == 0) return;
+            if (vcam != null) { var lens = vcam.Lens; roomy = Mathf.MoveTowards(roomy, Storeys.Inside ? 1 : 0, dt / 0.6f); float wide = Mathf.Lerp(Mathf.Lerp(fieldOfView, 66, Mathf.SmoothStep(0, 1, roomy)), 72, k); /* indoors it takes in more: the walls are close, and a long lens makes him fill the house */ if (Mathf.Abs(lens.FieldOfView - wide) > 0.01f && (k > 0 || wasEyes || roomy > 0 || wasRoomy)) { lens.FieldOfView = wide; vcam.Lens = lens; } }
+            wasEyes = k > 0; wasRoomy = roomy > 0; bool hide = eyes > 0.55f; if (!hide && unseen.Count == 0) return;
             if (!hide) { foreach (var r in unseen) if (r != null) r.forceRenderingOff = false; unseen.Clear(); return; }
             // He can change his coat in there: look again now and then.
             if (unseen.Count > 0 && Time.unscaledTime - lookedAt < 0.5f || follow == null) return; lookedAt = Time.unscaledTime; foreach (var r in follow.GetComponentsInChildren<Renderer>()) if (!r.forceRenderingOff) { r.forceRenderingOff = true; unseen.Add(r); }
         }
-        bool wasEyes, cramped;
+        bool wasEyes, wasRoomy, cramped; float roomy;
 
         /// <summary>Clear of the walls; but in a doorway, or tight against one, he isn't himself, so only as far as the wall's own thickness.</summary>
         static float Spare(Vector3 pivot) => Storeys.Holds(pivot) ? 0.16f : -0.14f;

@@ -69,7 +69,7 @@ namespace HardGraft.Game.TownPlan
         internal static float Out(string id, bool back, int room) { float far = -99; if (Sides().TryGetValue(Plain(id) + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) if (p.room == room) far = Mathf.Max(far, Mathf.Max(p.z0, p.z1)); return far; }
         /// <summary>Every pane of one side: its left and right edges as you face it (across, and how far out), its foot and head, and which window it belongs to.</summary>
         /// <summary>Every pane in one wall of a building in the building's own measure, from its bottom corner to its top one. Sides as Layout has them: 0 front, 1 back, 2 the +x end, 3 the -x.</summary>
-        internal static IEnumerable<(Vector3 a, Vector3 b)> Around(string id, int side)
+        public static IEnumerable<(Vector3 a, Vector3 b)> Around(string id, int side)
         {
             if (!Sides().TryGetValue(Plain(id) + " " + "fbrl"[side], out var s)) yield break; Vector3 P(float u, float y, float z) => side == 0 ? new Vector3(-u, y, z) : side == 1 ? new Vector3(u, y, -z) : side == 2 ? new Vector3(z, y, u) : new Vector3(-z, y, -u);
             foreach (var p in s.panes) yield return (P(p.u0, p.v0, p.z0), P(p.u1, p.v1, p.z1));

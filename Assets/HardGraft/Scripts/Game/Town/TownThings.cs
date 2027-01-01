@@ -19,9 +19,9 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.itemsIn.In(cell))
             {
                 var q = d.items[i]; string id = d.names[q.m]; var m = ModelStock.Get(id); if (m == null || !Mine(m.size * q.s)) continue;
-                var tint = id == "bin.green" ? new Color(0.45f, 0.75f, 0.50f) : id == "bin.blue" ? new Color(0.45f, 0.60f, 1f) : Tone(m.entry.role, i);
+                var tint = Renewed.For(id) != null ? Color.white : id == "bin.green" ? new Color(0.45f, 0.75f, 0.50f) : id == "bin.blue" ? new Color(0.45f, 0.60f, 1f) : Tone(m.entry.role, i);
                 if (m.entry.role != null && m.entry.role.StartsWith("tree") && (q.s < 0.58f || !Paved(d, q.p))) m = ModelStock.Bare(id);
-                var stood = ModelStock.Put(m, parent, new Vector3(q.p.x, 0.01f, q.p.y), q.yaw, Vector3.one * q.s, tint, ShadowCastingMode.On); if (Rebuilt.Has(id)) Doorways.Stood(Doorways.Thing(i), stood);
+                var stood = ModelStock.Put(m, parent, new Vector3(q.p.x, 0.01f, q.p.y), q.yaw, Vector3.one * q.s, tint, ShadowCastingMode.On); if (Rebuilt.Has(id) || id.StartsWith("cons_")) Doorways.Stood(Doorways.Thing(i), stood);
                 if ((++n & 3) == 0) yield return null;
             }
             foreach (var step in More(d, cell, parent)) yield return step;

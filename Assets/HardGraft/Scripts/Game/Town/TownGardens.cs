@@ -85,7 +85,7 @@ namespace HardGraft.Game.TownPlan
             return list;
         }
         /// <summary>How much room something the plan put there takes up, across its middle.</summary>
-        static float Round(string id) => id switch { "bwgnb53a" => 1.75f, "ylw717hs" => 1.3f, "8n233142" => 1.45f, "mdoiyo5x" => 0.95f, "ty54wk9o" => 2.1f, "m7t9zavy" => 1.15f, "ns013" => 3.7f, "ns014" => 3.3f, "ns017" => 2.4f, "bin.green" or "bin.blue" => 0.45f, _ => id.StartsWith("nt") ? 0.6f : id.StartsWith("ns") ? 0.7f : id.StartsWith("made.pot") ? 0.35f : 0.9f };
+        static float Round(string id) => id switch { "bwgnb53a" => 1.75f, "ylw717hs" => 1.3f, "8n233142" => 1.45f, "mdoiyo5x" => 0.95f, "ty54wk9o" => 2.1f, "m7t9zavy" => 1.15f, "ns013" => 3.7f, "ns014" => 3.3f, "ns017" => 2.4f, _ when id.StartsWith("cons_") => 2.4f, "bin.green" or "bin.blue" => 0.45f, _ => id.StartsWith("nt") ? 0.6f : id.StartsWith("ns") ? 0.7f : id.StartsWith("made.pot") ? 0.35f : 0.9f };
 
         const float BedW = 1.15f, BedL = 2.3f, BedH = 0.27f;
         static float Long(in Thing t) => t.r < 1 ? 1.5f : BedL;
@@ -116,8 +116,8 @@ namespace HardGraft.Game.TownPlan
             if (drying) foreach (int i in d.itemsIn.In(cell))
             {
                 // The ones that turn: arms from the middle, lines from tip to tip.
-                var q = d.items[i]; if (d.names[q.m] != "8n233142" || R(i * 7 + day, 873) > 0.38f) continue; float y = Land.At(q.p.x, q.p.y) + 1.70f * q.s; var turn = Quaternion.Euler(0, q.yaw, 0); var mid = new Vector3(q.p.x, y, q.p.y);
-                for (int k = 0; k < 4; k++) { if (R(i * 5 + k, 875) < 0.22f) continue; float far = (R(i * 5 + k, 877) < 0.3f ? 0.62f : 0.98f) * q.s; Vector3 a = mid + turn * (Quaternion.Euler(0, k * 90, 0) * Vector3.right * far), b = mid + turn * (Quaternion.Euler(0, k * 90 + 90, 0) * Vector3.right * far); Peg(a, b, 0.10f, 0.03f, i * 11 + k, 1.15f); }
+                var q = d.items[i]; string airer = d.names[q.m]; bool small = airer == "mdoiyo5x"; if (airer != "8n233142" && !small || R(i * 7 + day, 873) > (small ? 0.30f : 0.38f)) continue; float y = Land.At(q.p.x, q.p.y), wide = small ? 0.74f : 1.34f; var turn = Quaternion.Euler(0, q.yaw, 0); var mid = new Vector3(q.p.x, y, q.p.y);
+                for (int k = 0; k < 4; k++) { if (R(i * 5 + k, 875) < 0.22f) continue; float t = R(i * 5 + k, 877) < 0.3f && !small ? 0.463f : 0.731f, far = t * wide * q.s; var up = Vector3.up * ((1.52f + 0.36f * t) * q.s); Vector3 a = mid + up + turn * (Quaternion.Euler(0, k * 90, 0) * Vector3.right * far), b = mid + up + turn * (Quaternion.Euler(0, k * 90 + 90, 0) * Vector3.right * far); Peg(a, b, 0.06f, 0.03f, i * 11 + k, 1.15f); }
                 if ((++done & 3) == 0) yield return null;
             }
             yield return null; if (any) pen.Finish("gardens", parent, ShadowCastingMode.On);

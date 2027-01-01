@@ -72,6 +72,7 @@ class Plan:
         d.after = {k: len(getattr(d, k)) for k in d.n0}
         if corrections: d.correct(corrections)
         if homesteads and estates and carparks and os.path.exists(W + 'carparks.txt'): d.homesteads(W + 'carparks.txt')
+        if estates and os.path.exists(W + 'deeper.txt'): d.deeper(W + 'deeper.txt')
     # ---------------------------------------------------------------- shapes
     def size(d, p): 
         if p.half == 2: p = d.plots[p.id - 1]
@@ -178,6 +179,27 @@ class Plan:
                 else: more.append(O(kind=b.kind, h=b.h, a=lerp(a0, b0, s), b=lerp(a0, b0, t), plot=b.plot))
         d.bounds += more
     # ---------------------------------------------------------------- Homesteads.Place, line for line
+    def deeper(d, path):
+        """Town/Deeper.cs, line for line: houses that run further back than they were measured"""
+        by = {l.split()[0]: float(l.split()[1]) for l in open(path) if l.strip() and l[0] != '#'}; near = {}; was = None
+        for i in d.items: i.p[0] < AWAY - 9 and near.setdefault((i.p[0] // 8, i.p[1] // 8), []).append(i)
+        for p in d.plots:
+            if p.house[0] > AWAY - 9: was = None; continue
+            if p.half == 2 and was: p.model, p.house = was; was = None; continue
+            was = None; id = d.models[p.model]; e = by.get(id)
+            if not e: continue
+            f, r = fr(p.yaw); w, l = d.size(p); h = (l - e) / 2; loc = lambda q, a: (q[0] - p.house[0]) * a[0] + (q[1] - p.house[1]) * a[1]; back = min(0, *(loc(q, f) for q in p.q))
+            if -back - h < e + 1.3:
+                if id + 's' not in d.models: d.models.append(id + 's')
+                p.model = d.models.index(id + 's')
+            else:
+                for x in range(-2, 3):
+                    for y in range(-2, 3):
+                        for i in near.get((p.house[0] // 8 + x, p.house[1] // 8 + y), ()):
+                            if i.p[0] > AWAY - 9 or abs(loc(i.p, r)) > w / 2 + .2 or not -h - e - .5 <= loc(i.p, f) <= -h + .3: continue
+                            i.p = (i.p[0] - f[0] * e, i.p[1] - f[1] * e) if loc(i.p, f) - e > back + .4 else (AWAY, AWAY)
+                p.house = (p.house[0] - f[0] * e / 2, p.house[1] - f[1] * e / 2)
+            was = (p.model, p.house) if p.half == 1 else None
     def homesteads(d, path):
         d.stands = []
         XY = lambda t: tuple(float(v) for v in t.split(',')); PT = lambda t: [XY(q) for q in t.split()]; OUT = (AWAY, AWAY); S = {}

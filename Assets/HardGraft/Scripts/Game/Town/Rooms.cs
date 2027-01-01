@@ -51,7 +51,7 @@ namespace HardGraft.Game.TownPlan
                 if (!shed && !ends && TownWindows.Openings(id, side == 1) is List<Rect> seen) for (int at_ = 0; at_ < seen.Count; at_++)
                 {
                     var q = seen[at_]; float jut = side == 0 ? TownWindows.Out(id, false, at_) - face - 0.24f : 0;
-                    if (q.width <= 0 || q.yMin > top - 0.3f || q.yMin < r.floor + 0.2f) continue; float a = side == 0 ? -q.xMax : q.xMin, b = side == 0 ? -q.xMin : q.xMax; a = Mathf.Max(a, u0 + t); b = Mathf.Min(b, u1 - t); if (b - a < 0.2f) continue; bool over = false; foreach (var h in holes) if (h.door && a < h.b && b > h.a) over = true; if (!over) holes.Add(new Hole { a = a, b = b, lo = q.yMin, hi = Mathf.Min(q.yMax, top - 0.02f), window = at_, bay = jut > 0.12f });
+                    if (side == 1 && TownWindows.Out(id, true, at_) + face > 0.7f) continue;   /* that one's in the offshoot, and there's a wall between */ if (q.width <= 0 || q.yMin > top - 0.3f || q.yMin < r.floor + 0.2f) continue; float a = side == 0 ? -q.xMax : q.xMin, b = side == 0 ? -q.xMin : q.xMax; a = Mathf.Max(a, u0 + t); b = Mathf.Min(b, u1 - t); if (b - a < 0.2f) continue; bool over = false; foreach (var h in holes) if (h.door && a < h.b && b > h.a) over = true; if (!over) holes.Add(new Hole { a = a, b = b, lo = q.yMin, hi = Mathf.Min(q.yMax, top - 0.02f), window = at_, bay = jut > 0.12f });
                 }
                 for (int i = 0; i < holes.Count; i++) if (holes[i].bay) { var open_ = holes[i]; open_.lo = r.floor; open_.hi = Mathf.Min(top - 0.02f, open_.hi + 0.12f); holes[i] = open_; }
                 if (gaps != null) foreach (var h in holes) gaps.Add(new Layout.Gap { side = side, a = h.a, b = h.b, lo = h.lo, hi = h.hi, door = h.door });

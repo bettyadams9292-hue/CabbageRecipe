@@ -132,7 +132,7 @@ namespace HardGraft.Game.Cover
                     int o = j * N + i; float x = x0 + (i + 0.5f) * Texel, z = z0 + (j + 0.5f) * Texel; if ((i & 7) == 0) cared = TownDistrict.At(new Vector2(x, z)).wear; var k = (Ground)kind[o]; float off = up[o] < -8 ? 0 : up[o]; byte g = care[o];
                     if (ponds && k != Ground.Water && k != Ground.Paved && TownWater.InPond(new Vector2(x, z), out float still)) { float up0 = still - Land.At(x, z); if (up0 > off - 0.02f) { k = Ground.Water; off = up0; } }
                     if (k == Ground.Soil && d.kinds[d.KindAt(x, z)] == "park") g = 255;   // bark under the swings, not dug earth
-                    if (k == Ground.Soil && global::HardGraft.Game.Green.Greens.IsField(d.kinds[d.KindAt(x, z)])) k = Ground.Tilled;   // a crop field: clods, stones and crumbs, and no grass
+                    if (k == Ground.Soil && (d.kinds[d.KindAt(x, z)] == "allotments" || global::HardGraft.Game.Green.Greens.IsField(d.kinds[d.KindAt(x, z)]))) k = Ground.Tilled;   // a crop field: clods, stones and crumbs, and no grass
                     if (k == Ground.Soil && (d.kinds[d.KindAt(x, z)] is "allotments" or "track" || global::HardGraft.Game.Green.Greens.IsField(d.kinds[d.KindAt(x, z)]))) k = Ground.Bare;   // dug over, and no bark on it
                     if (k == Ground.Gravel && d.kinds[d.KindAt(x, z)] == "rail") k = Ground.Ballast;
                     if (k is Ground.Rough or Ground.Wood or Ground.Park or Ground.Pitch)
@@ -242,7 +242,7 @@ namespace HardGraft.Game.Cover
             foreach (int n in d.surfsIn.In(cell))
             {
                 var q = d.surfs[n]; if (d.surfaces[q.m] != "soil") continue; var mid = (q.a + q.c) / 2; string on = d.kinds[d.KindAt(mid.x, mid.y)]; bool rows = on == "allotments", town = on is "park" or "green" or "verge" or "school" or "churchyard" or "cemetery"; if (!rows && !town && on != "none") continue;
-                float R(int k) => ((TownBuildings.Hash(n * 31 + k, 83) >> 5) & 4095) / 4095f; var keep = TownDistrict.At(mid); if (!rows && R(1) < Mathf.Clamp01(keep.wear * 0.95f - 0.15f)) continue; if (rows && R(1) < 0.16f) continue;
+                float R(int k) => ((TownBuildings.Hash(n * 31 + k, 83) >> 5) & 4095) / 4095f; var keep = TownDistrict.At(mid); if (!rows && R(1) < Mathf.Clamp01(keep.wear * 0.95f - 0.15f)) continue; if (rows && R(1) < 0.12f) continue;
                 Vector2 u = q.b - q.a, v = q.d - q.a; float lu = u.magnitude, lv = v.magnitude; if (lu < 0.25f || lv < 0.25f) continue; if (lv > lu) { (u, v) = (v, u); (lu, lv) = (lv, lu); } if (town && lu * lv > 45) continue;   // a playground's soft landing
                 u /= lu; v /= lv; int style = (int)(R(2) * 5);
                 // How far apart: along the bed, and one row from the next.

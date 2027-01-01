@@ -195,28 +195,55 @@ namespace HardGraft.Game.TownPlan
             }
             return any;
         }
-        bool Steps(TownData d, TownData.Plot p, string id, Vector3 o, Quaternion turn)
+        /// <summary>A door you walk up to: the middle of its foot, which way is out, how wide, and how far out and how high the edge of what the building itself has in front of it is (its own step, a porch).</summary>
+        public struct Way { public Vector3 at, out_; public float wide, reach, y; public int door; }
+        static readonly Dictionary<string, Way[]> ways = new Dictionary<string, Way[]>();
+        public static Way[] Ways(string id)
         {
-            if (!TownNumbers.Places().TryGetValue(id, out var doors)) return false; var stone = TownMaterials.Get("Concrete"); var iron = TownMaterials.Get("DarkIron"); var r = turn * Vector3.right; var out_ = turn * Vector3.forward; bool any = false; float half = ModelFix.Shop(id, out var shop) && shop.stone ? 1.0f : 0.575f;
-            foreach (var q in doors)
+            if (ways.TryGetValue(id, out var l)) return l; var all = new List<Way>(); var has = Rebuilt.Of(id); var v = has.doors.Length == 0 ? System.Array.Empty<Vector3>() : Rebuilt.Points(id);
+            if (v.Length > 0)
             {
-                float z0 = q.at.z; if (ModelFix.Shop(id)) z0 = shop.wall + 0.08f; Vector3 W(float x, float z) => o + turn * new Vector3(q.doorX + x, 0, z);
-                // How many it takes depends on how far out the last one lands.
-                const float go = 0.29f, first = 0.42f; int n = 0; float rise = 0; for (int tries = 0; tries < 4; tries++) { var at = W(0, z0 + first + n * go); rise = o.y - Land.At(at.x, at.z); int need = rise < 0.13f ? 0 : Mathf.Min(10, Mathf.CeilToInt(rise / 0.175f)); if (need == n) break; n = need; } if (n == 0 || rise < 0.05f) continue; any = true;
-                for (int k = 0; k < n; k++)
+                for (int i = 0; i < has.doors.Length; i++)
                 {
-                    // Each a slab with a rounded nose, standing on brick.
-                    float top = o.y + 0.01f - k * rise / n, z = k == 0 ? z0 + first / 2 : z0 + first + (k - 0.5f) * go, deep = k == 0 ? first + 0.02f : go + 0.02f; var c = W(0, z); c.y = o.y - rise - 0.35f; pen.Box(TownMaterials.Get("BrickSoot"), c, r, half * 2 - 0.05f, top - 0.055f - c.y, deep, 0, true, false); c = W(0, z + 0.012f); c.y = top - 0.055f; pen.Soft(stone, c, r, half * 2, 0.055f, deep + 0.024f);
-                }
-                if (rise < 0.50f) continue; float reach = first + (n - 1) * go;
-                // A rail to hold: one side, or both where it is a proper climb.
-                foreach (int s in new[] { -1, 1 })
-                {
-                    var c = W(s * (half + 0.06f), z0 + reach / 2); var foot = W(s * (half + 0.06f), z0 + reach); foot.y = o.y - rise; var head = W(s * (half + 0.06f), z0 + 0.10f); head.y = o.y; var up = Vector3.up * 0.90f; if (rise < 0.85f && s > 0) continue;
-                    pen.Lathe(iron, foot + Vector3.down * 0.2f, 8, 0.018f, 0, 0.018f, 1.10f); pen.Lathe(iron, head + Vector3.down * 0.4f, 8, 0.018f, 0, 0.018f, 1.30f); Rail(iron, foot + up, head + up, 0.021f); Rail(iron, foot + up * 0.52f, head + up * 0.52f, 0.011f); Rail(iron, foot + up, foot + up + out_ * 0.13f + Vector3.down * 0.05f, 0.021f);
+                    var q = has.doors[i]; if (q.Lifts) continue; var w = new Way { at = q.hinge + q.along * q.w / 2, out_ = new Vector3(q.outward.x, 0, q.outward.z).normalized, wide = q.w, door = i };
+                    // The other leaf of a pair's the same way in.
+                    bool pair = false; for (int k = 0; k < has.doors.Length && !pair; k++) { var b = has.doors[k]; if (k == i || b.Lifts || Vector3.Dot(b.outward, q.outward) < 0.9f || ((b.hinge + b.along * b.w / 2) - w.at).magnitude > 1.12f) continue; pair = true; if (k < i) w.wide = 0; else { w.at = (w.at + b.hinge + b.along * b.w / 2) / 2; w.wide = q.w + b.w; } } if (w.wide == 0) continue;
+                    var side = Vector3.Cross(Vector3.up, w.out_); w.y = w.at.y; foreach (var p in v) { var e = p - w.at; if (e.y > 0.06f || p.y < -0.06f || Mathf.Abs(Vector3.Dot(e, side)) > w.wide / 2 + 0.25f) continue; float z = Vector3.Dot(e, w.out_); if (z > w.reach && z < 2.6f) w.reach = z; }
+                    float high = -9; foreach (var p in v) { var e = p - w.at; if (e.y > 0.06f || p.y < -0.06f || Mathf.Abs(Vector3.Dot(e, side)) > w.wide / 2 + 0.25f || Vector3.Dot(e, w.out_) < w.reach - 0.06f) continue; high = Mathf.Max(high, p.y); } if (high > -9 && w.reach > 0.02f) w.y = Mathf.Min(high, w.at.y); all.Add(w);
                 }
             }
+            return ways[id] = all.ToArray();
+        }
+        /// <summary>
+        /// Steps down from every door that's left above the ground, as many as it takes at seventeen centimetres each, so a building on a hill has a flight and never one giant's step (Leeko, 1 January 2027). A house's front door is
+        /// where its number says; every other door is where the model has it, and starts from the edge of the step or porch it came with.
+        /// </summary>
+        bool Steps(TownData d, TownData.Plot p, string id, Vector3 o, Quaternion turn)
+        {
+            bool any = false; bool numbered = TownNumbers.Places().TryGetValue(id, out var doors) && doors.Count > 0; var (half, wall) = (0.575f, -1f); if (ModelFix.Shop(id, out var shop)) { if (shop.stone) half = 1.0f; wall = shop.wall + 0.08f; }
+            if (numbered) foreach (var q in doors) any |= Flight(o + turn * new Vector3(q.doorX, 0, wall > 0 ? wall : q.at.z), turn * Vector3.forward, half, 0.42f, 0.05f);
+            if (!Rebuilt.Off) foreach (var w in Ways(id)) { if (numbered && w.out_.z > 0.9f) continue; var at = w.at + w.out_ * w.reach; at.y = w.y; any |= Flight(o + turn * at, turn * w.out_, w.wide / 2 + 0.22f, w.reach > 0.25f ? 0.02f : 0.42f, 0.24f); }
             return any;
+        }
+        /// <summary>One flight, from its top edge (s) outwards. first: how deep the top step is; from: a drop less than this needs nothing.</summary>
+        bool Flight(Vector3 s, Vector3 out_, float half, float first, float from)
+        {
+            var stone = TownMaterials.Get("Concrete"); var iron = TownMaterials.Get("DarkIron"); var r = Vector3.Cross(Vector3.up, out_); Vector3 W(float x, float z) => s + r * x + out_ * z; bool landing = first > 0.1f;
+            // How many it takes depends on how far out the last one lands.
+            const float go = 0.29f; int n = 0; float rise = 0; for (int tries = 0; tries < 6; tries++) { var at = W(0, first + n * go); rise = s.y - Land.At(at.x, at.z); int need = rise < 0.13f ? 0 : Mathf.Min(14, Mathf.CeilToInt(rise / 0.175f)); if (need == n) break; n = need; } if (n == 0 || rise < from) return false;
+            for (int k = landing ? 0 : 1; k < n; k++)
+            {
+                // Each a slab with a rounded nose, standing on brick.
+                float top = s.y + 0.01f - k * rise / n, z = k == 0 ? first / 2 : first + (k - 0.5f) * go, deep = k == 0 ? first + 0.02f : go + 0.02f; var c = W(0, z); c.y = s.y - rise - 0.35f; pen.Box(TownMaterials.Get("BrickSoot"), c, r, half * 2 - 0.05f, top - 0.055f - c.y, deep, 0, true, false); c = W(0, z + 0.012f); c.y = top - 0.055f; pen.Soft(stone, c, r, half * 2, 0.055f, deep + 0.024f);
+            }
+            if (rise < 0.50f) return true; float reach = first + (n - 1) * go;
+            // A rail to hold: one side, or both where it is a proper climb.
+            foreach (int k in new[] { -1, 1 })
+            {
+                var foot = W(k * (half + 0.06f), reach); foot.y = s.y - rise; var head = W(k * (half + 0.06f), 0.10f); head.y = s.y; var up = Vector3.up * 0.90f; if (rise < 0.85f && k > 0) continue;
+                pen.Lathe(iron, foot + Vector3.down * 0.2f, 8, 0.018f, 0, 0.018f, 1.10f); pen.Lathe(iron, head + Vector3.down * 0.4f, 8, 0.018f, 0, 0.018f, 1.30f); Rail(iron, foot + up, head + up, 0.021f); Rail(iron, foot + up * 0.52f, head + up * 0.52f, 0.011f); Rail(iron, foot + up, foot + up + out_ * 0.13f + Vector3.down * 0.05f, 0.021f);
+            }
+            return true;
         }
         /// <summary>A length of tube from one place to another.</summary>
         void Rail(Material m, Vector3 a, Vector3 b, float r) => TownFabric.Tube(pen, m, a, b, r, 6);

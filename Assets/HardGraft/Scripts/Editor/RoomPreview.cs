@@ -17,7 +17,7 @@ namespace HardGraft.EditorTools
         static readonly Vector3 Away = new Vector3(0, 300, 0);
         static Transform Build(string id, int room, Property who, int thing, out Homes.Plan plan)
         {
-            var has = Rebuilt.Of(id); var root = new GameObject("room preview") { hideFlags = HideFlags.DontSave }.transform; root.position = Away; bool shed = id == "ylw717hs"; plan = shed || id is "dkktgfjd" or "eiq97w2s" ? null : Homes.Of(has, room);
+            var has = Rebuilt.Of(id); var root = new GameObject("room preview") { hideFlags = HideFlags.DontSave }.transform; root.position = Away; bool shed = id == "ylw717hs"; plan = shed || id is "dkktgfjd" or "eiq97w2s" ? null : Homes.Of(has, room, id);
             Rooms.Make(root, id, has, room, shed, new Rooms.Taste { own = who.own, wealth = who.wealth, upkeep = who.upkeep }, plan, who, thing); if (plan != null) foreach (var c in plan.cells) Homes.Furnish(root, plan, c, who); return root;
         }
         static void Clear(Transform root) { foreach (var f in root.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.hideFlags == HideFlags.None && f.sharedMesh.name == f.name && !AssetDatabase.Contains(f.sharedMesh)) Object.DestroyImmediate(f.sharedMesh); Object.DestroyImmediate(root.gameObject); }
@@ -28,9 +28,10 @@ namespace HardGraft.EditorTools
             const string list = "Logs/look/rooms.txt", to = "Logs/rooms"; if (Application.isPlaying || !File.Exists(list)) return; Directory.CreateDirectory(to); var said = new StringBuilder(); File.Delete(to + "/report.txt");
             foreach (var line in File.ReadAllLines(list))
             {
-                var f = line.Split('|'); if (f.Length < 7 || line[0] == '#') continue; var who = new Property(0, 0, "", "", f[1], "", int.Parse(f[3]), int.Parse(f[4]), System.Enum.Parse<Living>(f[5]), 0, TownBuildings.Hash(int.Parse(f[6]), 915)); Transform root = null;
+                var f = line.Split('|'); if (f.Length < 7 || line[0] == '#') continue; var who = new Property(0, int.Parse(f[6]), "", "", f[1], "", int.Parse(f[3]), int.Parse(f[4]), System.Enum.Parse<Living>(f[5]), 0, TownBuildings.Hash(int.Parse(f[6]), 915)); Transform root = null;
                 try { root = Build(f[1], int.Parse(f[2]), who, int.Parse(f[6]), out var plan); Sheet(root, plan, Rebuilt.Of(f[1]).rooms[int.Parse(f[2])], to + "/" + f[0] + ".jpg"); said.AppendLine($"{f[0]}: {root.GetComponentsInChildren<Renderer>().Length} things, {root.GetComponentsInChildren<Light>().Length} lights" + (plan == null ? "" : ", " + string.Join(" ", plan.cells.Select(c => $"{c.kind}({c.r.width:0.0}x{c.r.height:0.0})")))); } catch (System.Exception e) { said.AppendLine(f[0] + ": " + e); } finally { if (root != null) Clear(root); }
             }
+            var d = TownData.Load(); if (d != null) { var n = new int[6, 5]; int shown = 0; for (int i = 0; i < d.plots.Length; i++) { if (d.plots[i].house.x > 99990 || d.plots[i].no <= 0) continue; var w = Properties.Of(d, i); var s = HardGraft.Game.TownPlan.Security.Of(w); n[w.wealth, s.tier]++; if (s.tier == 4 && shown++ < 12) said.AppendLine($"cameras all round: {w} at {d.plots[i].house.x:0.0},{d.plots[i].house.y:0.0} facing {d.plots[i].yaw:0} {s.box} {d.models[d.plots[i].model]}"); } for (int w = 1; w < 6; w++) said.AppendLine($"well off {w}: nothing {n[w, 0]}, empty box {n[w, 1]}, alarm {n[w, 2]}, and a camera {n[w, 3]}, all round {n[w, 4]}"); }
             File.WriteAllText(to + "/report.txt", said + "END\n"); EditorUtility.UnloadUnusedAssetsImmediate();
         }
         static void Sheet(Transform root, Homes.Plan plan, Rebuilt.Room r, string file)
@@ -42,7 +43,7 @@ namespace HardGraft.EditorTools
             else
             {
                 Above(plan.low + 2.05f, plan.low); if (plan.up) Above(plan.mid + 2.0f, plan.mid);
-                foreach (var c in plan.cells) { if (c.kind == "under") continue; var g = c.gaps.FirstOrDefault(q => q.door); var at = c.r.center; if (c.gaps.Any(q => q.door)) { float u = (g.a + g.b) / 2; at = g.side == 0 ? new Vector2(u, c.r.yMax - 0.12f) : g.side == 1 ? new Vector2(u, c.r.yMin + 0.12f) : g.side == 2 ? new Vector2(c.r.xMax - 0.12f, u) : new Vector2(c.r.xMin + 0.12f, u); } var to = c.r.center + (c.r.center - at) * 0.3f; From(new Vector3(at.x, c.y + 1.6f, at.y), new Vector3(to.x, c.y + 0.85f, to.y)); }
+                foreach (var c in plan.cells) { if (c.kind == "under") continue; var g = c.gaps.FirstOrDefault(q => q.door); var at = c.r.center; if (c.gaps.Any(q => q.door)) { float u = (g.a + g.b) / 2; at = g.side == 0 ? new Vector2(u, c.r.yMax - 0.12f) : g.side == 1 ? new Vector2(u, c.r.yMin + 0.12f) : g.side == 2 ? new Vector2(c.r.xMax - 0.12f, u) : new Vector2(c.r.xMin + 0.12f, u); } if (c.keep.Count > 0) at = new Vector2(c.keep[0].center.x > c.r.center.x ? c.keep[0].xMin - 0.2f : c.keep[0].xMax + 0.2f, c.r.yMax - 0.25f); var to = c.r.center + (c.r.center - at) * 0.3f; From(new Vector3(at.x, c.y + 1.6f, at.y), new Vector3(to.x, c.y + 0.85f, to.y)); }
             }
             int cols = plan == null ? 3 : 3, rows = (shots.Count + cols - 1) / cols; var sheet = new Texture2D(W * cols, H * rows, TextureFormat.RGB24, false); var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; Physics.SyncTransforms();
             for (int i = 0; i < shots.Count; i++)
@@ -51,6 +52,43 @@ namespace HardGraft.EditorTools
                 shots[i](cam); cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, W, H), i % cols * W, (rows - 1 - i / cols) * H); RenderTexture.active = null; cam.targetTexture = null; Object.DestroyImmediate(go);
             }
             File.WriteAllBytes(file, sheet.EncodeToJPG(86)); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(sheet);
+        }
+
+        /// <summary>
+        /// Holes you can see daylight through (Leeko, 1 January 2027: "gaps in interiors, above windows, around climbing the stairs"). Rays from the middle of every room, from each corner of it and from the stairs, against the faces
+        /// that are drawn and only from the side they're drawn on: one that gets out of the house anywhere that isn't a window or a door has found a hole. Each is said once, by where it gets out.
+        /// </summary>
+        static List<string> Holes(Transform root, Homes.Plan plan, string id)
+        {
+            // What there really is to look out of: every pane and every door, where it stands in the outside wall.
+            var outs = new List<(Vector3 a, Vector3 b)>(); for (int s = 0; s < 4; s++) outs.AddRange(TownWindows.Around(id, s)); foreach (var o in Rebuilt.Of(id).doors) { var e = o.hinge + o.along * o.w; outs.Add((new Vector3(o.hinge.x, o.hinge.y, o.hinge.z), new Vector3(e.x, o.hinge.y + o.h, e.z))); }
+            bool Outlook(Vector3 eye, Vector3 dir) { foreach (var (a, b) in outs) { var u = new Vector3(b.x - a.x, 0, b.z - a.z); float w = u.magnitude; if (w < 0.05f) continue; u /= w; var n = new Vector3(-u.z, 0, u.x); float d = Vector3.Dot(dir, n); if (Mathf.Abs(d) < 1e-4f) continue; float k = Vector3.Dot(a - eye, n) / d; if (k < 0.05f) continue; var q = eye + dir * k; float v = Vector3.Dot(q - a, u); if (v > -0.07f && v < w + 0.07f && q.y > Mathf.Min(a.y, b.y) - 0.09f && q.y < Mathf.Max(a.y, b.y) + 0.09f) return true; } return false; }
+            var body = new List<MeshCollider>(); var own = new List<GameObject>(); foreach (var f in root.GetComponentsInChildren<MeshFilter>()) { var b = f.sharedMesh; if (b == null || !f.TryGetComponent<MeshRenderer>(out var r) || !r.enabled || b.bounds.size.magnitude * f.transform.lossyScale.x < 0.25f) continue; if (f.transform.parent != null && f.transform.GetComponentsInParent<Transform>().Any(q => q != root && plan.cells.Any(c => c.kind == q.name))) continue; var go = new GameObject("see") { hideFlags = HideFlags.HideAndDontSave, layer = 31 }; go.transform.SetPositionAndRotation(f.transform.position, f.transform.rotation); go.transform.localScale = f.transform.lossyScale; var m = go.AddComponent<MeshCollider>(); m.sharedMesh = b; body.Add(m); own.Add(go); }
+            Physics.SyncTransforms(); var found = new Dictionary<string, (int n, Vector3 from, Vector3 at)>(); var I = plan.inner; float top = plan.up ? plan.highTop : plan.lowTop; var eyes = new List<(string, Vector3)>();
+            foreach (var c in plan.cells) { if (c.kind == "under") continue; foreach (var (a, b) in new[] { (0.5f, 0.5f), (0.2f, 0.2f), (0.8f, 0.2f), (0.2f, 0.8f), (0.8f, 0.8f) }) eyes.Add((c.kind, new Vector3(Mathf.Lerp(c.r.xMin, c.r.xMax, a), c.y + 1.55f, Mathf.Lerp(c.r.yMin, c.r.yMax, b)))); }
+            if (plan.up) for (int i = 0; i < 6; i++) { float u = (i + 0.5f) / 6; eyes.Add(("stairs", new Vector3(plan.stair.center.x, Mathf.Lerp(plan.low, plan.mid, u) + 1.6f, Mathf.Lerp(plan.foot, plan.head, u)))); }
+            const int N = 2600; foreach (var (kind, eye) in eyes) for (int i = 0; i < N; i++)
+            {
+                float y = 1 - 2 * (i + 0.5f) / N, a = i * 2.399963f, s = Mathf.Sqrt(1 - y * y); var dir = new Vector3(Mathf.Cos(a) * s, y, Mathf.Sin(a) * s);
+                // Where it gets out of the inside of the walls.
+                float t = 99; int side = -1; void Out(float d, int k) { if (d > 0.001f && d < t) { t = d; side = k; } } if (dir.x > 0) Out((I.xMax - eye.x) / dir.x, 2); else Out((I.xMin - eye.x) / dir.x, 3); if (dir.z > 0) Out((I.yMax - eye.z) / dir.z, 0); else Out((I.yMin - eye.z) / dir.z, 1); if (dir.y > 0) Out((top - eye.y) / dir.y, 4); else Out((plan.low - eye.y) / dir.y, 5); var at = eye + dir * t;
+                if (side < 4) { float u = side < 2 ? at.x : at.z; bool way = false; foreach (var c in plan.cells) foreach (var g in c.gaps) if (g.side == side && u > g.a - 0.05f && u < g.b + 0.05f && at.y > g.lo - 0.05f && at.y < g.hi + 0.05f && (side < 2 ? Mathf.Abs((side == 0 ? c.r.yMax : c.r.yMin) - (side == 0 ? I.yMax : I.yMin)) < 0.06f : Mathf.Abs((side == 2 ? c.r.xMax : c.r.xMin) - (side == 2 ? I.xMax : I.xMin)) < 0.06f)) { way = true; break; } if (way && Outlook(eye, dir)) continue; if (way) { if (Physics.Raycast(root.TransformPoint(eye), root.TransformDirection(dir), t + 2.5f, 1 << 31, QueryTriggerInteraction.Ignore)) continue; side += 10; } }
+                if (Physics.Raycast(root.TransformPoint(eye), root.TransformDirection(dir), t + 0.12f, 1 << 31, QueryTriggerInteraction.Ignore)) continue;
+                string key = $"{kind} side {side} at {Mathf.Round(at.x * 2) / 2:0.0} {Mathf.Round(at.y * 2) / 2:0.0} {Mathf.Round(at.z * 2) / 2:0.0}"; found[key] = found.TryGetValue(key, out var was) ? (was.n + 1, was.from, was.at) : (1, eye, at);
+            }
+            foreach (var g in own) Object.DestroyImmediate(g); return found.Where(f => f.Value.n > 0).OrderByDescending(f => f.Value.n).Select(f => $"{f.Key} x{f.Value.n} (from {f.Value.from.x:0.00} {f.Value.from.y:0.00} {f.Value.from.z:0.00} to {f.Value.at.x:0.00} {f.Value.at.y:0.00} {f.Value.at.z:0.00})").ToList();
+        }
+        [MenuItem("Hard Graft/Validation/Look for holes in the homes (no game)")]
+        static void AllHoles()
+        {
+            if (Application.isPlaying) return; var said = new StringBuilder(); int homes = 0, bad = 0; var was = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = false; try
+            {
+                foreach (var id in Resources.Load<TextAsset>("World/homes").text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').ToList()) { var has = Rebuilt.Of(id); for (int room = 0; room < has.rooms.Length; room++)
+                {
+                    var who = new Property(0, 0, "", "", id, "", 3, 3, Living.Family, 0, TownBuildings.Hash(room * 31 + 7, 915)); Transform root = null; try { root = Build(id, room, who, 1, out var plan); if (plan == null) continue; homes++; var l = Holes(root, plan, id); if (l.Count == 0) continue; bad++; said.AppendLine($"{id} {room} inner {plan.inner.xMin:0.00} {plan.inner.yMin:0.00} {plan.inner.xMax:0.00} {plan.inner.yMax:0.00} low {plan.low:0.00} top {plan.lowTop:0.00} mid {plan.mid:0.00} high {plan.highTop:0.00}: {l.Count}"); foreach (var q in l.Take(7)) said.AppendLine("    " + q); } catch (System.Exception e) { said.AppendLine(id + " " + e.Message); } finally { if (root != null) Clear(root); }
+                } }
+            } finally { Physics.queriesHitBackfaces = was; }
+            Directory.CreateDirectory("Logs/rooms"); File.WriteAllText("Logs/rooms/holes.txt", $"{homes} homes, {bad} with holes\n{said}END\n"); EditorUtility.UnloadUnusedAssetsImmediate();
         }
 
         [MenuItem("Hard Graft/Validation/Check every home inside (no game)")]

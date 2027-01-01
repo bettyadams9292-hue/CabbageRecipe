@@ -43,7 +43,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; string id = d.models[p.model]; if (p.half == 2 || TownBuildings.Drawn(id) || Estates.Is(id) || ModelStock.Get(id) == null) continue; var s = TownShape.Of(id); while (!s.Done) yield return null; if (!s.good) continue;
-                var h = new House(pen, d, p, id, s); if (near) h.Near(); else h.Far(); if ((++n & 3) == 0) yield return null;
+                var h = new House(pen, d, p, id, s); if (near) { h.Near(); h.Guard(d, i, parent); } else h.Far(); if ((++n & 3) == 0) yield return null;
             }
             pen.Finish(near ? "fabric detail" : "fabric", parent, near ? ShadowCastingMode.Off : ShadowCastingMode.On);
         }
@@ -264,12 +264,22 @@ namespace HardGraft.Game.TownPlan
                     if (!s.Wall(false, q.doorX - 0.32f, q.doorX + 0.32f, 0.75f, 1.5f, out float door, out _) || !s.Wall(false, q.doorX - 0.32f, q.doorX + 0.32f, 0, 0.12f, out float low, out _) || low > door + 0.16f) continue; float z = Mathf.Max(low, q.at.z - 0.03f) + 0.12f; var at = P(false, q.doorX, 0, z + 0.2f); if (o.y - Land.At(at.x, at.z) > 0.125f) continue; pen.Soft(stone, P(false, q.doorX, -0.14f, z), Right, 1.06f, 0.245f, 0.36f);
                 }
             }
-            /// <summary>The telephone line's grey box and its wire down from the eaves; an alarm on a few.</summary>
+            /// <summary>The bell box under the eaves, cameras at the corners, a doorbell that watches you: as much as they can afford (Security).</summary>
+            public void Guard(TownData d, int plot, Transform parent)
+            {
+                if (trade || shop || gone) return; var sec = Security.Of(Properties.Of(d, plot)); if (sec.tier == 0 && !sec.doorbell) return; var m = Main(false); if (m == null) return; float up = Mathf.Min(m.Value.y - 0.35f, 5.4f), by = doors != null && doors.Count > 0 ? doors[0].doorX : 0; var eyes = new List<Security.Eye>();
+                GameObject Fix(string what, bool back, float x, float y, float z) { var t = Plant.Put(what, parent, P(back, x, y, z + 0.004f), p.yaw + (back ? 180 : 0)); return t != null ? t.gameObject : null; }
+                if (sec.bell && Find(false, (Roll(667) - 0.5f) * s.Half * 1.5f, 0.32f, up - 0.45f, up, out float x, out float z)) SecurityBox.Put(Fix(sec.box, false, x, up - 0.30f, z), SecurityBox.Sort.Bell, plot);
+                // The first looks at the front path, the second at the back door, the rest take what corners are left.
+                for (int i = 0; i < sec.cameras; i++) { bool back = (i & 1) == 1; float side = (Roll(669) < 0.5f ? 1 : -1) * (i < 2 ? 1 : -1), y = Mathf.Min(up, 3.6f + Roll((uint)(671 + i)) * 0.5f); if (!Find(back, side * (s.Half - 0.45f), 0.14f, y - 0.25f, y, out x, out z)) continue; Fix(Roll(677) < 0.55f ? "sec_bullet" : "sec_dome", back, x, y - 0.12f, z); var look = (Out(back) + Right * (-Mathf.Sign(x) * 0.45f) + Vector3.down * 0.38f).normalized; eyes.Add(new Security.Eye { at = P(back, x, y - 0.14f, z + 0.15f), look = look, reach = 13, wide = 92 }); }
+                if (sec.doorbell && doors != null && doors.Count > 0) foreach (int k in new[] { 1, -1 }) { float at = by + k * 0.74f; if (!s.Wall(false, at - 0.04f, at + 0.04f, 1.15f, 1.35f, out z, out float rough) || rough > 0.05f || z < 0.5f) continue; Fix("sec_doorbell", false, at, 1.24f, z); eyes.Add(new Security.Eye { at = P(false, at, 1.26f, z + 0.04f), look = Out(false), reach = 7, wide = 140 }); break; }
+                if (sec.flood && Find(true, (Roll(679) - 0.5f) * s.Half, 0.22f, 2.75f, 3.1f, out x, out z)) Fix("sec_flood", true, x, 2.9f, z); if (sec.plate && Find(false, by + (Roll(681) < 0.5f ? 1.1f : -1.1f), 0.24f, 1.45f, 1.8f, out x, out z)) Fix("sec_plate", false, x, 1.62f, z); if (eyes.Count > 0) Security.Hung(plot, eyes);
+            }
+            /// <summary>The telephone line's grey box and its wire down from the eaves.</summary>
             void Cables()
             {
                 var m = Main(false); if (m == null || gone) return; var e = m.Value; float up = e.y - 0.55f;
                 if (Roll(661) < 0.55f && !shop && Find(false, (Roll(663) - 0.5f) * s.Half * 1.6f, 0.05f, 1.25f, up, out float x, out float z)) { Tube(pen, Black, P(false, x, up, z + 0.006f), P(false, x, 1.32f, z + 0.006f), 0.0045f, 4); Box(Lead, false, x, 1.22f, z + 0.018f, 0.075f, 0.11f, 0.036f); for (float y = 1.8f; y < up; y += 0.7f) Box(Black, false, x, y, z + 0.006f, 0.018f, 0.010f, 0.016f); }
-                if (Roll(665) < (prof is "villa" or "edwardian" or "modern" or "interwar" ? 0.30f : 0.10f) && !trade && Find(false, (Roll(667) - 0.5f) * s.Half * 1.5f, 0.26f, up - 0.35f, up, out x, out z)) { pen.Soft(White, P(false, x, up - 0.31f, z + 0.035f), Right, 0.24f, 0.27f, 0.07f); Box(Black, false, x, up - 0.335f, z + 0.030f, 0.10f, 0.026f, 0.045f); }
             }
         }
     }

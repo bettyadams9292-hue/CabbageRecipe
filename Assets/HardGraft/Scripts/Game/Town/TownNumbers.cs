@@ -32,6 +32,13 @@ namespace HardGraft.Game.TownPlan
                 if (!places.TryGetValue(f[0], out var l)) places[f[0]] = l = new List<Place>();
                 l.Add(new Place { doorX = N(1), at = new Vector3(N(2), ModelFix.Y(f[0], N(3)), N(4)), w = N(5), h = N(6) });
             }
+            // A house that runs further back (Deeper) has its middle further from its front; the shallow one kept for a short yard has them where they were.
+            var deep = Resources.Load<TextAsset>("World/deeper"); if (deep != null && !Rebuilt.Off) foreach (var line in deep.text.Split('\n'))
+            {
+                var f = line.Trim().Split(' '); if (f.Length != 2 || f[0] == "#" || !places.TryGetValue(f[0], out var l)) continue; float e = float.Parse(f[1], CultureInfo.InvariantCulture); places[f[0] + "s"] = new List<Place>(l);
+                for (int i = 0; i < l.Count; i++) { var q = l[i]; q.at.z += e / 2; l[i] = q; }
+            }
+            foreach (var id in new List<string>(places.Keys)) places[id + "c"] = places[id];   // the ones with a conservatory on the back (Renewed)
             return places;
         }
 

@@ -20,6 +20,8 @@ namespace HardGraft.Game.TownPlan
         static readonly Dictionary<string, Openings> openings = new Dictionary<string, Openings>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ForgetDoors() => openings.Clear();
 
+        /// <summary>Every point of a building, straight from its file: the mesh itself isn't kept where it can be read.</summary>
+        public static Vector3[] Points(string id) { var b = File(id); if (b == null) return Array.Empty<Vector3>(); int n = BitConverter.ToInt32(b, 8); var v = new Vector3[n]; for (int i = 0; i < n; i++) { int o = 24 + i * 12; v[i] = new Vector3(BitConverter.ToSingle(b, o), BitConverter.ToSingle(b, o + 4), BitConverter.ToSingle(b, o + 8)); } return v; }
         static byte[] File(string id) { var t = Resources.Load<TextAsset>("Rebuilt/" + id); if (t == null) return null; var b = t.bytes; Resources.UnloadAsset(t); return b; }
 
         /// <summary>Its doors and rooms (none for one that hasn't any).</summary>

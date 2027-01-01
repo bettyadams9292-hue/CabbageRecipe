@@ -298,6 +298,20 @@ def smart(k, P):
     n = round((E - .48 - T0 - .1) / .30); h = (E - .48 - T0 - .1) / n
     for sx in (1, -1):
         for i in range(n): w = (.46, .29)[i % 2]; y = T0 + .1 + i * h; k.box((min(sx * X, sx * (X - w)), y + .006, F - .02), (max(sx * X, sx * (X - w)), y + h - .006, F + .032), .012)
+# Most of the old models were four metres from front wall to back: nobody could live in one (Leeko, 1 January 2027: "you enter too close to the stairs, the character is disproportionate to everything around him"). These go
+# further back into their yards, as a real terrace does: the street front, the front slope, the chimney and every opening stay put, and the back slope runs on down. Metres added; Town/Deeper.cs and plan.py move the
+# middle of each house back by half of it, and a house without the yard for it gets the shallow one still (its own id and an s: always shut).
+DEEP = {'ns048': 2.6, 'dfcrutfw': 2.3, '1wziw98c': 2.3, 'ns051': 2.3, 'ns052': 2.3, 'qfn6cfjv': 2.1, 'o7qvar85': 1.8, 'tyeutkk8': 2.3, 'ns038': 2.2, 'wp616slp': 2.8, 'ji1y3hr1': 2.5, 'ns068': 1.0, 'ns031': .8, '38edw8ne': 1.9, 'kkm2fgkl': 2.6}
+def deepen(k, extra, e):
+    """the middle of it back in the middle"""
+    if e:
+        r = V(0, 0, e / 2); k.P = [p + r for p in k.P]; k.doors = [(a, h + r, *o) for a, h, *o in k.doors]; k.rooms = [(a, b, c + e / 2, d + e / 2, *o) for a, b, c, d, *o in k.rooms]
+        for i, q in enumerate(extra):
+            q = list(q)
+            if q[0] in 'fb': o = e / 2 if q[0] == 'f' else -e / 2; q[5] += o; q[6:7] = [v + o for v in q[6:7]]
+            else: o = e / 2 if q[0] == 'r' else -e / 2; q[1] += o; q[3] += o
+            extra[i] = tuple(q)
+    return True
 def house(id):
     P = dict(PLANS[id]); base = P.pop('like', None)
     if base: q = dict(PLANS[base]); q.update(P); P = q
@@ -357,7 +371,7 @@ def house(id):
     if P.get('porch'): # an open porch across the front, on posts
         y, d = P['porch']; k.ink(WOOD, (.72, .70, .65), 1); k.box((-X + .02, y, F), (X - .02, y + .20, F + d), .01); k.ink(PAINT, LEAD, 1); k.box((-X, y + .20, F - .02), (X, y + .225, F + d + .02), .004); [k.ink(WOOD, (.72, .70, .65), 1) and k.box((x - .045, 0, F + d - .13), (x + .045, y, F + d - .04), .006) for x in (-X + .12, X - .12)]
     if P.get('more'): P['more'](k, P, extra)
-    return k, P['size'], extra
+    return deepen(k, extra, P.get('e', 0)) and (k, P['size'], extra)
 mirror = lambda *q: [(o[0], *a, *o[5:]) for o in q for a in ((o[1], o[2], o[3], o[4]), (-o[3], o[2], -o[1], o[4]))]
 PLANS = {
  # A pit cottage: one storey and an attic, as in the rows at Ashington and Pelton Fell.
@@ -551,3 +565,55 @@ PLANS = {
    back=[('pic', x - .58, y0, x + .58, y1, dict(n=2)) for x in (7.0, 5.1, 2.95, 1.1, -2.0, -4.2, -6.2) for y0, y1 in ((1.62, 3.47), (5.38, 7.18))] + [('bdoor', -.98, .14, -.02, 2.28)], stacks=[], flue=[(3.95, 2.6)],
    **{sd: [('pic', a, y0, b, y1) for a, b in ((-7.0, -5.6), (-3.45, -2.05), (-.95, .45), (1.55, 2.95)) for y0, y1 in ((1.62, 3.47), (5.38, 7.18))] for sd in ('side+', 'side-')}, more=entrance),
 }
+def whole_(id): P = dict(PLANS[id]); like = P.pop('like', None); return {**whole_(like), **P} if like else P
+for id_ in [q for q in PLANS if (PLANS[q].get('like') or q) in DEEP]: PLANS[id_ + 's'] = whole_(id_)
+for id_, e_ in DEEP.items():
+    if id_ in PLANS: P_ = PLANS[id_]; P_.update(RG=P_.get('RG', (P_['F'] + P_['B']) / 2), B=P_['B'] - e_, size=(P_['size'][0], P_['size'][1], P_['size'][2] + e_), e=e_)
+# The ones with a conservatory on the back (<id>c). Whoever put it up had the soil stack and the boiler's flue moved first, so nothing comes down the wall inside it: a door or a window under it is wholly inside or well clear of it.
+# CONS[id]: which width (s 2.6, m 3.0, l 3.5, x 4.3 m) and where its middle is along the back wall. Tools/Town/conservatories.py says which houses have one; Town/Renewed.cs stands them there.
+CONS_HALF = {'s': 1.30, 'm': 1.50, 'l': 1.75, 'x': 2.15}; CONS_WALL = .31; CONS_TOP = 3.04; CONS = {}
+def conspan(P, order):
+    """the widest that goes, where, and which windows had to be shifted along for it"""
+    X = P['size'][0] / 2; low = [q for q in P['back'] if q[2] < 2.6]; ups = [q for q in P['back'] if q[2] >= 2.6]; dr = [q for q in low if q[0] in ('bdoor', 'plain')]; two = any(q[1] > 0 for q in dr) and any(q[3] < 0 for q in dr) and len(dr) > 1; down = P.get('downb', [-X + .14])
+    if two: low = [q for q in low if q[1] > 0]; ups = [q for q in ups if q[1] > -.1]; dr = [q for q in dr if q[1] > 0]
+    for code in order:
+        h = CONS_HALF[code]; best = None
+        for c in np.arange((h + .07) if two else -X + h + .16, X - h - .15, .01):
+            a, b = c - h, c + h; cost = 0; moved = {}; now = []
+            if any(a - .17 < x < b + .17 for x in down) or any(q[3] > a - .05 and q[1] < b + .05 and q[2] < CONS_TOP for q in ups): continue
+            if not any(q[1] >= a + CONS_WALL and q[3] <= b - CONS_WALL for q in dr) or any(not (q[1] >= a + CONS_WALL and q[3] <= b - CONS_WALL or q[3] <= a - .13 or q[1] >= b + .13) for q in dr): continue
+            now = [(q[1], q[3]) for q in dr]; ok = True
+            for q in sorted((q for q in low if q not in dr), key=lambda q: abs((q[1] + q[3]) / 2 - c)):
+                for d in [0] + [s * v for v in np.arange(.02, 1.01, .02) for s in (1, -1)]:
+                    u, v = q[1] + d, q[3] + d
+                    if (u >= a + CONS_WALL and v <= b - CONS_WALL or v <= a - .13 or u >= b + .13) and (.25 if two else -X + .3) < u and v < X - .35 and all(u > n + .16 or v < m - .16 for m, n in now) and not any(u - .1 < x < v + .1 for x in down): break
+                else: ok = False; break
+                now.append((u, v)); cost += abs(d)
+                if d: moved[q[1:5]] = d
+            if not ok: continue
+            s = -3 * cost + min(min(u - a, b - v) for u, v in now[:len(dr)] if a < u < b)
+            if best is None or s > best[0]: best = (s, code, float(round(c, 3)), two, moved)
+        if best: return best[1:]
+    return None
+def consvariant(id, order):
+    P = whole_(id)
+    if 'back' not in P or P.get('build'): return
+    s = conspan(P, order)
+    if not s: return
+    code, c, two, moved = s; P['back'] = [(q[0], q[1] + d, q[2], q[3] + d, *q[4:]) if (d := moved.get(tuple(q[1:5]), -moved.get((-q[3], q[2], -q[1], q[4]), 0) if two else 0)) else q for q in P['back']]; h = CONS_HALF[code]; X = P['size'][0] / 2 - .1; spans = [(c - h, c + h)] + ([(-c - h, -c + h)] if two else []); inside = lambda x, m: any(a - m < x < b + m for a, b in spans); clear = lambda x, m, y=99: not inside(x, m) and not any(q[1] - m < x < q[3] + m and q[2] < y for q in P['back']) and abs(x) < X
+    def shift(x, m, y=99, more=()):
+        if clear(x, m, y) and all(abs(x - o) > .3 for o in more): return x
+        for d in np.arange(.05, 4, .05):
+            for t in (x + d, x - d):
+                if (not two or t * x > 0) and clear(t, m, y) and all(abs(t - o) > .3 for o in more): return float(round(t, 3))
+    taken = list(P.get('downb', [-P['size'][0] / 2 + .14])); soil_, fl = [], []
+    if any(inside(x, .16) for x in taken): return
+    for x, br in P.get('soil', []):
+        t = shift(x, .14, 99, taken)
+        if t is None: continue   # nowhere outside for it: it was boxed in and taken up through the house
+        taken.append(t); soil_.append((t, [q for q in br if q[1] > CONS_TOP + .05]))
+    for x, y in P.get('flue', []):
+        t = shift(x, .36, 2.6, taken)
+        if t is not None: fl.append((t, y))
+    P.update(soil=soil_, flue=fl); PLANS[id + 'c'] = P; CONS[id] = (code, c, two)
+for n_, id_ in enumerate(['ns001', 'ns002', 'wp616slp', 'ns003', 'ns031', '103qu7uv', 'ns011', 'ns030', 'ji1y3hr1', 'q5992fok', 'ns027', 'ns038', 'u3y87se0', 'ns010', 'ja6te2kh', 'ns040', '38edw8ne', 'ns007', 'ns009', 'ns249', 'ns012', 'ns068', 'ns039']): id_ in PLANS and consvariant(id_, ('l', 'm', 'x', 's') if n_ % 3 else ('x', 'l', 'm', 's'))

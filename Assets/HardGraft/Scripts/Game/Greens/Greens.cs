@@ -102,6 +102,8 @@ namespace HardGraft.Game.Green
                 default: return Made(f, "GrassRough", "GrassRough", m => Tone(m, q.crop == Crop.Rough ? new Color(k * 1.02f, k * 0.97f, k * 0.86f) : new Color(k, k, k * 0.95f)));
             }
         }
+        /// <summary>An allotment bed: the farm's own ploughed earth, ridged the way the bed runs (to the nearest tenth of a turn, so there aren't hundreds of them).</summary>
+        public static Material Bed(Vector2 way) { int n = Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 180) / 10) % 18; float a = n * 10 * Mathf.Deg2Rad; return Made(-100 - n, "Soil", "Soil bed " + n, m => { Tone(m, new Color(0.80f, 0.84f, 0.88f)); m.SetVector("_Rows", new Vector4(Mathf.Sin(a), Mathf.Cos(a), 0.42f, 1)); m.SetColor("_RowColor", Color.black); }); }
         static void Tone(Material m, Color c) { foreach (var p in new[] { "_BaseColor", "_SecondColor" }) if (m.HasProperty(p)) m.SetColor(p, m.GetColor(p) * c); }
         static Material Made(int key, string from, string name, Action<Material> how) { if (grounds.TryGetValue(key, out var m) && m != null) return m; m = new Material(TownMaterials.Get(from)) { name = name, hideFlags = global::HardGraft.Game.Made.Kept }; how(m); return grounds[key] = m; }
         /// <summary>How a field looks from far away.</summary>

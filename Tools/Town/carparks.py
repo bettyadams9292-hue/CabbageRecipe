@@ -52,7 +52,7 @@ class Site:
         for p in heads: s.road |= np.hypot(s.wx - p[0], s.wz - p[1]) < 9.3
         s.game = kind == K('game'); wet = s.lines([(d.canal, 24), (d.burn, 14), (d.rail, 16)]) | np.isin(kind, [K(q) for q in ('water', 'rail', 'school', 'cemetery', 'pitch', 'allotments', 'churchyard')])
         s.hard = s.plot | s.pub | s.game | wet | s.grow(s.feet, .5); s.free = s.comp & ~s.grow(s.plot, .7) & ~s.pub & ~s.road & ~s.grow(s.feet, .3) & ~s.game; s.free = nd.binary_opening(s.free, np.ones((3, 3)))
-        s.used = np.zeros_like(s.free); s.cars = np.zeros_like(s.free); s.log = []
+        s.used = np.zeros_like(s.free); s.cars = np.zeros_like(s.free); s.front = np.zeros_like(s.free); s.log = []
     def grow(s, m, r): return nd.distance_transform_edt(~m) * S <= r if m.any() else m
     def px(s, p): x, z = p[0] - s.c[0], p[1] - s.c[1]; return ((x * s.u[0] + z * s.u[1] - s.o[0]) / S, (x * s.v[0] + z * s.v[1] - s.o[1]) / S)
     def W(s, a, b): x, z = a * S + s.o[0], b * S + s.o[1]; return (s.c[0] + s.u[0] * x + s.v[0] * z, s.c[1] + s.u[1] * x + s.v[1] * z)
@@ -165,7 +165,15 @@ def carpark(s, n, m, L, D, tight=False):
         lines(b, (out_ if not wide else out_ + 7.5, zz, out_ + 2.5 * n, zz)) if m == 2 and k == 1 else None
     for zc in ([0] if m == 1 else [-z1 / 2, z1 / 2]): [arrow(b, out_ + 2.5 * n * q, zc + o, f) for q in (.22, .72) for o, f in ((-1.5, 1), (1.5, -1))]
     # what's round it, the way in, and what's stood by it
-    gap = (way[2], (way[1] if way[2] == 0 else way[0]) - 3.0, (way[1] if way[2] == 0 else way[0]) + 3.0); foot = (1, -1.1, 1.1) if m == 2 else (1, -1.0, 1.0); k, h = r.choice((('knee', .45), ('hedge', 1.1), ('lowwall', .8), ('rail', 1.0), ('dwarf', .7))); b.ring(k, h, [gap, foot]); zs = 1 if way[1] <= 0 else -1
+    gap = (way[2], (way[1] if way[2] == 0 else way[0]) - 3.0, (way[1] if way[2] == 0 else way[0]) + 3.0); foot = (1, -1.1, 1.1) if m == 2 else (1, -1.0, 1.0); k, h = r.choice((('knee', .45), ('hedge', 1.1), ('lowwall', .8), ('rail', 1.0), ('dwarf', .7))); 
+    # nothing between it and a building it's there for: that side's open, with a way over to the doors
+    G = lambda x, z: (lambda q: bool(s.front[min(s.nz - 1, max(0, int(q[1]))), min(s.nx - 1, max(0, int(q[0])))]))(b.g(x, z)); open_ = []
+    for side, L2, f2 in ((0, b.D, lambda u, o: (x0 - o, u)), (1, b.D, lambda u, o: (x1 + o, u)), (2, b.L, lambda u, o: (u, -z1 - o)), (3, b.L, lambda u, o: (u, z1 + o))):
+        if np.mean([any(G(*f2(-L2 / 2 + L2 * (i + .5) / 24, o)) for o in (1.0, 2.0, 3.0)) for i in range(24)]) < .45: continue
+        open_.append((side, -99, 99)); s.log.append('open to the building')
+        for i in range(5):   # a zebra over the first of the tarmac, in line with the cross aisle
+            u = (x0 + 3.3) if side > 1 else 0.; c_ = -1.6 + .8 * i; p = [f2(u + c_ - .22, -.35), f2(u + c_ + .22, -.35), f2(u + c_ + .22, -3.0), f2(u + c_ - .22, -3.0)]; b.quad('line', *p)
+    b.ring(k, h, [gap, foot] + open_); zs = 1 if way[1] <= 0 else -1
     b.surf('flags', x0 + .4, zs * (z1 - .3) - (1.9 if zs > 0 else 0), x0 + 5.9, zs * (z1 - .3) + (0 if zs > 0 else 1.9), 2)
     b.stand('cp_pay', x0 + 1.3, zs * (z1 - .75), 180 if zs > 0 else 0); b.stand('cp_tariff', x0 + 2.5, zs * (z1 - .55), 180 if zs > 0 else 0); [b.stand('cp_bank_' + 'abc'[q], x0 + 1.0 + 0, -zs * (z1 - 1.3 - 1.75 * q), 90) for q in range(3)] if way[2] != 0 or m == 2 else None; b.item('8xtsc6yc', x0 + 3.6, zs * (z1 - .7)); b.item('made.cycles', x0 + 4.9, zs * (z1 - 1.0), 90)
     q = {0: (x0 - .5, way[1] + 3.5), 2: (way[0] + 3.5, -z1 - .5), 3: (way[0] + 3.5, z1 + .5)}[way[2]]; b.item('made.sign.uk.3', *q, {0: 270, 2: 180, 3: 0}[way[2]]); q = {0: (x0 + .9, way[1]), 2: (way[0], -z1 + .9), 3: (way[0], z1 - .9)}[way[2]]; b.stand('cp_height', *q, {0: 90, 2: 0, 3: 180}[way[2]])
@@ -223,7 +231,7 @@ def allot(s, L, D):
     """plots dug by people who've had them years: a cinder path up the middle, beds, sheds, glass, canes"""
     q = place(s, L, D, 2.2, lambda b: [(-b.L / 2, 0, 0)], False)
     if not q: return False
-    _, b, P = q; r = s.rnd; claim(s, b, 'green'); s.strip(P, 2.2, 'gravel', 'green', False); x, z = b.L / 2, b.D / 2; b.surf('gravel', -x, -1.1, x - 2.0, 1.1); b.ring(*r.choice((('hedge', 1.5), ('chain', 1.5))), [(0, -1.1, 1.1)], .2); out('gate', 'kzxy3mgg', n2(b.at(-x + .2, 0)), f'{b.yaw(-1, 0):.1f}', '2.10', 0)
+    _, b, P = q; r = s.rnd; claim(s, b, 'allotments'); s.strip(P, 2.2, 'gravel', 'green', False); x, z = b.L / 2, b.D / 2; b.surf('gravel', -x, -1.1, x - 2.0, 1.1); b.ring(*r.choice((('hedge', 1.5), ('chain', 1.5))), [(0, -1.1, 1.1)], .2); out('gate', 'kzxy3mgg', n2(b.at(-x + .2, 0)), f'{b.yaw(-1, 0):.1f}', '2.10', 0)
     b.item('rwouytxx', -x - .7, 1.9, 270); count = 0
     for f in (1, -1):
         e = -x + .9
@@ -234,9 +242,9 @@ def allot(s, L, D):
                 t = .5
                 while t < deep - 3.4:
                     bw = r.uniform(1.0, 1.8); e0, e1 = .45 + r.uniform(0, .3), w - .45 - r.uniform(0, .4); j = lambda: r.uniform(-.08, .08); b.quad('soil', Q(e0 + j(), t + j()), Q(e1 + j(), t + j()), Q(e1 + j(), t + bw + j()), Q(e0 + j(), t + bw + j()), top=1); v = r.random()
-                    if v < .62: [b.item('crop', *Q(c + .05, t + bw * .5 + r.uniform(-.1, .1)), r.random() * 360, r.uniform(.18, .42)) for c in np.arange(e0 + .4, e1 - .2, r.uniform(.55, .9))]
-                    elif v < .84: b.stand('al_canes', *Q((e0 + e1) / 2, t + bw / 2), 0 if f > 0 else 180)
-                    elif v < .94: b.stand('al_frame', *Q(e0 + 1.0, t + bw / 2), 0 if f > 0 else 180)
+                    # what's growing is the farm's own cabbages, leeks, tatties and beans, in rows (Cover/CoverMap.cs, Plant)
+                    if .70 < v < .84: b.stand('al_canes', *Q((e0 + e1) / 2, t + bw / 2), 0 if f > 0 else 180)
+                    elif v > .93: b.stand('al_frame', *Q(e0 + 1.0, t + bw / 2), 0 if f > 0 else 180)
                     t += bw + .5
             b.item('bwgnb53a' if r.random() < .5 else 'ylw717hs', *Q(sx, back), (180 if f > 0 else 0) + r.uniform(-7, 7), r.uniform(.78, .92)); b.stand('al_butt', *Q(sx + (1.35 if sx < w / 2 else -1.35), back + .5), r.random() * 360)
             if w > 5.6 and r.random() < .62: b.stand('al_glass', *Q(ox, back - .1), 180 if f > 0 else 0)
@@ -258,6 +266,7 @@ def serve(s, go):
         if both: m |= s.draw([[Q(-w / 2 - 4, -l / 2 - 8), Q(w / 2 + 4, -l / 2 - 8), Q(w / 2 + 4, l / 2 + deep), Q(-w / 2 - 4, l / 2 + deep)]])
         m &= ~s.hard & ~s.road & (s.comp | s.grow(s.comp, 2)); m |= s.grow(foot, 1.3) & s.comp & ~s.plot
         if not go: s.put(m, 'carpark' if drives else 'green'); s.wipe(m); s.used |= s.grow(m, .5); s.cars |= m if drives else False
+        if not go: s.front |= m
         if not go and drives: continue
         if go:edge = m & ~nd.binary_erosion(m); wd = 6.0 if drives else 2.0; mine = s.cars & ~s.grow(m, 1)
         if go and (s.grow(m, .8) & s.road).any(): s.log.append(nm + ' on the street')

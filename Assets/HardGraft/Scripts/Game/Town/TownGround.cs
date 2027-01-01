@@ -56,7 +56,7 @@ namespace HardGraft.Game.TownPlan
             int k = 0;
             foreach (int s in d.surfsIn.In(cell)) { var q = d.surfs[s]; string what = d.surfaces[q.m]; float y = (q.top == 0 ? PlotY : q.top == 8 ? RoadY + 0.035f : TopY + (q.top - 1) * 0.008f) + q.m * 0.0006f;   // 8: a road's last coat, on top of its first
                 // Slabs, blocks and setts are laid square to the house, not to the compass.
-                if (what is "flags" or "block" or "patio" or "setts" && (q.b - q.a).sqrMagnitude > 0.01f) pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y, q.a, (q.b - q.a).normalized); else pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y); if ((++k & 31) == 0) yield return null; }
+                if (what is "flags" or "block" or "patio" or "setts" && (q.b - q.a).sqrMagnitude > 0.01f) pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y, q.a, (q.b - q.a).normalized); else pen.Ground(what == "soil" && d.kinds[d.KindAt((q.a.x + q.c.x) / 2, (q.a.y + q.c.y) / 2)] == "allotments" ? global::HardGraft.Game.Green.Greens.Bed((q.b - q.a).sqrMagnitude > (q.d - q.a).sqrMagnitude ? q.b - q.a : q.d - q.a) : TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y); if ((++k & 31) == 0) yield return null; }
             yield return null;
             if (raw) { Coats(d, cell); yield return null; }
             Shortcuts(d, cell);

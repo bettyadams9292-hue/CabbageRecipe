@@ -34,9 +34,11 @@ namespace HardGraft.Game.TownPlan
         public static Model Get(string id)
         {
             if (models.TryGetValue(id, out var m)) return m;
-            if (id.StartsWith("made.")) return models[id] = TownKit.Make(id);
+            if (id.StartsWith("made.")) return models[id] = Renewed.For(id) is string made && Renewed.Made(id, made, null) is Model remade ? remade : TownKit.Make(id);
             if (id == "bramble" || id == "crop" || id.StartsWith("container.")) return models[id] = null;   // Cover/CoverMap.cs and TownContainers see to these
             if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.Has && !byId.ContainsKey(q.id)) byId[q.id] = q; }
+            if (id.StartsWith("cons_") || id == "ns017") { byId.TryGetValue("ns017", out var was); return models[id] = Renewed.Conservatory(id == "ns017" ? "cons_a1_l.0" : id, was); }
+            if (Renewed.For(id) is string ours) { byId.TryGetValue(Real(id), out var was); if (Renewed.Made(id, ours, was) is Model fresh) return models[id] = fresh; }
             // A building of our own that the library never had (Tools/Buildings).
             if (!byId.ContainsKey(Real(id)) && Rebuilt.Get(id) is Mesh own && own != null) { m = new Model { id = id, size = Rebuilt.Size(id) }; m.parts.Add(new Part { mesh = own, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
             if (!byId.TryGetValue(Real(id), out var e)) { Debug.LogWarning($"[town] no model {id}"); return models[id] = null; }

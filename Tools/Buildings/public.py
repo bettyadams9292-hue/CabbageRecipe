@@ -50,21 +50,28 @@ def fit(k, S, E, q, D, wall, tint, frame=FRAME, sill=RENDER, st=CONCRETE):
         for d in way:
             k.ink(PAINT, t, 1); [S.box(k, x - .03, y0, -D, x + .03, y0 + 2.25, -D + .10, .004) for x in (d - .95, d + .95)]; S.box(k, d - .95, y0 + 2.2, -D, d + .95, y0 + 2.28, -D + .10)
             for s in (1, -1):
-                lw = .915; X_ = lambda q: d - s * (.92 - q); B_ = lambda a, v0, b, v1, e0=-D + .01, e1=-D + .05, c=.004: S.box(k, min(X_(a), X_(b)), y0 + v0, e0, max(X_(a), X_(b)), y0 + v1, e1, c)
-                k.hang('w', S.p(X_(0), y0 + .005, -D), S.al * s, S.n, lw, 2.19); k.ink(PAINT, t, 2); B_(0, .005, .055, 2.19); B_(lw - .055, .005, lw, 2.19); B_(.055, 2.12, lw - .055, 2.19); B_(.055, .005, lw - .055, .16); k.ink(METAL, (.80, .82, .84), 0); B_(.055, .10, lw - .055, .155, -D + .05, -D + .053, 0)
+                lw = .9185; X_ = lambda q: d - s * (.92 - q); B_ = lambda a, v0, b, v1, e0=-D + .01, e1=-D + .05, c=.004: S.box(k, min(X_(a), X_(b)), y0 + v0, e0, max(X_(a), X_(b)), y0 + v1, e1, c)
+                k.hang('w', S.p(X_(0), y0 + .005, -D), S.al * s, S.n, lw, 2.19); k.ink(PAINT, t, 2); B_(0, .002, .055, 2.198); B_(lw - .055, .002, lw, 2.198); B_(.055, 2.12, lw - .055, 2.19); B_(.055, .005, lw - .055, .16); k.ink(METAL, (.80, .82, .84), 0); B_(.055, .10, lw - .055, .155, -D + .05, -D + .053, 0)
                 k.ink(METAL, (.95, .96, .98), 1); q = X_(lw - .10); [k.tube([S.p(q, y0 + .85, e), S.p(q, y0 + .85, e + g), S.p(q, y0 + 1.55, e + g), S.p(q, y0 + 1.55, e)], .016, 6) for e, g in ((-D + .05, .06), (-D + .01, -.06))]; k.leaf = -1
             k.ink(PAINT, t, 1)
         solid = o.get('solid', ())
         for j, (a, b) in enumerate(zip(rows, rows[1:])):
             for i in range(n):
                 if j in solid: k.ink(PAINT, o.get('panel', (.18, .24, .28)), 2); S.box(k, u0 + w * i / n + .035, a + .035, -D, u0 + w * (i + 1) / n - .035, b - .035, -D + .04, 0, 'out')
-                else: S.pane(E, u0 + w * i / n + .03, a + .03, u0 + w * (i + 1) / n - .03, b - .03, D - .03, 1, 0, 1)
+                else:   # nothing of a window's own frame stands in a doorway: only what's over it and either side of it
+                    l, r = u0 + w * i / n, u0 + w * (i + 1) / n; near = [d for d in way if l < d + .94 and r > d - .94 and a < y0 + 2.2]
+                    if not near: S.pane(E, l + .03, a + .03, r - .03, b - .03, D - .03, 1, 0, 1); continue
+                    if b - (y0 + 2.28) > .22: S.pane(E, l + .03, y0 + 2.31, r - .03, b - .03, D - .03, 1, 0, 1)
+                    for p, q in ((l, min(r, near[0] - .95)), (max(l, near[-1] + .95), r)):
+                        if q - p > .16: S.pane(E, p + .03, a + .03, q - .03, b - .03, D - .03, 1, 0, 1)
+        for d in way:
+            for s in (1, -1): S.pane(E, d + s * .46 - .41, y0 + .17, d + s * .46 + .41, y0 + 2.12, D - .03, 1, 0, -1)   # the glass in the doors: no frame, and it's out of the way when the place is open
         for d in o.get('doors', ()): # a pair of doors in the grid
             k.ink(PAINT, t, 1); [S.box(k, x - .03, y0, -D, x + .03, y0 + 2.25, -D + .10, .004) for x in (d - .95, d, d + .95)]; S.box(k, d - .95, y0 + 2.2, -D, d + .95, y0 + 2.28, -D + .10); S.box(k, d - .92, y0, -D, d + .92, y0 + .22, -D + .06); k.ink(METAL, (.95, .96, .98), 0); [k.tube([S.p(x, y0 + .95, -D + .06), S.p(x, y0 + .95, -D + .13), S.p(x, y0 + 1.5, -D + .13), S.p(x, y0 + 1.5, -D + .06)], .016, 6) for x in (d - .1, d + .1)]
     elif kind == 'door': # solid, or a pair
         t = o.get('tint', (.20, .26, .30)); n = o.get('n') or max(1, round(w / 1.05)); k.ink(WOOD, o.get('frame', WHITE), 1); [S.box(k, u, y0, -D, u + .07, y1, -D + .07, .005) for u in (u0, u1 - .07)]; S.box(k, u0, y1 - .07, -D, u1, y1, -D + .07); lw = (w - .14) / n
         for i in range(n):
-            a = u0 + .07 + lw * i; left = i % 2 == 0 and n > 1; k.hang('w', S.p(a if left else a + lw, y0 + .01, -D), S.al * (1 if left else -1), S.n, lw, y1 - y0 - .08); k.ink(PAINT, t, 2); S.box(k, a + .004, y0 + .01, -D, a + lw - .004, y1 - .07, -D + .035); k.level = 1; ph = (y1 - y0 - .07); [S.box(k, a + .10, y0 + ph * p0, -D + .035, a + lw - .10, y0 + ph * p1, -D + .047, .008) for p0, p1 in ((.07, .40), (.48, .93))]; k.ink(METAL, BLACK, 0); e = a + (lw - .08 if i % 2 == 0 and n > 1 else .08); S.box(k, e - .03, y0 + .98, -D + .035, e + .03, y0 + 1.12, -D + .08, .008); k.leaf = -1
+            a = u0 + .07 + lw * i; left = i % 2 == 0 and n > 1; k.hang('w', S.p(a if left else a + lw, y0 + .01, -D), S.al * (1 if left else -1), S.n, lw, y1 - y0 - .08); k.ink(PAINT, t, 2); S.box(k, a + .0015, y0 + .002, -D, a + lw - .0015, y1 - .07, -D + .035); k.level = 1; ph = (y1 - y0 - .07); [S.box(k, a + .10, y0 + ph * p0, -D + .035, a + lw - .10, y0 + ph * p1, -D + .047, .008) for p0, p1 in ((.07, .40), (.48, .93))]; k.ink(METAL, BLACK, 0); e = a + (lw - .08 if i % 2 == 0 and n > 1 else .08); S.box(k, e - .03, y0 + .98, -D + .035, e + .03, y0 + 1.12, -D + .08, .008); k.leaf = -1
         k.ink(STONE, (.68, .67, .64), 1); S.box(k, u0 - .12, y0 - .5, -.1, u1 + .12, y0, .32, .012)
     elif kind == 'shutter': # a roller shutter, its box and its guides
         t = o.get('tint', (.55, .57, .58)); k.ink(METAL, GREY, 1); [S.box(k, u, y0, -.12, u + .12, y1, .05, .006) for u in (u0 - .06, u1 - .06)]; S.box(k, u0 - .06, y1 - .06, -.12, u1 + .06, y1 + .38, .20, .012); k.hang('r', S.p(m, y1, -.12), S.al, S.n, w - .1, y1 - y0); k.ink(PAINT, t, 2); S.box(k, u0 + .05, y0, -.12, u1 - .05, y1, -.09, 0); k.level = 0; n = int((y1 - y0) / .11); [S.box(k, u0 + .06, y0 + .11 * i, -.09, u1 - .06, y0 + .11 * i + .09, -.072, .006) for i in range(n)]; B_ = {'f': 'z', 'b': 'Z', 'r': 'x', 'l': 'X'}[S.name]; [S.box(k, u0 + .06, y0 + .11 * i, -.134, u1 - .06, y0 + .11 * i + .09, -.12, .004, B_ + 'yY') for i in range(n)]; k.leaf = -1

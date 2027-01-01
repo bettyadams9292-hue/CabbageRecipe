@@ -122,7 +122,7 @@ def bay_terrace(id):
     """A two-storey bay-fronted terrace house as in Heaton and Whitley Bay: canted bay with stone mullions, the door beside it up two steps with a light over it, a sash over the door;
     behind, the back door off the passage, the kitchen window by it, a bedroom sash over that and a small bathroom window by the soil pipe. Slate, a stack on the party wall, a walled front."""
     o = dict(dfcrutfw=dict(b=DARK, t=(.74, .71, .62), st=PAINT, d=(.10, .15, .12), wall=DARK), ns051=dict(b=DARK, t=(1, 1, 1), st=STONE, d=(.24, .08, .08), wall=DARK, arch=True), ns052=dict(b=SOOT, t=(.78, .76, .72), st=PAINT, d=(.12, .14, .19), wall=SOOT, dormer=True))
-    o['1wziw98c'] = dict(b=RED, t=(.76, .75, .70), st=PAINT, d=(.13, .13, .13), wall=RED); o = o[id]; k = Kit(); X, F, B, E, RG, YR = 2.625, 1.42, -3.26, 6.20, -.92, 7.80; sl = (YR - E) / (F - RG); BR, ST, T = o['b'], o['st'], o['t']; extra = []; FL = .55
+    o['1wziw98c'] = dict(b=RED, t=(.76, .75, .70), st=PAINT, d=(.13, .13, .13), wall=RED); import houses; shut = id.endswith('s'); o = o[id[:-1] if shut else id]; e_ = 0 if shut else houses.DEEP[id]; k = Kit(); X, F, B, E, RG, YR = 2.625, 1.42, -3.26 - e_, 6.20, -.92, 7.80; sl = (YR - E) / (F - RG); sb = (YR - E) / (RG - B); BR, ST, T = o['b'], o['st'], o['t']; extra = []; FL = .55
     def block(a, b, c=.012, lv=1): k.ink(ST, T, lv); k.box(a, b, c)
     # ---- front wall beside and behind the bay: the door and the window over it
     k.rooms.append((-X, X, B, F, FL, E)); dx0, dx1, dt = -2.15, -1.15, 3.00; hall = (-2.02, 3.95, -1.20, 5.30); k.ink(BR); k.wall((-X, 0, F), (1, 0, 0), (0, 0, 1), 2 * X, 0, E, [(dx0 + X, FL, dx1 + X, dt), (hall[0] + X, hall[1], hall[2] + X, hall[3]), (-.45 + X, FL, 2.05 + X, E - .5)], .13, (ST, T))
@@ -162,24 +162,25 @@ def bay_terrace(id):
         if t != 'door': extra.append(('b', x0, y0, x1, y1, -B - .085))
     door(k, -1.65, .55, B + .09, -1, .90, 2.40, (.30, .20, .13) if o.get('dormer') else (.13, .17, .20), back=True); k.ink(STONE, (.80, .79, .77), 1)
     for i in range(6): k.box((-2.12, -.62, B + .05), (-1.18, .55 - i * .183, B - .06 - (i + 1) * .26), .014)
-    soil(k, -.62, B, YR - sl * 1.75 + .55, [(-1.55, 4.18, True), (-1.82, 3.96, False)]); flue(k, 1.75, 2.15, B); k.ink(PAINT, (.62, .61, .58), 0); k.tube([(.75, 1.12, B + .02), (.75, 1.12, B - .045), (.75, 1.05, B - .055), (.75, -.60, B - .055)], .02)
+    soil(k, -.62, B, E + .75, [(-1.55, 4.18, True), (-1.82, 3.96, False)]); flue(k, 1.75, 2.15, B); k.ink(PAINT, (.62, .61, .58), 0); k.tube([(.75, 1.12, B + .02), (.75, 1.12, B - .045), (.75, 1.05, B - .055), (.75, -.60, B - .055)], .02)
     gy = E - sl * .24 + .06 - .045
     for z, sg in ((F, 1), (B, -1)):
         gz = z + sg * (.24 + .045); spans = [(-X, X)] if sg < 0 else [(-X, P[3][0] - .20), (P[0][0] + .20, X)]; k.ink(METAL, BLACK, 1)
         for a, b in spans:
-            k.level = 1; k.gutter((a, gy, gz), (b, gy, gz))
+            gy = E - (sl if sg > 0 else sb) * .24 + .015; k.level = 1; k.gutter((a, gy, gz), (b, gy, gz))
             for n in range(int((b - a) / .9) + 1): x = min(a + .2 + n * .9, b - .05); k.ink(METAL, BLACK, 0); k.box((x - .012, gy - .066, gz - sg * .065), (x + .012, gy - .056, gz + sg * .062)); k.box((x - .012, gy - .066, gz - sg * .065), (x + .012, gy + .02, gz - sg * .055))
-    rainwater(k, X - .16, B, E, B - .285, gy, -1, low=True); rainwater(k, -X + .16, F, E, F + .285, gy, 1)
+    rainwater(k, X - .16, B, E, B - .285, E - sb * .24 + .015, -1, low=True); rainwater(k, -X + .16, F, E, F + .285, E - sl * .24 + .015, 1)
     # Corbelled brick under the eaves, front and back.
     for z, s in ((F, 1), (B, -1)):
         k.ink(BR, (.93, .92, .91), 1)
         spans = [(-X, X)] if s < 0 else [(-X, P[3][0] - .1), (P[0][0] + .1, X)]
         for a, b in spans: k.box((a, E - .15, z - s * .02), (b, E - .075, z + s * .035)); k.box((a, E - .075, z - s * .02), (b, E + .02, z + s * .075))
     # ---- the roof: slates, clay ridge, a stack on the party wall
-    ov = .24; k.ink(SLATE); e1, e2 = F + ov, B - ov; y1, y2 = E - sl * ov + .06, E - sl * ov + .06; top = YR + .06; k.poly([(-X, y1, e1), (X, y1, e1), (X, top, RG), (-X, top, RG)], (0, 1, sl)); k.poly([(-X, y2, e2), (X, y2, e2), (X, top, RG), (-X, top, RG)], (0, 1, -sl))
-    for e, s in ((e1, 1), (e2, -1)): k.ink(SLATE, (.7, .7, .7)); k.poly([(-X, y1, e), (X, y1, e), (X, y1 - .03, e), (-X, y1 - .03, e)], (0, 0, s)); k.ink(WOOD, (.72, .70, .65)); k.poly([(-X, y1 - .03, e - s * .03), (X, y1 - .03, e - s * .03), (X, y1 - .19, e - s * .03), (-X, y1 - .19, e - s * .03)], (0, 0, s)); k.poly([(-X, y1 - .19, e - s * .03), (X, y1 - .19, e - s * .03), (X, y1 - .19, e - s * ov), (-X, y1 - .19, e - s * ov)], (0, -1, 0))
+    ov = .24; k.ink(SLATE); e1, e2 = F + ov, B - ov; y1, y2 = E - sl * ov + .06, E - sb * ov + .06; top = YR + .06; k.poly([(-X, y1, e1), (X, y1, e1), (X, top, RG), (-X, top, RG)], (0, 1, sl)); k.poly([(-X, y2, e2), (X, y2, e2), (X, top, RG), (-X, top, RG)], (0, 1, -sb))
+    yf_ = y1
+    for e, s, y1 in ((e1, 1, yf_), (e2, -1, y2)): k.ink(SLATE, (.7, .7, .7)); k.poly([(-X, y1, e), (X, y1, e), (X, y1 - .03, e), (-X, y1 - .03, e)], (0, 0, s)); k.ink(WOOD, (.72, .70, .65)); k.poly([(-X, y1 - .03, e - s * .03), (X, y1 - .03, e - s * .03), (X, y1 - .19, e - s * .03), (-X, y1 - .19, e - s * .03)], (0, 0, s)); k.poly([(-X, y1 - .19, e - s * .03), (X, y1 - .19, e - s * .03), (X, y1 - .19, e - s * ov), (-X, y1 - .19, e - s * ov)], (0, -1, 0))
     for sx in (1, -1):
-        for e in (e1, e2): k.ink(PAINT, (.55, .53, .50)); k.poly([(sx * X, y1, e), (sx * X, top, RG), (sx * X, top - .07, RG), (sx * X, y1 - .07, e)], (sx, 0, 0))
+        for e, y1 in ((e1, yf_), (e2, y2)): k.ink(PAINT, (.55, .53, .50)); k.poly([(sx * X, y1, e), (sx * X, top, RG), (sx * X, top - .07, RG), (sx * X, y1 - .07, e)], (sx, 0, 0))
     k.ink(CLAY, (.86, .80, .76), 1); n = 12
     for i in range(n): a, b = -X + 2 * X * i / n, -X + 2 * X * (i + 1) / n - .008; k.poly([(a, top - .06, RG + .15), (b, top - .06, RG + .15), (b, top + .055, RG + .03), (a, top + .055, RG + .03)], (0, 1, 1)); k.poly([(a, top - .06, RG - .15), (b, top - .06, RG - .15), (b, top + .055, RG - .03), (a, top + .055, RG - .03)], (0, 1, -1)); k.poly([(a, top + .055, RG + .03), (b, top + .055, RG + .03), (b, top + .055, RG - .03), (a, top + .055, RG - .03)], (0, 1, 0))
     stack(k, X - .40, RG + .02, .34, .52, YR - .45, 1.22, 3, BR); k.ink(PAINT, LEAD, 1); k.box((X - .78, YR - .30, RG - .52), (X + .002, YR - .12, RG + .56), .01)
@@ -196,7 +197,7 @@ def bay_terrace(id):
         x = sx * (X - .07); k.ink(o['wall']); k.box((x - .07, 0, F), (x + .07, .80, G - W), 0, 'xXzZ'); block((x - .115 if sx > 0 else x - .07, .80, F), (x + .07 if sx > 0 else x + .115, .87, G - W - .05), .015)
     for x in (gate[0] - .12, gate[1] + .12): k.ink(o['wall']); k.box((x - .14, 0, G - .15), (x + .14, 1.08, G + .15), 0, 'xXzZ'); block((x - .19, 1.08, G - .20), (x + .19, 1.16, G + .20), .02); k.ink(ST, T, 1); k.poly([(x - .17, 1.16, G - .18), (x + .17, 1.16, G - .18), (x, 1.26, G)], (0, 1, -1)); k.poly([(x - .17, 1.16, G + .18), (x + .17, 1.16, G + .18), (x, 1.26, G)], (0, 1, 1)); k.poly([(x - .17, 1.16, G - .18), (x - .17, 1.16, G + .18), (x, 1.26, G)], (-1, 1, 0)); k.poly([(x + .17, 1.16, G - .18), (x + .17, 1.16, G + .18), (x, 1.26, G)], (1, 1, 0))
     k.ink(CLAY, (.95, .90, .86)); k.poly([(gate[0] + .02, .035, F + .3), (gate[1] - .02, .035, F + .3), (gate[1] - .02, .035, G + W), (gate[0] + .02, .035, G + W)], (0, 1, 0)); k.ink(STONE, (.66, .65, .63)); k.poly([(gate[1] - .02, .028, F - .05), (X - .1, .028, F - .05), (X - .1, .028, G - W), (gate[1] - .02, .028, G - W)], (0, 1, 0)); k.poly([(-X + .1, .028, F - .05), (gate[0] + .02, .028, F - .05), (gate[0] + .02, .028, G - W), (-X + .1, .028, G - W)], (0, 1, 0))
-    return k, (5.25, 8.5, 6.32), extra
+    houses.deepen(k, extra, e_); return k, (5.25, 8.5, 6.32 + e_), extra
 def side_by(k, s): return sum(1 for d in k.doors[:-1] if d[0] in 'fb' and d[3][2] * s > 0)
 def lining(k, x, y, z, s, a, lh, C, back):
     """The side of the leaf nobody sees till it opens: its panels, a rim lock and knob, a letterbox flap, and its two hinges."""
@@ -239,12 +240,13 @@ def _heights():
     """Where the game has moved a model's storeys (ModelFix.Heights): windows.txt keeps the old model's measure."""
     import re; t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/HardGraft/Scripts/Game/Town/ModelFix.cs')).read(); return {m.group(1): [float(x.strip().rstrip('f')) for x in m.group(2).split(',')] for m in re.finditer(r'\["(\w+)"\] = new\[\] \{ (0, 0,[^}]*)\}', t)}
 HEIGHTS = _heights()
-BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 'ns051': bay_terrace, 'ns052': bay_terrace}
+BUILD = {'xxjwcyov': offices, **{i + s: bay_terrace for i in ('dfcrutfw', '1wziw98c', 'ns051', 'ns052') for s in ('', 's')}}
 SEALED = ('4yptulcz', 'ns004', 'rx8tv15v')   # too small inside to be lived in, so their front doors stay shut
 if __name__ == '__main__':
     import houses, variants, newhomes; variants.add(); newhomes.add(); BUILD.update({id: houses.house for id in houses.PLANS})
     import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
     BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public, works, stores, pubs; BUILD.update(public.MAKES); import sheds; BUILD.update({id: sheds.shed for id in sheds.SHEDS}); import site_ as site; BUILD.update(site.MAKES)
+    import conservatory; BUILD.update(conservatory.MAKES); sys.argv[1:] = [q for a in sys.argv[1:] for q in (conservatory.MAKES if a == 'consbase' else [a])]
     todo = list(BUILD) if sys.argv[1:] in ([], ['all']) else sys.argv[1:]; rows = {}
     for id in todo:
         k, size, extra = BUILD[id](id); n, t = k.save(f'{R}Rebuilt/{id}.bytes', size); print(id, n, 'points', t, 'triangles', os.path.getsize(f'{R}Rebuilt/{id}.bytes') // 1024, 'KB'); rows[id] = extra if '~' not in id else ()
@@ -262,12 +264,14 @@ if __name__ == '__main__':
                 if key not in ups: ups[key] = n; room[side] = n + 1
                 n = ups[key]
             else: room[side] = n + 1
-            across = r[9] if len(r) > 9 and r[9] else 1 if b - a < 1.12 else 2 if b - a < 1.9 else 3; low = f' {r[8]:.2f}' if len(r) > 8 and r[8] else ''; tail.append(f'{id} {side} {n} {a:.3f} {inv(y0):.3f} {b:.3f} {inv(y1):.3f} {z0:.3f} {z1:.3f} {across} {r[7] if len(r) > 7 else 2}{low}')
+            across = max(0, r[9]) if len(r) > 9 and r[9] else 1 if b - a < 1.12 else 2 if b - a < 1.9 else 3; low = f' {r[8]:.2f}' if len(r) > 8 and r[8] else ''; tail.append(f'{id} {side} {n} {a:.3f} {inv(y0):.3f} {b:.3f} {inv(y1):.3f} {z0:.3f} {z1:.3f} {across} {r[7] if len(r) > 7 else 2}{low}')
     while L and not L[-1].strip(): L.pop()
     open(p, 'w', newline='').write(nl.join(L + tail) + nl)
     # Which have a front door that opens with a room behind it (Town/Properties.cs).
     import glob; have = []
     for f in sorted(glob.glob(R + 'Rebuilt/*.bytes')):
         b = open(f, 'rb').read(); i = b.rfind(b'DOOR'); j = b.rfind(b'ROOM', 0, i)
-        if i > 0 and j > 0 and struct.unpack_from('<i', b, j + 4)[0] and any(b[i + 8 + 69 * n:i + 9 + 69 * n] == b'f' for n in range(struct.unpack_from('<i', b, i + 4)[0])) and '~' not in f and os.path.basename(f)[:-6] not in SEALED: have.append(os.path.basename(f)[:-6])
+        if i > 0 and j > 0 and struct.unpack_from('<i', b, j + 4)[0] and any(b[i + 8 + 69 * n:i + 9 + 69 * n] == b'f' for n in range(struct.unpack_from('<i', b, i + 4)[0])) and '~' not in f and os.path.basename(f)[:-6] not in SEALED and not (f.endswith('s.bytes') and os.path.exists(f[:-7] + '.bytes')): have.append(os.path.basename(f)[:-6])
     open(R + 'World/homes.txt', 'w').write('# Homes whose front door opens. Written by Tools/Buildings/rebuild.py\n' + '\n'.join(have) + '\n')
+    deep = {i: e for i, e in houses.DEEP.items()}; deep.update({i: houses.DEEP[P['like']] for i, P in houses.PLANS.items() if P.get('like') in houses.DEEP and '~' not in i})
+    open(R + 'World/deeper.txt', 'w').write('# Houses that run further back than the plan measured them, and by how many metres. Written by Tools/Buildings/rebuild.py from houses.py (DEEP)\n' + '\n'.join(f'{i} {e}' for i, e in sorted(deep.items())) + '\n')
