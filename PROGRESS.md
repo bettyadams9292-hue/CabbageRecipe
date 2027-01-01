@@ -65,6 +65,8 @@ All made with doors that open. Work out the floor plan while each is drawn, so t
 
 - Names: Pets at Hyem is new (Leeko asked for one to be made up, 31 Dec); Arnold Shark and B&THC are from the original game, and both are already on the Trading Estate, so those two are rebuilt as the middle ones. Original logos, same quality as the other shops' signs.
 - [ ] Each opens when its district does. Online: whole map open, so all nine are.
+- [x] *Done 1 Jan: `Docs/WHO_LIVES_WHERE.md`, money and upkeep for every district and what each means indoors and out.* Who lives where.
+- [x] *Made 1 Jan: nine types, `Tools/Buildings/newhomes.py` (new-build, well-off, village). They need standing in town: stage 4.* Missing house types.
 - [ ] The five `customizer_base` garage models in the library aren't used: look at them before building new.
 
 ### Stage 4. Finish the ground

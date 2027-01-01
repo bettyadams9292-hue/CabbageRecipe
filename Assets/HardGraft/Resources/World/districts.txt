@@ -1,0 +1,24 @@
+# district | money 1 to 5 | upkeep 1 to 5.   From Docs/WHO_LIVES_WHERE.md; read by Town/Properties.cs
+Kirkgate|3|3
+The Subway|2|2
+The Pit|2|4
+Hollins|2|2
+Deep Line|1|2
+Dunc’s Territory|2|2
+Home Estate|3|4
+Saltmere Road|4|4
+Ironbridge Fields|4|5
+Crown Heights|5|5
+High Street|2|3
+Back Alleys|1|1
+Old Market|3|3
+City Centre|4|4
+Neon Mile|3|2
+Leisure Park|3|3
+Riverside Centre|5|5
+Kingsway|2|3
+Canal Docks|3|3
+Hale House|5|5
+Ashby Moor|2|3
+Northgate|3|4
+Kingsbarrow|4|4

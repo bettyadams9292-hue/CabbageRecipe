@@ -241,7 +241,7 @@ def _heights():
 HEIGHTS = _heights()
 BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 'ns051': bay_terrace, 'ns052': bay_terrace}
 if __name__ == '__main__':
-    import houses, variants; variants.add(); BUILD.update({id: houses.house for id in houses.PLANS})
+    import houses, variants, newhomes; variants.add(); newhomes.add(); BUILD.update({id: houses.house for id in houses.PLANS})
     import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
     BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public, works, stores; BUILD.update(public.MAKES); import sheds; BUILD.update({id: sheds.shed for id in sheds.SHEDS})
     todo = list(BUILD) if sys.argv[1:] in ([], ['all']) else sys.argv[1:]; rows = {}

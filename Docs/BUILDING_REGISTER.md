@@ -138,3 +138,14 @@ Made by `Tools/Buildings/works.py`, put on the plan by the `swap` lines in `Reso
 | `shed.b1` to `b3` | 22 x 16 m | Engineering works with a saw-toothed north-light roof | General knowledge of the type |
 | `shed.c1` to `c3` | 22 x 16 m | Sixties factory: two-storey office front with banded windows and a hall behind | Particulars of a 1960s Team Valley factory with brick infill and cement cladding |
 | `shed.d1` to `d3` | 22 x 16 m | This century's: flat panels, level parapet, glazed corner | Agents' particulars for recent trade units |
+
+### New homes, 1 Jan 2027
+Made by `Tools/Buildings/newhomes.py` through `houses.house`, with doors and rooms like the rest. Not stood in town yet (stage 4).
+| id | What | Seen for it |
+|---|---|---|
+| new.a, new.b, new.c | Three-bed detached; three-storey pair; four-bed with the garage let in. Three more of each | Great Park, Killingworth |
+| fine.a, fine.b, fine.c | Portico and double garage; thirties roughcast with tall chimneys; render, cedar and glass | Darras Hall, Gosforth, Tynemouth |
+| vill.a, vill.b, vill.c | Stone cottage; farmhouse; barn conversion | villages and steadings of south Northumberland |
+
+### The nine shops and what was added to the big ones, 1 Jan 2027
+`Tools/Buildings/stores.py`. pets.a/b/c, motors.a/b/c, grow.a/b/c; more detail on retail.*, trade.*, shop.super, shop.petrol, bus.depot, health.centre, office.slab.
