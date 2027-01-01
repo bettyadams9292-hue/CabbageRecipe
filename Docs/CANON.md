@@ -68,3 +68,11 @@ Two to a trade, signs in `Tools/Signs/firms.py`: Why Aye Joinery, R. Dodds & Son
 - **Nether Brack**, a village off the Coast Road: Front Lane, Green Row, a chapel, a green with a stone cross. Its pub is **The Canny Ewe**.
 - **Otter Bank**, a private road off Lock Road.
 - **Brack Council** does the roads: navy, white and yellow, a bridge over two waves. Its dates are always crossed out.
+
+## Brands on the shelves (1 January 2027, made up by Claude; labels in `Tools/Vehicles/workshop/goods_art.py`)
+- **Food and drink:** Gannin Crispy crisps, Brack Cola, Howay Up energy, Pure Belta orange, Limey, Burn Water, Brack Brown ale, Radgie lager, Scrumpy Jackie cider, Hadaway Beans, Hinny's soup, Stottie Pride bread, Proper Brew tea, Dunkin' Hinnies biscuits, Bairn Flakes, Moo Canny milk, Churn Ower butter, Cheddar Gan, Reet Rashers, Hen Party eggs, Pot Scran, Penne Canny, Dollop, Hot Lot, Tommy Ket, Gaffer's brown sauce, Sweet as Owt, Self Raisin', Wide Awake coffee, Wor Juice, Crackas, Whey Aye Peas, Oven Chippers.
+- **Sweets:** Choccy Marra, Double Dunter, Nutty As They Come, Jelly Bairns.
+- **House:** Clarts Off, Nee Germs, Soft Lad, Bubble Man, Wash & Gan, Gnash, Minor Knocks, Bark & Scran. Scratch cards: Canny Win, Minted!
+- **Papers:** The Brack Echo, Daily Clart, Radgie Post. Magazines: Modded, Good Dog, What's On.
+- **Shed:** Bodgers tools, Nivver Dries paint, Slippy Git oil, Clarty Compost, Brack Gas.
+- **Home:** Clattern washers, Het Up cookers, Tick & Son clocks, NE Telly, the job site Gis A Job; records by Coal Porter and by Ethel & the Stotts.

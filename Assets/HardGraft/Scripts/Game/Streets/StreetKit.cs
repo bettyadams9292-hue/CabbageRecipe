@@ -161,7 +161,19 @@ namespace HardGraft.Game
                 if (ok.Exists(e => TownPlan.Rebuilt.Has(e.id))) ok.RemoveAll(e => !TownPlan.Rebuilt.Has(e.id));
                 return ok.Count > 0 ? ok : l;
             }
+            foreach (var r in roles) if (Ours(r) is { Count: > 0 } ours) return ours;
             return System.Array.Empty<HGAssetLibrary.Entry>();
+        }
+
+        /// <summary>Buildings the library never had, made in Tools/Buildings for the town: a street that wants a warehouse has one of those, not a box drawn here. In the running game only.</summary>
+        static readonly Dictionary<string, List<HGAssetLibrary.Entry>> madeFor = new Dictionary<string, List<HGAssetLibrary.Entry>>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ForgetMade() => madeFor.Clear();
+        static List<HGAssetLibrary.Entry> Ours(string role)
+        {
+            var ids = role switch { "facade.warehouse" => new[] { "shed.a1", "shed.a2", "shed.a3", "shed.b1", "shed.b2", "shed.b3", "shed.d1", "shed.d2", "shed.d3", "unit.a1", "unit.a2", "unit.a3", "unit.b1", "unit.b3", "unit.c1", "unit.c2", "unit.c3", "trade.a", "trade.b" }, _ => null };
+            if (ids == null || !Application.isPlaying) return null; if (madeFor.TryGetValue(role, out var l)) return l; madeFor[role] = l = new List<HGAssetLibrary.Entry>();
+            foreach (var id in ids) if (TownPlan.Rebuilt.Alone(id)) l.Add(new HGAssetLibrary.Entry { id = id, name = id, role = role, scale = 1, size = TownPlan.Rebuilt.Size(id) });
+            return l;
         }
 
         /// <summary>A panel (wall, fence, gate) of the first role that has any: thin ones only (L-shaped runs and corners left out).</summary>

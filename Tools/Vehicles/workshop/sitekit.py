@@ -18,6 +18,8 @@ def chip(a, b, c, r, m):
         for j in range(i + 1, 6):
             if i % 3 == j % 3: continue
             e = [k for k in range(len(v)) if fi[k] == i and mid[k][j % 3] == (1 if j < 3 else -1)]; g = [k for k in range(len(v)) if fi[k] == j and mid[k][i % 3] == (1 if i < 3 else -1)]; o = 3 - i % 3 - j % 3; e.sort(key=lambda k: V_[k][o]); g.sort(key=lambda k: V_[k][o]); q = [e[0], e[1], g[1], g[0]]; nn = np.cross(V_[q[1]] - V_[q[0]], V_[q[2]] - V_[q[0]]); f.append(tuple(q) if nn @ V_[q].mean(0) > 0 else tuple(q[::-1]))
+    if r > .0022:   # the corners themselves, where they're big enough to see
+        for cs in [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]: q = [k for k in range(len(v)) if tuple(mid[k]) == cs]; nn = np.cross(V_[q[1]] - V_[q[0]], V_[q[2]] - V_[q[0]]); f.append(tuple(q) if nn @ V_[q].mean(0) > 0 else tuple(q[::-1]))
     return M(V_, f, m)
 def top(P, mat):
     """a sheet that's seen from above, whichever way its rows run"""

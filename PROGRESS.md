@@ -91,7 +91,7 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - [ ] Walk-up check of all the new buildings. **The outside of the world is then finished.**
 
 - [x] *1 Jan: a concrete ramp, solid, at every shutter or garage door left above the ground (`TownFootings.Ramps`).* 31 yards still had a step.
-- [ ] **The forty old level streets** (Hale House, The High Street, Saltmere Quay, Kingsbarrow Plaza and the rest; class Game). In the game `Streets/StreetBuilder.cs` lines them with early library buildings, melted and out of keeping. The editor's pictures don't show them. They need fronts from the rebuilt buildings: take these first in stage 7.
+- [ ] The old level streets (class Game): `StreetBuilder` already stands rebuilt houses, shops, offices and towers in them; 1 Jan its warehouses too (`StreetKit.Ours`). Look at them in the running game (Hard Graft > Validation > Photograph the fight streets), not in editor pictures, which don't show them.
 
 ### Stage 5. Everything you can buy, own or see on a shelf
 (Whole brief: `Docs/directives/world-items-2026-12-31.txt`, Leeko 17:01)
@@ -107,9 +107,9 @@ Everything that moves land, together: then `Tools/Town/greens.py` is run once, n
 - [ ] **One catalogue:** the shelf model, the icon and the inventory item are the same entry. Extend `items.json` rather than start a second one: id, name, type, text, model, icon, size, weight, price, which shops, stack, use, variants, and where it can sit (shelf, counter, cabinet, wall, floor, fridge, stockroom).
 - [ ] What each shop sells is part of the same catalogue, so new animals, parts and gear are lines added, not code. Only dogs now; more animals are coming.
 - [ ] **Make them in batches, in the order the rooms need them, with pictures to Leeko after each:**
-  1. Shop fittings and stockroom: shelves, counters, tills, chillers, racks. Every shop uses these.
-  2. Sheds and lock-ups: tools, bikes and motorbike parts, paint tins, mowers, boxes of household things, electronics, collectables, and hidden stashes and packages.
-  3. Home furniture, kitchens, bathrooms, household things, toiletries, decorations: the biggest batch, and every home needs it.
+  1. [x] Shop fittings and stockroom: 13 fittings (`fit.*`, `fittings.py`), 57 packets, tins and bottles of our own brands (`it.*`, `goods.py`, labels `goods_art.py`) and 11 sets of ready-filled shelves (`it.stock.*`). Made and seen in Unity 1 Jan.
+  2. [x] Made and seen in Unity 1 Jan: 45 things (`furn.*`, `sheds.py`), nine of them also made open for searching (`_open`). Sheds and lock-ups: tools, bikes and motorbike parts, paint tins, mowers, boxes of household things, electronics, collectables, and hidden stashes and packages.
+  3. [x] Made and seen in Unity 1 Jan: 141 things (`home.*`, `home.py`, prints `home_art.py`), three kitchens, beds, bathrooms, front room, hall; cupboards, drawers, fridge, wardrobes also made open. Home furniture, kitchens, bathrooms, household things, toiletries, decorations: the biggest batch, and every home needs it.
   4. Corner shop and food shops.
   5. B&THC (list below), then Pets at Hyem, then Arnold Shark.
   6. Takeaways, pubs, phones and electronics, watches and jewellery (in the cabinet, not worn).
@@ -446,6 +446,10 @@ Nothing we wait for. He's been told what's wanted: `WHATS_NEXT.md` on his branch
 2. Corporation Street dropped to 32 frames a second in one reading at night. Look again.
 
 ## Decisions made
+- **1 Jan 2027, the end-of-stage-4 speed test** (whole map tour, 04:57): finished, no errors, average 76 frames a second, slowest 52. Before the new ground: 76.3 at 00:52. Two places dropped on the first lap only (Neon Mile 75 to 54, Hale House 75 to 65): still to be looked into. Graphics memory read high (5,025 MB), but the game's own textures and meshes were no bigger; the rest is what the editor was holding.
+- **1 Jan 2027, things indoors have their own finish:** the plant shader with `_Indoor` on: no mud, rust or rain, smoother paint, wood stays varnished. Anything whose id starts `fit.`, `it.`, `furn.` or `home.` gets it (`Plant.Indoors`). Printed faces take their shade from light baked in the workshop, so a tin at the back of a shelf is dark.
+- **1 Jan 2027, `_open` models:** a cupboard, drawer, safe, case or fridge that can be searched is two models, shut and open; the game swaps one for the other. Simpler and lighter than moving parts on every drawer in town.
+- Furniture comes a few ways each (`_a`, `_b`, `_c`) so a house can be made up by how well off it is.
 - **1 Jan, where things went.** The village is on the field south of the Coast Road, west of West Lane North; nobody's street was moved for it. Names made up: Nether Brack, Front Lane, Green Row, Otter Bank, the Canny Ewe, Brack Council Highways.
 - **1 Jan, the building site.** It tells its own order: sold plots and turf at the gate, then roofs, first lifts, footings, and bare stone at the back. New roads have no old cracks in them, and the 20 mph sign isn't up yet. Nothing from the old kit is left in the world.
 - **1 Jan, the nine shops** stand where there was spare ground: a strip of verge on Fairclough Road, scrub at the foot of Staithes Road and the dead end of Staithes Yard, and two half empty car parks behind the Neon Mile. Signs in three grades (`CLIMB` in `Tools/Signs/firms.py`), lit tubes as `*neon`, a named board as `*own:`.
