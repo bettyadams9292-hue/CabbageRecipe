@@ -39,7 +39,19 @@ namespace HardGraft.Game.TownPlan
                 int i = spare[built++]; var q = d.items[i]; q.m = (ushort)c; q.p = p; q.yaw = float.Parse(f[2], ci); q.s = 1; d.items[i] = q; owner[i] = own; foreach (var o in f[5].Split(' ')) if (o.Length > 2) off.Add(V(o));
             }
             if (off.Count > 0) for (int i = 0; i < d.items.Length; i++) { var q = d.items[i]; if (owner.ContainsKey(i)) continue; foreach (var o in off) if ((q.p - o).sqrMagnitude < 0.002f) { q.p = away; d.items[i] = q; break; } }
-            if (models.Count > 255) Debug.LogError("[renewed] too many kinds of house: " + models.Count); d.models = models.ToArray(); d.names = names.ToArray(); Debug.Log("[renewed] " + built + " conservatories built on; " + lost + " with no house for them");
+            if (models.Count > 255) Debug.LogError("[renewed] too many kinds of house: " + models.Count); d.models = models.ToArray(); d.names = names.ToArray(); Boards(d); Debug.Log("[renewed] " + built + " conservatories built on; " + lost + " with no house for them");
+        }
+        /// <summary>The chalkboard outside every pub, with something on it (World/pubboards.txt).</summary>
+        static void Boards(TownData d)
+        {
+            var t = Resources.Load<TextAsset>("World/pubboards"); if (t == null) return; var ci = System.Globalization.CultureInfo.InvariantCulture; var at = new Dictionary<string, Vector2>(); foreach (var l in t.text.Split('\n')) { var f = l.Trim().Split(' '); if (f.Length == 3 && f[0] != "#") at[f[0]] = new Vector2(float.Parse(f[1], ci), float.Parse(f[2], ci)); }
+            var names = new List<string>(d.names); var items = new List<TownData.Item>(d.items); int n = 0;
+            foreach (var p in d.plots)
+            {
+                if (p.house.x > 99990 || !at.TryGetValue(d.models[p.model], out var o)) continue; float a = p.yaw * Mathf.Deg2Rad; var f = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var r = new Vector2(f.y, -f.x); string id = "made.aboard." + (16 + (n++ * 5 + 2) % 8); int k = names.IndexOf(id); if (k < 0) { k = names.Count; names.Add(id); }
+                items.Add(new TownData.Item { m = (ushort)k, p = p.house + r * o.x + f * o.y, yaw = p.yaw + (n * 37 % 30 - 15), s = 1 });
+            }
+            d.names = names.ToArray(); d.items = items.ToArray();
         }
         static string Plan(string frame) => frame[5] == 'a' ? "a" : frame[5] == 'c' ? "c" : frame.StartsWith("cons_b3") || frame.StartsWith("cons_b5") ? "b" : "d"; static string Wide(string frame) => frame.Substring(frame.Length - 1); static float Half(string wide) => wide == "s" ? 1.30f : wide == "m" ? 1.50f : wide == "x" ? 2.15f : 1.75f;
         /// <summary>The wall a conservatory stands on, which has its doors and its floor (Rebuilt); anything else is itself.</summary>

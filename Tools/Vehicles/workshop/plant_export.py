@@ -57,7 +57,7 @@ def mo_order(idx, n): idx = np.ascontiguousarray(idx, np.uint32); d = np.zeros_l
 def fresh(name): bpy.ops.wm.read_factory_settings(use_empty=True); Y = yard.Yard(name); Y.mats = Any(); return Y
 if __name__ == '__main__':
     plant_decals.sheet()
-    import sitekit, shells, plant3, fittings, goods, sheds, home, trade, trade2, dress, ironmongery, pubfit, beergarden, carpark, pubroom, garden, security, street; sitekit.MAKES.update({**shells.MAKES, **plant3.MAKES, **fittings.MAKES, **goods.MAKES, **sheds.MAKES, **home.MAKES, **trade.MAKES, **trade2.MAKES, **dress.MAKES, **ironmongery.MAKES, **pubfit.MAKES, **beergarden.MAKES, **carpark.MAKES, **pubroom.MAKES, **garden.MAKES, **security.MAKES, **street.MAKES})
+    import sitekit, shells, plant3, fittings, goods, sheds, home, trade, trade2, dress, ironmongery, pubfit, beergarden, carpark, pubroom, garden, security, street, counters; sitekit.MAKES.update({**shells.MAKES, **plant3.MAKES, **fittings.MAKES, **goods.MAKES, **sheds.MAKES, **home.MAKES, **trade.MAKES, **trade2.MAKES, **dress.MAKES, **ironmongery.MAKES, **pubfit.MAKES, **beergarden.MAKES, **carpark.MAKES, **pubroom.MAKES, **garden.MAKES, **security.MAKES, **street.MAKES, **counters.MAKES})
     for who in sys.argv[1:]:
         if who in sitekit.MAKES: Y = fresh(who); sitekit.MAKES[who](Y); per = write(who, Y)
         else: Y = fresh(who); importlib.import_module(who).build(Y); per = write(who, Y); print(per.most_common(22))

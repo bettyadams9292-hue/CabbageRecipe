@@ -578,8 +578,8 @@ namespace HardGraft.Game
                         var go = made != null ? null : StreetKit.Spawn(e, propsRoot, L(cx, pz, stand), rot, fit);
                         if (go != null)
                         {
-                            go.name = p.kind; if (!vehicle && TownPlan.ModelStock.Weathers(e.role, e.id, out float rust, out float green)) foreach (var mr in go.GetComponentsInChildren<MeshRenderer>(true)) { var ms = mr.sharedMaterials; for (int q = 0; q < ms.Length; q++) ms[q] = TownPlan.ModelStock.Worn(ms[q], rust, green); mr.sharedMaterials = ms; }
-                            if (!string.IsNullOrEmpty(p.colour) && p.kind != "car" && p.kind != "van") StreetKit.ApplyTint(go, StreetKit.Hex(p.colour, Color.white));
+                            go.name = p.kind; bool again = TownPlan.Renewed.For(e.id) != null; if (!vehicle && !again && TownPlan.ModelStock.Weathers(e.role, e.id, out float rust, out float green)) foreach (var mr in go.GetComponentsInChildren<MeshRenderer>(true)) { var ms = mr.sharedMaterials; for (int q = 0; q < ms.Length; q++) ms[q] = TownPlan.ModelStock.Worn(ms[q], rust, green); mr.sharedMaterials = ms; }
+                            if (!again && !string.IsNullOrEmpty(p.colour) && p.kind != "car" && p.kind != "van") StreetKit.ApplyTint(go, StreetKit.Hex(p.colour, Color.white));
                         }
                         if (made == null) h = e.size.y * fit;
                     }

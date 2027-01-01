@@ -142,6 +142,8 @@ namespace HardGraft.Game.TownPlan
         /// <summary>A sheet standing from a to b, seen from both sides (its material must not cull).</summary>
         public void Pane(Material m, Vector3 a, Vector3 b, float high) => Face(m, a, b, b + Vector3.up * high, a + Vector3.up * high);
 
+        /// <summary>Only what's drawn in these from here on: the rest is thrown away.</summary>
+        public void Keep(System.Func<Material, bool> wanted) { foreach (var q in parts) if (!wanted(q.Key)) { var p = q.Value; p.v.Clear(); p.n.Clear(); p.t.Clear(); p.uv.Clear(); p.i.Clear(); } }
         /// <summary>What was drawn, as a model for ModelStock.</summary>
         public ModelStock.Model Stock(string id, string role)
         {

@@ -276,7 +276,7 @@ namespace HardGraft.Game.Validation
             if ((bool?)order["tour"] == true && (string)order["shots"] is string tour)
             {
                 IEnumerator Look(string id, string name) { foreach (var pl in town.Placements) if (pl.id == id && Stand(id, (pl.minX + pl.maxX) / 2 - 12, 1.7f, 12, 3)) { yield return Settle(); yield return new WaitForEndOfFrame(); Shot(Path.Combine(tour, name + ".png")); for (int f = 0; f < 3; f++) { Hold(); yield return null; } yield break; } }
-                foreach (var id in new[] { "ind_estate", "estate", "territory", "market", "mill_lane", "alleys", "industrial", "residential", "precinct", "stadium", "docks" }) yield return Look(id, "street-" + id);
+                foreach (var id in new[] { "leisure", "ind_estate", "estate", "territory", "market", "mill_lane", "alleys", "industrial", "residential", "precinct", "stadium", "docks" }) yield return Look(id, "street-" + id);
                 Core.WeatherSystem.Force = new Core.WeatherSystem.State { cloud = 1, gloom = 0.9f, rain = 0.8f, mist = 0.15f, wet = 1 }; for (int f = 0; f < 240; f++) { Hold(); yield return null; }
                 foreach (var id in new[] { "residential", "high_street" }) yield return Look(id, "rain-" + id);
                 // What the street mirrored in its wet road costs, and the same place after dark.

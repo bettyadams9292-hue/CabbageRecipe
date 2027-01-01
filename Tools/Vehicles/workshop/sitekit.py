@@ -29,10 +29,10 @@ def boxes(Y, L, mat, bev=.003, name='boxes'):
     m = M()
     for c, h, t in L: m = m + block(*h, r=bev, m=mat).at(c, rot(1, t))
     Y.mesh(m, name, sharp=50, fix=False)
-def letters(Y, t, at, right, up, h, font, mat, deep=.022, bev=.003, mid=True, track=1.0):
+def letters(Y, t, at, right, up, h, font, mat, deep=.022, bev=.003, mid=True, track=1.0, res=5):
     """fret-cut lettering: each letter a solid of its own, stood off the board. Across is as you read it, standing in front"""
     at = (-at[0], *at[1:]); right = tuple(-q for q in right)
-    c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.font = bpy.data.fonts.load(font, check_existing=True); c.size = 1; c.align_x = 'CENTER' if mid else 'LEFT'; c.space_character = track; c.extrude = deep / h * .5 - bev / h; c.bevel_depth = bev / h; c.bevel_resolution = 1; c.offset = -bev / h; c.resolution_u = 5; o = bpy.data.objects.new('t', c); me = bpy.data.meshes.new_from_object(o); n = len(me.vertices); co = np.zeros(n * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) * h; r, u = V(*right), V(*up); w = np.cross(u, r); w = w / np.linalg.norm(w); v = V(*at) + co[:, :1] * r + co[:, 1:2] * u + (co[:, 2:] + deep / 2) * (-w if False else w); Y.mesh(M(v, [tuple(p.vertices) for p in me.polygons], mat), 'letters', sharp=35, weld=True); bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+    c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.font = bpy.data.fonts.load(font, check_existing=True); c.size = 1; c.align_x = 'CENTER' if mid else 'LEFT'; c.space_character = track; c.extrude = deep / h * .5 - bev / h; c.bevel_depth = bev / h; c.bevel_resolution = 1; c.offset = -bev / h; c.resolution_u = res; o = bpy.data.objects.new('t', c); me = bpy.data.meshes.new_from_object(o); n = len(me.vertices); co = np.zeros(n * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) * h; r, u = V(*right), V(*up); w = np.cross(u, r); w = w / np.linalg.norm(w); v = V(*at) + co[:, :1] * r + co[:, 1:2] * u + (co[:, 2:] + deep / 2) * (-w if False else w); Y.mesh(M(v, [tuple(p.vertices) for p in me.polygons], mat), 'letters', sharp=35, weld=True); bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
 FB, FM = mont(800), mont(600); FLIP = lambda q: q * [-1, 1, 1]   # from how it reads to how it stands
 def print_(Y, c, right, up, w, h, box): Y.mesh(quad(c, -V(*right), up, w, h, 'POSTER', auv(box)), 'print', fix=False)
 def sandbag(Y, c, yaw=0, k=1.0, mat='BAG:.34,.26,.15'):

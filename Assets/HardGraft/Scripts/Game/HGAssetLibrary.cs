@@ -142,11 +142,17 @@ namespace HardGraft.Game
         {
             if (e == null) return null;
             // A house that's been made again: only the new one, without loading what it stands in for.
-            bool alone = fit == 1f && TownPlan.Rebuilt.Alone(e.id); if (!alone && e.prefab == null) return null;
+            bool alone = fit == 1f && TownPlan.Rebuilt.Alone(e.id); string ours = alone ? null : TownPlan.Renewed.For(e.id); var again = ours == null ? null : TownPlan.Plant.Get(ours); if (!alone && again == null && e.prefab == null) return null;
             var holder = new GameObject(e.name);
             holder.transform.SetParent(parent, false);
             holder.transform.localPosition = position;
             holder.transform.localRotation = rotation;
+            // A thing that's been made again (World/renewed.txt) is drawn with ours here too, so the fight streets match the rest of the town.
+            if (again != null)
+            {
+                var made = new GameObject("model"); made.transform.SetParent(holder.transform, false); made.transform.localScale = Vector3.one * fit;
+                made.AddComponent<MeshFilter>().sharedMesh = again; made.AddComponent<MeshRenderer>().sharedMaterials = TownPlan.Plant.Coats(again); return holder;
+            }
             var norm = new GameObject("normalised").transform;
             norm.SetParent(holder.transform, false);
             norm.localPosition = e.offset * fit;

@@ -1,0 +1,10 @@
+# where each pub puts its chalkboard out: across, and how far out (Tools/Buildings/pubs.py)
+pub.a 3.60 6.80
+pub.c 2.20 5.40
+pub.e 2.00 6.90
+pub.f -3.60 6.80
+pub.g 3.60 6.80
+pub.h -3.60 6.80
+pub.i 2.20 5.40
+pub.k 2.20 5.40
+pub.j 2.00 6.90

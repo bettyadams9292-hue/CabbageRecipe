@@ -16,7 +16,10 @@ def tub(k, x, z, i=0): sign(SELF[0], '*put:made.pub.' + ('laurel' if i % 2 else 
 SELF = ['']
 def beertable(k, x, z): sign(SELF[0], '*put:made.pub.table', x, 0, z, 1.0, 1)
 def keg(k, x, z, y=0): k.ink(METAL, (.58, .60, .61), 1); k.lathe((x, y, z), [(.17, 0), (.19, .02), (.19, .05), (.175, .07), (.20, .14), (.20, .44), (.175, .51), (.19, .53), (.19, .57), (.16, .57), (.16, .52), (0, .52)], 16)
-def aboard(k, x, z, c=(.045, .05, .05)): k.ink(WOOD, (.20, .11, .06), 1); [k.box((x - .30, .02, z + s * .17 - .012), (x + .30, .95, z + s * .17 + .012), .01) for s in (.5,)]; k.ink(PAINT, c, 1); k.box((x - .25, .16, z + .096), (x + .25, .88, z + .102)); k.ink(PAINT, (.75, .74, .68), 0); [k.box((x - w, .78 - .09 * i, z + .102), (x + w * .8, .80 - .09 * i, z + .104)) for i, w in enumerate((.17, .12, .19, .08, .15, .16))]
+BOARDS = {}
+def aboard(k, x, z):
+    """the chalkboard out front stands on its own now (World/pubboards.txt, Town/Renewed.cs): this only says where"""
+    BOARDS.setdefault(id(k), []).append((x, z))
 def quoins(k, S, top, c=(.62, .57, .48), y0=.0):
     k.ink(STONE, c, 1); n = int((top - y0) / .32); [S.box(k, (0 if s else S.w - (.42 if i % 2 else .27)) - (.03 if s else 0), y0 + i * (top - y0) / n + .006, -.02, ((.42 if i % 2 else .27) if s else S.w) + (0 if s else .03), y0 + (i + 1) * (top - y0) / n - .006, .030, .008) for s in (1, 0) for i in range(n)]
 def yard(k, x, z, n=4): [keg(k, x + .44 * (i % 3), z - .45 * (i // 3), 0) for i in range(n)]

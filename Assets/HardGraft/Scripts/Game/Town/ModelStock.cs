@@ -34,7 +34,7 @@ namespace HardGraft.Game.TownPlan
         public static Model Get(string id)
         {
             if (models.TryGetValue(id, out var m)) return m;
-            if (id.StartsWith("made.")) return models[id] = Renewed.For(id) is string made && Renewed.Made(id, made, null) is Model remade ? remade : TownKit.Make(id);
+            if (id.StartsWith("made.")) return models[id] = TownKit.Make(id);
             if (id == "bramble" || id == "crop" || id.StartsWith("container.")) return models[id] = null;   // Cover/CoverMap.cs and TownContainers see to these
             if (byId == null) { byId = new Dictionary<string, HGAssetLibrary.Entry>(); var lib = HGAssetLibrary.Load(); if (lib != null) foreach (var q in lib.entries) if (q != null && q.Has && !byId.ContainsKey(q.id)) byId[q.id] = q; }
             if (id.StartsWith("cons_") || id == "ns017") { byId.TryGetValue("ns017", out var was); return models[id] = Renewed.Conservatory(id == "ns017" ? "cons_a1_l.0" : id, was); }

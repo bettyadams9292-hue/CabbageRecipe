@@ -105,7 +105,11 @@ namespace HardGraft.Game.TownPlan
                 case "made.pot.hydrangea": return Potted(p, id, Paint(new Color(0.16f, 0.24f, 0.36f), 0.55f), 0.21f, 0.34f, "ns127", 0.52f);
                 default: if (id.StartsWith("made.sign.uk.")) { Traffic(p, id[13] - '0'); role = "street.sign"; break; } if (id.StartsWith("made.aboard.")) { Chalkboard(p, int.Parse(id.Substring(12))); role = "street.aboard"; break; } if (id.StartsWith("made.adpanel.")) { int k = int.Parse(id.Substring(13)); p.Box(Paint(Grey), Vector3.zero, Vector3.right, 0.9f, 0.55f, 0.12f); p.Box(Paint(Grey, 0.5f), new Vector3(0, 0.55f, 0), Vector3.right, 1.34f, 2.05f, 0.16f); Ad(p, k, k + 5); role = "street.advert"; break; } role = id.StartsWith("made.yard.") ? TownYard.Draw(p, id) : null; if (role == null) { Debug.LogWarning("[town] nothing made called " + id); return null; } break;
             }
-            return p.Stock(id, role);
+            // Made again since (World/renewed.txt): the thing itself is a proper model, and only the pictures on it, a poster, a timetable, a sign's face, are still drawn here.
+            string ours = Renewed.For(id) ?? (char.IsDigit(id[id.Length - 1]) && id.LastIndexOf('.') is int dot ? Renewed.For(id.Substring(0, dot)) : null); var mesh = ours != null ? Plant.Get(ours) : null; if (mesh == null) return p.Stock(id, role);
+            p.Keep(m => m == Signs || m == Posters.Lit || m == Posters.Framed || m == Posters.Paper || m == chalk || m == traffic); var made = p.Stock(id, role) ?? new ModelStock.Model { id = id, entry = new HGAssetLibrary.Entry { id = id, name = id, role = role } }; made.parts.Insert(0, new ModelStock.Part { mesh = mesh, mats = Plant.Coats(mesh), at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); var all = mesh.bounds.size;
+            if (id == "made.trough") { all.y = 0.85f; for (int i = 0; i < 5; i++) { var g = ModelStock.Get(i % 2 == 0 ? "ns127" : i == 1 ? "ns131" : "ns132"); if (g == null) continue; float k = i % 2 == 0 ? 0.36f : 0.46f; var at = new Vector3(-0.56f + i * 0.28f, 0.47f, (i & 1) == 0 ? 0.03f : -0.04f); var turn = Quaternion.Euler(0, i * 77, 0); foreach (var q in g.parts) made.parts.Add(new ModelStock.Part { mesh = q.mesh, mats = q.mats, at = turn * (q.at * k) + at, scale = q.scale * k, turn = turn * q.turn }); } }
+            made.size = made.entry.size = all; return made;
         }
 
         static Material traffic;
@@ -120,11 +124,11 @@ namespace HardGraft.Game.TownPlan
         }
 
         static Material chalk;
-        /// <summary>A shop's A-board, a metre high, chalked with what that trade has on (Resources/World/ShopBoards.png, eight across, two down).</summary>
+        /// <summary>A shop's A-board, a metre high, chalked with what that trade has on (Resources/World/ShopBoards.png, eight across, three down: the last row's the pubs').</summary>
         static void Chalkboard(MeshPen p, int cell)
         {
             if (chalk == null) { chalk = new Material(StreetKit.Lit) { name = "chalkboards", hideFlags = global::HardGraft.Game.Made.Kept }; chalk.SetTexture("_BaseMap", Resources.Load<Texture2D>("World/ShopBoards")); chalk.SetFloat("_Smoothness", 0.12f); }
-            float u0 = cell % 8 / 8f, u1 = u0 + 0.125f, v0 = cell < 8 ? 0.5f : 0, v1 = v0 + 0.5f; var wood = TownMaterials.Get("Timber");
+            float u0 = cell % 8 / 8f, u1 = u0 + 0.125f, v0 = 1 - (cell / 8 + 1) / 3f, v1 = v0 + 1 / 3f; var wood = TownMaterials.Get("Timber");
             foreach (int k in new[] { 1, -1 })
             {
                 Vector3 a = new Vector3(-0.3f * k, 0.02f, 0.24f * k), b = new Vector3(0.3f * k, 0.02f, 0.24f * k), up = new Vector3(0, 0.98f, -0.22f * k), t = Vector3.forward * (0.024f * k); p.Face(wood, b, a, a + up, b + up); p.Face(wood, a - t, b - t, b + up - t, a + up - t); p.Face(wood, a, a - t, a + up - t, a + up); p.Face(wood, b - t, b, b + up, b + up - t); p.Face(wood, b + up, a + up, a + up - t, b + up - t);
