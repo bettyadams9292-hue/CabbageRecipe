@@ -176,7 +176,7 @@ namespace HardGraft.Game.Validation
             foreach (var part in parts)
             {
                 Say("\n== " + part);
-                var run = part == "fittings" ? Fittings() : part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : part == "living" ? Living(peds) : part == "weather" ? Weather() : part == "audit" ? Audit() : part == "night" ? Night() : part == "look" ? Look() : part == "incidents" ? Incidents(peds) : null;
+                var run = part == "fittings" ? Fittings() : part == "input" ? Inputs() : part == "combat" ? Combat() : part == "people" ? Peds(peds) : part == "light" ? Lights() : part == "hours" ? Hours() : part == "layout" ? Layout() : part == "streets" ? Streets(peds) : part == "living" ? Living(peds) : part == "weather" ? Weather() : part == "audit" ? Audit() : part == "night" ? Night() : part == "look" ? Look() : part == "doors" ? Doors() : part == "incidents" ? Incidents(peds) : null;
                 if (run == null) continue;
                 // By hand, so that one part's exception ends that part and not the run.
                 var stack = new Stack<IEnumerator>(); stack.Push(run);

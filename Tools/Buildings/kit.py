@@ -6,8 +6,12 @@ RED, DARK, SOOT, BUFF, STONE, SLATE, PAINT, CLAY, RENDER, CONC, WOOD, METAL, DOO
 TILE = {RED: 1.05, DARK: 1.05, SOOT: 1.65, BUFF: 1.2, STONE: 1.5, SLATE: 1.0, PAINT: 1.0, CLAY: 1.0, RENDER: 1.2, CONC: 1.3, WOOD: 0.6, METAL: 0.5, DOOR: 0.6, BACKDOOR: 0.6, LOCAL: 1.0, LINTEL: 1.0}
 V = lambda *a: np.array(a, float)
 class Kit:
-    def __init__(s): s.P = []; s.N = []; s.T = []; s.U = []; s.C = []; s.S = []; s.tri = {0: [], 1: [], 2: [], 3: []}; s.tint = (1, 1, 1); s.mat = RED; s.level = 2; s.zoom = {}   # zoom: a surface's picture drawn larger, for big plain walls
+    def __init__(s): s.P = []; s.N = []; s.T = []; s.U = []; s.C = []; s.S = []; s.tri = {0: [], 1: [], 2: [], 3: []}; s.doors = []; s.rooms = []; s.leaf = -1; s.of = []; s.tint = (1, 1, 1); s.mat = RED; s.level = 2; s.zoom = {}   # zoom: a surface's picture drawn larger, for big plain walls
     def ink(s, mat, tint=(1, 1, 1), level=2): s.mat, s.tint, s.level = mat, tint, level; return s
+    def hang(s, kind, hinge, along, out, w, h):
+        """A door that opens: what's drawn from here until k.leaf = -1 swings on it. kind: 'f' front, 'b' back, 's' shed or planked, 'g' up-and-over, 'w' a works or shop door.
+        hinge: the inside bottom corner it turns on (an up-and-over's is the middle of its top edge); along: from there towards the latch; out: which way is outside."""
+        s.doors.append([kind, V(*hinge), V(*along), V(*out), w, h]); s.leaf = len(s.doors) - 1
     def poly(s, pts, n=None, u=None, shift=(0, 0), smooth=None):
         """A flat piece, its corners in order; n is which way it faces. u: the way the picture runs along it (level, unless said)."""
         pts = [np.asarray(p, float) for p in pts]; f = np.zeros(3)
@@ -21,7 +25,7 @@ class Kit:
         u = np.asarray(u, float); u = u - n * np.dot(u, n); u /= np.linalg.norm(u); v = np.cross(n, u); o = len(s.P); k = TILE[s.mat] * s.zoom.get(s.mat, 1)
         if v[1] < 0 and abs(n[1]) < 0.99: v = -v
         for i, p in enumerate(pts):
-            s.P.append(p); s.N.append(smooth[i] if smooth else n); s.T.append((*u, 1.0 if np.dot(np.cross(n, u), v) > 0 else -1.0)); s.U.append((np.dot(p, u) / k + shift[0], np.dot(p, v) / k + shift[1])); s.C.append(s.tint); s.S.append(s.mat)
+            s.P.append(p); s.N.append(smooth[i] if smooth else n); s.T.append((*u, 1.0 if np.dot(np.cross(n, u), v) > 0 else -1.0)); s.U.append((np.dot(p, u) / k + shift[0], np.dot(p, v) / k + shift[1])); s.C.append(s.tint); s.S.append(s.mat); s.of.append(s.leaf)
         for i in range(1, len(pts) - 1): s.tri[s.level].append((o, o + i, o + i + 1))
     def box(s, a, b, chamfer=0.0, faces='xXyYzZ'):
         """A block from corner a to corner b, its edges taken off by the chamfer so they catch the light."""
@@ -100,9 +104,23 @@ class Kit:
                 sm = [(a * (h1 - h0) + V(0, up, 0)), (b * (h1 - h0) + V(0, up, 0)), (b * (h1 - h0) + V(0, up, 0)), (a * (h1 - h0) + V(0, up, 0))]; sm = [x / max(np.linalg.norm(x), 1e-9) for x in sm]; s.poly(q, f, None, (0, 0), sm)
     def save(s, path, size):
         """What the game reads (Town/Rebuilt.cs): points, then a list of triangles for each level, near to far."""
+        # Two front doors into one room are two homes (a Tyneside pair: one door for downstairs, the one beside it for the stairs up): a wall between them.
+        for r in list(s.rooms):
+            f = sorted((h + a * w / 2)[0] for k, h, a, o, w, _ in s.doors if k == 'f' and abs(o[2]) > .9 and abs(h[1] - r[4]) < .6 and r[0] < (h + a * w / 2)[0] < r[1] and r[2] - .3 < h[2] < r[3] + .3)
+            if len(f) > 1 and r[1] - r[0] > 4: e = [r[0]] + [(p + q) / 2 for p, q in zip(f, f[1:])] + [r[1]]; i = s.rooms.index(r); s.rooms[i:i + 1] = [(p, q, *r[2:]) for p, q in zip(e, e[1:])]
         n = len(s.P); sets = [s.tri[0] + s.tri[1] + s.tri[2], s.tri[1] + s.tri[2] + s.tri[3], s.tri[2]]; wide = n > 65000
         with open(path, 'wb') as f:
             f.write(struct.pack('<4sii3f', b'HGKB', 1, n, *size)); P = np.array(s.P, '<f4'); f.write(P.tobytes()); f.write(np.array(s.N, '<f4').tobytes()); f.write(np.array(s.T, '<f4').tobytes()); f.write(np.array(s.U, '<f4').tobytes())
             c = np.zeros((n, 4), np.uint8); c[:, :3] = np.clip(np.array(s.C) * 255 + .5, 0, 255); c[:, 3] = s.S; f.write(c.tobytes()); f.write(struct.pack('<i', 3))
-            for t in sets: a = np.array(t, '<u4' if wide else '<u2').reshape(-1); f.write(struct.pack('<i', len(a))); f.write(a.tobytes())
+            # Each door's leaf goes last in every list, door by door, so the game can leave one out of the wall and hang it by itself (Rebuilt.Doors, .Without, .Leaf).
+            cuts = []
+            for t in sets:
+                t = sorted(t, key=lambda q: s.of[q[0]]); a = np.array(t, '<u4' if wide else '<u2').reshape(-1); f.write(struct.pack('<i', len(a))); f.write(a.tobytes()); who = np.array([s.of[q[0]] for q in t] or [-1]); cuts.append([(int(np.searchsorted(who, d)) * 3, int((who == d).sum()) * 3) for d in range(len(s.doors))])
+            # Where there's room inside: x from and to, z from and to (the walls' outer faces; a shed's inner ones), floor, and how high the walls go.
+            f.write(struct.pack('<4si', b'ROOM', len(s.rooms))); [f.write(struct.pack('<6f', *r)) for r in s.rooms]
+            f.write(struct.pack('<4si', b'DOOR', len(s.doors)))
+            for d, (kind, hinge, along, out, w, h) in enumerate(s.doors):
+                f.write(kind.encode() + struct.pack('<11f', *hinge, *along, *out, w, h)); [f.write(struct.pack('<ii', *c[d])) for c in cuts]
+                p = np.array([q - hinge for q, o in zip(s.P, s.of) if o == d]); u = p @ along; o_ = p @ out; top_ = kind in 'gr'; lo = -h - .1 if top_ else -.12; side = -w / 2 - .1 if top_ else -.10
+                assert len(p) and u.min() > side and u.max() < (w / 2 if top_ else w) + .1 and p[:, 1].min() > lo and p[:, 1].max() < h + .1 and -.12 < o_.min() and o_.max() < .30, (path, kind, 'hinge is off its door', u.min(), u.max(), w, p[:, 1].min(), p[:, 1].max(), h, o_.min(), o_.max())
         return n, [len(t) for t in sets]

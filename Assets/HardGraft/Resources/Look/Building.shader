@@ -24,6 +24,7 @@ Shader "HardGraft/Building"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _BaseColor, _BaseMap_TexelSize;
             float _BumpScale, _Smoothness, _Age;
+            float4 _OwnAt;   // a piece taken off a building (an open door: Town/Doorways.cs) still looks as if it stood where the building does
         CBUFFER_END
         TEXTURE2D(_HGDistrict); SAMPLER(sampler_LinearClamp_HG); float4 _HGDistrictRect; float _HGWet, _HGRain;
         Texture2D<float> _HGLand; float4 _HGLandAt, _HGLandSize;
@@ -85,7 +86,7 @@ Shader "HardGraft/Building"
                 Varyings o = (Varyings)0; o.kit = i.kit; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o);
                 o.positionWS = TransformObjectToWorld(i.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.tangentWS = float4(TransformObjectToWorldDir(i.tangentOS.xyz), i.tangentOS.w * GetOddNegativeScale()); o.uv = i.uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
-                float2 stands = floor(float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23) * 0.5) + 7.0; o.own = float4(Hash(stands), Hash(stands + 31.7), Hash(stands + 63.1), Hash(stands + 97.3)); return o;
+                float2 stands = floor((_OwnAt.w > 0.5 ? _OwnAt.xz : float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23)) * 0.5) + 7.0; o.own = float4(Hash(stands), Hash(stands + 31.7), Hash(stands + 63.1), Hash(stands + 97.3)); return o;
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -97,7 +98,7 @@ Shader "HardGraft/Building"
                 if (slice == 14) { float2 row = floor(float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23) / 72.0) + 3.0; float kiln = Hash(row); slice = kiln < 0.42 ? 1 : kiln < 0.66 ? 0 : kiln < 0.90 ? 2 : 3; i.uv /= slice <= 1 ? 1.05 : slice == 2 ? 1.65 : 1.2; }   // the brick of the street it stands in: a row was built in one go
                 // Lintels, sills and dressings: bare sandstone on one, painted on the next, whatever was left in the tin.
                 if (slice == 15) { float tin = frac(i.own.z * 13.7 + i.own.y * 3.3); if (tin < 0.46) { slice = 4; i.uv /= 1.5; } else { slice = 6; paint *= tin < 0.66 ? half3(0.80, 0.76, 0.64) : tin < 0.82 ? half3(0.86, 0.86, 0.83) : tin < 0.91 ? half3(0.30, 0.31, 0.32) : tin < 0.96 ? half3(0.05, 0.05, 0.055) : half3(0.16, 0.24, 0.20); } }
-                if (slice == 12 || slice == 13) { float pick = frac((slice == 12 ? i.own.x * 17.31 + i.own.z * 5.7 : i.own.y * 23.9 + i.own.w * 3.1)) * 12; half3 coat = pick < 1 ? half3(0.030, 0.055, 0.115) : pick < 2 ? half3(0.200, 0.022, 0.024) : pick < 3 ? half3(0.022, 0.075, 0.045) : pick < 4 ? half3(0.022, 0.022, 0.025) : pick < 5 ? half3(0.560, 0.550, 0.510) : pick < 6 ? half3(0.120, 0.180, 0.200) : pick < 7 ? half3(0.105, 0.045, 0.022) : pick < 8 ? half3(0.260, 0.270, 0.270) : pick < 9 ? half3(0.340, 0.230, 0.050) : pick < 10 ? half3(0.105, 0.020, 0.045) : pick < 11 ? half3(0.140, 0.230, 0.160) : half3(0.060, 0.120, 0.230); paint = coat * (paint.g / 0.5); slice = 10; } bool brickwork = slice < 4, painted = slice == 6 || slice == 10, iron = slice == 11, slated = slice == 5 || slice == 7 || slice == 9;
+                if (slice == 12 || slice == 13) { float pick = frac((slice == 12 ? i.own.x * 17.31 + i.own.z * 5.7 : i.own.y * 23.9 + i.own.w * 3.1) + step(0.741, i.kit.r) * 0.437) * 12;   /* the second front door of a pair is painted a shade lighter in the model (Tools/Buildings/rebuild.py), to say it's somebody else's */ half3 coat = pick < 1 ? half3(0.030, 0.055, 0.115) : pick < 2 ? half3(0.200, 0.022, 0.024) : pick < 3 ? half3(0.022, 0.075, 0.045) : pick < 4 ? half3(0.022, 0.022, 0.025) : pick < 5 ? half3(0.560, 0.550, 0.510) : pick < 6 ? half3(0.120, 0.180, 0.200) : pick < 7 ? half3(0.105, 0.045, 0.022) : pick < 8 ? half3(0.260, 0.270, 0.270) : pick < 9 ? half3(0.340, 0.230, 0.050) : pick < 10 ? half3(0.105, 0.020, 0.045) : pick < 11 ? half3(0.140, 0.230, 0.160) : half3(0.060, 0.120, 0.230); paint = coat * (paint.g / 0.5); slice = 10; } bool brickwork = slice < 4, painted = slice == 6 || slice == 10, iron = slice == 11, slated = slice == 5 || slice == 7 || slice == 9;
                 half3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D_ARRAY(_KitN, sampler_KitA, i.uv, slice), _BumpScale);
                 #else
                 half3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv), _BumpScale);

@@ -63,6 +63,8 @@ namespace HardGraft.Game.TownPlan
         }
         /// <summary>Every window of one side of a model, a rectangle for each room's, as you face it (across, up). Null if none were measured.</summary>
         internal static List<Rect> Openings(string id, bool back) => Sides().TryGetValue(id + (back ? " b" : " f"), out var s) ? s.rooms : null;
+        /// <summary>How far out its furthest pane is (a bay's front), in the model's own measure.</summary>
+        internal static float Out(string id, bool back, int room) { float far = -99; if (Sides().TryGetValue(id + (back ? " b" : " f"), out var s)) foreach (var p in s.panes) if (p.room == room) far = Mathf.Max(far, Mathf.Max(p.z0, p.z1)); return far; }
         static float R(int a, uint b) => ((TownBuildings.Hash(a, b) >> 5) & 65535) / 65536f;
 
         /// <summary>Panes being put together into one mesh.</summary>
@@ -113,7 +115,7 @@ namespace HardGraft.Game.TownPlan
                 }
                 float f = Mathf.Min(0.055f, wide * 0.12f), sash = Mathf.Min(0.042f, wide * 0.10f), rail = 0.045f, y0 = q.v0, y1 = q.v1;
                 Bar(-0.012f, f, y0 - 0.012f, y1 + 0.012f, -0.05f, 0.048f); Bar(wide - f, wide + 0.012f, y0 - 0.012f, y1 + 0.012f, -0.05f, 0.048f); Bar(f, wide - f, y1 - f, y1 + 0.012f, -0.05f, 0.048f); Bar(f - 0.03f, wide - f + 0.03f, y0 - 0.02f, y0 + 0.032f, -0.05f, 0.07f);
-                if (panesToo) { var flat = new Vector4(0, y0, 0.96f, 0); Quad(At(-0.005f, y0, -0.02f), At(wide + 0.005f, y0, -0.02f), At(wide + 0.005f, y1, -0.02f), At(-0.005f, y1, -0.02f), face, flat, flat, flat, flat, gloss, new Vector4(wide, h, 0, 0)); }
+                if (panesToo) { var flat = new Vector4(0, y0, 0.96f, 0); Quad(At(-0.005f, y0, -0.02f), At(wide + 0.005f, y0, -0.02f), At(wide + 0.005f, y1, -0.02f), At(-0.005f, y1, -0.02f), face, flat, flat, flat, flat, new Vector4(-2, gloss.y, gloss.z, gloss.w) /* -2: this one steps aside too, when you're indoors looking out */, new Vector4(wide, h, 0, 0)); }
                 float x0 = f - 0.004f, x1 = wide - f + 0.004f, b0 = y0 + 0.028f, t1 = y1 - f + 0.004f; int rows = Mathf.Max(1, q.up); float each = (t1 - b0) / rows;
                 for (int j = 0; j < rows; j++)
                 {

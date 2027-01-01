@@ -127,7 +127,7 @@ def parade(id):
 def lockups(id):
     """A row of lock-up garages: concrete panels, up-and-over doors in all the colours anybody had left, a felt roof."""
     import houses; k = Kit(); extra = []; W, D_, n = {'dkktgfjd': (9.41, 2.97, 3), 'eiq97w2s': (11.02, 4.45, 4)}[id]; X, F, B = W / 2 - .1, D_ / 2 - .12, -D_ / 2 + .12; w = 2 * X / n; f = Side('f', X, F, B); T = [(.22, .30, .42), (.42, .16, .14), (.68, .68, .65), (.20, .32, .24)]; H = 2.32; hs = [(w * i + .22, 0, w * (i + 1) - .22, 2.05) for i in range(n)]
-    k.ink(RENDER, (.72, .71, .67)); k.wall(f.at, f.al, f.n, f.w, -.3, H, hs, .12)
+    k.rooms += [(-X + w * i, -X + w * (i + 1), B, F, .02, H) for i in range(n)]; k.ink(RENDER, (.72, .71, .67)); k.wall(f.at, f.al, f.n, f.w, -.3, H, hs, .12)
     for i, q in enumerate(hs): houses.dress(k, dict(brick=RENDER, modern=1, deep=.12), ('garage', q[0] - X, .02, q[2] - X, 2.05, dict(tint=T[i % 4], head='none')), F, 1, extra)
     for S in (Side('b', X, F, B), Side('r', X, F, B), Side('l', X, F, B)):
         k.ink(RENDER, (.72, .71, .67)); k.wall(S.at, S.al, S.n, S.w, -.3, H, (), 0); k.ink(RENDER, (.62, .61, .58), 1); [S.box(k, u - .04, -.2, 0, u + .04, H, .025) for u in np.arange(.6, S.w, 1.2)]

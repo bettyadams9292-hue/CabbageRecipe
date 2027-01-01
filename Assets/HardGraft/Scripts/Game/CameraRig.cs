@@ -185,7 +185,8 @@ namespace HardGraft.Game
             bool room = Storeys.Inside; if (room) want = Mathf.Min(want, 2.9f); float need = Mathf.Min(want, room ? 1.5f : MIN_FRAME);
             float bestFree = -1, bestSide = sideWant, bestLift = 0;
             bool found = false;
-            for (int li = 0; li < Lifts.Length && !found; li++)
+            int most = Storeys.Here ? 3 : Lifts.Length;   /* never straight down on his head in a doorway: through his eyes instead, till there's room behind him */
+            for (int li = 0; li < most && !found; li++)
             {
                 float lift = Mathf.Min(Lifts[li], 80 - pitch);
                 for (int si = 0; si < 2 && !found; si++)
@@ -196,6 +197,7 @@ namespace HardGraft.Game
                     else if (free > bestFree) { bestFree = free; bestSide = side; bestLift = lift; }
                 }
             }
+            cramped = Storeys.Here && bestFree < (cramped ? 1.35f : 0.95f);
             if (!haveState) { armNow = bestFree; sideNow = bestSide; liftNow = bestLift; haveState = true; }
 
             // Ease: in quickly (so a wall never shows through), out slowly; the shoulder slides; the lift eases.
@@ -234,7 +236,23 @@ namespace HardGraft.Game
             float squeeze = want > MIN_HEAD + 0.1f ? Mathf.Clamp01((want - armNow) / (want - MIN_HEAD)) : 0;
             var chest = feet + Vector3.up * 0.95f;
             CameraRotation = squeeze > 0 && (chest - cam).sqrMagnitude > 0.01f ? Quaternion.Slerp(rot, Quaternion.LookRotation(chest - cam), squeeze) : rot;
+            ThroughHisEyes(feet, dt);
         }
+
+        // ---- through his own eyes, where there's no room for a camera behind him (a shed, a lock-up)
+        float eyes; readonly System.Collections.Generic.List<Renderer> unseen = new System.Collections.Generic.List<Renderer>(); float lookedAt;
+        /// <summary>0 behind him, 1 through his eyes.</summary>
+        public float Eyes => eyes;
+        void ThroughHisEyes(Vector3 feet, float dt)
+        {
+            eyes = Mathf.MoveTowards(eyes, Storeys.Tiny || cramped ? 1 : 0, dt / 0.28f); float k = Mathf.SmoothStep(0, 1, eyes); if (k > 0) { var level = Quaternion.Euler(0, yaw, 0); CameraPosition = Vector3.Lerp(CameraPosition, feet + Vector3.up * (height + 0.07f) + level * Vector3.forward * 0.06f, k); CameraRotation = Quaternion.Slerp(CameraRotation, Quaternion.Euler(pitch, yaw, 0), k); }
+            if (vcam != null) { var lens = vcam.Lens; float wide = Mathf.Lerp(fieldOfView, 70, k); if (Mathf.Abs(lens.FieldOfView - wide) > 0.01f && (k > 0 || wasEyes)) { lens.FieldOfView = wide; vcam.Lens = lens; } }
+            wasEyes = k > 0; bool hide = eyes > 0.55f; if (!hide && unseen.Count == 0) return;
+            if (!hide) { foreach (var r in unseen) if (r != null) r.forceRenderingOff = false; unseen.Clear(); return; }
+            // He can change his coat in there: look again now and then.
+            if (unseen.Count > 0 && Time.unscaledTime - lookedAt < 0.5f || follow == null) return; lookedAt = Time.unscaledTime; foreach (var r in follow.GetComponentsInChildren<Renderer>()) if (!r.forceRenderingOff) { r.forceRenderingOff = true; unseen.Add(r); }
+        }
+        bool wasEyes, cramped;
 
         /// <summary>Clear of the walls; but in a doorway, or tight against one, he isn't himself, so only as far as the wall's own thickness.</summary>
         static float Spare(Vector3 pivot) => Storeys.Holds(pivot) ? 0.16f : -0.14f;

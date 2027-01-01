@@ -17,7 +17,7 @@ namespace HardGraft.Game.TownPlan
     public sealed class TownGround : IWorldLayer
     {
         public string Name => "town ground"; public int Order => 0; public float Radius => 380;
-        public const float LandY = 0.0f, PlotY = 0.014f, TopY = 0.03f, PathY = 0.02f, WaterY = -0.75f, KerbWide = 0.15f, Fillet = 3.6f, HeadR = 7.5f;
+        public const float LandY = 0.0f, PlotY = 0.014f, TopY = 0.03f, PathY = 0.02f, WaterY = -0.75f, KerbWide = 0.15f, Fillet = 3.6f, HeadR = 7.5f, Mouth = 3.2f;
         public static float RoadY => StreetGround.roadY;
         public static float KerbTop => StreetGround.roadY + StreetGround.kerbUpstand;
         public static float PaveY => KerbTop - 0.015f;
@@ -115,7 +115,7 @@ namespace HardGraft.Game.TownPlan
             // Rounded corners where streets meet; a plain join for one that has stopped short.
             for (int k = 0; k < n; k++) if (inside[k]) { o.c = o.c > 90 ? byStreet[k] : Round(o.c, byStreet[k], Fillet); }
             for (int k = 0; k < n; k++) { if (!inside[k]) o.c = Mathf.Min(o.c, byStreet[k]); o.p = Mathf.Min(o.p, byStreet[k] - paved[k]); }
-            foreach (int i in d.nodesNear.In(cell)) if (d.nodes[i].kind == TownData.Node.TurningHead) { float r = (p - d.nodes[i].p).magnitude - HeadR; o.c = o.c > 90 ? r : Round(o.c, r, 6f); o.p = Mathf.Min(o.p, r - 1.8f); }
+            foreach (int i in d.nodesNear.In(cell)) if (d.nodes[i].kind == TownData.Node.TurningHead) { float r = (p - d.nodes[i].p).magnitude - HeadR; o.c = o.c > 90 ? r : Round(o.c, r, Mouth); /* the back of the pavement goes round the same corner, so it's as wide there as anywhere */ o.p = o.p > 90 ? r - 1.8f : Round(o.p, r - 1.8f, Mouth - 1.8f); }
             back = o.p;
             foreach (var s in d.strips) { var q = p - s.a; float along = Vector2.Dot(q, s.u); if (along < 0 || along > s.length) continue; if (Mathf.Abs(q.x * s.u.y - q.y * s.u.x) < s.half) { strip = true; break; } }
             if (strip) o.p = Mathf.Max(o.p, 0.01f);

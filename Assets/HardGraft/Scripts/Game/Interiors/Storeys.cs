@@ -23,10 +23,18 @@ namespace HardGraft.Game
         /// <summary>May the camera be here? Inside the building's walls with a hand's breadth to spare; in a house, inside one of its rooms on this floor or over the stairs.</summary>
         public static bool Holds(Vector3 w, float spare = 0.16f)
         {
-            if (!Inside) return true; float m = spare; float x = w.x - place.x, z = place.z - w.z;
+            if (!Inside) return true; if (stood) { if (w.y > stoodTop - 0.12f) return false; var l = Quaternion.Inverse(stoodTurn) * (w - place); return l.x > box.xMin + spare && l.x < box.xMax - spare && l.z > box.yMin + spare && l.z < box.yMax - spare; } float m = spare; float x = w.x - place.x, z = place.z - w.z;
             bool In(Rect r) => x > r.xMin + m && x < r.xMax - m && z > r.yMin + m && z < r.yMax - m; if (!In(box)) return false; if (!On) return true;
             int f = Mathf.RoundToInt(Level / rise); foreach (var (r, on) in rooms) if (Mathf.Abs(on - f) <= (OnStairs(x, z) ? 1 : 0) && In(r)) return true; return OnStairs(x, z);
         }
+        /// <summary>In one of the town's own rooms, as against one built away from it.</summary>
+        public static bool Here => stood;
+        static bool stood; static Quaternion stoodTurn; static float stoodTop;
+        /// <summary>A shed, a lock-up: too small to stand a camera in behind him.</summary>
+        public static bool Tiny => stood && Mathf.Min(box.width, box.height) < 2.5f;
+        /// <summary>In a room that's where it stands in the town (TownPlan.Doorways), not one built away from it: its walls in its own frame, x and z.</summary>
+        public static void Stand(Vector3 at, Quaternion turn, Rect walls, float top) { if (On) return; stoodTop = top; place = at; stoodTurn = turn; box = walls; stood = Inside = true; }
+        public static void StepOut() { if (stood) stood = Inside = false; }
         static bool OnStairs(float x, float z) { foreach (var f in flights) if (x > f.x0 + 0.2f && x < f.x1 - 0.2f && z > f.z0 && z < f.z1 && Level > f.y0 - 0.5f && Level < f.y0 + rise + 0.5f) return true; return false; }
 
         public static bool On { get; private set; }
@@ -54,7 +62,7 @@ namespace HardGraft.Game
             return false;
         }
 
-        public static void Leave() { flights.Clear(); rooms.Clear(); On = false; Level = 0; Inside = false; }
+        public static void Leave() { flights.Clear(); rooms.Clear(); On = false; Level = 0; Inside = stood = false; }
 
         /// <summary>Put down on a floor (coming in by a door, waking up in bed).</summary>
         public static void Set(float y) => Level = On ? y : 0;

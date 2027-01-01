@@ -125,7 +125,7 @@ def bay_terrace(id):
     o['1wziw98c'] = dict(b=RED, t=(.76, .75, .70), st=PAINT, d=(.13, .13, .13), wall=RED); o = o[id]; k = Kit(); X, F, B, E, RG, YR = 2.625, 1.42, -3.26, 6.20, -.92, 7.80; sl = (YR - E) / (F - RG); BR, ST, T = o['b'], o['st'], o['t']; extra = []; FL = .55
     def block(a, b, c=.012, lv=1): k.ink(ST, T, lv); k.box(a, b, c)
     # ---- front wall beside and behind the bay: the door and the window over it
-    dx0, dx1, dt = -2.15, -1.15, 3.00; hall = (-2.02, 3.95, -1.20, 5.30); k.ink(BR); k.wall((-X, 0, F), (1, 0, 0), (0, 0, 1), 2 * X, 0, E, [(dx0 + X, FL, dx1 + X, dt), (hall[0] + X, hall[1], hall[2] + X, hall[3]), (-.45 + X, FL, 2.05 + X, E - .5)], .13, (ST, T))
+    k.rooms.append((-X, X, B, F, FL, E)); dx0, dx1, dt = -2.15, -1.15, 3.00; hall = (-2.02, 3.95, -1.20, 5.30); k.ink(BR); k.wall((-X, 0, F), (1, 0, 0), (0, 0, 1), 2 * X, 0, E, [(dx0 + X, FL, dx1 + X, dt), (hall[0] + X, hall[1], hall[2] + X, hall[3]), (-.45 + X, FL, 2.05 + X, E - .5)], .13, (ST, T))
     extra.append(('f', -hall[2], hall[1], -hall[0], hall[3], F - .10)); block((hall[0] - .12, hall[1] - .13, F - .1), (hall[2] + .12, hall[1] + .008, F + .09)); block((hall[0] - .15, hall[3] - .005, F - .1), (hall[2] + .15, hall[3] + .25, F + .03)); m = (hall[0] + hall[2]) / 2; block((m - .08, hall[3] - .02, F - .05), (m + .08, hall[3] + .29, F + .06), .012, 0)
     door(k, (dx0 + dx1) / 2, FL, F - .12, 1, dx1 - dx0, dt - FL, o['d'], True, (.72, .70, .65), fan=True); extra.append(('f', -dx1 + .06, FL + 2.08, -dx0 - .06, dt - .06, F - .15, F - .15, 1)); block((dx0 - .16, FL, F - .08), (dx0 + .004, dt, F + .045)); block((dx1 - .004, FL, F - .08), (dx1 + .16, dt, F + .045))
     block((dx0 - .20, dt - .005, F - .08), (dx1 + .20, dt + .24, F + .06)); block((dx0 - .25, dt + .24, F - .08), (dx1 + .25, dt + .31, F + .16), .02); m = (dx0 + dx1) / 2; block((m - .09, dt - .03, F), (m + .09, dt + .25, F + .09), .015, 0)
@@ -197,25 +197,35 @@ def bay_terrace(id):
     for x in (gate[0] - .12, gate[1] + .12): k.ink(o['wall']); k.box((x - .14, 0, G - .15), (x + .14, 1.08, G + .15), 0, 'xXzZ'); block((x - .19, 1.08, G - .20), (x + .19, 1.16, G + .20), .02); k.ink(ST, T, 1); k.poly([(x - .17, 1.16, G - .18), (x + .17, 1.16, G - .18), (x, 1.26, G)], (0, 1, -1)); k.poly([(x - .17, 1.16, G + .18), (x + .17, 1.16, G + .18), (x, 1.26, G)], (0, 1, 1)); k.poly([(x - .17, 1.16, G - .18), (x - .17, 1.16, G + .18), (x, 1.26, G)], (-1, 1, 0)); k.poly([(x + .17, 1.16, G - .18), (x + .17, 1.16, G + .18), (x, 1.26, G)], (1, 1, 0))
     k.ink(CLAY, (.95, .90, .86)); k.poly([(gate[0] + .02, .035, F + .3), (gate[1] - .02, .035, F + .3), (gate[1] - .02, .035, G + W), (gate[0] + .02, .035, G + W)], (0, 1, 0)); k.ink(STONE, (.66, .65, .63)); k.poly([(gate[1] - .02, .028, F - .05), (X - .1, .028, F - .05), (X - .1, .028, G - W), (gate[1] - .02, .028, G - W)], (0, 1, 0)); k.poly([(-X + .1, .028, F - .05), (gate[0] + .02, .028, F - .05), (gate[0] + .02, .028, G - W), (-X + .1, .028, G - W)], (0, 1, 0))
     return k, (5.25, 8.5, 6.32), extra
+def side_by(k, s): return sum(1 for d in k.doors[:-1] if d[0] in 'fb' and d[3][2] * s > 0)
+def lining(k, x, y, z, s, a, lh, C, back):
+    """The side of the leaf nobody sees till it opens: its panels, a rim lock and knob, a letterbox flap, and its two hinges."""
+    B = lambda a_, b, c, d, o0, o1, ch=.003: (setattr(k, 'level', 0), k.box((x + a_, y + b, z + s * o0), (x + c, y + d, z + s * o1), ch)); k.ink(DOOR + bool(back), C, 0); q = -.075
+    for c, d in ((-a, -a + .105), (a - .105, a)): B(c, .012, d, lh, q, q - .012)
+    for c, d in ((.012, .23), (.80, .98), (lh - .115, lh)): B(-a, c, a, d, q, q - .012)
+    k.ink(METAL, (.30, .30, .31), 0); B(a - .10, .98, a - .01, 1.13, q - .012, q - .034); k.ink(PAINT, (.33, .27, .14), 0); B(a - .07, 1.03, a - .035, 1.065, q - .034, q - .075)
+    if not back: B(-.13, .84, .13, .92, q - .012, q - .018)
+    k.ink(METAL, (.42, .42, .43), 0); [B(-a - .004, h_, -a + .022, h_ + .10, q - .002, q - .016) for h_ in (.18, lh - .30)]; k.leaf = -1
 def door(k, x, y, z, face, w, h, tint, light=True, frame=WHITE, back=False, fan=False):
     """A panelled door in its frame, facing +z (1) or -z (-1). x is its middle, z the face of its frame."""
     s = face; B = lambda a, b, c, d, o0, o1, ch=.004, lv=1: (setattr(k, 'level', lv), k.box((x + a, y + b, z + s * o0), (x + c, y + d, z + s * o1), ch)); f = .06
     k.ink(WOOD, frame, 1); B(-w / 2, 0, -w / 2 + f, h, -.05, .02); B(w / 2 - f, 0, w / 2, h, -.05, .02); B(-w / 2, h - f, w / 2, h, -.05, .02); lh = h - f
     if light and h > 2.25: lh = 2.03; k.ink(WOOD, frame, 1); B(-w / 2, lh, w / 2, lh + .05, -.05, .02); k.ink(PAINT, (.03, .035, .04), 2); fan or B(-w / 2 + f, lh + .05, w / 2 - f, h - f, -.05, -.02, 0, 2)
-    k.ink(DOOR + bool(back), (.73, .73, .73), 2); a = w / 2 - f; B(-a, .012, a, lh, -.075, -.034, 0, 2); k.ink(DOOR + bool(back), (.73, .73, .73), 1)
+    a = w / 2 - f; k.hang('b' if back else 'f', (x - a, y + .012, z - s * .075), (1, 0, 0), (0, 0, s), 2 * a, lh - .012); C = (.73, .73, .73) if side_by(k, s) % 2 == 0 else (.755, .755, .755)   # the second of a pair picks its own colour (Look/Building.shader)
+    k.ink(DOOR + bool(back), C, 2); B(-a, .012, a, lh, -.075, -.034, 0, 2); k.ink(DOOR + bool(back), C, 1)
     st = .105; mid_ = .05
     for c, d in ((-a, -a + st), (a - st, a), (-mid_, mid_)): B(c, .012, d, lh, -.045, .0)
     rails = ((.012, .22), (.92, 1.06), (lh - .12, lh)) if back else ((.012, .23), (.78, .97), (lh - .115, lh))
     for c, d in rails: B(-a, c, a, d, -.045, .001)
     if back: # a kitchen door: glass above, two panels below, a lever and no letterbox
-        k.ink(PAINT, (.05, .06, .07), 2); B(-a + st, 1.06, a - st, lh - .12, -.05, -.022, 0, 2); k.ink(DOOR + bool(back), (.73, .73, .73), 1); B(-.014, 1.06, .014, lh - .12, -.03, -.004); B(-a + st, 1.44, a - st, 1.465, -.03, -.004)
+        k.ink(PAINT, (.05, .06, .07), 2); B(-a + st, 1.06, a - st, lh - .12, -.05, -.022, 0, 2); k.ink(DOOR + bool(back), C, 1); B(-.014, 1.06, .014, lh - .12, -.03, -.004); B(-a + st, 1.44, a - st, 1.465, -.03, -.004)
     for sx in (-1, 1):
         for y0, y1 in ((rails[0][1], rails[1][0]),) + (() if back else ((rails[1][1], rails[2][0]),)):
-            c, d = (-a + st, -mid_) if sx < 0 else (mid_, a - st); k.ink(DOOR + bool(back), (.73, .73, .73), 0) # a moulding round the panel, and the panel's raised middle
+            c, d = (-a + st, -mid_) if sx < 0 else (mid_, a - st); k.ink(DOOR + bool(back), C, 0) # a moulding round the panel, and the panel's raised middle
             B(c, y0, d, y0 + .022, -.03, .008, .006, 0); B(c, y1 - .022, d, y1, -.03, .008, .006, 0); B(c, y0, c + .022, y1, -.03, .008, .006, 0); B(d - .022, y0, d, y1, -.03, .008, .006, 0); B(c + .055, y0 + .055, d - .055, y1 - .055, -.045, -.006, .012, 0)
     k.ink(PAINT, (.45, .45, .44), 0)
-    if back: B(a - .085, .96, a - .055, 1.12, 0, .010); B(a - .17, 1.035, a - .06, 1.055, .03, .045); return
-    k.ink(PAINT, (.33, .27, .14), 0); B(-.125, .84, .125, .91, 0, .012); B(-.10, .862, .10, .888, .012, .017); B(a - .075, 1.30, a - .035, 1.34, 0, .012); B(-.028, 1.44, .028, 1.47, 0, .03); B(-.022, 1.33, .022, 1.45, .018, .034)
+    if back: B(a - .085, .96, a - .055, 1.12, 0, .010); B(a - .17, 1.035, a - .06, 1.055, .03, .045); lining(k, x, y, z, s, a, lh, C, back); return
+    k.ink(PAINT, (.33, .27, .14), 0); B(-.125, .84, .125, .91, 0, .012); B(-.10, .862, .10, .888, .012, .017); B(a - .075, 1.30, a - .035, 1.34, 0, .012); B(-.028, 1.44, .028, 1.47, 0, .03); B(-.022, 1.33, .022, 1.45, .018, .034); lining(k, x, y, z, s, a, lh, C, back)
     k.ink(STONE, (.62, .60, .56), 1); B(-w / 2 - .04, -.05, w / 2 + .04, .012, -.10, .09, .012)
 def stack(k, x, z, hx, hz, y0, h, pots, brick):
     """A chimney stack with its oversailing courses, flaunching and pots."""
@@ -233,7 +243,7 @@ BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 
 if __name__ == '__main__':
     import houses, variants; variants.add(); BUILD.update({id: houses.house for id in houses.PLANS})
     import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
-    BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public; BUILD.update(public.MAKES)
+    BUILD.update(zfz07mol=blocks.parade, ghdoa2as=blocks.parade, dkktgfjd=blocks.lockups, eiq97w2s=blocks.lockups); import public; BUILD.update(public.MAKES); import sheds; BUILD.update({id: sheds.shed for id in sheds.SHEDS})
     todo = list(BUILD) if sys.argv[1:] in ([], ['all']) else sys.argv[1:]; rows = {}
     for id in todo:
         k, size, extra = BUILD[id](id); n, t = k.save(f'{R}Rebuilt/{id}.bytes', size); print(id, n, 'points', t, 'triangles', os.path.getsize(f'{R}Rebuilt/{id}.bytes') // 1024, 'KB'); rows[id] = extra if '~' not in id else ()
@@ -254,3 +264,9 @@ if __name__ == '__main__':
             across = r[9] if len(r) > 9 and r[9] else 1 if b - a < 1.12 else 2 if b - a < 1.9 else 3; low = f' {r[8]:.2f}' if len(r) > 8 and r[8] else ''; tail.append(f'{id} {side} {n} {a:.3f} {inv(y0):.3f} {b:.3f} {inv(y1):.3f} {z0:.3f} {z1:.3f} {across} {r[7] if len(r) > 7 else 2}{low}')
     while L and not L[-1].strip(): L.pop()
     open(p, 'w', newline='').write(nl.join(L + tail) + nl)
+    # Which have a front door that opens with a room behind it (Town/Properties.cs).
+    import glob; have = []
+    for f in sorted(glob.glob(R + 'Rebuilt/*.bytes')):
+        b = open(f, 'rb').read(); i = b.rfind(b'DOOR'); j = b.rfind(b'ROOM', 0, i)
+        if i > 0 and j > 0 and struct.unpack_from('<i', b, j + 4)[0] and any(b[i + 8 + 69 * n:i + 9 + 69 * n] == b'f' for n in range(struct.unpack_from('<i', b, i + 4)[0])) and '~' not in f: have.append(os.path.basename(f)[:-6])
+    open(R + 'World/homes.txt', 'w').write('# Homes whose front door opens. Written by Tools/Buildings/rebuild.py\n' + '\n'.join(have) + '\n')

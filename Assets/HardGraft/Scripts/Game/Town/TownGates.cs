@@ -124,6 +124,7 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>The sort of house it belongs to ("" for a park's).</summary>
+        static int Whose(TownData d, in TownData.Gate g) { var f = Front(g) * 0.7f; int k = TownExtras.InPlot(d, g.p - f); return k < 0 ? TownExtras.InPlot(d, g.p + f) : k; }
         static string Prof(TownData d, in TownData.Gate g) { var f = Front(g) * 0.7f; int k = TownExtras.InPlot(d, g.p - f); if (k < 0) k = TownExtras.InPlot(d, g.p + f); return k < 0 ? "" : d.profs[d.plots[k].prof]; }
 
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
@@ -132,6 +133,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.gatesIn.In(cell))
             {
                 var g = d.gates[i]; if (g.w < 0.2f) continue; /* led nowhere, and gone (Tools/Town/join.py) */ string was = d.names[g.m]; bool iron = was is "qjcf5s36" or "vp2xcc5u", tall = g.h > 0 || iron, two = g.w > 1.8f; uint h = TownBuildings.Hash(i, 305);
+                var coat = iron && was != "vp2xcc5u" ? TownBoundaries.Ironwork(d, Park(d, i) ? -1 : Whose(d, g), g.p) : Color.white;
                 string prof = Prof(d, g); bool newer = prof is "modern" or "postwar" or "council";
                 // As high as the wall or fence it closes, never more: front gates come to the waist, side and yard gates to the top of the fence, and only parks and works have tall iron.
                 string kind = iron ? (was == "vp2xcc5u" ? "yard" : h % 10 < 5 ? "iron" : "bars") : newer && h % 10 < (tall ? 3 : 4) ? (tall && h % 10 < 1 ? "framed" : "slat") : h % 10 < 5 ? "dark" : !tall && h % 10 < 7 ? "painted" : "wood"; float high = iron ? (was == "vp2xcc5u" ? 2.0f : Park(d, i) ? 1.7f : two ? 1.15f : 1.1f) : tall ? g.h : 1.0f, post = tall && !iron ? 0.09f : 0.08f;
@@ -139,11 +141,11 @@ namespace HardGraft.Game.TownPlan
                 float leafW = (two ? g.w / 2 : g.w) - post - 0.02f; if (leafW < 0.4f) leafW = 0.4f; var mat = iron ? TownMaterials.Get(kind == "yard" ? "Steel" : "DarkIron") : TownMaterials.Get(kind is "dark" or "slat" ? "BoardsDark" : kind == "painted" ? "White" : "Timber"); float inward = Inward(d, g); int hang = (h >> 8) % 2 == 0 ? -1 : 1; if (!two && !Room(d, g, hang, leafW, inward) && Room(d, g, -hang, leafW, inward)) hang = -hang; var list = new List<GateLeaf>(2);
                 foreach (int s in new[] { -1, 1 })
                 {
-                    ModelStock.Put(Post(mat, post, high + 0.08f), parent, root.TransformPoint(new Vector3(s * (g.w / 2 - post / 2), 0, 0)), g.yaw, Vector3.one, Color.white, ShadowCastingMode.On);
+                    ModelStock.Put(Post(mat, post, high + 0.08f), parent, root.TransformPoint(new Vector3(s * (g.w / 2 - post / 2), 0, 0)), g.yaw, Vector3.one, coat, ShadowCastingMode.On);
                     if (!two && s != hang) continue;
                     // Hung on this side: turned right round for the right-hand post, so its hinges are always at x = 0.
                     var hinge = new GameObject("hinge").transform; hinge.SetParent(root, false); hinge.localPosition = new Vector3(s * (g.w / 2 - post - 0.005f), 0, 0); var swing = new GameObject("leaf").transform; swing.SetParent(hinge, false); hinge.localRotation = Quaternion.Euler(0, s < 0 ? 0 : 180, 0);
-                    var m = Leaf(kind, leafW, high); ModelStock.Put(m, swing, hinge.position, hinge.eulerAngles.y, Vector3.one, Color.white, ShadowCastingMode.On);
+                    var m = Leaf(kind, leafW, high); ModelStock.Put(m, swing, hinge.position, hinge.eulerAngles.y, Vector3.one, coat, ShadowCastingMode.On);
                     var box = swing.gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(leafW / 2, high / 2, 0); box.size = new Vector3(leafW, high, 0.07f);
                     // A turn about up takes +x towards −z: the way in decides which way round.
                     var leaf = swing.gameObject.AddComponent<GateLeaf>(); leaf.gate = i; leaf.solid = box; box.enabled = !Open(d, i); leaf.open = (tall ? SideOpen : FrontOpen) * (s < 0 ? -inward : inward); leaf.open = Clear(d, i, hinge, leafW, leaf.open); leaf.Set(Open(d, i), true); list.Add(leaf);
@@ -235,7 +237,7 @@ namespace HardGraft.Game.TownPlan
                 }
                 foreach (int i in d.itemsIn.In(cell))
                 {
-                    var t = d.items[i]; if ((t.p - p).sqrMagnitude > 36) continue; var (what, verb, wide, deep) = Thing(d.names[t.m]); if (what == null) continue;
+                    var t = d.items[i]; if ((t.p - p).sqrMagnitude > 36) continue; var (what, verb, wide, deep) = Thing(d.names[t.m]); if (what == null || what == "Garage" && Rebuilt.Of(d.names[t.m]).doors.Length > 0) continue;
                     // How far off its sides you are.
                     var l = Quaternion.Euler(0, -t.yaw, 0) * new Vector3(p.x - t.p.x, 0, p.y - t.p.y); float ax = Mathf.Max(0, Mathf.Abs(l.x) - wide), az = Mathf.Max(0, Mathf.Abs(l.z) - deep); if (ax * ax + az * az > 0.8f || what == "Garage" && l.z < deep) continue;
                     var side = Quaternion.Euler(0, t.yaw, 0) * new Vector3(Mathf.Clamp(l.x, -wide, wide), 0, Mathf.Clamp(l.z, -deep, deep)); var at = new Vector3(t.p.x, 0, t.p.y) + side; int n = i;
@@ -246,10 +248,10 @@ namespace HardGraft.Game.TownPlan
             // The house may be filed in the next square along.
             for (int cx = Mathf.FloorToInt((p.x - 14) / Cells.Size); cx <= Mathf.FloorToInt((p.x + 14) / Cells.Size); cx++) for (int cz = Mathf.FloorToInt((p.y - 14) / Cells.Size); cz <= Mathf.FloorToInt((p.y + 14) / Cells.Size); cz++) foreach (int i in d.plotsIn.In(new RectInt(cx * Cells.Size, cz * Cells.Size, Cells.Size, Cells.Size)))
             {
-                var q = d.plots[i]; if ((q.house - p).sqrMagnitude > 196 || !TownNumbers.Places().TryGetValue(d.models[q.model], out var doors)) continue; var turn = Quaternion.Euler(0, q.yaw, 0); var house = new Vector3(q.house.x, 0, q.house.y);
+                var q = d.plots[i]; if ((q.house - p).sqrMagnitude > 196 || !TownNumbers.Places().TryGetValue(d.models[q.model], out var doors) || Doorways.Opens(d, i)) continue; var turn = Quaternion.Euler(0, q.yaw, 0); var house = new Vector3(q.house.x, 0, q.house.y);
                 foreach (var door in doors)
                 {
-                    var at = house + turn * new Vector3(door.doorX, 0, door.at.z + 0.35f); if ((at - near).sqrMagnitude > 1.1f) continue; string prof = d.profs[q.prof]; bool shop = prof is "shops" or "highstreet" or "offices" or "works" or "workshops"; int seed = i; bool gone = TownBuildings.Derelict(d.models[q.model]);
+                    var at = house + turn * new Vector3(door.doorX, 0, door.at.z + 0.35f); if ((at - near).sqrMagnitude > 1.1f) continue; /* next door's, in the other half of the pair */ if (q.half != 0) { var f = q.f1 - q.f0; float s = Vector2.Dot(new Vector2(at.x, at.z) - q.f0, f.normalized); if (s < 0 || s > f.magnitude) continue; } string prof = d.profs[q.prof]; bool shop = prof is "shops" or "highstreet" or "offices" or "works" or "workshops"; int seed = i; bool gone = TownBuildings.Derelict(d.models[q.model]);
                     yield return new WorldInteraction { at = at, range = 1.0f, what = gone ? "Boarded-up house" : shop ? "Door" : q.no > 0 ? "No. " + q.no : "Front door", verb = shop || gone ? "Try it" : "Knock", use = () => { if (Time.time - knocked < 1.6f) return; knocked = Time.time; StreetSounds.Play(shop || gone ? "rattle" : "knock", at + Vector3.up * 1.2f, 0.7f); GameSession.Toast(gone ? Empty[seed % Empty.Length] : shop ? "Locked" : Knock[(seed + (int)(Time.time / 20)) % Knock.Length], "info"); } }; break;
                 }
             }

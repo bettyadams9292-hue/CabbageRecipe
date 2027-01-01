@@ -12,7 +12,7 @@ namespace HardGraft.Game.TownPlan
     /// old model's id, size and openings, so everything that's hung on a building still fits. All of them share twelve surfaces in one pair of texture arrays, and one material for each
     /// age. The old models are untouched in the library: take a file out of Resources/Rebuilt and that one comes back.
     /// </summary>
-    public static class Rebuilt
+    public static partial class Rebuilt
     {
         /// <summary>Off for a before-and-after picture.</summary>
         public static bool Off;
@@ -39,7 +39,7 @@ namespace HardGraft.Game.TownPlan
             Resources.UnloadAsset(t); return meshes[id] = m;
         }
 
-        static Mesh Read(string id, byte[] b)
+        static Mesh Read(string id, byte[] b, Action<int[][]> change = null)
         {
             if (BitConverter.ToInt32(b, 0) != 0x424B4748 || BitConverter.ToInt32(b, 4) != 1) throw new Exception("not a rebuilt building"); int n = BitConverter.ToInt32(b, 8), o = 24; sizes[id] = new Vector3(BitConverter.ToSingle(b, 12), BitConverter.ToSingle(b, 16), BitConverter.ToSingle(b, 20));
             var f = new float[n * 12]; Buffer.BlockCopy(b, o, f, 0, n * 48); o += n * 48; var p = new Vector3[n]; var nn = new Vector3[n]; var tt = new Vector4[n]; var uv = new Vector2[n]; var c = new Color32[n];
@@ -51,7 +51,7 @@ namespace HardGraft.Game.TownPlan
             bool wide = n > 65000; var m = new Mesh { name = id + " rebuilt", hideFlags = Made.Kept, indexFormat = wide ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 }; m.SetVertices(p); m.SetNormals(nn); m.SetTangents(tt); m.SetUVs(0, uv); m.SetColors(c);
             int levels = BitConverter.ToInt32(b, o); o += 4; var sets = new int[levels][];
             for (int l = 0; l < levels; l++) { int k = BitConverter.ToInt32(b, o); o += 4; var t = sets[l] = new int[k]; for (int i = 0; i < k; i++) { t[i] = wide ? BitConverter.ToInt32(b, o) : BitConverter.ToUInt16(b, o); o += wide ? 4 : 2; } }
-            m.SetTriangles(sets[0], 0, false); m.RecalculateBounds(); Levels(m, sets); return m;
+            change?.Invoke(sets); m.SetTriangles(sets[0], 0, false); m.RecalculateBounds(); Levels(m, sets); return m;
         }
 
         // ---- read straight from the file, into fewer bytes, with nothing kept back
@@ -63,11 +63,11 @@ namespace HardGraft.Game.TownPlan
         };
         static float[] sums = new float[0]; static Dot[] dots = new Dot[0]; static Color32[] paints = new Color32[0];
         static int Whole(NativeArray<byte> b, int o) => b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24;
-        static void Room(int n) { if (dots.Length >= n) return; n = Mathf.NextPowerOfTwo(n); sums = new float[n * 12]; dots = new Dot[n]; paints = new Color32[n]; }
+        static void Grow(int n) { if (dots.Length >= n) return; n = Mathf.NextPowerOfTwo(n); sums = new float[n * 12]; dots = new Dot[n]; paints = new Color32[n]; }
 
         static Mesh Light(string id, TextAsset file)
         {
-            var b = file.GetData<byte>(); if (Whole(b, 0) != 0x424B4748 || Whole(b, 4) != 1) throw new Exception("not a rebuilt building"); int n = Whole(b, 8), o = 24; Room(Mathf.Max(n, 3));
+            var b = file.GetData<byte>(); if (Whole(b, 0) != 0x424B4748 || Whole(b, 4) != 1) throw new Exception("not a rebuilt building"); int n = Whole(b, 8), o = 24; Grow(Mathf.Max(n, 3));
             NativeArray<float>.Copy(b.GetSubArray(12, 12).Reinterpret<float>(1), 0, sums, 0, 3); sizes[id] = new Vector3(sums[0], sums[1], sums[2]);
             NativeArray<float>.Copy(b.GetSubArray(o, n * 48).Reinterpret<float>(1), 0, sums, 0, n * 12); o += n * 48; NativeArray<Color32>.Copy(b.GetSubArray(o, n * 4).Reinterpret<Color32>(1), 0, paints, 0, n); o += n * 4; var f = sums; Vector3 lo = Vector3.one * float.MaxValue, hi = -lo;
             for (int i = 0; i < n; i++)
@@ -92,7 +92,7 @@ namespace HardGraft.Game.TownPlan
         public static bool Raw(string id, Mesh of, List<Vector3> v, List<int> tri)
         {
             if (of == null || !meshes.TryGetValue(id, out var m) || m != of) return false; var t = Resources.Load<TextAsset>("Rebuilt/" + id); if (t == null) return false;
-            var b = t.GetData<byte>(); int n = Whole(b, 8), o = 24, at = v.Count; Room(n); NativeArray<float>.Copy(b.GetSubArray(o, n * 12).Reinterpret<float>(1), 0, sums, 0, n * 3); for (int i = 0; i < n; i++) v.Add(new Vector3(sums[i * 3], sums[i * 3 + 1], sums[i * 3 + 2]));
+            var b = t.GetData<byte>(); int n = Whole(b, 8), o = 24, at = v.Count; Grow(n); NativeArray<float>.Copy(b.GetSubArray(o, n * 12).Reinterpret<float>(1), 0, sums, 0, n * 3); for (int i = 0; i < n; i++) v.Add(new Vector3(sums[i * 3], sums[i * 3 + 1], sums[i * 3 + 2]));
             foreach (int i in Sets(b, o + n * 52, n > 65000, 1)[0]) tri.Add(i + at); Resources.UnloadAsset(t); return true;
         }
 
@@ -101,7 +101,9 @@ namespace HardGraft.Game.TownPlan
         /// <summary>The old model's own rule for when to go lighter, written down once in the editor (Resources/World/levels.txt: Hard Graft > Town > Write down when the houses go lighter), so the old model needn't be loaded to ask it.</summary>
         static void Curve(string id, Mesh m)
         {
-            if (!Written(id, out var b)) return; var c = m.lodSelectionCurve; var to = MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref c, 1)); if (to.Length != b.Length) return; b.AsSpan().CopyTo(to); m.lodSelectionCurve = c;
+            // What the library's own houses of this size have, for one that was never given a rule: without one Unity draws the near version at every distance.
+            if (m.lodSelectionCurve.lodSlope <= 0.0001f) { var own = m.lodSelectionCurve; own.lodSlope = 1.97f; own.lodBias = 12f; m.lodSelectionCurve = own; }
+            if (!Written(id, out var b)) return; var c = m.lodSelectionCurve; var to = MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref c, 1)); if (to.Length != b.Length || BitConverter.ToSingle(b, 0) <= 0) return; /* an old model with no rule of its own writes noughts: the new one keeps its own */ b.AsSpan().CopyTo(to); m.lodSelectionCurve = c;
         }
         /// <summary>The list has just been written again.</summary>
         public static void Forgotten() => curves = null;

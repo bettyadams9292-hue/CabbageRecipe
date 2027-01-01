@@ -55,10 +55,10 @@ def fit(k, S, E, q, D, wall, tint, frame=FRAME, sill=RENDER, st=CONCRETE):
     elif kind == 'door': # solid, or a pair
         t = o.get('tint', (.20, .26, .30)); n = o.get('n') or max(1, round(w / 1.05)); k.ink(WOOD, o.get('frame', WHITE), 1); [S.box(k, u, y0, -D, u + .07, y1, -D + .07, .005) for u in (u0, u1 - .07)]; S.box(k, u0, y1 - .07, -D, u1, y1, -D + .07); lw = (w - .14) / n
         for i in range(n):
-            a = u0 + .07 + lw * i; k.ink(PAINT, t, 2); S.box(k, a + .004, y0 + .01, -D, a + lw - .004, y1 - .07, -D + .035); k.level = 1; ph = (y1 - y0 - .07); [S.box(k, a + .10, y0 + ph * p0, -D + .035, a + lw - .10, y0 + ph * p1, -D + .047, .008) for p0, p1 in ((.07, .40), (.48, .93))]; k.ink(METAL, BLACK, 0); e = a + (lw - .08 if i % 2 == 0 and n > 1 else .08); S.box(k, e - .03, y0 + .98, -D + .035, e + .03, y0 + 1.12, -D + .08, .008)
+            a = u0 + .07 + lw * i; left = i % 2 == 0 and n > 1; k.hang('w', S.p(a if left else a + lw, y0 + .01, -D), S.al * (1 if left else -1), S.n, lw, y1 - y0 - .08); k.ink(PAINT, t, 2); S.box(k, a + .004, y0 + .01, -D, a + lw - .004, y1 - .07, -D + .035); k.level = 1; ph = (y1 - y0 - .07); [S.box(k, a + .10, y0 + ph * p0, -D + .035, a + lw - .10, y0 + ph * p1, -D + .047, .008) for p0, p1 in ((.07, .40), (.48, .93))]; k.ink(METAL, BLACK, 0); e = a + (lw - .08 if i % 2 == 0 and n > 1 else .08); S.box(k, e - .03, y0 + .98, -D + .035, e + .03, y0 + 1.12, -D + .08, .008); k.leaf = -1
         k.ink(STONE, (.68, .67, .64), 1); S.box(k, u0 - .12, y0 - .5, -.1, u1 + .12, y0, .32, .012)
     elif kind == 'shutter': # a roller shutter, its box and its guides
-        t = o.get('tint', (.55, .57, .58)); k.ink(METAL, GREY, 1); [S.box(k, u, y0, -.12, u + .12, y1, .05, .006) for u in (u0 - .06, u1 - .06)]; S.box(k, u0 - .06, y1 - .06, -.12, u1 + .06, y1 + .38, .20, .012); k.ink(PAINT, t, 2); S.box(k, u0 + .05, y0, -.12, u1 - .05, y1, -.09, 0, 'out'); k.level = 0; n = int((y1 - y0) / .11); [S.box(k, u0 + .06, y0 + .11 * i, -.09, u1 - .06, y0 + .11 * i + .09, -.072, .006) for i in range(n)]
+        t = o.get('tint', (.55, .57, .58)); k.ink(METAL, GREY, 1); [S.box(k, u, y0, -.12, u + .12, y1, .05, .006) for u in (u0 - .06, u1 - .06)]; S.box(k, u0 - .06, y1 - .06, -.12, u1 + .06, y1 + .38, .20, .012); k.hang('r', S.p(m, y1, -.12), S.al, S.n, w - .1, y1 - y0); k.ink(PAINT, t, 2); S.box(k, u0 + .05, y0, -.12, u1 - .05, y1, -.09, 0); k.level = 0; n = int((y1 - y0) / .11); [S.box(k, u0 + .06, y0 + .11 * i, -.09, u1 - .06, y0 + .11 * i + .09, -.072, .006) for i in range(n)]; B_ = {'f': 'z', 'b': 'Z', 'r': 'x', 'l': 'X'}[S.name]; [S.box(k, u0 + .06, y0 + .11 * i, -.134, u1 - .06, y0 + .11 * i + .09, -.12, .004, B_ + 'yY') for i in range(n)]; k.leaf = -1
     elif kind == 'red': # an appliance bay: a folding red door, a band of glass across it
         k.ink(PAINT, (.52, .05, .05), 2); S.box(k, u0, y0, -D, u1, y1, -D + .05, 0, 'out'); n = 4
         for i in range(n):
@@ -76,7 +76,8 @@ def gablewall(k, S, y0, y1, h, holes, D):
     for u0, v0, u1, v1 in holes: k.poly([S.p(u0, v0, 0), S.p(u0, v0, -D), S.p(u0, v1, -D), S.p(u0, v1, 0)], S.al); k.poly([S.p(u1, v0, 0), S.p(u1, v0, -D), S.p(u1, v1, -D), S.p(u1, v1, 0)], -S.al); k.poly([S.p(u0, v1, 0), S.p(u1, v1, 0), S.p(u1, v1, -D), S.p(u0, v1, -D)], (0, -1, 0)); k.poly([S.p(u0, v0, 0), S.p(u1, v0, 0), S.p(u1, v0, -D), S.p(u0, v0, -D)], (0, 1, 0))
 def vol(k, E, x0, x1, z0, z1, y0, y1, wall, tint=(1, 1, 1), f=(), b=(), r=(), l=(), D=.12, skip='', gable=None, h=0, foot=.6, plinth=None, **kw):
     """A plain volume: walls with openings. gable: 'z' puts a gable in the front and back, 'x' in the ends. Gives its faces back by name."""
-    F = {}
+    F = {}; low = [q[2] for qs in (f, b, r, l) for q in qs if q[0] in ('door', 'shutter') and q[2] < .6]
+    if y0 < .5 and low: k.rooms.append((x0, x1, z0, z1, min(low), y1))
     for name, qs in (('f', f), ('b', b), ('r', r), ('l', l)):
         S = F[name] = Face(name, x0, x1, z0, z1)
         if name in skip: continue
@@ -340,7 +341,7 @@ def middle(make):
     def go(id):
         SIGNS.pop(id, None); k, size, E = make(id); P = np.array(k.P, float); S_ = np.array(k.S); C = np.array(k.C, float); C[S_ == RENDER] *= (.95, 1.0, 1.04); k.C = [tuple(c) for c in np.clip(C, 0, 1)]
         if id.startswith(FIXED): return k, size, E
-        lo, hi = P.min(0), P.max(0); dx, dz = -(lo[0] + hi[0]) / 2, -(lo[2] + hi[2]) / 2; k.P = [V(p[0] + dx, p[1], p[2] + dz) for p in P]; out = []
+        lo, hi = P.min(0), P.max(0); dx, dz = -(lo[0] + hi[0]) / 2, -(lo[2] + hi[2]) / 2; k.P = [V(p[0] + dx, p[1], p[2] + dz) for p in P]; [d.__setitem__(1, d[1] + V(dx, 0, dz)) for d in k.doors]; k.rooms = [(r[0] + dx, r[1] + dx, r[2] + dz, r[3] + dz, *r[4:]) for r in k.rooms]; out = []
         for r in E: u, o = {'f': (-dx, dz), 'b': (dx, -dz), 'r': (dz, dx), 'l': (-dz, -dx)}[r[0]]; out.append((r[0], r[1] + u, r[2], r[3] + u, r[4], r[5] + o, r[6] + o, *r[7:]))
         SIGNS[id] = [(s[0], s[1] + dx, s[2], s[3] + dz, *s[4:]) for s in SIGNS.get(id, [])]
         if id in DOORS: SIGNS[id].append(('*door', DOORS[id][0] + dx, 0, DOORS[id][1] + dz, 0, 0, 0, 0, 0, 0, 'plain'))

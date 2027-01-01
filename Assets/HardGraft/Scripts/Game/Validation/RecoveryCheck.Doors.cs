@@ -1,0 +1,49 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using HardGraft.Game.TownPlan;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace HardGraft.Game.Validation
+{
+    /// <summary>"doors": one of each sort of property, in the running game with the game's own keys: walk up, open it, walk in, shut it behind you, find it solid, open it again, walk out, and see it all put back.</summary>
+    public sealed partial class RecoveryCheck
+    {
+        struct Visit { public string name, id; public int who; }
+
+        List<Visit> Visits(TownData d)
+        {
+            var l = new List<Visit>(); var seen = new HashSet<string>(); void Add(string name, int who, string id) { if (seen.Add(name)) l.Add(new Visit { name = name, who = who, id = id }); }
+            string Real(int i) => Estates.DoneUp(d.models[d.plots[i].model], TownBuildings.Hash(d.plots[i].seed, 823));
+            foreach (int i in Properties.Opened(d).OrderBy(x => x)) { string prof = d.profs[d.plots[i].prof]; Add(prof is "terrace" or "pitrow" ? "terrace" : prof is "interwar" or "postwar" ? "semi" : "home-" + prof, Doorways.House(i), Real(i)); }
+            for (int i = 0; i < d.items.Length; i++) { string id = d.names[d.items[i].m]; if (id is "ylw717hs") Add("shed", Doorways.Thing(i), id); else if (id is "dkktgfjd" or "eiq97w2s") Add("lockup", Doorways.Thing(i), id); }
+            for (int i = 0; i < d.plots.Length; i++) { string id = d.models[d.plots[i].model]; if (d.profs[d.plots[i].prof] is "works" or "workshops" && Rebuilt.Of(id).doors.Length > 0) Add("works", Doorways.House(i), id); }
+            return l;
+        }
+
+        IEnumerator Doors()
+        {
+            yield return Outside(); var d = TownData.Load(); GameSession.Clock = Math.Floor(GameSession.Clock / 1440) * 1440 + 13 * 60; Core.WeatherSystem.Force = Core.WeatherSystem.Broken; Say($"{Properties.Opened(d).Count()} homes open; " + string.Join("; ", Properties.Opened(d).GroupBy(i => Properties.Of(d, i).district).Select(g => g.Key + " " + g.Count())));
+            foreach (var v in Visits(d))
+            {
+                Vector3 mid; if (v.who >= 1000000) { var q = d.items[v.who - 1000000]; mid = new Vector3(q.p.x, 0, q.p.y); } else { var q = d.plots[v.who]; mid = new Vector3(q.house.x, 0, q.house.y); if (d.plots[v.who].no > 0) Say("  " + Properties.Of(d, v.who)); }
+                yield return Stay(new Vector2(mid.x, mid.z) + Vector2.one * 9, Vector2.up, 0.6f); var doors = Doorways.DoorsOf(v.who, v.id); if (doors == null || doors.Length == 0) { Check(v.name + ": it's standing", false, v.id); continue; }
+                int k = Array.FindIndex(doors, x => x.kind is 'f' or 's' or 'g' or 'w'); if (k < 0) k = 0; var (at, o, kind) = doors[k]; o.y = 0; o.Normalize(); var f = new Vector2(at.x, at.z); var away = new Vector2(o.x, o.z);
+                yield return Stay(f + away * 1.5f, -away, 0.5f); Shoot($"door-{v.name}-1-shut", at + o * 4.2f + Vector3.up * 1.6f + Vector3.Cross(Vector3.up, o) * 0.9f, at + Vector3.up * 1.1f, 60); string prompt = HudModel.Prompt;
+                Stand(f + away * 1.0f, -away); yield return Frames(6); for (float till = Time.realtimeSinceStartup + 1.5f; Time.realtimeSinceStartup < till && Vector2.Dot(new Vector2(P.pos.x, P.pos.z) - f, away) > 0.95f;) { Press(Key.W); rig.yaw = Mathf.Atan2(-away.x, -away.y) * Mathf.Rad2Deg; yield return null; } Release(Key.W); yield return Frames(20); yield return Tap(Key.E); float worst = 0; for (float till = Time.realtimeSinceStartup + 1.5f; Time.realtimeSinceStartup < till;) { worst = Mathf.Max(worst, Time.unscaledDeltaTime); yield return null; } Say($"  {v.name}: longest frame as it opened {worst * 1000:0} ms"); Shoot($"door-{v.name}-2-open", at + o * 3.4f + Vector3.up * 1.6f + Vector3.Cross(Vector3.up, o) * 0.5f, at + Vector3.up * 1.1f - o, 60);
+                Press(Key.W); float end = Time.realtimeSinceStartup + 4; while (Doorways.RoomAt(v.who, Here()) < 0 && Time.realtimeSinceStartup < end) { rig.yaw = Mathf.Atan2(-away.x, -away.y) * Mathf.Rad2Deg; yield return null; } yield return Secs(0.25f); Release(Key.W); yield return Frames(8); bool got = Doorways.RoomAt(v.who, Here()) >= 0; var cam = Camera.main.transform;
+                Check(v.name + ": walked in", got, $"{v.id}, prompt \"{prompt}\", floor {Storeys.At(P.pos.x, P.pos.z):0.00}, outside {World.Land.At(f.x + away.x * 2, f.y + away.y * 2):0.00}, {1 / Time.smoothDeltaTime:0} fps"); if (!got) { Shoot($"door-{v.name}-stuck", cam.position, cam.position + cam.forward * 5, 60); yield return Gone(mid); continue; }
+                Shoot($"door-{v.name}-3-inside", cam.position, cam.position + cam.forward * 5, 65); float turn = Mathf.Atan2(away.x, away.y) * Mathf.Rad2Deg; var l = Here(); bool shed = v.name == "shed"; Stand(f - away * (shed ? 0.55f : 1.0f), away); yield return Frames(10); Shoot($"door-{v.name}-4-looking-out", at - o * (shed ? 1.2f : 2.6f) + Vector3.up * 1.55f, at + o * 3 + Vector3.up * 1.2f, 70);
+                yield return Tap(Key.E); yield return Secs(1.6f); Press(Key.W); end = Time.realtimeSinceStartup + 1.2f; while (Time.realtimeSinceStartup < end) { rig.yaw = turn; yield return null; } Release(Key.W); yield return Frames(4); Check(v.name + ": shut behind you, it holds", Doorways.RoomAt(v.who, Here()) >= 0 || Vector2.Dot(new Vector2(P.pos.x, P.pos.z) - f, away) < 0.1f, $"{1 / Time.smoothDeltaTime:0} fps, {Vector2.Dot(new Vector2(P.pos.x, P.pos.z) - f, away):0.00} m from the door");
+                Stand(f - away * (shed ? 0.55f : 1.0f), away); yield return Frames(6); yield return Tap(Key.E); yield return Secs(1.4f); Press(Key.W); end = Time.realtimeSinceStartup + 4; while (Vector2.Dot(new Vector2(P.pos.x, P.pos.z) - f, away) < 1.0f && Time.realtimeSinceStartup < end) { rig.yaw = turn; yield return null; } Release(Key.W); yield return Frames(6); Check(v.name + ": walked out again", Vector2.Dot(new Vector2(P.pos.x, P.pos.z) - f, away) >= 1.0f);
+                Stand(f + away * 1.0f, -away); yield return Frames(6); yield return Tap(Key.E); yield return Secs(1.5f); yield return Gone(mid);
+            }
+        }
+        Vector3 Here() => new Vector3(P.pos.x, 0, P.pos.z);
+        IEnumerator Gone(Vector3 mid) { Stand(new Vector2(mid.x, mid.z) + Vector2.one * 90, Vector2.up); yield return Frames(12); Check("all put back when you've gone", Doorways.Live == 0, Doorways.Live + " left"); }
+    }
+}
+#endif

@@ -14,7 +14,7 @@ namespace HardGraft.Game.TownPlan
         public sealed class Model { public string id; public HGAssetLibrary.Entry entry; public Vector3 size; public readonly List<Part> parts = new List<Part>(); }
 
         static readonly Dictionary<string, Model> models = new Dictionary<string, Model>();
-        static readonly Dictionary<(Material, Color32), Material> tints = new Dictionary<(Material, Color32), Material>();
+        static readonly Dictionary<(Material, Color), Material> tints = new Dictionary<(Material, Color), Material>();   /* the colour itself, not bytes: paint over black iron is more than white */
         static Dictionary<string, HGAssetLibrary.Entry> byId;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Forget() { models.Clear(); tints.Clear(); aged.Clear(); byId = null; }
@@ -44,7 +44,7 @@ namespace HardGraft.Game.TownPlan
             // The town's own trees: the same height in the same places, grown by Tools/Trees/greens.py with leaves that are leaves.
             if (!OldTrees && Grown(id, e.role) is string tree) { var (mesh, mats) = Green.Shapes.Whole(tree); if (mesh != null) { float k = e.size.y > 1 ? e.size.y / mesh.bounds.max.y : 1; m.parts.Add(new Part { mesh = mesh, mats = mats, at = Vector3.zero, scale = Vector3.one * k, turn = Quaternion.identity }); return models[id] = m; } }
             // Made again: the same id and size, a clean mesh and the shared surfaces.
-            var anew = Rebuilt.Get(id); if (anew != null) { var old = anew.lodCount < 2 || Rebuilt.Alone(id) ? null : e.prefab.GetComponentInChildren<MeshFilter>(true); if (anew.lodCount > 1 && old != null && old.sharedMesh != null && old.sharedMesh.lodCount > 1) anew.lodSelectionCurve = old.sharedMesh.lodSelectionCurve; m.size.y = ModelFix.Y(id, m.size.y); m.parts.Add(new Part { mesh = anew, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
+            var anew = Rebuilt.Get(id); if (anew != null) { var old = anew.lodCount < 2 || Rebuilt.Alone(id) ? null : e.prefab.GetComponentInChildren<MeshFilter>(true); if (anew.lodCount > 1 && old != null && old.sharedMesh != null && old.sharedMesh.lodCount > 1 && old.sharedMesh.lodSelectionCurve.lodSlope > 0.0001f) anew.lodSelectionCurve = old.sharedMesh.lodSelectionCurve; m.size.y = ModelFix.Y(id, m.size.y); m.parts.Add(new Part { mesh = anew, mats = new[] { Rebuilt.Coat(0.5f) }, at = Vector3.zero, scale = Vector3.one, turn = Quaternion.identity }); return models[id] = m; }
             var norm = Matrix4x4.TRS(e.offset, Quaternion.Euler(0, e.yaw, 0), Vector3.one * e.scale); var root = e.prefab.transform;
             foreach (var r in e.prefab.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -204,20 +204,20 @@ namespace HardGraft.Game.TownPlan
         public static Material Tint(Material m, Color c)
         {
             if (m == null || (c.r > 0.996f && c.g > 0.996f && c.b > 0.996f)) return m;
-            var key = (m, (Color32)c);
+            var key = (m, c);
             if (tints.TryGetValue(key, out var t) && t != null) return t;
             t = new Material(m) { name = m.name + " tint", hideFlags = global::HardGraft.Game.Made.Kept }; t.SetColor("_BaseColor", m.GetColor("_BaseColor") * c); t.enableInstancing = true;
             return tints[key] = t;
         }
 
         /// <summary>Stand a model in the world: its own middle on <paramref name="at"/>, front along +Z turned by yaw, stretched by <paramref name="s"/>.</summary>
-        public static void Put(Model m, Transform parent, Vector3 at, float yaw, Vector3 s, Color tint, ShadowCastingMode shadows, float gone = 0, float age = -1)
+        public static Transform Put(Model m, Transform parent, Vector3 at, float yaw, Vector3 s, Color tint, ShadowCastingMode shadows, float gone = 0, float age = -1)
         {
-            if (m == null) return; float rust = 0, green = 0; bool worn_ = age < 0 && Weathers(m.entry?.role, m.id, out rust, out green);
+            if (m == null) return null; Transform last = null; float rust = 0, green = 0; bool worn_ = age < 0 && Weathers(m.entry?.role, m.id, out rust, out green);
             var turn = Quaternion.Euler(0, yaw, 0);
             foreach (var p in m.parts)
             {
-                var go = new GameObject(m.id); var t = go.transform; t.SetParent(parent, false);
+                var go = new GameObject(m.id); var t = last = go.transform; t.SetParent(parent, false);
                 t.SetPositionAndRotation(at + turn * Vector3.Scale(p.at, s), turn * p.turn);
                 // The stretch is along the model's own front; most are even, or turned by quarters, so this is exact for those.
                 var k = Quaternion.Inverse(p.turn) * s; t.localScale = Vector3.Scale(p.scale, new Vector3(Mathf.Abs(k.x) < 1e-3f ? 1 : Mathf.Abs(k.x), Mathf.Abs(k.y) < 1e-3f ? 1 : Mathf.Abs(k.y), Mathf.Abs(k.z) < 1e-3f ? 1 : Mathf.Abs(k.z)));
@@ -225,6 +225,7 @@ namespace HardGraft.Game.TownPlan
                 var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = shadows;
                 if (tint == Color.white && age < 0 && !worn_) r.sharedMaterials = p.mats; else { var ms = new Material[p.mats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Tint(worn_ ? Worn(p.mats[i], rust, green) : age < 0 ? p.mats[i] : Outside(p.mats[i], age), tint); r.sharedMaterials = ms; }
             }
+            return last;
         }
     }
 }

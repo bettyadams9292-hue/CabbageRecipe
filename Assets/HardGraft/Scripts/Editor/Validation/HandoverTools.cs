@@ -26,6 +26,8 @@ namespace HardGraft.EditorTools
 
         [MenuItem("Hard Graft/Tests/Play test (people and accidents)")]
         static void PlayIncidents() => Play("incidents", "incidents,combat");
+        [MenuItem("Hard Graft/Tests/Play test (doors)")]
+        static void PlayDoors() => Play("doors", "doors");
         [MenuItem("Hard Graft/Tests/Play test (everything)")]
         static void PlayAll() => Play("everything", "input,people,light,hours,layout,streets,living,weather,combat,incidents");
 

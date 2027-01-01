@@ -26,7 +26,7 @@ Shader "HardGraft/LitWindow"
             #define unity_SpecCube0 _HGSky
             #define unity_SpecCube0_HDR _HGSkyPower
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            float _HGWindows, _HGCurtains, _HGWet, _HGRain;   // how many rooms have the light on, and how many households have drawn their curtains, 0 to 1
+            float4 _HGHome, _HGHomeSize; float _HGWindows, _HGCurtains, _HGWet, _HGRain;   // how many rooms have the light on, and how many households have drawn their curtains, 0 to 1
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 uv : TEXCOORD0; float4 room : TEXCOORD1; float4 glass : TEXCOORD2; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 uv : TEXCOORD0; float3 at : TEXCOORD1; nointerpolation float3 n : TEXCOORD2; nointerpolation float4 room : TEXCOORD3; nointerpolation float4 glass : TEXCOORD4; };
@@ -46,6 +46,8 @@ Shader "HardGraft/LitWindow"
             Varyings Vert(Attributes i)
             {
                 Varyings o = (Varyings)0; o.at = TransformObjectToWorld(i.positionOS.xyz); bool gone = (i.room.z > 0.5 && i.room.z < 1.5 && i.room.x >= _HGWindows) || distance(o.at, _WorldSpaceCameraPos) > 290;
+                // A house with a real room in it (Town/Doorways.cs): its downstairs panes step aside. The woodwork stays.
+                if (_HGHomeSize.w > 0.5 && (i.room.z < 8.5 || i.room.x < -1.5)) { float2 d = o.at.xz - _HGHome.xy; float2 l = float2(d.x * _HGHome.z - d.y * _HGHome.w, d.x * _HGHome.w + d.y * _HGHome.z); gone = gone || (abs(l.x) < _HGHomeSize.x && abs(l.y) < _HGHomeSize.y && o.at.y < _HGHomeSize.z); }
                 o.positionCS = gone ? asfloat(0x7FC00000).xxxx : TransformWorldToHClip(o.at);   /* not a number: the whole pane goes, never one corner of it dragged across the view */ o.n = normalize(TransformObjectToWorldNormal(i.normalOS)); o.uv = i.uv; o.room = i.room; o.glass = i.glass; return o;
             }
 

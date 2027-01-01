@@ -16,6 +16,7 @@ namespace HardGraft.Game.TownPlan
         const float Stride = 0.6f; static float foot = -999; static Vector2 who;
 
         public static void Start(string station, Vector3 mid) { at[station] = new List<Slab>(); where[station] = new Vector2(mid.x, mid.z); }
+        public static void Drop(string station) { at.Remove(station); where.Remove(station); }
         /// <summary>A floor (or a slope) from a to b, so wide.</summary>
         public static void Add(string station, Vector3 a, Vector3 b, float wide)
         {

@@ -8,6 +8,12 @@ def A(t, w):
     global o; a = np.frombuffer(b, t, n * w, o).reshape(n, w); o += a.nbytes; return a
 P, N, T, U, C = A('<f4', 3), A('<f4', 3), A('<f4', 4), A('<f4', 2), A('u1', 4); L = struct.unpack_from('<i', b, o)[0]; o += 4; I = []
 for _ in range(L): c = struct.unpack_from('<i', b, o)[0]; o += 4; t = '<u4' if n > 65000 else '<u2'; I.append(np.frombuffer(b, t, c, o).reshape(-1, 3)); o += c * int(t[2])
+if os.environ.get('OPEN') and b[o:o + 4] == b'ROOM':   # OPEN=90: its doors stood open that far
+    o += 8 + 24 * struct.unpack_from('<i', b, o + 4)[0]; P, N = P.copy(), N.copy(); nd = struct.unpack_from('<i', b, o + 4)[0]; o += 8; J = I[lv].reshape(-1)
+    for d in range(nd):
+        kind = b[o:o + 1]; q = struct.unpack_from('<11f', b, o + 1); cut = struct.unpack_from('<6i', b, o + 45); o += 69; h, al, out_ = (np.array(q[i:i + 3]) for i in (0, 3, 6)); who = np.unique(J[cut[2 * lv]:cut[2 * lv] + cut[2 * lv + 1]]); w_ = math.radians(float(os.environ['OPEN'])) * (1 if kind != b's' and kind != b'g' or len(id) != 8 else -1)
+        ax = (al, -out_) if kind not in (b'g', b'r') else (np.array((0, -1., 0)), -out_); c_, s_ = math.cos(w_), math.sin(w_)
+        for M, sub in ((P, h), (N, 0)): v = M[who] - sub; u = v @ ax[0]; t_ = v @ ax[1]; M[who] = v + np.outer(u * c_ - t_ * s_ - u, ax[0]) + np.outer(u * s_ + t_ * c_ - t_, ax[1]) + sub
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; tri = I[lv]; LB = int(os.environ.get('BRICK', 1)); sc = {0: 1.05, 1: 1.05, 2: 1.65, 3: 1.2}[LB]; U = U.copy(); U[C[:, 3] == 14] /= sc; U[C[:, 3] == 15] /= 1.5; me = bpy.data.meshes.new(id); me.from_pydata(P[:, [0, 2, 1]].tolist(), [], tri[:, ::-1].tolist()); uv = me.uv_layers.new(); li = np.array([l.vertex_index for l in me.loops]); uv.data.foreach_set('uv', U[li].reshape(-1).astype('f4')); ca = me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER'); q = np.ones((len(li), 4), 'f4'); q[:, :3] = (C[li, :3] / 255.) ** 2.2; ca.data.foreach_set('color', q.reshape(-1))
 me.normals_split_custom_set_from_vertices(N[:, [0, 2, 1]].tolist()); mats = {}
 for k in range(12):

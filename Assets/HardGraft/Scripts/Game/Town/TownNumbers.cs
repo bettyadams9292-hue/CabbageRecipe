@@ -41,7 +41,7 @@ namespace HardGraft.Game.TownPlan
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             var d = TownData.Load(); if (d == null) yield break; var all = Places(); if (all.Count == 0) yield break;
-            pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool drew = false; int n = 0;
+            var own = new List<(int plot, int leaf, Vector3 at, Quaternion turn, int no, float w, float h, int style)>(); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); bool drew = false; int n = 0;
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.no <= 0 || ModelFix.Shop(d.models[p.model]) || !all.TryGetValue(d.models[p.model], out var list)) continue;
@@ -49,10 +49,16 @@ namespace HardGraft.Game.TownPlan
                 doors.Clear(); foreach (var q in list) { var w = house + turn * new Vector3(q.doorX, 0, 0); float s = Vector2.Dot(new Vector2(w.x, w.z) - p.f0, street); if (p.half == 0 || (s > 0 && s < width)) doors.Add((s, q)); }
                 doors.Sort((a, b) => a.along.CompareTo(b.along));
                 uint h = TownBuildings.Hash(p.seed, 41); int style = (int)(h % 4);
-                for (int k = 0; k < doors.Count && k < Mathf.Max(1, p.count); k++) { Plate(house + turn * doors[k].p.at, turn, p.no + 2 * k, doors[k].p.w, doors[k].p.h, style); drew = true; }
+                for (int k = 0; k < doors.Count && k < Mathf.Max(1, p.count); k++)
+                {
+                    // Screwed to a door that opens: a piece by itself, so it goes round with the door.
+                    if (Doorways.OnLeaf(d, i, doors[k].p.at) is int leaf && leaf >= 0) { own.Add((i, leaf, house + turn * doors[k].p.at, turn, p.no + 2 * k, doors[k].p.w, doors[k].p.h, style)); continue; }
+                    Plate(house + turn * doors[k].p.at, turn, p.no + 2 * k, doors[k].p.w, doors[k].p.h, style); drew = true;
+                }
                 if (++n % 12 == 0) yield return null;
             }
             if (drew) pen.Finish("numbers", parent, ShadowCastingMode.Off);
+            foreach (var o in own) { var go = new GameObject("number on a door"); go.transform.SetParent(parent, false); pen.Begin(new Vector3(cell.xMin, 0, cell.yMin)); Plate(o.at, o.turn, o.no, o.w, o.h, o.style); pen.Finish("number", go.transform, ShadowCastingMode.Off); Doorways.Screwed(o.plot, o.leaf, go.transform); }
         }
 
         void Plate(Vector3 at, Quaternion turn, int no, float w, float h, int style)

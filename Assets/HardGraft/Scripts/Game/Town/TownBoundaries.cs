@@ -18,6 +18,13 @@ namespace HardGraft.Game.TownPlan
         readonly MeshPen bent = new MeshPen(), level = new MeshPen(); MeshPen pen;
         /// <summary>How high what's being drawn stands: 0 unless it's in steps.</summary>
         float raise;
+        static readonly Color Black = new Color32(0x1A, 0x1B, 0x1D, 255);
+        /// <summary>What a household's railings and iron gate are painted, over the black they're drawn in: most the way their district has always had them (DistrictIdentity.rail), some black, a few green, and a few that somebody did silver and regretted.</summary>
+        public static Color Ironwork(TownData d, int plot, Vector2 at)
+        {
+            uint h = plot < 0 ? 0 : TownBuildings.Hash(d.plots[plot].seed, 911) % 20; Color c = h < 12 ? DistrictIdentity.At(at).rail : h < 16 ? Black : h < 19 ? new Color32(0x1E, 0x35, 0x29, 255) : (Color)new Color32(0x62, 0x66, 0x69, 255);
+            Color a = c.linear, k = Black.linear; var t = new Color(Mathf.Clamp(a.r / k.r, 0.6f, 12), Mathf.Clamp(a.g / k.g, 0.6f, 12), Mathf.Clamp(a.b / k.b, 0.6f, 12)).gamma; t.a = 1; return t;
+        }
         public TownBoundaries() { pen = bent; }
         public void Unload(RectInt cell) { }
 
@@ -55,7 +62,7 @@ namespace HardGraft.Game.TownPlan
                     case "wall": Wall(Brick(d, b.plot), mid, u, seg, h, 0.22f, u1, 0.05f, saddle, first, last, low - 0.06f); break;
                     case "villa": Wall(TownMaterials.Get("BrickRed"), mid, u, seg, h, 0.33f, u1, 0.09f, false, first, last, low - 0.06f); break;
                     case "lowwall": Wall(Brick(d, b.plot), mid, u, seg, h, 0.22f, u1, 0.06f, false, first, last, low - 0.06f); if (len > 1.5f && b.plot >= 0) { if (first) Pier(Brick(d, b.plot), b.a, u, 1, h, seed); if (last) Pier(Brick(d, b.plot), b.b, u, -1, h, seed); } break;
-                    case "dwarf": { float wall = 0.42f + h - b.h - 0.06f; Wall(Brick(d, b.plot), mid, u, seg, wall, 0.22f, u1, 0.05f, false, first, last, low - 0.06f); Panel(TownMaterials.Get("Railing"), mid + Vector3.up * (wall + 0.05f), u, seg, h - wall - 0.05f, 1.2f, 1.2f, u1); break; }
+                    case "dwarf": { float wall = 0.42f + h - b.h - 0.06f; Wall(Brick(d, b.plot), mid, u, seg, wall, 0.22f, u1, 0.05f, false, first, last, low - 0.06f); Panel(ModelStock.Tint(TownMaterials.Get("Railing"), Ironwork(d, b.plot, b.a)), mid + Vector3.up * (wall + 0.05f), u, seg, h - wall - 0.05f, 1.2f, 1.2f, u1); break; }
                     case "fence": Fence(p, mid, u, seg, h, u1, seed, k); break;
                     case "palisade": Panel(TownMaterials.Get("Palisade"), mid, u, seg, h, 1.55f, 1.55f, u1); break;
                     case "picket": Panel(TownMaterials.Get("Picket"), mid, u, seg, h / 0.8f, 1.2f, 1.2f, u1); break;
@@ -117,7 +124,7 @@ namespace HardGraft.Game.TownPlan
                 case "parapet": Wall(TownMaterials.Stone, mid, u, len, h, 0.36f, u0, 0.12f); break;
                 case "dwarf":
                     float low = 0.42f; Wall(Brick(d, b.plot), mid, u, len, low, 0.22f, u0, 0.05f);
-                    Panel(TownMaterials.Get("Railing"), mid + Vector3.up * (low + 0.05f), u, len, h - low - 0.05f, 1.2f, 1.2f, u0); break;
+                    Panel(ModelStock.Tint(TownMaterials.Get("Railing"), Ironwork(d, b.plot, b.a)), mid + Vector3.up * (low + 0.05f), u, len, h - low - 0.05f, 1.2f, 1.2f, u0); break;
                 case "fence":
                     Fence(b.a, mid, u, len, h, u0, seed); break;
                 case "picket": Panel(TownMaterials.Get("Picket"), mid, u, len, h / 0.8f, 1.2f, 1.2f, u0); Posts(TownMaterials.Get("White"), b.a, u, len, h, 0.075f, 1.8f); break;

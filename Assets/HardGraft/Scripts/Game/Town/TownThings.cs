@@ -21,7 +21,7 @@ namespace HardGraft.Game.TownPlan
                 var q = d.items[i]; string id = d.names[q.m]; var m = ModelStock.Get(id); if (m == null || !Mine(m.size * q.s)) continue;
                 var tint = id == "bin.green" ? new Color(0.45f, 0.75f, 0.50f) : id == "bin.blue" ? new Color(0.45f, 0.60f, 1f) : Tone(m.entry.role, i);
                 if (m.entry.role != null && m.entry.role.StartsWith("tree") && (q.s < 0.58f || !Paved(d, q.p))) m = ModelStock.Bare(id);
-                ModelStock.Put(m, parent, new Vector3(q.p.x, 0.01f, q.p.y), q.yaw, Vector3.one * q.s, tint, ShadowCastingMode.On);
+                var stood = ModelStock.Put(m, parent, new Vector3(q.p.x, 0.01f, q.p.y), q.yaw, Vector3.one * q.s, tint, ShadowCastingMode.On); if (Rebuilt.Has(id)) Doorways.Stood(Doorways.Thing(i), stood);
                 if ((++n & 3) == 0) yield return null;
             }
             foreach (var step in More(d, cell, parent)) yield return step;
@@ -147,9 +147,9 @@ namespace HardGraft.Game.TownPlan
         public string Name => "town solids"; public int Order => 5; public float Radius => 70;
         public void Unload(RectInt cell) { }
 
-        static void Box(Transform parent, string name, Vector2 p, float yaw, Vector3 size, float y0 = 0)
+        static GameObject Box(Transform parent, string name, Vector2 p, float yaw, Vector3 size, float y0 = 0)
         {
-            var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(new Vector3(p.x, y0 + size.y / 2, p.y), Quaternion.Euler(0, yaw, 0)); go.AddComponent<BoxCollider>().size = size;
+            var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(new Vector3(p.x, y0 + size.y / 2, p.y), Quaternion.Euler(0, yaw, 0)); go.AddComponent<BoxCollider>().size = size; return go;
         }
         static void Along(Transform parent, string name, Vector2 a, Vector2 b, float high, float thick) { var v = b - a; if (v.sqrMagnitude > 0.01f) Box(parent, name, (a + b) / 2, Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg, new Vector3(thick, high, v.magnitude)); }
 
@@ -159,7 +159,7 @@ namespace HardGraft.Game.TownPlan
             foreach (int i in d.plotsIn.In(cell))
             {
                 var p = d.plots[i]; if (p.half == 2) continue; string id = d.models[p.model]; var s = TownBuildings.Drawn(id) ? TownBuildings.WorksSize(id == "unit") : ModelStock.Get(id)?.size ?? Vector3.zero;
-                if (s.x > 0) Box(parent, "house", p.house, p.yaw, new Vector3(s.x, s.y, s.z - 0.3f)); if ((++n & 7) == 0) yield return null;
+                if (s.x > 0) Doorways.Solid(i, Box(parent, "house", p.house, p.yaw, new Vector3(s.x, s.y, s.z - 0.3f)), d); if ((++n & 7) == 0) yield return null;
             }
             foreach (int i in d.boundsIn.In(cell)) { var b = d.bounds[i]; string k = d.boundKinds[b.kind]; if (k == "goal") { Box(parent, k, b.a, 0, new Vector3(0.12f, b.h, 0.12f)); Box(parent, k, b.b, 0, new Vector3(0.12f, b.h, 0.12f)); continue; } Along(parent, k, b.a, b.b, Mathf.Max(1, b.h), k == "hedge" ? 0.6f : k is "wall" or "lowwall" or "stone" or "villa" or "parapet" ? 0.25f : 0.1f); if ((++n & 7) == 0) yield return null; }
             global::HardGraft.Game.Green.Greens.Solids(cell, parent); yield return null;
@@ -171,7 +171,7 @@ namespace HardGraft.Game.TownPlan
             {
                 var q = d.items[i]; if (d.names[q.m].StartsWith("container.")) { Box(parent, "container", q.p, q.yaw, TownContainers.Size * q.s, q.s < 1 ? TownContainers.Size.y : 0); continue; }
                 var m = ModelStock.Get(d.names[q.m]); if (m == null || m.entry.role == "park.court") continue; bool tree = m.entry.role != null && m.entry.role.StartsWith("tree"); var s = m.size * q.s;
-                Box(parent, tree ? "trunk" : "thing", q.p, q.yaw, tree ? new Vector3(0.4f, 3, 0.4f) : new Vector3(s.x * 0.85f, s.y, s.z * 0.85f)); if ((++n & 7) == 0) yield return null;
+                Doorways.Solid(Doorways.Thing(i), Box(parent, tree ? "trunk" : "thing", q.p, q.yaw, tree ? new Vector3(0.4f, 3, 0.4f) : new Vector3(s.x * 0.85f, s.y, s.z * 0.85f))); if ((++n & 7) == 0) yield return null;
             }
             TownExtras.Load(d);
             foreach (int i in TownExtras.near.In(cell)) { var x = TownExtras.all[i]; if (!x.solid) continue; var m = ModelStock.Get(x.id); if (m == null) continue; bool sign = x.id.StartsWith("made.sign"); Box(parent, x.id, x.p, x.yaw, sign ? new Vector3(0.1f, 2.4f, 0.1f) : m.size * (x.s * 0.92f), d.Carriageway(x.p) < 0 ? TownGround.RoadY : 0); if ((++n & 7) == 0) yield return null; }

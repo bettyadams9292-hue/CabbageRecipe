@@ -38,15 +38,16 @@ def dress(k, P, q, z, s, extra):
         for y in (y0 + .02, y1 - .02): k.box((x0 - .03, y - .022, z), (x1 + .03, y + .022, z + s * .030), .004)
         return
     if kind == 'garage': # an up-and-over door in its frame
-        k.ink(WOOD, WHITE, 1); [k.box((x - .05, y0, z - s * d), (x + .05, y1, z - s * .02), .005) for x in (x0 + .05, x1 - .05)]; k.box((x0, y1 - .09, z - s * d), (x1, y1, z - s * .02), .005); t = o.get('tint', (.80, .80, .78)); k.ink(PAINT, t, 2); k.box((x0 + .1, y0 + .02, z - s * d), (x1 - .1, y1 - .09, z - s * (d - .03)), .004); n = 14; w = (x1 - x0 - .2) / n; k.level = 1
+        k.ink(WOOD, WHITE, 1); [k.box((x - .05, y0, z - s * d), (x + .05, y1, z - s * .02), .005) for x in (x0 + .05, x1 - .05)]; k.box((x0, y1 - .09, z - s * d), (x1, y1, z - s * .02), .005); t = o.get('tint', (.80, .80, .78)); k.hang('g', ((x0 + x1) / 2, y1 - .09, z - s * d), (1, 0, 0), (0, 0, s), x1 - x0 - .2, y1 - y0 - .11); k.ink(PAINT, t, 2); k.box((x0 + .1, y0 + .02, z - s * d), (x1 - .1, y1 - .09, z - s * (d - .03)), .004); n = 14; w = (x1 - x0 - .2) / n; k.level = 1
         for i in range(n): k.box((x0 + .1 + w * (i + .12), y0 + .08, z - s * (d - .03)), (x0 + .1 + w * (i + .88), y1 - .16, z - s * (d - .046)), .006, 'xXyYzZ')
-        k.ink(METAL, BLACK, 0); m = (x0 + x1) / 2; k.box((m - .06, y0 + .82, z - s * (d - .046)), (m + .06, y0 + .85, z - s * (d - .085)), .006); return
+        k.ink(METAL, BLACK, 0); m = (x0 + x1) / 2; k.box((m - .06, y0 + .82, z - s * (d - .046)), (m + .06, y0 + .85, z - s * (d - .085)), .006); k.leaf = -1; return
     m = (x0 + x1) / 2; w = x1 - x0; h = y1 - y0; step = P.get('step', 1); fan = h > 2.25 and kind == 'door'
     if kind == 'plain': # a ledged and planked door
-        k.ink(WOOD, WHITE, 1); k.box((x0, y0, z - s * d), (x0 + .06, y1, z - s * (d - .06)), .004); k.box((x1 - .06, y0, z - s * d), (x1, y1, z - s * (d - .06)), .004); k.box((x0, y1 - .06, z - s * d), (x1, y1, z - s * (d - .06)), .004); n = max(4, round((w - .12) / .14))
+        k.ink(WOOD, WHITE, 1); k.box((x0, y0, z - s * d), (x0 + .06, y1, z - s * (d - .06)), .004); k.box((x1 - .06, y0, z - s * d), (x1, y1, z - s * (d - .06)), .004); k.box((x0, y1 - .06, z - s * d), (x1, y1, z - s * (d - .06)), .004); n = max(4, round((w - .12) / .14)); k.hang('s', (x0 + .06, y0 + .01, z - s * d), (1, 0, 0), (0, 0, s), w - .12, h - .07)
         for i in range(n): a = x0 + .06 + (w - .12) * i / n; b = x0 + .06 + (w - .12) * (i + 1) / n; k.ink(BACKDOOR, (.73, .73, .73), 2); k.box((a + .003, y0 + .01, z - s * d), (b - .003, y1 - .06, z - s * (d - .035)), .004, 'xXzZ')
         k.ink(METAL, BLACK, 0); k.box((x1 - .20, y0 + 1.02, z - s * (d - .035)), (x1 - .10, y0 + 1.05, z - s * (d - .055))); 
         for y in (.35, 1.65): k.box((x0 + .05, y0 + y, z - s * (d - .035)), (x0 + .48, y0 + y + .04, z - s * (d - .044)))
+        k.leaf = -1
     else:
         door(k, m, y0, z - s * d, s, w, h, None, True, P.get('frame', (.72, .70, .65)), back=kind == 'bdoor' or P.get('modern') == 2, fan=fan)
         if fan: extra.append((side, *((-x1 + .06, y0 + 2.08, -x0 - .06, y1 - .06) if s > 0 else (x0 + .06, y0 + 2.08, x1 - .06, y1 - .06)), s * z - d - .05, s * z - d - .05, 1, 0, 1))
@@ -224,7 +225,7 @@ def turned(k, sub, at, deg):
     """Put a piece that was made square-on at the origin where it belongs, turned."""
     a = math.radians(deg); c, q = math.cos(a), math.sin(a); R = np.array([[c, 0, q], [0, 1, 0], [-q, 0, c]]); o = len(k.P); at = V(*at)
     for p, n, t in zip(sub.P, sub.N, sub.T): k.P.append(R @ p + at); k.N.append(R @ np.asarray(n, float)); u = R @ np.array(t[:3], float); k.T.append((*u, t[3]))
-    k.U += sub.U; k.C += sub.C; k.S += sub.S
+    k.U += sub.U; k.C += sub.C; k.S += sub.S; b = len(k.doors); k.of += [q + b if q >= 0 else -1 for q in sub.of]; k.doors += [[d[0], R @ d[1] + at, R @ d[2], R @ d[3], d[4], d[5]] for d in sub.doors]
     for l in k.tri: k.tri[l] += [tuple(i + o for i in f) for f in sub.tri[l]]
     return lambda x, z: tuple((R @ V(x, 0, z) + at)[[0, 2]])
 def glazing(k, P, extra, x0, x1, cols, rows, z, tint=(.20, .21, .22)):
@@ -303,6 +304,7 @@ def house(id):
     if P['size'][0] < 7.5 and not P.get('alone'): P['X'] = P['size'][0] / 2   # a house in a row is exactly as wide as its plot, so neighbours meet: no gap, no overlap (team/widths.py)
     if P.get('build'): return P['build'](P)
     k = Kit(); extra = []; X, F, B, E, YR = P['X'], P['F'], P['B'], P['E'], P['YR']; BR = P['brick']; UP = P.get('upper', BR); sp = P.get('split'); D = P.get('deep', .11); RG = P.get('RG', (F + B) / 2)
+    fd = sorted((q for q in P.get('front', []) if q[0] in ('door', 'plain')), key=lambda q: q[1]); nh = len(fd) if len(fd) > 1 and X > 3.7 else 1; fl = min([q[2] for q in fd + [q for q in P.get('back', []) if q[0] in ('bdoor', 'plain')]] or [.15]); k.rooms += [(-X + 2 * X * i / nh, -X + 2 * X * (i + 1) / nh, B, F, fl, E) for i in range(nh)]   # one home to each front door
     for side, z, s in (('front', F, 1), ('back', B, -1)):
         at, al, n = ((-X, 0, F), (1, 0, 0), (0, 0, 1)) if s > 0 else ((X, 0, B), (-1, 0, 0), (0, 0, -1)); H = fill(P, side, z, 0)
         for q in P.get(side, []):
