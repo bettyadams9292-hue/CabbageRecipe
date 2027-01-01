@@ -40,7 +40,7 @@ namespace HardGraft.Game.TownPlan
         static int Inside(ShopSigns.Brand b)
         {
             string t = b.text; if (t.Contains("TATTOO") || t.StartsWith("INK &")) return TownShopfronts.Tattoo; if (t.Contains("POUND")) return TownShopfronts.Pounds; if (t.Contains("NAIL")) return TownShopfronts.Nails; if (t.StartsWith("CARPET")) return TownShopfronts.Sofas; if (t is "JD STREETS" or "FIRM DIRECT" or "SHORTS DIRECT") return TownShopfronts.Sports; if (t == "WRONGMOVE") return 20;
-            return b.interior switch { "pub" or "club" => TownShopfronts.PubCell, "bookies" or "casino" => TownShopfronts.Bookies, "gym" => TownShopfronts.Gym, "furniture" => TownShopfronts.Sofas, "offlicence" => TownShopfronts.Booze, "jeweller" => TownShopfronts.Jeweller, "takeaway" => 14, "gadgets" or "pawn" => 15, "clothes" => 13, "plants" => 8, "cafe" => 5, "bikes" or "cars" => 6, _ => TownShopfronts.Display(t) };
+            return b.interior switch { "pub" or "club" => TownShopfronts.PubCell, "bookies" or "casino" => TownShopfronts.Bookies, "gym" => TownShopfronts.Gym, "furniture" => TownShopfronts.Sofas, "offlicence" => TownShopfronts.Booze, "jeweller" => TownShopfronts.Jeweller, "takeaway" => 14, "gadgets" or "pawn" => 15, "clothes" => 13, "plants" => TownShopfronts.Florist, "cafe" => 5, "bikes" or "cars" => 6, _ => TownShopfronts.Display(t) };
         }
         public static Look Of(ShopSigns.Brand b)
         {

@@ -130,6 +130,8 @@ namespace HardGraft.Game.TownPlan
         static readonly string[] Who = { "HOLLINS", "TANPIT", "R. DODDS & SON", "STAITHES", "J. RUTTER", "COLLIERY LANE", "GANTRY", "M. HESLOP", "BRACK", "KIELDER", "T. OXLEY", "FERRYSIDE", "P. STOBBS", "BASIN ST" }, What = { "JOINERY", "TYRES & EXHAUSTS", "FABRICATION", "PALLETS", "MOT & SERVICE", "PLASTICS", "SCAFFOLDING", "COLD STORE", "PRINT", "GLASS", "HAULAGE", "PLANT HIRE", "METALS", "UPHOLSTERY", "PLUMBING SUPPLIES" };
         const int Firms = 30;
         /// <summary>Which of the thirty firms (Tools/Signs/firms.py) has this unit; one in eleven is to let. Next door is never the same firm.</summary>
+        /// <summary>Which firm's board a works unit has (Tools/Signs/firms.py, in order), or -1 for one that's to let.</summary>
+        public static int FirmNumber(TownData.Plot p, int which) { uint h = TownBuildings.Hash(p.seed, 35 + (uint)which); return h % 11 == 0 ? -1 : (p.id * 7 + which * 11 + (int)(h % 3)) % Firms; }
         public static Logos.Logo FirmBoard(TownData.Plot p, int which) { uint h = TownBuildings.Hash(p.seed, 35 + (uint)which); return h % 11 == 0 ? Logos.Find("firm.let") : Logos.Find("firm." + (p.id * 7 + which * 11 + (int)(h % 3)) % Firms); }
         /// <summary>The firm's name over the door of a unit or across the front of a shed; one in nine is standing empty and to let.</summary>
         static void Firm(TownData d, TownData.Plot p, bool small, Transform parent)
