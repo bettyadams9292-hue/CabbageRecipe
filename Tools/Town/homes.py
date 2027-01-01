@@ -149,7 +149,7 @@ def estate():
     R = random.Random(117); STYLE['new']['set'] = 5.0; out('stuff', 'binder type1 mud ruts', 'site')
     # ---- Keelman Drive: in from Enterprise Way, round, and along the canal
     k = bend([(1040, 700), LC(9, 37), LC(-88, 37)], 9); kl = LineString(k).length; h = street('Keelman Drive', 'Residential', k, lamp=-1); done = 84.5; print('Keelman Drive', round(kl), 'm, finished to', done); plots('Keelman Drive', k, -1, [('new.a', 9.9, 4), ('gap', 2.6, 0), ('new.c', 11.2, 3.3), ('new.b', 17.6, 7), ('new.a', 9.9, 7)], 'new', 31, 1, 1, h)
-    out('raw', 'Keelman Drive', 1, done - 2); lay(k, done - 10.2, done - .6, 5.5, 'tarmac', 8)   # the last of it laid by hand, so it stops dead square across the road
+    out('raw', 'Keelman Drive', 1, done - 2)   # the layers of it, and what's been thrown up at the sides, are shaped by Town/TownGround.Raw.cs
     # the finished stretch is turfed to the back of its pavement, both sides, with a clean edge: it's what buyers see
     for sd in (1, -1):
         for s in range(3, int(done) - 3, 3):
@@ -169,7 +169,7 @@ def estate():
     for id, t, o, y in (('bricks', -43, 45.5, 0), ('blocks', -48.5, 45.4, 2), ('trusses', -55.5, 46.0, 88), ('tiles', -62, 45.0, -2), ('windows', -66, 45.2, 180), ('insulation', -70, 44.8, 3), ('pipes', -77, 44.4, 0), ('kerbs', -83, 44.0, 4), ('rings', -87.5, 43.6, 10)): stand(id, LC(t, o), Y1 + y + R.uniform(-2, 2))
     for id, t, o, y in (('bricks2', -60.0, 31.2, 90), ('bulkbags', -71.5, 31.0, 0), ('joists', -83.5, 27.0, 8), ('scafrack', -87, 20.5, 90), ('barrow', -59.5, 33.2, 40), ('mixer', -72.0, 28.6, 200), ('sandheap', -47.2, 31.0, 30), ('lintels', -26.3, 45.0, 92), ('netty', -90.5, 29.5, 90), ('skip', -26.5, 47.5, 92), ('spoil2', -84.5, 21.5, 20)): (stand(id, LC(t, o), Y0 + y) if id not in ('spoil2', 'scafrack') else stand(id, LC(t - 1.5, o), Y0 + y))
     stand('telehandler', LC(-65.0, 37.2), 240.8 + 4, -.115); stand('dumper', LC(-80, 38.4), 60.8 + 185, -.115); stand('roller', LC(-40.0, 38.2), 240.8, -.085)
-    for s in range(int(done) + 1, int(kl) - 2, 3): [out('surf', 'mud', 0, P_(by(k, s, o)[0], by(k, s + 3, o)[0], by(k, s + 3, o + sd * .5)[0], by(k, s, o + sd * .5)[0])) for sd in (1, -1) for o in (sd * (h - .06),)]
+    for s in (): [out('surf', 'mud', 0, P_(by(k, s, o)[0], by(k, s + 3, o)[0], by(k, s + 3, o + sd * .5)[0], by(k, s, o + sd * .5)[0])) for sd in (1, -1) for o in (sd * (h - .06),)]
     for i, t in enumerate((-50, -62, -74, -86)): stand('manhole', LC(t, 37.6 if i % 2 else 36.6), 60.8 + 3 * i, .0 - .12); stand('gully', LC(t + 4, 34.6), 60.8, -.12); stand('gully', LC(t + 4, 39.4), 60.8, -.12)
     for id, t, o in (('mark1', -47, 35.8), ('mark4', -56, 38.6), ('mark3', -62, 37.0), ('mark2', -69, 35.4), ('mark5', -79, 38.3)): stand(id, LC(t, o), Y0 + R.uniform(-20, 20), -.108, 1.3)
     [stand('stub', LC(t, 42.1), Y1) for t in (-52, -78)]; [stand('ducts', LC(t, 32.0), Y0) for t in (-49, -60.5, -72.5)]; [stand('cone', LC(t, o), R.uniform(0, 90), -.12 if 34.3 < o < 39.7 else 0) for t, o in ((-51, 37.0), (-49.2, 36.5), (-61.2, 36.2), (-63.0, 36.9), (-73.0, 36.0), (-85.0, 37.0))]; stand('cone_down', LC(-76.4, 35.2), 70, -.12); [stand('barrier', LC(-86 + 2.05 * i, 34.9), Y0 + R.uniform(-4, 4), -.12) for i in range(3)]; stand('sign_heid', LC(-46.8, 32.3), Y0 + 90); stand('plank', LC(0, 0), 0) if False else None

@@ -39,11 +39,11 @@ namespace HardGraft.Game.TownPlan
         /// <summary>With this stood here as well, can he still get from each door to all the rest, and have somewhere to turn round?</summary>
         bool Through(Rect more)
         {
-            if (goals.Count == 0) return true; const float step = 0.1f, body = 0.28f; int nx = Mathf.Max(1, (int)(full.width / step)), nz = Mathf.Max(1, (int)(full.height / step)); var shut = new bool[nx * nz]; solid.Add(more);
+            if (goals.Count == 0) return true; float step = full.width * full.height > 70 ? 0.2f : 0.1f; const float body = 0.28f; int nx = Mathf.Max(1, (int)(full.width / step)), nz = Mathf.Max(1, (int)(full.height / step)); var shut = new bool[nx * nz]; solid.Add(more);
             for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) { float x = full.xMin + (i + 0.5f) * step, z = full.yMin + (j + 0.5f) * step; bool no = x < full.xMin + 0.25f || x > full.xMax - 0.25f || z < full.yMin + 0.25f || z > full.yMax - 0.25f; if (!no) foreach (var q in solid) { float dx = Mathf.Max(0, Mathf.Max(q.xMin - x, x - q.xMax)), dz = Mathf.Max(0, Mathf.Max(q.yMin - z, z - q.yMax)); if (dx * dx + dz * dz < body * body) { no = true; break; } } shut[i * nz + j] = no; }
             solid.RemoveAt(solid.Count - 1); int At(Vector2 g) { int i0 = (int)((g.x - full.xMin) / step), j0 = (int)((g.y - full.yMin) / step), best = -1, far = 99; for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) { int i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= nx || j >= nz || shut[i * nz + j] || a * a + b * b >= far) continue; far = a * a + b * b; best = i * nz + j; } return best; }
             int from = At(goals[0]); if (from < 0) return false; var seen = new bool[nx * nz]; var line = new Queue<int>(); line.Enqueue(from); seen[from] = true; int got = 0; while (line.Count > 0) { int k = line.Dequeue(); got++; int i = k / nz, j = k % nz; void Go(int a, int b) { if (a < 0 || b < 0 || a >= nx || b >= nz) return; int q = a * nz + b; if (seen[q] || shut[q]) return; seen[q] = true; line.Enqueue(q); } Go(i + 1, j); Go(i - 1, j); Go(i, j + 1); Go(i, j - 1); }
-            foreach (var g in goals) { int k = At(g); if (k < 0 || !seen[k]) return false; } return got >= 24;
+            foreach (var g in goals) { int k = At(g); if (k < 0 || !seen[k]) return false; } return got >= (step > 0.15f ? 8 : 24);
         }
 
         public void Keep(Rect k) => taken.Add(k);

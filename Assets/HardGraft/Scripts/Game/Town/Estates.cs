@@ -57,7 +57,7 @@ namespace HardGraft.Game.TownPlan
         }
 
         /// <summary>A firm's own board, designed in Tools/Signs/firms.py: a folded tray, a light box, slats or a painted panel, the size its logo wants, on brackets off the wall.</summary>
-        static void Board(Joinery j, Logos.Logo l, Vector3 at, float high, float room)
+        internal static void Board(Joinery j, Logos.Logo l, Vector3 at, float high, float room)
         {
             if (l == null) return; float tall = Mathf.Min(high * 0.80f, (room - 0.30f) / l.box.width), w = Mathf.Min(room, l.box.width * tall + 0.34f) / 2, h = Mathf.Min(high, tall / 0.80f) / 2, u = -at.x, y = at.y, z = at.z + 0.13f; var steel = new Color(0.62f, 0.63f, 0.64f); float a = u - w, b = u + w;
             switch (l.board)

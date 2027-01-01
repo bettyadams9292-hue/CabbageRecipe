@@ -14,7 +14,7 @@ namespace HardGraft.Game.TownPlan
     /// shape join up by themselves; kerbs drop at drives and lane mouths. The game's own streets pave themselves
     /// (StreetBuilder): here they only get their tarmac.
     /// </summary>
-    public sealed class TownGround : IWorldLayer
+    public sealed partial class TownGround : IWorldLayer
     {
         public string Name => "town ground"; public int Order => 0; public float Radius => 380;
         public const float LandY = 0.0f, PlotY = 0.014f, TopY = 0.03f, PathY = 0.02f, WaterY = -0.75f, KerbWide = 0.15f, Fillet = 3.6f, HeadR = 7.5f, Mouth = 3.2f;
@@ -25,7 +25,7 @@ namespace HardGraft.Game.TownPlan
         const int N = Cells.Size;
         // How far past (+) or inside (-) the edge of each thing a point is.
         const int C = 0, K = 1, P = 2, L = 3, F = 4, W = 5, Fields = 6;
-        struct V { public float x, z, c, p, l, f, w, drop; public float Get(int k) => k switch { C => c, K => c - KerbWide, P => p, L => l, F => f, _ => w }; }
+        struct V { public float x, z, c, p, l, f, w, drop; /* only on a street still being built: how far along it and how far off its middle (TownGround.Raw.cs) */ public float q, o; public float Get(int k) => k switch { C => c, K => c - KerbWide, P => p, L => l, F => f, _ => w }; }
 
         readonly V[] grid = new V[(N + 1) * (N + 1)];
         readonly byte[] kind = new byte[N * N];
@@ -51,13 +51,14 @@ namespace HardGraft.Game.TownPlan
             for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) kind[j * N + i] = (byte)d.KindAt(cell.xMin + i + 0.5f, cell.yMin + j + 0.5f);
             yield return null;
             for (int j = 0; j < N; j += 8) { for (int i = 0; i < N; i += 8) Block(d, cell, i, j, 8); yield return null; }
-            if (!water) pen.Ground(TownMaterials.Tarmac, new Vector2(cell.xMin, cell.yMin), new Vector2(cell.xMax, cell.yMin), new Vector2(cell.xMax, cell.yMax), new Vector2(cell.xMin, cell.yMax), RoadY - 0.05f);
+            if (!water) pen.Ground(TownMaterials.Tarmac, new Vector2(cell.xMin, cell.yMin), new Vector2(cell.xMax, cell.yMin), new Vector2(cell.xMax, cell.yMax), new Vector2(cell.xMin, cell.yMax), RoadY - (raw ? 0.9f : 0.05f));
             // Gardens, yards, drives and paths.
             int k = 0;
             foreach (int s in d.surfsIn.In(cell)) { var q = d.surfs[s]; string what = d.surfaces[q.m]; float y = (q.top == 0 ? PlotY : q.top == 8 ? RoadY + 0.035f : TopY + (q.top - 1) * 0.008f) + q.m * 0.0006f;   // 8: a road's last coat, on top of its first
                 // Slabs, blocks and setts are laid square to the house, not to the compass.
                 if (what is "flags" or "block" or "patio" or "setts" && (q.b - q.a).sqrMagnitude > 0.01f) pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y, q.a, (q.b - q.a).normalized); else pen.Ground(TownMaterials.Surface(what), q.a, q.b, q.c, q.d, y); if ((++k & 31) == 0) yield return null; }
             yield return null;
+            if (raw) { Coats(d, cell); yield return null; }
             Shortcuts(d, cell);
             Markings(d, cell);
             yield return null;
@@ -159,6 +160,7 @@ namespace HardGraft.Game.TownPlan
         void Block(TownData d, RectInt cell, int i, int j, int s)
         {
             if (s > 1 && !Even(i, j, s)) { int h = s / 2; Block(d, cell, i, j, h); Block(d, cell, i + h, j, h); Block(d, cell, i, j + h, h); Block(d, cell, i + h, j + h, h); return; }
+            if (s == 1 && raw && Unmade(d, cell, i, j)) { Fine(d, cell, i, j); return; }
             rest.n = 4;
             rest.v[0] = At(i, j); rest.v[1] = At(i + s, j); rest.v[2] = At(i + s, j + s); rest.v[3] = At(i, j + s);
             for (int k = 0; k < 4; k++) rest.e[k] = 0;
@@ -219,7 +221,7 @@ namespace HardGraft.Game.TownPlan
         /// <summary>Would one flat piece do? Each edge that comes near must be straight here, and the land all one kind.</summary>
         bool Even(int i, int j, int s)
         {
-            if (raw && s > 1 && (At(i, j).c < 1 || At(i + s, j + s).c < 1 || At(i, j + s).c < 1 || At(i + s, j).c < 1)) return false;
+            if (raw && s > 1 && (At(i, j).p < 4 + s || At(i + s, j + s).p < 4 + s || At(i, j + s).p < 4 + s || At(i + s, j).p < 4 + s)) return false;
             byte k0 = kind[j * N + i];
             for (int b = 0; b < s; b++) for (int a = 0; a < s; a++) if (kind[(j + b) * N + i + a] != k0) return false;
             ref var p00 = ref At(i, j); ref var p10 = ref At(i + s, j); ref var p01 = ref At(i, j + s); ref var p11 = ref At(i + s, j + s);
@@ -260,7 +262,7 @@ namespace HardGraft.Game.TownPlan
                 if (ia != ib)
                 {
                     float t = da / (da - db); var m = default(V);
-                    m.x = a.x + (b.x - a.x) * t; m.z = a.z + (b.z - a.z) * t; m.c = a.c + (b.c - a.c) * t; m.p = a.p + (b.p - a.p) * t; m.l = a.l + (b.l - a.l) * t; m.f = a.f + (b.f - a.f) * t; m.w = a.w + (b.w - a.w) * t; m.drop = a.drop + (b.drop - a.drop) * t;
+                    m.x = a.x + (b.x - a.x) * t; m.z = a.z + (b.z - a.z) * t; m.c = a.c + (b.c - a.c) * t; m.p = a.p + (b.p - a.p) * t; m.l = a.l + (b.l - a.l) * t; m.f = a.f + (b.f - a.f) * t; m.w = a.w + (b.w - a.w) * t; m.drop = a.drop + (b.drop - a.drop) * t; m.q = a.q + (b.q - a.q) * t; m.o = a.o + (b.o - a.o) * t;
                     // Leaving: the next side runs along the cut. Coming back in: along the old side.
                     to.v[to.n] = m; to.e[to.n] = ia ? 1 << f : from.e[k]; to.n++;
                 }
@@ -460,7 +462,7 @@ namespace HardGraft.Game.TownPlan
             foreach (var e in d.edges)
             {
                 if (!seen.Contains(e.street)) continue; var s = d.streets[e.street];
-                if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue;
+                if (s.cls == TownData.Cls.BackLane || s.cls == TownData.Cls.Footpath) continue; if (Homesteads.Raw.TryGetValue(s.id, out var part_) && part_.kind == 2) continue; /* nobody paints a line on crushed stone */
                 float a0 = Clear(d, e, true), a1 = e.Length - Clear(d, e, false); bool main = s.cls == TownData.Cls.Main || s.cls == TownData.Cls.Avenue || s.cls == TownData.Cls.Game;
                 // Centre line: 2 m and 4 m gaps; longer marks coming up to a junction. Side streets only have those.
                 for (float t = a0 + 1.2f; t < a1 - 1.2f;)

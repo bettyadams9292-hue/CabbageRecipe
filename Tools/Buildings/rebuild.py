@@ -240,6 +240,7 @@ def _heights():
     import re; t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/HardGraft/Scripts/Game/Town/ModelFix.cs')).read(); return {m.group(1): [float(x.strip().rstrip('f')) for x in m.group(2).split(',')] for m in re.finditer(r'\["(\w+)"\] = new\[\] \{ (0, 0,[^}]*)\}', t)}
 HEIGHTS = _heights()
 BUILD = {'xxjwcyov': offices, 'dfcrutfw': bay_terrace, '1wziw98c': bay_terrace, 'ns051': bay_terrace, 'ns052': bay_terrace}
+SEALED = ('4yptulcz', 'ns004', 'rx8tv15v')   # too small inside to be lived in, so their front doors stay shut
 if __name__ == '__main__':
     import houses, variants, newhomes; variants.add(); newhomes.add(); BUILD.update({id: houses.house for id in houses.PLANS})
     import blocks; BUILD.update({id: (lambda i: blocks.block(blocks.BLOCKS[i])) for id in blocks.BLOCKS})
@@ -268,5 +269,5 @@ if __name__ == '__main__':
     import glob; have = []
     for f in sorted(glob.glob(R + 'Rebuilt/*.bytes')):
         b = open(f, 'rb').read(); i = b.rfind(b'DOOR'); j = b.rfind(b'ROOM', 0, i)
-        if i > 0 and j > 0 and struct.unpack_from('<i', b, j + 4)[0] and any(b[i + 8 + 69 * n:i + 9 + 69 * n] == b'f' for n in range(struct.unpack_from('<i', b, i + 4)[0])) and '~' not in f: have.append(os.path.basename(f)[:-6])
+        if i > 0 and j > 0 and struct.unpack_from('<i', b, j + 4)[0] and any(b[i + 8 + 69 * n:i + 9 + 69 * n] == b'f' for n in range(struct.unpack_from('<i', b, i + 4)[0])) and '~' not in f and os.path.basename(f)[:-6] not in SEALED: have.append(os.path.basename(f)[:-6])
     open(R + 'World/homes.txt', 'w').write('# Homes whose front door opens. Written by Tools/Buildings/rebuild.py\n' + '\n'.join(have) + '\n')

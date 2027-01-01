@@ -63,7 +63,7 @@ namespace HardGraft.Game.TownPlan
 
         // ------------------------------------------------------------------------------------------ pieces
         /// <summary>The counter with somebody's room to stand behind it, the till on it, and the cupboard on the wall. Near the front if it's on a side wall.</summary>
-        static Layout.Spot Till(Layout l, int side, bool smokes, bool glass = false)
+        internal static Layout.Spot Till(Layout l, int side, bool smokes, bool glass = false)
         {
             var S = l.r; bool wide = side < 2; float len = wide ? S.width : S.height; Layout.Spot c = default; string big = glass ? "fit.counter" : "fit.counter_plain", small = glass ? "fit.counter_small" : "fit.counter_small_plain";
             foreach (var (id, half, off) in new[] { (big, 0.95f, 1.27f), (small, 0.56f, 1.10f) }) for (int k = 0; k < 7 && !c.ok; k++)

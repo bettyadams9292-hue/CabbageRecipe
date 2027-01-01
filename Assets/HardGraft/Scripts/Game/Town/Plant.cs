@@ -78,10 +78,12 @@ namespace HardGraft.Game.TownPlan
     {
         public abstract string Name { get; } public int Order => 23; public abstract float Radius { get; } protected abstract bool Mine(Vector3 size);
         public void Unload(RectInt cell) { }
+        /// <summary>On a street still being built the ground's lower than it'll end up (TownGround.Raw.cs): the covers stand a little proud of it.</summary>
+        public static float Up(TownData d, in Homesteads.Stand q) => q.id is "manhole" or "gully" ? q.up - Mathf.Max(0, TownGround.Sunk(d, q.p) - 0.03f) : q.id is "heras" or "heras_net" or "heras_sign" or "stub" ? q.up : q.up - TownGround.Sunk(d, q.p);
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
             var d = TownData.Load(); if (d == null) yield break; int n = 0;
-            foreach (var q in Homesteads.Stands) { if (!Cells.Owns(cell, new Vector3(q.p.x, 0, q.p.y)) || !Mine(Plant.Size(q.id))) continue; Plant.Put(q.id, parent, new Vector3(q.p.x, q.up, q.p.y), q.yaw, q.s); if ((++n & 3) == 0) yield return null; }
+            foreach (var q in Homesteads.Stands) { if (!Cells.Owns(cell, new Vector3(q.p.x, 0, q.p.y)) || !Mine(Plant.Size(q.id))) continue; Plant.Put(q.id, parent, new Vector3(q.p.x, Up(d, q), q.p.y), q.yaw, q.s); if ((++n & 3) == 0) yield return null; }
         }
     }
     public sealed class SiteBig : SiteWorks { public override string Name => "building site"; public override float Radius => 330; protected override bool Mine(Vector3 s) => s.magnitude >= 3.2f; }
@@ -91,10 +93,10 @@ namespace HardGraft.Game.TownPlan
         public string Name => "building site solids"; public int Order => 24; public float Radius => 70; public void Unload(RectInt cell) { }
         public IEnumerator Build(RectInt cell, Bounds area, Transform parent)
         {
-            foreach (var q in Homesteads.Stands)
+            var d = TownData.Load(); if (d == null) yield break; foreach (var q in Homesteads.Stands)
             {
                 if (!Cells.Owns(cell, new Vector3(q.p.x, 0, q.p.y))) continue; var m = Plant.Solid(q.id); if (m == null || Plant.Size(q.id).y < 0.12f) continue;
-                var go = new GameObject("solid " + q.id); var t = go.transform; t.SetParent(parent, false); t.SetPositionAndRotation(new Vector3(q.p.x, q.up, q.p.y), Quaternion.Euler(0, q.yaw, 0)); t.localScale = Vector3.one * q.s; go.AddComponent<MeshCollider>().sharedMesh = m; yield return null;
+                var go = new GameObject("solid " + q.id); var t = go.transform; t.SetParent(parent, false); t.SetPositionAndRotation(new Vector3(q.p.x, SiteWorks.Up(d, q), q.p.y), Quaternion.Euler(0, q.yaw, 0)); t.localScale = Vector3.one * q.s; go.AddComponent<MeshCollider>().sharedMesh = m; yield return null;
             }
         }
     }

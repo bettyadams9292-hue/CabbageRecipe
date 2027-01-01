@@ -25,6 +25,8 @@ namespace HardGraft.Game.TownPlan
             for (int i = 0; i < count; i++) { var a = q[i]; var c = q[(i + 1) % count]; area += a.x * c.z - c.x * a.z; p.v.Add(a - origin); p.n.Add(Vector3.up); p.t.Add(East); p.uv.Add(new Vector2(a.x, a.z)); }
             for (int i = 2; i < count; i++) { p.i.Add(b); if (area < 0) { p.i.Add(b + i - 1); p.i.Add(b + i); } else { p.i.Add(b + i); p.i.Add(b + i - 1); } }
         }
+        /// <summary>A piece of rough ground: its corners at their own heights, lit each their own way.</summary>
+        public void Shaped(Material m, Vector3[] q, Vector3[] n, int count) { if (count < 3) return; var p = Of(m); int b = p.v.Count; Ground(m, q, count); for (int i = 0; i < count; i++) { p.n[b + i] = n[i]; var t = new Vector3(1, -n[i].x / Mathf.Max(0.2f, n[i].y), 0).normalized; p.t[b + i] = new Vector4(t.x, t.y, t.z, -1); } }
         /// <summary>The same, laid square to a line: courses run along <paramref name="u"/>, counted from <paramref name="from"/>.</summary>
         public void Ground(Material m, Vector3[] q, int count, Vector2 from, Vector2 u)
         {

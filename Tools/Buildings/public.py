@@ -43,8 +43,17 @@ def fit(k, S, E, q, D, wall, tint, frame=FRAME, sill=RENDER, st=CONCRETE):
         if o.get('lintel'): k.ink(o['lintel'], o.get('lt', STONEY), 1); S.box(k, u0 - .12, y1 - .004, -D, u1 + .12, y1 + .24, .022, .008)
     elif kind == 'glass': # shopfront or curtain wall: panes in a dark grid; rows given as heights
         rows = [y0, *o.get('rows', []), y1]; n = o.get('n') or max(1, round(w / 1.5)); t = o.get('tint', GREY); k.ink(PAINT, t, 1)
-        for i in range(n + 1): u = u0 + w * i / n; S.box(k, max(u0, u - .035), y0, -D, min(u1, u + .035), y1, -D + .09, .004)
-        for y in rows: S.box(k, u0, max(y0, y - .035), -D, u1, min(y1, y + .035), -D + .08, .004)
+        way = o.get('way', ()); within = lambda u: any(abs(u - d) < .94 for d in way)   # way: a pair of glass doors that open, and nothing of the grid across them
+        for i in range(n + 1): u = u0 + w * i / n; S.box(k, max(u0, u - .035), y0 + 2.24 if within(u) else y0, -D, min(u1, u + .035), y1, -D + .09, .004)
+        for y in rows:
+            cut = sorted(way) if y < y0 + 2.2 else []; us = [u0, *[c for d in cut for c in (d - .95, d + .95)], u1]; [S.box(k, a, max(y0, y - .035), -D, b, min(y1, y + .035), -D + .08, .004) for a, b in zip(us[::2], us[1::2])]
+        for d in way:
+            k.ink(PAINT, t, 1); [S.box(k, x - .03, y0, -D, x + .03, y0 + 2.25, -D + .10, .004) for x in (d - .95, d + .95)]; S.box(k, d - .95, y0 + 2.2, -D, d + .95, y0 + 2.28, -D + .10)
+            for s in (1, -1):
+                lw = .915; X_ = lambda q: d - s * (.92 - q); B_ = lambda a, v0, b, v1, e0=-D + .01, e1=-D + .05, c=.004: S.box(k, min(X_(a), X_(b)), y0 + v0, e0, max(X_(a), X_(b)), y0 + v1, e1, c)
+                k.hang('w', S.p(X_(0), y0 + .005, -D), S.al * s, S.n, lw, 2.19); k.ink(PAINT, t, 2); B_(0, .005, .055, 2.19); B_(lw - .055, .005, lw, 2.19); B_(.055, 2.12, lw - .055, 2.19); B_(.055, .005, lw - .055, .16); k.ink(METAL, (.80, .82, .84), 0); B_(.055, .10, lw - .055, .155, -D + .05, -D + .053, 0)
+                k.ink(METAL, (.95, .96, .98), 1); q = X_(lw - .10); [k.tube([S.p(q, y0 + .85, e), S.p(q, y0 + .85, e + g), S.p(q, y0 + 1.55, e + g), S.p(q, y0 + 1.55, e)], .016, 6) for e, g in ((-D + .05, .06), (-D + .01, -.06))]; k.leaf = -1
+            k.ink(PAINT, t, 1)
         solid = o.get('solid', ())
         for j, (a, b) in enumerate(zip(rows, rows[1:])):
             for i in range(n):

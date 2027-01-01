@@ -23,14 +23,14 @@ health.centre|HEALTH CENTRE|9.650 2.980 4.280 0.32 8.00 0.93 0.94 0.94 0|heavy
 health.centre|*door|1.000 0.000 7.350 0.00 0.00 0.00 0.00 0.00 0|plain
 library.town|PUBLIC LIBRARY|0.000 4.950 6.410 0.36 4.20 0.20 0.17 0.13 0|serif
 library.town|*door|0.000 0.000 7.140 0.00 0.00 0.00 0.00 0.00 0|plain
-motors.a|*own:ARNOLD SHARK.a|0.000 5.060 6.354 0.86 7.60 0.92 0.92 0.90 0|heavy
+motors.a|*own:ARNOLD SHARK.a|0.000 5.060 6.419 0.86 7.60 0.92 0.92 0.90 0|heavy
 motors.b|*neon|-4.825 3.700 6.921 0.04 13.15 0.30 0.75 1.00 1|heavy
 motors.b|*own:ARNOLD SHARK.b|-4.800 4.820 6.809 1.75 12.40 0.92 0.92 0.90 0|heavy
-motors.c|*neon|-6.355 5.300 9.027 0.06 17.80 1.00 0.10 0.16 1|heavy
-motors.c|*neon|2.715 2.700 9.027 5.20 0.06 1.00 0.10 0.16 1|heavy
-motors.c|*neon|-0.155 7.420 7.563 0.05 30.40 1.00 0.10 0.16 1|heavy
-motors.c|*neon|-6.305 0.200 7.563 0.03 17.50 0.35 0.70 1.00 1|heavy
-motors.c|ARNOLD SHARK.c|-3.755 6.560 7.563 0.62 7.40 0.92 0.92 0.90 0|heavy
+motors.c|*neon|-6.335 5.300 9.027 0.06 17.80 1.00 0.10 0.16 1|heavy
+motors.c|*neon|2.735 2.700 9.027 5.20 0.06 1.00 0.10 0.16 1|heavy
+motors.c|*neon|-0.135 7.420 7.563 0.05 30.40 1.00 0.10 0.16 1|heavy
+motors.c|*neon|-6.285 0.200 7.563 0.03 17.50 0.35 0.70 1.00 1|heavy
+motors.c|ARNOLD SHARK.c|-3.735 6.560 7.563 0.62 7.40 0.92 0.92 0.90 0|heavy
 office.glass|THE PINNACLE|1.200 4.420 7.430 0.42 9.00 0.90 0.91 0.92 0.6|plain
 office.slab|*office|0.000 3.060 4.025 0.24 7.50 0.12 0.13 0.14 0|plain
 park.decks|NO CHANCE PARKING|-6.097 6.020 15.140 0.72 17.00 0.90 0.72 0.12 0.5|heavy
