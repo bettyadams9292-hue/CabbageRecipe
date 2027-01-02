@@ -52,6 +52,19 @@ namespace HardGraft.People
             }
         }
 
+        /// <summary>"up": both arms over the head. "guard": fists by the chin. "out": straight out to the sides. To see what cloth does under an arm.</summary>
+        static void Raise(GameObject go, string pose)
+        {
+            if (string.IsNullOrEmpty(pose)) return; var b = Bones(go); var root = go.transform.rotation;
+            void Aim(string n, string next, Vector3 to) { if (b.TryGetValue(n, out var t) && b.TryGetValue(next, out var q)) t.rotation = Quaternion.FromToRotation(q.position - t.position, root * to) * t.rotation; }
+            foreach (var side in new[] { "Left", "Right" })
+            {
+                float x = Mathf.Sign(go.transform.InverseTransformPoint(b[side + "Arm"].position).x);
+                var (arm, fore) = pose switch { "up" => (new Vector3(x * 0.45f, 1, 0.1f), new Vector3(x * 0.1f, 1, 0.15f)), "guard" => (new Vector3(x * 0.55f, -0.45f, 0.75f), new Vector3(x * -0.55f, 0.85f, 0.3f)), _ => (new Vector3(x, 0, 0.05f), new Vector3(x, 0, 0.1f)) };
+                Aim(side + "Arm", side + "ForeArm", arm); Aim(side + "ForeArm", side + "Hand", fore);
+            }
+        }
+
         /// <summary>What it's drawn with: every material, its shader and the numbers on it.</summary>
         static string Materials(GameObject go)
         {
@@ -88,7 +101,7 @@ namespace HardGraft.People
         }
 
         /// <summary>views: full, back, side, upper, face, profile, eyes, hands, feet, three.</summary>
-        public static string Shoot(string folder, string name, Appearance a, string views, Dictionary<string, float> extra = null, Dictionary<string, string> wear = null, int w = 900, int h = 1200, bool tpose = false, Dictionary<string, float> grown = null)
+        public static string Shoot(string folder, string name, Appearance a, string views, Dictionary<string, float> extra = null, Dictionary<string, string> wear = null, int w = 900, int h = 1200, bool tpose = false, Dictionary<string, float> grown = null, string pose = null, Appearance beside = null)
         {
             Directory.CreateDirectory(folder);
             var spot = new Vector3(0, 400, 0);
@@ -96,7 +109,14 @@ namespace HardGraft.People
             foreach (var x in Resources.FindObjectsOfTypeAll<DynamicCharacterAvatar>()) if (x != null && x.name == "studio person") Object.DestroyImmediate(x.gameObject);
             var go = Make(a, spot, extra, wear, grown);
             UmaMuscles.Arms(Bones(go), a.body != "female", (float)a.muscle, true); UmaMuscles.Apply(Bones(go), go.transform.rotation, grown); string cloth = ""; UmaCloth.Tell = x => cloth += x; UmaCloth.Weave(go.GetComponent<DynamicCharacterAvatar>().umaData, name); UmaCloth.Tell = null;
-            UmaKit.Put(Bones(go), go.transform, a); HandGrip hl = HandOf(go, true), hr = HandOf(go, false); if (!tpose) { Stand(go); if (hl.Ready) hl.Set(GripShape.Easy); if (hr.Ready) hr.Set(GripShape.Easy); } UmaKit.Level(go.transform);
+            UmaKit.Put(Bones(go), go.transform, a); HandGrip hl = HandOf(go, true), hr = HandOf(go, false); if (!tpose) { Stand(go); Raise(go, pose); if (hl.Ready) hl.Set(GripShape.Easy); if (hr.Ready) hr.Set(GripShape.Easy); } UmaKit.Level(go.transform);
+            // Somebody stood next to them, in the same light: what "pair" is a picture of.
+            GameObject two = null;
+            if (beside != null)
+            {
+                two = Make(beside, spot + Vector3.right * 0.74f); UmaMuscles.Arms(Bones(two), beside.body != "female", (float)beside.muscle, true); UmaMuscles.Apply(Bones(two), two.transform.rotation, null); UmaCloth.Weave(two.GetComponent<DynamicCharacterAvatar>().umaData, name + " beside"); UmaKit.Put(Bones(two), two.transform, beside);
+                HandGrip l2 = HandOf(two, true), r2 = HandOf(two, false); Stand(two); if (l2.Ready) l2.Set(GripShape.Easy); if (r2.Ready) r2.Set(GripShape.Easy); UmaKit.Level(two.transform); foreach (var s in two.GetComponentsInChildren<SkinnedMeshRenderer>()) s.updateWhenOffscreen = true;
+            }
             var b = Bones(go);
             Vector3 B(string n) => b.TryGetValue(n, out var t) ? t.position : spot + Vector3.up;
             float top = 0; int tris = 0, points = 0, mats = 0;
@@ -123,6 +143,7 @@ namespace HardGraft.People
                     "nape" => (eye, -f + r * 0.6f + Vector3.up * 0.25f, 1.15f), "eyes" => (eye + Vector3.up * 0.015f, f + r * 0.1f, 0.42f), "upper" => (B("Spine1"), f + r * 0.3f, 2.4f), "hands" => (B("RightHand") + Vector3.down * 0.07f, r + f * 0.8f, 0.75f),
                     "legs" => ((B("LeftFoot") + B("RightFoot")) / 2 + Vector3.up * 0.48f, f + r * 0.6f, 2.3f), "calves" => ((B("LeftFoot") + B("RightFoot")) / 2 + Vector3.up * 0.48f, -f + r * 0.7f, 2.3f),
                     "feet" => ((B("LeftFoot") + B("RightFoot")) / 2, f + r * 0.6f + Vector3.up * 0.5f, 1.2f),
+                    "pair" => (spot + r * 0.37f + Vector3.up * top * 0.5f, f + Vector3.up * 0.05f, 5f), "pairup" => (spot + r * 0.37f + Vector3.up * top * 0.79f, f + Vector3.up * 0.03f, 2.7f),
                     "back" => (spot + Vector3.up * top * 0.5f, -f + r * 0.35f, 5f), "side" => (spot + Vector3.up * top * 0.5f, r, 5f),
                     _ => (spot + Vector3.up * top * 0.5f, f + r * 0.25f + Vector3.up * 0.05f, 5f),
                 };
@@ -136,7 +157,7 @@ namespace HardGraft.People
             said += " | " + cloth;
             if (views.Contains("mesh")) File.WriteAllText(Path.Combine(folder, name + "-mesh.txt"), Baked(go));
             if (views.Contains("materials")) File.WriteAllText(Path.Combine(folder, name + "-materials.txt"), Materials(go));
-            cam.targetTexture = null; foreach (var x in new Object[] { rt, go, floor, key.gameObject, rim.gameObject, cam.gameObject, grey }) Object.DestroyImmediate(x);
+            cam.targetTexture = null; if (two != null) Object.DestroyImmediate(two); foreach (var x in new Object[] { rt, go, floor, key.gameObject, rim.gameObject, cam.gameObject, grey }) Object.DestroyImmediate(x);
             return said;
         }
     }

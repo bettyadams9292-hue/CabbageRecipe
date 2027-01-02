@@ -1,0 +1,239 @@
+# Grows a haircut out of the scalp as cards on hg_strands.png and writes it out for Unity (points kept UMA's way: z up, facing -y).
+#   blender -b --factory-startup -P cuts.py -- <shape folder> <out folder> <name,...> [pictures]
+# <name>.hair: counts, then points, normals, tangents, uv, colours (root to tip, lock, depth, how loose), triangles.
+# Also scalp_<name>.png: how thick the hair is at the skin, laid out on the two head tiles, for painting underneath it.
+import bpy, sys, os, math, struct, numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+A = sys.argv[sys.argv.index('--')+1:]; shape, out, names = A[0], A[1], A[2].split(','); PIC = len(A) > 3
+def read(n):
+    v, t, f = [], [], []
+    for l in open(os.path.join(shape, n+'.obj')):
+        a = l.split()
+        if not a: continue
+        if a[0] == 'v': v.append([float(x) for x in a[1:4]])
+        elif a[0] == 'vt': t.append([float(x) for x in a[1:3]])
+        elif a[0] == 'f': f.append([int(x)-1 for x in a[1:4]])
+    return np.array(v), np.array(t), np.array(f)
+face, back = read('UMA30_Body_UDIM1001_slot'), read('UMA30_Body_UDIM1003_slot')
+V = np.concatenate([face[0], back[0]]); F = np.concatenate([face[2], back[2]+len(face[0])]); HEAD = BVHTree.FromPolygons(V.tolist(), F.tolist())
+MID = Vector((0, .025, 1.885))
+def out_of(d):
+    """The skull straight out from the middle of the head that way: where, and which way it faces."""
+    d = Vector(d).normalized(); p, n, i, _ = HEAD.ray_cast(MID, d)
+    if p is None: return None
+    if n.dot(d) < 0: n = -n
+    return p, n
+def over(p):
+    q, n, i, d = HEAD.find_nearest(p); n = n if n.dot(q-MID) > 0 else -n
+    return (p-q).dot(n), q, n
+def smooth(a, b, x): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
+# The hairline: height by bearing, 0 at the front, 90 over the ear, 180 at the back.
+LINES = {'man': [(0, 1.934), (18, 1.936), (34, 1.941), (47, 1.930), (56, 1.908), (64, 1.884), (69, 1.866), (73, 1.842), (86, 1.840), (91, 1.868), (100, 1.877), (110, 1.872), (118, 1.855), (128, 1.818), (140, 1.796), (160, 1.787), (180, 1.786)],
+         'woman': [(0, 1.932), (18, 1.934), (34, 1.934), (47, 1.922), (57, 1.900), (66, 1.880), (74, 1.868), (84, 1.868), (91, 1.880), (100, 1.886), (110, 1.880), (118, 1.855), (128, 1.820), (140, 1.800), (160, 1.790), (180, 1.788)]}
+def line(k, b): a = np.array(LINES[k]); return np.interp(abs(b), a[:, 0], a[:, 1])
+def bearing(p): return math.degrees(math.atan2(p[0], -(p[1]-MID.y)))
+def roots(k, n, rng, keep=lambda p, b, up: 1.0, gap=.004):
+    """Points spread evenly over the scalp, inside the hairline."""
+    got, tries = [], 0
+    cells = {}
+    while len(got) < n and tries < n*60:
+        tries += 1; z = rng.uniform(-.75, 1); a = rng.uniform(-math.pi, math.pi); r = math.sqrt(1-z*z); h = out_of((r*math.sin(a), -r*math.cos(a), z))
+        if h is None: continue
+        p, nn = h; b = bearing(p); up = p.z-line(k, b)
+        if up < 0 or rng.random() > keep(p, b, up): continue
+        c = (int(p.x/gap), int(p.y/gap), int(p.z/gap))
+        if any((cells[q]-p).length < gap for q in [(c[0]+i, c[1]+j, c[2]+l) for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1)] if q in cells): continue
+        cells[c] = p; got.append((p, nn, b, up))
+    return got
+LONG = [(256*i/2048, 0, 256/2048, 1) for i in range(6)]; TUFT = [((1536+256*(i % 2))/2048, .25*(i//2), .125, .25) for i in range(8)]
+def behind(pts, k, by):
+    """Combed out along the hairline, not down over it: whatever hangs over the forehead is moved back up the scalp."""
+    for i, q in enumerate(pts):
+        b = abs(bearing(q)); short = (by-(q.z-line(k, b)))*(1-smooth(38, 56, b))
+        if short > 0: high = max(.0012, min(.006, over(q)[0])); _, on, n = over(q+Vector((0, short*2.2, short*.9))); pts[i] = on+n*high
+    return pts
+def few(r, n, rng): return (r[0]+r[2]*rng.integers(n)/n, r[1], r[2]/n, r[3])                 # a slice of a lock: single hairs, not a brushful
+class Cut:
+    def __init__(s): s.p, s.n, s.t, s.uv, s.c, s.f = [], [], [], [], [], []
+    def card(s, pts, wide, rect, lock, depth, loose, rng, twist=0., cup=0., flip=None, round_=.55):
+        """A ribbon down those points. It lies flat to the head, and its light comes as much from the roundness of the head as from its own face."""
+        k = len(pts); start = len(s.p); flip = rng.random() < .5 if flip is None else flip; u0, v0, du, dv = rect; L = [0]
+        for a, b in zip(pts[:-1], pts[1:]): L.append(L[-1]+(b-a).length)
+        cols = 3 if cup else 2
+        for i, p in enumerate(pts):
+            along = (pts[min(i+1, k-1)]-pts[max(i-1, 0)]).normalized(); _, q, nn = over(p); fl = (p-Vector((0, .03, min(p.z, 1.88)))).normalized(); nn = (nn*max(0, 1-(p-q).length/.06)+fl*min(1, (p-q).length/.06)).normalized()
+            side = along.cross(nn); side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0)); face_ = side.cross(along).normalized(); tw = twist*(i/(k-1)); side = (side*math.cos(tw)+face_*math.sin(tw)).normalized(); own = side.cross(along).normalized()
+            if own.dot(nn) < 0: own = -own
+            g = L[i]/L[-1]; w = wide(g) if callable(wide) else wide
+            for c in range(cols):
+                x = c/(cols-1)-.5; q2 = p+side*w*x-own*cup*(4*x*x)*w; s.p.append(q2); nr = (own*(1-round_)+nn*round_+side*x*.9).normalized(); s.n.append(nr); s.t.append(along); s.uv.append((u0+du*((x+.5) if not flip else (.5-x))*.98+du*.01, v0+dv*(.004+.992*g))); s.c.append((g, lock, depth, loose))
+        for i in range(k-1):
+            for c in range(cols-1): a = start+i*cols+c; s.f += [(a, a+1, a+cols), (a+1, a+cols+1, a+cols)]
+    def write(s, path):
+        with open(path, 'wb') as f:
+            f.write(struct.pack('<ii', len(s.p), len(s.f)*3))
+            for a, k in ((s.p, 3), (s.n, 3), (s.t, 3), (s.uv, 2)): f.write(np.array([list(x) for x in a], '<f4').tobytes())
+            f.write(np.clip(np.array(s.c)*255, 0, 255).astype('u1').tobytes()); f.write(np.array(s.f, '<i4').tobytes())
+def comb(p, n, length, rows, way, lift, lay, fall, rng, wob=0., floor=.0015, body=None):
+    """From a root outwards: starts standing by `lift`, lies down along `way` at the rate `lay`, drops by `fall`, and never goes into the head."""
+    pts = [p-n*.0015]; d = (n*lift+Vector(way(p, n))*(1-lift)).normalized(); step = length/(rows-1); phase = rng.uniform(0, 6.28)
+    sub = 3
+    even = step
+    for i in range(1, rows):
+        q = pts[-1].copy(); step = even*(.45+1.1*(i-1)/(rows-2)) if rows > 9 else even         # closer together where it bends over the crown
+        for j in range(sub):
+            g = (i-1+j/sub)/(rows-1); _, at, nn = over(q); w = Vector(way(q, nn)); w = w-nn*w.dot(nn)*(.8 if (q-at).length < .05 else 0); d = (d*(1-lay)+w.normalized()*lay+Vector((0, 0, -1))*fall*(.3+g)).normalized()
+            if wob: d = (d+nn.cross(d)*math.sin(phase+g*7)*wob).normalized()
+            q = q+d*step/sub; h, at, nn = over(q); m = floor*min(1, (i-1+(j+1)/sub)*1.2)
+            if h < m and (q-at).length < .05: q = at+nn*m; d = (d-nn*min(0, d.dot(nn))).normalized()
+            if body: q = body(q)
+        pts.append(q)
+    return pts
+def groups(rs, n, rng):
+    """Which lock each root belongs to: the nearest of n of them."""
+    c = [rs[i][0] for i in rng.choice(len(rs), min(n, len(rs)), False)]; return [min(range(len(c)), key=lambda i: (c[i]-r[0]).length) for r in rs]
+
+def man(rng):
+    """Short back and sides, a couple of inches on top worn forward and roughed up."""
+    o = Cut(); K = 'man'
+    def ridge(p, b): return p.z-(1.935+.012*smooth(30, 80, abs(b)))                     # how far over where the sides meet the top
+    crown = Vector((.012, .085, 1.975))
+    def fwd(p, n):
+        v = Vector((p.x-crown.x, p.y-crown.y, 0)); away = v.normalized() if v.length > 1e-4 else Vector((0, -1, 0)); k = smooth(.01, .06, v.length); f = Vector((.28, -1, 0)).normalized()
+        w = (away*(1-.75*k)+f*.75*k) if p.y < crown.y+.01 else (away*.8+Vector((0, .3, -.4))); return (w-n*w.dot(n)).normalized()
+    def down(p, n): w = Vector((0, .42 if p.y > -.03 else .15, -1)); return (w-n*w.dot(n)).normalized()
+    # The top: short ones close underneath, then the lengths, in locks that lean their own way.
+    for layer, (count, lo, hi, wide, rects, lift, depth) in enumerate([(230, .020, .030, .014, TUFT[0:2], .32, .15), (280, .032, .044, .0085, TUFT[0:4], .46, .5), (230, .036, .052, .0065, TUFT[2:6], .54, .85), (50, .034, .05, .006, TUFT[6:7], .60, 1.)]):
+        rs = roots(K, count, rng, lambda p, b, up: float(smooth(-.004, .004, ridge(p, b))), .0045); g = groups(rs, 58, rng); lean = rng.normal(0, .42, (60, 2)); size = rng.uniform(.82, 1.15, 60)
+        for (p, n, b, up), k in zip(rs, g):
+            front = smooth(.05, -.055, p.y); L = rng.uniform(lo, hi)*size[k]*(.62+.38*front)*(.72+.28*smooth(-.002, .02, ridge(p, b))); a = lean[k]
+            def way(q, nn, a=a): f = fwd(q, nn); return (f+nn.cross(f)*a[0]+nn*a[1]*.18).normalized()
+            pts = comb(p, n, L, 4, way, lift*(.75+.35*front), .34, .05, rng, .10, .002+.004*layer); o.card(pts, lambda t, w=wide*rng.uniform(.8, 1.15): w*(1-.35*t), rects[rng.integers(len(rects))] if layer == 0 else few(rects[rng.integers(len(rects))], 2, rng), (k*.618) % 1, depth, t_loose(layer), rng, rng.normal(0, .35), round_=.6)
+    for i in range(84):
+        g = i*2.39996; rr = .034*math.sqrt(i/84); h = out_of(Vector((crown.x+rr*math.cos(g), crown.y+rr*math.sin(g), crown.z))-MID)
+        def swirl(q, nn): v = Vector((q.x-crown.x, q.y-crown.y, 0)); v = v.normalized() if v.length > 1e-4 else Vector((1, 0, 0)); w = v*.35+Vector((-v.y, v.x, 0)); return (w-nn*w.dot(nn)).normalized()
+        o.card(comb(h[0], h[1], rng.uniform(.026, .038), 4, swirl, .22, .4, .03, rng, .1, .0025), .011, TUFT[rng.integers(0, 3)], rng.random(), .55, .3, rng)
+    # The sides and back: clipped close, longer as it goes up, lying down and back.
+    for count, rects, depth, gap in ((640, TUFT[2:5], .2, .0024), (520, TUFT[4:7], .5, .0026)):
+        rs = roots(K, count, rng, lambda p, b, up: float(smooth(.012, .002, ridge(p, b))*smooth(.010, .040, up)), gap)
+        for p, n, b, up in rs:
+            h = smooth(.01, .085, up); L = .006+.013*h; a = rng.normal(0, .25)
+            def lie(q, nn, a=a): f = down(q, nn); return (f+nn.cross(f)*a).normalized()
+            pts = comb(p, n, L*rng.uniform(.8, 1.2), 2 if h < .5 else 3, lie, .25+.16*h, .5, .05, rng, 0, .0013); o.card(pts, rng.uniform(.0028, .0046), few(rects[rng.integers(len(rects))], 4, rng), rng.random(), depth, .1, rng, round_=.85)
+    # Short, thin ones along the front, so it doesn't start all at once.
+    rs = [r for r in roots(K, 900, rng, lambda p, b, up: 1. if abs(b) < 62 and up < .009 else 0., .0028)]
+    for p, n, b, up in rs[:145]:
+        def way(q, nn): f = fwd(q, nn); return (f*.8+Vector((0, 0, .5))).normalized()
+        pts = comb(p, n, rng.uniform(.010, .020)+up*1.2, 3, way, .5, .3, .02, rng, .1, .001); o.card(pts, rng.uniform(.005, .008), few(TUFT[rng.integers(4, 8)], 3, rng), rng.random(), .6, .8, rng)
+    return o
+def t_loose(k): return (0., .2, .6, 1.)[k]
+
+def capsule(q, a, b, r):
+    d = b-a; t = max(0, min(1, (q-a).dot(d)/d.dot(d))); c = a+d*t; o = q-c; return q if o.length >= r or o.length < 1e-6 else c+o.normalized()*r
+def torso(q):
+    """Kept off the neck, shoulders, chest and back, jumper and all: round shapes, so it slides over and finds its own side."""
+    if q.z > 1.80: return q
+    q = capsule(q, Vector((0, .060, 1.58)), Vector((0, .035, 1.80)), .066)
+    for s in (1, -1): q = capsule(q, Vector((0, .052, 1.598)), Vector((s*.20, .056, 1.583)), .083)
+    e = Vector((q.x/.215, (q.y-.035)/.150, (q.z-1.43)/.23))
+    if e.length < 1 and e.length > 1e-5: e.normalize(); q = Vector((e.x*.215, .035+e.y*.150, 1.43+e.z*.23))
+    return q
+def woman(rng):
+    """Long, parted a little off the middle, past the shoulder, with a loose wave in it: most of it down her back, the front of it forward."""
+    o = Cut(); K = 'woman'; part = .014
+    for layer, (count, wide, rects, lift, depth, lo, hi) in enumerate([(132, .033, LONG[0:2], .06, .1, .36, .43), (122, .028, LONG[1:3], .16, .45, .40, .48), (120, .022, LONG[2:5], .22, .8, .42, .50), (40, .018, LONG[4:6], .26, 1., .36, .48)]):
+        def way(p, n, layer=layer, aim=(0, 0, 1)):
+            s = 1 if p.x > part else -1; near = smooth(.0, .05, abs(p.x-part)); high = smooth(1.86, 1.95, p.z); w = Vector((s*1.0*high*(1-smooth(.045, .085, abs(p.x))), .55*high+.06, -1.15*(1-high)-.45*near-.9*smooth(.05, .085, abs(p.x))))
+            if p.y > .08 and high > 0: w = Vector((p.x*3*high, .5*high, -1))
+            if p.z < 1.865:                                                              # below the ears it draws in round the neck
+                v = Vector((p.x, p.y-.045, 0)); want = .094+.007*layer+.10*smooth(1.72, 1.58, p.z) if p.z > 1.58 else 9; k = max(-.5, min(.9, (v.length-want)/.03)) if want < 9 else 0
+                if v.length > 1e-4: w = w.normalized()-v.normalized()*k*.75
+                if p.y < .0 and p.z > 1.76: w.y += .28                                    # and the front of it goes back behind the jaw
+                k = smooth(1.79, 1.70, p.z)                                              # then down her back, or forward over the collarbone
+                if k > 0: w = w.normalized()*(1-k*.8)+Vector((max(-1, min(1, (aim[0]-p.x)*9)), max(-1, min(1, (aim[1]-p.y)*9))*(.9 if p.z > 1.55 else .2), -1))*k*.8
+            return w.normalized()
+        rs = roots(K, count, rng, lambda p, b, up: 1. if up > .003 else 0., .007); g = groups(rs, 34, rng); ph = rng.uniform(0, 6.28, 40); am = rng.uniform(.5, 1.2, 40)
+        for (p, n, b, up), k in zip(rs, g):
+            L = rng.uniform(lo, hi)-max(0, (1.93-p.z))*.95; rows = 13
+            s = 1 if p.x > part else -1; fore = abs(b) < 74 and (k*.37) % 1 < .8; aim = (s*(.088+.03*((k*.618) % 1)), -.085, 1) if fore else (max(-.15, min(.15, math.sin(math.radians(min(abs(b), 180)))*s*.19*(.25+.75*((k*.618) % 1))+s*.01)), .175, 1)
+            pts = comb(p, n, max(.16, L), rows, lambda q, nn, aim=aim: way(q, nn, aim=aim), lift, .32, .06, rng, 0, .003+.0042*layer, torso)
+            for i, q in enumerate(pts):                                                  # the wave, more of it lower down
+                t = i/(rows-1); m = .0085*am[k]*smooth(.3, .85, t); out_ = q-Vector((0, .04, q.z)); out_ = out_.normalized() if out_.length > 1e-4 else Vector((0, 1, 0)); side = Vector((-out_.y, out_.x, 0)); pts[i] = torso(q+side*math.sin(ph[k]+t*11)*m+out_*(math.cos(ph[k]*1.3+t*11)*.5+.5)*m)
+            o.card(pts, lambda t, w=wide*rng.uniform(.85, 1.15): w*(.7+.5*math.sin(min(1, t*1.25)*math.pi*.5))*(1-.5*smooth(.72, 1, t)), rects[rng.integers(len(rects))], (k*.618+.07*rng.random()) % 1, depth, t_loose(layer), rng, rng.normal(0, .2), .10 if layer in (1, 2) else 0, round_=.5)
+    for s in (1, -1):
+        for i in range(44):
+            y = -.062+.150*(i+rng.random()*.6)/44; h = HEAD.ray_cast(Vector((part-s*(.0045+.003*rng.random()), y, 2.2)), Vector((0, 0, -1)))
+            if h[0] is None or h[0].z-line(K, bearing(h[0])) < .002: continue
+            n = h[1] if h[1].z > 0 else -h[1]
+            def over_(q, nn, s=s): w = Vector((s, .30+.25*(y > .03), -.25-4*max(0, abs(q.x-part)-.05))); return (w-nn*w.dot(nn)).normalized()
+            pts = comb(h[0], n, rng.uniform(.085, .12), 6, over_, .10, .5, .02, rng, .03, .0022+.0015*(i % 3))
+            o.card(behind(pts, K, .0035+.006*rng.random()) if i < 16 else pts, .0125 if i > 6 else .007, LONG[rng.integers(0, 3)] if i > 6 else few(LONG[rng.integers(3, 5)], 2, rng), rng.random(), .55, .1, rng, round_=.8)
+    # Short ones at the forehead and temples, and either side of the parting.
+    rs = [r for r in roots(K, 1000, rng, lambda p, b, up: 1. if (abs(b) < 80 and up < .010) else 0., .003)]
+    fine = [r for r in rs[130:] if abs(r[2]) < 46][:150]                                  # finer and shorter still across the front, so it isn't one cut edge
+    def back_(q, nn): w = Vector((.9*(1 if q.x > part else -1)*(.4+.6*smooth(0, .05, abs(q.x-part))), .8, .15)); return (w-nn*w.dot(nn)).normalized()
+    for p, n, b, up in fine: pts = comb(p, n, rng.uniform(.022, .042), 4, back_, .14, .35, .03, rng, .12, .0010); o.card(pts, rng.uniform(.0028, .0045), few(TUFT[rng.integers(4, 8)], 4, rng), rng.random(), .55, .5, rng)
+    for p, n, b, up in rs[:130]: pts = comb(p, n, rng.uniform(.03, .065), 4, way, .22, .3, .05, rng, .05, .0015); o.card(pts, rng.uniform(.005, .008), few(TUFT[rng.integers(4, 8)], 3, rng), rng.random(), .5, .7, rng)
+    return o
+def brows(line_, thick, count, long_):
+    """Both brows: fine hairs along the ridge, standing up at the inner end, lying outwards and a little down towards the tail."""
+    def make(rng):
+        o = Cut(); L = np.array(line_)                                                   # x, height, half as deep
+        for s in (1, -1):
+            for i in range(count):
+                u = (i+rng.random())/count; u = u if u > .06 else u+.06*rng.random(); x = L[0, 0]+(L[-1, 0]-L[0, 0])*u; z = np.interp(x, L[:, 0], L[:, 1]); hw = np.interp(x, L[:, 0], L[:, 2])*thick; k = np.clip(rng.normal(-.1, .5), -1, 1); z += hw*k
+                h = HEAD.ray_cast(Vector((s*x, -.2, z)), Vector((0, 1, 0)))
+                if h[0] is None: continue
+                p, n = h[0], h[1]; n = n if n.y < 0 else -n; up = (1-smooth(0, .30, u))*1.05+.30-.30*u-k*.30
+                def way(q, nn, up=up+rng.normal(0, .14)): w = Vector((s*(.35+.65*smooth(0, .25, u)), .0, up)); return (w-nn*w.dot(nn)).normalized()
+                pts = comb(p, n, long_*rng.uniform(.75, 1.2)*(1-.25*u), 3, way, .20, .5, .0, rng, 0, .0006); o.card(pts, rng.uniform(.0030, .0046), few(TUFT[rng.integers(3, 8)], 7, rng), rng.random(), .75, .4, rng, round_=.8)
+        return o
+    return make
+MAN = [(.0125, 1.8745, .0052), (.020, 1.8765, .0056), (.032, 1.8795, .0050), (.044, 1.8815, .0038), (.054, 1.8790, .0026), (.063, 1.8735, .0012)]
+WOMAN = [(.0135, 1.8760, .0036), (.020, 1.8780, .0040), (.032, 1.8815, .0036), (.045, 1.8845, .0026), (.055, 1.8815, .0017), (.063, 1.8760, .0008)]
+CUTS = {'hg_brows': (brows(MAN, .9, 250, .0100), None, 3), 'hg_brows_fine': (brows(WOMAN, .85, 185, .0080), None, 4), 'hg_hair_short': (man, 'man', 11), 'hg_hair_long': (woman, 'woman', 5)}
+
+def scalp(name, K, close):
+    """How thick it grows, on each head tile: soft at the hairline, and for a clipped head fading out down the sides."""
+    R = 1024
+    for tag, (v, t, f) in (('face', face), ('back', back)):
+        g = np.zeros((R, R), np.float32)
+        b = np.degrees(np.arctan2(v[:, 0], -(v[:, 1]-MID.y))); h = np.array([line(K, x) for x in b]); up = v[:, 2]-h; ear = np.array([(lambda h, p: h is not None and (p-MID).length > (h[0]-MID).length+.004)(out_of(Vector(x)-MID), Vector(x)) for x in v])
+        for tri in f:
+            q = t[tri]*(R-1); x0, y0 = np.floor(q.min(0)).astype(int)-1; x1, y1 = np.ceil(q.max(0)).astype(int)+1; x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, R-1), min(y1, R-1); ar = (q[1, 0]-q[0, 0])*(q[2, 1]-q[0, 1])-(q[1, 1]-q[0, 1])*(q[2, 0]-q[0, 0])
+            if abs(ar) < 1e-6 or ear[tri].all(): continue
+            y, x = np.mgrid[y0:y1+1, x0:x1+1]; w1 = ((x-q[0, 0])*(q[2, 1]-q[0, 1])-(y-q[0, 1])*(q[2, 0]-q[0, 0]))/ar; w2 = ((q[1, 0]-q[0, 0])*(y-q[0, 1])-(q[1, 1]-q[0, 1])*(x-q[0, 0]))/ar; w0 = 1-w1-w2; m = (w0 >= -.06) & (w1 >= -.06) & (w2 >= -.06)
+            if not m.any(): continue
+            U = w0*up[tri[0]]+w1*up[tri[1]]+w2*up[tri[2]]; B = np.abs(w0*b[tri[0]]+w1*b[tri[1]]+w2*b[tri[2]]) if np.ptp(b[tri]) < 180 else np.full(x.shape, 180.)
+            J = .0011*np.sin(B*.31+.7)+.0008*np.sin(B*.83+2.1)                 # nobody's hairline is a ruled line
+            d = smooth(-.002, .010, U) if close else smooth(-.0045, .0075, U+J)
+            if not close: X = w0*v[tri[0], 0]+w1*v[tri[1], 0]+w2*v[tri[2], 0]; Y = w0*v[tri[0], 1]+w1*v[tri[1], 1]+w2*v[tri[2], 1]; d = d*(1-.62*(1-smooth(.0004, .0022, np.abs(X-.014)))*(1-smooth(.06, .09, Y)))
+            if close: d = d*(1-smooth(50, 70, B))+smooth(50, 70, B)*(.62*smooth(-.003, .014, U)+.38*smooth(.008, .045, U))
+            g[y0:y1+1, x0:x1+1][m] = d[m]
+        rg = np.random.default_rng(3); n = rg.random((R, R)).astype(np.float32); n = (n+np.roll(n, 1, 0)+np.roll(n, 2, 0))/3; n = (n-n.min())/np.ptp(n); k = 1-(1-g)**2.4; g = np.clip(k+(g > .004)*(n-.42)*2.6*np.sqrt(k*(1.02-k)), 0, 1)
+        im = np.ones((R, R, 4), np.float32); im[..., :3] = g[..., None]; i = bpy.data.images.new('g', R, R); i.colorspace_settings.name = 'Non-Color'; i.pixels.foreach_set(im.ravel()); i.file_format = 'PNG'; i.filepath_raw = os.path.join(out, f'scalp_{name}_{tag}.png'); i.save()
+        im[..., :3] = 1; im[..., 3] = g*.94; i = bpy.data.images.new('a', R, R, alpha=True); i.colorspace_settings.name = 'Non-Color'; i.alpha_mode = 'CHANNEL_PACKED'; i.pixels.foreach_set(im.ravel()); i.file_format = 'PNG'; i.filepath_raw = os.path.join(out, f'scalp_{name}_{tag}_rgba.png'); i.save()
+
+def picture(name, o, colour):
+    worn = name if 'brows' not in name else 'hg_hair_long' if 'fine' in name else 'hg_hair_short'
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
+    def mesh(n, v, f): m = bpy.data.meshes.new(n); m.from_pydata([tuple(x) for x in v], [], [tuple(int(k) for k in x) for x in f]); m.update(); b = bpy.data.objects.new(n, m); bpy.context.collection.objects.link(b); return b, m
+    skin = bpy.data.materials.new('skin'); skin.use_nodes = True; bs = skin.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = .55
+    for tag, (v, t, f) in (('face', face), ('back', back)):
+        b, m = mesh(tag, v, f); uv = m.uv_layers.new(); uv.data.foreach_set('uv', t[f.ravel()].ravel().astype(np.float32)); m.shade_smooth(); k = skin.copy(); nt = k.node_tree; im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(out, f'scalp_{worn}_{tag}.png')); im.image.colorspace_settings.name = 'Non-Color'
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = .96; nt.links.new(im.outputs['Color'], mul.inputs[0]); nt.links.new(mul.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = (.62, .36, .25, 1); mx.inputs[7].default_value = (*[c*.8 for c in colour], 1); nt.links.new(mx.outputs[2], nt.nodes['Principled BSDF'].inputs['Base Color']); m.materials.append(k)
+    b, m = mesh('hair', o.p, o.f); uv = m.uv_layers.new(); idx = np.array(o.f).ravel(); uv.data.foreach_set('uv', np.array(o.uv, np.float32)[idx].ravel()); m.shade_smooth(); m.normals_split_custom_set_from_vertices([tuple(x) for x in o.n])
+    h = bpy.data.materials.new('hair'); h.use_nodes = True; nt = h.node_tree; bs = nt.nodes['Principled BSDF']; im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(HERE, 'hg_strands.png')); im.image.colorspace_settings.name = 'Non-Color'; im.image.alpha_mode = 'CHANNEL_PACKED'; sp = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(im.outputs['Color'], sp.inputs[0])
+    ma = nt.nodes.new('ShaderNodeMapRange'); ma.inputs[3].default_value = .45; ma.inputs[4].default_value = 1.6; nt.links.new(sp.outputs[0], ma.inputs[0]); mu = nt.nodes.new('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; mu.inputs[0].default_value = 1; mu.inputs[6].default_value = (*colour, 1); nt.links.new(ma.outputs[0], mu.inputs[7]); nt.links.new(mu.outputs[2], bs.inputs['Base Color']); nt.links.new(im.outputs['Alpha'], bs.inputs['Alpha']); bs.inputs['Roughness'].default_value = .42; bs.inputs['Anisotropic'].default_value = .7; m.materials.append(h)
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 24; s.cycles.transparent_max_bounces = 24; s.cycles.max_bounces = 4; s.cycles.use_denoising = False; s.render.resolution_x = 460; s.render.resolution_y = 560 if 'long' not in name else 680; s.view_settings.view_transform = 'Standard'
+    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.35, .38, .42, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .7
+    l = bpy.data.lights.new('l', 'SUN'); l.energy = 3.2; l.angle = .05; lo = bpy.data.objects.new('l', l); lo.rotation_euler = (math.radians(52), 0, math.radians(-38)); bpy.context.collection.objects.link(lo)
+    cam = bpy.data.cameras.new('c'); cam.angle = math.radians(24); co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); s.camera = co; look = Vector((0, .02, 1.87 if 'long' not in name else 1.80))
+    if 'brows' in name: cam.angle = math.radians(12); look = Vector((0, -.05, 1.865)); s.render.resolution_y = 300
+    for tag, a in (('front', 10), ('three', 42), ('side', 90), ('nape', 150)):
+        r = math.radians(a); d = 1.0 if 'long' not in name else 1.3; co.location = look+Vector((-math.sin(r)*d, -math.cos(r)*d, .08)); co.rotation_euler = (look-co.location).to_track_quat('-Z', 'Y').to_euler(); s.render.filepath = os.path.join(out, f'{name}-{tag}.png'); bpy.ops.render.render(write_still=True)
+HERE = os.path.dirname(os.path.abspath(__file__))
+for n in names:
+    fn, K, seed = CUTS[n]; o = fn(np.random.default_rng(seed)); o.write(os.path.join(out, n+'.hair')); K and scalp(n, K, 'short' in n); print('made', n, len(o.p), 'points', len(o.f), 'triangles', flush=True)
+    if PIC: picture(n, o, (.060, .032, .018) if 'short' in n else (.16, .075, .035))

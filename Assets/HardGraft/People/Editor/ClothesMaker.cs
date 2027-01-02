@@ -105,13 +105,44 @@ namespace HardGraft.People
                 {
                     // Head, neck and mouth stay whole: a collar covers them only until the head turns.
                     foreach (var s in one.Slots.Where(s => s.Asset != null && !Body(s.SlotName)).ToList()) { ((UMAWardrobeRecipe)one.Recipe).MeshHideAssets.Remove(s.Asset); EditorUtility.SetDirty(one.Recipe); AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(s.Asset)); one.Slots.Remove(s); }
-                    Edges(one, bodies);
+                    Islands(one, bodies); Edges(one, bodies);
                     foreach (var s in one.Slots) if (s.Asset != null) ix.EvilAddAsset(typeof(MeshHideAsset), s.Asset);
                     said.Add(one.Recipe.name + " " + string.Join(" ", one.Slots.Where(s => s.HiddenTriangles > 0).Select(s => s.SlotName + ":" + s.HiddenTriangles + "/" + s.TotalTriangles)) + (one.Messages.Count > 0 ? " (" + string.Join("; ", one.Messages) + ")" : ""));
                 }
                 said.AddRange(notes);
             }
             AssetDatabase.SaveAssets(); ix.ForceSave(); return string.Join("\n", said);
+        }
+
+        /// <summary>
+        /// A patch of skin left over in a fold, with cloth all round it and no way out to a collar, a cuff or a hem: the armpit's, mostly,
+        /// where what's straight out from the skin is the other side of the fold. Nobody can see it until the arm goes up and it comes through.
+        /// </summary>
+        static void Islands(UMA.Editors.UMAMeshHideAutoGenerator.RecipeResult one, List<UMA.Editors.UMAMeshHideAutoGenerator.BodySlot> bodies)
+        {
+            const float Most = 0.012f, Pit = 0.03f;   // square metres: anything bigger is skin that's meant to show. An armpit closed in all round never is
+            var up = new List<int>(); var at = new Dictionary<Vector3Int, int>(); int Top(int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; }
+            int Point(Vector3 p) { var c = new Vector3Int(Mathf.RoundToInt(p.x * 5000), Mathf.RoundToInt(p.y * 5000), Mathf.RoundToInt(p.z * 5000)); if (!at.TryGetValue(c, out var i)) { at[c] = i = up.Count; up.Add(i); } return i; }
+            MeshHideAsset On(UMA.Editors.UMAMeshHideAutoGenerator.BodySlot b) { var s = one.Slots.FirstOrDefault(q => q.SlotName == b.BaseSlot.slotName); return s != null && Body(s.SlotName) ? s.Asset : null; }
+            var shown = new List<(UMA.Editors.UMAMeshHideAutoGenerator.BodySlot b, int m, int t, int point, float area, Vector3 mid)>();
+            foreach (var b in bodies)
+            {
+                var hide = On(b);
+                for (int m = 0; m < b.Triangles.Length; m++) for (int i = 0; i < b.Triangles[m].Length; i += 3)
+                {
+                    if (hide != null && hide.triangleFlags[m][i / 3]) continue;
+                    Vector3 p = b.Positions[b.Triangles[m][i]], q = b.Positions[b.Triangles[m][i + 1]], r = b.Positions[b.Triangles[m][i + 2]]; int x = Point(p); up[Top(Point(q))] = Top(x); up[Top(Point(r))] = Top(x);
+                    shown.Add((b, m, i / 3, x, Vector3.Cross(q - p, r - p).magnitude / 2, (p + q + r) / 3));
+                }
+            }
+            var gone = new Dictionary<UMA.Editors.UMAMeshHideAutoGenerator.BodySlot, System.Collections.BitArray[]>();
+            foreach (var patch in shown.GroupBy(s => Top(s.point)))
+            {
+                float area = patch.Sum(s => s.area); bool pit = patch.All(s => Mathf.Abs(s.mid.x) > 0.13f && Mathf.Abs(s.mid.x) < 0.30f && s.mid.y > 1.36f && s.mid.y < 1.60f); if (area > (pit ? Pit : Most) || patch.Any(s => On(s.b) == null || (s.mid.y > 1.56f && Mathf.Abs(s.mid.x) < 0.14f))) continue;   // the front of the neck is on the body's own piece, and it shows
+                var mid = patch.Aggregate(Vector3.zero, (v, s) => v + s.mid) / patch.Count(); one.Messages.Add($"patch {patch.Count()} at {mid.x:0.00},{mid.y:0.00},{mid.z:0.00} {area * 10000:0.0} sq cm");
+                foreach (var s in patch) { if (!gone.TryGetValue(s.b, out var f)) gone[s.b] = f = On(s.b).triangleFlags.Select(g => new System.Collections.BitArray(g)).ToArray(); f[s.m][s.t] = true; }
+            }
+            foreach (var g in gone) { var hide = On(g.Key); hide.SaveSelectionForLOD(g.Value, 0); hide.UpdateEditorHashAndUVMaskFromFlags(g.Key.BaseSlot); EditorUtility.SetDirty(hide); }
         }
 
         /// <summary>The skin just inside a collar, a cuff or a hem stays: hidden right up to the edge, you'd see past it into nothing.</summary>
@@ -186,6 +217,14 @@ namespace HardGraft.People
             ix.Clear(); ix.BuildStringTypes(); ix.AddEverything(false);
             foreach (var g in AssetDatabase.FindAssets("t:SlotDataAsset", new[] { "Assets/HardGraft/People" })) { var a = AssetDatabase.LoadAssetAtPath<SlotDataAsset>(AssetDatabase.GUIDToAssetPath(g)); if (a != null) ix.EvilAddAsset(typeof(SlotDataAsset), a); }
             foreach (var g in AssetDatabase.FindAssets("t:MeshHideAsset", new[] { "Assets/HardGraft/People" })) { var a = AssetDatabase.LoadAssetAtPath<MeshHideAsset>(AssetDatabase.GUIDToAssetPath(g)); if (a != null) ix.EvilAddAsset(typeof(MeshHideAsset), a); }
+            // The hair as well, or everyone with a cut of ours comes out bald.
+            foreach (var g in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/HardGraft/People/Hair" }).Distinct())
+                switch (AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(g)))
+                {
+                    case UMAMaterial m: ix.EvilAddAsset(typeof(UMAMaterial), m); break;
+                    case OverlayDataAsset o: ix.EvilAddAsset(typeof(OverlayDataAsset), o); break;
+                    case UMAWardrobeRecipe r: ix.EvilAddAsset(typeof(UMAWardrobeRecipe), r); break;
+                }
             Make(); ClothesRack.Make(); // UMA's own sweep leaves ours out, and everyone would come out undressed
             return $"{ix.GetAssetItems<RaceData>().Count} races, {ix.GetAssetItems<SlotDataAsset>().Count} slots, {ix.GetAssetItems<OverlayDataAsset>().Count} overlays, {ix.GetAssetItems<UMAWardrobeRecipe>().Count} recipes, {ix.GetAssetItems<MeshHideAsset>().Count} hides";
         }

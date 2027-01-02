@@ -28,7 +28,7 @@ namespace HardGraft.People
             foreach (var s in go.GetComponent<UMA.CharacterSystem.DynamicCharacterAvatar>().umaData.umaRecipe.slotDataList)
             {
                 if (s == null || s.asset == null) continue;
-                o += "\n" + s.slotName + ":"; foreach (var l in s.GetOverlayList()) o += " " + l.overlayName + "(" + l.asset.rect.width + "," + l.colorData.channelMask[0].a.ToString("F2") + ")";
+                o += "\n" + s.slotName + "[" + (s.tags == null ? "" : string.Join(",", s.tags)) + "]:"; foreach (var l in s.GetOverlayList()) o += " " + l.overlayName + "(" + l.asset.rect.width + "," + l.colorData.channelMask[0].a.ToString("F2") + ")";
             }
             UnityEngine.Object.DestroyImmediate(go); return o;
         }
@@ -76,12 +76,20 @@ namespace HardGraft.People
         }
 
         /// <summary>A cut or a piece of the body written out as it's kept (z up, facing -y), to measure it outside Unity.</summary>
-        static string Dump(string slot, string to)
+        static string Dump(string slot, string to, string shape = null)
         {
             var a = ClothesMaker.Find<SlotDataAsset>(slot); if (a == null) return "no " + slot; var m = a.meshData; var o = new System.Text.StringBuilder(); var c = System.Globalization.CultureInfo.InvariantCulture;
-            foreach (var v in m.vertices) o.Append(string.Format(c, "v {0:0.00000} {1:0.00000} {2:0.00000}\n", v.x, v.y, v.z)); foreach (var v in m.uv) o.Append(string.Format(c, "vt {0:0.00000} {1:0.00000}\n", v.x, v.y)); foreach (var v in m.normals) o.Append(string.Format(c, "vn {0:0.000} {1:0.000} {2:0.000}\n", v.x, v.y, v.z));
+            var at = (Vector3[])m.vertices.Clone(); string shaped = "";
+            if (shape != null) { var b = m.blendShapes?.FirstOrDefault(x => x.shapeName == shape); if (b == null) shaped = ", no shape " + shape; else { var by = b.frames[b.frames.Length - 1].deltaVertices; for (int i = 0; i < at.Length; i++) at[i] += by[i]; shaped = ", with " + shape; } }
+            foreach (var v in at) o.Append(string.Format(c, "v {0:0.00000} {1:0.00000} {2:0.00000}\n", v.x, v.y, v.z));
+            if (m.ManagedBonesPerVertex != null && m.ManagedBoneWeights != null)
+            {
+                var names = new Dictionary<int, string>(); foreach (var b in m.umaBones) names[b.hash] = b.name; int k = 0;
+                for (int i = 0; i < m.ManagedBonesPerVertex.Length; i++) { o.Append("#w"); for (int j = 0; j < m.ManagedBonesPerVertex[i]; j++, k++) { var w = m.ManagedBoneWeights[k]; int h = m.boneNameHashes[w.boneIndex]; o.Append(string.Format(c, " {0}:{1:0.000}", names.TryGetValue(h, out var n) ? n : h.ToString(), w.weight)); } o.Append("\n"); }
+                for (int i = 0; i < m.boneNameHashes.Length && i < m.bindPoses.Length; i++) { var p = m.bindPoses[i].inverse.GetColumn(3); o.Append(string.Format(c, "#b {0} {1:0.0000} {2:0.0000} {3:0.0000}\n", names.TryGetValue(m.boneNameHashes[i], out var n) ? n : "?", p.x, p.y, p.z)); }
+            } foreach (var v in m.uv) o.Append(string.Format(c, "vt {0:0.00000} {1:0.00000}\n", v.x, v.y)); foreach (var v in m.normals) o.Append(string.Format(c, "vn {0:0.000} {1:0.000} {2:0.000}\n", v.x, v.y, v.z));
             var t = m.submeshes[Math.Min(a.subMeshIndex, m.submeshes.Length - 1)].GetBaseTriangles(); for (int i = 0; i + 2 < t.Length; i += 3) o.Append($"f {t[i] + 1} {t[i + 1] + 1} {t[i + 2] + 1}\n");
-            System.IO.File.WriteAllText(to, o.ToString()); return $"{slot}: {m.vertices.Length} points, {t.Length / 3} triangles, bones {string.Join(" ", Enumerable.Range(0, 0))}";
+            System.IO.File.WriteAllText(to, o.ToString()); return $"{slot}: {m.vertices.Length} points, {t.Length / 3} triangles{shaped}";
         }
 
         /// <summary>The weaves and creases (Source~/fabric.py): one picture each, a layer to a kind.</summary>
@@ -110,8 +118,10 @@ namespace HardGraft.People
                     case "hides": return ClothesMaker.Hides();
                     case "layers": return Layers(Appearance.Sanitise(j["look"] as JObject));
                     case "kit": { var said = new System.Text.StringBuilder(); UmaKit.Tell = x => said.Append(x); try { PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), "face", null, null, 300, 300); } finally { UmaKit.Tell = null; } return said.ToString(); }
-                    case "cut": return Tailor.Make("Assets/HardGraft/People/Clothes/");
-                    case "dump": return Dump((string)j["slot"], (string)j["to"]);
+                    case "hair": return HairMaker.Make((string)j["from"]);
+                    case "sew": return CutMaker.Sew((string)j["from"]);
+                    case "cut": return Tailor.Make("Assets/HardGraft/People/Clothes/") + "\n" + CutMaker.Sew(null);
+                    case "dump": return Dump((string)j["slot"], (string)j["to"], (string)j["shape"]);
                     case "fabric": return Fabric();
                     case "rack": return ClothesRack.Make();
                     case "flat": return Flat((string)j["folder"]);
@@ -121,7 +131,7 @@ namespace HardGraft.People
                     case "weapons": return PeopleStudio.Rack((string)j["folder"], (string)j["name"], ((string)j["ids"]).Split(','), (int?)j["columns"] ?? 6, (int?)j["w"] ?? 420);
                     case "arm": return WeaponShop.Build(((string)j["ids"] ?? "all").Split(','));
                     case "grips": return PeopleStudio.Grips((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), ((string)j["shapes"]).Split(','), (int?)j["w"] ?? 420);
-                    case "shoot": return PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), (string)j["views"] ?? "full,face", Map<float>(j["dna"]), Map<string>(j["wear"]), (int?)j["w"] ?? 900, (int?)j["h"] ?? 1200, (bool?)j["tpose"] ?? false, Map<float>(j["grown"]));
+                    case "shoot": return PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), (string)j["views"] ?? "full,face", Map<float>(j["dna"]), Map<string>(j["wear"]), (int?)j["w"] ?? 900, (int?)j["h"] ?? 1200, (bool?)j["tpose"] ?? false, Map<float>(j["grown"]), (string)j["pose"], j["beside"] is JObject with ? Appearance.Sanitise(with) : null);
                 }
                 return "no such job";
             }

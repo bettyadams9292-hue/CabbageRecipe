@@ -17,6 +17,13 @@ reads the colliders round a person and touches nothing of yours. Tested in the b
 
 One change does show in normal play: people handed a body somebody else had used were drawn 4 to 13 cm in the ground, and now aren't (`UmaBody.Measure`).
 
+## A question for Leeko: smoothing jagged edges (2 Jan 2027)
+
+The game has no antialiasing at all, so hair, cloth and every thin edge in the town looks rough. Either of these would fix it, and both are in your files, so nothing's been changed:
+
+- `Assets/HardGraft/Scenes/Brack.unity`, Main Camera, Rendering, Anti-aliasing: SMAA, quality High. Or
+- `PC_RPAsset`, Quality, Anti Aliasing (MSAA): 4x. Dearer, but it smooths hair better.
+
 ## People: the new human body (started 27 Dec 2026, still going)
 
 ### Done

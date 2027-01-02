@@ -30,10 +30,13 @@ namespace HardGraft.People
             PeopleBridge.Body = rig => Current != null ? Current.On(rig) : null;
             PeopleBridge.Clothed = rig => { if (Current == null || rig == null) return false; var b = Current.Player != null && Current.Player.rig == rig ? Current.Player : Current.crowd.TryGetValue(rig, out var s) ? s.body : null; return b != null && b.Ready && UmaLook.Dressed(b.avatar.umaData, b.look); };
             var go = new GameObject("People"); DontDestroyOnLoad(go); Current = go.AddComponent<UmaPeople>();
-            Wallet.LookChanged += Current.Changed; MuscleSystem.Changed += Current.Changed;
+            Wallet.LookChanged += Current.Changed; MuscleSystem.Changed += Current.Changed; GameSession.Changed += Current.Swapped;
         }
-        void OnDestroy() { Wallet.LookChanged -= Changed; MuscleSystem.Changed -= Changed; if (Current == this) Current = null; }
-        void Changed() { if (Player == null) return; var a = PeopleBridge.Mine(); Player.grown = Grown(a); Player.Wear(a); }
+        void OnDestroy() { Wallet.LookChanged -= Changed; MuscleSystem.Changed -= Changed; GameSession.Changed -= Swapped; if (Current == this) Current = null; }
+        void Changed() { if (Player == null) return; var a = PeopleBridge.Worn(); on = a.ToJson(); Player.grown = Grown(a); Player.Wear(a); }
+        /// <summary>Something they have has changed: dressed again only if it shows.</summary>
+        void Swapped() { if (Player != null && PeopleBridge.Worn().ToJson() != on) Changed(); }
+        string on;
         static Dictionary<string, float> Grown(Appearance a) => MuscleSystem.Current != null ? UmaMuscles.Grown(MuscleSystem.Current.Mine, a.muscle) : null;
 
         // ------------------------------------------------------------ everyone else
@@ -69,13 +72,15 @@ namespace HardGraft.People
                 if (crowd.ContainsKey(v)) continue; int had = spare.FindIndex(x => x.look == v.Look);
                 if (had >= 0) { var s = spare[had]; spare.RemoveAt(had); s.body.Onto(v); crowd[v] = s; continue; }
                 if (!read.TryGetValue(v.Look, out var look)) read[v.Look] = look = Appearance.Sanitise(Newtonsoft.Json.Linq.JObject.Parse(v.Look));
-                crowd[v] = new Someone { look = v.Look, body = UmaBody.Create(v, look, null, 0.25f) }; return;
+                UmaInk.Small = true; try { crowd[v] = new Someone { look = v.Look, body = UmaBody.Create(v, look, null, 0.25f) }; } finally { UmaInk.Small = false; } return;
             }
         }
 
+        float rest; bool Settled { get { if (Player != null && !Player.Ready) return false; foreach (var s in crowd.Values) if (!s.body.Ready) return false; return true; } }
         void Update()
         {
             Dress(); if (world != null) Crowd();
+            if (Time.unscaledTime > rest) { rest = Time.unscaledTime + 2; if (Settled) UmaInk.Rest(); }
         }
 
         void Dress()
@@ -86,7 +91,7 @@ namespace HardGraft.People
                 if (a.fighter == world.Player && a.human != null)
                 {
                     if (Player != null) Destroy(Player.gameObject);
-                    var look = PeopleBridge.Mine(); Player = UmaBody.Create(a.human, look, Grown(look));
+                    var look = PeopleBridge.Worn(); on = look.ToJson(); Player = UmaBody.Create(a.human, look, Grown(look));
                 }
         }
     }

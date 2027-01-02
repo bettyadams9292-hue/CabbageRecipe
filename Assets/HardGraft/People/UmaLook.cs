@@ -105,8 +105,8 @@ namespace HardGraft.People
         // UMA has no true curls, cornrows or mohawk: the nearest it has stands in for each until there's hair of our own.
         static readonly Dictionary<string, string> Hair = new Dictionary<string, string>
         {
-            { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "Hair_LeftPart_Recipe" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
-            { "cornrows", "Hair_UpwardBun_Recipe" }, { "mohawk", "Hair_Pointy_Recipe" }, { "bun", "Hair_Bun_Recipe" }, { "ponytail", "HairPonytail_Recipe" }, { "long", "Hair_LongSwept_Recipe" }, { "bob", "Hair_Bob_Recipe" },
+            { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "hg_hair_short" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
+            { "cornrows", "Hair_UpwardBun_Recipe" }, { "mohawk", "Hair_Pointy_Recipe" }, { "bun", "Hair_Bun_Recipe" }, { "ponytail", "HairPonytail_Recipe" }, { "long", "hg_hair_long" }, { "bob", "Hair_Bob_Recipe" },
         };
         /// <summary>The hair there is to wear: some of it gone, or flat under a hat.</summary>
         static string Head(Appearance a)
@@ -121,7 +121,7 @@ namespace HardGraft.People
             var f = a.face ?? new FaceShape(); double k = f.brow * 3.7 + f.nose * 5.1 + f.jaw * 2.3; int n = Mathf.Abs((int)(k * 7)) % 4;
             // UMA's arched and bushy shapes scowl, so nobody's given them.
             if (a.body == "female") return "Eyebrows_Thin_Average";
-            return a.Years > 58 ? (n < 2 ? "Eyebrows_Average_Bushy" : "Eyebrows_Thin_Bushy") : n == 0 ? "Eyebrows_Average_Bushy" : n == 1 ? "Eyebrows_Thin_Bushy" : n == 2 ? "Eyebrows_Thin_Average" : "Eyebrows_Average_Average";
+            return a.Years > 58 ? (n < 2 ? "Eyebrows_Average_Bushy" : "Eyebrows_Thin_Bushy") : n == 0 ? "Eyebrows_Average_Average" : n == 1 ? (a.Years > 40 ? "Eyebrows_Thin_Bushy" : "Eyebrows_Thin_Average") : n == 2 ? "Eyebrows_Thin_Average" : "Eyebrows_Average_Average";
         }
         /// <summary>Hair that shows below a hat; the rest is flattened under it.</summary>
         static readonly HashSet<string> Long = new HashSet<string> { "ponytail", "long", "bob" };
@@ -179,7 +179,8 @@ namespace HardGraft.People
             v.SetRawColor("Top", Dye(Cloth(a.topColour, "#33363c")), false); v.SetRawColor("Bottoms", Dye(Cloth(a.bottomsColour, "#1e2024")), false); v.SetRawColor("Shoes", Dye(Cloth(a.shoesColour, "#e8e8e6")), false);
             v.SetRawColor("Skin", With(Dye(SkinTint(Hex(a.skinTone, "#c68e6b"))), null, ("_OilLobeWeight", 0.04f), ("_OilSmoothness", 0.55f), ("_Skinmask_Amount", 1.2f), ("_TransmissionStrength", 0.04f), ("_ThicknessMinMM", 5f)), false);
             // Hair is darker at the root and catches the light at the ends; a beard and the brows take the plain colour.
-            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.22f), ("_Smoothness", 0.14f)), false); var brow = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.62f, 0.61f, 0.59f), C01(a.greying * 0.7)); if (a.body == "female") brow = Color.Lerp(brow, Hex(a.skinTone, "#c68e6b") * 0.7f, 0.3f); v.SetRawColor("Brows", Dye(brow * 0.86f), false);
+            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.22f), ("_Smoothness", 0.14f)), false); var brow = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.62f, 0.61f, 0.59f), C01(a.greying * 0.7)); brow = Color.Lerp(brow, Hex(a.skinTone, "#c68e6b") * 0.7f, a.body == "female" ? 0.3f : 0.34f); brow.a = 1; v.SetRawColor("Brows", With(Dye(brow * 0.86f), new[] { ("_BaseColor", Shade(brow, 0.9f, 0)), ("_RootColor", Shade(brow, 0.7f, 0)), ("_Tip_Color", Shade(brow, 1.05f, 0.01f)) }), false);
+            UmaInk.On(v, a); UmaScalp.On(v, Shade(hair, 0.34f, 0));   // in that order: the hair shades whatever the skin has on it
             v.SetRawColor("Eyes", With(Dye(Iris(Hex(a.eyeColour ?? FromAppearance.EyeColour(a.skinTone ?? "#c68e6b", a.face ?? new FaceShape())))), null, ("_Smoothness", 0.88f)), false);
         }
 

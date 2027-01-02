@@ -208,7 +208,17 @@ namespace HardGraft.Game
         sealed class Merged { public Mesh mesh; public List<int> parts = new List<int>(); }
         static readonly Dictionary<Mesh, Merged> merged = new Dictionary<Mesh, Merged>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ForgetMerged() => merged.Clear();
+        static void StartMerged() => ForgetMerged();
+        /// <summary>The merged meshes belong to one play: before the next begins, and when one has stopped, they're destroyed, not just forgotten. Never call it while people are about.</summary>
+        public static void ForgetMerged()
+        {
+            void Gone(Mesh m) { if (m != null) DestroyImmediate(m); }
+            foreach (var g in merged.Values) Gone(g.mesh); merged.Clear();
+#if UNITY_EDITOR
+            // A script reload empties the list above, but not Unity's memory.
+            foreach (var m in Resources.FindObjectsOfTypeAll<Mesh>()) if (m != null && m.hideFlags == HideFlags.DontSave && m.name.EndsWith(" (one skin)")) Gone(m);
+#endif
+        }
 
         void Merge(SkinnedMeshRenderer body)
         {

@@ -280,6 +280,8 @@ for name, weave, cuts, fn in GARMENTS:
     for cut in cuts:
         n = name+('_f' if cut in FEMALE else '')
         if only and name not in only and n not in only: continue
+        if cut not in SHOES and not os.path.exists(os.path.join(flat, cut+'.bin')): continue
         t0 = time.time()
         if cut not in cache: cache.clear(); c = Shoe(cut) if cut in SHOES else Cloth(cut); cache[cut] = c if cut in SHOES else c.leg() if cut in LEGS else c.top()
-        p = Paint(cache[cut], weave); r = fn(p) or {}; p.deep = r.get('deep', 1.0); p.finish(n, NM[cut], r.get('tone', 1.0)); print('  %.1fs' % (time.time()-t0))
+        p = Paint(cache[cut], weave); r = fn(p) or {}; p.deep = 0. if os.path.exists(os.path.join(flat, cut+'.new')) else r.get('deep', 1.0); # cut by clothes/pattern.py: its folds are in the cloth, and UMA's creases would land anywhere
+        p.finish(n, NM[cut], r.get('tone', 1.0)); print('  %.1fs' % (time.time()-t0))

@@ -17,7 +17,7 @@ namespace HardGraft.People
             ["tshirt"] = JERSEY, ["vest"] = JERSEY, ["leggings"] = JERSEY, ["polo"] = JERSEY, ["post_polo"] = JERSEY, ["courier_polo"] = JERSEY,
             ["hoodie"] = FLEECE, ["joggers"] = FLEECE, ["quarter_zip"] = FLEECE, ["jeans"] = DENIM, ["denim"] = DENIM, ["denim_shorts"] = DENIM,
             ["chinos"] = TWILL, ["cargos"] = TWILL, ["workbottoms"] = TWILL, ["cargo_shorts"] = TWILL, ["harrington"] = TWILL, ["workwear"] = CANVAS, ["fire_coat"] = CANVAS, ["fire_bottoms"] = CANVAS,
-            ["police_vest"] = CANVAS, ["guard_vest"] = CANVAS, ["jumper"] = RIB, ["leather"] = LEATHER, ["coat"] = WOOL, ["football"] = MESH, ["police_top"] = MESH, ["shirt"] = PLAIN, ["bus_shirt"] = PLAIN, ["medic_shirt"] = PLAIN,
+            ["police_vest"] = CANVAS, ["guard_vest"] = CANVAS, ["jumper"] = RIB, ["jumper_thin"] = RIB, ["leather"] = LEATHER, ["coat"] = WOOL, ["football"] = MESH, ["police_top"] = MESH, ["shirt"] = PLAIN, ["bus_shirt"] = PLAIN, ["medic_shirt"] = PLAIN,
             ["puffer"] = PUFFER, ["gilet"] = PUFFER, ["trainers"] = SHOE, ["boots"] = SHOE, ["runners"] = RUNNER, ["hitops"] = PUMP,
         };
         static Shader shader; static Texture fabric, creases; static bool looked;
@@ -43,6 +43,7 @@ namespace HardGraft.People
         public static void Weave(UMAData d, string who)
         {
             if (!looked) { looked = true; shader = Shader.Find("HardGraft/Cloth") ?? Resources.Load<Shader>("People/HardGraftCloth"); fabric = Resources.Load<Texture>("People/Fabric/fabric"); creases = Resources.Load<Texture>("People/Fabric/creases"); }
+            Skin(d); Eyes(d); UmaRest.On(d, who);
             if (shader == null || fabric == null || creases == null || d == null || d.generatedMaterials == null) return;
             var seed = new Vector4((float)PeopleHash(who, 1), (float)PeopleHash(who, 2), 0, 0);
             foreach (var g in d.generatedMaterials.materials)
@@ -59,6 +60,19 @@ namespace HardGraft.People
                 }
                 if (n > 0) for (; n < 8; n++) m.SetVector(At[n], new Vector4(9, 9, 9, 9));
             }
+        }
+        static Shader eye; static bool sought;
+        /// <summary>UMA's eyes drawn our way (HardGraftEye): the same pictures and colours, with a clear wet front and the lids' shade on them.</summary>
+        /// <summary>UMA's skin takes every speck of its painted shade as a deep fold with blood in it: a dirty neck, and sore eyes. Kept for the real hollows, and let up.</summary>
+        static void Skin(UMAData d)
+        {
+            if (d == null || d.generatedMaterials == null) return;
+            foreach (var g in d.generatedMaterials.materials) { var m = g.material; if (m == null || !m.HasProperty("_OcclusionColorBleed") || !m.HasProperty("_Ambient_Occlusion_Remap")) continue; m.SetFloat("_OcclusionColorBleed", 0.45f); m.SetVector("_Ambient_Occlusion_Remap", new Vector4(0.42f, 1, 0, 0)); }
+        }
+        static void Eyes(UMAData d)
+        {
+            if (!sought) { sought = true; eye = Shader.Find("HardGraft/Eye") ?? Resources.Load<Shader>("People/HardGraftEye"); } if (eye == null || d == null || d.generatedMaterials == null) return;
+            foreach (var g in d.generatedMaterials.materials) { var m = g.material; if (m == null || m.shader.name != "UMA/URP/Eye Iris") continue; m.shader = eye; m.SetColor("_IrisLimbalColor", new Color(0.02f, 0.015f, 0.01f, 0.75f)); }
         }
         static double PeopleHash(string s, int k) { uint h = 2166136261; foreach (char c in (s ?? "") + k) h = (h ^ c) * 16777619; return (h % 9973) / 9973.0; }
     }

@@ -1,0 +1,11 @@
+# Draws a finished garment by itself, front and back, with its flat pieces beside it. There's no body in the file.
+import bpy, sys, os, math, numpy as np
+from mathutils import Vector
+A = sys.argv[sys.argv.index('--')+1:]; bpy.ops.wm.open_mainfile(filepath=os.path.join(A[0], A[1]+'.blend')); s = bpy.context.scene
+assert 'body' not in bpy.data.objects; ob = bpy.data.objects['cloth']; me = ob.data
+m = bpy.data.materials.new('c'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.16, .21, .18, 1); b.inputs['Roughness'].default_value = .9; me.materials.clear(); me.materials.append(m); me.polygons.foreach_set('use_smooth', [True]*len(me.polygons))
+v = np.array([q.co[:] for q in me.vertices]); w = v[:, 0].max()-v[:, 0].min()+.12; two = ob.copy(); s.collection.objects.link(two); two.rotation_euler.z = math.pi; two.location.x = w
+uv = np.empty(len(me.loops)*2); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2); f = bpy.data.meshes.new('flat'); f.from_pydata([(a, 0, c) for a, c in uv], [], [tuple(p.loop_indices) for p in me.polygons]); fo = bpy.data.objects.new('flat', f); s.collection.objects.link(fo); wf = fo.modifiers.new('w', 'WIREFRAME'); wf.thickness = .0016; h = v[:, 2].max()-v[:, 2].min(); fo.scale = (h,)*3; fo.location = (w*1.5+.05, 0, v[:, 2].min())
+s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 20; W_ = w*2+h+.1; s.render.resolution_x = 1600; s.render.resolution_y = int(1600*(h+.1)/W_); wd = bpy.data.worlds.new('w'); s.world = wd; wd.use_nodes = True; wd.node_tree.nodes['Background'].inputs[0].default_value = (.5, .52, .56, 1); wd.node_tree.nodes['Background'].inputs[1].default_value = .6
+l = bpy.data.lights.new('l', 'SUN'); l.energy = 3.5; l.angle = .06; lo = bpy.data.objects.new('l', l); lo.rotation_euler = (math.radians(50), 0, math.radians(-45)); s.collection.objects.link(lo)
+c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = W_; co = bpy.data.objects.new('c', c); s.collection.objects.link(co); s.camera = co; co.location = (-w/2+W_/2, -4, (v[:, 2].max()+v[:, 2].min())/2); co.rotation_euler = (math.pi/2, 0, 0); s.render.filepath = os.path.join(A[0], A[1]+'.png'); bpy.ops.render.render(write_still=True)

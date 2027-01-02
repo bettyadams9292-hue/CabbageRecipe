@@ -10,7 +10,7 @@ Shader "Hidden/HardGraft/Skin"
         HLSLINCLUDE
         #pragma target 3.5
         #include "UnityCG.cginc"
-        sampler2D _Base; float4 _Tone, _HairC, _A, _B, _C; // _A: age 0..1, redness, spots, seed; _B: veins, arm hair, freckles, tired; _C: which piece (0 head 1 torso 2 neck 3 arms), scalp shade, man, relief
+        sampler2D _Base; float4 _Off, _Tone, _HairC, _A, _B, _C; // _A: age 0..1, redness, spots, seed; _B: veins, arm hair, freckles, tired; _C: which piece (0 head 1 torso 2 neck 3 arms), scalp shade, man, relief
         struct v2f { float4 pos : SV_POSITION; float3 p : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float hair : TEXCOORD3; };
         v2f vert(appdata_full v)
         {
@@ -18,7 +18,7 @@ Shader "Hidden/HardGraft/Skin"
             #if UNITY_UV_STARTS_AT_TOP
             uv.y = -uv.y;
             #endif
-            o.pos = float4(uv, 0.5, 1); o.p = v.vertex.xyz; o.n = v.normal; o.uv = v.texcoord.xy; o.hair = v.color.r; return o;
+            o.pos = float4(uv + _Off.xy, 0.5, 1); o.p = v.vertex.xyz; o.n = v.normal; o.uv = v.texcoord.xy; o.hair = v.color.r; return o;
         }
         float h1(float3 p) { p = frac(p * 0.3183099 + 0.1 + _A.w); p *= 17; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float3 h3(float3 p) { return float3(h1(p), h1(p + 37.1), h1(p + 71.7)); }
@@ -65,13 +65,16 @@ Shader "Hidden/HardGraft/Skin"
             {
                 float3 p = i.p, m = Mirror(p), tone = _Tone.rgb; float age = _A.x, piece = _C.x, which; float4 o = float4(tone, 0); float fair = saturate((dot(tone, float3(0.3, 0.6, 0.1)) - 0.12) * 2.2);
                 bool arms = piece > 2.5, head = piece < 0.5; float t = dot(m - WRIST, ALONG), back = smoothstep(0.1, 0.6, dot(float3(abs(i.n.x), i.n.y, i.n.z), OVER));
-                if (piece > 1.5 && !arms) over(o, tone, 0.68); // the neck UMA gives has grey blotches in the paint
+                bool nape = piece > 1.5 && !arms, chest = !head && !nape && !arms; float up = smoothstep(1.585, 1.645, p.z); if (nape) over(o, tone, 0.88); if (chest) over(o, tone, 0.88 * up); // the neck UMA gives has grey blotches in the paint
                 // Never one flat colour: warmer here, paler there.
-                float mo = fbm(p * 42) - 0.5; over(o, mo > 0 ? tone * float3(0.93, 0.74, 0.70) : tone * float3(1.08, 1.07, 1.05), abs(mo) * (0.45 + 0.75 * age) * (piece > 1.5 && !arms ? 0.45 : 1));
+                float mo = fbm(p * 42) - 0.5; over(o, mo > 0 ? tone * float3(0.93, 0.74, 0.70) : tone * float3(1.08, 1.07, 1.05), abs(mo) * (0.45 + 0.75 * age) * (nape ? 0.16 : chest ? lerp(0.6, 0.16, up) * (_C.w > 0.5 ? 1 : up) : 0.8));
+                if (chest && _C.w < 0.5) { over(o, tone * (noise(p * 420) > 0.5 ? 0.8 : 1.12), abs(noise(p * 420) - 0.5) * 0.14 * up); return o; }
+                // UMA paints everybody the same round cheeks: evened out first, so the colour that goes on is their own.
+                if (head) over(o, tone, 0.6 * ball(m, float3(0.049, -0.074, 1.820), 0.036));
                 float fine = noise(p * 420) - 0.5; over(o, tone * (fine > 0 ? 0.8 : 1.12), abs(fine) * (0.12 + 0.14 * age));
                 // Where the blood's near the skin.
                 float red = 0;
-                if (head) { red = ball(m, float3(0, -0.108, 1.826), 0.017) * 0.9 + ball(m, float3(0.046, -0.078, 1.822), 0.024) * 0.8 + smoothstep(0.080, 0.092, m.x) * 0.8 + ball(m, float3(0, -0.1, 1.768), 0.014) * 0.35; }
+                if (head) { red = ball(m, float3(0, -0.108, 1.826), 0.017) * 0.9 + ball(m + (float3(noise(p * 46), noise(p * 46 + 9), noise(p * 46 + 23)) - 0.5) * 0.030, float3(0.049, -0.074, 1.818), 0.033) * (0.20 + 0.75 * smoothstep(0.30, 0.68, fbm(p * 75))) * 0.62 + smoothstep(0.080, 0.092, m.x) * 0.8 + ball(m, float3(0, -0.1, 1.768), 0.014) * 0.35; }
                 if (arms) { red = back * (smoothstep(0.070, 0.086, t) * smoothstep(0.108, 0.092, t) + 0.8 * smoothstep(0.118, 0.128, t) * smoothstep(0.146, 0.136, t)) + 0.7 * smoothstep(0.155, 0.185, t) + ball(m, float3(0.406, 0.10, 1.40), 0.035) * 0.8; }
                 over(o, tone * float3(1.03, 0.60, 0.55), red * _A.y * (0.30 + 0.25 * fbm(p * 90)) * (0.4 + 0.6 * fair));
                 // Broken veins on the cheeks and nose of somebody who's been out in all weathers.
