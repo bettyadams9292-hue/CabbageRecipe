@@ -248,7 +248,7 @@ namespace HardGraft.People
             var flat = Vector3.ProjectOnPlane(fwd, Vector3.up); if (flat.sqrMagnitude < 1e-4f) return; toe.rotation = Quaternion.AngleAxis(-Mathf.Min(dip, 48) * on, Vector3.Cross(Vector3.up, flat.normalized)) * toe.rotation;
         }
 
-        readonly float[] drop = new float[2];
+        readonly float[] drop = new float[2]; readonly Vector3[] struck = new Vector3[2];
         void Arm(string side, string rs, Quaternion wristRest)
         {
             Transform up = U(side + "Arm"), el = U(side + "ForeArm"), hand = U(side + "Hand"), ow = O("wrist" + rs);
@@ -267,13 +267,22 @@ namespace HardGraft.People
             if (down > 0) to.y = Mathf.Lerp(to.y, rig.transform.position.y + PALM, down);
             Reach(up, el, hand, to, up.position + Bend(O("upperarm01" + rs).position, O("lowerarm01" + rs).position, ow.position), 0.997f);
             // Whatever has turned the rig's wrist (a lead, a weight) turns this one.
-            hand.localRotation = rest.TryGetValue(hand.name, out var q) ? q : hand.localRotation;
+            var bendAt = up.position + Bend(O("upperarm01" + rs).position, O("lowerarm01" + rs).position, ow.position); hand.localRotation = rest.TryGetValue(hand.name, out var q) ? q : hand.localRotation;
             var straight = ow.parent.rotation * wristRest;
             hand.rotation = ow.rotation * Quaternion.Inverse(straight) * hand.rotation;
             if (rig.droop[i] != 0 && grips[side == "Left" ? 0 : 1] is HandGrip has) { drop[i] = Mathf.Lerp(drop[i], rig.droop[i], k); rig.droop[i] = 0; } else { drop[i] = Mathf.Lerp(drop[i], 0, k); has = grips[side == "Left" ? 0 : 1]; }
             if (has != null && Mathf.Abs(drop[i]) > 0.1f) hand.rotation = Quaternion.AngleAxis(drop[i], hand.rotation * Vector3.Cross(has.along, has.away)) * hand.rotation;
             // Swinging something: it's the thing that's aimed, as far as a wrist will turn.
             if (rig.aimed[i] > 0.01f && has != null && rig.holding[i] != null) { var by = Quaternion.FromToRotation(has.Turn(rig.holding[i]) * rig.aimBy[i], rig.aim[i]); by.ToAngleAxis(out float deg, out var round); if (deg > 180) deg -= 360; if (Mathf.Abs(deg) > 0.1f) hand.rotation = Quaternion.AngleAxis(Mathf.Clamp(deg, -85, 85) * rig.aimed[i], round) * hand.rotation; } rig.aimed[i] = 0;
+            // A punch that's landing: it's the fist that touches them, whichever way the hand's turned on the wrist. Afterwards it's let go of a bit at a time.
+            var blow = rig.animator.Fist; int at = i; bool lands = blow.hand == at && blow.w > 0.001 && has != null && down <= 0;
+            if (lands || struck[at].sqrMagnitude > 1e-6f)
+            {
+                var turned = hand.rotation; var from = hand.position; if (!lands) struck[at] *= Mathf.Exp(-14 * Time.deltaTime);
+                void Put(Vector3 by) { Reach(up, el, hand, from + by, bendAt, 0.997f); hand.rotation = turned; }
+                if (lands) { var goal = rig.transform.TransformPoint(new Vector3(-(float)blow.at.x, (float)blow.at.y, (float)blow.at.z)); struck[at] = rig.transform.InverseTransformVector(Vector3.ClampMagnitude(goal - has.Middle, 0.14f) * (float)blow.w); }
+                Put(rig.transform.TransformVector(struck[at]));
+            }
             if (down > 0) { var ahead = Vector3.ProjectOnPlane(U("Head").position - U("Hips").position, Vector3.up); if (ahead.sqrMagnitude > 0.01f) hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(ahead, Vector3.up) * (side == "Left" ? flatL : flatR), down); }
         }
 

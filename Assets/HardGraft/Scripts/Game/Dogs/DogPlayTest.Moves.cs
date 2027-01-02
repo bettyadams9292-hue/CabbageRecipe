@@ -127,7 +127,7 @@ namespace HardGraft.Game.Dogs
                 P.vitals.health = P.vitals.MaxHealth; P.vitals.stamina = P.vitals.MaxStamina; lad.vitals.health = lad.vitals.MaxHealth; yield return Secs(0.25f);
                 NewBlow(lad); float was = lad.vitals.health; int seq = P.moveSeq; string got = null; var lean = way == "toward" ? Key.W : way == "away" ? Key.S : Key.D;
                 yield return Strip(id + "-" + move.Substring(id.Length + 1), Mathf.Max(0.03f, (mv.startup + 10) / 60f / 6), () => { if (way != null) Press(lean); if (special) Press(Key.O); Press(keys[button]); }, 0, false, lad);
-                Told(move); if (mv.hold == null && mv.anim != "shoot") { Say($"      lands: {landHit * 100:0} cm off their {landHitOn} when it's felt ({landNow} of {mv.startup}; as animated {landRaw * 100:0}), nearest {landBest * 100:0} off their {landOn} at {landAt}"); if (landHit > 0.05f) shy.Add($"{move} {landHit * 100:0}"); } if (P.moveSeq != seq) got = P.lastMoveId; Release(keys[button]); if (special) Release(Key.O); if (way != null) Release(lean); thrown++;
+                Told(move); if (mv.hold == null && mv.anim != "shoot") { Say($"      lands: {landHit * 100:0} cm off their {landHitOn} when it's felt ({landNow} of {mv.startup}; as animated {landRaw * 100:0}), nearest {landBest * 100:0} off their {landOn} at {landAt}"); Say("      by frame:" + landTrail); if (landHit > 0.05f) shy.Add($"{move} {landHit * 100:0}"); } if (P.moveSeq != seq) got = P.lastMoveId; Release(keys[button]); if (special) Release(Key.O); if (way != null) Release(lean); thrown++;
                 if (got != move && !(mv.anim == "shoot" && P.grapple != null)) wrong.Add(move + " gave " + (got ?? "nothing")); else if (lad.vitals.health < was || lad.grapple != null) landed++; else wrong.Add(move + " missed"); if (lad.grapple != null || P.grapple != null) { yield return Secs(1.5f); if (P.grapple != null) Grapple.End(P, ctx.world.Sim.bus, "release"); yield return Secs(1.5f); }
             }
             Time.captureDeltaTime = 0; Check(id + ": every blow's touching them when it's felt", shy.Count == 0, shy.Count + ": " + string.Join(", ", shy)); Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through));
@@ -143,12 +143,20 @@ namespace HardGraft.Game.Dogs
             while (inWith == foe && foe != null)
             {
                 yield return new WaitForEndOfFrame(); var mv = P?.move; if (mv == null || !P.IsAttacking || P.grapple != null || mv.data.hold != null) continue;
-                bool now = landNow == 0 && foe.hitSeq != landSeq; if (mv.frame < mv.startup - 2 && !now) continue; if (mv.frame > mv.startup + mv.active + 4 && !now) continue;
+                bool now = landNow == 0 && foe.hitSeq != landSeq; { var fb = HardGraft.Game.Look.PeopleBridge.Body?.Invoke(ctx.world.Actors.First(x => x.fighter == foe).human); Transform hd = null; fb?.TryGetValue("Head", out hd); var hp = hd == null ? Vector3.zero : hd.position; if (mv.frame <= mv.startup + 4) landTrail += $" {mv.frame}{(now ? "*" : "")}/{HardGraft.Anim.FighterAnimator.InterpAlpha:0.0}:{Landing(P, foe, mv.data).Item1 * 100:0}({rawNow * 100:0}) {foe.state}{foe.stateFrame} apart {Mathf.Sqrt((float)((P.drawPos.x - foe.drawPos.x) * (P.drawPos.x - foe.drawPos.x) + (P.drawPos.z - foe.drawPos.z) * (P.drawPos.z - foe.drawPos.z))) * 100:0} head {(hp - landHead).magnitude * 100:0}" + Sent(mv) + ";"; landHead = hp; }
+                if (mv.frame < mv.startup - 2 && !now) continue; if (mv.frame > mv.startup + mv.active + 4 && !now) continue;
                 var (gap, on) = Landing(P, foe, mv.data); if (gap < landBest) { landBest = gap; landOn = on; landAt = mv.frame; } if (now) { landNow = mv.frame; landHit = gap; landHitOn = on; landRaw = rawNow; }
             }
             view.posed -= Raw;
         }
-        void NewBlow(Fighter foe) { landBest = landHit = 9; landSeq = foe.hitSeq; landAt = landNow = 0; landOn = landHitOn = ""; }
+        string Sent(ActiveMove mv)
+        {
+            var h = ctx.world.Actors.First(x => x.fighter == P).human; var s = h.animator.Sent; Transform w = null; HardGraft.Game.Look.PeopleBridge.Body?.Invoke(h)?.TryGetValue((mv.data.limb.StartsWith("lead") ? "Left" : "Right") + (mv.data.limb.EndsWith("Foot") ? "Foot" : "Hand"), out w);
+            string T(HardGraft.Anim.D3 v) => $"{v.x * 100:0},{v.y * 100:0},{v.z * 100:0}"; var at = w == null ? Vector3.zero : h.transform.InverseTransformPoint(w.position);
+            return $" [to {T(s.goal)} got {T(s.fist)}, wrist {T(s.wrist)} drawn {at.x * 100:0},{at.y * 100:0},{at.z * 100:0}, hips {T(s.went)} of {T(s.wanted)}]";
+        }
+        string landTrail = ""; Vector3 landHead;
+        void NewBlow(Fighter foe) { landTrail = ""; landBest = landHit = 9; landSeq = foe.hitSeq; landAt = landNow = 0; landOn = landHitOn = ""; }
         /// <summary>How far what's being thrown is off whoever it's thrown at, metres (less than nothing: pressed in), and what part of them that is.</summary>
         (float, string) Landing(Fighter a, Fighter b, MoveData d)
         {

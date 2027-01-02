@@ -24,6 +24,21 @@ The game has no antialiasing at all, so hair, cloth and every thin edge in the t
 - `Assets/HardGraft/Scenes/Brack.unity`, Main Camera, Rendering, Anti-aliasing: SMAA, quality High. Or
 - `PC_RPAsset`, Quality, Anti Aliasing (MSAA): 4x. Dearer, but it smooths hair better.
 
+## A question for Leeko: blotchy shadows on skin (2 Jan 2027)
+
+Necks look blotchy in shade. It comes from the soft corner shading (ambient occlusion), not the skin. One value fixes it, and it's in a shared file, so it hasn't been changed:
+
+- `Assets/Settings/DefaultVolumeProfile.asset`, Screen Space Ambient Occlusion, Method: from Blue Noise to Interleaved Gradient (`m_Method`, `m_Value` 0 to 1, about line 989).
+
+Tried on two people in an empty room only: the blotches go, and the shading under the chin gets a bit lighter. It changes the whole game, and nobody has looked at the town with it or measured what it costs.
+
+## Punches and kicks that land (2 Jan 2027)
+
+- Blows meet the skin when they're felt: the real fist is steered on, he stays tall for a head shot, drags his back foot in, makes room when he's too close, and whoever's hit only moves once it has touched them. Code: `Scripts/Anim/FighterAnimator.cs`, `People/UmaBody.cs`.
+- Tested in the bare fight room, one build of man: boxing and street pass everything. The other five styles were tested one small change earlier (making room for straight head punches), not since.
+- Still wrong: spinning backfists 5 to 12 cm off; the Muay Thai leg kick lands one picture late, and the kickboxing and jiu-jitsu low kicks are 5 cm off when felt; overlaps of 2.7 to 3.7 cm in the Muay Thai roundhouse and jumping knee, the jiu-jitsu shin kick and single leg, and the wrestling shoot and snap down.
+- Not tested: in the town, on women or other builds, or several people fighting at once.
+
 ## People: the new human body (started 27 Dec 2026, still going)
 
 ### Done

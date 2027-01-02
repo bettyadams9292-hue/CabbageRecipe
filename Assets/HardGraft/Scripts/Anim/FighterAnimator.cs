@@ -15,6 +15,7 @@ namespace HardGraft.Anim
         public double pitch, lift;
         /// <summary>Which way the fighter is turned, radians about y in the web game's right-handed frame.</summary>
         public double yaw;
+        public AnimOutput Copy() { var o = new AnimOutput { hips = hips, pitch = pitch, lift = lift, yaw = yaw }; Array.Copy(joints, o.joints, joints.Length); Array.Copy(hands, o.hands, 2); return o; }
     }
 
     public struct Traits
@@ -198,6 +199,8 @@ namespace HardGraft.Anim
         {
             UpdateDrawPos(f);
             if (f.target != null) UpdateDrawPos(f.target);
+            // The moment a blow touches them they're still where it found them: it's after that that they go.
+            if (f.hitSeq != sawHit) { bool touched = f.hitSeq > sawHit && sawHit >= 0 && made != null && f.grapple == null && f.hitstop > 0 && !f.IsBlocking; sawHit = f.hitSeq; if (touched) return Still(); }
             if (f.laid != laid) Relaid();
             dt = Math.Min(0.05, Math.Max(1e-4, dt));
             frameDt = dt;
@@ -1289,6 +1292,9 @@ namespace HardGraft.Anim
                 pelvis.z += (sup.z - pelvis.z) * kk * 0.6;
             }
             Drive(dt); pelvis = pelvis + drive;
+            // A punch is thrown stood up, not from down in a crouch or out of the splits: at the head the hips come up under it, and a foot that's left behind drags in after them.
+            var dealt = f.state == "attack" && f.grapple == null && upright && f.move != null && f.move.data.hold == null && (f.move.data.limb ?? "").EndsWith("Hand") ? f.move : null;
+            tall += ((dealt != null && dealt.data.height == "high" ? Clamp(m.hipsY * 0.945 - fkBody.hips.y, 0, 0.16) * (Blow(dealt) < dealt.startup + dealt.active ? 1 : StrikeWeight(dealt)) : 0) - tall) * (1 - Math.Exp(-(dealt != null ? 22 : 12) * dt)); pelvis.y += tall;
             double maxLeg = (m.thigh + m.shin) * (0.9985 - 0.0065 * Clamp01(combat * 2)); // squared up the knees stay soft; stood about, they're all but straight
             double wantY = pelvis.y;
             for (int si = 0; si < 2; si++)
@@ -1297,6 +1303,16 @@ namespace HardGraft.Anim
                 if (ft.w < 0.01) continue;
                 var hj = pelvis + Sk.Apply(fkBody.hipsR, Sk.Mirror(m.hip, (Side)si));
                 double hdist = Math.Sqrt(Sq(aim[si].x - hj.x) + Sq(aim[si].z - hj.z));
+                if (dealt != null)
+                {
+                    double down = hj.y - 0.045 - aim[si].y, lets = Math.Sqrt(Math.Max(0.04, maxLeg * maxLeg - down * down));
+                    if (hdist > lets)
+                    {
+                        double by = Math.Min((hdist - lets) * ft.w, 4.5 * dt) / hdist, ox = (hj.x - aim[si].x) * by, oz = (hj.z - aim[si].z) * by; aim[si] = new D3(aim[si].x + ox, aim[si].y, aim[si].z + oz);
+                        var (zx, zz) = ToLocal(ft.x, ft.z); var (ax, az) = ToLocal(ft.x + 1, ft.z); var (bx, bz) = ToLocal(ft.x, ft.z + 1); ax -= zx; az -= zz; bx -= zx; bz -= zz; double det = ax * bz - az * bx; if (Math.Abs(det) > 1e-9) { double wx = (ox * bz - oz * bx) / det, wz = (oz * ax - ox * az) / det; ft.x += wx; ft.z += wz; if (ft.step != null) { ft.step.fx += wx; ft.step.fz += wz; } }
+                        hdist = Math.Sqrt(Sq(aim[si].x - hj.x) + Sq(aim[si].z - hj.z));
+                    }
+                }
                 if (hdist > maxLeg * 0.97)
                 {
                     double kx = maxLeg * 0.97 / hdist;
@@ -1411,6 +1427,13 @@ namespace HardGraft.Anim
         public Flesh.Build Skin { set { if (value == skin || value == null) return; skin = value; shape?.Set(value); own?.Set(value); shaped = false; } } Flesh.Build skin;
         AnimOutput made; Flesh.Man shape, own; bool shaped, stepIn; D3 drive, driveTo, struckAt; int struckSeq = -1;
         /// <summary>Their body as it was last drawn, in their own frame.</summary>
+        int sawHit = -1; double madeX, madeZ;
+        /// <summary>Just as they were drawn last, and where: wherever they're said to stand by now.</summary>
+        AnimOutput Still()
+        {
+            var o = made.Copy(); if (f.laid != laid) { Relaid(); if (laid != null) { o.hips = Sk.Apply(Sk.Euler(new D3(0, -laid.wasYaw * Math.PI / 180, 0)), o.hips - new D3(laid.wasX, 0, laid.wasZ)); if (lastOut != null) for (int n = 0; n < Jn.Count; n++) o.joints[n] = lastOut.J(n); o.yaw = yaw; } }
+            else { var (x, z) = ToLocal(madeX, madeZ); o.hips = o.hips + new D3(x, 0, z); } made = o; shaped = false; madeX = RX(f.drawPos); madeZ = RZ(f.drawPos); return o;
+        }
         Flesh.Man Shape()
         {
             if (made == null || lastOut == null) return null; if (shaped) return shape;
@@ -1422,9 +1445,9 @@ namespace HardGraft.Anim
         bool Mark(MoveData d, Side side, double thick, out D3 at, out D3 way)
         {
             at = default; way = new D3(0, 0, -1); var foe = f.target; if (foe == null || foe.IsKO || !OF.TryGetValue(foe, out var they)) return false; var q = they.Shape(); if (q == null) return false;
-            var (fx, fz) = ToLocal(RX(foe.drawPos), RZ(foe.drawPos)); if (fz < 0.2 || fz > d.reach + d.lunge + 0.7 || Math.Abs(fx) > d.depthTolerance + 0.35) return false;
+            double wx = RX(foe.drawPos), wz = RZ(foe.drawPos); if (Math.Abs(they.madeX - wx) + Math.Abs(they.madeZ - wz) > 0.3) { wx = they.madeX; wz = they.madeZ; } var (fx, fz) = ToLocal(wx, wz); foeOff = fz; if (fz < 0.2 || fz > d.reach + d.lunge + 0.7 || Math.Abs(fx) > d.depthTolerance + 0.35) return false;
             double c = Math.Cos(they.yaw), s = Math.Sin(they.yaw), k = they.scale; string an = d.anim ?? "";
-            D3 Mine(D3 l) { var (x, z) = ToLocal(RX(foe.drawPos) + k * (l.x * c + l.z * s), RZ(foe.drawPos) + k * (l.z * c - l.x * s)); return new D3(x, (foe.drawPos.y - f.drawPos.y + k * l.y) / scale, z); }
+            D3 Mine(D3 l) { var (x, z) = ToLocal(wx + k * (l.x * c + l.z * s), wz + k * (l.z * c - l.x * s)); return new D3(x, (foe.drawPos.y - f.drawPos.y + k * l.y) / scale, z); }
             bool round = an.Contains("hook") || an == "roundhouse" || an == "low_kick" || an == "haymaker" || an == "spin_backfist" || an == "elbow", shove = an == "shove"; double from = (side == Side.L ? 1 : -1) * (an == "spin_backfist" ? -1 : 1);
             string piece = shove ? d.height == "high" ? "shoulders" : "ribs" : d.height == "high" ? round ? "head" : "face" : d.hitY >= 1.12 ? "ribs" : d.hitY >= 0.95 ? "belly" : d.hitY >= 0.75 ? "hips" : "thigh";
             D3 a, b; double r;
@@ -1436,12 +1459,13 @@ namespace HardGraft.Anim
                 else { double t = Math.Abs(a.x - b.x) < 0.01 ? 0.5 : Clamp01(((round || an == "body_shot" ? from * 0.2 : 0) - a.x) / (b.x - a.x)); at = Sk.Lerp(a, b, t); }
             }
             // Round the side, up from under, down over the top, or straight at them.
-            way = Sk.Norm(new D3(-at.x * 0.5, 0, -at.z)); if (round) way = Sk.Norm(way * 0.75 + new D3(from * 0.65, 0, 0)); else if (an == "body_shot") way = Sk.Norm(way * 0.85 + new D3(from * 0.5, 0, 0)); else if (an.Contains("uppercut")) way = Sk.Norm(way * 0.95 + new D3(0, -0.28, 0)); else if (an == "overhand" || an == "axe_kick" || an == "hammer" || an == "club") way = Sk.Norm(way * 0.8 + new D3(0, 0.55, 0));
+            way = Sk.Norm(new D3(-at.x * 0.5, 0, -at.z)); if (round) { double side_ = an == "roundhouse" && d.height == "high" ? 1.0 : 0.65; way = Sk.Norm(way * 0.75 + new D3(from * side_, 0, 0)); } else if (an == "body_shot") way = Sk.Norm(way * 0.85 + new D3(from * 0.5, 0, 0)); else if (an.Contains("uppercut")) way = Sk.Norm(way * 0.95 + new D3(0, -0.28, 0)); else if (an == "overhand" || an == "axe_kick" || an == "hammer" || an == "club") way = Sk.Norm(way * 0.8 + new D3(0, 0.55, 0));
             // A kick into somebody's side has their arm to go through first.
             at = at + way * (r * k / scale + thick - 0.008 + (an == "roundhouse" && d.height == "mid" ? 0.07 : 0)); return true;
         }
 
         /// <summary>The hips go in behind a blow as far as it takes, and come back after it.</summary>
+        double tall, struckFar = 0.09, foeOff;
         void Drive(double dt)
         {
             var mv = f.state == "attack" && f.grapple == null ? f.move : null; if (mv == null || made == null) { drive = drive * Math.Exp(-11 * dt); driveTo = default; stepIn = false; return; }
@@ -1451,8 +1475,13 @@ namespace HardGraft.Anim
 
         static bool Shins(MoveData d) => d.anim == "low_kick" || d.anim == "roundhouse" && d.height == "mid";
 
+        /// <summary>For the tests: where the blow that's being thrown was sent, where its wrist or ankle came to, and how far the hips went in and wanted to, in this one's frame.</summary>
+        public (D3 goal, D3 fist, D3 wrist, D3 went, D3 wanted) Sent;
+        /// <summary>A punch on its way in: which hand (0 left, 1 right, -1 none), where the middle of the fist's to be, in this one's frame, and how much of the way it's to be there, 0..1. Whoever draws the body sees to it: only they know which way the hand's really turned.</summary>
+        public (int hand, D3 at, double w) Fist = (-1, default, 0);
         void AimStrike(Pose pose, Pose joints, D3 pelvis, M3 hipsR)
         {
+            Fist = (-1, default, 0);
             var mv = f.state == "attack" && f.grapple == null ? f.move : null; var d = mv?.data; string an = d?.anim ?? "";
             if (mv == null || d.hold != null || pose.ik < 0.5 && !d.noAim && an != "knee" && an != "elbow" || an == "hurl" || an == "grab" || an == "shoot" || an == "throw" || an == "takedown" || an == "submission" || an == "ground_punch" || an == "getup_kick") { driveTo = default; stepIn = false; return; }
             bool body = d.limb == "head" || an == "headbutt", both = an == "shove", knee = an == "knee", elbow = an == "elbow", foot = !knee && d.limb.EndsWith("Foot"), hand = !foot && !body && !both && !knee && !elbow, free = !(d.noAim || body || both || knee || elbow);
@@ -1466,11 +1495,12 @@ namespace HardGraft.Anim
             if (found)
             {
                 // Once it's landed it stays with what it hit a little way, not chasing it: from where they were as it came in, not from where it's knocked them.
-                if (fr < mv.startup) { struckSeq = f.moveSeq; struckAt = goal; }
-                if (fr >= mv.startup) { if (struckSeq != f.moveSeq) { struckSeq = f.moveSeq; struckAt = goal; } var off = goal - struckAt; double far = Sk.Len(off); goal = struckAt + off * (far > 0.09 ? 0.09 / far : 1); }
+                if (fr < mv.startup) { struckSeq = f.moveSeq; struckAt = goal; struckFar = 0.09; }
+                if (fr >= mv.startup) { if (struckSeq != f.moveSeq) { struckSeq = f.moveSeq; struckAt = goal; struckFar = 0.09; } var off = goal - struckAt; double far = Sk.Len(off); if (f.hitstop > 0) struckFar = Math.Max(struckFar, Math.Min(far, 0.2)); goal = struckAt + off * (far > struckFar ? struckFar / far : 1); }
             }
             else if (free) goal = StrikePoint(mv); else { driveTo = default; stepIn = false; return; }
-            var at = Striking();
+            bool late = false; const double ROOM = 0.8; var at = Striking();
+            if (found && d.limb.EndsWith("Hand") && !body && !both && !knee && !elbow) Fist = (k, goal, free ? w : Math.Min(w, Poses.EaseInOut(Clamp01((fr - mv.startup + 3) / 3))));
             if (!free)
             {
                 if ((knee || elbow) && w > 0.001)
@@ -1479,17 +1509,21 @@ namespace HardGraft.Anim
                     int tn = elbow ? Jn.Shoulder(side) : Jn.Hip(side); var hang = elbow ? Sk.Mul(hipsR, Sk.Euler(joints.J(Jn.Spine))) : hipsR; var r0 = elbow ? own.p[k] : own.p[8 + k]; var now = Sk.Norm(at - r0); var then = Sk.Norm(goal - r0); var turn = Flesh.Log(Flesh.FromTo(now, then)); double big = Sk.Len(turn), most = 0.6; turn = turn * (w * (big > most ? most / big : 1));
                     joints.Set(tn, Sk.ToEuler(Sk.Mul(Sk.Transpose(hang), Sk.Mul(Flesh.Exp(turn), Sk.Mul(hang, Sk.Euler(joints.J(tn))))))); Now_(); at = Striking();
                 }
-                var need = goal - at; var aim = new D3(Clamp(drive.x + need.x, -0.14, 0.14), 0, Clamp(drive.z + need.z, -0.34, 0.3)); driveTo = fr < mv.startup ? aim : driveTo + (aim - driveTo) * 0.3; stepIn = false; return;
+                // A swing wants room: toe to toe there's none between them for an arm to come through, so the hips go back to make it.
+                bool swung = found && (hand || both && an != "shove"); var need = goal - at; var aim = new D3(Clamp(drive.x + need.x, -0.14, 0.14), 0, Clamp(drive.z + need.z, -0.34, 0.3)); if (swung) aim.z = Math.Max(-0.26, Math.Min(aim.z, foeOff - ROOM));
+                driveTo = fr < mv.startup ? aim : driveTo + (aim - driveTo) * 0.3; stepIn = false; if (!(hand && found)) return;
+                // The last of its way the fist's taken on to them, as an arm goes.
+                w = Math.Min(w, Poses.EaseInOut(Clamp01((fr - mv.startup + 5) / 5))); late = true;
             }
             if (foot && feet[k].w > 0.5) { stepIn = false; return; }
             int top = hand ? Jn.Shoulder(side) : Jn.Hip(side), mid = hand ? Jn.Elbow(side) : Jn.Knee(side); double upper = hand ? m.upperArm : m.thigh, lower = hand ? m.foreArm : m.shin; var rootR = hand ? Sk.Mul(hipsR, Sk.Euler(joints.J(Jn.Spine))) : hipsR;
             var root = hand ? pelvis + Sk.Apply(hipsR, m.spine) + Sk.Apply(rootR, Sk.Mirror(m.shoulder, side)) : pelvis + Sk.Apply(hipsR, Sk.Mirror(m.hip, side));
             var topR = Sk.Mul(rootR, Sk.Euler(joints.J(top))); var bend = root + Sk.Apply(topR, new D3(0, -upper, 0)); var end = bend + Sk.Apply(Sk.Mul(topR, Sk.Euler(joints.J(mid))), new D3(0, -lower, 0)); var hint = Sk.Apply(Sk.Transpose(rootR), bend - root + Sk.Apply(topR, new D3(0, 0, hand ? -0.25 : 0.25)));
-            if (found)
+            if (found && !late)
             {
                 // How much further than an arm or a leg goes it is: that's for the hips to make up.
                 var reach = goal - (at - end) - root; double most = (upper + lower) * (hand ? 0.97 : 0.975), flat = Math.Sqrt(reach.x * reach.x + reach.z * reach.z), can = Math.Sqrt(Math.Max(0.01, most * most - reach.y * reach.y)); var way = flat > 1e-4 ? new D3(reach.x / flat, 0, reach.z / flat) : new D3(0, 0, 1);
-                double more = flat - can + drive.x * way.x + drive.z * way.z; var to = way * Clamp(more, 0, foot ? 0.36 : 0.24);
+                double more = flat - can + drive.x * way.x + drive.z * way.z; bool near = hand && d.height == "high"; if (near && more < 0) more = Math.Min(0, more + 0.05); var to = way * Clamp(more, near ? -0.2 : 0, foot ? 0.36 : 0.24);
                 // Too close for the leg to swing: the other foot goes out to the side, and back a bit, first.
                 if (Shins(d)) { var r0 = root - drive; var aside = new D3(side == Side.R ? 1 : -1, 0, -0.5); double need = (upper + lower * 0.8) * 0.965, s = 0; while (s < 0.26 && Sk.Len(goal - r0 - aside * s) < need) s += 0.02; if (s > 0) to = aside * s; }
                 // It's worked out afresh as the body turns into it: eased, so the hips don't twitch.
@@ -1502,8 +1536,9 @@ namespace HardGraft.Anim
             for (int i = 0; i < 3; i++)
             {
                 send = send + (want - Striking()); var sol = Sk.SolveLimb(Sk.Apply(inv, send - root), hint, upper, lower, hand ? -1 : 1);
-                joints.Set(top, sol.root); joints.Set(mid, new D3(sol.hinge, 0, 0)); if (i < 2) Now_();
+                joints.Set(top, sol.root); joints.Set(mid, new D3(sol.hinge, 0, 0)); Now_();
             }
+            Sent = (goal, Striking(), own.p[hand ? 4 + k : 12 + k], drive, driveTo);
         }
 
         // ---- 6. joins ----
@@ -1626,7 +1661,7 @@ namespace HardGraft.Anim
             double need = under < -0.015 ? -0.015 - under : 0; if (raised < 0) raised = need;
             double t60 = frameDt * 60, was = raised; if (need > raised) { raisedV = Math.Min(raisedV + 0.02 * t60, Math.Max(0.03, (need - raised) * 0.5)); raised = Math.Min(need, raised + raisedV * t60); } else { raisedV = 0; raised += (need - raised) * (1 - Math.Exp(-22 * frameDt)); }
             o.lift += raised;
-            o.yaw = yaw; made = o; shaped = false;
+            o.yaw = yaw; made = o; shaped = false; madeX = RX(f.drawPos); madeZ = RZ(f.drawPos);
             return o;
         }
 
