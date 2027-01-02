@@ -62,10 +62,16 @@ namespace HardGraft.People
             if (arm) return (Mathf.Asin(Mathf.Clamp(-d.z, -1, 1)) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(outTo, -1, 1)) * Mathf.Rad2Deg, roll);
             float ahead = Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg; if (ahead < -110) ahead += 360; return (ahead, Mathf.Asin(Mathf.Clamp(outTo, -1, 1)) * Mathf.Rad2Deg, roll);
         }
+        /// <summary>How far past what a hip does a thigh's bent, by the nearer way back: more than nothing, too far up in front; less, too far behind. Straight ahead it goes from 30 behind to 140 up; the further out to the side it is the less ahead and behind mean, till there's no such thing. All at once instead, a kick going past there is thrown across.</summary>
+        static float Bent(float a, float apart)
+        {
+            float t = Mathf.InverseLerp(35, 60, Mathf.Abs(apart)), hi = Mathf.Lerp(140, 215, t), lo = Mathf.Lerp(-30, -145, t); if (a >= lo && a <= hi) return 0;
+            float down = Mathf.Repeat(a - hi, 360), up = Mathf.Repeat(lo - a, 360); return down <= up ? down : -up;
+        }
         /// <summary>Degrees past what that socket does, each way.</summary>
         static (float a, float b, float roll) Past(int i, (float a, float b, float roll) s) => i < 2
             ? (Over(s.a, -91, Mathf.Lerp(62, 15, Mathf.InverseLerp(0, -20, s.b))), Over(s.b, -52, 91), Over(s.roll, -100, 100))
-            : (Mathf.Abs(s.b) < 70 ? Over(s.a, -30, 140) : 0, Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.InverseLerp(20, 70, s.a))), Over(s.roll, -58, 66));
+            : (Mathf.Abs(Bent(s.a, s.b)), Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.InverseLerp(20, 70, s.a))), Over(s.roll, -58, 66));
 
         readonly float[] swung = new float[16]; readonly int[] swungAt = new int[16];
         /// <summary>The elbow or knee swung round between the shoulder and the hand to where a body could have it, if it isn't: the least that does it. The hand or foot stays put.</summary>
@@ -81,8 +87,9 @@ namespace HardGraft.People
                     float cost = p.a * p.a + p.b * p.b + p.roll * p.roll + turn * turn * 0.02f + Mathf.DeltaAngle(swung[at], turn) * Mathf.DeltaAngle(swung[at], turn) * 0.012f; if (cost < best) { best = cost; want = turn; }
                 }
             }
-            // The short way round, and no quicker than an elbow goes.
-            float left = Mathf.DeltaAngle(swung[at], want), go = Mathf.Abs(left) < 0.05f ? left : Mathf.Clamp(left * (1 - Mathf.Exp(-30 * Time.deltaTime)), -1800 * Time.deltaTime, 1800 * Time.deltaTime); swung[at] = Mathf.DeltaAngle(0, swung[at] + go); if (Mathf.Abs(swung[at]) < 0.2f) return;
+            // The short way round, and no quicker than an elbow goes. A leg that's kicking doesn't ease into it: till the knee's round there the hip holds the foot off where it's going.
+            var hit = i < 2 || rig.fighter?.grapple != null || !rig.fighter.IsAttacking ? null : rig.fighter.move?.data; bool kicks = hit != null && hit.hold == null && hit.limb != null && hit.limb.EndsWith("Foot") && hit.limb.StartsWith("lead") == (i == 2);
+            float left = Mathf.DeltaAngle(swung[at], want), go = Mathf.Abs(left) < 0.05f ? left : Mathf.Clamp(left * (kicks ? 1 : 1 - Mathf.Exp(-30 * Time.deltaTime)), -1800 * Time.deltaTime, 1800 * Time.deltaTime); swung[at] = Mathf.DeltaAngle(0, swung[at] + go); if (Mathf.Abs(swung[at]) < 0.2f) return;
             stopped = Mathf.Max(stopped, Mathf.Abs(swung[at])); var end = c.rotation; a.rotation = Quaternion.AngleAxis(swung[at], axis) * a.rotation; c.rotation = end;
         }
         Transform bRibsOf, bHipsOf;
@@ -99,7 +106,7 @@ namespace HardGraft.People
                 if (p.a + p.b >= 0.5f)
                 {
                     Vector3 d; if (i < 2) { var was = Quaternion.Inverse(trunk) * line; float z = Mathf.Max(was.z, -Mathf.Sin((s.a - p.a) * Mathf.Deg2Rad)), x = Mathf.Max(was.x * outward, -Mathf.Sin((52 + give) * Mathf.Deg2Rad)) * outward, y = Mathf.Sqrt(Mathf.Max(0.0025f, 1 - x * x - z * z)) * (Above(i, was.y) ? 1 : -1); d = new Vector3(x, y, z).normalized; }
-                    else { float h = (s.a > 140 ? s.a - p.a : s.a < -30 ? s.a + p.a : s.a) * Mathf.Deg2Rad, b = (s.b < 0 ? s.b + p.b : s.b - p.b) * Mathf.Deg2Rad; d = new Vector3(outward * Mathf.Sin(b), -Mathf.Cos(b) * Mathf.Cos(h), Mathf.Cos(b) * Mathf.Sin(h)); }
+                    else { float h = (s.a - Mathf.Sign(Bent(s.a, s.b)) * p.a) * Mathf.Deg2Rad, b = (s.b < 0 ? s.b + p.b : s.b - p.b) * Mathf.Deg2Rad; d = new Vector3(outward * Mathf.Sin(b), -Mathf.Cos(b) * Mathf.Cos(h), Mathf.Cos(b) * Mathf.Sin(h)); }
                     turn = Quaternion.FromToRotation(line, trunk * d);
                 }
                 else if (bend > 12) turn = Quaternion.AngleAxis((s.roll > 0 ? -p.roll : p.roll) * outward * Mathf.InverseLerp(12, 25, bend), line);

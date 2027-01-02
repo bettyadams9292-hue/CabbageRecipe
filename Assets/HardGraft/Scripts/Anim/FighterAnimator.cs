@@ -197,6 +197,7 @@ namespace HardGraft.Anim
 
         public AnimOutput Update(double dt, double time, Pose overridePose = null)
         {
+            passed = Clamp(dt, 0.004, 0.05);
             UpdateDrawPos(f);
             if (f.target != null) UpdateDrawPos(f.target);
             // The moment a blow touches them they're still where it found them: it's after that that they go.
@@ -1461,7 +1462,7 @@ namespace HardGraft.Anim
             // Round the side, up from under, down over the top, or straight at them.
             way = Sk.Norm(new D3(-at.x * 0.5, 0, -at.z)); if (round) { double side_ = an == "roundhouse" && d.height == "high" ? 1.0 : 0.65; way = Sk.Norm(way * 0.75 + new D3(from * side_, 0, 0)); } else if (an == "body_shot") way = Sk.Norm(way * 0.85 + new D3(from * 0.5, 0, 0)); else if (an.Contains("uppercut")) way = Sk.Norm(way * 0.95 + new D3(0, -0.28, 0)); else if (an == "overhand" || an == "axe_kick" || an == "hammer" || an == "club") way = Sk.Norm(way * 0.8 + new D3(0, 0.55, 0));
             // A kick into somebody's side has their arm to go through first.
-            at = at + way * (r * k / scale + thick - 0.008 + (an == "roundhouse" && d.height == "mid" ? 0.07 : 0)); return true;
+            at = at + way * (r * k / scale + thick - 0.008 + (an == "roundhouse" && d.height == "mid" ? 0.12 : 0)); return true;
         }
 
         /// <summary>The hips go in behind a blow as far as it takes, and come back after it.</summary>
@@ -1473,6 +1474,29 @@ namespace HardGraft.Anim
             var go = (to - drive) * (fr < mv.startup ? 1 : 1 - Math.Exp(-25 * dt)); double big = Sk.Len(go), can = 3.6 * dt; drive = drive + go * (big > can ? can / big : 1);
         }
 
+        /// <summary>Which way the knee's to point in a kick that comes round, with the foot there: the way the hips face, as near as a hip goes. A leg that's all but straight says nothing of it, and asked for more than a hip does the body stops it short and the kick's late.</summary>
+        D3 Knee(Side side, D3 to, D3 hint, double upper, double lower)
+        {
+            double R0 = Math.PI / 180, last = kneeSeq == f.moveSeq ? kneeWas : 0; double Short(double x) => x - 360 * Math.Round(x / 360);
+            var d = Sk.Norm(to); var u = hint - d * Sk.Dot(hint, d); if (Sk.Len(u) < 1e-3) return hint; u = Sk.Norm(u); var v = Sk.Cross(d, u); double best = 1e18, kneeGo = last; const double R = 180 / Math.PI;
+            for (int n = 0; n < 60; n++)
+            {
+                double turn = ((n & 1) == 0 ? n / 2 : -(n + 1) / 2) * 6.0; double c = Math.Cos(turn / R), s = Math.Sin(turn / R); var pole = u * c + v * s;
+                var sol = Sk.SolveLimb(to, pole, upper, lower, 1); var line = Sk.Apply(Sk.Euler(sol.root), new D3(0, -1, 0)); var shin = to - line * upper; double far = Short(turn - last), cost = far * far * 0.004 + Hip(side, line, shin); if (cost < best) { best = cost; kneeGo = turn; }
+            }
+            // Round to there as quick as a knee goes, never all at once.
+            kneeTo = Short(last + Clamp(Short(kneeGo - last), -2400 * passed, 2400 * passed)); return u * Math.Cos(kneeTo * R0) + v * Math.Sin(kneeTo * R0);
+        }
+        /// <summary>How far past what a hip does a thigh that lies that way is, with the shin going that way from it: nothing if it isn't (as UmaJoints has it, and a bit to spare).</summary>
+        static double Hip(Side side, D3 line, D3 shin)
+        {
+            const double R = 180 / Math.PI; double outward = side == Side.L ? -1 : 1; var d = new D3(-line.x, line.y, line.z); var k = new D3(-shin.x, shin.y, shin.z); double Over(double x, double lo, double hi) => x < lo ? lo - x : x > hi ? x - hi : 0;
+            double ahead = Math.Atan2(d.z, -d.y) * R; if (ahead < -110) ahead += 360; double apart = Math.Asin(Clamp(d.x * outward, -1, 1)) * R; D3 Flat(D3 p) => p - d * Sk.Dot(p, d);
+            var way = Flat(Sk.Apply(Flesh.FromTo(new D3(0, -1, 0), d), new D3(0, 0, -1))); var inside = Flat(k); double roll = Sk.Len(inside) < 0.03 ? 0 : Math.Atan2(Sk.Dot(d, Sk.Cross(way, inside)), Sk.Dot(way, inside)) * R * outward;
+            double t = Clamp01((Math.Abs(apart) - 35) / 25), top = 135 + 75 * t, low = -25 - 115 * t, a = Over(ahead, low, top); if (a > 0) a = Math.Min(a, ahead > top ? low + 360 - ahead : ahead + 360 - top); double b = Over(apart, -41, 55 + 26 * Clamp01((ahead - 20) / 50)), r = Over(roll, -53, 61); return a * a + b * b + r * r + roll * roll * 0.02;
+        }
+
+        double kneeWas, kneeTo, passed = 1 / 60.0; int kneeSeq = -1;
         static bool Shins(MoveData d) => d.anim == "low_kick" || d.anim == "roundhouse" && d.height == "mid";
 
         /// <summary>For the tests: where the blow that's being thrown was sent, where its wrist or ankle came to, and how far the hips went in and wanted to, in this one's frame.</summary>
@@ -1510,7 +1534,7 @@ namespace HardGraft.Anim
                     joints.Set(tn, Sk.ToEuler(Sk.Mul(Sk.Transpose(hang), Sk.Mul(Flesh.Exp(turn), Sk.Mul(hang, Sk.Euler(joints.J(tn))))))); Now_(); at = Striking();
                 }
                 // A swing wants room: toe to toe there's none between them for an arm to come through, so the hips go back to make it.
-                bool swung = found && (hand || both && an != "shove"); var need = goal - at; var aim = new D3(Clamp(drive.x + need.x, -0.14, 0.14), 0, Clamp(drive.z + need.z, -0.34, 0.3)); if (swung) aim.z = Math.Max(-0.26, Math.Min(aim.z, foeOff - ROOM));
+                bool swung = found && (hand || both && an != "shove"); var need = goal - at; var aim = new D3(Clamp(drive.x + need.x, -0.14, 0.14), 0, Clamp(drive.z + need.z, -0.34, 0.3)); if (swung) aim.z = Math.Max(-0.26, Math.Min(aim.z, foeOff - ROOM - (an == "spin_backfist" ? 0.12 : 0)));
                 driveTo = fr < mv.startup ? aim : driveTo + (aim - driveTo) * 0.3; stepIn = false; if (!(hand && found)) return;
                 // The last of its way the fist's taken on to them, as an arm goes.
                 w = Math.Min(w, Poses.EaseInOut(Clamp01((fr - mv.startup + 5) / 5))); late = true;
@@ -1532,12 +1556,14 @@ namespace HardGraft.Anim
             if (w <= 0.001) return;
             // Too close to catch them with the foot: it's the shin that lands, on a leg that's all but straight, and the foot goes on round.
             if (found && foot && Shins(d)) { double off = Sk.Len(goal - root); if (off < (upper + lower) * 0.94) { shin = Clamp((off / 0.965 - upper) / lower, 0.5, 0.97); end = Sk.Lerp(bend, end, shin); lower *= shin; goal = goal + from * 0.055; at = Striking(); } }
+            if (foot && (an == "low_kick" || an == "roundhouse")) hint = Sk.Lerp(Sk.Norm(hint), new D3(0, 0, 1), Clamp01(w * 4));
             var want = Sk.Lerp(at, goal, w); var send = end; var inv = Sk.Transpose(rootR);
             for (int i = 0; i < 3; i++)
             {
-                send = send + (want - Striking()); var sol = Sk.SolveLimb(Sk.Apply(inv, send - root), hint, upper, lower, hand ? -1 : 1);
+                send = send + (want - Striking()); var to_ = Sk.Apply(inv, send - root); var sol = Sk.SolveLimb(to_, foot && (an == "low_kick" || an == "roundhouse") ? Knee(side, to_, hint, upper, lower) : hint, upper, lower, hand ? -1 : 1);
                 joints.Set(top, sol.root); joints.Set(mid, new D3(sol.hinge, 0, 0)); Now_();
             }
+            if (foot) { kneeWas = kneeTo; kneeSeq = f.moveSeq; }
             Sent = (goal, Striking(), own.p[hand ? 4 + k : 12 + k], drive, driveTo);
         }
 
