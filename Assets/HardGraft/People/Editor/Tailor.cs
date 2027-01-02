@@ -324,7 +324,7 @@ namespace HardGraft.People
         /// Fitted under what's worn over it, between two heights: nowhere wider than the narrowest of them there, less a margin, and (for a
         /// shoe) gone altogether once it's well up inside. Each leg by itself, or the hips all as one. Goes by the real cloth, direction by direction. A shoe's instep, well out in front of the leg, is left be; so is the front of the hips.
         /// </summary>
-        void Within(string[] over, float lo, float hi, float margin, bool legs, float cut)
+        void Within(string[] over, float lo, float hi, float margin, bool legs, float cut, string skin = null)
         {
             const int N = 32; const float H = .012f; int rows = Mathf.CeilToInt((hi - lo) / H) + 1; var used = new HashSet<int>(tri).ToList();
             foreach (int side in legs ? new[] { -1, 1 } : new[] { 0 })
@@ -342,7 +342,14 @@ namespace HardGraft.People
                 foreach (var (v, g) in pts) { int k = Way(v), j = Mathf.Clamp(Mathf.RoundToInt((v.z - lo) / H), 0, rows - 1); hem[g, k] = Mathf.Min(hem[g, k], v.z); r[g, k, j] = Mathf.Min(r[g, k, j], Out(v)); }
                 float One(int g, int k) { float h = hem[g, k]; return h > 8 ? Mathf.Min(hem[g, (k + 1) % N], hem[g, (k + N - 1) % N]) : h; } float Hem(int k) { float most = lo; for (int g = 0; g < over.Length; g++) { float h = One(g, k); if (h < 8) most = Mathf.Max(most, h); } return most; }
                 float R(int g, int k, float z) { float least = 9; for (int dk = -1; dk <= 1; dk++) for (int dj = -1; dj <= 1; dj++) { int j = Mathf.RoundToInt((z - lo) / H) + dj; if (j >= 0 && j < rows) least = Mathf.Min(least, r[g, (k + dk + N) % N, j]); } return least; }
-                foreach (int i in used) for (int g = 0; g < over.Length; g++) { var v = p[i]; if (!Mine(v) || v.z < lo || v.z > hi) continue; int k = Way(v); float h = One(g, k); if (h > 8) continue; float z = Mathf.Max(v.z, h), most = R(g, k, z) - margin, now = Out(v); if (most > 8 || most < .01f || now <= most) continue; float c = Mathf.SmoothStep(0, 1, (v.z - (h - .012f)) / .016f); c *= legs ? 1 - Mathf.SmoothStep(0, 1, (now - most - .018f - .016f * Mathf.Clamp01((mid.y - v.y) / Mathf.Max(now, .01f)) /* further in at the front, where the laces are */) / .03f) : Mathf.SmoothStep(0, 1, (v.y - mid.y) / .04f); if (c <= 0) continue; float s = Mathf.Lerp(now, most, c) / now; p[i] = new Vector3(mid.x + (v.x - mid.x) * s, mid.y + (v.y - mid.y) * s, v.z); }
+                // Nor any further in than the foot it goes on: the skin would be out through the shoe.
+                const int M = 64; const float L = .004f; var foot = new float[M, Mathf.CeilToInt((hi - lo) / L) + 1]; int Turn(Vector3 v) => ((int)Mathf.Floor((Mathf.Atan2(v.x - mid.x, -(v.y - mid.y)) / (2 * Mathf.PI) + 1) * M)) % M; int High(float z) => Mathf.Clamp(Mathf.RoundToInt((z - lo) / L), 0, foot.GetLength(1) - 1);
+                if (skin != null)
+                {
+                    var m = ClothesMaker.Find<SlotDataAsset>(skin).meshData; var q = m.submeshes[0].GetBaseTriangles();
+                    for (int i = 0; i < q.Length; i += 3) { Vector3 x = m.vertices[q[i]], y = m.vertices[q[i + 1]], z = m.vertices[q[i + 2]]; if (!Mine((x + y + z) / 3) || Mathf.Min(x.z, y.z, z.z) > hi || Mathf.Max(x.z, y.z, z.z) < lo) continue; for (int b = 0; b <= 6; b++) for (int c = 0; b + c <= 6; c++) { var v = (x * b + y * c + z * (6 - b - c)) / 6; if (v.z >= lo && v.z <= hi) foot[Turn(v), High(v.z)] = Mathf.Max(foot[Turn(v), High(v.z)], Out(v)); } }
+                }
+                foreach (int i in used) for (int g = 0; g < over.Length; g++) { var v = p[i]; if (!Mine(v) || v.z < lo || v.z > hi) continue; int k = Way(v); float h = One(g, k); if (h > 8) continue; float z = Mathf.Max(v.z, h), most = R(g, k, z) - margin, now = Out(v); if (skin != null && foot[Turn(v), High(v.z)] > 0) most = Mathf.Max(most, foot[Turn(v), High(v.z)] + .002f); if (most > 8 || most < .01f || now <= most) continue; float c = Mathf.SmoothStep(0, 1, (v.z - (h - .012f)) / .016f); c *= legs ? 1 - Mathf.SmoothStep(0, 1, (now - most - .018f - .016f * Mathf.Clamp01((mid.y - v.y) / Mathf.Max(now, .01f)) /* further in at the front, where the laces are */) / .03f) : Mathf.SmoothStep(0, 1, (v.y - mid.y) / .04f); if (c <= 0) continue; float s = Mathf.Lerp(now, most, c) / now; p[i] = new Vector3(mid.x + (v.x - mid.x) * s, mid.y + (v.y - mid.y) * s, v.z); }
                 if (cut > 0) { var c0 = Enumerable.Range(0, N).Select(Hem).ToArray(); Cut(v => { if (!Mine(v) || v.z < lo) return -1; float a = (Mathf.Atan2(v.x - mid.x, -(v.y - mid.y)) / (2 * Mathf.PI) + 1) * N - .5f; int k = (int)Mathf.Floor(a); float inside = 9; for (int g = 0; g < over.Length; g++) inside = Mathf.Min(inside, R(g, k % N, Mathf.Max(v.z, One(g, k % N) > 8 ? v.z : One(g, k % N)))); return Mathf.Min(v.z - Mathf.Lerp(c0[k % N], c0[(k + 1) % N], a - k) - cut, inside > 8 ? 1 : inside + .010f - Out(v)); }); used = new HashSet<int>(tri).ToList(); }
             }
             Normals(v => v.z > lo && v.z < hi);
@@ -401,11 +408,12 @@ namespace HardGraft.People
             ("hg_hair_thinning", "Hair_VeryShort_slot", false, s => s.Thin(c => Back(c, -.034f, .012f, .8f) * (c.z > 1.93f ? .6f : 1))),
             ("hg_hair_horseshoe", "Hair_VeryShort_slot", false, s => s.Thin(c => { float top = Mathf.Lerp(1.902f, 1.918f, Up(.06f, .12f, c.y)); return Up(top + .012f, top - .008f, c.z) * Up(-.034f, -.02f, c.y); })),
             ("hg_cut_open", "male_sportpants_alt_black_slot", false, s => s.Open(.36f, .045f)),
-            // Jeans are cut from scratch (Source~/clothes/pattern.py, sewn in by CutMaker); these only make the slots for it to fill.
+            // Jeans and chinos are cut from scratch (Source~/clothes/pattern.py, sewn in by CutMaker); these only make the slots for it to fill.
             ("hg_cut_jeans", "male_sportpants_alt_black_slot", false, s => s.Open(.36f, .045f)), ("hg_cut_jeans_f", "sportwear_pants_granit_slot", true, s => { }),
+            ("hg_cut_chinos", "male_sportpants_alt_black_slot", false, s => s.Open(.36f, .045f)), ("hg_cut_chinos_f", "sportwear_pants_granit_slot", true, s => { }),
             // Shoes as they are under a trouser leg, and shorts as they are under a jacket: drawn in where they're covered.
-            ("hg_cut_shoe_in", "male_shoe_low_white.001_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_shoe_in_f", "shoe_low_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f)),
-            ("hg_cut_boot_in", "male_shoes_tall_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_boot_in_f", "shoes_tall_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f)),
+            ("hg_cut_shoe_in", "male_shoe_low_white.001_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_shoe_in_f", "shoe_low_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f, "UMA30_Body_UDIM1004_slot")),
+            ("hg_cut_boot_in", "male_shoes_tall_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_boot_in_f", "shoes_tall_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f, "UMA30_Body_UDIM1004_slot")),
             ("hg_cut_shorts", "male_shorts_white_slot", false, s => { s.Within(TOPS, .80f, 1.16f, .006f, false, 0); s.Proud(.0065f); }),
         };
         // ------------------------------------------------------------------ hair

@@ -55,7 +55,7 @@ def behind(pts, k, by):
     return pts
 def few(r, n, rng): return (r[0]+r[2]*rng.integers(n)/n, r[1], r[2]/n, r[3])                 # a slice of a lock: single hairs, not a brushful
 class Cut:
-    ear = False
+    ear = False; edge = None
     def __init__(s): s.p, s.n, s.t, s.uv, s.c, s.f = [], [], [], [], [], []
     def card(s, pts, wide, rect, lock, depth, loose, rng, twist=0., cup=0., flip=None, round_=.55):
         """A ribbon down those points. It lies flat to the head, and its light comes as much from the roundness of the head as from its own face."""
@@ -69,9 +69,14 @@ class Cut:
             if own.dot(nn) < 0: own = -own
             g = L[i]/L[-1]; w = wide(g) if callable(wide) else wide
             for c in range(cols):
-                x = c/(cols-1)-.5; q2 = p+side*w*x-own*cup*(4*x*x)*w; s.p.append(q2); nr = (own*(1-round_)+nn*round_+side*x*.9).normalized(); s.n.append(nr); s.t.append(along); s.uv.append((u0+du*((x+.5) if not flip else (.5-x))*.98+du*.01, v0+dv*(.004+.992*g))); s.c.append((g, lock, depth, loose))
+                x = c/(cols-1)-.5; q2 = s.back(p+side*w*x-own*cup*(4*x*x)*w, lock) if s.edge and g < .35 else p+side*w*x-own*cup*(4*x*x)*w; s.p.append(q2); nr = (own*(1-round_)+nn*round_+side*x*.9).normalized(); s.n.append(nr); s.t.append(along); s.uv.append((u0+du*((x+.5) if not flip else (.5-x))*.98+du*.01, v0+dv*(.004+.992*g))); s.c.append((g, lock, depth, loose))
         for i in range(k-1):
             for c in range(cols-1): a = start+i*cols+c; s.f += [(a, a+1, a+cols), (a+1, a+cols+1, a+cols)]
+    def back(s, q, lock):
+        """The sides of a lock as well as its middle stay behind the hairline: a side hanging over it was a square step."""
+        b = abs(bearing(q)); short = (.0004+.0022*((lock*7.3) % 1)-(q.z-line(s.edge, b)))*(1-smooth(34, 50, b))
+        if short <= 0 or over(q)[0] > .012: return q
+        high = max(.0006, min(.005, over(q)[0])); _, on, n = over(q+Vector((0, short*2.2, short*.9))); return on+n*high
     def write(s, path):
         with open(path, 'wb') as f:
             f.write(struct.pack('<ii', len(s.p), len(s.f)*3))
@@ -155,7 +160,7 @@ def even(pts, body, times=3):
     return pts
 def woman(rng):
     """Long, parted a little off the middle, past the shoulder, with a loose wave in it: most of it down her back, the front of it forward."""
-    o = Cut(); K = 'woman'; part = .014; o.ear = True
+    o = Cut(); K = 'woman'; part = .014; o.ear = True; o.edge = K
     for layer, (count, wide, rects, lift, depth, lo, hi) in enumerate([(146, .030, LONG[0:2], .06, .1, .36, .43), (146, .023, LONG[1:3], .16, .45, .39, .48), (140, .018, LONG[2:5], .22, .8, .40, .50), (56, .010, LONG[3:6], .26, 1., .34, .50)]):
         def way(p, n, layer=layer, aim=(0, 0, 1)):
             s = 1 if p.x > part else -1; near = smooth(.0, .05, abs(p.x-part)); high = smooth(1.86, 1.95, p.z); w = Vector((s*1.0*high*(1-smooth(.045, .085, abs(p.x))), .55*high+.06, -1.15*(1-high)-.45*near-.9*smooth(.05, .085, abs(p.x))))
@@ -171,29 +176,29 @@ def woman(rng):
         for (p, n, b, up), k in zip(rs, g):
             L = rng.uniform(lo, hi)-max(0, (1.93-p.z))*.95; rows = 16
             s = 1 if p.x > part else -1; fore = abs(b) < 74 and (k*.37) % 1 < .8; aim = (s*(.088+.03*((k*.618) % 1)), -.085, 1) if fore else (max(-.15, min(.15, math.sin(math.radians(min(abs(b), 180)))*s*.19*(.25+.75*((k*.618) % 1))+s*.01)), .175, 1)
-            pts = comb(p, n, max(.16, L), rows, lambda q, nn, aim=aim: way(q, nn, aim=aim), (lift+.10*(1-smooth(.03, .07, abs(p.x-part)))*(layer < 2))*(1-.75*smooth(1.945, 1.965, p.z)), .32, .06, rng, 0, .0042+.0042*layer, lambda q, layer=layer: torso(ear(q, .0042*layer)))
+            pts = comb(p, n, max(.16, L), rows, lambda q, nn, aim=aim: way(q, nn, aim=aim), (lift+.10*(1-smooth(.03, .07, abs(p.x-part)))*(layer < 2))*(1-.75*smooth(1.945, 1.965, p.z)), .32, .06, rng, 0, .0042+.0042*layer, lambda q, layer=layer: torso(ear(q, .0020*layer)))
             for i, q in enumerate(pts):                                                  # the wave, more of it lower down
                 t = i/(rows-1); m = .0085*am[k]*smooth(.3, .85, t); out_ = q-Vector((0, .04, q.z)); out_ = out_.normalized() if out_.length > 1e-4 else Vector((0, 1, 0)); side = Vector((-out_.y, out_.x, 0)); pts[i] = torso(q+side*math.sin(ph[k]+t*11)*m+out_*(math.cos(ph[k]*1.3+t*11)*.5+.5)*m)
-            even(pts, lambda q, layer=layer: torso(ear(q, .0042*layer)));
-            if layer > 1: even(pts, lambda q: torso(q), 4)                               # the top ones fall past the ear, they don't turn a corner on it
-            near = 1-smooth(.010, .026, up) if abs(b) < 84 else 0
-            o.card(pts, lambda t, w=wide*rng.uniform(.85, 1.15), near=near: w*(1-near*.72*(1-smooth(0, .16, t)))*(.7+.5*math.sin(min(1, t*1.25)*math.pi*.5))*(1-.60*smooth(.78, 1, t)), rects[rng.integers(len(rects))], (k*.618+.07*rng.random()) % 1, depth, t_loose(layer), rng, rng.normal(0, .2), .10 if layer in (1, 2) else 0, round_=.5)
+            even(pts, lambda q, layer=layer: torso(ear(q, .0020*layer)));
+            if layer > 1: even(pts, lambda q: torso(q), 6)                               # the top ones fall past the ear, they don't turn a corner on it
+            near = 1-smooth(.010, .026, up) if abs(b) < 84 else 0; snug = .72+.20*(1-smooth(36, 52, abs(b)))
+            o.card(pts, lambda t, w=wide*rng.uniform(.85, 1.15), near=near, snug=snug: w*(1-near*snug*(1-smooth(0, .16, t)))*(.7+.5*math.sin(min(1, t*1.25)*math.pi*.5))*(1-.60*smooth(.78, 1, t)), rects[rng.integers(len(rects))], (k*.618+.07*rng.random()) % 1, depth, t_loose(layer), rng, rng.normal(0, .2), .10 if layer in (1, 2) else 0, round_=.5)
     # Flat against the scalp down both sides of the parting, edge to edge, so there's hair and not skin between the locks laid over them.
     for s in (1, -1):
         for i in range(34):
-            y = -.066+.158*(i+.5)/34; h = HEAD.ray_cast(Vector((part-s*(.0026+.0006*rng.random()), y, 2.2)), Vector((0, 0, -1)))
+            y = -.066+.158*(i+.5)/34; h = HEAD.ray_cast(Vector((part-s*(.0024+.0003*rng.random()), y, 2.2)), Vector((0, 0, -1)))
             if h[0] is None or h[0].z-line(K, bearing(h[0])) < .0015: continue
             n = h[1] if h[1].z > 0 else -h[1]
             def flat_(q, nn, s=s): off = abs(q.x-part); w = Vector((s*(1-.7*smooth(.045, .080, off)), .30*(1-.7*smooth(.035, .070, off)), -.25-9*max(0, off-.035))); return (w-nn*w.dot(nn)).normalized()
             o.card(comb(h[0], n, rng.uniform(.060, .085), 6, flat_, 0, .6, .02, rng, .01, .0009), lambda t: .0082*(1-.5*smooth(.6, 1, t)), LONG[0], rng.random(), .35, .05, rng, round_=.8)
     for s in (1, -1):
         for i in range(44):
-            y = -.062+.150*(i+rng.random()*.6)/44; h = HEAD.ray_cast(Vector((part-s*(.0045+.003*rng.random()), y, 2.2)), Vector((0, 0, -1)))
+            y = -.062+.150*(i+rng.random()*.6)/44; h = HEAD.ray_cast(Vector((part-s*(.0040+.0012*rng.random()), y, 2.2)), Vector((0, 0, -1)))
             if h[0] is None or h[0].z-line(K, bearing(h[0])) < .002: continue
             n = h[1] if h[1].z > 0 else -h[1]
             def over_(q, nn, s=s): off = abs(q.x-part); w = Vector((s*(1-.8*smooth(.045, .080, off)), (.30+.25*(y > .03))*(1-.7*smooth(.035, .070, off)), -.25-9*max(0, off-.035))); return (w-nn*w.dot(nn)).normalized()
             pts = comb(h[0], n, rng.uniform(.10, .17), 8, over_, .10, .5, .02, rng, .03, .0022+.0015*(i % 3))
-            o.card(behind(pts, K, .0004+.0035*rng.random()) if i < 16 else pts, (lambda t: .0125*(.35+.65*smooth(0, .35, t))*(1-.75*smooth(.45, 1, t))) if i > 6 else (lambda t: .006*(1-.6*smooth(.5, 1, t))), LONG[rng.integers(0, 3)] if i > 6 else few(LONG[rng.integers(3, 5)], 2, rng), rng.random(), .55, .1, rng, round_=.8)
+            o.card(behind(pts, K, .0004+.0035*rng.random()) if i < 16 else pts, (lambda t: .0125*(.35+.65*smooth(0, .35, t))*(1-.75*smooth(.45, 1, t))) if i > 6 else (lambda t: .006*(.15+.85*smooth(0, .25, t))*(1-.6*smooth(.5, 1, t))), LONG[rng.integers(0, 3)] if i > 6 else few(LONG[rng.integers(3, 5)], 2, rng), rng.random(), .55, .1, rng, round_=.8)
     # Round the crown, where the parting runs out and it starts to fall every way.
     for i in range(38):
         a = math.radians(-82+164*(i+.5*rng.random())/38)                          # to the back and sides only: forward of that it crossed the locks coming down from the parting
@@ -203,11 +208,11 @@ def woman(rng):
         def fan(q, nn, go_=go_): w = go_+Vector((0, .15, -.25-9*max(0, 1.955-q.z))); return (w-nn*w.dot(nn)).normalized()
         pts = even(comb(h[0], n, rng.uniform(.13, .19), 9, fan, .12, .5, .02, rng, .02, .0030+.0016*(i % 3)), lambda q: q, 2); o.card(pts, lambda t: .017*(.4+.6*smooth(0, .3, t))*(1-.8*smooth(.5, 1, t)), LONG[rng.integers(0, 3)], rng.random(), .6, .15, rng, round_=.8)
     # Short ones at the forehead and temples, and either side of the parting.
-    rs = [r for r in roots(K, 130, rng, lambda p, b, up: 1. if (abs(b) < 80 and up < .010) else 0., .003)]
-    fine = roots(K, 620, rng, lambda p, b, up: (1. if abs(p.x-part) < .035 else .6) if (abs(b) < 72 and up < .010) else 0., .0012)                                  # finer and shorter still across the front, so it isn't one cut edge
+    rs = [r for r in roots(K, 130, rng, lambda p, b, up: 1. if (abs(b) < 58 and up < .010) else 0., .003)]
+    fine = roots(K, 760, rng, lambda p, b, up: (1. if abs(p.x-part) < .035 else .6*(1-smooth(46, 62, abs(b)))) if (abs(b) < 62 and up < .010) else 0., .0012)                                  # finer and shorter still across the front, so it isn't one cut edge
     def back_(q, nn): w = Vector((.9*(1 if q.x > part else -1)*(.4+.6*smooth(0, .05, abs(q.x-part))), .8, .15)); return (w-nn*w.dot(nn)).normalized()
-    for p, n, b, up in fine: pts = comb(p, n, rng.uniform(.020, .046), 4, back_, .30, .45, .03, rng, .10, .0016+.0026*rng.random()); o.card(pts, rng.uniform(.0034, .0060), few(LONG[rng.integers(1, 5)], 4, rng), rng.random(), .6, .5, rng)   # solid at the root, or the edge is bare
-    for p, n, b, up in rs[:130]: pts = comb(p, n, rng.uniform(.03, .065), 4, way, .22, .3, .05, rng, .05, .0025); o.card(pts, rng.uniform(.005, .008), few(LONG[rng.integers(2, 5)], 3, rng), rng.random(), .55, .7, rng)
+    for p, n, b, up in fine: pts = comb(p, n, rng.uniform(.020, .046), 4, back_, .30, .45, .03, rng, .10, .0016+.0026*rng.random()); w_ = rng.uniform(.0036, .0062); o.card(pts, lambda t, w_=w_: w_*(.12+.88*smooth(0, .3, t)), few(LONG[rng.integers(1, 5)], 4, rng), rng.random(), .6, .5, rng)   # solid at the root, or the edge is bare
+    for p, n, b, up in rs[:130]: pts = comb(p, n, rng.uniform(.03, .065), 4, way, .22, .3, .05, rng, .05, .0025); w_ = rng.uniform(.005, .008); o.card(pts, lambda t, w_=w_: w_*(.12+.88*smooth(0, .3, t)), few(LONG[rng.integers(2, 5)], 3, rng), rng.random(), .55, .7, rng)
     return o
 def brows(line_, thick, count, long_):
     """Both brows: fine hairs along the ridge, standing up at the inner end, lying outwards and a little down towards the tail."""
@@ -241,7 +246,7 @@ def scalp(name, K, close):
             U = w0*up[tri[0]]+w1*up[tri[1]]+w2*up[tri[2]]; B = np.abs(w0*b[tri[0]]+w1*b[tri[1]]+w2*b[tri[2]]) if np.ptp(b[tri]) < 180 else np.full(x.shape, 180.)
             J = .0011*np.sin(B*.31+.7)+.0008*np.sin(B*.83+2.1)                 # nobody's hairline is a ruled line
             d = smooth(-.002, .010, U) if close else smooth(-.0025, .0085, U+J)
-            if not close: X = w0*v[tri[0], 0]+w1*v[tri[1], 0]+w2*v[tri[2], 0]; Y = w0*v[tri[0], 1]+w1*v[tri[1], 1]+w2*v[tri[2], 1]; d = d*(1-.88*(1-smooth(.0005, .0026, np.abs(X-.014)))*(1-smooth(.06, .09, Y)))
+            if not close: X = w0*v[tri[0], 0]+w1*v[tri[1], 0]+w2*v[tri[2], 0]; Y = w0*v[tri[0], 1]+w1*v[tri[1], 1]+w2*v[tri[2], 1]; d = d*(1-.62*(1-smooth(.0005, .0026, np.abs(X-.014)))*(1-smooth(.06, .09, Y)))
             if close: d = smooth(-.003, .010, U+J)*(1-smooth(44, 62, B))+smooth(44, 62, B)*(.42*smooth(-.006, .020, U+J*2)+.58*smooth(.004, .052, U))
             g[y0:y1+1, x0:x1+1][m] = d[m]
         if not close: rg = np.random.default_rng(3); n = rg.random((R, R)).astype(np.float32); n = (n+np.roll(n, 1, 0)+np.roll(n, 2, 0))/3; n = (n-n.min())/np.ptp(n); k = 1-(1-g)**2.4; g = np.clip(k+(g > .004)*(n-.42)*2.6*np.sqrt(k*(1.02-k)), 0, 1)

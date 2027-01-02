@@ -115,13 +115,13 @@ namespace HardGraft.People
             if (a.body != "female" && a.hairLoss > 0.2 && !longer) return a.hairLoss > 0.72 ? "hg_hair_horseshoe" : a.hairLoss > 0.45 ? "hg_hair_thinning" : hat ? "Hair_VeryShort_Recipe" : "hg_hair_receding";
             return hat && !longer ? "Hair_VeryShort_Recipe" : Of(Hair, a.hair, null);
         }
-        /// <summary>Everyone has their own brows, by the shape of their face; an old man's grow out bushy.</summary>
+        /// <summary>Everyone has their own brows, by the shape of their face; the same ones at any age: UMA's bushy ones sat on an old man like felt.</summary>
         static string Brow(Appearance a)
         {
             var f = a.face ?? new FaceShape(); double k = f.brow * 3.7 + f.nose * 5.1 + f.jaw * 2.3; int n = Mathf.Abs((int)(k * 7)) % 4;
             // UMA's arched and bushy shapes scowl, so nobody's given them.
             if (a.body == "female") return "hg_brow_hers";
-            return a.Years > 58 ? (n < 2 ? "Eyebrows_Average_Bushy" : "Eyebrows_Thin_Bushy") : n == 0 ? "hg_brow_his" : n == 1 ? (a.Years > 40 ? "Eyebrows_Thin_Bushy" : "Eyebrows_Thin_Average") : n == 2 ? "Eyebrows_Thin_Average" : "hg_brow_his";
+            return n == 1 || n == 2 ? "Eyebrows_Thin_Average" : "hg_brow_his";
         }
         /// <summary>Hair that shows below a hat; the rest is flattened under it.</summary>
         static readonly HashSet<string> Long = new HashSet<string> { "ponytail", "long", "bob" };

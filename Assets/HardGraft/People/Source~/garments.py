@@ -1,8 +1,8 @@
 # What each garment is made of. Read by details.py, which has the tools. The uniforms are Brack's own: no real force,
 # service or firm's badge or name is on any of them, only the plain words you'd read on anybody's.
 CUTS = {k: ['hg_cut_'+k, 'hg_cut_'+k+'_f'] for k in ('low', 'crew', 'collar', 'short', 'armour', 'tabard', 'tall', 'hood')}
-FEMALE = {v[1] for v in CUTS.values()} | {'hg_cut_jeans_f', 'hg_jacket_f', 'hg_tshirt_f', 'hg_hoodie_f_1', 'hg_jumper_f', 'hg_vest_f', 'hg_joggers_f', 'hg_leggings', 'hg_shorts_f'}
-LEGS = {'hg_cut_jeans', 'hg_cut_jeans_f', 'hg_chinos', 'hg_cut_open', 'hg_joggers', 'hg_trackies', 'hg_joggers_f', 'hg_leggings', 'hg_shorts', 'hg_shorts_f'}
+FEMALE = {v[1] for v in CUTS.values()} | {'hg_cut_jeans_f', 'hg_cut_chinos_f', 'hg_jacket_f', 'hg_tshirt_f', 'hg_hoodie_f_1', 'hg_jumper_f', 'hg_vest_f', 'hg_joggers_f', 'hg_leggings', 'hg_shorts_f'}
+LEGS = {'hg_cut_jeans', 'hg_cut_jeans_f', 'hg_cut_chinos', 'hg_cut_chinos_f', 'hg_chinos', 'hg_cut_open', 'hg_joggers', 'hg_trackies', 'hg_joggers_f', 'hg_leggings', 'hg_shorts', 'hg_shorts_f'}
 JK, TS, HD, VS = ['hg_jacket', 'hg_jacket_f'], ['hg_tshirt', 'hg_tshirt_f'], ['hg_hoodie', 'hg_hoodie_f_1'], ['hg_vest', 'hg_vest_f']
 ORANGE_THREAD = (.72, .46, .18)
 def T(p): return ~p.c.arm
@@ -174,7 +174,7 @@ GARMENTS = [
  ('jumper', 'wool', CUTS['crew'], jumper), ('quarter_zip', 'fleece', CUTS['low'], quarter_zip),
  ('hoodie', 'fleece', CUTS['hood'], hoodie), ('tshirt', 'jersey', TS, tshirt), ('polo', 'pique', CUTS['short'], polo), ('football', 'pique', TS, football), ('police_top', 'pique', TS, police_top), ('medic_shirt', 'twill', CUTS['short'], medic_shirt), ('post_polo', 'pique', CUTS['short'], post_polo), ('courier_polo', 'pique', CUTS['short'], courier_polo), ('bus_shirt', 'jersey', CUTS['short'], bus_shirt),
  ('police_vest', 'nylon', CUTS['armour'], police_vest), ('guard_vest', 'nylon', CUTS['armour'], guard_vest), ('hivis_vest', 'shell', CUTS['tabard'], hivis_vest),
- ('jeans', 'denim', ['hg_cut_jeans', 'hg_cut_jeans_f'], jeans), ('chinos', 'twill', ['hg_cut_open', 'hg_joggers_f'], chinos), ('cargos', 'twill', ['hg_cut_open', 'hg_joggers_f'], cargos), ('workbottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], workbottoms), ('fire_bottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], fire_bottoms),
+ ('jeans', 'denim', ['hg_cut_jeans', 'hg_cut_jeans_f'], jeans), ('chinos', 'twill', ['hg_cut_chinos', 'hg_cut_chinos_f'], chinos), ('cargos', 'twill', ['hg_cut_open', 'hg_joggers_f'], cargos), ('workbottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], workbottoms), ('fire_bottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], fire_bottoms),
  ('trackies', 'shell', ['hg_trackies', 'hg_joggers_f'], trackies), ('joggers', 'fleece', ['hg_joggers', 'hg_joggers_f'], joggers), ('leggings', 'jersey', ['hg_leggings'], leggings),
  ('shorts', 'nylon', ['hg_shorts', 'hg_shorts_f'], shorts), ('cargo_shorts', 'twill', ['hg_shorts', 'hg_shorts_f'], cargo_shorts), ('denim_shorts', 'denim', ['hg_shorts', 'hg_shorts_f'], denim_shorts),
 ]

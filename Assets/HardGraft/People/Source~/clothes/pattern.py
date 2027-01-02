@@ -10,7 +10,9 @@ CUT = {
  'jumper': dict(who='man', kind='top', ease=.009, hem=1.000, cuff=.014, neck=(1.690, 1.625), loose=(.006, .009), slack=.006, under='hg_cut_open_slot', wrist=.005, grip=(.055, .055), stiff=4, heavy=.32, faces=4800),
  'jumper_f': dict(who='base', kind='top', ease=.009, hem=1.000, cuff=.014, neck=(1.685, 1.612), loose=(.006, .009), slack=.006, under='tights_gray_slot', wrist=.005, grip=(.055, .055), stiff=4, heavy=.32, faces=4600),
  'jeans': dict(who='man', kind='legs', ease=.011, top=1.165, ankle=.170, hem=.040, leg=.066, straight=.9, loose=(.022, .013), spare=.002, grip=(.04, 0), stiff=20, heavy=.5, faces=4600),
- 'jeans_f': dict(who='base', kind='legs', ease=.007, top=1.190, ankle=.170, hem=.034, leg=.058, straight=.8, loose=(.010, .005), spare=.0, grip=(.04, 0), stiff=18, heavy=.45, faces=4600)}[name]
+ 'jeans_f': dict(who='base', kind='legs', ease=.007, top=1.190, ankle=.170, hem=.034, leg=.058, straight=.8, loose=(.010, .005), spare=.0, grip=(.04, 0), stiff=18, heavy=.45, faces=4600),
+ 'chinos': dict(who='man', kind='legs', ease=.010, top=1.165, ankle=.170, hem=.046, leg=.066, straight=.78, loose=(.018, .010), spare=.002, grip=(.04, 0), stiff=14, heavy=.42, faces=4600, fold=.72, seed=23),
+ 'chinos_f': dict(who='base', kind='legs', ease=.007, top=1.190, ankle=.170, hem=.042, leg=.058, straight=.68, loose=(.009, .004), spare=.0, grip=(.04, 0), stiff=13, heavy=.38, faces=4600, fold=.72, seed=29)}[name]
 def say(*a): print('>>', *a, f'{time.time()-t0:.0f}s', flush=True)
 def read(n):
     v, f, w, b = [], [], [], {}
@@ -173,7 +175,7 @@ if top:
 # Trousers fall straight from wherever the leg's widest to the next place it touches, and on to a hem as wide as it's cut: they don't follow the calf.
 if not top:
     skin_ = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(t) for t in F]); A_, NZ = 48, 96; z1_, z0_ = .90, CUT['hem']; zs = np.linspace(z0_, z1_, NZ); kz = (NZ-1)/(z1_-z0_); ht = np.array([v.normal[:] for v in me.vertices])
-    rg = np.random.default_rng(7 if CUT['who'] == 'man' else 11); FOLDS = {1: [], -1: []} # angle round the leg (0 in front), height, slope, how far round, how thick, how deep
+    rg = np.random.default_rng(CUT.get('seed', 7 if CUT['who'] == 'man' else 11)); FOLDS = {1: [], -1: []} # angle round the leg (0 in front), height, slope, how far round, how thick, how deep
     for sg in (1, -1):
         for _ in range(7): FOLDS[sg].append((math.pi+rg.normal(0, .55), .61+rg.uniform(-.085, .085), rg.choice((-1, 1))*rg.uniform(.015, .05), rg.uniform(.45, .9), rg.uniform(.011, .017), rg.uniform(.0025, .0048)))
         for _ in range(9): FOLDS[sg].append((rg.normal(0, 1.1), rg.uniform(.085, .25), rg.choice((-1, 1))*rg.uniform(.010, .045), rg.uniform(.5, 1.1), rg.uniform(.011, .017), rg.uniform(.0025, .0052)))
@@ -198,7 +200,7 @@ if not top:
             x, y, z = P[i]; c_ = ax_(z); o = P[i][:2]-c_; r_ = math.hypot(*o); th = math.atan2(o[0]*sg, -o[1]); af = (th/math.tau+.5)*A_-.5; a0 = int(math.floor(af)); fa = af-a0; kf = min(NZ-1.001, max(0, (z-z0_)*kz)); k0 = int(kf); fk = kf-k0
             R = sum(want[(a0+da) % A_, k0+dk]*(fa if da else 1-fa)*(fk if dk else 1-fk) for da in (0, 1) for dk in (0, 1)); w = 1-smooth_(.78, z1_, z); R = r_+(R-r_)*w
             for ta, zf, tilt, half, thick, deep in FOLDS[sg]:
-                dt = (th-ta+math.pi)%math.tau-math.pi; R += deep*math.exp(-(dt/half)**2)*math.exp(-((z-zf-tilt*dt)/thick)**2)*w*smooth_(z0_, z0_+.03, z)
+                dt = (th-ta+math.pi)%math.tau-math.pi; R += deep*CUT.get('fold', 1)*math.exp(-(dt/half)**2)*math.exp(-((z-zf-tilt*dt)/thick)**2)*w*smooth_(z0_, z0_+.03, z)
             lim = (abs(c_[0])-.004)/max(.05, -o[0]*sg/max(r_, 1e-6)) if o[0]*sg < 0 else 9; R = min(R, lim); P[i][:2] = c_+o*(R/max(r_, 1e-6)); P[i][2] += .030*(.5+.5*math.cos(th))**3*(1-smooth_(z0_, .20, z)) # and shorter there, by what the instep takes up
     for i in range(len(P)): # close at the waist, so a shirt goes over it
         k_ = smooth_(1.06, 1.13, P[i][2])
@@ -284,7 +286,7 @@ me.update(); Q = np.array([v.co for v in me.vertices]); mv = np.sqrt(((Q-before)
 bpy.data.objects.remove(body, do_unlink=True); bpy.ops.outliner.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name+'.blend'))
 
 # 7. a turned-in hem wherever there's an edge to see, and out to a file Unity can sew up
-FILE = {'hoodie': 'hg_cut_hood', 'jumper': 'hg_cut_crew', 'jumper_f': 'hg_cut_crew_f', 'jeans': 'hg_cut_jeans', 'jeans_f': 'hg_cut_jeans_f'}[name]; DONOR = {'hoodie': 'hg_cut_hood_slot', 'jumper': 'hg_cut_crew_slot', 'jumper_f': 'hg_cut_crew_f_slot'}.get(name)
+FILE = {'hoodie': 'hg_cut_hood', 'jumper': 'hg_cut_crew', 'jumper_f': 'hg_cut_crew_f', 'jeans': 'hg_cut_jeans', 'jeans_f': 'hg_cut_jeans_f', 'chinos': 'hg_cut_chinos', 'chinos_f': 'hg_cut_chinos_f'}[name]; DONOR = {'hoodie': 'hg_cut_hood_slot', 'jumper': 'hg_cut_crew_slot', 'jumper_f': 'hg_cut_crew_f_slot'}.get(name)
 m = bmesh.new(); m.from_mesh(me); m.normal_update(); uvl = m.loops.layers.uv.active
 inward = {} # which way is up the cloth, and which way is out of it, as they were at the edge itself
 for deep_, back_ in ((.0005, .0022), (.014, .0010)): # over the edge, then up inside

@@ -255,7 +255,7 @@ def pockets(p, kind='slit', z=1.09, **k):
     c = p.c; g = ~c.arm & c.front
     for q in (-1, 1): p.slit(np.where(g, c.u*q-.125, 9), c.z-z, -.32 if q else 0, .15, g, **k)
 def pants(p, kind, thread=None, fly=True, waist='band'):
-    c = p.c; z1 = c.hi[2]; g = np.ones((R, R), bool); crotch = .955 if c.name == 'hg_cut_jeans' else .84 if not c.f else .97
+    c = p.c; z1 = c.hi[2]; g = np.ones((R, R), bool); crotch = .955 if c.name in ('hg_cut_jeans', 'hg_cut_chinos') else .84 if not c.f else .97
     p.seam(np.where(c.z < z1-.05, c.la*c.rad, 9), c.z, None, thread, kind == 'jeans')
     p.seam(np.where((c.z < crotch) & (np.abs(c.la) > 1.6), (np.pi-np.abs(c.la))*c.rad, 9), c.z, None, thread)
     p.seam(np.where(c.z > crotch-.01, c.x, 9), c.z, (c.z < z1-.045), thread, kind == 'jeans')
@@ -271,7 +271,7 @@ def pants(p, kind, thread=None, fly=True, waist='band'):
     return z1, crotch
 
 def J(cut, weave, fn, nm, **k): return dict(cut=cut, weave=weave, fn=fn, nm=nm, **k)
-NM = {**{'hg_cut_'+k: 'jacket_hive_NM 1.png' for k in ('low', 'crew', 'collar', 'short', 'armour', 'tabard', 'tall', 'hood')}, **{'hg_cut_'+k+'_f': 'jacket_hive_NM.png' for k in ('low', 'crew', 'collar', 'short', 'armour', 'tabard', 'tall', 'hood')}, 'hg_cut_open': 'sportpants_alt_black_NM.png', 'hg_cut_jeans': 'sportpants_alt_black_NM.png', 'hg_cut_jeans_f': 'tights_gray_NM.png', 'hg_jacket': 'jacket_hive_NM 1.png', 'hg_jacket_f': 'jacket_hive_NM.png', 'hg_tshirt': 'tshirt_white_NM.png', 'hg_tshirt_f': 'tshirt_turquoise_NM.png', 'hg_hoodie': 'hoodie_grey_NM.png', 'hg_hoodie_f_1': 'Hoodie_turquoise_NM.png', 'hg_jumper_f': 'sportswear_sweater_granit_NM.png', 'hg_vest': 'male_tanktop_yellow_NM.png', 'hg_vest_f': 'tanktop_yellow_NM.png',
+NM = {**{'hg_cut_'+k: 'jacket_hive_NM 1.png' for k in ('low', 'crew', 'collar', 'short', 'armour', 'tabard', 'tall', 'hood')}, **{'hg_cut_'+k+'_f': 'jacket_hive_NM.png' for k in ('low', 'crew', 'collar', 'short', 'armour', 'tabard', 'tall', 'hood')}, 'hg_cut_open': 'sportpants_alt_black_NM.png', 'hg_cut_jeans': 'sportpants_alt_black_NM.png', 'hg_cut_jeans_f': 'tights_gray_NM.png', 'hg_cut_chinos': 'sportpants_alt_black_NM.png', 'hg_cut_chinos_f': 'tights_gray_NM.png', 'hg_jacket': 'jacket_hive_NM 1.png', 'hg_jacket_f': 'jacket_hive_NM.png', 'hg_tshirt': 'tshirt_white_NM.png', 'hg_tshirt_f': 'tshirt_turquoise_NM.png', 'hg_hoodie': 'hoodie_grey_NM.png', 'hg_hoodie_f_1': 'Hoodie_turquoise_NM.png', 'hg_jumper_f': 'sportswear_sweater_granit_NM.png', 'hg_vest': 'male_tanktop_yellow_NM.png', 'hg_vest_f': 'tanktop_yellow_NM.png',
       'hg_chinos': 'sportpants_alt_black_NM.png', 'hg_joggers': 'sweatpants_black_NM.png', 'hg_trackies': 'sportpants_grey_NM.png', 'hg_joggers_f': 'sportwear_pants_granit_NM.png', 'hg_leggings': 'tights_gray_NM.png', 'hg_shorts': 'shorts_white_NM.png', 'hg_shorts_f': 'shorts_turquoise_NM.png'}
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P')+1])), 'garments.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P')+1])), 'shoes.py'), encoding='utf8').read())
