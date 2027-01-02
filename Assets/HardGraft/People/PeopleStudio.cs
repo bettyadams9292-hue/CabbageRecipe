@@ -31,7 +31,7 @@ namespace HardGraft.People
                 if (r == null) { Debug.LogWarning("[people] no recipe " + kv.Value); continue; }
                 v.preloadWardrobeRecipes.recipes.Add(new DynamicCharacterAvatar.WardrobeRecipeListItem(r));
             }
-            UmaLook.Colours(v, a); UmaInk.On(v, a);
+            UmaLook.Colours(v, a); UmaInk.On(v, a); UmaBrow.For(v);
             go.SetActive(true);
             v.InitialStartup(); v.BuildNow();
             // Built out of play, it takes no notice of the sliders it was given: set them on the body there is, and build it again.

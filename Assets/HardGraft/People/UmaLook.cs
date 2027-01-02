@@ -141,6 +141,7 @@ namespace HardGraft.People
             v.predefinedDNA = new UMAPredefinedDNA();
             foreach (var kv in Dna(a, grown)) v.predefinedDNA.AddDNA(kv.Key, kv.Value);
             v.CharacterCreated = new UMADataEvent(); v.CharacterUpdated = new UMADataEvent(); v.CharacterBegun = new UMADataEvent();
+            v.BuildCharacterBegun = new UMADataEvent(); UmaBrow.For(v);
             // Dressed from the very first build: nobody's ever put together without their clothes on.
             v.preloadWardrobeRecipes.loadDefaultRecipes = true;
             foreach (var kv in Wears(a))
@@ -172,6 +173,9 @@ namespace HardGraft.People
             v.BuildCharacter();
         }
 
+        /// <summary>The scalp between the strands: skin in the hair's shade, with the hair's own colour in it. Clipped hair is seen end on, so there it's nearly all hair.</summary>
+        static Color Scalp(Color skin, Color hair, string cut) { var c = Color.Lerp(Shade(hair, 0.5f, 0), Shade(skin, 0.62f, 0), cut == "long" ? Mathf.Lerp(0.10f, 0.42f, Mathf.InverseLerp(0.1f, 0.6f, hair.maxColorComponent)) : 0.1f); c.a = 1; return c; }
+
         /// <summary>Skin, hair, brows and eyes.</summary>
         public static void Colours(DynamicCharacterAvatar v, Appearance a)
         {
@@ -181,7 +185,7 @@ namespace HardGraft.People
             // Hair is darker at the root and catches the light at the ends; a beard and the brows take the plain colour.
             // UMA's hair shader guesses which way each lock faces and gets some back to front (cold dark patches at the temple): it keeps the way they were made.
             v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.22f), ("_Smoothness", 0.14f), ("_RecalculateNormals", 0)), false); var brow = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.62f, 0.61f, 0.59f), C01(a.greying * 0.7)); brow = Color.Lerp(brow, Hex(a.skinTone, "#c68e6b") * 0.7f, a.body == "female" ? 0.3f : 0.34f); brow.a = 1; v.SetRawColor("Brows", With(Dye(brow * 0.86f), new[] { ("_BaseColor", Shade(brow, 0.9f, 0)), ("_RootColor", Shade(brow, 0.7f, 0)), ("_Tip_Color", Shade(brow, 1.05f, 0.01f)) }), false);
-            UmaInk.On(v, a); UmaScalp.On(v, Shade(hair, 0.34f, 0));   // in that order: the hair shades whatever the skin has on it
+            UmaInk.On(v, a); UmaScalp.On(v, Scalp(Hex(a.skinTone, "#d9a58a"), hair, a.hair));   // in that order: the hair shades whatever the skin has on it
             v.SetRawColor("Eyes", With(Dye(Iris(Hex(a.eyeColour ?? FromAppearance.EyeColour(a.skinTone ?? "#c68e6b", a.face ?? new FaceShape())))), null, ("_Smoothness", 0.88f)), false);
         }
 

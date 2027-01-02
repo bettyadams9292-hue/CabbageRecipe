@@ -45,8 +45,9 @@ Tried on two people in an empty room only: the blotches go, and the shading unde
 
 - New jeans for men and women, clean cuffs and hems on jeans, hoodies and jumpers, fuller long hair, and no more cold dark patches on fair and grey hair.
 - Seen stood, walking and running in a bare room on one man and one woman.
-- Still wrong: a dark painted strip down the parting of the long hair, a hard bright line across the top of both noses, a double band at the ankle of chinos, cargos and work trousers.
-- Not tested: the town, a built game, frame rate, jeans on heavy or very muscular builds, boots and hi-tops, the other hairstyles.
+- Faces and long hair, later the same day: the hard line across the top of the nose is gone on men and women (`UmaBrow.cs`, shape in `Resources/People/Shape/brow.txt`, made by `Source~/face/soften.mjs`), the parting is one thin skin-coloured line, and the hairline is an arch. Seen in play on three women and three men, young, old and dark-skinned; fair and ginger hair only in the picture studio.
+- Still wrong: small square steps in her hairline close up, a slight corner in the hair's outline at ear height, dotted noise on top of the hair, heavy brows on old men, a double band at the ankle of chinos, cargos and work trousers.
+- Not tested: the town, a built game, frame rate, jeans on heavy or very muscular builds, boots and hi-tops, the other hairstyles with the new brow, faces talking or hurt.
 
 ## People: the new human body (started 27 Dec 2026, still going)
 

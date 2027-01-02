@@ -64,10 +64,12 @@ namespace HardGraft.People
         static Shader eye; static bool sought;
         /// <summary>UMA's eyes drawn our way (HardGraftEye): the same pictures and colours, with a clear wet front and the lids' shade on them.</summary>
         /// <summary>UMA's skin takes every speck of its painted shade as a deep fold with blood in it: a dirty neck, and sore eyes. Kept for the real hollows, and let up.</summary>
+        /// <summary>For trying it: how dark the deepest painted hollow may go (0 is black), and how much blood shows in it.</summary>
+        public static float Hollow = 0.42f, Blood = 0.45f;
         static void Skin(UMAData d)
         {
             if (d == null || d.generatedMaterials == null) return;
-            foreach (var g in d.generatedMaterials.materials) { var m = g.material; if (m == null || !m.HasProperty("_OcclusionColorBleed") || !m.HasProperty("_Ambient_Occlusion_Remap")) continue; m.SetFloat("_OcclusionColorBleed", 0.45f); m.SetFloat("_ShadowScatter", 0.08f); m.SetVector("_Ambient_Occlusion_Remap", new Vector4(0.42f, 1, 0, 0)); }
+            foreach (var g in d.generatedMaterials.materials) { var m = g.material; if (m == null || !m.HasProperty("_OcclusionColorBleed") || !m.HasProperty("_Ambient_Occlusion_Remap")) continue; m.SetFloat("_OcclusionColorBleed", Blood); m.SetFloat("_ShadowScatter", 0.08f); m.SetVector("_Ambient_Occlusion_Remap", new Vector4(Hollow, 1, 0, 0)); }
         }
         static void Eyes(UMAData d)
         {

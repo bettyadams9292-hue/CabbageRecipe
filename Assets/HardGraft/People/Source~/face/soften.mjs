@@ -1,0 +1,20 @@
+// The ledge between the brows let out: UMA's head turns 30 degrees in 5 mm there. Writes the moves and the new normals, point by point.
+import fs from 'fs'; const dir='C:/Users/Derek/HardGraft/Logs/character-overhaul/shape/'; const P=[],F=[],N=[];
+for(const l of fs.readFileSync(dir+'base_1001.obj','utf8').split('\n')){const a=l.split(' ');if(l.startsWith('v '))P.push(a.slice(1,4).map(Number));else if(l.startsWith('vn '))N.push(a.slice(1,4).map(Number));else if(l.startsWith('f '))F.push(a.slice(1,4).map(x=>parseInt(x)-1))}
+const key=p=>p.map(x=>Math.round(x*20000)).join(','),id=new Map(),of=P.map(p=>{const k=key(p);if(!id.has(k))id.set(k,id.size);return id.get(k)}),n=id.size,Q=new Array(n);P.forEach((p,i)=>Q[of[i]]=[...p]);
+const near=Array.from({length:n},()=>new Set());for(const f of F)for(let i=0;i<3;i++){const a=of[f[i]],b=of[f[(i+1)%3]];if(a!==b){near[a].add(b);near[b].add(a)}}
+const arg=Object.fromEntries(process.argv.slice(2).map(x=>x.split('='))),CX=+(arg.cx??.020),UP=+(arg.up??.020),DN=+(arg.dn??.013),Z=+(arg.z??1.8715),T=+(arg.t??14);
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const W=Q.map(p=>p[1]>-.066?0:ease(1.35*(1-Math.hypot(p[0]/CX,(p[2]-Z)/(p[2]>Z?UP:DN)))));
+const O=Q.map(p=>[...p]);const BACK=+(arg.back??.9); // each pass in is followed by one nearly as far out, so the edge is rounded and the brow doesn't sink
+for(let t=0;t<T*2;t++){const how=t%2?-.5*BACK:.5,M=Q.map((p,i)=>{if(!W[i])return p;const m=[0,0,0];for(const j of near[i])for(let k=0;k<3;k++)m[k]+=Q[j][k]/near[i].size;return p.map((x,k)=>x+(m[k]-x)*how*W[i])});M.forEach((p,i)=>{Q[i]=[Q[i][0],p[1],Q[i][2]]})} // in and out only: the paint stays where it was
+// The corner where the brow meets the side of the nose, filled: a real brow runs down into the nose in one curve. Nothing at the corner of the eye.
+const FILL=+(arg.fill??4)/1000,FX=+(arg.fx??.0135),FZ=+(arg.fz??1.862),SX=+(arg.sx??.0065),SU=+(arg.su??.006),SD=+(arg.sd??.0055),DIP=+(arg.dip??0)/1000,DZ=+(arg.dz??1.859); // DIP: the hollow at the very top of the nose, shallower
+if(FILL>0){Q.forEach((p,i)=>{if(p[1]>-.055)return;const x=Math.abs(p[0]),g=Math.exp(-.5*(((x-FX)/SX)**2+((p[2]-FZ)/(p[2]>FZ?SU:SD))**2))*ease((p[2]-1.849)/.005)*ease((.032-x)/.006);const h=DIP*Math.exp(-.5*((x/.008)**2+((p[2]-DZ)/(p[2]>DZ?.005:.008))**2));if(g>.01||h>2e-5){p[1]-=FILL*g+h;W[i]=Math.max(W[i],g,DIP?h/DIP:0)}});
+for(let t=0;t<6;t++){const how=t%2?-.42:.5,M=Q.map((p,i)=>{if(!W[i])return p[1];let m=0;for(const j of near[i])m+=Q[j][1]/near[i].size;return p[1]+(m-p[1])*how*Math.min(1,W[i])});M.forEach((y,i)=>Q[i][1]=y)}}
+function normals(V){const R=V.map(()=>[0,0,0]);for(const f of F){const[a,b,c]=f.map(i=>V[of[i]]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],x=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const i of f)for(let k=0;k<3;k++)R[of[i]][k]+=x[k]}return R.map(r=>{const l=Math.hypot(...r)||1;return r.map(x=>x/l)})}
+const A=normals(O),B=normals(Q);const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];let agree=0,c=0;P.forEach((p,i)=>{if(W[of[i]]){agree+=dot(A[of[i]],N[i]);c++}});
+let most=0,least=0,out=[];P.forEach((p,i)=>{const o=of[i];if(!W[o])return;const d=Q[o][1]-O[o][1];most=Math.max(most,d);least=Math.min(least,d);const turn=Math.acos(Math.min(1,dot(A[o],B[o])))*57.3;if(Math.abs(d)>2e-5||turn>.3)out.push([i,d,...A[o],...B[o]])});
+console.log('points',out.length,'of',P.length,'in',(most*1000).toFixed(2),'out',(-least*1000).toFixed(2),'mm; face normals agree with UMA\'s',(agree/c).toFixed(3));
+for(const x of[0,.008,.016]){const row=(V)=>{const p=V.filter((a,i)=>Math.abs(O[i][0]-x)<.0022&&a[1]<-.078&&a[2]>1.852&&a[2]<1.9).sort((a,b)=>b[2]-a[2]);let q=null;return p.filter(a=>{if(!q||q[2]-a[2]>.0015){q=a;return true}return false}).map((a,i,l)=>i?(Math.atan2(a[1]-l[i-1][1],l[i-1][2]-a[2])*57.3).toFixed(0):(a[2]*1000).toFixed(0)).join(' ')};console.log('x',x,'slopes was',row(O),'| now',row(Q))}
+fs.writeFileSync('C:/Users/Derek/AppData/Local/Temp/claude/s/277570337850/scratchpad/face/brow.txt',out.map(r=>[r[0],r[1].toFixed(6),...r.slice(2).map(x=>x.toFixed(4))].join(' ')).join('\n'));
