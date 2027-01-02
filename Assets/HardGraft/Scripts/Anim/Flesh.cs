@@ -281,7 +281,7 @@ namespace HardGraft.Anim
                 for (int k = 0; k < Parts; k++) m.mid[k] = k == Head ? m.joint[k] + Sk.Apply(m.turn[k], new D3(0, 0.11, 0.01)) : m.joint[k] + Sk.Apply(m.turn[k], new D3(0, k == Chest ? 0.18 : 0.05, 0));
                 for (int i = 0; i < After.Length; i++) for (int s = 0; s < 2; s++) m.bone[After[i] + s] = Sk.Len(m.p[After[i] + s] - m.p[Before[i] + s]);
                 for (int s = 0; s < 2; s++) m.most[s] = Math.Max(m.wrist[s], Angle(m.p[Wrist + s] - m.p[Elbow + s], m.p[Knuckle + s] - m.p[Wrist + s]) + 0.05);
-                for (int s = 0; s < 2; s++) m.planted[s] = m.p[Ankle + s].y - m.floor < 0.13 && m.p[Toe + s].y - m.floor < 0.07;
+                for (int s = 0; s < 2; s++) { double an = m.p[Ankle + s].y - m.floor, to = m.p[Toe + s].y - m.floor; /* (Kneeling or lying, one that's gone under is brought up; stood in a deep lunge, lifting it would throw the hips about.) */ bool low = m.joint[Pelvis].y - m.floor < 0.55; m.planted[s] = an < 0.13 && to < 0.07 && (!low || an > 0.02 && to > -0.05); }
                 if (m.fresh) { m.fresh = false; for (int k = 0; k < Parts; k++) { m.by[k] = M3.Identity; m.to[k] = default; } Array.Clear(m.loose, 0, Points); }
                 // From where it was left, a little way back to how it's meant to be.
                 for (int k = 0; k < Parts; k++) { m.to[k] = m.to[k] * (1 - back); var r = m.by[k]; var v = new D3(r.a7 - r.a5, r.a2 - r.a6, r.a3 - r.a1) * 0.5; m.by[k] = Sk.Mul(Small(v * -back), r); }

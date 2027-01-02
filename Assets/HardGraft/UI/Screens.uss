@@ -349,12 +349,16 @@
     width: 780px;
     flex-grow: 1;
     flex-shrink: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 .panel-scroll {
     flex-grow: 1;
+    flex-shrink: 1;
     padding: 12px 20px 16px;
 }
 .panel-actions {
+    flex-shrink: 0;
     width: 780px;
     flex-direction: row;
     justify-content: flex-end;
@@ -382,6 +386,7 @@
     color: rgb(242, 243, 246);
 }
 .tbl-row {
+    flex-shrink: 0;
     flex-direction: row;
     border-bottom-width: 1px;
     border-color: rgba(242, 243, 246, 0.07);
@@ -403,12 +408,14 @@
 .col-pad { width: 19%; }
 .col-touch { width: 19%; }
 .panel-h3 {
+    flex-shrink: 0;
     margin: 18px 0 6px 0;
     font-size: 11.5px;
     letter-spacing: 1.15px;
     color: rgba(242, 243, 246, 0.66);
 }
 .panel-li {
+    flex-shrink: 0;
     font-size: 18px;
     color: rgb(242, 243, 246);
     white-space: normal;
@@ -416,6 +423,7 @@
     padding-left: 20px;
 }
 .panel-hint {
+    flex-shrink: 0;
     margin-top: 10px;
     font-size: 13.5px;
     color: rgba(242, 243, 246, 0.78);
@@ -424,6 +432,7 @@
 
 /* Moves */
 .ml-key-p {
+    flex-shrink: 0;
     font-size: 15px;
     color: rgba(242, 243, 246, 0.85);
     white-space: normal;

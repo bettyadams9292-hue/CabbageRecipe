@@ -96,6 +96,23 @@ The tests put bosses down with a shortcut near the end, so nobody has yet won th
 ### Not done
 - House sounds (fridge, shower…): the home actions they belong to haven't been brought over from the web game yet. The radio and its songs, and voices.
 
+### New controls (2 January 2027)
+One layout for every controller (`Sim/FightPad.cs`, `Game/Controls/Bindings.cs`); the keyboard keys are as they were, with the mouse buttons and F, R, Q, T, Ctrl added.
+
+| Pad (Xbox / PlayStation) | Does |
+|---|---|
+| X / Square, Y / Triangle | light, heavy attack. Holding RB / R1: light, heavy kick |
+| RT / R2 | power attack. In a hold: choke or lock |
+| A / Cross | grab in a fight, **use** out of one. In a hold: throw or move on |
+| B / Circle | dodge in a fight, jump out of one. In a hold: let go |
+| LB / L1 | block |
+| LT / L2, R3 | lock on, next one. Out of a fight R3 is the phone |
+| L3 | sprint (pushing the stick right out no longer does) |
+
+- **For you: nothing to change.** Your prompts in `AreaRuntime.Hooks.cs` and `AreaRuntime.Loot.cs` still say LB, RB + Y, L3 and RT; `HoldHints.cs` swaps them for the right ones as they're shown.
+- B on a pad no longer pauses the game when no screen is open. It did before, in the middle of a fight.
+- Tested with a made-up pad in the game: 58 checks (`DogPlayTest.Run(folder, "buttons,pad")`). Not tested with a real pad in the hand. A screen for changing the buttons isn't made yet.
+
 ## Street sounds and credits
 - **Traffic can be heard** (`Sound/CarSounds.cs`): tyres and engine for the six nearest cars, changing with speed and as they pass. It only reads `Movers`; no traffic code was touched. Street volume in Settings.
 - **Footsteps follow the ground** (`Sound/Ground.cs`): grass on greens (not on their paths), carpet or boards in some rooms, hard ground elsewhere. Kenney, CC0.
@@ -219,6 +236,122 @@ We're making uniformed people to match your vehicle list. Vehicles stay yours: n
 | All eight buses | bus drivers | shirt and tie |
 
 They walk the pavements on their own until the vehicles are in. To pair them up we'll need from you, per vehicle: where the driver's door and any crew doors are (metres from its middle), where the seats are, and something to say it has parked up.
+
+## Answers to your list of 31 December (items 1 to 4)
+
+Where a figure comes from is said beside it. **Nobody has been tested at a door that opens, on your furnished floors or on stairs indoors.** Dogs have been tested on stairs, but only ones put up in the street for the test.
+
+### 2. Doors
+
+| What | Needs | Where it comes from |
+|---|---|---|
+| Handle height | **1.05 m** from the floor, 1.00 to 1.10 at most | Shoulder joint at 1.43 m, arm 0.60 m from shoulder to fist (`Skeleton.cs`, `Metrics.Person`). People run from 0.93 to 1.07 of that. Lower than 1.00 and the tallest have to stoop |
+| How near they stand | body's middle **0.45 m** from the face of the door, and never under 0.28 m | At 1.05 m high, a slightly bent arm reaches 0.33 to 0.43 m in front of the body, and a handle stands out about 0.05. 0.28 m is the body's radius (`K.BODY_RADIUS`): nearer than that and the game pushes them back |
+| Which side | the **handle side**, the handle level with the right shoulder: the body's middle about 0.19 m from the handle, towards the hinges | Shoulders are 0.19 m either side of the middle |
+| Gap, clear of frame and open door | **0.80 m** inside a house, 0.85 m for front, back and shed doors, 1.00 m for shops. Never under 0.70 m | The body is a 0.56 m circle and the widest person drawn measured 0.54 m. Your rooms now use 1.00 m, which is fine |
+| Two at once, or you with the dog beside you | **1.20 m** | Two people are kept 0.60 m apart. A dog at heel walks 0.62 m to your left |
+| Height | **2.10 m** clear | Tallest measured, hair included: 2.04 m. That is over our own limit and is to be brought down, but keep the 2.10 |
+
+What would help us, please:
+- **The door opens away from whoever opens it** where it can. Where it opens towards them, they need to be outside its swing: 0.9 m of clear floor in front of it on the handle side, and its handle still in reach as it starts to move.
+- **Its collider mustn't push people.** Turn the leaf's collider off while it swings and put it back when it's fully open or shut. Our bodies are pushed out of anything solid straight away, so a moving leaf would fling somebody.
+- **For each door, something we can read:** middle of the gap on the floor, the way it faces, clear width, the handle's place on both sides, whether it's open, shut or locked, and a call to open or shut it. Then the hand can go to the handle.
+- **A threshold no higher than 3 cm.** Nobody steps over things: see stairs, below.
+- A dog can't open one. It waits for you.
+
+### 3. People and dogs indoors
+
+**How they find their way now.** You're steered by the player. A passer-by indoors walks up and down one long straight strip of the room, stepping round what's in the way, and can't go through a doorway into another room. Your dog heads straight for its place at your left side, and gives way only to people. There's no map of rooms and no route finding, so:
+
+- **Doorways between rooms:** we have to write that. Please give us, for each building, a plain list: every room (its rectangle and which floor) and every doorway (middle, direction, clear width, and the two rooms it joins). With that, people and dogs can go from room to room.
+- **The dog at a doorway:** its place beside you is then behind the wall, so it will push against the wall until you've gone on. It needs to drop in behind you at a narrow gap. That's ours to fix, and isn't done.
+
+**Floors above one another.** The game keeps everybody's feet on one flat level. A floor above another in the same building **won't work as things are**: somebody upstairs would bump into the walls downstairs. Two ways round it:
+1. Each floor its own area, the stairs being the way between them, as the original game does it (`world/upstairs.ts`) and as your interiors do now. Nothing for us to change.
+2. Real stairs in one building. That's a change to how everybody moves, fights and is pushed by walls, so it needs agreeing first.
+
+**We'd go with 1** unless you need to see up and down the stairwell.
+
+| What | Needs | Where it comes from |
+|---|---|---|
+| Steps, where people are seen on them | rise 0.17 to 0.18 m, tread 0.27 to 0.30 m, 0.90 m wide or more | Dogs of three breeds passed on 0.17 by 0.30 m. Your own flights are 0.18 by 0.27 and 1.20 m wide. **People on stairs: not tested** |
+| Head room over stairs | 2.10 m | as doors |
+| A way through the furniture | **0.80 m** wide; 1.20 m where you and the dog walk side by side | as doors |
+| For passers-by in shops and pubs | one clear straight lane 0.80 m wide the length of the room | They look for a clear 0.50 m strip in front of them, and need room to pass |
+| To stand at something (counter, drawer, cupboard) | clear floor **0.80 by 0.80 m** in front of it | body 0.56 m, with room to turn |
+| A drawer or cupboard to search | its front no nearer than 0.28 m to the body; handles 0.40 to 1.60 m high | the same reach. Under about 0.80 m they have to bend. **Bending to a drawer: not made yet** |
+| A dog turning round | a clear circle **1.20 m** across | longest dog 1.05 m, below |
+| A fight | 3 by 3 m clear at the very least. A street fight is given 6 m each way | holds and throws put two people on the ground end to end. **Fights in small rooms: not tested** |
+
+**What's solid to a body.** People and dogs feel only what's solid between 0.37 and 1.63 m off the floor, as a circle 0.56 m across. So:
+- Anything lower than 0.37 m (a low table, a dog bed, a step) is walked straight through, unless its collider reaches higher.
+- Dogs use the same circle as people. A long dog's nose and rump reach up to 0.28 m past it, so in a tight spot its nose can go into a wall or a sofa. Keep 0.55 m from the middle of its path to the wall where you can.
+- If a floor of yours is ever put on a "ground" layer, its height is found by looking straight down from 50 m up, so a roof or an upper floor on that layer would lift everybody on to it. Tell us before you use one.
+
+**Dogs, full grown** (length and width measured off the models as they stand, tail included; height at the shoulder from their data):
+
+| | Long | Wide | At the shoulder | Top of the head |
+|---|---|---|---|---|
+| German Shepherd | 0.97 m | 0.29 m | 0.59 m | 0.88 m |
+| Cane Corso | 1.05 m | 0.34 m | 0.62 m | 0.92 m |
+| Pit Bull | 0.74 m | 0.25 m | 0.48 m | 0.66 m |
+| XL Bully | 0.90 m | 0.37 m | 0.50 m | 0.74 m |
+| Rottweiler | 0.97 m | 0.31 m | 0.61 m | 0.85 m |
+| Malinois | 0.93 m | 0.26 m | 0.59 m | 0.90 m |
+| Staffie | 0.61 m | 0.23 m | 0.39 m | 0.53 m |
+
+A puppy of 8 weeks is about a third of that. The lead is 1.80 m. **Dogs in tight rooms: not tested.**
+
+### 4. Clothes
+
+Yes, everything worn is ours. Ids as the shops use them (`items.json`). Each is made for men and women, and dyed to the item's own colour. Several items share one cut.
+
+**Finished, and can hang on your rails:**
+- **Tops:** `hoodie_grey hoodie_black hoodie_navy tracksuit_top tracksuit_top_red tracksuit_top_grey designer_tracksuit_top tshirt_white tshirt_black tshirt_grey football_home football_away polo_navy polo_white polo_bottle shirt_oxford shirt_check jumper_navy jumper_oat quarter_zip_black quarter_zip_grey gilet_black gilet_olive windbreaker windbreaker_retro harrington_stone harrington_black bomber_jacket puffer_black puffer_red puffer_navy luxury_puffer iconic_puffer leather_jacket luxury_leather denim_jacket long_coat vest_white workwear_hivis`
+- **Drawn as the plain hoodie for now:** `designer_hoodie iconic_hoodie`
+- **Bottoms:** `trackies_black trackies_navy designer_trackies joggers_grey joggers_black iconic_joggers jeans_blue jeans_black jeans_light luxury_jeans chinos_stone chinos_navy cargos_khaki cargo_shorts denim_shorts shorts_black work_trousers`
+- **Shoes:** `trainers_white trainers_black trainers_navy designer_trainers grail_trainers rare_trainers_worn runners runners_red luxury_runners hitops_black hitops_white boots_work steel_toecaps iconic_boots`
+- **Head and face:** `cap_black cap_red cap_navy cap_white beanie beanie_red beanie_grey bucket_hat bucket_hat_black flat_cap headguard sunglasses glasses snood`
+- **Hands and waist:** `wraps belt_leather title_belt` (`title_belt` is drawn as the plain belt)
+
+These are made to fit a body, and have only been looked at on people. **There are no folded or hanging versions.** If you want some for the rails, say which and we'll make them.
+
+**Worn, but not drawn yet:** `mouthguard`, earbuds (`calipods`), bracelets and grills. We have one plain chain, watch, ring and earring; the jeweller's separate designs aren't made.
+
+**Found while checking this:** what you buy and put on is saved, but your character isn't redrawn wearing it. Nothing passes the item on to the body. That's ours to fix, and it doesn't change the ids above.
+
+**Bags are ours too.** The original game has four, worn on the body: `bag_bumbag bag_rucksack bag_holdall bag_hiking`. They can be bought and hold things now, but **none is drawn on anybody yet**. We'll make them. Please don't.
+
+Uniforms (19 of them) are for people at work and aren't sold.
+
+### 1. The world's number (`GameSession.cs`)
+
+Not written in yet: that file is shared, so Derek has to say yes first. This is the whole change, four places. It has been checked to compile against today's code, and nothing more.
+
+1. In `SaveData`, under `public int version = 3;`
+   ```csharp
+   /// <summary>This game's own number, made at New Game: what the world works out its homes and hiding places from. 0: not made yet.</summary>
+   public int worldSeed;
+   ```
+2. In `GameSession`, under `public static SaveData Data = new SaveData();`
+   ```csharp
+   /// <summary>This game's own number: the same for as long as the save lasts, different in every new game.</summary>
+   public static int WorldSeed => Data.worldSeed;
+   ```
+3. In `NewGame`, add to the `new SaveData { … }`
+   ```csharp
+   worldSeed = Math.Max(1, Guid.NewGuid().GetHashCode() & int.MaxValue)
+   ```
+4. In `Sanitise`, after the line that fills in `r.character`
+   ```csharp
+   // A save from before there was one gets it from when its character was made: the same every time, even if it's loaded twice before it's next saved.
+   if (r.worldSeed <= 0) { uint h = 2166136261; foreach (char c in r.character.createdAt ?? r.savedAt ?? "") h = (h ^ c) * 16777619; r.worldSeed = Math.Max(1, (int)(h & int.MaxValue)); }
+   ```
+
+- Read it with `GameSession.WorldSeed`. It is always 1 or more once a game has started, and 0 at the main menu.
+- Use your own steady random numbers from it (`new Rng((uint)GameSession.WorldSeed)`), not Unity's, so the same number always gives the same homes.
+- An old save's number isn't thrown at random: loaded twice without saving in between, a random one would have moved all the furniture.
+- Online isn't in the game yet. When it is, `WorldSeed` is the one line to change, to give the server's number instead.
 
 ## Changes wanted in your files
 **First: the game can't be built until this is done.** `Scripts/Game/Validation/RecoveryCheck.Living.cs` is test code but isn't marked editor-only, so a real build stops with 71 errors. Put `#if UNITY_EDITOR` on its

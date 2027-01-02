@@ -237,6 +237,9 @@ namespace HardGraft.Sim
                 foreach (var m in more.moves) if (!st.moves.ContainsKey(m.Key)) st.moves[m.Key] = m.Value;
                 st.ways = more.ways;
                 if (more.specials != null) foreach (var s in more.specials) if (!st.specials.ContainsKey(s.Key)) st.specials[s.Key] = s.Value;
+                // A power attack is the style's hard special; with the stick toward them or away, its two quick ones.
+                if (st.ways == null) st.ways = new Dictionary<string, Dictionary<string, string>>(); if (!st.ways.TryGetValue("sp:hp", out var pw)) st.ways["sp:hp"] = pw = new Dictionary<string, string>();
+                if (st.Special("lp") is string quick && !pw.ContainsKey("toward")) pw["toward"] = quick; if (st.Special("lk") is string low && !pw.ContainsKey("away")) pw["away"] = low;
                 if (more.next != null) foreach (var n in more.next) { var from = st.Move(n.Key); if (from == null) continue; if (from.next == null) from.next = new Dictionary<string, string>(); foreach (var b in n.Value) if (!from.next.ContainsKey(b.Key)) from.next[b.Key] = b.Value; }
             }
         }

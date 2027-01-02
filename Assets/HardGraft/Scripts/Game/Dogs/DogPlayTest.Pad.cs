@@ -15,9 +15,12 @@ namespace HardGraft.Game.Dogs
     {
         Gamepad pad;
 
+        /// <summary>A trigger isn't a button on a made-up pad, it's how far it's pulled.</summary>
+        static GamepadState With(GamepadState s, GamepadButton b) { if (b == GamepadButton.LeftTrigger) s.leftTrigger = 1; else if (b == GamepadButton.RightTrigger) s.rightTrigger = 1; else s = s.WithButton(b); return s; }
+
         IEnumerator Tap(params GamepadButton[] b)
         {
-            var s = new GamepadState(); foreach (var x in b) s = s.WithButton(x);
+            var s = new GamepadState(); foreach (var x in b) s = With(s, x);
             InputSystem.QueueStateEvent(pad, s); yield return Secs(0.09f); InputSystem.QueueStateEvent(pad, new GamepadState()); yield return Secs(0.12f);
         }
 

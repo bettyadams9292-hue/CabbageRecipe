@@ -23,11 +23,13 @@ namespace HardGraft.Game
     /// G crew, Z zoom; outside a fight Tab is also the map and I the inventory (fightKey: the game decides).
     /// Enter confirms; WASD / arrows navigate menus.
     ///
-    /// Pad (Xbox names): X/Y/A/B light punch, heavy punch, light kick, heavy kick; RT block (held), RB special
-    /// (held), LT dodge, L3 jump, LB grab in a fight and USE out of one, Back (on release) swap style, Back held +
-    /// X/Y/A/B the hotbar, R3 phone, Start pause, A/B confirm/back, D-pad and left stick move and navigate.
+    /// Mouse: left light, right heavy; and Ctrl, R, F, Q, T for the rest of the pad's layout (Controls/Bindings.cs).
     ///
-    /// Sprint: double-tap a direction (within 280 ms) and keep holding it, or push a stick right out for 280 ms.
+    /// Pad: one layout for every make, changeable (Controls/Bindings.cs), and what each comes to from where you are is
+    /// FightPad's (Sim/FightPad.cs). Back (on release) swap style, Back held + X/Y/A/B the hotbar, Start pause, A/B
+    /// confirm/back, D-pad and left stick move and navigate.
+    ///
+    /// Sprint: double-tap a direction (within 280 ms) and keep holding it, or click the left stick in as you go.
     /// 3D: any of the four directions can be double-tapped (the web game only had left and right), and the move is
     /// turned by the camera's yaw. The mouse or right stick turns the camera.
     ///
@@ -39,10 +41,7 @@ namespace HardGraft.Game
     {
         /// <summary>Two taps of a direction this close together start a sprint (DOUBLE_TAP_MS).</summary>
         public const float DOUBLE_TAP = 0.28f;
-        /// <summary>A stick pushed all the way for this long starts a sprint (FULL_PUSH_MS).</summary>
-        public const float FULL_PUSH = 0.28f;
         const float STICK_DEADZONE = 0.25f;
-        const float FULL_PUSH_AT = 0.9f;
         /// <summary>Held menu keys repeat like an OS key repeat (the web game's keydown repeats).</summary>
         const float REPEAT_DELAY = 0.4f, REPEAT_EVERY = 0.075f;
 
@@ -80,13 +79,19 @@ namespace HardGraft.Game
         public bool MoveHeld { get; private set; }
 
         readonly bool[] menuThisFrame = new bool[14];
-        bool lp, hp, lk, hk, jump, dodge, grab, swap, use;
+        bool lp, hp, lk, hk, jump, dodge, grab, swap, use, lockOn, nextTarget;
+        /// <summary>A power attack waiting to go: which button its special's on.</summary>
+        string power;
+        /// <summary>Somebody's got hold of somebody (HoldHints) / you're locked on (LockOn): the buttons mean something else then.</summary>
+        public bool InHold, Locked;
+        public bool TakeLockOn() { bool was = lockOn; lockOn = false; return was; }
+        public bool TakeNextTarget() { bool was = nextTarget; nextTarget = false; return was; }
         readonly List<int> hotbarQueue = new List<int>();
 
         // Sprint: the direction double-tapped (0 W, 1 A, 2 S, 3 D), held since; how long a stick has been pushed out.
         readonly float[] lastTap = { -9, -9, -9, -9 };
         int runKey = -1;
-        float pushedSince = -1;
+        bool padRun; int ranAt = -1;
         float analogueMag;
 
         // Pad edges and Back's hotbar combo.
@@ -167,7 +172,7 @@ namespace HardGraft.Game
         /// <summary>Drop anything queued (e.g. when pausing or opening a menu).</summary>
         public void Flush()
         {
-            lp = hp = lk = hk = jump = dodge = grab = swap = use = false;
+            lp = hp = lk = hk = jump = dodge = grab = swap = use = lockOn = nextTarget = false; power = null;
             hotbarQueue.Clear();
         }
 
@@ -253,13 +258,14 @@ namespace HardGraft.Game
                     if (d.sqrMagnitude > 0) LastDevice = InputSource.Keyboard;
                 }
                 if (Down(mouse.middleButton)) ShoulderSwapPressed = true;
+                // Only while it's turning the camera: loose, it's for the buttons on the screen.
+                if (ControlMode.Look) { if (Down(mouse.leftButton)) Do(Act.Light, InputSource.Keyboard, Mod(kb)); if (Down(mouse.rightButton)) Do(Act.Heavy, InputSource.Keyboard, Mod(kb)); }
             }
             analogueMag = 0;
             if (pad != null) PollPad(pad, kb);
 
-            // Sprint by stick: pushed right out for a moment.
-            if (analogueMag > FULL_PUSH_AT) { if (pushedSince < 0) pushedSince = Time.unscaledTime; }
-            else pushedSince = -1;
+            // Running by the stick's button: till you ease off.
+            if (analogueMag < 0.5f) padRun = false;
 
             if (rumbleUntil >= 0 && Time.unscaledTime >= rumbleUntil)
             {
@@ -273,7 +279,7 @@ namespace HardGraft.Game
             {
                 Flush();
                 LookX = LookY = 0;
-                runKey = -1; pushedSince = -1;
+                runKey = -1; padRun = false;
                 blockStale = block; specialStale = special;
             }
             else { blockStale &= block; specialStale &= special; }
@@ -294,6 +300,7 @@ namespace HardGraft.Game
             grab |= Down(kb.uKey);
             swap |= Down(kb.tabKey);
             if (Down(kb.eKey)) QueueUse();
+            foreach (var a in KEYED) { var k = Bindings.On(kb, a); if (k != null && Down(k)) Do(a, InputSource.Keyboard, Mod(kb)); }
 
             if (Down(kb.digit1Key) || Down(kb.numpad1Key)) QueueHotbar(0);
             if (Down(kb.digit2Key) || Down(kb.numpad2Key)) QueueHotbar(1);
@@ -344,6 +351,31 @@ namespace HardGraft.Game
             if (runKey >= 0 && !Held(kb, runKey) && !(pad != null && PadHeld(pad, runKey))) runKey = -1;
         }
 
+        static readonly Act[] KEYED = { Act.Power, Act.Grapple, Act.LockOn, Act.SwitchTarget }, PADDED = { Act.Light, Act.Heavy, Act.Power, Act.Grapple, Act.Dodge, Act.LockOn, Act.SwitchTarget, Act.Sprint };
+        static bool Mod(Keyboard kb) => kb != null && Bindings.On(kb, Act.Modifier) is ButtonControl b && b.isPressed;
+
+        /// <summary>A press of something from the layout, as the fight rules know it (Sim/FightPad.cs).</summary>
+        void Do(Act act, InputSource src, bool modifier)
+        {
+            var p = FightPad.Of(act, modifier, InHold, Fighting || Locked);
+            if (p.special) power = p.button;
+            else switch (p.button)
+            {
+                case "lp": lp = true; break;
+                case "hp": hp = true; break;
+                case "lk": lk = true; break;
+                case "hk": hk = true; break;
+                case "jump": jump = true; break;
+                case "dodge": dodge = true; break;
+                case "grab": grab = true; break;
+            }
+            if (p.use) QueueUse();
+            if (p.phone) Emit(MenuAction.Phone, src, false);
+            if (p.lockOn) lockOn = true;
+            if (p.next) nextTarget = true;
+            if (p.run && ranAt != Time.frameCount) { padRun = !padRun; ranAt = Time.frameCount; }
+        }
+
         static MenuAction NavFor(int d) => d == 0 ? MenuAction.Up : d == 1 ? MenuAction.Left : d == 2 ? MenuAction.Down : MenuAction.Right;
 
         void PollPad(Gamepad pad, Keyboard kb)
@@ -365,25 +397,15 @@ namespace HardGraft.Game
             }
             else
             {
-                lp |= Down(pad.buttonWest);
-                hp |= Down(pad.buttonNorth);
-                lk |= Down(pad.buttonSouth);
-                hk |= Down(pad.buttonEast);
+                bool mod = Bindings.On(pad, Act.Modifier).isPressed;
+                foreach (var a in PADDED) if (Down(Bindings.On(pad, a))) Do(a, InputSource.Gamepad, mod);
             }
-            jump |= Down(pad.leftStickButton);
-            dodge |= Down(pad.leftTrigger);
             if (!backHeld && backWasHeld && !backCombo) swap = true;
             backWasHeld = backHeld;
-            // A pad has no spare button: LB is USE out of a fight and GRAB in one (the world decides which counts).
-            if (Down(pad.leftShoulder))
-            {
-                grab = true;
-                QueueUse();
-            }
             if (Down(pad.startButton)) Emit(MenuAction.Pause, InputSource.Gamepad, false);
-            if (Down(pad.rightStickButton)) Emit(MenuAction.Phone, InputSource.Gamepad, false);
             if (Down(pad.buttonSouth) && !backHeld) Emit(MenuAction.Confirm, InputSource.Gamepad, false);
-            if (Down(pad.buttonEast) && !backHeld) Emit(MenuAction.Back, InputSource.Gamepad, false);
+            // (With no screen up it's only ever a fight button: Esc pauses, and on a pad that's Start's job.)
+            if (Down(pad.buttonEast) && !backHeld && ControlMode.MenuOpen) Emit(MenuAction.Back, InputSource.Gamepad, false);
             if (Down(pad.dpad.up)) { Emit(MenuAction.Up, InputSource.Gamepad, false); TapDirection(0); }
             if (Down(pad.dpad.left)) { Emit(MenuAction.Left, InputSource.Gamepad, false); TapDirection(1); }
             if (Down(pad.dpad.down)) { Emit(MenuAction.Down, InputSource.Gamepad, false); TapDirection(2); }
@@ -431,8 +453,7 @@ namespace HardGraft.Game
                 if (pad.dpad.down.isPressed) move.y -= 1;
                 if (pad.dpad.right.isPressed) move.x += 1;
                 if (pad.dpad.left.isPressed) move.x -= 1;
-                block |= pad.rightTrigger.isPressed || pad.rightTrigger.ReadValue() > 0.4f;
-                special |= pad.rightShoulder.isPressed;
+                block |= Bindings.On(pad, Act.Block).ReadValue() > 0.4f;
             }
             return new Vector2(Mathf.Clamp(move.x, -1, 1), Mathf.Clamp(move.y, -1, 1));
         }
@@ -447,17 +468,18 @@ namespace HardGraft.Game
         {
             var move = RawMove(out bool block, out bool special);
             var world = Quaternion.Euler(0, cameraYaw, 0) * new Vector3(move.x, 0, move.y);
-            bool pushedOut = pushedSince >= 0 && Time.unscaledTime - pushedSince >= FULL_PUSH;
             var cmd = new CommandFrame
             {
                 MoveX = world.x,
                 MoveZ = world.z,
                 Block = block && !blockStale,
                 Special = special && !specialStale,
-                Run = (runKey >= 0 && move.magnitude > 0.5f) || pushedOut,
+                Run = (runKey >= 0 || padRun) && move.magnitude > 0.5f,
                 Lp = lp, Hp = hp, Lk = lk, Hk = hk, Jump = jump, Dodge = dodge, Grab = grab, Swap = swap, Use = use,
             };
-            lp = hp = lk = hk = jump = dodge = grab = swap = use = false;
+            // A power attack is its button and the special with it, for this one step.
+            if (power != null) { cmd.Special = true; cmd.Press(power); }
+            lp = hp = lk = hk = jump = dodge = grab = swap = use = false; power = null;
             return cmd;
         }
 

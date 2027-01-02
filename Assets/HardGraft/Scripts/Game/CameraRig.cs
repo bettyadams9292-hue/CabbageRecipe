@@ -158,6 +158,8 @@ namespace HardGraft.Game
             // Movement is read relative to the camera, so it never turns while you steer: only when you stand and let go.
             bool steering = PlayerInput.Current != null && PlayerInput.Current.MoveHeld;
             if (foe == null) fightSide = 0;
+            // Locked on, they stay in front of you whatever you're doing, so the stick takes you in, out and round them.
+            if (LockOn.On != null && LockOn.Yaw is float face && Time.unscaledTime - lastLook > 0.35f) { float off = Mathf.DeltaAngle(yaw, face); if (Mathf.Abs(off) > 4) yaw += (off - Mathf.Sign(off) * 4) * (1 - Mathf.Exp(-5f * dt)); foe = null; }
             if (foe != null && !steering && Time.unscaledTime - lastLook > assistDelay)
             {
                 var to = GameData.ToUnity(foe.pos) - GameData.ToUnity(p.pos);
