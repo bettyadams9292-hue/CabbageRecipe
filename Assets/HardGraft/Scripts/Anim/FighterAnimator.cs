@@ -1493,7 +1493,7 @@ namespace HardGraft.Anim
             const double R = 180 / Math.PI; double outward = side == Side.L ? -1 : 1; var d = new D3(-line.x, line.y, line.z); var k = new D3(-shin.x, shin.y, shin.z); double Over(double x, double lo, double hi) => x < lo ? lo - x : x > hi ? x - hi : 0;
             double ahead = Math.Atan2(d.z, -d.y) * R; if (ahead < -110) ahead += 360; double apart = Math.Asin(Clamp(d.x * outward, -1, 1)) * R; D3 Flat(D3 p) => p - d * Sk.Dot(p, d);
             var way = Flat(Sk.Apply(Flesh.FromTo(new D3(0, -1, 0), d), new D3(0, 0, -1))); var inside = Flat(k); double roll = Sk.Len(inside) < 0.03 ? 0 : Math.Atan2(Sk.Dot(d, Sk.Cross(way, inside)), Sk.Dot(way, inside)) * R * outward;
-            double t = Clamp01((Math.Abs(apart) - 35) / 25), top = 135 + 75 * t, low = -25 - 115 * t, a = Over(ahead, low, top); if (a > 0) a = Math.Min(a, ahead > top ? low + 360 - ahead : ahead + 360 - top); double b = Over(apart, -41, 55 + 26 * Clamp01((ahead - 20) / 50)), r = Over(roll, -53, 61); return a * a + b * b + r * r + roll * roll * 0.02;
+            double t = Clamp01((Math.Abs(apart) - 35) / 25), top = 135 + 75 * t, low = -25 - 115 * t, a = Over(ahead, low, top); if (a > 0) a = Math.Min(a, ahead > top ? low + 360 - ahead : ahead + 360 - top); double b = Over(apart, -41, 55 + 26 * Clamp01(Math.Max((ahead - 20) / 50, (-45 - ahead) / 50))), r = Over(roll, -53, 61); return a * a + b * b + r * r + roll * roll * 0.02;
         }
 
         double kneeWas, kneeTo, passed = 1 / 60.0; int kneeSeq = -1;

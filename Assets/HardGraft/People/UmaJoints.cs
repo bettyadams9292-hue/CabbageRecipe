@@ -71,7 +71,7 @@ namespace HardGraft.People
         /// <summary>Degrees past what that socket does, each way.</summary>
         static (float a, float b, float roll) Past(int i, (float a, float b, float roll) s) => i < 2
             ? (Over(s.a, -91, Mathf.Lerp(62, 15, Mathf.InverseLerp(0, -20, s.b))), Over(s.b, -52, 91), Over(s.roll, -100, 100))
-            : (Mathf.Abs(Bent(s.a, s.b)), Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.InverseLerp(20, 70, s.a))), Over(s.roll, -58, 66));
+            : (Mathf.Abs(Bent(s.a, s.b)), Over(s.b, -46, Mathf.Lerp(60, 86, Mathf.Max(Mathf.InverseLerp(20, 70, s.a), Mathf.InverseLerp(-45, -95, s.a)))), Over(s.roll, -58, 66));
 
         readonly float[] swung = new float[16]; readonly int[] swungAt = new int[16];
         /// <summary>The elbow or knee swung round between the shoulder and the hand to where a body could have it, if it isn't: the least that does it. The hand or foot stays put.</summary>
