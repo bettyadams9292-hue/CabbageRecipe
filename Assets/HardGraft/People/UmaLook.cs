@@ -105,7 +105,7 @@ namespace HardGraft.People
         // UMA has no true curls, cornrows or mohawk: the nearest it has stands in for each until there's hair of our own.
         static readonly Dictionary<string, string> Hair = new Dictionary<string, string>
         {
-            { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "hg_hair_short" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
+            { "bald", null }, { "buzz", "Hair_VeryShort_Recipe" }, { "crop", "Hair_LeftPart_Recipe" }, { "quiff", "HairMessyUp_Recipe" }, { "curly", "Hair_MessyRightPart_Recipe" }, { "afro", "Hair_Poofy" },
             { "cornrows", "Hair_UpwardBun_Recipe" }, { "mohawk", "Hair_Pointy_Recipe" }, { "bun", "Hair_Bun_Recipe" }, { "ponytail", "HairPonytail_Recipe" }, { "long", "hg_hair_long" }, { "bob", "Hair_Bob_Recipe" },
         };
         /// <summary>The hair there is to wear: some of it gone, or flat under a hat.</summary>
@@ -120,8 +120,8 @@ namespace HardGraft.People
         {
             var f = a.face ?? new FaceShape(); double k = f.brow * 3.7 + f.nose * 5.1 + f.jaw * 2.3; int n = Mathf.Abs((int)(k * 7)) % 4;
             // UMA's arched and bushy shapes scowl, so nobody's given them.
-            if (a.body == "female") return "Eyebrows_Thin_Average";
-            return a.Years > 58 ? (n < 2 ? "Eyebrows_Average_Bushy" : "Eyebrows_Thin_Bushy") : n == 0 ? "Eyebrows_Average_Average" : n == 1 ? (a.Years > 40 ? "Eyebrows_Thin_Bushy" : "Eyebrows_Thin_Average") : n == 2 ? "Eyebrows_Thin_Average" : "Eyebrows_Average_Average";
+            if (a.body == "female") return "hg_brow_hers";
+            return a.Years > 58 ? (n < 2 ? "Eyebrows_Average_Bushy" : "Eyebrows_Thin_Bushy") : n == 0 ? "hg_brow_his" : n == 1 ? (a.Years > 40 ? "Eyebrows_Thin_Bushy" : "Eyebrows_Thin_Average") : n == 2 ? "Eyebrows_Thin_Average" : "hg_brow_his";
         }
         /// <summary>Hair that shows below a hat; the rest is flattened under it.</summary>
         static readonly HashSet<string> Long = new HashSet<string> { "ponytail", "long", "bob" };

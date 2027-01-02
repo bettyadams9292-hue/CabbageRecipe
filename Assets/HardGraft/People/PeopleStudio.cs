@@ -101,7 +101,7 @@ namespace HardGraft.People
         }
 
         /// <summary>views: full, back, side, upper, face, profile, eyes, hands, feet, three.</summary>
-        public static string Shoot(string folder, string name, Appearance a, string views, Dictionary<string, float> extra = null, Dictionary<string, string> wear = null, int w = 900, int h = 1200, bool tpose = false, Dictionary<string, float> grown = null, string pose = null, Appearance beside = null)
+        public static string Shoot(string folder, string name, Appearance a, string views, Dictionary<string, float> extra = null, Dictionary<string, string> wear = null, int w = 900, int h = 1200, bool tpose = false, Dictionary<string, float> grown = null, string pose = null, Appearance beside = null, Dictionary<string, float> mat = null)
         {
             Directory.CreateDirectory(folder);
             var spot = new Vector3(0, 400, 0);
@@ -109,6 +109,9 @@ namespace HardGraft.People
             foreach (var x in Resources.FindObjectsOfTypeAll<DynamicCharacterAvatar>()) if (x != null && x.name == "studio person") Object.DestroyImmediate(x.gameObject);
             var go = Make(a, spot, extra, wear, grown);
             UmaMuscles.Arms(Bones(go), a.body != "female", (float)a.muscle, true); UmaMuscles.Apply(Bones(go), go.transform.rotation, grown); string cloth = ""; UmaCloth.Tell = x => cloth += x; UmaCloth.Weave(go.GetComponent<DynamicCharacterAvatar>().umaData, name); UmaCloth.Tell = null;
+            // One thing about how they're drawn changed, to see what it does: a picture's turned to plain grey, a remap starts there. Only ever the skin; "shadows": 0 takes the lamps' shadows away.
+            if (mat != null) foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>()) foreach (var m in s.sharedMaterials) if (m != null && m.HasProperty("_ShadowScatter")) foreach (var kv in mat)
+            { if (!m.HasProperty(kv.Key)) continue; if (m.HasTexture(kv.Key)) m.SetTexture(kv.Key, Texture2D.grayTexture); else if (m.HasVector(kv.Key)) m.SetVector(kv.Key, new Vector4(kv.Value, 1, 0, 0)); else m.SetFloat(kv.Key, kv.Value); }
             UmaKit.Put(Bones(go), go.transform, a); HandGrip hl = HandOf(go, true), hr = HandOf(go, false); if (!tpose) { Stand(go); Raise(go, pose); if (hl.Ready) hl.Set(GripShape.Easy); if (hr.Ready) hr.Set(GripShape.Easy); } UmaKit.Level(go.transform);
             // Somebody stood next to them, in the same light: what "pair" is a picture of.
             GameObject two = null;
@@ -127,7 +130,7 @@ namespace HardGraft.People
             }
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane); floor.hideFlags = HideFlags.DontSave; floor.transform.position = spot;
             var lit = floor.GetComponent<Renderer>(); var grey = new Material(lit.sharedMaterial) { hideFlags = HideFlags.DontSave, color = new Color(0.35f, 0.36f, 0.38f) }; lit.sharedMaterial = grey;
-            Light Lamp(Vector3 from, float power, Color c, bool shade) { var l = new GameObject("lamp") { hideFlags = HideFlags.DontSave }.AddComponent<Light>(); l.type = LightType.Directional; l.transform.rotation = Quaternion.LookRotation(-from); l.intensity = power; l.color = c; l.shadows = shade ? LightShadows.Soft : LightShadows.None; return l; }
+            Light Lamp(Vector3 from, float power, Color c, bool shade) { var l = new GameObject("lamp") { hideFlags = HideFlags.DontSave }.AddComponent<Light>(); l.type = LightType.Directional; l.transform.rotation = Quaternion.LookRotation(-from); l.intensity = power; l.color = c; l.shadows = shade && !(mat != null && mat.ContainsKey("shadows")) ? LightShadows.Soft : LightShadows.None; return l; }
             var others = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude); var was = new bool[others.Length];
             for (int i = 0; i < others.Length; i++) { was[i] = others[i].enabled; if (others[i].type == LightType.Directional) others[i].enabled = false; }
             var key = Lamp(new Vector3(-0.7f, 0.9f, 0.9f), 1.5f, new Color(1, 0.96f, 0.9f), true); var rim = Lamp(new Vector3(0.9f, 0.5f, -0.8f), 0.9f, new Color(0.8f, 0.88f, 1), false);

@@ -131,7 +131,8 @@ namespace HardGraft.People
                     case "weapons": return PeopleStudio.Rack((string)j["folder"], (string)j["name"], ((string)j["ids"]).Split(','), (int?)j["columns"] ?? 6, (int?)j["w"] ?? 420);
                     case "arm": return WeaponShop.Build(((string)j["ids"] ?? "all").Split(','));
                     case "grips": return PeopleStudio.Grips((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), ((string)j["shapes"]).Split(','), (int?)j["w"] ?? 420);
-                    case "shoot": return PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), (string)j["views"] ?? "full,face", Map<float>(j["dna"]), Map<string>(j["wear"]), (int?)j["w"] ?? 900, (int?)j["h"] ?? 1200, (bool?)j["tpose"] ?? false, Map<float>(j["grown"]), (string)j["pose"], j["beside"] is JObject with ? Appearance.Sanitise(with) : null);
+                    case "brows": return BrowMaker.Make((string)j["name"], (string)j["from"], (float?)j["keep"] ?? 1, (float?)j["deep"] ?? 1, (float?)j["long"] ?? 1, (float?)j["up"] ?? 0, (float?)j["inner"] ?? 0, (float?)j["arch"] ?? 0);
+                    case "shoot": return PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), (string)j["views"] ?? "full,face", Map<float>(j["dna"]), Map<string>(j["wear"]), (int?)j["w"] ?? 900, (int?)j["h"] ?? 1200, (bool?)j["tpose"] ?? false, Map<float>(j["grown"]), (string)j["pose"], j["beside"] is JObject with ? Appearance.Sanitise(with) : null, Map<float>(j["mat"]));
                 }
                 return "no such job";
             }

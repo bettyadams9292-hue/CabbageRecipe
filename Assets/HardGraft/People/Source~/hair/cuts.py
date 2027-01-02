@@ -94,38 +94,35 @@ def groups(rs, n, rng):
     """Which lock each root belongs to: the nearest of n of them."""
     c = [rs[i][0] for i in rng.choice(len(rs), min(n, len(rs)), False)]; return [min(range(len(c)), key=lambda i: (c[i]-r[0]).length) for r in rs]
 
+FINE = [((1536+128*(i % 4))/2048, .25*(i//4), .0625, .25) for i in range(6)]
 def man(rng):
-    """Short back and sides, a couple of inches on top worn forward and roughed up."""
-    o = Cut(); K = 'man'
-    def ridge(p, b): return p.z-(1.935+.012*smooth(30, 80, abs(b)))                     # how far over where the sides meet the top
-    crown = Vector((.012, .085, 1.975))
-    def fwd(p, n):
-        v = Vector((p.x-crown.x, p.y-crown.y, 0)); away = v.normalized() if v.length > 1e-4 else Vector((0, -1, 0)); k = smooth(.01, .06, v.length); f = Vector((.28, -1, 0)).normalized()
-        w = (away*(1-.75*k)+f*.75*k) if p.y < crown.y+.01 else (away*.8+Vector((0, .3, -.4))); return (w-n*w.dot(n)).normalized()
-    def down(p, n): w = Vector((0, .42 if p.y > -.03 else .15, -1)); return (w-n*w.dot(n)).normalized()
-    # The top: short ones close underneath, then the lengths, in locks that lean their own way.
-    for layer, (count, lo, hi, wide, rects, lift, depth) in enumerate([(230, .020, .030, .014, TUFT[0:2], .32, .15), (280, .032, .044, .0085, TUFT[0:4], .46, .5), (230, .036, .052, .0065, TUFT[2:6], .54, .85), (50, .034, .05, .006, TUFT[6:7], .60, 1.)]):
-        rs = roots(K, count, rng, lambda p, b, up: float(smooth(-.004, .004, ridge(p, b))), .0045); g = groups(rs, 58, rng); lean = rng.normal(0, .42, (60, 2)); size = rng.uniform(.82, 1.15, 60)
-        for (p, n, b, up), k in zip(rs, g):
-            front = smooth(.05, -.055, p.y); L = rng.uniform(lo, hi)*size[k]*(.62+.38*front)*(.72+.28*smooth(-.002, .02, ridge(p, b))); a = lean[k]
-            def way(q, nn, a=a): f = fwd(q, nn); return (f+nn.cross(f)*a[0]+nn*a[1]*.18).normalized()
-            pts = comb(p, n, L, 4, way, lift*(.75+.35*front), .34, .05, rng, .10, .002+.004*layer); o.card(pts, lambda t, w=wide*rng.uniform(.8, 1.15): w*(1-.35*t), rects[rng.integers(len(rects))] if layer == 0 else few(rects[rng.integers(len(rects))], 2, rng), (k*.618) % 1, depth, t_loose(layer), rng, rng.normal(0, .35), round_=.6)
-    for i in range(84):
-        g = i*2.39996; rr = .034*math.sqrt(i/84); h = out_of(Vector((crown.x+rr*math.cos(g), crown.y+rr*math.sin(g), crown.z))-MID)
-        def swirl(q, nn): v = Vector((q.x-crown.x, q.y-crown.y, 0)); v = v.normalized() if v.length > 1e-4 else Vector((1, 0, 0)); w = v*.35+Vector((-v.y, v.x, 0)); return (w-nn*w.dot(nn)).normalized()
-        o.card(comb(h[0], h[1], rng.uniform(.026, .038), 4, swirl, .22, .4, .03, rng, .1, .0025), .011, TUFT[rng.integers(0, 3)], rng.random(), .55, .3, rng)
-    # The sides and back: clipped close, longer as it goes up, lying down and back.
-    for count, rects, depth, gap in ((640, TUFT[2:5], .2, .0024), (520, TUFT[4:7], .5, .0026)):
-        rs = roots(K, count, rng, lambda p, b, up: float(smooth(.012, .002, ridge(p, b))*smooth(.010, .040, up)), gap)
+    """Short back and sides with a couple of inches on top worn forward: one head of hair, its length and the way it lies changing bit by bit."""
+    o = Cut(); K = 'man'; crown = Vector((.012, .080, 1.975))
+    def ridge(p, b): return p.z-(1.938+.010*smooth(30, 80, abs(b))-.006*smooth(120, 180, abs(b)))
+    def wave(p): return .30*math.sin(p.x*118+p.y*64+1.)+.22*math.sin(p.y*171-p.x*97+p.z*60)+.12*math.sin(p.x*260+p.y*210)       # neighbours lean together
+    def flow(q, nn):
+        v = Vector((q.x-crown.x, q.y-crown.y, 0)); r = v.length; away = v/r if r > 1e-4 else Vector((0, -1, 0)); round_ = Vector((-away.y, away.x, 0))
+        k = float(smooth(.008, .055, r)); ahead = Vector((.42, -1, -.10)).normalized(); top = ahead*(k if away.y < .2 else k*.35)+(away*.75+round_*.5)*(1-k if away.y < .2 else 1-k*.35)
+        side = Vector((0, .40 if q.y > -.035 else .12, -1)); t = float(smooth(-.022, .012, ridge(q, bearing(q)))); w = top*t+side*(1-t); return (w-nn*w.dot(nn)).normalized()
+    def long_(p, b, up):
+        t = float(smooth(-.020, .030, ridge(p, b))); return (.0035+.0105*float(smooth(0, .080, up)))*(1-t)+(.034+.006*float(smooth(.03, -.06, p.y)))*t, t
+    heads = [r[0] for r in roots(K, 130, rng, lambda p, b, up: float(smooth(-.03, .0, ridge(p, b))), .008)]; own = rng.normal(0, 1, (len(heads), 4))    # the locks it falls into on top
+    def grow(rs, rects, wide, much, lift, depth, loose, stray=.10):
         for p, n, b, up in rs:
-            h = smooth(.01, .085, up); L = .006+.013*h; a = rng.normal(0, .25)
-            def lie(q, nn, a=a): f = down(q, nn); return (f+nn.cross(f)*a).normalized()
-            pts = comb(p, n, L*rng.uniform(.8, 1.2), 2 if h < .5 else 3, lie, .25+.16*h, .5, .05, rng, 0, .0013); o.card(pts, rng.uniform(.0028, .0046), few(rects[rng.integers(len(rects))], 4, rng), rng.random(), depth, .1, rng, round_=.85)
-    # Short, thin ones along the front, so it doesn't start all at once.
-    rs = [r for r in roots(K, 900, rng, lambda p, b, up: 1. if abs(b) < 62 and up < .009 else 0., .0028)]
-    for p, n, b, up in rs[:145]:
-        def way(q, nn): f = fwd(q, nn); return (f*.8+Vector((0, 0, .5))).normalized()
-        pts = comb(p, n, rng.uniform(.010, .020)+up*1.2, 3, way, .5, .3, .02, rng, .1, .001); o.card(pts, rng.uniform(.005, .008), few(TUFT[rng.integers(4, 8)], 3, rng), rng.random(), .6, .8, rng)
+            j = min(range(len(heads)), key=lambda i: (heads[i]-p).length_squared); mine = own[j]; root = heads[j]
+            L, t = long_(p, b, up); L *= much*rng.uniform(.80, 1.18); a = wave(p)*(.35+.3*t)+mine[0]*.30*t+rng.normal(0, stray); u = float(np.clip(.5+.42*mine[1], 0, 1.2)); L *= 1+.14*float(np.clip(mine[2], -1.5, 1.5))*t; to = root+flow(root, over(root)[2])*L*1.05
+            def way(q, nn, a=a, to=to, t=t): f = flow(q, nn); g = to-q; g = g-nn*g.dot(nn); return (f+nn.cross(f)*a+(g.normalized()*.75*t if g.length > .003 else Vector())).normalized()     # drawn in towards the end of the lock
+            edge = 1-float(smooth(.0, .012, up))*(1 if abs(b) < 62 else 0) if abs(b) < 62 else 0; L *= 1-.35*edge
+            pts = comb(p, n, L, 4 if t > .3 else 3 if L > .0095 else 2, way, min(.9, lift*(.55+.45*t)*(.65+.7*u*t)+.12*edge), .36-.14*t, .05*t, rng, .05*t, .0010+.0040*depth*t)
+            o.card(pts, lambda g, w=wide*(.62+.38*t)*rng.uniform(.8, 1.2): w*(1-.45*g), rects[rng.integers(len(rects))], (p.x*31.7+p.y*17.3+.15*rng.random()) % 1, depth, 1., rng, rng.normal(0, .18), round_=.86)
+    top = lambda p, b, up: float(smooth(-.026, .004, ridge(p, b))); low = lambda p, b, up: float(smooth(.004, -.020, ridge(p, b))*(.25+.75*smooth(.002, .034, up)))
+    grow(roots(K, 620, rng, top, .0034), FINE[0:2], .0062, .62, .40, .20, .1)
+    grow(roots(K, 820, rng, top, .0030), FINE[0:4], .0050, .92, .62, .60, .4)
+    grow(roots(K, 560, rng, top, .0034), FINE[2:6], .0043, 1.08, .78, 1.0, .8, .14)
+    grow(roots(K, 1450, rng, low, .0022), FINE[0:4], .0042, 1.0, .20, .35, .1, .16)
+    grow(roots(K, 720, rng, low, .0029), FINE[2:6], .0036, 1.15, .28, .75, .2, .2)
+    # Along the front a row of short ones, so it doesn't start all at once.
+    grow([r for r in roots(K, 420, rng, lambda p, b, up: 1. if abs(b) < 66 and up < .012 else 0., .0019)], FINE[2:6], .0034, .62, .42, .8, .8, .2)
     return o
 def t_loose(k): return (0., .2, .6, 1.)[k]
 
@@ -192,7 +189,7 @@ def brows(line_, thick, count, long_):
     return make
 MAN = [(.0125, 1.8745, .0052), (.020, 1.8765, .0056), (.032, 1.8795, .0050), (.044, 1.8815, .0038), (.054, 1.8790, .0026), (.063, 1.8735, .0012)]
 WOMAN = [(.0135, 1.8760, .0036), (.020, 1.8780, .0040), (.032, 1.8815, .0036), (.045, 1.8845, .0026), (.055, 1.8815, .0017), (.063, 1.8760, .0008)]
-CUTS = {'hg_brows': (brows(MAN, .9, 250, .0100), None, 3), 'hg_brows_fine': (brows(WOMAN, .85, 185, .0080), None, 4), 'hg_hair_short': (man, 'man', 11), 'hg_hair_long': (woman, 'woman', 5)}
+CUTS = {'hg_brows': (brows(MAN, .9, 250, .0100), None, 3), 'hg_brows_fine': (brows(WOMAN, .85, 185, .0080), None, 4), 'hg_hair_fade': (man, 'man', 11), 'hg_hair_long': (woman, 'woman', 5)}
 
 def scalp(name, K, close):
     """How thick it grows, on each head tile: soft at the hairline, and for a clipped head fading out down the sides."""
@@ -209,14 +206,16 @@ def scalp(name, K, close):
             J = .0011*np.sin(B*.31+.7)+.0008*np.sin(B*.83+2.1)                 # nobody's hairline is a ruled line
             d = smooth(-.002, .010, U) if close else smooth(-.0045, .0075, U+J)
             if not close: X = w0*v[tri[0], 0]+w1*v[tri[1], 0]+w2*v[tri[2], 0]; Y = w0*v[tri[0], 1]+w1*v[tri[1], 1]+w2*v[tri[2], 1]; d = d*(1-.62*(1-smooth(.0004, .0022, np.abs(X-.014)))*(1-smooth(.06, .09, Y)))
-            if close: d = d*(1-smooth(50, 70, B))+smooth(50, 70, B)*(.62*smooth(-.003, .014, U)+.38*smooth(.008, .045, U))
+            if close: d = smooth(-.003, .010, U+J)*(1-smooth(44, 62, B))+smooth(44, 62, B)*(.42*smooth(-.006, .020, U+J*2)+.58*smooth(.004, .052, U))
             g[y0:y1+1, x0:x1+1][m] = d[m]
-        rg = np.random.default_rng(3); n = rg.random((R, R)).astype(np.float32); n = (n+np.roll(n, 1, 0)+np.roll(n, 2, 0))/3; n = (n-n.min())/np.ptp(n); k = 1-(1-g)**2.4; g = np.clip(k+(g > .004)*(n-.42)*2.6*np.sqrt(k*(1.02-k)), 0, 1)
+        if not close: rg = np.random.default_rng(3); n = rg.random((R, R)).astype(np.float32); n = (n+np.roll(n, 1, 0)+np.roll(n, 2, 0))/3; n = (n-n.min())/np.ptp(n); k = 1-(1-g)**2.4; g = np.clip(k+(g > .004)*(n-.42)*2.6*np.sqrt(k*(1.02-k)), 0, 1)
+        if close:                                                                    # clipped hair seen end on: dots, closer and darker the longer it is, over a soft shade
+            rg = np.random.default_rng(3); n = rg.random((R, R)).astype(np.float32); n = (n+np.roll(n, 1, 0)*.35)/1.35; n = (n-n.mean())/n.std(); dot = np.clip(.5+(n-(1.5-2.4*g))*.9, 0, 1); g = np.where(g > .003, np.clip(g*(.52+.45*g)+1.1*dot*g*(1-g), 0, .97), 0)
         im = np.ones((R, R, 4), np.float32); im[..., :3] = g[..., None]; i = bpy.data.images.new('g', R, R); i.colorspace_settings.name = 'Non-Color'; i.pixels.foreach_set(im.ravel()); i.file_format = 'PNG'; i.filepath_raw = os.path.join(out, f'scalp_{name}_{tag}.png'); i.save()
         im[..., :3] = 1; im[..., 3] = g*.94; i = bpy.data.images.new('a', R, R, alpha=True); i.colorspace_settings.name = 'Non-Color'; i.alpha_mode = 'CHANNEL_PACKED'; i.pixels.foreach_set(im.ravel()); i.file_format = 'PNG'; i.filepath_raw = os.path.join(out, f'scalp_{name}_{tag}_rgba.png'); i.save()
 
 def picture(name, o, colour):
-    worn = name if 'brows' not in name else 'hg_hair_long' if 'fine' in name else 'hg_hair_short'
+    worn = name if 'brows' not in name else 'hg_hair_long' if 'fine' in name else 'hg_hair_fade'
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
     def mesh(n, v, f): m = bpy.data.meshes.new(n); m.from_pydata([tuple(x) for x in v], [], [tuple(int(k) for k in x) for x in f]); m.update(); b = bpy.data.objects.new(n, m); bpy.context.collection.objects.link(b); return b, m
     skin = bpy.data.materials.new('skin'); skin.use_nodes = True; bs = skin.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = .55
@@ -235,5 +234,5 @@ def picture(name, o, colour):
         r = math.radians(a); d = 1.0 if 'long' not in name else 1.3; co.location = look+Vector((-math.sin(r)*d, -math.cos(r)*d, .08)); co.rotation_euler = (look-co.location).to_track_quat('-Z', 'Y').to_euler(); s.render.filepath = os.path.join(out, f'{name}-{tag}.png'); bpy.ops.render.render(write_still=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 for n in names:
-    fn, K, seed = CUTS[n]; o = fn(np.random.default_rng(seed)); o.write(os.path.join(out, n+'.hair')); K and scalp(n, K, 'short' in n); print('made', n, len(o.p), 'points', len(o.f), 'triangles', flush=True)
-    if PIC: picture(n, o, (.060, .032, .018) if 'short' in n else (.16, .075, .035))
+    fn, K, seed = CUTS[n]; o = fn(np.random.default_rng(seed)); o.write(os.path.join(out, n+'.hair')); K and scalp(n, K, 'fade' in n); print('made', n, len(o.p), 'points', len(o.f), 'triangles', flush=True)
+    if PIC: picture(n, o, (.060, .032, .018) if 'fade' in n else (.16, .075, .035))

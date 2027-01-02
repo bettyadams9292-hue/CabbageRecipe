@@ -40,6 +40,10 @@ lock(1024, 0, 256, N, 54, 5, 2.3, .09, .9, .45, .3, .03)          # thin, for on
 lock(1280, 0, 256, N, 16, 4, 2.0, .12, 1.2, .5, .7, .05)          # a few stray hairs
 for i, (n, cl, th, sh, st) in enumerate([(120, 7, 3.2, .3, .08), (95, 6, 3.0, .4, .1), (70, 5, 3.0, .45, .14), (46, 5, 2.8, .5, .2), (105, 9, 2.8, .55, .25), (60, 8, 2.6, .6, .3), (34, 9, 2.5, .6, .5), (16, 7, 2.3, .55, .8)]):
     lock(1536+256*(i % 2), 512*(i//2), 256, 512, n, cl, th, .05, 1.0, sh, st, .05, .30 if i < 4 else .18)
+# Short hair: a few hairs to a card, each to be seen on its own, drawn together to a point. Six narrow ones, where the three thickest tufts were.
+rng = np.random.default_rng(21)
+for i, (n, cl, th, sh) in enumerate([(13, 2, 7.5, .30), (11, 2, 7.0, .35), (10, 1, 7.0, .35), (9, 2, 6.5, .40), (7, 1, 6.5, .40), (6, 2, 6.0, .45)]):
+    lock(1536+128*(i % 4), 512*(i//4), 128, 512, n, cl, th, .05, .9, sh, .22, .04, .10)
 i = bpy.data.images.new('s', N, N, alpha=True); i.colorspace_settings.name = 'Non-Color'; i.alpha_mode = 'CHANNEL_PACKED'; i.pixels.foreach_set(np.clip(sheet, 0, 1).ravel()); i.file_format = 'PNG'; i.filepath_raw = os.path.join(out, 'hg_strands.png'); i.save()
 # To look at: what it is over a mid grey.
 v = np.ones((N, N, 4), np.float32); a = sheet[..., 3:]; lit = (.25+.75*sheet[..., 1:2])*(.55+.9*(sheet[..., 0:1]-.5)+.35)*(1-.9*np.abs(sheet[..., 2:3]-.5)); v[..., :3] = np.array([.55, .36, .22])*lit*a+.35*(1-a); v = v.reshape(1024, 2, 1024, 2, 4).mean((1, 3))
