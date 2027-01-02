@@ -236,7 +236,7 @@ namespace HardGraft.People
             if (a?.accessories == null || !a.accessories.Any(Made.Contains)) return;
             var watch = System.Diagnostics.Stopwatch.StartNew(); bool Has(string x) => a.accessories.Contains(x); var s = Shape.Of(b, me, Has("wraps") || Has("watch") || Has("ring"), Has("chain") || Has("snood") || Has("belt") || Uniforms.Kit.Any(Has)); if (s == null) return; Tell?.Invoke($"measuring took {watch.ElapsedMilliseconds} ms\n" + s.Say());
             var cloth = UmaLook.Hex(a.headColour, "#2b2e35"); string hat = Hat(a);
-            if (Has("wraps")) { watch.Restart(); Wraps(s); Tell?.Invoke($"wraps took {watch.ElapsedMilliseconds} ms"); } watch.Restart();
+            if (Has("wraps")) { watch.Restart(); Wraps(s, a.top is "hoodie" or "jumper"); Tell?.Invoke($"wraps took {watch.ElapsedMilliseconds} ms"); } watch.Restart();
             if (hat == "beanie") Beanie(s, cloth); else if (hat == "cap") Cap(s, cloth); else if (hat == "bucket_hat") Bucket(s, cloth); else if (hat == "flat_cap") Flat(s, UmaLook.Hex(a.headColour, "#4a4038")); else if (hat == "headguard") Guard(s, UmaLook.Hex(a.headColour, "#9b1c1c"));
             if (Has("snood")) Snood(s, UmaLook.Hex(a.headColour, "#1b1d22"), Has("sunglasses") || Has("glasses"), hat != null);
             if (Has("sunglasses")) Glasses(s, true, hat == "beanie"); else if (Has("glasses")) Glasses(s, false, hat == "beanie");

@@ -37,10 +37,12 @@ namespace HardGraft.People
             }
         }
 
-        static void Wraps(Shape s)
+        /// <param name="sleeved">A sleeve that comes over the wrist is on: the turns right up under it are left out, or they come through it.</param>
+        static void Wraps(Shape s, bool sleeved)
         {
             if (s.armOf == null || s.armSkin.Count == 0) return; var bones = s.armOf.bones; var binds = bones.Select(x => x != null ? x.worldToLocalMatrix * s.me.localToWorldMatrix : Matrix4x4.identity).ToArray();
             var cotton = new Cloth(); var tab = new Cloth(); Hand(s, "Left", cotton, tab); Hand(s, "Right", cotton, tab);
+            if (sleeved) { Under(s, cotton); Under(s, tab); }
             // It moves as the skin under it moves: held the way the nearest skin is.
             // The skin sorted into centimetre boxes, so only what's near is looked at.
             var boxes = new Dictionary<(int, int, int), List<int>>(); (int, int, int) Box(Vector3 p) => (Mathf.FloorToInt(p.x * 60), Mathf.FloorToInt(p.y * 60), Mathf.FloorToInt(p.z * 60));
@@ -60,6 +62,15 @@ namespace HardGraft.People
                 var r = go.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = mesh; r.bones = bones; r.rootBone = s.armOf.rootBone; r.sharedMaterial = m; r.updateWhenOffscreen = true; go.AddComponent<Scrap>();
             }
             Put(cotton, "wraps", Cotton()); Put(tab, "wrap tabs", Stuff("twill", new Color(0.05f, 0.05f, 0.055f)));
+        }
+
+        /// <summary>Leave out whatever is further up the forearm than a cuff needs to cover.</summary>
+        static void Under(Shape s, Cloth c)
+        {
+            var arms = new[] { "Left", "Right" }.Select(x => (wrist: s.At(x + "Hand"), fore: (s.At(x + "Hand") - s.At(x + "ForeArm")).normalized)).ToArray();
+            bool Up(int i) { var near = (c.v[i] - arms[0].wrist).sqrMagnitude < (c.v[i] - arms[1].wrist).sqrMagnitude ? arms[0] : arms[1]; return Vector3.Dot(c.v[i] - near.wrist, near.fore) < -0.012f; }
+            var keep = new List<int>(); for (int i = 0; i < c.t.Count; i += 3) if (!(Up(c.t[i]) && Up(c.t[i + 1]) && Up(c.t[i + 2]))) { keep.Add(c.t[i]); keep.Add(c.t[i + 1]); keep.Add(c.t[i + 2]); }
+            c.t.Clear(); c.t.AddRange(keep);
         }
 
         static void Hand(Shape s, string side, Cloth cotton, Cloth tab)

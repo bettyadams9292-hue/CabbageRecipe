@@ -1,8 +1,8 @@
 # What each garment is made of. Read by details.py, which has the tools. The uniforms are Brack's own: no real force,
 # service or firm's badge or name is on any of them, only the plain words you'd read on anybody's.
 CUTS = {k: ['hg_cut_'+k, 'hg_cut_'+k+'_f'] for k in ('low', 'crew', 'collar', 'short', 'armour', 'tabard', 'tall', 'hood')}
-FEMALE = {v[1] for v in CUTS.values()} | {'hg_jacket_f', 'hg_tshirt_f', 'hg_hoodie_f_1', 'hg_jumper_f', 'hg_vest_f', 'hg_joggers_f', 'hg_leggings', 'hg_shorts_f'}
-LEGS = {'hg_chinos', 'hg_cut_open', 'hg_joggers', 'hg_trackies', 'hg_joggers_f', 'hg_leggings', 'hg_shorts', 'hg_shorts_f'}
+FEMALE = {v[1] for v in CUTS.values()} | {'hg_cut_jeans_f', 'hg_jacket_f', 'hg_tshirt_f', 'hg_hoodie_f_1', 'hg_jumper_f', 'hg_vest_f', 'hg_joggers_f', 'hg_leggings', 'hg_shorts_f'}
+LEGS = {'hg_cut_jeans', 'hg_cut_jeans_f', 'hg_chinos', 'hg_cut_open', 'hg_joggers', 'hg_trackies', 'hg_joggers_f', 'hg_leggings', 'hg_shorts', 'hg_shorts_f'}
 JK, TS, HD, VS = ['hg_jacket', 'hg_jacket_f'], ['hg_tshirt', 'hg_tshirt_f'], ['hg_hoodie', 'hg_hoodie_f_1'], ['hg_vest', 'hg_vest_f']
 ORANGE_THREAD = (.72, .46, .18)
 def T(p): return ~p.c.arm
@@ -92,7 +92,7 @@ def jeans(p):
     q = np.where(g & (c.z < z1-.042), np.hypot((c.ax-.165)/.085, (c.z-z1+.042)/.075)-1, 9)*.08; p.shade(p.line(q, .002), .55); p.raise_(-p.line(q, .004), 1); p.stitch(q-.004, c.x+c.z, 1, o); p.stitch(q-.010, c.x+c.z, 1, o)
     for x in (.055, .115): p.button(np.where(g, c.ax-x-.01, 9), c.z-z1+.052, .003, (.62, .47, .30), 0)
     b = np.where(~g, c.ax-.082, 9); p.patch(b, c.z-z1+.155, .135, .15, ~g, 0, o, .016); p.stitch(np.where(np.abs(b) < .06, c.z-z1+.125+.03*np.abs(b)/.06, 9), b, ~g, o); p.stitch(np.where(np.abs(b) < .06, c.z-z1+.132+.03*np.abs(b)/.06, 9), b, ~g, o); p.seam(np.where(~g, c.z-z1+.075-.10*c.ax, 9), c.x, ~g, o, True)
-    zk = z1-.62; f = sat(1-((c.la+np.pi/2)/.95)**2)*c.hit; fade = f*np.exp(-((c.z-zk-.14)/.24)**2); p.shade(fade, 1.24); p.shade(f*sat(np.sin((c.z+np.abs(c.la+1.57)*.05+nz(40)*.004)*2*np.pi/.05)-.4)*np.exp(-((c.z-zk-.30)/.07)**2), 1.18); p.shade(sat(1-(c.z-c.lo[2])/.03), .84)
+    zk = .615 if 'jeans' in c.name else z1-.62; f = sat(1-((c.la+np.pi/2)/.95)**2)*c.hit; fade = f*np.exp(-((c.z-zk-.14)/.24)**2); p.shade(fade, 1.24); p.shade(f*sat(np.sin((c.z+np.abs(c.la+1.57)*.05+nz(40)*.004)*2*np.pi/.05)-.4)*np.exp(-((c.z-zk-.30)/.07)**2), 1.18); p.shade(sat(1-(c.z-c.lo[2])/.03), .84)
     p.stitch(c.z-c.lo[2]-.018, c.x, 1, o); p.shade(sat(1-np.abs(np.abs(c.la*c.rad)-.006)/.004), 1.1); return dict(tone=.98)
 def chinos(p):
     c = p.c; z1, cr = pants(p, 'chino'); p.slit(np.where(c.front, c.ax-.125, 9), c.z-z1+.115, -.20, .15, None, .005); p.slit(np.where(~c.front, c.ax-.085, 9), c.z-z1+.11, np.pi/2, .125, ~c.front, .010); p.button(np.where(~c.front, c.ax-.085, 9), c.z-z1+.128, .005, (.2, .17, .13)); f = p.line(np.where(c.front & (c.z < z1-.2), c.la+np.pi/2, 9)*c.rad, .003); p.raise_(f, .8); p.shade(f, 1.07); p.stitch(c.z-c.lo[2]-.03, c.x)
@@ -174,7 +174,7 @@ GARMENTS = [
  ('jumper', 'wool', CUTS['crew'], jumper), ('quarter_zip', 'fleece', CUTS['low'], quarter_zip),
  ('hoodie', 'fleece', CUTS['hood'], hoodie), ('tshirt', 'jersey', TS, tshirt), ('polo', 'pique', CUTS['short'], polo), ('football', 'pique', TS, football), ('police_top', 'pique', TS, police_top), ('medic_shirt', 'twill', CUTS['short'], medic_shirt), ('post_polo', 'pique', CUTS['short'], post_polo), ('courier_polo', 'pique', CUTS['short'], courier_polo), ('bus_shirt', 'jersey', CUTS['short'], bus_shirt),
  ('police_vest', 'nylon', CUTS['armour'], police_vest), ('guard_vest', 'nylon', CUTS['armour'], guard_vest), ('hivis_vest', 'shell', CUTS['tabard'], hivis_vest),
- ('jeans', 'denim', ['hg_cut_open', 'hg_leggings'], jeans), ('chinos', 'twill', ['hg_cut_open', 'hg_joggers_f'], chinos), ('cargos', 'twill', ['hg_cut_open', 'hg_joggers_f'], cargos), ('workbottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], workbottoms), ('fire_bottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], fire_bottoms),
+ ('jeans', 'denim', ['hg_cut_jeans', 'hg_cut_jeans_f'], jeans), ('chinos', 'twill', ['hg_cut_open', 'hg_joggers_f'], chinos), ('cargos', 'twill', ['hg_cut_open', 'hg_joggers_f'], cargos), ('workbottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], workbottoms), ('fire_bottoms', 'twill', ['hg_cut_open', 'hg_joggers_f'], fire_bottoms),
  ('trackies', 'shell', ['hg_trackies', 'hg_joggers_f'], trackies), ('joggers', 'fleece', ['hg_joggers', 'hg_joggers_f'], joggers), ('leggings', 'jersey', ['hg_leggings'], leggings),
  ('shorts', 'nylon', ['hg_shorts', 'hg_shorts_f'], shorts), ('cargo_shorts', 'twill', ['hg_shorts', 'hg_shorts_f'], cargo_shorts), ('denim_shorts', 'denim', ['hg_shorts', 'hg_shorts_f'], denim_shorts),
 ]

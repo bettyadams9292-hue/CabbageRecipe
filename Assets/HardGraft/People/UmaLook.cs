@@ -82,7 +82,7 @@ namespace HardGraft.People
         static readonly Dictionary<string, string> Shoes = Own("", "trainers runners hitops boots trainers_in runners_in hitops_in boots_in");
         static readonly Dictionary<string, string> ShoesF = Own("_f", "trainers runners hitops boots trainers_in runners_in hitops_in boots_in");
         /// <summary>Trousers that come down over the shoe; shorts, leggings and a jogger's cuff stop above it.</summary>
-        static bool Over(Appearance a) => a.bottoms is "chinos" or "cargos" or "workwear" or "workbottoms" or "fire_bottoms" || (a.body == "female" ? a.bottoms is "joggers" or "trackies" : a.bottoms is "jeans" or "trackies");
+        static bool Over(Appearance a) => a.bottoms is "jeans" or "chinos" or "cargos" or "workwear" or "workbottoms" or "fire_bottoms" or "trackies" || a.body == "female" && a.bottoms is "joggers";
 
         static string Of(Dictionary<string, string> d, string id, string or) => id != null && d.TryGetValue(id, out var r) ? r : or;
 
@@ -179,7 +179,8 @@ namespace HardGraft.People
             v.SetRawColor("Top", Dye(Cloth(a.topColour, "#33363c")), false); v.SetRawColor("Bottoms", Dye(Cloth(a.bottomsColour, "#1e2024")), false); v.SetRawColor("Shoes", Dye(Cloth(a.shoesColour, "#e8e8e6")), false);
             v.SetRawColor("Skin", With(Dye(SkinTint(Hex(a.skinTone, "#c68e6b"))), null, ("_OilLobeWeight", 0.04f), ("_OilSmoothness", 0.55f), ("_Skinmask_Amount", 1.2f), ("_TransmissionStrength", 0.04f), ("_ThicknessMinMM", 5f)), false);
             // Hair is darker at the root and catches the light at the ends; a beard and the brows take the plain colour.
-            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.22f), ("_Smoothness", 0.14f)), false); var brow = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.62f, 0.61f, 0.59f), C01(a.greying * 0.7)); brow = Color.Lerp(brow, Hex(a.skinTone, "#c68e6b") * 0.7f, a.body == "female" ? 0.3f : 0.34f); brow.a = 1; v.SetRawColor("Brows", With(Dye(brow * 0.86f), new[] { ("_BaseColor", Shade(brow, 0.9f, 0)), ("_RootColor", Shade(brow, 0.7f, 0)), ("_Tip_Color", Shade(brow, 1.05f, 0.01f)) }), false);
+            // UMA's hair shader guesses which way each lock faces and gets some back to front (cold dark patches at the temple): it keeps the way they were made.
+            v.SetRawColor("Hair", With(Dye(hair), new[] { ("_BaseColor", Shade(hair, 1.0f, 0.012f)), ("_RootColor", Shade(hair, 0.5f, 0)), ("_Tip_Color", Shade(hair, 1.25f, 0.02f)) }, ("_SpecularMultiplier", 0.22f), ("_Smoothness", 0.14f), ("_RecalculateNormals", 0)), false); var brow = Color.Lerp(Hex(a.hairColour, "#2a1c12"), new Color(0.62f, 0.61f, 0.59f), C01(a.greying * 0.7)); brow = Color.Lerp(brow, Hex(a.skinTone, "#c68e6b") * 0.7f, a.body == "female" ? 0.3f : 0.34f); brow.a = 1; v.SetRawColor("Brows", With(Dye(brow * 0.86f), new[] { ("_BaseColor", Shade(brow, 0.9f, 0)), ("_RootColor", Shade(brow, 0.7f, 0)), ("_Tip_Color", Shade(brow, 1.05f, 0.01f)) }), false);
             UmaInk.On(v, a); UmaScalp.On(v, Shade(hair, 0.34f, 0));   // in that order: the hair shades whatever the skin has on it
             v.SetRawColor("Eyes", With(Dye(Iris(Hex(a.eyeColour ?? FromAppearance.EyeColour(a.skinTone ?? "#c68e6b", a.face ?? new FaceShape())))), null, ("_Smoothness", 0.88f)), false);
         }

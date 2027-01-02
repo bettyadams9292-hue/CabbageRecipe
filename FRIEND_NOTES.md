@@ -39,6 +39,13 @@ Tried on two people in an empty room only: the blotches go, and the shading unde
 - Still wrong: spinning backfists 5 to 12 cm off; the Muay Thai leg kick lands one picture late, and the kickboxing and jiu-jitsu low kicks are 5 cm off when felt; overlaps of 2.7 to 3.7 cm in the Muay Thai roundhouse and jumping knee, the jiu-jitsu shin kick and single leg, and the wrestling shoot and snap down.
 - Not tested: in the town, on women or other builds, or several people fighting at once.
 
+## Jeans, cuffs and hair (2 Jan 2027)
+
+- New jeans for men and women, clean cuffs and hems on jeans, hoodies and jumpers, fuller long hair, and no more cold dark patches on fair and grey hair.
+- Seen stood, walking and running in a bare room on one man and one woman.
+- Still wrong: a dark painted strip down the parting of the long hair, a hard bright line across the top of both noses, a double band at the ankle of chinos, cargos and work trousers.
+- Not tested: the town, a built game, frame rate, jeans on heavy or very muscular builds, boots and hi-tops, the other hairstyles.
+
 ## People: the new human body (started 27 Dec 2026, still going)
 
 ### Done

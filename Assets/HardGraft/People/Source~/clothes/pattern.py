@@ -9,8 +9,8 @@ CUT = {
  'hoodie': dict(who='man', kind='top', ease=.011, hem=.975, cuff=.014, neck=(1.690, 1.625), loose=(.0095, .015), slack=.009, under='hg_cut_open_slot', wrist=.0065, grip=(.065, .065), stiff=7, heavy=.38, faces=5200),
  'jumper': dict(who='man', kind='top', ease=.009, hem=1.000, cuff=.014, neck=(1.690, 1.625), loose=(.006, .009), slack=.006, under='hg_cut_open_slot', wrist=.005, grip=(.055, .055), stiff=4, heavy=.32, faces=4800),
  'jumper_f': dict(who='base', kind='top', ease=.009, hem=1.000, cuff=.014, neck=(1.685, 1.612), loose=(.006, .009), slack=.006, under='tights_gray_slot', wrist=.005, grip=(.055, .055), stiff=4, heavy=.32, faces=4600),
- 'jeans': dict(who='man', kind='legs', ease=.011, top=1.045, ankle=.125, hem=.062, loose=(.022, .013), spare=.002, grip=(.04, 0), stiff=20, heavy=.5, faces=4600),
- 'jeans_f': dict(who='base', kind='legs', ease=.007, top=1.060, ankle=.125, hem=.085, loose=(.010, .005), spare=.0, grip=(.04, 0), stiff=18, heavy=.45, faces=4600)}[name]
+ 'jeans': dict(who='man', kind='legs', ease=.011, top=1.165, ankle=.170, hem=.040, leg=.066, straight=.9, loose=(.022, .013), spare=.002, grip=(.04, 0), stiff=20, heavy=.5, faces=4600),
+ 'jeans_f': dict(who='base', kind='legs', ease=.007, top=1.190, ankle=.170, hem=.034, leg=.058, straight=.8, loose=(.010, .005), spare=.0, grip=(.04, 0), stiff=18, heavy=.45, faces=4600)}[name]
 def say(*a): print('>>', *a, f'{time.time()-t0:.0f}s', flush=True)
 def read(n):
     v, f, w, b = [], [], [], {}
@@ -66,10 +66,6 @@ if top:
     slice_(ob, Vector((0, (yb+yf)/2, (zb+zf)/2)), Vector((0, -(zb-zf), yb-yf)).normalized())
     for v in ob.data.vertices: v.co.z += bend*v.co.x**2
 else: slice_(ob, Vector((0, 0, CUT['top'])), Vector((0, 0, 1))); slice_(ob, Vector((0, 0, CUT['ankle'])), Vector((0, 0, -1)))
-if not top:
-    b = bmesh.new(); b.from_mesh(ob.data)
-    for k in range(4): es = [e for e in b.edges if e.is_boundary and max(v.co.z for v in e.verts) < .3]; g_ = bmesh.ops.extrude_edge_only(b, edges=es)['geom']; [setattr(v.co, 'z', v.co.z-(CUT['ankle']-CUT['hem'])/4) for v in g_ if isinstance(v, bmesh.types.BMVert)]
-    bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(ob.data); b.free()
 b = bmesh.new(); b.from_mesh(ob.data); left = set(b.verts); best = []
 while left:
     st = [left.pop()]; g = [st[0]]
@@ -91,6 +87,11 @@ for _ in range(6): # every point to the middle of its neighbours, kept on the su
         d_ = (sum(q, Vector())/len(q)-v.co)*.5; to[v] = v.co+(d_ if v.is_boundary else d_-v.normal*d_.dot(v.normal))
     for v, p in to.items(): v.co = p
     bmesh.ops.beautify_fill(m, faces=m.faces, edges=[e for e in m.edges if not e.is_boundary]); m.to_mesh(ob.data); m.free()
+# the shins carried on down past the foot, once the rest is even
+if not top:
+    b = bmesh.new(); b.from_mesh(ob.data)
+    for k in range(8): es = [e for e in b.edges if e.is_boundary and max(v.co.z for v in e.verts) < .3]; g_ = bmesh.ops.extrude_edge_only(b, edges=es)['geom']; [setattr(v.co, 'z', v.co.z-(CUT['ankle']-CUT['hem'])/8) for v in g_ if isinstance(v, bmesh.types.BMVert)]
+    bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3]); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(ob.data); b.free()
 r = 'evened'; me = ob.data
 b = bmesh.new(); b.from_mesh(me); loops = []; seen = set()
 for e in b.edges:
@@ -137,8 +138,10 @@ for i, v in enumerate(V): kd.insert(v, i)
 kd.balance(); ww = []
 for v in me.vertices:
     g = {}
-    for co, i, dist in kd.find_n(v.co, 6):
-        for k, x in W[i].items(): g[k] = g.get(k, 0)+x/(dist+.004)
+    at_ = v.co.copy() # a hem hangs from the shin: it doesn't bend with the foot
+    if not top and at_.z < .21: at_ = Vector((at_.x, min(at_.y, .09), .21))
+    for co, i, dist in kd.find_n(at_, 6):
+        for k, x in W[i].items(): k = k[:k.index('HandFinger')]+'Hand' if top and 'HandFinger' in k else k; g[k] = g.get(k, 0)+x/(dist+.004) # a cuff goes with the hand, never with the thumb
     s = sum(g.values()); ww.append({k: x/s for k, x in g.items()})
 link = [[] for _ in me.vertices]
 for e in me.edges: a_, b_ = e.vertices; link[a_].append(b_); link[b_].append(a_)
@@ -167,6 +170,40 @@ if top:
         x, y, z = P[i][0], P[i][1]-.03, P[i][2]; r_ = math.hypot(x, y); af = (math.atan2(x, -y)/math.tau+.5)*A_-.5; kf = min(78.9, max(0, (z-Z0)*100-.5)); a0, k0 = int(math.floor(af)), int(kf); fa, fk = af-a0, kf-k0
         want = sum(hang[(a0+da) % A_, k0+dk]*(fa if da else 1-fa)*(fk if dk else 1-fk) for da in (0, 1) for dk in (0, 1)); w = (1-smooth_(1.38, 1.50, z))*(1-smooth_(.17, .23, abs(x))*smooth_(1.30, 1.40, z)); s_ = 1+max(0, want-r_)/max(r_, .01)*w; P[i][0] = x*s_; P[i][1] = y*s_+.03
     me.vertices.foreach_set('co', P.ravel()); me.update()
+# Trousers fall straight from wherever the leg's widest to the next place it touches, and on to a hem as wide as it's cut: they don't follow the calf.
+if not top:
+    skin_ = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(t) for t in F]); A_, NZ = 48, 96; z1_, z0_ = .90, CUT['hem']; zs = np.linspace(z0_, z1_, NZ); kz = (NZ-1)/(z1_-z0_); ht = np.array([v.normal[:] for v in me.vertices])
+    rg = np.random.default_rng(7 if CUT['who'] == 'man' else 11); FOLDS = {1: [], -1: []} # angle round the leg (0 in front), height, slope, how far round, how thick, how deep
+    for sg in (1, -1):
+        for _ in range(7): FOLDS[sg].append((math.pi+rg.normal(0, .55), .61+rg.uniform(-.085, .085), rg.choice((-1, 1))*rg.uniform(.015, .05), rg.uniform(.45, .9), rg.uniform(.011, .017), rg.uniform(.0025, .0048)))
+        for _ in range(9): FOLDS[sg].append((rg.normal(0, 1.1), rg.uniform(.085, .25), rg.choice((-1, 1))*rg.uniform(.010, .045), rg.uniform(.5, 1.1), rg.uniform(.011, .017), rg.uniform(.0025, .0052)))
+        for _ in range(4): FOLDS[sg].append((rg.uniform(-1.0, .5), rg.uniform(.76, .87), rg.uniform(.03, .08), rg.uniform(.35, .7), rg.uniform(.012, .018), rg.uniform(.002, .0036)))
+        for _ in range(4): FOLDS[sg].append((rg.normal(0, .7), rg.uniform(.50, .58), rg.choice((-1, 1))*rg.uniform(.02, .05), rg.uniform(.35, .7), rg.uniform(.012, .018), rg.uniform(.0015, .003)))
+    def mid_at(sg, z): q = P[(P[:, 0]*sg > 0) & (np.abs(P[:, 2]-z) < .02)]; return np.array([(q[:, 0].min()+q[:, 0].max())/2, (q[:, 1].min()+q[:, 1].max())/2])
+    for sg in (1, -1):
+        c1, c0 = mid_at(sg, .76), mid_at(sg, .19); ax_ = lambda z, c0=c0, c1=c1: c0+(c1-c0)*((z-.19)/.57); tab = np.zeros((A_, NZ)); mine = [i for i in range(len(P)) if P[i][0]*sg > 0 and P[i][2] < z1_]
+        for i in mine:
+            o = P[i][:2]-ax_(P[i][2]); a_ = int((math.atan2(o[0]*sg, -o[1])/math.tau+.5)*A_) % A_; k = min(NZ-1, max(0, int(round((P[i][2]-z0_)*kz)))); tab[a_, k] = max(tab[a_, k], math.hypot(*o))
+        for _ in range(8): tab = np.where(tab > 0, tab, np.maximum.reduce([np.roll(tab, 1, 0), np.roll(tab, -1, 0), np.pad(tab, ((0, 0), (1, 0)))[:, :-1], np.pad(tab, ((0, 0), (0, 1)))[:, 1:]]))
+        foot = zs < .165; tab[:, foot] = (CUT['leg']*(1+.42*np.maximum(0, np.cos((np.arange(A_)+.5)/A_*math.tau-math.pi))**1.4))[:, None]; hull = tab.copy() # wider in front, to sit on the shoe
+        for a_ in range(A_):
+            h = []
+            for k in range(NZ): # the line a string would take, pulled tight down the outside
+                while len(h) > 1 and (tab[a_, h[-1]]-tab[a_, h[-2]])*(k-h[-2]) <= (tab[a_, k]-tab[a_, h[-2]])*(h[-1]-h[-2]): h.pop()
+                h.append(k)
+            hull[a_] = np.interp(np.arange(NZ), h, tab[a_, h])
+        want = tab+(hull-tab)*CUT['straight']
+        for _ in range(5): want = (np.roll(want, 1, 0)+np.roll(want, -1, 0)+2*want)/4; want[:, 1:-1] = (want[:, :-2]+want[:, 2:]+2*want[:, 1:-1])/4
+        for i in mine:
+            x, y, z = P[i]; c_ = ax_(z); o = P[i][:2]-c_; r_ = math.hypot(*o); th = math.atan2(o[0]*sg, -o[1]); af = (th/math.tau+.5)*A_-.5; a0 = int(math.floor(af)); fa = af-a0; kf = min(NZ-1.001, max(0, (z-z0_)*kz)); k0 = int(kf); fk = kf-k0
+            R = sum(want[(a0+da) % A_, k0+dk]*(fa if da else 1-fa)*(fk if dk else 1-fk) for da in (0, 1) for dk in (0, 1)); w = 1-smooth_(.78, z1_, z); R = r_+(R-r_)*w
+            for ta, zf, tilt, half, thick, deep in FOLDS[sg]:
+                dt = (th-ta+math.pi)%math.tau-math.pi; R += deep*math.exp(-(dt/half)**2)*math.exp(-((z-zf-tilt*dt)/thick)**2)*w*smooth_(z0_, z0_+.03, z)
+            lim = (abs(c_[0])-.004)/max(.05, -o[0]*sg/max(r_, 1e-6)) if o[0]*sg < 0 else 9; R = min(R, lim); P[i][:2] = c_+o*(R/max(r_, 1e-6)); P[i][2] += .030*(.5+.5*math.cos(th))**3*(1-smooth_(z0_, .20, z)) # and shorter there, by what the instep takes up
+    for i in range(len(P)): # close at the waist, so a shirt goes over it
+        k_ = smooth_(1.06, 1.13, P[i][2])
+        if k_ > 0: h_, n_, _, _ = skin_.find_nearest(Vector(P[i])); n_ = n_ if (Vector(P[i])-h_).dot(n_) >= 0 else -n_; P[i] = P[i]*(1-k_)+np.array(h_+n_*.0035)*k_
+    me.vertices.foreach_set('co', P.ravel()); me.update()
 # 6. looser between the ribs than at them, then let it hang
 smooth = lambda a, b, x: (lambda t: t*t*(3-2*t))(min(1, max(0, (x-a)/(b-a)))); me.update(); nor = [v.normal.copy() for v in me.vertices]; n = len(me.vertices); pin = [0.]*n; lo = P[:, 2].min() if not top else CUT['hem']; edge = set()
 m = bmesh.new(); m.from_mesh(me); edge = {v.index for v in m.verts if v.is_boundary}; m.free(); neck = [Vector(P[i]) for i in edge if P[i][2] > 1.5 and abs(P[i][0]) < .2] if top else []
@@ -176,7 +213,7 @@ for i, v in enumerate(me.vertices):
         if sleeve(p): e_ = L-arm(p)[0]; g = CUT['grip'][0]; out_ = smooth(g, g+.05, e_)*CUT['loose'][0]*smooth(-.02, .22, arm(p)[0]); pin[i] = 1-smooth(g-.004, g+.006, e_); v.co = p+nor[i]*out_-Vector((arm(p)[2].x*(1 if p.x > 0 else -1), 0, arm(p)[2].z))*CUT.get('slack', .016)*(1-smooth(g, g+.10, e_))
         else:
             e_ = p.z-lo; g = CUT['grip'][1]; out_ = smooth(g, g+.06, e_)*CUT['loose'][1]; near = min((p-q).length for q in neck); out_ *= smooth(.10, .32, near); pin[i] = max(1-smooth(g-.004, g+.006, e_), 1-smooth(.015, .05, near)); v.co = p+nor[i]*out_+Vector((0, 0, .012*(1-smooth(g, g+.12, e_))))
-    else: e_ = P[:, 2].max()-p.z; g = CUT['grip'][0]; fl = Vector((nor[i].x, nor[i].y, 0)); v.co = p+fl*(smooth(g, g+.12, e_)*CUT['loose'][1]+smooth(.55, .25, p.z)*0+(1-smooth(.38, .86, p.z))*(.55+.45*smooth(.10, .45, p.z))*CUT['loose'][0]); pin[i] = 1-smooth(g-.01, g+.03, e_)
+    else: e_ = P[:, 2].max()-p.z; g = CUT['grip'][0]; pin[i] = 1-smooth(g-.01, g+.03, e_)
 me.update(); vg = ob.vertex_groups.new(name='_pin')
 for i, x in enumerate(pin):
     if x > 0: vg.add([i], x, 'REPLACE')
@@ -207,12 +244,13 @@ before = np.array([v.co for v in me.vertices]); BF = SF if top else [t for t in 
 body = obj('body', SV, BF); weld(body); mod(body, 'REMESH', mode='VOXEL', voxel_size=.007); mod(body, 'SMOOTH', factor=.5, iterations=3)
 inside = BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons]); moved_ = 0
 for v in me.vertices: # nothing starts inside what it's to hang on
+    if not top and v.co.z < .25: continue
     h_, n_, _, d_ = inside.find_nearest(v.co)
     if h_ is not None and (v.co-h_).dot(n_) < .0045 and d_ < .05: v.co = h_+n_*.0045; moved_ += 1
 me.update(); before = np.array([v.co for v in me.vertices]); say('let out', moved_); body.hide_render = True; body.modifiers.new('c', 'COLLISION'); body.collision.thickness_outer = .0035; body.collision.cloth_friction = 12
 cl = ob.modifiers.new('cloth', 'CLOTH'); s = cl.settings; s.quality = 8; s.mass = CUT['heavy']; s.tension_stiffness = s.compression_stiffness = CUT['stiff']; s.shear_stiffness = CUT['stiff']*.5; s.bending_model = 'ANGULAR'; s.bending_stiffness = CUT['stiff']*.06; s.air_damping = 3; s.tension_damping = s.compression_damping = 12; s.bending_damping = .8; s.vertex_group_mass = '_pin'; s.pin_stiffness = 2; s.shrink_min = s.shrink_max = -CUT.get('spare', .015)
 k = cl.collision_settings; k.collision_quality = 4; k.distance_min = .0035; k.use_self_collision = True; k.self_distance_min = .002; k.self_friction = 6; N = 40; sc.frame_start = 1; sc.frame_end = N; cl.point_cache.frame_start = 1; cl.point_cache.frame_end = N
-for f in range(1, N+1): sc.frame_set(f)
+for f in range(1, (N if top else 1)+1): sc.frame_set(f)
 dg = bpy.context.evaluated_depsgraph_get(); em = ob.evaluated_get(dg).to_mesh(); Q = np.empty(n*3); em.vertices.foreach_get('co', Q); Q = Q.reshape(-1, 3).copy()
 if not np.isfinite(Q).all(): raise Exception('blew up')
 ob.modifiers.remove(cl)
@@ -239,21 +277,23 @@ if top:
         say('edge made even', 'cuff' if arm_ else 'hem', len(ring), 'points, most', round(1000*np.abs(go_).max()), 'mm')
 me.vertices.foreach_set('co', Q.ravel()); me.update()
 for v in me.vertices:
+    if not top and v.co.z < .25: continue
     h_, n_, _, d_ = inside.find_nearest(v.co)
     if h_ is not None and (v.co-h_).dot(n_) < .0035 and d_ < .04: v.co = h_+n_*.0035
 me.update(); Q = np.array([v.co for v in me.vertices]); mv = np.sqrt(((Q-before)**2).sum(1)); say('hung: moved', round(mv.mean()*1000, 1), 'mm, most', round(mv.max()*1000))
 bpy.data.objects.remove(body, do_unlink=True); bpy.ops.outliner.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name+'.blend'))
 
 # 7. a turned-in hem wherever there's an edge to see, and out to a file Unity can sew up
-FILE = {'hoodie': 'hg_cut_hood', 'jumper': 'hg_cut_crew', 'jumper_f': 'hg_cut_crew_f', 'jeans': 'hg_cut_open', 'jeans_f': 'hg_cut_jeans_f'}[name]; DONOR = {'hoodie': 'hg_cut_hood_slot', 'jumper': 'hg_cut_crew_slot', 'jumper_f': 'hg_cut_crew_f_slot'}.get(name)
+FILE = {'hoodie': 'hg_cut_hood', 'jumper': 'hg_cut_crew', 'jumper_f': 'hg_cut_crew_f', 'jeans': 'hg_cut_jeans', 'jeans_f': 'hg_cut_jeans_f'}[name]; DONOR = {'hoodie': 'hg_cut_hood_slot', 'jumper': 'hg_cut_crew_slot', 'jumper_f': 'hg_cut_crew_f_slot'}.get(name)
 m = bmesh.new(); m.from_mesh(me); m.normal_update(); uvl = m.loops.layers.uv.active
-for deep_, back_ in ((.0005, .0022), (.014, .0032)): # over the edge, then up inside
+inward = {} # which way is up the cloth, and which way is out of it, as they were at the edge itself
+for deep_, back_ in ((.0005, .0022), (.014, .0010)): # over the edge, then up inside
     es = [e for e in m.edges if e.is_boundary and not (SEWN and top and min(v.co.z for v in e.verts) > 1.5)]; at = {}
     for e in es:
         f = e.link_faces[0]
         for v in e.verts: at.setdefault(v, [Vector(), v.normal.copy()]); mid_ = f.calc_center_median(); d_ = mid_-v.co; at[v][0] += d_
     luv = {(e, v): next(l[uvl].uv.copy() for l in e.link_faces[0].loops if l.vert is v) for e in es for v in e.verts}; new = {}
-    for v, (d_, n_) in at.items(): d_ = (d_-n_*d_.dot(n_)); d_ = d_.normalized() if d_.length > 1e-6 else Vector((0, 0, 1)); q = m.verts.new(v.co+d_*deep_-n_*back_, v); q.normal = -n_ if deep_ > .01 else n_; new[v] = q
+    for v, (d_, n_) in at.items(): d_ = (d_-n_*d_.dot(n_)); d_ = d_.normalized() if d_.length > 1e-6 else Vector((0, 0, 1)); d_, n_ = inward.get(v, (d_, n_)); q = m.verts.new(v.co+d_*deep_-n_*back_, v); q.normal = -n_ if deep_ > .01 else n_; new[v] = q; inward[q] = (d_, n_)
     for e in es:
         lp = next(l for l in e.link_faces[0].loops if l.edge is e); a_, b_ = lp.vert, lp.link_loop_next.vert; f = m.faces.new((b_, a_, new[a_], new[b_])); f.smooth = True
         for l in f.loops: src_ = l.vert if l.vert in (a_, b_) else (a_ if l.vert is new[a_] else b_); l[uvl].uv = luv[(e, src_)]

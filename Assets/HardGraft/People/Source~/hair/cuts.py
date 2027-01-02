@@ -55,6 +55,7 @@ def behind(pts, k, by):
     return pts
 def few(r, n, rng): return (r[0]+r[2]*rng.integers(n)/n, r[1], r[2]/n, r[3])                 # a slice of a lock: single hairs, not a brushful
 class Cut:
+    ear = False
     def __init__(s): s.p, s.n, s.t, s.uv, s.c, s.f = [], [], [], [], [], []
     def card(s, pts, wide, rect, lock, depth, loose, rng, twist=0., cup=0., flip=None, round_=.55):
         """A ribbon down those points. It lies flat to the head, and its light comes as much from the roundness of the head as from its own face."""
@@ -63,6 +64,7 @@ class Cut:
         cols = 3 if cup else 2
         for i, p in enumerate(pts):
             along = (pts[min(i+1, k-1)]-pts[max(i-1, 0)]).normalized(); _, q, nn = over(p); fl = (p-Vector((0, .03, min(p.z, 1.88)))).normalized(); nn = (nn*max(0, 1-(p-q).length/.06)+fl*min(1, (p-q).length/.06)).normalized()
+            if s.ear: en, ek = ear_way(p); nn = (nn*(1-ek)+en*ek).normalized()
             side = along.cross(nn); side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0)); face_ = side.cross(along).normalized(); tw = twist*(i/(k-1)); side = (side*math.cos(tw)+face_*math.sin(tw)).normalized(); own = side.cross(along).normalized()
             if own.dot(nn) < 0: own = -own
             g = L[i]/L[-1]; w = wide(g) if callable(wide) else wide
@@ -136,10 +138,25 @@ def torso(q):
     e = Vector((q.x/.215, (q.y-.035)/.150, (q.z-1.43)/.23))
     if e.length < 1 and e.length > 1e-5: e.normalize(); q = Vector((e.x*.215, .035+e.y*.150, 1.43+e.z*.23))
     return q
+EAR, EARR = Vector((.060, .036, 1.848)), Vector((.0385, .058, .064))
+def ear(q, more=0.):
+    """A smooth shape over each ear, so hair lies over it in one sweep and not into its folds."""
+    s = 1 if q.x > 0 else -1; o = Vector((q.x-s*EAR.x, q.y-EAR.y, q.z-EAR.z)); r = EARR+Vector((more,)*3); e = Vector((o.x/r.x, o.y/r.y, o.z/r.z)); d = e.length
+    if d >= 1 or d < 1e-5 or abs(q.x) < .05: return q
+    k = math.sqrt(max(0, 1-e.y*e.y-e.z*e.z)); return Vector((s*(EAR.x+max(abs(e.x), k)*r.x), q.y, q.z))
+def ear_way(p):
+    """Which way is out there, and how much of it counts."""
+    s = 1 if p.x > 0 else -1; o = Vector((p.x-s*EAR.x, p.y-EAR.y, p.z-EAR.z)); e = Vector((o.x/EARR.x, o.y/EARR.y, o.z/EARR.z)); n = Vector((max(.25, abs(o.x)/EARR.x**2*.03)*s, o.y/EARR.y**2*.02, o.z/EARR.z**2*.02)).normalized(); return n, (1-smooth(1.15, 1.7, e.length))*smooth(.045, .060, abs(p.x))
+def even(pts, body, times=3):
+    """Each lock drawn out smooth, its root left where it is, and put back outside whatever it lies on."""
+    for _ in range(times):
+        was = [q.copy() for q in pts]
+        for i in range(2, len(pts)-1): pts[i] = body(was[i-1]*.25+was[i]*.5+was[i+1]*.25)
+    return pts
 def woman(rng):
     """Long, parted a little off the middle, past the shoulder, with a loose wave in it: most of it down her back, the front of it forward."""
-    o = Cut(); K = 'woman'; part = .014
-    for layer, (count, wide, rects, lift, depth, lo, hi) in enumerate([(132, .033, LONG[0:2], .06, .1, .36, .43), (122, .028, LONG[1:3], .16, .45, .40, .48), (120, .022, LONG[2:5], .22, .8, .42, .50), (40, .018, LONG[4:6], .26, 1., .36, .48)]):
+    o = Cut(); K = 'woman'; part = .014; o.ear = True
+    for layer, (count, wide, rects, lift, depth, lo, hi) in enumerate([(146, .030, LONG[0:2], .06, .1, .36, .43), (146, .023, LONG[1:3], .16, .45, .39, .48), (140, .018, LONG[2:5], .22, .8, .40, .50), (56, .010, LONG[3:6], .26, 1., .34, .50)]):
         def way(p, n, layer=layer, aim=(0, 0, 1)):
             s = 1 if p.x > part else -1; near = smooth(.0, .05, abs(p.x-part)); high = smooth(1.86, 1.95, p.z); w = Vector((s*1.0*high*(1-smooth(.045, .085, abs(p.x))), .55*high+.06, -1.15*(1-high)-.45*near-.9*smooth(.05, .085, abs(p.x))))
             if p.y > .08 and high > 0: w = Vector((p.x*3*high, .5*high, -1))
@@ -152,12 +169,13 @@ def woman(rng):
             return w.normalized()
         rs = roots(K, count, rng, lambda p, b, up: 1. if up > .003 else 0., .007); g = groups(rs, 34, rng); ph = rng.uniform(0, 6.28, 40); am = rng.uniform(.5, 1.2, 40)
         for (p, n, b, up), k in zip(rs, g):
-            L = rng.uniform(lo, hi)-max(0, (1.93-p.z))*.95; rows = 13
+            L = rng.uniform(lo, hi)-max(0, (1.93-p.z))*.95; rows = 16
             s = 1 if p.x > part else -1; fore = abs(b) < 74 and (k*.37) % 1 < .8; aim = (s*(.088+.03*((k*.618) % 1)), -.085, 1) if fore else (max(-.15, min(.15, math.sin(math.radians(min(abs(b), 180)))*s*.19*(.25+.75*((k*.618) % 1))+s*.01)), .175, 1)
-            pts = comb(p, n, max(.16, L), rows, lambda q, nn, aim=aim: way(q, nn, aim=aim), lift, .32, .06, rng, 0, .003+.0042*layer, torso)
+            pts = comb(p, n, max(.16, L), rows, lambda q, nn, aim=aim: way(q, nn, aim=aim), lift, .32, .06, rng, 0, .003+.0042*layer, lambda q, layer=layer: torso(ear(q, .0042*layer)))
             for i, q in enumerate(pts):                                                  # the wave, more of it lower down
                 t = i/(rows-1); m = .0085*am[k]*smooth(.3, .85, t); out_ = q-Vector((0, .04, q.z)); out_ = out_.normalized() if out_.length > 1e-4 else Vector((0, 1, 0)); side = Vector((-out_.y, out_.x, 0)); pts[i] = torso(q+side*math.sin(ph[k]+t*11)*m+out_*(math.cos(ph[k]*1.3+t*11)*.5+.5)*m)
-            o.card(pts, lambda t, w=wide*rng.uniform(.85, 1.15): w*(.7+.5*math.sin(min(1, t*1.25)*math.pi*.5))*(1-.5*smooth(.72, 1, t)), rects[rng.integers(len(rects))], (k*.618+.07*rng.random()) % 1, depth, t_loose(layer), rng, rng.normal(0, .2), .10 if layer in (1, 2) else 0, round_=.5)
+            even(pts, lambda q, layer=layer: torso(ear(q, .0042*layer))); near = 1-smooth(.010, .026, up) if abs(b) < 84 else 0
+            o.card(pts, lambda t, w=wide*rng.uniform(.85, 1.15), near=near: w*(1-near*.72*(1-smooth(0, .16, t)))*(.7+.5*math.sin(min(1, t*1.25)*math.pi*.5))*(1-.60*smooth(.78, 1, t)), rects[rng.integers(len(rects))], (k*.618+.07*rng.random()) % 1, depth, t_loose(layer), rng, rng.normal(0, .2), .10 if layer in (1, 2) else 0, round_=.5)
     for s in (1, -1):
         for i in range(44):
             y = -.062+.150*(i+rng.random()*.6)/44; h = HEAD.ray_cast(Vector((part-s*(.0045+.003*rng.random()), y, 2.2)), Vector((0, 0, -1)))
@@ -165,12 +183,19 @@ def woman(rng):
             n = h[1] if h[1].z > 0 else -h[1]
             def over_(q, nn, s=s): w = Vector((s, .30+.25*(y > .03), -.25-4*max(0, abs(q.x-part)-.05))); return (w-nn*w.dot(nn)).normalized()
             pts = comb(h[0], n, rng.uniform(.085, .12), 6, over_, .10, .5, .02, rng, .03, .0022+.0015*(i % 3))
-            o.card(behind(pts, K, .0035+.006*rng.random()) if i < 16 else pts, .0125 if i > 6 else .007, LONG[rng.integers(0, 3)] if i > 6 else few(LONG[rng.integers(3, 5)], 2, rng), rng.random(), .55, .1, rng, round_=.8)
+            o.card(behind(pts, K, .0004+.0035*rng.random()) if i < 16 else pts, (lambda t: .0125*(.35+.65*smooth(0, .35, t))) if i > 6 else .006, LONG[rng.integers(0, 3)] if i > 6 else few(LONG[rng.integers(3, 5)], 2, rng), rng.random(), .55, .1, rng, round_=.8)
+    # Round the crown, where the parting runs out and it starts to fall every way.
+    for i in range(46):
+        a = math.radians(-128+256*(i+.5*rng.random())/46); q0 = Vector((part+math.sin(a)*.013*rng.random(), .078+math.cos(a)*.013*rng.random(), 2.2)); h = HEAD.ray_cast(q0, Vector((0, 0, -1)))
+        if h[0] is None: continue
+        n = h[1] if h[1].z > 0 else -h[1]; go_ = Vector((math.sin(a), math.cos(a), 0))
+        def fan(q, nn, go_=go_): w = go_+Vector((0, .15, -.25-9*max(0, 1.955-q.z))); return (w-nn*w.dot(nn)).normalized()
+        pts = even(comb(h[0], n, rng.uniform(.13, .19), 9, fan, .12, .5, .02, rng, .02, .0030+.0016*(i % 3)), lambda q: q, 2); o.card(pts, lambda t: .017*(.4+.6*smooth(0, .3, t))*(1-.6*smooth(.7, 1, t)), LONG[rng.integers(1, 4)], rng.random(), .6, .15, rng, round_=.8)
     # Short ones at the forehead and temples, and either side of the parting.
-    rs = [r for r in roots(K, 1000, rng, lambda p, b, up: 1. if (abs(b) < 80 and up < .010) else 0., .003)]
-    fine = [r for r in rs[130:] if abs(r[2]) < 46][:150]                                  # finer and shorter still across the front, so it isn't one cut edge
+    rs = [r for r in roots(K, 130, rng, lambda p, b, up: 1. if (abs(b) < 80 and up < .010) else 0., .003)]
+    fine = roots(K, 380, rng, lambda p, b, up: (1. if abs(p.x-part) < .035 else .45) if (abs(b) < 50 and up < .012) else 0., .0012)                                  # finer and shorter still across the front, so it isn't one cut edge
     def back_(q, nn): w = Vector((.9*(1 if q.x > part else -1)*(.4+.6*smooth(0, .05, abs(q.x-part))), .8, .15)); return (w-nn*w.dot(nn)).normalized()
-    for p, n, b, up in fine: pts = comb(p, n, rng.uniform(.022, .042), 4, back_, .14, .35, .03, rng, .12, .0010); o.card(pts, rng.uniform(.0028, .0045), few(TUFT[rng.integers(4, 8)], 4, rng), rng.random(), .55, .5, rng)
+    for p, n, b, up in fine: pts = comb(p, n, rng.uniform(.024, .055), 4, back_, .42, .45, .03, rng, .08, .0026+.0016*rng.random()); o.card(pts, rng.uniform(.0032, .0054), few(TUFT[rng.integers(4, 8)], 3, rng), rng.random(), .55, .5, rng)
     for p, n, b, up in rs[:130]: pts = comb(p, n, rng.uniform(.03, .065), 4, way, .22, .3, .05, rng, .05, .0015); o.card(pts, rng.uniform(.005, .008), few(TUFT[rng.integers(4, 8)], 3, rng), rng.random(), .5, .7, rng)
     return o
 def brows(line_, thick, count, long_):

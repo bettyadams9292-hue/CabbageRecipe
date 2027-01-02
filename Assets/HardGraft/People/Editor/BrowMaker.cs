@@ -22,7 +22,7 @@ namespace HardGraft.People
             var was = ClothesMaker.Find<SlotDataAsset>(from + "_slot"); var recipe = ClothesMaker.Find<UMAWardrobeRecipe>(from + "_Average"); var skin = ClothesMaker.Find<SlotDataAsset>("UMA30_Body_UDIM1001_slot") ?? ClothesMaker.Find<SlotDataAsset>("UMA30_Body_UDIM1001");
             if (was == null || recipe == null || skin == null) return "nothing to go by: " + (was == null) + (recipe == null) + (skin == null);
             string path = DIR + name + "_slot.asset"; var made = AssetDatabase.LoadAssetAtPath<SlotDataAsset>(path); bool fresh = made == null; if (fresh) made = Object.Instantiate(was); else EditorUtility.CopySerialized(was, made); made.name = made._oldSlotName = name + "_slot";
-            var m = made.meshData; var v = (Vector3[])m.vertices.Clone(); int sub = Mathf.Clamp(made.subMeshIndex, 0, m.submeshes.Length - 1); var tri = m.submeshes[sub].getManagedTriangles();
+            var m = made.meshData; var v = (Vector3[])m.vertices.Clone(); int sub = Mathf.Clamp(made.subMeshIndex, 0, m.submeshes.Length - 1); var tri = m.submeshes[sub].getManagedTriangles(-1);
 
             // One hair card is whatever's joined up.
             var of = Enumerable.Range(0, v.Length).ToArray(); int Root(int i) { while (of[i] != i) i = of[i] = of[of[i]]; return i; }
@@ -50,12 +50,16 @@ namespace HardGraft.People
                 float y0 = Face(at.x, at.z), y1 = Face(to.x, to.z); if (!float.IsNaN(y0) && !float.IsNaN(y1)) to.y += y1 - y0;
                 foreach (int i in c) m.vertices[i] = to + (v[i] - at) * length;
             }
-            m.submeshes[sub].SetTriangles(Enumerable.Range(0, tri.Length / 3).Where(i => stay.Contains(Root(tri[i * 3]))).SelectMany(i => new[] { tri[i * 3], tri[i * 3 + 1], tri[i * 3 + 2] }).ToArray());
+            // UMA keeps a list of triangles for each distance end to end, and where each starts: thin every one, and say where they start now.
+            int[] Thin(int from3, int n) => Enumerable.Range(from3 / 3, n / 3).Where(i => stay.Contains(Root(tri[i * 3]))).SelectMany(i => new[] { tri[i * 3], tri[i * 3 + 1], tri[i * 3 + 2] }).ToArray();
+            var levels = new List<UMALodRange>(); var all3 = new List<int>(); int far = Mathf.Max(1, m.submeshes[sub].LODCount());
+            for (int l = 0; l < far; l++) { var was3 = m.submeshes[sub].GetLODRange(l); var t = Thin((int)was3.offset, (int)was3.count); levels.Add(new UMALodRange((uint)all3.Count, (uint)t.Length)); all3.AddRange(t); }
+            m.submeshes[sub].SetTriangles(all3.ToArray()); m.submeshes[sub].SetLodRanges(far > 1 ? levels : null);
             m.SlotName = made.slotName; if (fresh) AssetDatabase.CreateAsset(made, path); else EditorUtility.SetDirty(made); UMAAssetIndexer.Instance.EvilAddAsset(typeof(SlotDataAsset), made);
 
             string rp = DIR + name + ".asset"; var rec = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(rp); bool first = rec == null; if (first) rec = Object.Instantiate(recipe); else EditorUtility.CopySerialized(recipe, rec); rec.name = rec.DisplayValue = name; rec.wardrobeRecipeThumbs = new List<WardrobeRecipeThumb>();
             string swapped = recipe.recipeString.Replace("\"" + was.slotName + "\"", "\"" + made.slotName + "\""); if (swapped == recipe.recipeString) return "the recipe doesn't name " + was.slotName; rec.recipeString = swapped; if (first) AssetDatabase.CreateAsset(rec, rp); else EditorUtility.SetDirty(rec); UMAAssetIndexer.Instance.EvilAddAsset(typeof(UMAWardrobeRecipe), rec);
-            AssetDatabase.SaveAssets(); UMAAssetIndexer.Instance.ForceSave(); return $"{name}: {kept} of {cards.Count} hairs, {lo * 1000:0} to {hi * 1000:0} mm out, line {string.Join(" ", mid.Select(z => (z * 1000).ToString("0.0")))}, {near.Count} bits of face";
+            AssetDatabase.SaveAssets(); UMAAssetIndexer.Instance.ForceSave(); return $"{name}: {kept} of {cards.Count} hairs, {lo * 1000:0} to {hi * 1000:0} mm out, line {string.Join(" ", mid.Select(z => (z * 1000).ToString("0.0")))}, {near.Count} bits of face, triangles by distance {string.Join(" ", levels.Select(l => l.count / 3))}";
         }
     }
 }

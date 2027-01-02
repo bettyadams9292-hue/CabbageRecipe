@@ -342,7 +342,7 @@ namespace HardGraft.People
                 foreach (var (v, g) in pts) { int k = Way(v), j = Mathf.Clamp(Mathf.RoundToInt((v.z - lo) / H), 0, rows - 1); hem[g, k] = Mathf.Min(hem[g, k], v.z); r[g, k, j] = Mathf.Min(r[g, k, j], Out(v)); }
                 float One(int g, int k) { float h = hem[g, k]; return h > 8 ? Mathf.Min(hem[g, (k + 1) % N], hem[g, (k + N - 1) % N]) : h; } float Hem(int k) { float most = lo; for (int g = 0; g < over.Length; g++) { float h = One(g, k); if (h < 8) most = Mathf.Max(most, h); } return most; }
                 float R(int g, int k, float z) { float least = 9; for (int dk = -1; dk <= 1; dk++) for (int dj = -1; dj <= 1; dj++) { int j = Mathf.RoundToInt((z - lo) / H) + dj; if (j >= 0 && j < rows) least = Mathf.Min(least, r[g, (k + dk + N) % N, j]); } return least; }
-                foreach (int i in used) for (int g = 0; g < over.Length; g++) { var v = p[i]; if (!Mine(v) || v.z < lo || v.z > hi) continue; int k = Way(v); float h = One(g, k); if (h > 8) continue; float z = Mathf.Max(v.z, h), most = R(g, k, z) - margin, now = Out(v); if (most > 8 || most < .01f || now <= most) continue; float c = Mathf.SmoothStep(0, 1, (v.z - (h - .012f)) / .016f); c *= legs ? 1 - Mathf.SmoothStep(0, 1, (now - most - .018f) / .03f) : Mathf.SmoothStep(0, 1, (v.y - mid.y) / .04f); if (c <= 0) continue; float s = Mathf.Lerp(now, most, c) / now; p[i] = new Vector3(mid.x + (v.x - mid.x) * s, mid.y + (v.y - mid.y) * s, v.z); }
+                foreach (int i in used) for (int g = 0; g < over.Length; g++) { var v = p[i]; if (!Mine(v) || v.z < lo || v.z > hi) continue; int k = Way(v); float h = One(g, k); if (h > 8) continue; float z = Mathf.Max(v.z, h), most = R(g, k, z) - margin, now = Out(v); if (most > 8 || most < .01f || now <= most) continue; float c = Mathf.SmoothStep(0, 1, (v.z - (h - .012f)) / .016f); c *= legs ? 1 - Mathf.SmoothStep(0, 1, (now - most - .018f - .016f * Mathf.Clamp01((mid.y - v.y) / Mathf.Max(now, .01f)) /* further in at the front, where the laces are */) / .03f) : Mathf.SmoothStep(0, 1, (v.y - mid.y) / .04f); if (c <= 0) continue; float s = Mathf.Lerp(now, most, c) / now; p[i] = new Vector3(mid.x + (v.x - mid.x) * s, mid.y + (v.y - mid.y) * s, v.z); }
                 if (cut > 0) { var c0 = Enumerable.Range(0, N).Select(Hem).ToArray(); Cut(v => { if (!Mine(v) || v.z < lo) return -1; float a = (Mathf.Atan2(v.x - mid.x, -(v.y - mid.y)) / (2 * Mathf.PI) + 1) * N - .5f; int k = (int)Mathf.Floor(a); float inside = 9; for (int g = 0; g < over.Length; g++) inside = Mathf.Min(inside, R(g, k % N, Mathf.Max(v.z, One(g, k % N) > 8 ? v.z : One(g, k % N)))); return Mathf.Min(v.z - Mathf.Lerp(c0[k % N], c0[(k + 1) % N], a - k) - cut, inside > 8 ? 1 : inside + .010f - Out(v)); }); used = new HashSet<int>(tri).ToList(); }
             }
             Normals(v => v.z > lo && v.z < hi);
@@ -381,7 +381,7 @@ namespace HardGraft.People
             m.submeshes = new[] { new SubMeshTriangles(tri.Select(i => to[i]).ToArray()) }; m.subMeshCount = 1; a.subMeshIndex = 0; m.SlotName = a.slotName;
         }
 
-        static readonly string[] LEGS = { "hg_cut_open_slot", "male_sportpants_grey_slot" }, HERLEGS = { "sportwear_pants_granit_slot" }, TOPS = { "male_jacket_hive_slot", "male_hoodie_grey_slot" };
+        static readonly string[] LEGS = { "hg_cut_jeans_slot", "hg_cut_open_slot", "male_sportpants_grey_slot" }, HERLEGS = { "hg_cut_jeans_f_slot", "sportwear_pants_granit_slot" }, TOPS = { "male_jacket_hive_slot", "male_hoodie_grey_slot" };
         /// <summary>name, the slot it's cut from, a woman's, and what's done to it.</summary>
         static readonly (string name, string from, bool female, Action<Tailor> work)[] List =
         {
@@ -401,6 +401,8 @@ namespace HardGraft.People
             ("hg_hair_thinning", "Hair_VeryShort_slot", false, s => s.Thin(c => Back(c, -.034f, .012f, .8f) * (c.z > 1.93f ? .6f : 1))),
             ("hg_hair_horseshoe", "Hair_VeryShort_slot", false, s => s.Thin(c => { float top = Mathf.Lerp(1.902f, 1.918f, Up(.06f, .12f, c.y)); return Up(top + .012f, top - .008f, c.z) * Up(-.034f, -.02f, c.y); })),
             ("hg_cut_open", "male_sportpants_alt_black_slot", false, s => s.Open(.36f, .045f)),
+            // Jeans are cut from scratch (Source~/clothes/pattern.py, sewn in by CutMaker); these only make the slots for it to fill.
+            ("hg_cut_jeans", "male_sportpants_alt_black_slot", false, s => s.Open(.36f, .045f)), ("hg_cut_jeans_f", "sportwear_pants_granit_slot", true, s => { }),
             // Shoes as they are under a trouser leg, and shorts as they are under a jacket: drawn in where they're covered.
             ("hg_cut_shoe_in", "male_shoe_low_white.001_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_shoe_in_f", "shoe_low_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f)),
             ("hg_cut_boot_in", "male_shoes_tall_slot", false, s => s.Within(LEGS, .03f, .32f, .006f, true, .03f)), ("hg_cut_boot_in_f", "shoes_tall_white_slot", true, s => s.Within(HERLEGS, .03f, .32f, .006f, true, .03f)),
@@ -432,11 +434,13 @@ namespace HardGraft.People
         void Armhole(float wide = 0) => Cut(v => Mathf.Abs(v.x) - wide - (female ? .138f + Mathf.Max(0, 1.50f - v.z) * 1.15f : .160f + Mathf.Max(0, 1.44f - v.z) * 1.15f));
         void Sleeve(float at) => Cut(v => Arm(v) - at);
 
-        public static string Make(string dir)
+        /// <summary>Every cut, or only those whose name has <paramref name="only"/> in it.</summary>
+        public static string Make(string dir, string only = null)
         {
             var said = new List<string>(); Skin.Forget();
             foreach (var (name, src, f, work) in List)
             {
+                if (only != null && !name.Contains(only)) continue;
                 try
                 {
                     var was = ClothesMaker.Find<SlotDataAsset>(src); if (was == null) { said.Add(name + ": no " + src); continue; } var path = dir + name + "_slot.asset"; var made = AssetDatabase.LoadAssetAtPath<SlotDataAsset>(path); bool fresh = made == null;

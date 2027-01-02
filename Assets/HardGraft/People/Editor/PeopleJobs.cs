@@ -120,7 +120,7 @@ namespace HardGraft.People
                     case "kit": { var said = new System.Text.StringBuilder(); UmaKit.Tell = x => said.Append(x); try { PeopleStudio.Shoot((string)j["folder"], (string)j["name"], Appearance.Sanitise(j["look"] as JObject), "face", null, null, 300, 300); } finally { UmaKit.Tell = null; } return said.ToString(); }
                     case "hair": return HairMaker.Make((string)j["from"]);
                     case "sew": return CutMaker.Sew((string)j["from"]);
-                    case "cut": return Tailor.Make("Assets/HardGraft/People/Clothes/") + "\n" + CutMaker.Sew(null);
+                    case "cut": return Tailor.Make("Assets/HardGraft/People/Clothes/") + "\n" + CutMaker.Sew(null) + "\n" + Tailor.Make("Assets/HardGraft/People/Clothes/", "_in"); // the shoes again: they're fitted inside the trousers as sewn
                     case "dump": return Dump((string)j["slot"], (string)j["to"], (string)j["shape"]);
                     case "fabric": return Fabric();
                     case "rack": return ClothesRack.Make();
