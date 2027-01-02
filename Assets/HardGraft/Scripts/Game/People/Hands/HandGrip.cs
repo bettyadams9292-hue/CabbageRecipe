@@ -94,6 +94,13 @@ namespace HardGraft.Game.Look
                 }
         }
 
+        /// <summary>The furthest any knuckle or fingertip's still in something, and which way out.</summary>
+        public Vector3 Deepest(System.Func<Vector3, Vector3> way)
+        {
+            Vector3 most = Vector3.zero; for (int i = 0; i < 5; i++) for (int j = 0; j < 4; j++) { var by = way(j < 3 ? f[i * 3 + j].position : End(i)); if (by.sqrMagnitude > most.sqrMagnitude) most = by; }
+            return most;
+        }
+
         /// <summary>The hand closed on that. The fingers are moved to find out and put back as they were.</summary>
         public Pose On(GripShape g)
         {

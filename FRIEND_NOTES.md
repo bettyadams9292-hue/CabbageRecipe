@@ -40,7 +40,9 @@ Tried on two people in an empty room only: the blotches go, and the shading unde
 - Knees: he works out how much room the knee will want before it's up, so he no longer ends up inside them. The Muay Thai jumping knee is a real jump now (`knee_jump` in `Resources/Anim/fight_keys.txt`; it was the recording of a standing knee), and the kickboxing flying knee goes for the ribs.
 - Nobody's foot is let down through the floor in a fight (`UmaBody.cs`, `Leg`), and the strikes test checks for it.
 - Tested in the bare fight room, one build of man: every blow in all seven styles touches when it's felt. Muay Thai and kickboxing were run just before the floor fix, the other five with it.
-- Still wrong: overlaps of 2 to 3.5 cm in the wrestling shoot, the jiu-jitsu single leg, the street slam and the boxing clean right; a foot 5 cm into the floor for a moment in the karate spinning backfist. Getting up is as it was: a hand jumps after an armbar or a sweep, and small overlaps.
+- Overlaps: what's drawn is now checked on every frame, not at a few moments, and there's a last correction after the speed limit that only stays if it leaves less overlap (`UmaContact.cs`, `UmaJoints.cs`). Left in the last run: wrestling shoot 2.5 cm (1 frame) and knee 4.5 cm (2 frames), jiu-jitsu cross 2.8 cm and single leg 2.7 cm (1 frame each). Boxing and street had none; karate, Muay Thai and kickboxing had none in the run before the last change.
+- Still wrong, left for a later repolish (Derek, 2 Jan: characters come first now): in the clinch, hips turn 15 to 23 degrees past what a body does (wrestling shoot and knee, jiu-jitsu single leg) and an ankle 17; the Muay Thai flying elbow stops 5 cm short; legs cross in the kickboxing spinning backfist. Getting up is as it was: a hand jumps after an armbar or a sweep.
+- Not run again since these changes: holds, falls, reactions, moves running into each other, getting up.
 - Not tested: in the town, on women or other builds, or several people fighting at once.
 
 ## Jeans, cuffs and hair (2 Jan 2027)

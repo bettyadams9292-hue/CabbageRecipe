@@ -89,6 +89,11 @@ namespace HardGraft.People
             if (where != "") { string Of(UmaBody x, string who) { x.Swap(); var (past, piece, along) = x.Solid().Past(new D3(spot.x, spot.y, spot.z)); x.Swap(); return $" {who} {past * 100:0.0} off {piece} {along:0.0}"; } where += " [" + Of(again ? b : a, "its own") + "," + Of(again ? a : b, "the other's") + "]"; }
             return (worst, many, where.Replace("Adjust", ""));
         }
+        /// <summary>Going in on somebody's legs, or being gone in on: a body thrown at another picks up speed sooner than one that's only leant on.</summary>
+        static bool Diving(HardGraft.Sim.Fighter f)
+        {
+            var tie = f.grapple?.tie; if (tie?.doing != null) return tie.doing.id.StartsWith("hold_shot") && tie.age < 14; if (f.grapple != null) return false; var mv = f.IsAttacking ? f.move : null; if (mv != null && mv.data.anim == "shoot") return true; var by = f.target; return by != null && by.target == f && by.IsAttacking && by.move != null && by.move.data.anim == "shoot";
+        }
         public static void Leave(UmaBody b) => Everyone.Remove(b);
 
         readonly Flesh flesh = new Flesh(); readonly List<UmaBody> who = new List<UmaBody>(); readonly List<Flesh.Man> men = new List<Flesh.Man>();
@@ -108,6 +113,8 @@ namespace HardGraft.People
                 foreach (var (key, was) in b.firm) { float k = was - Time.deltaTime * 5; if (k <= 0 || b.firmed.ContainsKey(key)) continue; b.firmed[key] = k; int at = key.IndexOf('>'); string q = key.Substring(at + 1); bool own = q.StartsWith("own."); locks.Add(new Lock { a = i, b = own ? i : j, p = key.Substring(0, at), q = own ? q.Substring(4) : q, k = k * k * (3 - 2 * k), going = true }); } (b.firm, b.firmed) = (b.firmed, b.firm);
             }
         }
+        /// <summary>How fast somebody's got out of somebody at the very end, metres a second.</summary>
+        const float LAST = 3.6f;
         void Grip() { flesh.LetGo(); foreach (var l in locks) flesh.Hold(men[l.a], l.p, men[l.b], l.q, l.k); }
 
         // For finding out whose a jump is: where hands and feet are after each stage of all this, every frame, into Logs/jolt-trace.txt. Only while there's a file called Logs/trace-jolts (looked for once), and only in a test.
@@ -146,7 +153,7 @@ namespace HardGraft.People
                 var b = Everyone[i]; if (b.near || !b.Ready || b.rig == null || b.rig.fighter == null || !b.rig.gameObject.activeInHierarchy) continue;
                 for (int j = 0; j < Everyone.Count && !b.near; j++) { var o = Everyone[j]; if (o != b && o.near && o.Ready && (o.transform.position - b.transform.position).sqrMagnitude < 1.1f) { b.near = true; break; } }
             }
-            for (int i = 0; i < Everyone.Count; i++) if (Everyone[i].near) who.Add(Everyone[i]); else { Everyone[i].Loosed(); if (Everyone[i].Ready && Everyone[i].rig != null && Everyone[i].rig.gameObject.activeInHierarchy) Everyone[i].Steady(1); }
+            for (int i = 0; i < Everyone.Count; i++) if (Everyone[i].near) who.Add(Everyone[i]); else { Everyone[i].Loosed(); if (Everyone[i].Ready && Everyone[i].rig != null && Everyone[i].rig.gameObject.activeInHierarchy) { Everyone[i].Steady(1); Everyone[i].Soles(); } }
             if (who.Count == 0) { before = after = moved = 0; rush = 1; return; }
             if (who.Count > MOST) { who.Sort((a, b) => (a.transform.position - eye).sqrMagnitude.CompareTo((b.transform.position - eye).sqrMagnitude)); for (int i = MOST; i < who.Count; i++) who[i].flesh?.Fresh(); who.RemoveRange(MOST, who.Count - MOST); }
             foreach (var b in who) men.Add(b.Solid());
@@ -168,10 +175,23 @@ namespace HardGraft.People
             Trace(2);
             // Where everything ended up, against where it was sent.
             if (measure && who.Count == 2) { men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } var (d, w) = Flesh.Worst(men, false); Grip(); (loose, loosest) = ((float)flesh.Loosest().gap, flesh.Loosest().what); if (locks.Count == 0) loose = 0; solid = $" (as solids {d * 100:0.0} {w}, solved {System.Math.Max(who[0].leftOver, who[1].leftOver) * 100:0.0}, held {who[0].Ends4()} {who[1].Ends4()}; {missing} {missed * 100:0.0} short)"; foreach (var b in who) b.Swap(); men.Clear(); foreach (var b in who) men.Add(b.flesh); }
-            for (int i = 0; i < who.Count; i++) { who[i].Slowed(); var mv = who[i].rig.fighter.IsAttacking ? who[i].rig.fighter.move : null; who[i].Steady(PeopleBridge.Quick * rush * (blow ? 3 : 1), mv == null ? 1 : mv.data.hold == null || mv.data.hold.act == "strike" ? 4 : 1); }
+            for (int i = 0; i < who.Count; i++) { who[i].Slowed(); var mv = who[i].rig.fighter.IsAttacking ? who[i].rig.fighter.move : null; bool dive = Diving(who[i].rig.fighter); who[i].Steady(PeopleBridge.Quick * rush * (blow ? 3 : 1), dive ? 2 : mv == null ? blow ? 2.5f : 1 : mv.data.hold == null || mv.data.hold.act == "strike" ? 4 : 1, dive ? 2.5f : 1); }
             Trace(3); Trace(5); Trace(6); Trace(7); Trace(8); Trace(9);
             // Anybody still inside anybody, once it's all been slowed to what a body does, gets out of it faster from here: a shove, not a stroll. It builds up and dies away.
             men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } float inside = (float)Flesh.Inside(men);
+            // Slowing them down can bring one back into the other, and nothing looks again after that: so the last word's that nobody's in anybody, as far as a limb goes in a frame.
+            // (Worked out on a copy: how they were posed, and how far they'd been moved, is what blows are aimed by and what the next frame starts from.)
+            bool last = who.Count > 1 && inside > 0.006f; if (last) foreach (var b in who) b.Aside();
+            for (int go = 0; last && go < 2 && inside > 0.006f; go++)
+            {
+                foreach (var b in who) b.Keep(); for (int i = 0; i < men.Count; i++) { men[i].Fresh(); System.Array.Clear(men[i].held, 0, 4); } Grip(); flesh.Solve(men, Time.deltaTime); foreach (var m in men) m.Cap(LAST * Mathf.Max(Time.deltaTime, 0.008f));
+                for (int i = 0; i < who.Count; i++) if (men[i].moved > 0.0015) { who[i].Settle(2); who[i].Tight(); }
+                men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } float still = (float)Flesh.Inside(men);
+                if (still < inside - 0.001f) { inside = still; foreach (var b in who) b.Stay(); continue; }
+                foreach (var b in who) b.Back(); men.Clear(); foreach (var b in who) { b.Swap(); men.Add(b.Solid()); } break;
+            }
+            if (last) foreach (var b in who) b.Aback();
+            if (measure && who.Count == 2) solid = solid.TrimEnd(')') + $", left at the end {inside * 100:0.0})";
             rush = Mathf.MoveTowards(rush, 1 + (RUSH - 1) * Mathf.InverseLerp(0.006f, 0.035f, inside), Mathf.Max(Time.deltaTime, 0.008f) * (inside > 0.006f ? 30 : 12));
             for (int i = 0; i < who.Count; i++) who[i].Lay(men, i); Trace(4); foreach (var b in who) b.Swap(); men.Clear(); foreach (var b in who) men.Add(b.flesh);
             if (measure) foreach (var b in who) { float s = b.Stretched(); if (s > 0.032f) { after = Mathf.Max(after, s); before = 9; what = "STRETCHED " + (s * 100).ToString("0.0"); } }
@@ -180,7 +200,7 @@ namespace HardGraft.People
 
     public sealed partial class UmaBody
     {
-        internal Flesh.Man flesh, spare; internal bool near; internal Flesh.Build Shape => build; internal void Swap() { if (spare == null) spare = new Flesh.Man(build); (flesh, spare) = (spare, flesh); } Flesh.Build build;
+        internal Flesh.Man flesh, spare; Flesh.Man aside; internal void Aside() { if (aside == null) aside = new Flesh.Man(build); else aside.Set(build); (aside, spare) = (spare, aside); } internal void Aback() => (aside, spare) = (spare, aside); internal bool near; internal Flesh.Build Shape => build; internal void Swap() { if (spare == null) spare = new Flesh.Man(build); (flesh, spare) = (spare, flesh); } Flesh.Build build;
         readonly Quaternion[] upright = new Quaternion[3];
         static readonly string[] Ends = { "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand", null, null, "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase" };
         Transform[] ends; Transform bHips, bLow, bSpine, bRibs, bNeck, bHead;
@@ -248,6 +268,34 @@ namespace HardGraft.People
             {
                 var g = grips[n]; if (g == null) continue; double let = was[n] == GripShape.Fist ? 0.012 : 0; var mid = D(g.wrist.position); near2.Clear(); for (int k = 0; k < men.Count; k++) if (k == me || Sk.Len(men[k].joint[1] - mid) < 1.3) near2.Add(k);
                 Vector3 Way(Vector3 at, float r) { var p = D(at); D3 best = default; double most = 0; foreach (int k in near2) { var o = men[k].Out(p, k != me ? r + 0.01 : r, k != me); double l = Sk.Len(o); if (l > most) { most = l; best = o; } } return most > let ? V(best * ((most - let) / most)) : Vector3.zero; } if (was[n] != GripShape.Fist) { g.Rock(Way); Wrist(n, 78); } g.Lift(Way);
+                // A knuckle doesn't bend out of the way: what's left in them, the whole hand comes off by. Not a hand that's hitting them.
+                var mv = rig.fighter != null && rig.fighter.IsAttacking && rig.fighter.grapple == null ? rig.fighter.move : null; if (mv != null && !(mv.data.limb ?? "").EndsWith("Foot") && mv.data.limb != "knee") continue;
+                Vector3 Off(Vector3 at) { var p = D(at); D3 best = default; double most = 0; foreach (int k in near2) { if (k == me) continue; var o = men[k].Out(p, CLEAR, true, 0.03); double l = Sk.Len(o); if (l > most) { most = l; best = o; } } return V(best); }
+                Transform a = ends[n], b = ends[2 + n], c = ends[4 + n];
+                // Nor does getting the hand out put the arm in.
+                double Arm() { double most = 0; for (int i = 0; i <= 8; i++) { var p = D(i <= 4 ? Vector3.Lerp(a.position, b.position, i / 4f) : Vector3.Lerp(b.position, c.position, (i - 4) / 4f)); foreach (int k in near2) if (k != me) most = System.Math.Max(most, Sk.Len(men[k].Out(p, i <= 4 ? 0.05 : 0.04))); } return most; }
+                for (int go = 0; go < 2; go++)
+                {
+                    var off = Vector3.ClampMagnitude(g.Deepest(Off), 0.045f); if (off.sqrMagnitude < 1e-6f) break; double arm = Arm(); Quaternion qa = a.rotation, qb = b.rotation, turn = c.rotation; Reach(a, b, c, c.position + off, b.position, 0.998f); c.rotation = turn; Wrist(n, 78);
+                    if (Arm() <= arm + 0.003) continue; a.rotation = qa; b.rotation = qb; c.rotation = turn;
+                    // No way round: it's drawn back in towards him instead.
+                    Reach(a, b, c, c.position + (a.position - c.position).normalized * off.magnitude * 1.4f, b.position, 0.998f); c.rotation = turn; Wrist(n, 78); if (Arm() > arm + 0.003) { a.rotation = qa; b.rotation = qb; c.rotation = turn; break; }
+                }
+            }
+            Soles();
+        }
+        const double CLEAR = 0.02;
+        /// <summary>After everything else that's moved them, nobody's foot is left through the floor: the leg brings it up, or the toes come up.</summary>
+        float scrapped = -9;
+        internal void Soles()
+        {
+            if (Scrapping) scrapped = Time.time; else if (Time.time - scrapped > 0.6f) return; float floor = rig.transform.position.y;
+            for (int n = 0; n < 2; n++)
+            {
+                Transform a = ends[8 + n], b = ends[10 + n], c = ends[12 + n], toe = ends[14 + n]; float up = floor + 0.045f - c.position.y; if (up > 0) { var turn = c.rotation; Reach(a, b, c, c.position + Vector3.up * up, b.position, 0.998f); c.rotation = turn; }
+                up = floor + 0.004f - toe.position.y; if (up > 0) { var d = toe.position - c.position; c.rotation = Quaternion.FromToRotation(d, d + Vector3.up * up) * c.rotation; Ankle(n + 2); }
+                // Toes pointed straight down don't come up by turning: the leg takes the rest.
+                up = floor + 0.002f - toe.position.y; if (up > 0.001f) { var turn = c.rotation; Reach(a, b, c, c.position + Vector3.up * up, b.position, 0.998f); c.rotation = turn; }
             }
         }
         readonly List<int> near2 = new List<int>();

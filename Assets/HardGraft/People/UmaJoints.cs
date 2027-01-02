@@ -133,13 +133,13 @@ namespace HardGraft.People
         /// <summary>The next step of a turn that long, in degrees: it gathers speed and brakes.</summary>
         static float Turned(float far, ref float pace, float gather, float top, float real) { float gain = gather * real * real, was = pace * real, may = Mathf.Min(far, top * real, Mathf.Sqrt(2 * gain * far) + gain * 0.5f); may = Mathf.Min(far, Mathf.Clamp(may, was - gain * 1.3f, was + gain * 1.3f)); pace = may / real; return may; }
         /// <summary>A body that's pushed gives way as a weight does: so far in a moment, and back the same.</summary>
-        bool Trunk(float dt, bool on)
+        bool Trunk(float dt, bool on, float push)
         {
             Transform hips = U("Hips"), low = U("LowerBack"), mid = U("Spine"), ribs = U("Spine1"), neck = U("Neck"), head = U("Head"); if (low == null || mid == null || neck == null) return false; bool late = false;
             var p = hips.position - askP; var r = hips.rotation * Quaternion.Inverse(askR); var back = Quaternion.Inverse(hips.rotation) * ribs.rotation; var nod = Quaternion.Inverse(ribs.rotation) * head.rotation;
             if (on && Scrapping)
             {
-                float real = Mathf.Clamp(Time.deltaTime, 0.008f, 0.034f); var q = offP + Go(p - offP, ref paceHips, 0.7f, real); if ((q - p).sqrMagnitude > 1e-8f) { late = true; p = q; }
+                float real = Mathf.Clamp(Time.deltaTime, 0.008f, 0.034f); var q = offP + Go(p - offP, ref paceHips, 0.7f * push, real); if ((q - p).sqrMagnitude > 1e-8f) { late = true; p = q; }
                 float far = Quaternion.Angle(offR, r), go = Turned(far, ref turnHips, 12000, 500, real); if (go < far - 0.01f) { late = true; r = Quaternion.RotateTowards(offR, r, go); }
                 far = Quaternion.Angle(ribWas, back); go = ribFree + Turned(Mathf.Max(0, far - ribFree), ref turnBack, 12000, 500, real); if (go < far - 0.01f) { late = true; back = Quaternion.RotateTowards(ribWas, back, go); }
                 far = Quaternion.Angle(headWas, nod); go = headFree + Turned(Mathf.Max(0, far - headFree), ref turnNeck, 30000, 800, real); if (go < far - 0.01f) { late = true; nod = Quaternion.RotateTowards(headWas, nod, go); }
@@ -210,10 +210,19 @@ namespace HardGraft.People
         internal float Flung() { if (!jointed || !Scrapping || limbAt < Time.frameCount - 1) return 0; float far = 0; for (int i = 0; i < 4; i++) far = Mathf.Max(far, (chain[i, 2].position - askEnd[i] - offEnd[i]).magnitude); return far; }
         void Kept(int i) { Transform a = chain[i, 0], b = chain[i, 1], c = chain[i, 2]; offEnd[i] = c.position - askEnd[i]; offTurn[i] = c.rotation * Quaternion.Inverse(askTurn[i]); var side = Vector3.ProjectOnPlane(b.position - a.position, c.position - a.position); if (side.sqrMagnitude > 0.0004f) keptSide[i] = Quaternion.Inverse(U(i < 2 ? "Spine1" : "Hips").rotation) * side.normalized; }
         internal readonly Vector3[,] sub8 = new Vector3[5, 4]; // where hands and feet were once the trunk had been slowed, and the limb: for UmaContact.Trace
-        /// <summary>An arm or a leg gets to where it ends up at the speed one moves, from where it was, never all at once. Both ends of that are how a body goes, so what's between them is.</summary>
-        internal void Steady(float swift, float push = 1)
+        /// <summary>After the last time anything's moved there's nobody to put a joint right, so it's held to nearer what one does.</summary>
+        internal void Tight() { if (!jointed || !Scrapping) return; bRibsOf = U("Spine1"); bHipsOf = U("Hips"); for (int i = 0; i < 4; i++) { Hinge(i); Stop(i, 4); } rig.posed?.Invoke(); }
+        /// <summary>Moved again after all that: where they are now is where the next frame carries on from.</summary>
+        internal void Stay()
         {
-            if (!jointed) return; float dt = Mathf.Max(Time.deltaTime, 0.008f) * swift; bool on = steadyAt >= Time.frameCount - 1; steadyAt = Time.frameCount; Aims(); bool any = Trunk(dt, on), limits = Scrapping, onLimb = limbAt >= Time.frameCount - 1; if (limits) limbAt = Time.frameCount; for (int k = 0; k < 4 && ends != null; k++) sub8[0, k] = sub8[1, k] = End8(k); bRibsOf = U("Spine1"); bHipsOf = U("Hips");
+            if (!jointed) return; Transform hips = U("Hips"), ribs = U("Spine1"), head = U("Head"); if (hips == null || ribs == null || head == null) return;
+            offP = hips.position - askP; offR = hips.rotation * Quaternion.Inverse(askR); ribWas = Quaternion.Inverse(hips.rotation) * ribs.rotation; headWas = Quaternion.Inverse(ribs.rotation) * head.rotation;
+            for (int i = 0; i < 4; i++) { if (Scrapping) Kept(i); for (int k = 0; k < 3; k++) wasAt[i, k] = Own(i, k); }
+        }
+        /// <summary>An arm or a leg gets to where it ends up at the speed one moves, from where it was, never all at once. Both ends of that are how a body goes, so what's between them is.</summary>
+        internal void Steady(float swift, float push = 1, float dive = 1)
+        {
+            if (!jointed) return; float dt = Mathf.Max(Time.deltaTime, 0.008f) * swift; bool on = steadyAt >= Time.frameCount - 1; steadyAt = Time.frameCount; Aims(); bool any = Trunk(dt, on, dive), limits = Scrapping, onLimb = limbAt >= Time.frameCount - 1; if (limits) limbAt = Time.frameCount; for (int k = 0; k < 4 && ends != null; k++) sub8[0, k] = sub8[1, k] = End8(k); bRibsOf = U("Spine1"); bHipsOf = U("Hips");
             for (int i = 0; i < 4; i++)
             {
                 if (limits)

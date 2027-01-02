@@ -17,6 +17,11 @@ namespace HardGraft.Anim
 
         /// <summary>A round-ended piece of somebody. a and b: a point of a limb, or (with `part`) two places fixed in a piece of the trunk.</summary>
         internal sealed class Piece { public string name; public int part = -1, a = -1, b = -1, zone; public D3 la, lb; public double ra, rb; public bool heel; }
+        /// <summary>A nose stands out from the round of a face, so the front of one keeps that much further off bodies, upper arms and thighs, and so do ears, at the sides of it. `way`: from the face towards them. A fist or a foot's let land on it.</summary>
+        static double Nose(Man m, Piece face, Piece on, D3 way)
+        {
+            if (face.name != "face" && face.name != "head" || on.zone == 2 || on.part < 0 && on.zone != 3 && on.zone != 4 && on.zone != 7 && on.zone != 8) return 0; if (face.name == "head") { double e = Dot(way, Sk.Apply(m.by[Head], Sk.Apply(m.turn[Head], new D3(1, 0, 0)))); return 0.022 * e * e; } double k = Dot(way, Sk.Apply(m.by[Head], Sk.Apply(m.turn[Head], new D3(0, 0, 1)))); return k > 0 ? 0.03 * k * k : 0;
+        }
 
         /// <summary>How thick somebody is, metres. Everything's said for a body as it stands: what's measured off the drawn one goes here (UmaFlesh).</summary>
         public sealed class Build
@@ -75,12 +80,12 @@ namespace HardGraft.Anim
             }
             /// <summary>How thick a hand is: a fist's rounder than a palm laid flat.</summary>
             public void Hand(int side, double r) { foreach (var q in pieces) if (q.a == Wrist + side) q.rb = r; }
-            /// <summary>The way out for something that round at that place, if it's in this one: nothing if it isn't. `limbsToo` false: only the trunk, head and legs (for a body's own hands).</summary>
-            public D3 Out(D3 at, double r, bool limbsToo = true)
+            /// <summary>The way out for something that round at that place, if it's in this one: nothing if it isn't. `limbsToo` false: only the trunk, head and legs (for a body's own hands). `sleeve`: how much more a sleeve stands off at the shoulder.</summary>
+            public D3 Out(D3 at, double r, bool limbsToo = true, double sleeve = 0)
             {
                 double worst = 0; D3 way = default; foreach (var q in pieces)
                 {
-                    if (!limbsToo && (q.zone == 3 || q.zone == 4 || q.zone == 5 || q.zone == 6)) continue; Near(at, at, A(q), B(q), out _, out double v); var d = at - Sk.Lerp(A(q), B(q), v); double l = Sk.Len(d), deep = q.ra + (q.rb - q.ra) * v + r - l; if (deep > worst && l > 1e-5) { worst = deep; way = d * (deep / l); }
+                    if (!limbsToo && (q.zone == 3 || q.zone == 4 || q.zone == 5 || q.zone == 6)) continue; Near(at, at, A(q), B(q), out _, out double v); var d = at - Sk.Lerp(A(q), B(q), v); double l = Sk.Len(d), deep = q.ra + (q.rb - q.ra) * v + r - l + (q.zone == 3 || q.zone == 4 ? sleeve * (1 - v) : 0); if (deep > worst && l > 1e-5) { worst = deep; way = d * (deep / l); }
                 }
                 return way;
             }
@@ -120,6 +125,12 @@ namespace HardGraft.Anim
 
             /// <summary>What give each piece of the trunk has left. It gives ground a little way: past that it's the arms and legs that have to go round it, or somebody climbing over a pair of knees is held on the wrong side of them for good.</summary>
             internal readonly double[] light = new double[Parts], twist = new double[Parts];
+            /// <summary>No part of them moved further than this from where it was, metres.</summary>
+            public void Cap(double most)
+            {
+                D3 C(D3 v) { double l = Sk.Len(v); return l > most ? v * (most / l) : v; }
+                for (int k = 0; k < Parts; k++) to[k] = C(to[k]); for (int i = 0; i < Points; i++) now[i] = p[i] + C(now[i] - p[i]);
+            }
             internal void Room()
             {
                 double Left(double x, double from, double end) { double k = (x - from) / (end - from); k = k < 0 ? 0 : k > 1 ? 1 : k; return 1 - 0.97 * k * k * (3 - 2 * k); }
@@ -332,7 +343,7 @@ namespace HardGraft.Anim
         const double CLOTH = 0.012, FINGERS = 0.006;
         static void Part(Pair c, double k)
         {
-            double deep = Deep(c, out double u, out double v, out var d); if (c.a != c.b) deep += c.a.Spread(c.p) + c.b.Spread(c.q) + (c.p.a >= Wrist && c.p.a < Hip || c.q.a >= Wrist && c.q.a < Hip ? FINGERS : CLOTH); if (deep <= 0) return; double l = Sk.Len(d); D3 n;
+            double deep = Deep(c, out double u, out double v, out var d); if (c.a != c.b) deep += c.a.Spread(c.p) + c.b.Spread(c.q) + (c.p.a >= Wrist && c.p.a < Hip || c.q.a >= Wrist && c.q.a < Hip ? FINGERS : CLOTH); double l = Sk.Len(d); if (c.a != c.b && l > 1e-4) deep += Nose(c.a, c.p, c.q, d * (-1 / l)) + Nose(c.b, c.q, c.p, d * (1 / l)); if (deep <= 0) return; D3 n;
             if (l > 1e-4) n = d * (1 / l); else { n = Sk.Norm(c.a.joint[1] - c.b.joint[1], new D3(0, 1, 0)); }
             var at = Sk.Lerp(c.a.A(c.p), c.a.B(c.p), u); var on = Sk.Lerp(c.b.A(c.q), c.b.B(c.q), v); double w = Weight(c.a, c.p, u, at, n) + Weight(c.b, c.q, v, on, n); double s = deep * k / w; Shove(c.a, c.p, u, at, n * s); Shove(c.b, c.q, v, on, n * -s);
         }

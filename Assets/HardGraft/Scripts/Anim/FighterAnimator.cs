@@ -94,8 +94,8 @@ namespace HardGraft.Anim
         /// <summary>And how far into a move.</summary>
         public static double FrameOf(Fighter f, ActiveMove mv) => f != null && f.ran && f.move == mv ? Math.Max(0, mv.frame - 1 + InterpAlpha) : mv.frame;
         double Now(ActiveMove mv) => FrameOf(f.move == mv ? f : f.grapple?.partner, mv);
-        /// <summary>How far into a blow it's drawn. It's felt on the first frame it can land, and what's drawn is up to a frame behind that: the fist's got to be there already, not still on its way.</summary>
-        double Blow(ActiveMove mv) { double fr = Now(mv); return fr < mv.startup && mv.startup > 1 ? Math.Min(mv.startup, fr * mv.startup / (mv.startup - 1.0)) : fr; }
+        /// <summary>How far into a blow it's drawn. It's felt the frame before the first it can land on, and what's drawn is up to a frame behind that again: the fist's got to be there already, not still on its way.</summary>
+        double Blow(ActiveMove mv) { double fr = Now(mv), early = mv.startup > 4 ? 2 : 1; return fr < mv.startup && mv.startup > 1 ? Math.Min(mv.startup, fr * mv.startup / (mv.startup - early)) : fr; }
         const double SNAP = 1.2;
 
         public double yaw;
@@ -769,7 +769,7 @@ namespace HardGraft.Anim
             if (f.grapple == null) return mv?.data.hold?.act == "throw" && holdKey != null && Keyed.At(mv.data.hold.pair + "/b", Through(mv), m) is Pose them && Keyed.At(mv.data.hold.pair + "/a", Through(mv), m, Sk.SolveBody(them, m)) is Pose over ? Seen(mv.data.hold.pair + "/a", Through(mv), holdKey, over, 0.12) : ((string, Pose, double)?)null;
             var tie = f.grapple.tie; if (tie == null) return null;
             bool a = f.grapple.role == "holder"; var by = tie.doing != null && tie.actor.state == "attack" ? tie.actor.move : null; string seq; double t, blend = 0.18;
-            if (by != null && by.data == tie.doing) { seq = tie.pair; t = Through(by); if (tie.doing.hold.act == "submission") t = Math.Min(1, t); holdKey = "do" + tie.seq; blend = 0.12; }
+            if (by != null && by.data == tie.doing) { seq = tie.pair; t = Through(by); if (tie.doing.hold.act == "submission") t = Math.Min(1, t); holdKey = "do" + tie.seq; blend = tie.doing.id.StartsWith("hold_shot") ? 0.28 : 0.12; } // gone in on from standing: there's a leg to be lifted past a head and two arms
             else if (tie.sub != null) { seq = tie.sub.hold.pair; t = 1 + tie.squeeze / 100; holdKey = "sub" + tie.seq; }
             else { seq = tie.hold; t = Math.Max(0, tie.since - 1 + InterpAlpha) / 60; holdKey = "in " + tie.hold + tie.seq + f.grapple.role; }
             var other = Keyed.At(seq + (a ? "/b" : "/a"), t, m); if (other == null) return null; var p = Keyed.At(seq + (a ? "/a" : "/b"), t, m, Sk.SolveBody(other, m));
@@ -1295,6 +1295,8 @@ namespace HardGraft.Anim
             Drive(dt); pelvis = pelvis + drive;
             // A punch is thrown stood up, not from down in a crouch or out of the splits: at the head the hips come up under it, and a foot that's left behind drags in after them.
             var dealt = f.state == "attack" && f.grapple == null && upright && f.move != null && f.move.data.hold == null && (f.move.data.limb ?? "").EndsWith("Hand") ? f.move : null;
+            // So does one behind a headbutt or a shove: or he's pulled down into the splits by it.
+            bool drags = dealt != null || f.state == "attack" && f.grapple == null && upright && f.move != null && f.move.data.hold == null && (f.move.data.anim == "headbutt" || f.move.data.anim == "shove");
             tall += ((dealt != null && dealt.data.height == "high" ? Clamp(m.hipsY * 0.945 - fkBody.hips.y, 0, 0.16) * (Blow(dealt) < dealt.startup + dealt.active ? 1 : StrikeWeight(dealt)) : 0) - tall) * (1 - Math.Exp(-(dealt != null ? 22 : 12) * dt)); pelvis.y += tall;
             double maxLeg = (m.thigh + m.shin) * (0.9985 - 0.0065 * Clamp01(combat * 2)); // squared up the knees stay soft; stood about, they're all but straight
             double wantY = pelvis.y;
@@ -1304,7 +1306,7 @@ namespace HardGraft.Anim
                 if (ft.w < 0.01) continue;
                 var hj = pelvis + Sk.Apply(fkBody.hipsR, Sk.Mirror(m.hip, (Side)si));
                 double hdist = Math.Sqrt(Sq(aim[si].x - hj.x) + Sq(aim[si].z - hj.z));
-                if (dealt != null)
+                if (drags)
                 {
                     double down = hj.y - 0.045 - aim[si].y, lets = Math.Sqrt(Math.Max(0.04, maxLeg * maxLeg - down * down));
                     if (hdist > lets)
@@ -1461,8 +1463,15 @@ namespace HardGraft.Anim
             }
             // Round the side, up from under, down over the top, or straight at them.
             way = Sk.Norm(new D3(-at.x * 0.5, 0, -at.z)); if (round) { double side_ = an == "roundhouse" && d.height == "high" ? 1.0 : 0.65; way = Sk.Norm(way * 0.75 + new D3(from * side_, 0, 0)); } else if (an == "body_shot") way = Sk.Norm(way * 0.85 + new D3(from * 0.5, 0, 0)); else if (chin) way = Sk.Norm(way * 0.95 + new D3(0, -0.28, 0)); else if (an == "overhand" || an == "axe_kick" || an == "hammer" || an == "club") way = Sk.Norm(way * 0.8 + new D3(0, 0.55, 0));
-            // A kick into somebody's side has their arm to go through first.
-            at = at + way * (r * k / scale + thick - 0.008 + (an == "roundhouse" && d.height == "mid" ? 0.12 : 0)); return true;
+            at = at + way * (r * k / scale + thick - 0.008);
+            // How far anything of theirs is from there: their frame, seen from this one's.
+            D3 o = Mine(default), ex = Mine(new D3(1, 0, 0)) - o, ey = Mine(new D3(0, 1, 0)) - o, ez = Mine(new D3(0, 0, 1)) - o; double big = Sk.Dot(ex, ex), size = Math.Sqrt(big);
+            double Gap(D3 p) { var l = p - o; return q.Past(new D3(Sk.Dot(l, ex) / big, Sk.Dot(l, ey) / big, Sk.Dot(l, ez) / big)).past * size - thick + 0.008; }
+            // A kick into somebody's side stops on their arm, if there's one in the way.
+            if (an == "roundhouse" && d.height == "mid") for (double s_ = 0.14; s_ > 0; s_ -= 0.01) if (Gap(at + way * s_) <= 0) { at = at + way * s_; break; }
+            // Nor does a blow stop short: the edge of a chin or a rib isn't where the middle of it would be.
+            double went = 0; for (int i = 0; i < 6 && went < 0.1; i++) { double gap = Gap(at); if (gap < 0.005) break; gap = Math.Min(gap, 0.1 - went); at = at - way * gap; went += gap; }
+            return true;
         }
 
         /// <summary>The hips go in behind a blow as far as it takes, and come back after it.</summary>
@@ -1503,11 +1512,18 @@ namespace HardGraft.Anim
         public (D3 goal, D3 fist, D3 wrist, D3 went, D3 wanted) Sent;
         /// <summary>A punch on its way in: which hand (0 left, 1 right, -1 none), where the middle of the fist's to be, in this one's frame, and how much of the way it's to be there, 0..1. Whoever draws the body sees to it: only they know which way the hand's really turned.</summary>
         public (int hand, D3 at, double w) Fist = (-1, default, 0);
+        const double SHOT = 0.78;
         void AimStrike(Pose pose, Pose joints, D3 pelvis, M3 hipsR)
         {
             Fist = (-1, default, 0);
             var mv = f.state == "attack" && f.grapple == null ? f.move : null; var d = mv?.data; string an = d?.anim ?? "";
-            if (mv == null || d.hold != null || pose.ik < 0.5 && !d.noAim && an != "knee" && an != "elbow" || an == "hurl" || an == "grab" || an == "shoot" || an == "throw" || an == "takedown" || an == "submission" || an == "ground_punch" || an == "getup_kick") { driveTo = default; stepIn = false; return; }
+            if (mv == null || d.hold != null || pose.ik < 0.5 && !d.noAim && an != "knee" && an != "elbow" || an == "hurl" || an == "grab" || an == "shoot" || an == "throw" || an == "takedown" || an == "submission" || an == "ground_punch" || an == "getup_kick")
+            {
+                driveTo = default; stepIn = false;
+                // Going in on their legs the hips stop where there's room for a head and a pair of shoulders: what's left closes as the hold's taken.
+                if (an == "shoot" && f.grapple == null && f.target != null && !f.target.IsKO) { var (sx, sz) = ToLocal(RX(f.target.drawPos), RZ(f.target.drawPos)); if (sz > 0.2 && sz < 1.4 && Math.Abs(sx) < 0.5) driveTo = new D3(0, 0, Clamp(sz - SHOT - (pelvis.z - drive.z), -0.32, 0)); }
+                return;
+            }
             bool body = d.limb == "head" || an == "headbutt", both = an == "shove", knee = an == "knee", elbow = an == "elbow", foot = !knee && d.limb.EndsWith("Foot"), hand = !foot && !body && !both && !knee && !elbow, free = !(d.noAim || body || both || knee || elbow);
             Side side = d.limb.StartsWith("lead") ? Side.L : Side.R; double thick = body ? 0.088 : knee ? 0.095 : elbow ? 0.068 : foot ? 0.045 : 0.043, w = StrikeWeight(mv), fr = Blow(mv);
             own = own ?? new Flesh.Man(skin ?? Drawn.Usual()); void Now_() => Drawn.Fill(own, joints, Sk.SolveBody(joints, m, pelvis), m, M3.Identity, new D3(0, made?.lift ?? 0, 0)); Now_();
