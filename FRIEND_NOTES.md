@@ -10,6 +10,13 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
   to the toilet, sleeps and is trained to fight. There are still no strays.
 - We did job 2 (dogs) before job 1 (bosses), at the owner's request.
 
+## Physics body for people: a prototype, switched off (2 Jan 2027)
+
+Falls, shoves and hard blows worked out by physics (`Assets/HardGraft/People/Bodily/`) instead of set animations. It's off everywhere: nothing in the game changes until `PeopleBridge.Bodies(true)` is called. It only
+reads the colliders round a person and touches nothing of yours. Tested in the bare fight room only, never in the town. Results: `Assets/HardGraft/People/OWN_PHYSICS_ENGINE.md`.
+
+One change does show in normal play: people handed a body somebody else had used were drawn 4 to 13 cm in the ground, and now aren't (`UmaBody.Measure`).
+
 ## People: the new human body (started 27 Dec 2026, still going)
 
 ### Done

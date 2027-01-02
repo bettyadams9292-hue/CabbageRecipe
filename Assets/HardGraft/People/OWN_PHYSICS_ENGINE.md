@@ -96,3 +96,43 @@ Its own test scene, switched off everywhere else. It stops after each step if th
 About 4 to 6 hours of Claude's time. You'd get short clips of each step next to how it looks now. Two-person holds come after that, because they need everything above first.
 
 **When to buy PuppetMaster after all:** if step 1 or 2 isn't passed after a day's work, or step 4 can't be made to stop shaking or sinking.
+
+## Prototype results, 2 January 2027
+
+Built and run on a real UMA man in the bare fight room (`Assets/HardGraft/People/Bodily/`). Switched off everywhere else: nothing in the game changes until `PeopleBridge.Bodies(true)` is called. Run it with the play test parts `bodily:follow`, `bodily:blows`, `bodily:shoves`, `bodily:falls` and `bodily:cost`; `bodily:blows-old` films today's blows for comparison. Pictures: `Logs/physical-animation/prototype/` on Derek's PC.
+
+All of this is one run on one version of the code (falls three times, shoves and blows twice). The run before it, same code, had four more rounds of blows and one of shoves, and passed too.
+
+| Step | The mark | Measured | |
+|---|---|---|---|
+| 1 Following | untouched, drawn exactly as today | 0.000 cm different, never awake | met |
+| | no visible shake when it's on | stood 0.2 cm off the pose at most, walking 1.9, running 4.6, roundhouse 10.7 for a frame | met stood and walking; not for a very fast kick |
+| 2 Blows | no joint past its range | none in six rounds of seven blows | met |
+| | back in the fight within half a second | every one | met |
+| 3 Shoves | light sways, medium steps, hard goes down | all twelve, both times | met |
+| | planted feet slide under 5 cm | 2.6 cm at most | met |
+| 4 Falls | never more than 2 cm into floor, wall or kerb | 1.8 cm at most, 21 falls | met |
+| | no jump over 8 cm in a frame getting up | 7.7 cm at most | met, not by much |
+| 5 Cost | 8 people under 2 ms a frame | 1.64 ms at 60 frames a second; 2.25 at 30 | met at 60 |
+
+**What it does better than today.** Falls: he folds, lands, slumps down a wall or over a kerb, lies still and gets up from wherever he ended up, instead of playing one of a few set falls. Shoves: he sways, steps to catch himself or goes down, depending on how hard. Kicked or shoved hard in a fight he backpedals and gets his feet under him, where today one leg is dragged out straight. An uppercut no longer ends in the splits. Planted feet stay planted (today a jab slides them 11 cm). The reaction to a punch comes from where the fist landed and which way it was going.
+
+**What's still wrong or missing.**
+- If he's hit and then throws a very fast kick straight after, the kicking leg can be up to 11 cm off for a frame.
+- Lying on his side a leg can stay up in the air. Nothing makes it relax.
+- Getting up off his back still uses today's get-up, which swings him up like a lever. The physics only brings him to it smoothly.
+- A liver shot folds him less than it should.
+- Body against body isn't done: one man doesn't yet knock into another, and holds switch it off.
+- Only tried on one build of man, in an empty room, by the computer. Nobody has played with it yet, and it hasn't been near the town.
+- The game draws nine people in full at most, so the plan's sixteen bodies can't happen. Nine was measured instead.
+
+**Lessons.**
+- A test has to cause the hard case, not wait for it: the ankle fault only showed when a shove happened to break his balance, and looked like bad luck for five runs.
+- Aim a foot from where the shin is, not from where it should be.
+- Feet can't be sent back to an animation that's in the middle of stumbling.
+- Unity forgets which colliders may pass each other when they're switched off and on again.
+- A limb brought back to a pose needs its joint limits let go, or it can stick on the wrong side of one.
+- A get-up pose with a foot in the floor has to be lifted whole. Holding up only the foot loses to the rest of the leg.
+- A UMA body handed from one person to another must be measured with its hips put back first, or its next owner stands in the ground.
+
+**Recommendation.** Carry on with our own and don't buy PuppetMaster: none of the plan's reasons for buying it came up. Next: two people touching (bumping, falling on each other), then holds, then a get-up made for it. It should be played with by a person before it is switched on anywhere.

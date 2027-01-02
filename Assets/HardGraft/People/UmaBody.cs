@@ -104,6 +104,7 @@ namespace HardGraft.People
             Measure();
         }
 
+        Vector3 hipsAt;
         readonly Dictionary<string, (Vector3 before, Vector3 after)> fitted = new Dictionary<string, (Vector3, Vector3)>();
         void Measure()
         {
@@ -125,7 +126,9 @@ namespace HardGraft.People
             foreach (var kv in rest) if (uma.TryGetValue(kv.Key, out var t)) t.localRotation = kv.Value;
             Unnudge();
             // Built again without its bones being put back: the legs are as they were fitted last time. Undone first, or the soles are read off the wrong place and it stands in the ground.
-            foreach (var kv in fitted) if (uma.TryGetValue(kv.Key, out var t) && (t.localPosition - kv.Value.after).sqrMagnitude < 1e-8f) t.localPosition = kv.Value.before; fitted.Clear();
+            // The same for its hips, which every pose moves: somebody else's body handed on was measured stood however they'd been left, and then stood that much in the ground.
+            bool putBack = true; foreach (var kv in fitted) if (uma.TryGetValue(kv.Key, out var t) && (t.localPosition - kv.Value.after).sqrMagnitude < 1e-8f) { t.localPosition = kv.Value.before; putBack = false; } fitted.Clear();
+            var hipBone = U("Hips"); if (hipBone != null) { if (putBack) hipsAt = hipBone.localPosition; else hipBone.localPosition = hipsAt; }
             Face.Take(uma, rest, me.rotation);
             bool fresh = swell; UmaMuscles.Arms(uma, look.body != "female", (float)look.muscle, fresh);
             if (swell) { swell = false; UmaMuscles.Apply(uma, me.rotation, grown); var clock = System.Diagnostics.Stopwatch.StartNew(); UmaKit.Put(uma, me, look); var grip = UmaKit.Grip(look); if (grip.left >= 0) gripL = grip.left; if (grip.right >= 0) gripR = grip.right; PeopleBridge.Said?.Invoke($"fitted {rig.name}: {string.Join(" ", look.accessories ?? new List<string>())} {clock.Elapsed.TotalMilliseconds:0} ms"); }
@@ -143,7 +146,7 @@ namespace HardGraft.People
             Scale = (rigLeg + rigSpine) / (umaLeg + umaSpine);
             // Its legs are a touch longer against its back than the rig's, which would leave its knees bent stood up: both bones to the rig's length.
             float fit = rigLeg / Mathf.Max(0.1f, umaLeg * Scale); foreach (var n in new[] { "LeftLeg", "LeftFoot", "RightLeg", "RightFoot" }) { var t = U(n); if (t != null) { var was = t.localPosition; t.localPosition *= Mathf.Clamp(fit, 0.92f, 1.08f); fitted[n] = (was, t.localPosition); } } LegFit = fit;
-            ankleL = new Vector3(0, soleL * Scale, 0); ankleR = new Vector3(0, soleR * Scale, 0);
+            ankleL = new Vector3(0, soleL * Scale, 0); ankleR = new Vector3(0, soleR * Scale, 0); PeopleBridge.Said?.Invoke($"shoe height {rig.name}: {soleL * 100:0.0} {soleR * 100:0.0}, {(putBack ? "built" : "handed on")}");
 
             limbs.Clear();
             void Add(int j, string from, string bone, string next, float share = 1)
