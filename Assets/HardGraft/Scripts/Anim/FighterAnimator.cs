@@ -713,6 +713,13 @@ namespace HardGraft.Anim
         /// <summary>What that blow does to them where they stand: quick out to as far as it knocks them, then as long as they've been given to come back from it.</summary>
         Pose Taken(Pose stance, LastHit hit)
         {
+            if (bodily) return Poses.Lerp(stance, Written(stance, hit) ?? stance, hit?.height == "high" ? 0.3 : 0.6);
+            return Written(stance, hit);
+        }
+        /// <summary>Their body takes blows itself (People/Bodily): what's written is only the flinch in it.</summary>
+        public bool bodily;
+        Pose Written(Pose stance, LastHit hit)
+        {
             string seq = hit?.how == null ? null : "hit_" + hit.how; if (!Keyed.Has(seq)) return null; const double OUT = 4, FAR = 0.3; double T = Math.Max(OUT + 4, f.stateDuration), n = StateOf(f); bool reel = f.state == "stagger";
             double t = n < OUT ? FAR * (n + 3.2) / (OUT + 3.2) : FAR + (2 - FAR) * Clamp01((n - OUT) / (T - OUT)); var p = Keyed.At(seq, t, m); if (p == null) return null;
             // A jab moves them, a big one throws them about; no two quite the same.

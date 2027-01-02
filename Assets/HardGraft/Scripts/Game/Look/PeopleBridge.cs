@@ -58,6 +58,15 @@ namespace HardGraft.Game.Look
         public static Action<bool> Solid;
         /// <summary>What building someone took, for the play tests to write down.</summary>
         public static Action<string> Said;
+        /// <summary>People have bodies that physics works on (a prototype: off). Set it with Bodies; the rest's for trying it and for the tests.</summary>
+        public static bool Bodily;
+        public static Action<bool> Bodies;
+        /// <summary>Push them, in newton seconds; and keep somebody's body awake, held to the pose.</summary>
+        public static Action<HumanRigView, Vector3> Shoved; public static Action<HumanRigView, bool> Awake;
+        /// <summary>Awake or not, the furthest anything's off the pose, how far a joint's come apart (metres) and how fast they're going.</summary>
+        public static Func<HumanRigView, (bool awake, float off, float parted, float going)> BodyNow;
+        /// <summary>What they took last frame, milliseconds, and how many were awake.</summary>
+        public static Func<(float ms, int going)> BodyCost;
 #if UNITY_EDITOR
         /// <summary>The people tools' own jobs (making clothes, studio pictures, measuring), asked for as JSON. Set by HardGraft.People.Editor.</summary>
         public static Func<string, string> Job;
@@ -81,6 +90,27 @@ namespace HardGraft.Game.Look
             var raw = Wallet.S != null ? Wallet.S.appearance : null;
             if (raw == null || !raw.HasValues) raw = GameSession.Character != null ? GameSession.Character.appearance : null;
             return Appearance.Sanitise(raw);
+        }
+
+        static readonly string[] WearSlots = { "back", "top", "bottoms", "shoes", "head", "face", "neck", "wrist", "bracelet", "ears", "earbuds", "hands", "finger", "waist", "mouth" };
+
+        /// <summary>How the player looks right now: their own look with whatever they're wearing on top (Progress.appearance in the web game). For drawing only: what's kept and edited is Mine.</summary>
+        public static Appearance Worn()
+        {
+            var a = Mine(); var worn = GameSession.Worn; if (worn == null) return a;
+            foreach (var slot in WearSlots)
+            {
+                if (!worn.TryGetValue(slot, out var st) || st == null) continue;
+                var w = Areas.ItemData.Get(st.id)?.wear; if (w == null) continue; string colour = st.colour ?? w.colour; bool dyed = !string.IsNullOrEmpty(colour);
+                if (w.top != null) { a.top = w.top; if (dyed) a.topColour = colour; }
+                if (w.bottoms != null) { a.bottoms = w.bottoms; if (dyed) a.bottomsColour = colour; }
+                if (w.shoes != null) { a.shoes = w.shoes; if (dyed) a.shoesColour = colour; }
+                if (w.accessory == null) continue;
+                if (!a.accessories.Contains(w.accessory)) a.accessories.Add(w.accessory);
+                if (w.chain != null) a.chainColour = w.chain;
+                if (dyed && (slot == "head" || (slot == "face" && w.accessory == "snood"))) a.headColour = colour;
+            }
+            return a;
         }
 
         /// <summary>Keep a look as the player's own, in both places a save has it, and tell whoever draws them.</summary>
