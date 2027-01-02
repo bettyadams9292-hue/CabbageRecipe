@@ -73,6 +73,8 @@ namespace HardGraft.Game.People
         public string temper; // nervy | nosy | steady
         public string kind = "ordinary";
         public CivBody seek;
+        /// <summary>After somebody, and the kerb won't stop them.</summary>
+        public bool offKerb; int round;
         public readonly double space;
         public readonly int patience;
 
@@ -165,7 +167,8 @@ namespace HardGraft.Game.People
             if (danger != null) danger = self.x - newDir * 6;
         }
 
-        void release0() { var a = activity; release(); if (a == "flee") activity = a; }
+        /// <summary>Leave off what they were stood at, but not running away.</summary>
+        public void release0() { var a = activity; release(); if (a == "flee") activity = a; }
 
         /// <summary>The trouble's over: back to a normal walk (people don't forget a punch-up the instant it stops).</summary>
         public void calm(double frame = double.PositiveInfinity)
@@ -265,7 +268,7 @@ namespace HardGraft.Game.People
         {
             self.cmdX = self.cmdZ = 0;
             decide(frame);
-            if (walkMaxZ < double.PositiveInfinity)
+            if (walkMaxZ < double.PositiveInfinity && !offKerb)
             {
                 double z = self.z;
                 if (z > walkMaxZ - 0.05 && self.cmdZ > 0) self.cmdZ = 0;
@@ -309,10 +312,20 @@ namespace HardGraft.Game.People
                     me.cmdZ = Math.Abs(dz) > 0.15 ? Math.Sign(dz) * 0.8 : 0;
                     dir = dx >= 0 ? 1 : -1;
                     avoidScenery(frame);
+                    // Something between them and you across the pavement (a bench, a shelter): along it to the nearer end, and on.
+                    int over = Math.Sign(dz);
+                    if (Math.Abs(dz) > 0.5 && arena.Blocked(me.x, me.z + over * 0.5, 0.25))
+                    {
+                        if (round == 0) for (double k = 0.5; k < 6 && round == 0; k += 0.5) { int s = dx >= 0 ? 1 : -1; if (!arena.Blocked(me.x + s * k, me.z + over * 0.5, 0.3)) round = s; else if (!arena.Blocked(me.x - s * k, me.z + over * 0.5, 0.3)) round = -s; }
+                        if (round != 0 && Math.Abs(dx) > 7 && dx * round < 0) me.cmdX = me.cmdZ = 0;   // no way through: they wait for you
+                        else if (round != 0) { me.cmdX = round; me.cmdZ = 0; if (arena.Blocked(me.x + round * 0.5, me.z, 0.25)) round = -round; }
+                    }
+                    else if (round != 0) { me.cmdZ = over * 0.8; if (Math.Abs(dx) < 1.5) me.cmdX = 0; if (!arena.Blocked(me.x - round * 0.5, me.z + over * 0.5, 0.3)) round = 0; }
                     track(frame);
                 }
                 return;
             }
+            round = 0;
 
             if (standAt != null)
             {

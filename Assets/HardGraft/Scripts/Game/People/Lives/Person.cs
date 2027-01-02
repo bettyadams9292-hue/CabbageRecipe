@@ -42,7 +42,7 @@ namespace HardGraft.Game.People
         public Person mate;
         public bool Woman => look.Female; public string Full => name + " " + surname;
         public string He => Woman ? "she" : "he"; public string Him => look.Him;
-        double Roll(string what) => PeopleData.hash01("person:" + id + ":" + what);
+        internal double Roll(string what) => PeopleData.hash01("person:" + id + ":" + what);
 
         // ---------------------------------------------------------------- what there is to be
         sealed class Trade { public string id, calls; public double share; public int from, to; public bool door = true, weekends; public string wear; public int lo = 18, hi = 66; }
@@ -55,6 +55,8 @@ namespace HardGraft.Game.People
             T("looking", "between jobs", 9, 0, 0, "track", false, 19, 58, false), T("parent", "looks after the kids", 5, 0, 0, "plain", false, 24, 48, false), T("taxi", "drives a taxi", 3, 14, 26, "warm", true, 25, 66, false), T("gym", "a gym instructor", 3, 6, 14, "track", true, 21, 45),
             T("bookie", "works in the bookie's", 2, 10, 20, "smart", true), T("sparky", "an electrician", 3, 8, 16, "work", false, 20),
         };
+        /// <summary>The Trades, for the tests: what, how common, and the ages they are at it.</summary>
+        internal static IEnumerable<(string id, double share, int lo, int hi)> Jobs => Trades.Select(t => (t.id, t.share, t.lo, t.hi));
         static readonly string[] SURNAMES = { "Ackroyd", "Barlow", "Booth", "Bradshaw", "Butterworth", "Clegg", "Crowther", "Dobson", "Eastwood", "Fairclough", "Greenwood", "Haigh", "Hartley", "Holroyd", "Hussain", "Iqbal", "Kaur", "Khan", "Kowalski", "Lister", "Marsden", "Mbeki", "Metcalfe", "Midgley", "Nowak", "O'Brien", "Okafor", "Oldroyd", "Patel", "Pickles", "Ramsden", "Rhodes", "Rowbotham", "Schofield", "Shah", "Shaw", "Singh", "Sutcliffe", "Sykes", "Tattersall", "Thackray", "Varley", "Wadsworth", "Whitehead", "Wójcik", "Womersley" };
         static readonly string[] OLDER_M = { "Alan", "Barry", "Brian", "Colin", "Derrick", "Frank", "Geoff", "Gordon", "Keith", "Malcolm", "Norman", "Ray", "Roy", "Terry", "Trevor" }, OLDER_F = { "Barbara", "Brenda", "Carol", "Christine", "Doreen", "Jean", "Joan", "Linda", "Margaret", "Maureen", "Pat", "Pauline", "Sheila", "Sandra", "Val" };
         static readonly string[] MIDDLE_F = { "Alison", "Angela", "Claire", "Dawn", "Debbie", "Donna", "Karen", "Lisa", "Michelle", "Nicola", "Rachel", "Samantha", "Sharon", "Tracey", "Zoe" };
@@ -76,6 +78,7 @@ namespace HardGraft.Game.People
             var order = Enumerable.Range(0, n).OrderBy(i => PeopleData.hash01("deal:" + i)).ToList(); var has = new string[n];
             foreach (int i in order) { if (jobs.Count == 0) break; if (n - jobs.Count < n * 0.4 && i % each > each * 0.6) continue; has[i] = jobs.Dequeue(); }
             for (int i = 0; i < n; i++) o.Add(new Person().Born(i, faces[i / each], has[i], places, homes));
+            var lies = ctx.areas.StreetFrames.GroupBy(f => f.id).ToDictionary(g => g.Key, g => g.First().level?.district); foreach (var p in o) if (p.homeArea != null && lies.TryGetValue(p.homeArea, out var d)) p.homeDistrict = d;
             // Who goes about with whom: somebody of near enough their age, for good.
             // The police and the ambulance never shut: earlies, lates and nights, and days off that don't leave a shift bare.
             foreach (var g in o.Where(p => p.street && (p.job == "police" || p.job == "medic")).GroupBy(p => p.job)) { int k = 0; foreach (var p in g) { p.from = new[] { 6, 14, 22 }[k % 3]; p.to = p.from + 9; p.night = p.from == 22; Array.Clear(p.off, 0, 7); int d = k / 3 * 2 % 7; p.off[d] = p.off[(d + 1) % 7] = true; k++; } }
@@ -157,17 +160,28 @@ namespace HardGraft.Game.People
         }
 
         // ---------------------------------------------------------------- what they've got on
-        static readonly string[] Dark = { "#1b1d22", "#2b2e35", "#1f2a44", "#4a4d55", "#24324f" }, Soft = { "#8a8d93", "#e8e6e1", "#2f6fa8", "#a07850", "#5b3a24", "#2f4a2d" }, Loud = { "#b3121b", "#d4a017", "#c75b12", "#5b2e8c", "#2f6fa8", "#7d1a1a" }, Denim = { "#24324f", "#2f4a68", "#1b1d22", "#6b7f98" };
-        /// <summary>Today's clothes: theirs by age, job and taste, a coat when it's wet or cold out, and something else tomorrow.</summary>
-        public string Dressed(string look, string uniform, double clock, float rain)
+        /// <summary>The district they live in, as the game's streets have it; what they own (Fashion); and what they'd on when last seen.</summary>
+        public string homeDistrict; Fashion.Closet closet; public Fashion.Worn wearing; public Fashion.Closet Closet => closet ??= Fashion.For(id, Woman, age, job, homeDistrict);
+        /// <summary>What they're dressed for just now, if it isn't just being out: their work, a run, or a Friday or Saturday night.</summary>
+        public string Kit(double clock)
         {
-            if (look == null) return null; var j = JObject.Parse(look); int day = GameClock.dayOf(clock), hour = GameClock.hourOf(clock); double R(string k) => PeopleData.hash01("wear:" + id + ":" + day + ":" + k); string P(string k, string[] l) => l[(int)(R(k) * l.Length)];
-            string kind = street ? "plain" : Trades.First(t => t.id == job).wear; if (Out(clock, 0).kind == "run") kind = "running"; bool cold = rain > 0.08f || hour < 8 || hour >= 20;
+            int day = GameClock.dayOf(clock) - 1; double h = GameClock.minuteOfDay(clock) / 60.0; string what = Out(clock, 0).kind; if (what == "run") return "run";
+            if (Works(day) && h >= from - 1 && h < to + 1.2 || to > 24 && Works(day - 1) && h < to - 24 + 1.2) return Fashion.Data.trades.TryGetValue(job, out var t) ? t.kit : null;
+            return (day % 7 is 4 or 5 && h >= 19 || day % 7 is 5 or 6 && h < 4) && what is "pub" or "home" && Roll("goes out") < (age < 35 ? 0.8 : 0.45) ? "night_out" : null;
+        }
+        /// <summary>How tall they are in metres: 1.755 for men and 1.62 for women, give or take, less what age takes off them.</summary>
+        public float Tall { get { double g = Math.Sqrt(-2 * Math.Log(1 - Roll("tall") * 0.985)) * Math.Cos(2 * Math.PI * Roll("tall too")); return (Woman ? 1.625f + 0.06f * (float)g : 1.76f + 0.066f * (float)g) * (1 - Mathf.InverseLerp(50, 88, age) * 0.028f); } }
+        /// <summary>Today's clothes: one of their own outfits, for the weather, the time of year and what they're about, and nobody near in the same.</summary>
+        public string Dressed(string look, string uniform, double clock, float rain, Func<string, bool> seen = null)
+        {
+            if (look == null) return null; var j = JObject.Parse(look);
             // Their own build and face: the same bones for everyone cast from this face, but nobody's double.
-            double V(string k, double by) => (Roll("build:" + k) - 0.5) * 2 * by; j["weight"] = Mathf.Clamp((float)((double?)j["weight"] ?? 0) + (float)V("weight", 0.28) + (age > 45 ? 0.1f : 0), 0.02f, 0.85f); j["muscle"] = Mathf.Clamp((float)((double?)j["muscle"] ?? 0) + (float)V("muscle", 0.2) - (age > 60 ? 0.15f : 0), 0.05f, 0.7f); j["height"] = Mathf.Clamp((float)((double?)j["height"] ?? 1) * (1 - Mathf.InverseLerp(55, 88, age) * 0.022f) * (1 + (float)V("height", 0.022)), 0.93f, 1.07f);
+            double V(string k, double by) => (Roll("build:" + k) - 0.5) * 2 * by; j["weight"] = Mathf.Clamp((float)((double?)j["weight"] ?? 0) + (float)V("weight", 0.28) + (age > 45 ? 0.1f : 0), 0.02f, 0.85f); j["muscle"] = Mathf.Clamp((float)((double?)j["muscle"] ?? 0) + (float)V("muscle", 0.2) - (age > 60 ? 0.15f : 0), 0.05f, 0.7f);
             var d = j["detail"] as JObject ?? new JObject(); foreach (var k in new[] { "cheekbones", "cheek-volume", "eye-bags", "nose-length", "nose-hump", "nose-tip", "mouth-width", "lip-upper", "lip-lower", "chin-height", "chin-prominent", "forehead-height", "ear-flap" }) d[k] = Math.Round(Math.Max(-1, Math.Min(1, ((double?)d[k] ?? 0) + V(k, 0.55) + (k == "eye-bags" ? Math.Max(0, age - 40) * 0.02 : 0))), 3); j["detail"] = d;
             j["age"] = age; j["greying"] = age < 33 ? 0 : Math.Round(Math.Min(1, Math.Max(0, (age - 33 - Roll("grey") * 14) / 30.0)), 2);
             // Hair by their time of life: men lose it, some early and some never; women's gets shorter, and plenty cover the grey.
+            // Its colour goes with the rest of them: dark on dark skin, and on fair skin mostly brown, a fifth fair and one in sixteen ginger, as it is up here.
+            j["hairColour"] = Natural(); string Natural() { double q = Roll("hair colour"); return this.look.fair < 0.5f ? (q < 0.75 ? "#0e0b09" : "#1c130d") : this.look.fair < 0.64f ? (q < 0.4 ? "#0e0b09" : q < 0.85 ? "#2a1c12" : "#4a3020") : q < 0.2 ? "#2a1c12" : q < 0.5 ? "#4a3020" : q < 0.74 ? "#6b4527" : q < 0.82 ? "#8c5a2e" : q < 0.93 ? "#a8824f" : q < 0.94 ? "#c9a873" : "#9a4f28"; }
             if (!Woman)
             {
                 double goes = Roll("hairline"), loss = goes < 0.35 ? 0 : Math.Max(0, Math.Min(1, (age - (goes > 0.85 ? 22 : 30)) / 42.0 * (0.5 + goes))); j["hairLoss"] = Math.Round(loss, 2); double h = Roll("hairdo");
@@ -176,29 +190,13 @@ namespace HardGraft.Game.People
             else
             {
                 double h = Roll("hairdo"); if (age > 62) j["hair"] = h < 0.55 ? "bob" : h < 0.75 ? "curly" : h < 0.9 ? "bun" : "ponytail"; else if (age > 42) j["hair"] = h < 0.35 ? "bob" : h < 0.6 ? "ponytail" : h < 0.8 ? "bun" : "long";
-                if (Roll("dye") < (age < 70 ? 0.5 : 0.22)) { j["greying"] = Math.Round((double)j["greying"] * 0.12, 2); if (age > 45) j["hairColour"] = Of("dyecolour", "#6b4a32", "#8a5a34", "#b08a5a", "#4a3222", "#7a3b28"); }
+                if (Roll("dye") < (age < 70 ? 0.5 : 0.22)) { j["greying"] = Math.Round((double)j["greying"] * 0.12, 2); if (age > 45 && this.look.fair >= 0.5f) j["hairColour"] = Of("dyecolour", "#6b4a32", "#8a5a34", "#b08a5a", "#4a3222", "#7a3b28"); }
             } if (Roll("beard") < 0.4 && !Woman && age > 21) j["facialHair"] = Of("beardkind", "stubble", "short_beard", "stubble", "full_beard", "goatee");
             var acc = new JArray(((j["accessories"] as JArray) ?? new JArray()).Where(x => (string)x is "chain" or "watch" or "earring" or "ring")); if (age > 48 && Roll("specs") < 0.55 || Roll("specs") < 0.12) acc.Add("glasses");
             if (uniform != null) { j["accessories"] = acc; j["uniform"] = uniform; return j.ToString(Newtonsoft.Json.Formatting.None); }
-            j.Remove("uniform"); string top, bottoms, shoes;
-            switch (kind)
-            {
-                case "smart": top = cold ? P("top", new[] { "coat", "harrington", "coat", "jumper" }) : P("top", new[] { "shirt", "shirt", "jumper", "polo" }); bottoms = "chinos"; shoes = P("shoes", new[] { "boots", "trainers", "boots" }); break;
-                case "work": top = cold ? "workwear" : P("top", new[] { "tshirt", "hoodie", "polo", "workwear" }); bottoms = P("legs", new[] { "workwear", "cargos" }); shoes = "boots"; break;
-                case "track": top = cold ? P("top", new[] { "puffer", "tracksuit", "hoodie" }) : P("top", new[] { "tracksuit", "hoodie", "tshirt", "football" }); bottoms = P("legs", new[] { "trackies", "joggers" }); shoes = P("shoes", new[] { "runners", "trainers" }); break;
-                case "running": top = cold ? "windbreaker" : P("top", new[] { "tshirt", "quarter_zip", "vest" }); bottoms = cold ? "joggers" : P("legs", new[] { "shorts", "joggers" }); shoes = "runners"; break;
-                case "young": top = cold ? P("top", new[] { "puffer", "bomber", "hoodie", "denim" }) : P("top", new[] { "hoodie", "tshirt", "denim", "designer_hoodie" }); bottoms = P("legs", new[] { "jeans", "joggers", "cargos" }); shoes = P("shoes", new[] { "hitops", "trainers", "runners" }); break;
-                case "older": top = cold ? P("top", new[] { "coat", "harrington", "gilet" }) : P("top", new[] { "jumper", "shirt", "polo", "harrington", "quarter_zip" }); bottoms = P("legs", new[] { "chinos", "chinos", "jeans" }); shoes = P("shoes", new[] { "trainers", "boots" }); break;
-                case "sharp": top = cold ? P("top", new[] { "leather", "bomber", "coat" }) : P("top", new[] { "polo", "shirt", "tshirt" }); bottoms = P("legs", new[] { "jeans", "chinos" }); shoes = P("shoes", new[] { "hitops", "boots", "trainers" }); break;
-                case "warm": top = P("top", new[] { "puffer", "gilet", "hoodie", "bomber" }); bottoms = P("legs", new[] { "jeans", "cargos", "joggers" }); shoes = P("shoes", new[] { "boots", "trainers" }); break;
-                default: top = cold ? P("top", new[] { "puffer", "harrington", "bomber", "windbreaker", "coat", "denim" }) : P("top", new[] { "tshirt", "hoodie", "jumper", "polo", "shirt", "quarter_zip", "denim", "gilet" }); bottoms = P("legs", new[] { "jeans", "jeans", "chinos", "cargos" }); shoes = P("shoes", new[] { "trainers", "runners", "hitops", "boots" }); break;
-            }
-            // A coat's worn for years: the big things keep their colour, whatever the day.
-            bool coat = top is "coat" or "puffer" or "bomber" or "harrington" or "leather" or "gilet" or "windbreaker" or "tracksuit"; string C(string[] l) => l[(int)((coat ? Roll("coat:" + top) : R("colour")) * l.Length)]; bool loud = Roll("loud") > (age > 50 ? 0.85 : 0.55);
-            j["top"] = top; j["topColour"] = top == "leather" ? "#1b1d22" : top == "denim" ? Denim[(int)(Roll("jacket") * 3)] : C(loud ? Loud : R("shade") < 0.6 ? Dark : Soft); j["bottoms"] = bottoms; j["bottomsColour"] = bottoms == "jeans" ? P("denim", Denim) : bottoms == "chinos" ? P("chino", new[] { "#a07850", "#2b2e35", "#4a4d55", "#1f2a44", "#8a7a5c" }) : P("lower", Dark);
-            j["shoes"] = shoes; j["shoesColour"] = shoes == "boots" ? P("boot", new[] { "#1b1d22", "#5b3a24" }) : shoes == "trainers" ? P("trainer", new[] { "#e8e6e1", "#e8e6e1", "#1b1d22" }) : P("runner", new[] { "#1b1d22", "#2f6fa8", "#8a8d93", "#b3121b" });
-            if (Roll("hat") < 0.3) { string hat = age > 58 && !Woman ? "flat_cap" : cold ? "beanie" : age < 40 ? "cap" : null; if (hat != null) { acc.Add(hat); j["headColour"] = Dark[(int)(Roll("hatcolour") * Dark.Length)]; } }
-            j["accessories"] = acc; return j.ToString(Newtonsoft.Json.Formatting.None);
+            j.Remove("uniform"); var w = wearing = Fashion.Dress(Closet, GameClock.dayOf(clock), Climate.Dressing(clock, rain), rain, Kit(clock), seen); if (w.layer is "coat" or "jacket") foreach (var x in acc.Where(x => (string)x == "chain").ToList()) x.Remove();
+            j["top"] = w.top.Id; j["topColour"] = w.top.Hex; j["bottoms"] = w.legs.Id; j["bottomsColour"] = w.legs.Hex; j["shoes"] = w.shoes.Id; j["shoesColour"] = w.shoes.Hex; j["headColour"] = w.hatColour;
+            foreach (var e in w.extras) if (Fashion.Data.extras[e].made) acc.Add(e); j["accessories"] = acc; return j.ToString(Newtonsoft.Json.Formatting.None);
         }
     }
 }

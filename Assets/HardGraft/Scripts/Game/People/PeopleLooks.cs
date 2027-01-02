@@ -13,6 +13,8 @@ namespace HardGraft.Game.People
         public string body = "male";
         public string[] accessories = Array.Empty<string>();
         public string chainColour = "gold";
+        /// <summary>How light their skin is, 0 to 1.</summary>
+        public float fair = 0.6f;
         public bool Female => body == "female";
         /// <summary>him / her, as the web's labels say it from the body.</summary>
         public string Him => Female ? "her" : "him";
@@ -40,7 +42,7 @@ namespace HardGraft.Game.People
             {
                 l.body = (string)a["body"] ?? "male";
                 l.accessories = (a["accessories"] as JArray)?.Select(x => (string)x).ToArray() ?? l.accessories;
-                l.chainColour = (string)a["chainColour"] ?? "gold";
+                l.chainColour = (string)a["chainColour"] ?? "gold"; if (ColorUtility.TryParseHtmlString((string)a["skinTone"] ?? "", out var skin)) l.fair = skin.grayscale;
             }
             return read[e] = l;
         }

@@ -10,6 +10,19 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
   to the toilet, sleeps and is trained to fight. There are still no strays.
 - We did job 2 (dogs) before job 1 (bosses), at the owner's request.
 
+## What people wear, and how tall they are (2 Jan 2027)
+
+- Who wears what is now worked out from photographs of ordinary people in Newcastle, Sunderland, Leeds, Manchester and Liverpool, not picked at random. Each townsperson has their own taste (sporty, terrace, outdoor, smart and so on), which depends on their age, sex, job, where they live and where they're from, and owns a few whole outfits that go together. The lists are in `People/Resources/People/fashion.json`, the rules in `Scripts/Game/People/Lives/Fashion.cs`.
+- They dress for the day: the weather, the season, work, a run or a night out. **The game had no seasons, so `Lives/Climate.cs` makes them from the day number**: 28 days each, day 1 is the first of autumn. It only reads `GameClock` and the rain, and nothing of yours uses it. If you want the town to have seasons too, use `Climate.Season(clock)` so we agree.
+- Cloth colours are ones cloth can be: black isn't pure black, and blues aren't as strong. Hair colours go with the person and are mostly brown, as up here.
+- Everyone has a height of their own: 1.76 m for men and 1.62 for women on average. Before, everyone kept the size of the model they were cast from, and the women were far too short beside the men.
+- Nobody nameless is put on the street any more. If hardly anyone would be out (three in the morning), it's quiet.
+- Police who want a word with you now step off the kerb and go round things to get to you. Before, standing in the road was enough to dodge them.
+- Anyone you rob near the end of a street keeps running when they cross over; they used to slow to a walk.
+- Tested: 2,000 made-up people counted in six kinds of weather, rows of townspeople looked at in winter, spring, summer and autumn on the high street, and the townspeople test in the town.
+- Clothes still to make, and what stands in for them until then, are in `fashion.json` (`"made": false`): ankle boots, slim and wide jeans, parkas, skirts, court shoes and more. Bags and scarves are chosen but not drawn.
+- Not tested: a built game, and people going from a walk into a fight at their new height.
+
 ## Physics body for people: a prototype, switched off (2 Jan 2027)
 
 Falls, shoves and hard blows worked out by physics (`Assets/HardGraft/People/Bodily/`) instead of set animations. It's off everywhere: nothing in the game changes until `PeopleBridge.Bodies(true)` is called. It only

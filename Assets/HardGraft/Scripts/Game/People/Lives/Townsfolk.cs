@@ -27,8 +27,8 @@ namespace HardGraft.Game.People
     public sealed class Townsfolk : GameSystem
     {
         public override string SaveKey => "folk"; public override int Order => 19;
-        /// <summary>People to each face there is to draw.</summary>
-        const int EACH = 6;
+        /// <summary>People to each face there is to draw, three at a time: three lots of the fair, two of the olive and one of the dark, which is about how the North East is.</summary>
+        const int EACH = 3; static int Lots(PersonLook l) => l.fair > 0.64f ? 3 : l.fair > 0.5f ? 2 : 1;
         public static Townsfolk Now { get; private set; }
         List<Person> all; readonly Dictionary<int, Dealings> dealt = new Dictionary<int, Dealings>();
         public IReadOnlyList<Person> All { get { if (all == null || all.Count == 0) all = Make(); return all; } }
@@ -44,7 +44,7 @@ namespace HardGraft.Game.People
         List<Person> Make()
         {
             var lib = Ctx.world != null ? Ctx.world.characters : null; if (lib == null || Ctx.areas == null || !Ctx.areas.StreetFrames.Any()) return new List<Person>();
-            var l = Person.Everyone(lib.others.Select(PeopleLooks.Read).Where(x => x != null).ToList(), EACH, Ctx); if (l.Count == 0) return l; return l;
+            var l = Person.Everyone(lib.others.Select(PeopleLooks.Read).Where(x => x != null).SelectMany(x => Enumerable.Repeat(x, Lots(x))).ToList(), EACH, Ctx); if (l.Count == 0) return l; return l;
         }
         public Dealings With(Person p, bool make = false) { if (p == null) return null; if (dealt.TryGetValue(p.id, out var d)) return d; if (!make) return null; return dealt[p.id] = new Dealings(); }
         public double Trust(Person p) => With(p)?.trust ?? 0;

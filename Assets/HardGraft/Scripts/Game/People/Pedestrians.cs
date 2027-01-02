@@ -19,7 +19,7 @@ namespace HardGraft.Game.People
         public Fighter f;
         public HumanRigView view;
         public PersonLook look;
-        public bool mugged, folkDone;
+        public bool mugged, folkDone, strayed;
         /// <summary>What they do, if they're at work (Workers): how far to their next stop, and where they were when that was last counted.</summary>
         public string job; public double nextStop = -1, roundX;
         /// <summary>Who they are (Person), what they're out for, and what they've noticed about you. Pedestrians.Lives.cs.</summary>
@@ -480,7 +480,8 @@ namespace HardGraft.Game.People
                 }
             b.x = Math.Max(c.way.MinX, Math.Min(c.way.MaxX, b.x));
             // A bench stands beside the path: they step off to it and back on, never jumping.
-            double z = Math.Max(c.way.MinZ, Math.Min(c.way.MaxZ, b.z));
+            // The police come off the pavement for you, as far as the other side of the road, and walk back after.
+            bool after = c.stopping != null, was = c.brain.offKerb; double far = after ? 12 : 0, z = Math.Max(c.way.MinZ - far, Math.Min(c.way.MaxZ + far, b.z)); c.brain.offKerb = after; if (was && !after || c.strayed) { c.strayed = z != b.z; z = b.z + Math.Max(-0.03, Math.Min(0.03, z - b.z)); }
             if (c.way is LineWay && z != b.z) z = c.brain.standAt != null && c.brain.activity == "sit" ? b.z : b.z + Math.Max(-0.03, Math.Min(0.03, z - b.z));
             b.z = z;
             if (c.Sitting || (c.at - me).sqrMagnitude > 45 * 45) return;
@@ -542,7 +543,7 @@ namespace HardGraft.Game.People
 
         static void Send(Ped c, Walkway to, double x, double z, int dir)
         {
-            c.brain.release(); c.last = c.way;
+            c.brain.release0(); c.last = c.way;
             c.crossTo = to; c.crossX = x; c.crossZ = z; c.crossDir = dir;
         }
 
@@ -568,7 +569,7 @@ namespace HardGraft.Game.People
 
         static void PutOn(Ped c, Walkway w, double x, double z, int dir)
         {
-            c.brain.release();
+            c.brain.release0();
             c.way = w;
             c.crossTo = null;
             c.b.x = x; c.b.z = z; c.b.vx = c.b.vz = 0;
@@ -686,7 +687,7 @@ namespace HardGraft.Game.People
         Ped Make(Walkway way, double x, double z, string kind, string job = null, string wear = null, Person who = null)
         {
             int seed = (int)Math.Floor(rng.Next() * 1e6);
-            who ??= Cast(job, way.World(x, z), way.area, roughShare > 0 && rng.Next() < roughShare); if (who != null) seed = 7000 + who.id;
+            who ??= Cast(job, way.World(x, z), way.area, roughShare > 0 && rng.Next() < roughShare); if (who != null) seed = 7000 + who.id; else if (job == null && Folk != null && Folk.All.Count > 0) return null;   // nobody's up who'd be out: a quiet street, not a stranger with no name
             var r = new Rng((uint)seed);
             // One of the regulars: somebody not about already, if there is one.
             var look = who?.look ?? PeopleLooks.Passer(Looks, seed, l => !about.Contains(l)) ?? PeopleLooks.Passer(Looks, seed);
@@ -715,7 +716,7 @@ namespace HardGraft.Game.People
                 c.view = HumanRigView.Create(c.f, look.entry.prefab, look.entry.info.text);
                 c.view.transform.SetParent(root, true);
             }
-            if (who != null) { c.f.name = who.name; c.view.Dress(who.Dressed(c.view.Own, wear, GameClock.clockOf(), Rain)); } else { var names = PeopleGlue.GruntNames(look.Female); c.f.name = names[c.f.id % names.Length]; c.view.Wear(wear); }
+            if (who != null) { c.f.name = who.name; c.view.Stand(who.Tall); c.view.Dress(who.Dressed(c.view.Own, wear, GameClock.clockOf(), Rain, s => civilians.Any(o => o.who?.wearing != null && o.job == null && o.who.wearing.Sign == s))); } else { var names = PeopleGlue.GruntNames(look.Female); c.f.name = names[c.f.id % names.Length]; c.view.Wear(wear); }
             c.b = new CivBody { id = c.f.id, x = x, z = z, stroll = lo + r.Next() * (hi - lo) };
             if (job != null) c.b.stroll *= Workers.Pace(job);
             c.brain = new CivilianBrain(c.b, c, r, way.lanes, "walk", () => c.way.bodies, way.civMaxZ) { kind = kind };

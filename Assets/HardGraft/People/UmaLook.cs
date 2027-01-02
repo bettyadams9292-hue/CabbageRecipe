@@ -202,8 +202,11 @@ namespace HardGraft.People
             return d;
         }
 
+        /// <summary>The colour as cloth can be it: black cotton still gives back a twenty-fifth of the light, white keeps a fifth of it, and a dark dye's never as strong as it is on a screen.</summary>
+        static Color Real(Color c) { Color.RGBToHSV(c, out float h, out float s, out float v); return Color.HSVToRGB(h, s * Mathf.Lerp(0.72f, 1, v), 0.125f + 0.805f * v); }
+
         /// <summary>Our cloth is painted a pale grey: dyed to come out at the colour picked.</summary>
-        static Color Cloth(string hex, string or) { var c = Hex(hex, or); return new Color(Mathf.Min(1, c.r / 0.86f), Mathf.Min(1, c.g / 0.86f), Mathf.Min(1, c.b / 0.86f), 1); }
+        static Color Cloth(string hex, string or) { var c = Real(Hex(hex, or)); return new Color(Mathf.Min(1, c.r / 0.86f), Mathf.Min(1, c.g / 0.86f), Mathf.Min(1, c.b / 0.86f), 1); }
 
         /// <summary>UMA's skin is already painted; this is what to multiply it by to come out at the tone picked.</summary>
         public static Color SkinTint(Color tone)

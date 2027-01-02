@@ -55,6 +55,13 @@ namespace HardGraft.Game
         /// <summary>Their look as it came, whoever's using this body now.</summary>
         public string Own { get { own ??= Look; return own; } }
         /// <summary>Somebody else's clothes, build and face on the same person's bones (People/Lives): a whole look. The far-off body is dyed to match.</summary>
+        /// <summary>Made this tall in metres, for somebody with a height of their own: the whole of them by the one amount, and the animator told, so their feet still land where they're put. Before they're first drawn.</summary>
+        public void Stand(float metres)
+        {
+            float k = Mathf.Clamp(metres * RIG / (float)(Metrics.hipsY + Metrics.spine.y + Metrics.head.y), 0.84f, 1.16f); fighter.bodyHeight *= k / transform.localScale.y; transform.localScale = Vector3.one * k; animator.SetMetrics(Metrics, traits, k);
+        }
+        /// <summary>How far up somebody the top of their neck is, on the new bodies and on the bones they follow (lower down, and with no soles to their shoes).</summary>
+        public const float CROWN = 0.915f, RIG = 0.875f; Traits traits;
         public void Dress(string look)
         {
             own ??= Look; if (own == null || look == null) return; Look = look; var a = Newtonsoft.Json.Linq.JObject.Parse(look); var u = HardGraft.Game.Look.Uniforms.Of((string)a["uniform"]);
@@ -115,7 +122,7 @@ namespace HardGraft.Game
             Look = a?.ToString(Newtonsoft.Json.Formatting.None);
             float height = a?["height"] != null ? (float)a["height"] : 1f;
             fighter.bodyHeight = height;
-            var traits = new Traits
+            traits = new Traits
             {
                 skill = Mathf.Clamp01((fighter.stats.Attr("technique") - 2) / 7f),
                 bulk = Mathf.Clamp01((a?["weight"] != null ? (float)a["weight"] : 0) * 0.7f + (a?["muscle"] != null ? (float)a["muscle"] : 0) * 0.5f),

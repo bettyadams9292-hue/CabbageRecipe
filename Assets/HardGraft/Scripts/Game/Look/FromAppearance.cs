@@ -45,7 +45,7 @@ namespace HardGraft.Game.Look
         static readonly Dictionary<string, string> Bottoms = new Dictionary<string, string>
         {
             ["trackies"] = "trackies", ["joggers"] = "joggers", ["jeans"] = "jeans", ["cargos"] = "cargo", ["workwear"] = "work_trousers", ["shorts"] = "fight_shorts",
-            ["chinos"] = "chinos", ["cargo_shorts"] = "cargo_shorts", ["denim_shorts"] = "denim_shorts",
+            ["chinos"] = "chinos", ["cargo_shorts"] = "cargo_shorts", ["denim_shorts"] = "denim_shorts", ["leggings"] = "joggers",
         };
         static readonly Dictionary<string, (string m, string f)> Hair = new Dictionary<string, (string, string)>
         {

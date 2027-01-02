@@ -53,7 +53,8 @@
    "shorts",
    "chinos",
    "cargo_shorts",
-   "denim_shorts"
+   "denim_shorts",
+    "leggings"
   ],
   "shoes": [
    "trainers",
@@ -326,6 +327,7 @@
    "chinos": "Chinos",
    "cargo_shorts": "Cargo shorts",
    "denim_shorts": "Denim shorts",
+    "leggings": "Leggings",
    "trainers": "Trainers",
    "runners": "Running trainers",
    "hitops": "High-tops",
