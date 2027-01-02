@@ -235,7 +235,9 @@ namespace HardGraft.People
             var up = of.rotation * Quaternion.Inverse(FixOf(side + "Foot")) * Vector3.up;
             // The knee bends the way the rig's does from its own hip (these hips are narrower), with a lean to the toes when the leg's all but straight.
             var toes = Vector3.ProjectOnPlane(of.rotation * Quaternion.Inverse(FixOf(side + "Foot")) * Vector3.forward, Vector3.up).normalized;
-            Reach(hip, knee, foot, of.position + up * (ankle - rigAnkle), hip.position + Bend(O("upperleg01" + rs).position, O("lowerleg01" + rs).position, of.position) + toes * 0.035f, 0.998f);
+            // Swapping their weight over or thrown about, a foot's never let down through the floor: the sole stays on it, or the ball of it with the heel up.
+            var at = of.position + up * (ankle - rigAnkle); if (Scrapping) { var ahead = of.rotation * Quaternion.Inverse(FixOf(side + "Foot")) * Vector3.forward; float least = rig.transform.position.y + ankle * Mathf.Max(0.3f, up.y) + Mathf.Max(0, -ahead.y) * 0.13f - 0.012f; if (at.y < least) at.y = least; }
+            Reach(hip, knee, foot, at, hip.position + Bend(O("upperleg01" + rs).position, O("lowerleg01" + rs).position, of.position) + toes * 0.035f, 0.998f);
             foot.rotation = keep;
         }
 

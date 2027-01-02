@@ -118,7 +118,7 @@ namespace HardGraft.Game.Dogs
             var keys = new Dictionary<string, Key> { ["lp"] = Key.J, ["hp"] = Key.I, ["lk"] = Key.K, ["hk"] = Key.L }; int landed = 0, thrown = 0; var wrong = new List<string>();
             var list = new List<(string button, string way, bool special, string move)>();
             foreach (var b in keys.Keys) { list.Add((b, null, false, st.Starter(b))); if (st.Special(b) != null) list.Add((b, null, true, st.Special(b))); foreach (var w in new[] { "toward", "away", "side" }) { var m = st.Way(b, w, 5); if (m != null) list.Add((b, w, false, m)); m = st.Way("sp:" + b, w, 5); if (m != null) list.Add((b, w, true, m)); } }
-            inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); See(); Time.captureDeltaTime = 1 / 60f; shy.Clear(); StartCoroutine(Watching(lad));
+            inWith = lad; through.Clear(); broken.Clear(); bent.Clear(); underfoot.Clear(); See(); Time.captureDeltaTime = 1 / 60f; shy.Clear(); StartCoroutine(Watching(lad));
             foreach (var (button, way, special, move) in list)
             {
                 var mv = st.Move(move); if (mv == null) continue;
@@ -130,7 +130,7 @@ namespace HardGraft.Game.Dogs
                 Told(move); if (mv.hold == null && mv.anim != "shoot") { Say($"      lands: {landHit * 100:0} cm off their {landHitOn} when it's felt ({landNow} of {mv.startup}; as animated {landRaw * 100:0}), nearest {landBest * 100:0} off their {landOn} at {landAt}"); Say("      by frame:" + landTrail); if (landHit > 0.05f) shy.Add($"{move} {landHit * 100:0}"); } if (P.moveSeq != seq) got = P.lastMoveId; Release(keys[button]); if (special) Release(Key.O); if (way != null) Release(lean); thrown++;
                 if (got != move && !(mv.anim == "shoot" && P.grapple != null)) wrong.Add(move + " gave " + (got ?? "nothing")); else if (lad.vitals.health < was || lad.grapple != null) landed++; else wrong.Add(move + " missed"); if (lad.grapple != null || P.grapple != null) { yield return Secs(1.5f); if (P.grapple != null) Grapple.End(P, ctx.world.Sim.bus, "release"); yield return Secs(1.5f); }
             }
-            Time.captureDeltaTime = 0; Check(id + ": every blow's touching them when it's felt", shy.Count == 0, shy.Count + ": " + string.Join(", ", shy)); Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through));
+            Time.captureDeltaTime = 0; Sunk(id); Check(id + ": every blow's touching them when it's felt", shy.Count == 0, shy.Count + ": " + string.Join(", ", shy)); Check(id + ": no joint further than a body's goes", broken.Count == 0, broken.Count + ": " + string.Join(", ", broken)); broken.Clear(); Check(id + ": nobody inside anybody in any of them", through.Count == 0, through.Count + " over; " + string.Join(", ", through));
             Check(id + ": every button and direction throws its own move, and it lands", wrong.Count == 0, landed + " of " + thrown + (wrong.Count > 0 ? "; " + string.Join(", ", wrong) : ""));
             Out(lad);
         }
@@ -194,11 +194,20 @@ namespace HardGraft.Game.Dogs
         // How far into one another they've been since this was last told.
         float inBefore, inAfter, inMoved, inMesh; int inPoints; string inWhat = "", inWhere = ""; float inFist = 9, fistPosed = 9, fistShown = 9; readonly List<string> through = new List<string>(); Fighter inWith;
         readonly Dictionary<string, (float over, string at)> bent = new Dictionary<string, (float, string)>(); readonly List<(string joint, float over)> strain = new List<(string, float)>(); readonly List<string> broken = new List<string>();
+        /// <summary>A foot that's gone through the floor: how far under where the ball of it or the ankle would be, stood on it.</summary>
+        void Floor(HumanRigView v, Fighter f)
+        {
+            var at = HardGraft.Game.Look.PeopleBridge.Body?.Invoke(v); if (at == null) return; float floor = v.transform.position.y;
+            foreach (var s in new[] { "Left", "Right" }) { float deep = 0; if (at.TryGetValue(s + "ToeBase", out var toe)) deep = Mathf.Max(deep, floor - toe.position.y); if (at.TryGetValue(s + "Foot", out var foot)) deep = Mathf.Max(deep, floor + 0.03f - foot.position.y); string n = f.move != null ? f.move.data.id : f.state; if (deep > 0.03f && (!underfoot.TryGetValue(n, out var was) || was.deep < deep)) underfoot[n] = (deep, (f == P ? "your " : "his ") + s + " at " + (f.move != null ? f.move.frame : f.stateFrame)); }
+        }
+        readonly Dictionary<string, (float deep, string at)> underfoot = new Dictionary<string, (float, string)>();
+        void Sunk(string id) { Check(id + ": nobody's foot goes through the floor", underfoot.Count == 0, underfoot.Count + ": " + string.Join(", ", underfoot.OrderByDescending(x => x.Value.deep).Take(12).Select(x => x.Key + " " + (x.Value.deep * 100).ToString("0") + " (" + x.Value.at + ")"))); underfoot.Clear(); }
+
         /// <summary>Any joint further round than a real one goes, on either of them.</summary>
         void Joints()
         {
             if (HardGraft.Game.Look.PeopleBridge.Strain == null || inWith == null) return;
-            foreach (var f in new[] { P, inWith }) { var v = ctx.world.Actors.FirstOrDefault(x => x.fighter == f)?.human; if (v == null) continue; HardGraft.Game.Look.PeopleBridge.Strain(v, strain); foreach (var (j, o) in strain) { int c = j.LastIndexOf(' '); string n = (f == P ? "your " : "his ") + j.Substring(0, c); if (!bent.TryGetValue(n, out var was) || was.over < o) bent[n] = (o, j.Substring(c + 1) + " at " + (f.move != null ? f.move.data.id + " " + f.move.frame : f.state + " " + f.stateFrame)); } }
+            foreach (var f in new[] { P, inWith }) { var v = ctx.world.Actors.FirstOrDefault(x => x.fighter == f)?.human; if (v == null) continue; Floor(v, f); HardGraft.Game.Look.PeopleBridge.Strain(v, strain); foreach (var (j, o) in strain) { int c = j.LastIndexOf(' '); string n = (f == P ? "your " : "his ") + j.Substring(0, c); if (!bent.TryGetValue(n, out var was) || was.over < o) bent[n] = (o, j.Substring(c + 1) + " at " + (f.move != null ? f.move.data.id + " " + f.move.frame : f.state + " " + f.stateFrame)); } }
         }
         string Bent(string name) { string s = string.Join("; ", bent.OrderByDescending(x => x.Value.over).Take(6).Select(x => x.Key + " " + x.Value.over.ToString("0") + " past (" + x.Value.at + ")")); if (bent.Any(x => x.Value.over > 8)) broken.Add(name); bent.Clear(); return s; }
 

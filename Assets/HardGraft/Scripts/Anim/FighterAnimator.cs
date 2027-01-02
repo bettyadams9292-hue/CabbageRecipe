@@ -861,7 +861,7 @@ namespace HardGraft.Anim
 
         Pose AttackPose(ActiveMove mv, Pose stance)
         {
-            string written = mv.data.keyed ?? (Mocap.STRIKE_KEYS.TryGetValue(mv.data.anim + ":" + mv.data.limb, out var sk) ? sk : null); if (written != null && mv.data.height == "mid" && Keyed.Get(written + "_mid") != null) written += "_mid";
+            string written = mv.data.keyed ?? (Mocap.STRIKE_KEYS.TryGetValue(mv.data.id ?? "", out var sk) || Mocap.STRIKE_KEYS.TryGetValue(mv.data.anim + ":" + mv.data.limb, out sk) ? sk : null); if (written != null && mv.data.height == "mid" && Keyed.Get(written + "_mid") != null) written += "_mid";
             if (f.grapple == null && written != null) { var k = Keyed.Strike(written, Now(mv), mv.startup, mv.active, mv.recovery, m, stance); if (k != null) return k; }
             if (f.grapple == null)
             {
@@ -1450,17 +1450,17 @@ namespace HardGraft.Anim
             double c = Math.Cos(they.yaw), s = Math.Sin(they.yaw), k = they.scale; string an = d.anim ?? "";
             D3 Mine(D3 l) { var (x, z) = ToLocal(wx + k * (l.x * c + l.z * s), wz + k * (l.z * c - l.x * s)); return new D3(x, (foe.drawPos.y - f.drawPos.y + k * l.y) / scale, z); }
             bool round = an.Contains("hook") || an == "roundhouse" || an == "low_kick" || an == "haymaker" || an == "spin_backfist" || an == "elbow", shove = an == "shove"; double from = (side == Side.L ? 1 : -1) * (an == "spin_backfist" ? -1 : 1);
-            string piece = shove ? d.height == "high" ? "shoulders" : "ribs" : d.height == "high" ? round ? "head" : "face" : d.hitY >= 1.12 ? "ribs" : d.hitY >= 0.95 ? "belly" : d.hitY >= 0.75 ? "hips" : "thigh";
+            bool chin = an.Contains("uppercut") || an == "knee" && d.hitY >= 1.4; string piece = shove ? d.height == "high" ? "shoulders" : "ribs" : d.height == "high" && (an != "knee" || chin) ? round ? "head" : "face" : d.hitY >= 1.12 ? "ribs" : d.hitY >= 0.95 ? "belly" : d.hitY >= 0.75 ? "hips" : "thigh";
             D3 a, b; double r;
             if (piece == "thigh") { if (!q.Place("thighL", out a, out b, out r) || !q.Place("thighR", out var a2, out var b2, out _)) return false; a = Mine(a); b = Mine(b); a2 = Mine(a2); b2 = Mine(b2); if ((round ? (a2.x - a.x) * from : a.z - a2.z) > 0) { a = a2; b = b2; } at = Sk.Lerp(a, b, 0.6); }
             else
             {
                 if (!q.Place(piece, out a, out b, out r)) return false; a = Mine(a); b = Mine(b);
-                if (piece == "face") at = Sk.Lerp(a, b, an.Contains("uppercut") ? 0 : 0.35); else if (piece == "head") at = Sk.Lerp(a, b, 0.35);
+                if (piece == "face") at = Sk.Lerp(a, b, chin ? 0 : 0.35); else if (piece == "head") at = Sk.Lerp(a, b, 0.35);
                 else { double t = Math.Abs(a.x - b.x) < 0.01 ? 0.5 : Clamp01(((round || an == "body_shot" ? from * 0.2 : 0) - a.x) / (b.x - a.x)); at = Sk.Lerp(a, b, t); }
             }
             // Round the side, up from under, down over the top, or straight at them.
-            way = Sk.Norm(new D3(-at.x * 0.5, 0, -at.z)); if (round) { double side_ = an == "roundhouse" && d.height == "high" ? 1.0 : 0.65; way = Sk.Norm(way * 0.75 + new D3(from * side_, 0, 0)); } else if (an == "body_shot") way = Sk.Norm(way * 0.85 + new D3(from * 0.5, 0, 0)); else if (an.Contains("uppercut")) way = Sk.Norm(way * 0.95 + new D3(0, -0.28, 0)); else if (an == "overhand" || an == "axe_kick" || an == "hammer" || an == "club") way = Sk.Norm(way * 0.8 + new D3(0, 0.55, 0));
+            way = Sk.Norm(new D3(-at.x * 0.5, 0, -at.z)); if (round) { double side_ = an == "roundhouse" && d.height == "high" ? 1.0 : 0.65; way = Sk.Norm(way * 0.75 + new D3(from * side_, 0, 0)); } else if (an == "body_shot") way = Sk.Norm(way * 0.85 + new D3(from * 0.5, 0, 0)); else if (chin) way = Sk.Norm(way * 0.95 + new D3(0, -0.28, 0)); else if (an == "overhand" || an == "axe_kick" || an == "hammer" || an == "club") way = Sk.Norm(way * 0.8 + new D3(0, 0.55, 0));
             // A kick into somebody's side has their arm to go through first.
             at = at + way * (r * k / scale + thick - 0.008 + (an == "roundhouse" && d.height == "mid" ? 0.12 : 0)); return true;
         }
@@ -1523,7 +1523,7 @@ namespace HardGraft.Anim
                 if (fr >= mv.startup) { if (struckSeq != f.moveSeq) { struckSeq = f.moveSeq; struckAt = goal; struckFar = 0.09; } var off = goal - struckAt; double far = Sk.Len(off); if (f.hitstop > 0) struckFar = Math.Max(struckFar, Math.Min(far, 0.2)); goal = struckAt + off * (far > struckFar ? struckFar / far : 1); }
             }
             else if (free) goal = StrikePoint(mv); else { driveTo = default; stepIn = false; return; }
-            bool late = false; const double ROOM = 0.8; var at = Striking();
+            bool late = false; const double ROOM = 0.8, KNEE = 0.54; var at = Striking();
             if (found && d.limb.EndsWith("Hand") && !body && !both && !knee && !elbow) Fist = (k, goal, free ? w : Math.Min(w, Poses.EaseInOut(Clamp01((fr - mv.startup + 3) / 3))));
             if (!free)
             {
@@ -1534,7 +1534,9 @@ namespace HardGraft.Anim
                     joints.Set(tn, Sk.ToEuler(Sk.Mul(Sk.Transpose(hang), Sk.Mul(Flesh.Exp(turn), Sk.Mul(hang, Sk.Euler(joints.J(tn))))))); Now_(); at = Striking();
                 }
                 // A swing wants room: toe to toe there's none between them for an arm to come through, so the hips go back to make it.
-                bool swung = found && (hand || both && an != "shove"); var need = goal - at; var aim = new D3(Clamp(drive.x + need.x, -0.14, 0.14), 0, Clamp(drive.z + need.z, -0.34, 0.3)); if (swung) aim.z = Math.Max(-0.26, Math.Min(aim.z, foeOff - ROOM - (an == "spin_backfist" ? 0.12 : 0)));
+                bool swung = found && (hand || both && an != "shove"); var need = goal - at; var aim = new D3(Clamp(drive.x + need.x, -0.14, 0.14), 0, Clamp(drive.z + need.z, -0.34, 0.3)); // A knee that's not up yet says nothing of how much room it'll want: gone by where it lands, or the hips chase after them and have it all to go back.
+                if (knee && fr < mv.startup) { double out_ = at.z - drive.z; aim.z = Clamp(goal.z - (KNEE + (out_ - KNEE) * w), -0.34, 0.3 * w); }
+                if (swung) aim.z = Math.Max(-0.26, Math.Min(aim.z, foeOff - ROOM - (an == "spin_backfist" ? 0.12 : 0)));
                 driveTo = fr < mv.startup ? aim : driveTo + (aim - driveTo) * 0.3; stepIn = false; if (!(hand && found)) return;
                 // The last of its way the fist's taken on to them, as an arm goes.
                 w = Math.Min(w, Poses.EaseInOut(Clamp01((fr - mv.startup + 5) / 5))); late = true;
