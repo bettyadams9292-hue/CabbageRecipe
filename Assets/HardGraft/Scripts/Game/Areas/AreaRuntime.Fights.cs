@@ -39,6 +39,7 @@ namespace HardGraft.Game.Areas
                 bool crossed = onIt && ((x0 < t && x1 >= t) || (x0 > t && x1 <= t));
                 if (e.status == "waiting" && crossed && active == null && !p.IsKO && playerDownAt < 0)
                 {
+                    if (NotYet(a)) { SayNotYet(); continue; }
                     StartEncounter(a, e);
                     active = e;
                 }

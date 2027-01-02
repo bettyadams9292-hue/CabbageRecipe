@@ -21,11 +21,14 @@ namespace HardGraft.Game.Dogs
 
         static readonly string[] BEFORE_EAST = { "has_dunc_phone", "boss_docks", "boss_precinct", "boss_nightclub", "boss_stadium", "boss_dunc" };
 
-        bool Barred(string street)
+        /// <summary>Across a street's fight lines and back: is anything started?</summary>
+        IEnumerator Cross(string street, Action<bool> got)
         {
-            var all = ctx.areas.GetComponentsInChildren<BoxCollider>(true).Where(b => b.name.StartsWith("Lock " + street + " ")).ToList();
-            if (all.Count == 0) Check("there's a barrier for " + street, false);
-            return all.Any(b => b.gameObject.activeSelf);
+            Hud.Current.CloseAll(); ctx.areas.Arrive(street, "", false); yield return Secs(0.8f); var e = LevelData.Get(street).encounters.First(x => !x.optional);
+            var a = ctx.areas.ClearSpot(ctx.areas.HereFrame.World(e.triggerX - 2, 0)); P.pos.x = a.x; P.pos.z = a.z; P.vitals.Reset(); yield return Secs(0.3f);
+            var w = ctx.areas.HereFrame.World(e.triggerX + 0.8f, 0) - a; w.y = 0; bool on = false;
+            for (int i = 0; i < 10 && !on; i++) { P.pos.x += w.x / 7; P.pos.z += w.z / 7; yield return Secs(0.08f); on = ctx.areas.FightOn; }
+            got(on);
         }
 
         IEnumerator Order()
@@ -33,13 +36,25 @@ namespace HardGraft.Game.Dogs
             yield return Have(24); D.NewGame();
             foreach (var f in BEFORE_EAST) GameSession.Unset(f);
             yield return Secs(0.3f);
-            Check("at the start the road east and his gate are shut", Barred("t1d1") && Barred("hq"));
+            for (int i = 1; i <= 6; i++) GameSession.Unset("boss_town" + i);
+            // The whole map's open: no barrier anywhere, and nothing but the Scrap Yard's door asks who you've beaten.
+            Check("no road is barred at the start", !FindObjectsByType<BoxCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(b => b.name.StartsWith("Lock ")));
+            int stood = 0; var kept = new List<string>(); foreach (var id in LevelData.Strip) { ctx.areas.Arrive(id, "", false); yield return Secs(0.12f); if (ctx.areas.HereFrame?.id == id) stood++; else kept.Add(id); }
+            Check("you can stand on every street of it", kept.Count == 0, stood + " of " + LevelData.Strip.Count + (kept.Count > 0 ? ", not " + string.Join(", ", kept) : ""));
+            var asks = LevelData.Levels.Values.SelectMany(l => l.exits ?? new LevelData.Exit[0]).Where(Areas.AreaRuntime.MembersOnly).Select(x => x.to).Distinct().ToList(); Check("only the Scrap Yard picks who it lets in", asks.Count == 1 && asks[0] == "fight_club", string.Join(", ", asks));
+            bool on = false; yield return Cross("t1d1", x => on = x); Check("a fight in the next town starts without beating anyone", on);
+            foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy").ToList()) f.KnockOut();
+            // (They come in waves: all of them, before going anywhere else.)
+            for (int i = 0; i < 20 && ctx.areas.FightOn; i++) { foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy" && !x.IsKO).ToList()) f.KnockOut(); yield return Secs(0.5f); }
+            yield return Cross("hq", x => on = x); Check("Micky's lot don't see you yet", !on); Check("and the objective says who's left", GameSession.Objective.Contains("Cassius Thorne"), GameSession.Objective);
+            GameSession.Set("boss_town6"); yield return Cross("hq", x => on = x); Check("they do once the last town's done", on);
+            foreach (var f in ctx.world.Sim.fighters.Where(x => x.team == "enemy").ToList()) f.KnockOut(); yield return Secs(0.5f);
+            // What beating them opens instead: the shops' better stock, lessons and moves, and it does open.
+            foreach (var f in new[] { "boss_gaffer", "boss_sully", "boss_ratcatcher", "boss_dunc" }) { var opens = Bosses.BossStory.Opens(f); Check(f + " opens something", opens.Count > 0, string.Join("; ", opens)); }
+            GameSession.Unset("boss_sully"); GameSession.Unset("boss_dunc"); int t1 = Money.Shops.SHOP_STOCK.Count(x => Money.Shops.tierLock(x) == null); GameSession.Set("boss_sully"); int t2 = Money.Shops.SHOP_STOCK.Count(x => Money.Shops.tierLock(x) == null); GameSession.Set("boss_dunc"); int t3 = Money.Shops.SHOP_STOCK.Count(x => Money.Shops.tierLock(x) == null);
+            Check("JD Streets' stock grows with each", t1 < t2 && t2 < t3 && t3 == Money.Shops.SHOP_STOCK.Length, $"{t1}, then {t2}, then {t3}");
             foreach (var f in BEFORE_EAST) GameSession.Set(f);
-            yield return Secs(0.3f);
-            Check("Dunc and the four districts open the road east", !Barred("t1d1")); Check("but not Micky's gate", Barred("hq"));
             for (int i = 1; i <= 6; i++) GameSession.Set("boss_town" + i);
-            yield return Secs(0.3f);
-            Check("the last town's boss opens it", !Barred("hq"));
 
             // A save from when Hale was there: beaten, and the first town after him too.
             GameSession.Set("boss_final"); GameSession.Claim("boss:the_boss"); GameSession.Set("cleared:hq:hale"); GameSession.Claim("enc:hq:hale"); GameSession.Set("cleared:hq:gate"); GameSession.Unset("boss_town6");

@@ -115,14 +115,15 @@ namespace HardGraft.Sim
             foreach (var f in fighters) if (f.thrownRound != null) { var t = f.thrownRound; f.thrownRound = null; if (f.state == "idle") Grapple.Stand(f, t, arena); }
             Grapple.Update(fighters, commands, frame, bus, rng, arena);
             Separate(); if (CombatData.Current?.Holds != null) StepOver();
-            foreach (var f in fighters) if (!f.anchored) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
+            foreach (var f in fighters) if (!f.anchored && f.climb == null) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
+            if (arena is IHeights tops) foreach (var f in fighters) { f.heights = tops; if (f.dog == null && !f.anchored && f.climb == null && f.grapple == null && (f.pos.y > 0 || f.floorY > 0)) f.floorY = tops.Floor(f.pos); }
 
             CombatSystem.Resolve(fighters, frame, bus, rng, arena);
             for (int i = thrown.Count - 1; i >= 0; i--) { thrown[i].Step(fighters, frame, bus, rng, arena); if (thrown[i].Over) thrown.RemoveAt(i); }
             foreach (var f in fighters) if (f.laid != null && f.stateFrame > 22 && (f.state == "knockdown" || f.state == "ko")) f.knock = f.knock * 0.8f;
             foreach (var f in fighters) if (f.falling) { f.falling = false; Grapple.Drop(f, arena); }
             foreach (var f in fighters)
-                if (!f.anchored && arena.Blocked(f.pos.x, f.pos.z, K.BODY_RADIUS * 0.7f)) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
+                if (!f.anchored && f.climb == null && arena.Blocked(f.pos.x, f.pos.z, K.BODY_RADIUS * 0.7f)) arena.Clamp(ref f.pos, K.BODY_RADIUS, f.team == "neutral");
 
             foreach (var f in fighters) f.UpdateVitals(frame, bus);
         }
@@ -197,7 +198,7 @@ namespace HardGraft.Sim
                     var b = list[j];
                     if (a.IsKO || b.IsKO || a.state == "knockdown" || b.state == "knockdown") continue;
                     if (a.grapple != null && a.grapple.partner == b) continue;
-                    if (a.anchored || b.anchored || a.ghost || b.ghost) continue;
+                    if (a.anchored || b.anchored || a.ghost || b.ghost || a.climb != null || b.climb != null) continue;
                     float ex = b.pos.x - a.pos.x, ez = b.pos.z - a.pos.z;
                     float d = (float)Math.Sqrt(ex * ex + ez * ez);
                     float nx = d > 1e-4f ? ex / d : (a.id < b.id ? 1 : -1);

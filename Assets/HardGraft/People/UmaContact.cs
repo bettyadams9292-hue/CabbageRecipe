@@ -289,10 +289,12 @@ namespace HardGraft.People
         float scrapped = -9;
         internal void Soles()
         {
+            if (rig == null || ends == null) return;
             if (Scrapping) scrapped = Time.time; else if (Time.time - scrapped > 0.6f) return; float floor = rig.transform.position.y;
             for (int n = 0; n < 2; n++)
             {
-                Transform a = ends[8 + n], b = ends[10 + n], c = ends[12 + n], toe = ends[14 + n]; float up = floor + 0.045f - c.position.y; if (up > 0) { var turn = c.rotation; Reach(a, b, c, c.position + Vector3.up * up, b.position, 0.998f); c.rotation = turn; }
+                Transform a = ends[8 + n], b = ends[10 + n], c = ends[12 + n], toe = ends[14 + n]; if (a == null || b == null || c == null || toe == null) continue;   // on its way out of the game
+                float up = floor + 0.045f - c.position.y; if (up > 0) { var turn = c.rotation; Reach(a, b, c, c.position + Vector3.up * up, b.position, 0.998f); c.rotation = turn; }
                 up = floor + 0.004f - toe.position.y; if (up > 0) { var d = toe.position - c.position; c.rotation = Quaternion.FromToRotation(d, d + Vector3.up * up) * c.rotation; Ankle(n + 2); }
                 // Toes pointed straight down don't come up by turning: the leg takes the rest.
                 up = floor + 0.002f - toe.position.y; if (up > 0.001f) { var turn = c.rotation; Reach(a, b, c, c.position + Vector3.up * up, b.position, 0.998f); c.rotation = turn; }

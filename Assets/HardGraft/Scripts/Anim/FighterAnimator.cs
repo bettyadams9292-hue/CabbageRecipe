@@ -37,7 +37,7 @@ namespace HardGraft.Anim
     /// in with x flipped, and facing is the fighter's direction (in 2.5D it was ±90°; in 3D it's any yaw, and turns go
     /// the short way round instead of through facing the camera).
     /// </summary>
-    public sealed class FighterAnimator
+    public sealed partial class FighterAnimator
     {
         sealed class Foot
         {
@@ -228,7 +228,7 @@ namespace HardGraft.Anim
 
             var foe = f.target;
             bool near = foe != null && !foe.IsKO && Math.Sqrt(Sq(RX(foe.drawPos) - px) + Sq(RZ(foe.drawPos) - pz)) < 7;
-            bool busy = f.state != "idle" && f.state != "walk" && f.state != "jump";
+            bool busy = f.state != "idle" && f.state != "walk" && f.state != "jump" && f.state != "climb" && f.state != "land";
             if (f.running) combatHold = 0;
             else if (near || busy || f.weapon != null) combatHold = 1.2;
             else combatHold = Math.Max(0, combatHold - dt);
@@ -243,6 +243,7 @@ namespace HardGraft.Anim
             }
             else Turn(dt, speed);
 
+            if (overridePose == null && Climbing(dt) is AnimOutput climbing) return climbing;
             var passthrough = overridePose ?? Activity(time) ?? Stroll(dt, speed);
             if (passthrough != null)
             {
@@ -1281,7 +1282,7 @@ namespace HardGraft.Anim
             }
             first = false;
             var aim = new[] { Sk.Lerp(fkBody.ankle[0], LocalFoot(fl), fl.w), Sk.Lerp(fkBody.ankle[1], LocalFoot(frt), frt.w) };
-            bool upright = ikW > 0.05 && f.drawPos.y < 0.02;
+            bool upright = ikW > 0.05 && f.drawPos.y - f.floorY < 0.02;
             if (upright) for (int si = 0; si < 2; si++) aim[si].y = Math.Max(aim[si].y, m.ankleH);
             var pelvis = fkBody.hips;
             double one = fl.w * (1 - frt.w) - frt.w * (1 - fl.w);
@@ -1700,7 +1701,7 @@ namespace HardGraft.Anim
             o.pitch = pose.pitch;
             o.lift = Ground.Lift(forLift, pelvis, pose.pitch, m);
             // Nothing goes through the floor: a clip is set down by its feet, but it may be a man on his back.
-            double under = Ground.Lowest(forLift, pelvis, pose.pitch, m) + o.lift + f.drawPos.y / scale;
+            double under = Ground.Lowest(forLift, pelvis, pose.pitch, m) + o.lift + (f.climb != null ? 1 : f.drawPos.y - f.floorY) / scale;
             // Quickly, but not from one frame to the next.
             double need = under < -0.015 ? -0.015 - under : 0; if (raised < 0) raised = need;
             double t60 = frameDt * 60, was = raised; if (need > raised) { raisedV = Math.Min(raisedV + 0.02 * t60, Math.Max(0.03, (need - raised) * 0.5)); raised = Math.Min(need, raised + raisedV * t60); } else { raisedV = 0; raised += (need - raised) * (1 - Math.Exp(-22 * frameDt)); }

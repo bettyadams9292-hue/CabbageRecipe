@@ -196,7 +196,7 @@ namespace HardGraft.Game.Areas
                         // World.ts findInteractable: locked by the story, by the clock (hours.ts), or a shop shut after it was robbed.
                         var shut = Core.GameClock.shutText(ex.to, GameSession.Clock);
                         bool shopShut = !string.IsNullOrEmpty(ex.shop) && !GameSession.IsShopOpen(ex.shop);
-                        bool locked = shut != null || shopShut || (!string.IsNullOrEmpty(ex.requires) && !GameSession.Has(ex.requires));
+                        bool locked = shut != null || shopShut || Barred(ex);
                         Consider(new Interactable { kind = "exit", area = a, at = at, label = ex.label, exit = ex, locked = locked, shut = shut, shopShut = shopShut }, INTERACT_RANGE, 0);
                     }
                 if (lv.stations != null)
@@ -249,7 +249,7 @@ namespace HardGraft.Game.Areas
             {
                 case "exit":
                     // World.ts interact: shut for the night says when it opens; a robbed shop says for how long; else the lock's own text.
-                    if (it.locked && it.shut != null && !it.shopShut && (string.IsNullOrEmpty(it.exit.requires) || GameSession.Has(it.exit.requires))) { GameSession.Toast(it.shut + ". Open " + Core.GameClock.hoursText(it.exit.to) + ".", "warn"); return true; }
+                    if (it.locked && it.shut != null && !it.shopShut && !Barred(it.exit)) { GameSession.Toast(it.shut + ". Open " + Core.GameClock.hoursText(it.exit.to) + ".", "warn"); return true; }
                     if (it.locked) { GameSession.Toast(it.shopShut ? "Shutters down. Closed for " + (GameSession.Shop(it.exit.shop).closedUntil - GameSession.Trips) + " more trips after what happened." : it.exit.lockedText ?? "Locked", "warn"); return true; }
                     if (GameSession.Locked) { GameSession.Toast("Not while there’s a fight on", "warn"); return true; }
                     GoThrough(it.area, it.exit);
@@ -388,13 +388,7 @@ namespace HardGraft.Game.Areas
             }
             if (here == null) return "";
             var next = here.encounters.FirstOrDefault(e => e.status == "waiting" && !e.def.optional && !string.IsNullOrEmpty(e.def.objective));
-            if (next != null) return next.def.objective;
-            // Every fight here is won: if the way on is shut, say what it needs; else the area's own line.
-            if (!here.frame.interior && here.encounters.All(e => e.def.optional || e.status == "cleared"))
-            {
-                var shut = SeamAhead(here.level.id);
-                if (shut != null) return shut;
-            }
+            if (next != null) return NotYet(here) ? NeedLabel(MickyWants) : next.def.objective;
             return here.level.objective ?? "";
         }
     }

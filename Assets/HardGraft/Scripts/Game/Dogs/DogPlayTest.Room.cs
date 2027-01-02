@@ -14,7 +14,7 @@ namespace HardGraft.Game.Dogs
     public sealed partial class DogPlayTest
     {
         const string ROOM = "Assets/HardGraft/People/Tests/FightRoom.unity";
-        static readonly string[] IN_ROOM = { "strikes", "holds", "reacts", "poking", "flow", "getups", "moves", "strides", "bodily" };
+        static readonly string[] IN_ROOM = { "strikes", "holds", "reacts", "poking", "flow", "getups", "moves", "strides", "bodily", "climb" };
         /// <summary>In the room, not the town: there's no area, no dogs and no screens.</summary>
         bool bare;
 

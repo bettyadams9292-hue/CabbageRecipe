@@ -378,7 +378,7 @@ namespace HardGraft.Game
                 new[] { "Swap style (in a fight)", "Tab", Bindings.Name(UnityEngine.InputSystem.LowLevel.GamepadButton.Select, Bindings.PlayStation(UnityEngine.InputSystem.Gamepad.current)), "STYLE" },
                 new[] { "Phone: messages, map, cabs, bank, crew, jobs, home, GraftWiki (out of a fight)", "P", Bindings.PadName(Act.SwitchTarget), "Phone button" },
                 new[] { "Map", "M (or Tab outside a fight)", "Phone \u2192 Map", "Phone \u2192 Map" },
-                new[] { "Jump (out of a fight)", "C", Bindings.PadName(Act.Dodge), "JUMP" },
+                new[] { "Jump, or climb what you're facing", "C", Bindings.PadName(Act.Dodge), "JUMP" },
                 new[] { "Free the mouse for the buttons on screen", "Hold Left Alt", "\u2014", "Just tap" },
                 new[] { "Pause", "Esc", "Start", "\u275a\u275a" },
                 new[] { "Pockets and bag (story)", "B", "\u2014", "Bag button" },

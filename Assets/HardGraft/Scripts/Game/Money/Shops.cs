@@ -14,7 +14,7 @@ namespace HardGraft.Game.Money
         public static double PAWN_HATCH_RATE => (double)MoneyData.At("shop/pawnHatchRate");
         public static string TierName(int t) => (string)MoneyData.At("shop/tierNames/" + t);
         public static string TierUnlockText(int t) => (string)MoneyData.At("shop/tierUnlock/" + t + "/text");
-        static string TierFlag(int t) => (string)MoneyData.At("shop/tierUnlock/" + t + "/flag");
+        public static string TierFlag(int t) => (string)MoneyData.At("shop/tierUnlock/" + t + "/flag");
 
         public static int shopTier() => GameSession.Has(TierFlag(3)) ? 3 : GameSession.Has(TierFlag(2)) ? 2 : 1;
         public static int itemShopTier(string id) => (int?)MoneyData.Item(id)?["tier"] ?? 1;

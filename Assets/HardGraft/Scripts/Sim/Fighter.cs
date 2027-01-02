@@ -54,7 +54,7 @@ namespace HardGraft.Sim
     /// vector. In a fight, movement and dodges are read relative to the opponent: toward and away at walking speed,
     /// round them at the old in-and-out-of-the-screen speed, so every timing and distance plays as before.
     /// </summary>
-    public sealed class Fighter
+    public sealed partial class Fighter
     {
         const float WALK_SPEED = 2.6f;
         const float RUN_MULT = 2.1f;
@@ -200,7 +200,7 @@ namespace HardGraft.Sim
         // ---- queries -----------------------------------------------------------
 
         public StyleData style => usingSecondary && secondaryStyle != null ? secondaryStyle : primaryStyle;
-        public bool Grounded => pos.y <= 0.0001f;
+        public bool Grounded => pos.y <= floorY + 0.0001f;
         public bool IsKO => state == "ko";
         public bool IsAttacking => state == "attack";
         public bool IsBlocking => state == "block" || state == "blockstun";
@@ -405,6 +405,8 @@ namespace HardGraft.Sim
             }
 
             stateFrame++; ran = true;
+            if (Climbing(bus)) return;
+            if (state == "climb") SetState("idle");
             float dt = K.DT;
             V2 want = default;
             float walk = WALK_SPEED * style.walkMult * stats.MoveSpeedMultiplier;
@@ -484,7 +486,7 @@ namespace HardGraft.Sim
                 case "jump":
                     want = moveFree * (walk * 0.6f);
                     airV = want;
-                    if (buffered != null && !airAttackUsed && pos.y > 0.15f)
+                    if (buffered != null && !airAttackUsed && pos.y > floorY + 0.15f)
                     {
                         bool kick = buffered.button == "lk" || buffered.button == "hk";
                         buffered = null;
@@ -493,10 +495,16 @@ namespace HardGraft.Sim
                     }
                     break;
 
+                case "land":
+                    // Up out of it early if they want to be off.
+                    if (stateFrame >= stateDuration || stateFrame > 15 && moveIn.Length > 0.3f) SetState("idle");
+                    break;
+
                 case "idle":
                 case "walk":
                 case "block":
                 {
+                    if (dog == null && SteppedOff()) { want = moveFree * (walk * 0.6f); break; }
                     if (dog != null)
                     {
                         want = dog.want * stats.Derived("moveSpeedMult");
@@ -515,10 +523,11 @@ namespace HardGraft.Sim
                     if (cmd.Grab && TryGrab(frame, bus)) break;
                     if (cmd.Dodge && TryDodge(cmd, frame, bus)) break;
                     if (buffered != null && TryAttack(buffered.button, buffered.special, frame, bus)) break;
+                    if (cmd.Jump && Grounded && TryClimb(moveFree, cmd.Run, bus)) return;
                     if (cmd.Jump && Grounded)
                     {
                         vel.y = K.JUMP_VELOCITY;
-                        pos.y = 0.001f;
+                        pos.y = floorY + 0.001f; highest = pos.y;
                         airAttackUsed = false;
                         SetState("jump");
                         bus.Emit(new SimEvent("fighter:jump") { Fighter = this });
@@ -605,15 +614,13 @@ namespace HardGraft.Sim
             {
                 vel.y += K.GRAVITY * dt;
                 pos.y += vel.y * dt;
-                if (pos.y <= 0)
+                highest = Math.Max(highest, pos.y);
+                if (pos.y <= floorY)
                 {
-                    pos.y = 0;
+                    pos.y = floorY;
                     vel.y = 0;
                     if (state == "jump" || (state == "attack" && move != null && (move.data.id == style.air.punch || move.data.id == style.air.kick)))
-                    {
-                        SetState("idle");
-                        bus.Emit(new SimEvent("fighter:land") { Fighter = this });
-                    }
+                        Landed(bus);
                 }
             }
 

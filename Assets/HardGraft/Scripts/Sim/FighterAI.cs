@@ -139,6 +139,16 @@ namespace HardGraft.Sim
             return readable && visible && fm != chainedMove;
         }
 
+        int looked;
+        /// <summary>Somebody who's gone over a wall is gone after over the wall, and up on top of whatever they're stood on.</summary>
+        bool Over(CommandFrame cmd, V2 dir)
+        {
+            var me = self; var foe = me.target; if (me.heights == null || foe == null || foe.climb != null || me.now < looked || V2.Dot(dir, me.DirTo(foe)) < 0.7f) return false;
+            bool up = foe.pos.y > me.pos.y + 0.5f; if (!up && me.DistTo(foe) < 1.3f || !arena.Blocked(me.pos.x + dir.x * 0.4f, me.pos.z + dir.z * 0.4f, K.BODY_RADIUS)) return false;
+            looked = me.now + 20; var c = me.heights.Find(me.pos, me.DirTo(foe), false); if (c == null || !(c.over ? c.Along(foe.pos) > 0 : up)) return false;
+            var to = me.DirTo(foe); cmd.MoveX = to.x; cmd.MoveZ = to.z; cmd.Jump = true; detour = 0; return true;
+        }
+
         /// <summary>Walk round solid things instead of grinding into them: try the way, then turned either side.</summary>
         void Steer(CommandFrame cmd)
         {
@@ -146,6 +156,8 @@ namespace HardGraft.Sim
             var mv = cmd.Move;
             if (!me.IsFree || mv.Length < 0.1f) { detour = 0; return; }
             var dir = mv.Normalized(me.fwd);
+            if (me.floorY > 0) { detour = 0; return; }   // up on something: straight off the edge of it after them
+            if (Over(cmd, dir)) return;
             bool Clear(V2 d) => !arena.Blocked(me.pos.x + d.x * 0.3f, me.pos.z + d.z * 0.3f, K.BODY_RADIUS);
             if (Clear(dir) && detour == 0) return;
             V2 Turn(V2 d, float a) { float c = (float)JsMath.Cos(a), s = (float)JsMath.Sin(a); return new V2(d.x * c + d.z * s, -d.x * s + d.z * c); }

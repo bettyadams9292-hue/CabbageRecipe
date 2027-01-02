@@ -7,102 +7,31 @@ using UnityEngine;
 
 namespace HardGraft.Game.Areas
 {
-    /// <summary>Seam locks, doors, interiors and arriving somewhere (world/strip.ts, world/sideStreets.ts, World.ts exits).</summary>
+    /// <summary>The open map, doors, interiors and arriving somewhere (world/strip.ts, world/sideStreets.ts, World.ts exits).</summary>
     public sealed partial class AreaRuntime
     {
-        // ---------------------------------------------------------------- seam locks
-        sealed class Lock
-        {
-            public string requires;
-            public string[] requiresAll;
-            public string lockedText, label, street;
-            public Vector3 at;
-            public GameObject go;
-            public bool Shut => (!string.IsNullOrEmpty(requires) && !GameSession.Has(requires)) || (requiresAll != null && requiresAll.Any(f => !GameSession.Has(f)));
-        }
-
-        readonly List<Lock> locks = new List<Lock>();
-        GameObject locksRoot;
-
+        // ---------------------------------------------------------------- the open map
         /// <summary>
-        /// The ways the story shuts: on the long street, the seam into each district SEAM_LOCKS names, heading away
-        /// from home (joinStrip); on the side streets, the ends sideStreets.ts locks. A barrier across the street there.
+        /// Derek's call, 2 January 2027: nowhere is shut off till you've beaten somebody. Every street, district, town and
+        /// station is open from the start (the 2D game barred them: strip.ts SEAM_LOCKS, sideStreets.ts), and what bosses and
+        /// jobs open is shops' better stock, lessons, moves, crew and contacts (see <see cref="Bosses.BossStory"/>).
+        /// What's left is who'll have you through their own door: the Scrap Yard is members only.
         /// </summary>
-        void BuildLocks()
-        {
-            locksRoot = new GameObject("Seam locks");
-            locksRoot.transform.SetParent(transform, false);
-            var strip = LevelData.Strip;
-            var seams = LevelData.SeamLocks;
-            int home = strip.IndexOf("estate");
-            for (int i = 0; i < strip.Count; i++)
-            {
-                // Right into strip[i + 1] (outward when i ≥ home), left into strip[i − 1] (outward when i ≤ home).
-                // Brack's roads join up other ways too, so the district shut is barred at both its ends, not only the seam.
-                if (i + 1 < strip.Count && i >= home && seams[strip[i + 1]] is JObject r) { AddLock(strip[i + 1], true, r, LevelData.Get(strip[i + 1])?.name); AddLock(strip[i + 1], false, r, LevelData.Get(strip[i + 1])?.name); }
-                if (i - 1 >= 0 && i <= home && seams[strip[i - 1]] is JObject l) { AddLock(strip[i - 1], false, l, LevelData.Get(strip[i - 1])?.name); AddLock(strip[i - 1], true, l, LevelData.Get(strip[i - 1])?.name); }
-            }
-            foreach (var kv in LevelData.SideStreets)
-            {
-                var s = kv.Value as JObject;
-                if (s?["left"] is JObject left && left["requires"] != null) AddLock(kv.Key, true, left, LevelData.Get(kv.Key)?.name);
-                if (s?["right"] is JObject right && right["requires"] != null) AddLock(kv.Key, false, right, LevelData.Get(kv.Key)?.name);
-            }
-        }
+        static readonly HashSet<string> MEMBERS = new HashSet<string> { "fight_club" };
 
-        /// <summary>A barrier at one end of a street: its west end (atStart) or its east end, across its whole width.</summary>
-        void AddLock(string street, bool atStart, JObject def, string label)
-        {
-            if (!streets.TryGetValue(street, out var f)) return;
-            var lk = new Lock
-            {
-                requires = def["requires"]?.Value<string>(),
-                requiresAll = (def["requiresAll"] as JArray)?.Select(t => (string)t).ToArray(),
-                lockedText = def["lockedText"]?.Value<string>() ?? "Can’t go that way yet",
-                label = label,
-                street = street,
-            };
-            float x = atStart ? f.minX + 0.3f : f.maxX - 0.3f;
-            float half = f.c + 5.5f;
-            lk.at = f.World(x, f.c);
-            var go = new GameObject("Lock " + street + (atStart ? " west" : " east"));
-            go.transform.SetParent(locksRoot.transform, false);
-            go.transform.SetPositionAndRotation(lk.at, Quaternion.LookRotation(f.ex.normalized, Vector3.up));
-            var box = go.AddComponent<BoxCollider>();
-            box.size = new Vector3(half * 2, 4f, 0.6f);
-            box.center = new Vector3(0, 2f, 0);
-            PickupViews.Barrier(go.transform, half * 2);
-            lk.go = go;
-            go.SetActive(lk.Shut);
-            locks.Add(lk);
-        }
+        public static bool MembersOnly(LevelData.Exit ex) => MEMBERS.Contains(ex.to) && !string.IsNullOrEmpty(ex.requires);
+        static bool Barred(LevelData.Exit ex) => MembersOnly(ex) && !GameSession.Has(ex.requires);
 
-        /// <summary>Open what the story has opened; say what a shut one needs when you walk into it.</summary>
-        void UpdateLocks()
-        {
-            var pos = PlayerPos;
-            foreach (var lk in locks)
-            {
-                bool shut = lk.Shut;
-                if (lk.go.activeSelf != shut) lk.go.SetActive(shut);
-                if (!shut || interior != null) continue;
-                if (Flat(lk.at, pos) > 25f) continue;
-                // Against the barrier: within a metre and a half of its line.
-                var local = lk.go.transform.InverseTransformPoint(pos);
-                if (Mathf.Abs(local.z) > 1.4f || Mathf.Abs(local.x) > lk.go.GetComponent<BoxCollider>().size.x / 2) continue;
-                if (Time.unscaledTime < nextLockedMsg) continue;
-                nextLockedMsg = Time.unscaledTime + 2f;
-                GameSession.Toast(LockedMessage(lk), "warn");
-            }
-        }
+        /// <summary>Micky's road is open like any other, but he and his lads are the end of the story: no fight there till the last of the rest is beaten.</summary>
+        const string MICKYS = "hq";
+        static string MickyWants => LevelData.SeamLocks?[MICKYS]?["requires"]?.Value<string>();
+        static bool NotYet(Live a) => a.level.id == MICKYS && MickyWants is string f && !GameSession.Has(f);
 
-        /// <summary>gates.ts lockedMessage: the locked text, or for a gate that needs several things, exactly what's still to do.</summary>
-        string LockedMessage(Lock lk)
+        void SayNotYet()
         {
-            if (lk.requiresAll == null) return lk.lockedText;
-            var need = lk.requiresAll.Where(f => !GameSession.Has(f)).Select(NeedLabel).ToList();
-            if (need.Count == 0) return lk.lockedText;
-            return (lk.label ?? "This way") + " is locked down. Still to do: " + string.Join("; ", need) + ".";
+            if (Time.unscaledTime < nextLockedMsg) return;
+            nextLockedMsg = Time.unscaledTime + 2f;
+            GameSession.Toast(LevelData.SeamLocks[MICKYS]["lockedText"]?.Value<string>() ?? "Not yet", "warn");
         }
 
         static string NeedLabel(string flag)
@@ -114,20 +43,6 @@ namespace HardGraft.Game.Areas
                     return "Beat " + b.name + (lv != null ? " (" + lv.name + ")" : "");
                 }
             return "Get hold of " + flag.Replace("has_", "").Replace('_', ' ');
-        }
-
-        /// <summary>The objective line once a street's fights are won: the way on shut (what it needs), if it is.</summary>
-        string SeamAhead(string street)
-        {
-            foreach (var lk in locks)
-            {
-                if (!lk.Shut) continue;
-                var strip = LevelData.Strip;
-                int i = strip.IndexOf(street), j = strip.IndexOf(lk.street);
-                if (i < 0 || j < 0 || Mathf.Abs(i - j) != 1) continue;
-                return (lk.label ?? "The way on") + " is locked: " + LockedMessage(lk);
-            }
-            return null;
         }
 
         // ---------------------------------------------------------------- doors and arriving

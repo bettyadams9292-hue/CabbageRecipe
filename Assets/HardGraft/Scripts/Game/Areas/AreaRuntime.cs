@@ -18,8 +18,7 @@ namespace HardGraft.Game.Areas
     /// <item>Pickups (cash, items, weapons, secrets), containers (USE to search, fixed finds once, loot tables
     /// refilling every 6 trips), breakables (hit them), loot spilt on the ground, as the game keys them in the save,
     /// so nothing comes back that shouldn't.</item>
-    /// <item>The seams the story shuts (world/strip.ts SEAM_LOCKS, the side streets' locked ends): a barrier across
-    /// the road until the flag is set, with the game's locked text when you walk into it.</item>
+    /// <item>The whole map is open: the seams the 2D game's story shut (world/strip.ts SEAM_LOCKS) aren't barred here.</item>
     /// <item>Doors: USE loads the interior (InteriorBuilder if there is one, a plain room if not) and puts you at its
     /// entry; its door takes you back out to the street where the game would.</item>
     /// <item>Getting battered: a quarter of your pocket gone, home to wake up healed.</item>
@@ -161,7 +160,6 @@ namespace HardGraft.Game.Areas
                 if (f != null) streets[p.id] = f;
             }
             lootRng = new System.Random(unchecked((int)(System.DateTime.Now.Ticks & 0x7fffffff)));
-            BuildLocks();
 
             GameSession.Toasted += ForwardToast;
             GameSession.Notified += ForwardCallout;
@@ -196,7 +194,7 @@ namespace HardGraft.Game.Areas
             if (world != null) world.OnEvent -= OnSimEvent;
         }
 
-        /// <summary>Let everything go (the areas, the interior, the locks, the enemies) and unhook: for tools and edit-mode tests.</summary>
+        /// <summary>Let everything go (the areas, the interior, the enemies) and unhook: for tools and edit-mode tests.</summary>
         public void ShutDown()
         {
             OnDestroy();
@@ -204,11 +202,9 @@ namespace HardGraft.Game.Areas
             foreach (var a in live.Values) if (a.root != null) Kill(a.root);
             live.Clear();
             if (interiorRoot != null) Kill(interiorRoot);
-            if (locksRoot != null) Kill(locksRoot);
             interiorRoot = null;
             interior = null;
             here = null;
-            locks.Clear();
             streets.Clear();
             koAt.Clear();
             searchTarget = null;
@@ -328,7 +324,6 @@ namespace HardGraft.Game.Areas
             CleanUpKOs();
             SyncHeld();
             UpdateSearch();
-            UpdateLocks();
             UpdateDefeat();
             GameSystems.Tick(Time.deltaTime);
             var it = FindInteractable();

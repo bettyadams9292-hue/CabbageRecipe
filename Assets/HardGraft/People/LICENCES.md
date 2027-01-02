@@ -16,7 +16,8 @@ icons has been left out, and the brand's name moulded in the two shoe soles has 
 ## Movement and fighting (captured motion, turned into our own data files)
 
 - **100STYLE Dataset**, Ian Mason, Sebastian Starke, Taku Komura. Licence CC BY 4.0. https://zenodo.org/records/8127870. Cut, retimed and fitted to our skeleton in `Resources/Anim/gait_mocap.json`.
-- **CMU Graphics Lab Motion Capture Database**, in `Resources/Anim/fight_mocap.json`. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." BVH conversion by Bruce Hahne, from github.com/una-dinosauria/cmu-mocap.
+- **CMU Graphics Lab Motion Capture Database**, in `Resources/Anim/fight_mocap.json` and `climb_mocap.json` (takes 01_12 and 127_26). "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." BVH conversion by Bruce Hahne, from github.com/una-dinosauria/cmu-mocap.
+- **Universal Animation Library 2 (Standard)** by Quaternius, CC0, in `Resources/Anim/climb_mocap.json`: stepping up, the crouch and the landing. From https://opengameart.org/content/universal-animation-library-2. Cut by `Source~/climb.mjs`.
 
 ## Weapons and gym kit
 

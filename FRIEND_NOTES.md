@@ -10,6 +10,19 @@ For Leeko and Leeko's Claude. Kept up to date after each job in `WHATS_NEXT.md`.
   to the toilet, sleeps and is trained to fight. There are still no strays.
 - We did job 2 (dogs) before job 1 (bosses), at the owner's request.
 
+## The whole map is open, and people can climb (2 Jan 2027)
+**Derek's decision: no locked zones.** Every street, town and station can be walked into from the start. Please don't put barriers back.
+- Taken out of `Scripts/Game/Areas` (`AreaRuntime.Ways.cs`, `.cs`, `.Loot.cs`, `.Fights.cs`): only the locks. Nothing about how an area is built was touched. Quests, bosses and what they unlock are Derek's job.
+- Bosses still open what they opened in the original: lessons, better shop stock, finishers. The result card now says what. Two doors still choose who comes in: the Scrap Yard's fight club (members), and Micky, who won't fight until everybody else is beaten.
+- Bosses whose only reward was a road open nothing for now: market, docks, factory, precinct, nightclub, stadium, underground and the six towns. Derek is to choose.
+
+**Climbing.** The jump button gets you over or up on anything solid that you're facing, from 0.38 m to 2.5 m: a vault, a step up, a jump and pull-up, or a leap at a run. Lower than that is a step, higher can't be reached. Enemies come after you the same way.
+- Nothing has to be marked. It goes by the colliders, so **a wall, fence, gate, shed or hedge wants a solid collider the same height and width as what's drawn**. Anything with a collider taller than it looks gets climbed in thin air.
+- Less than 0.62 m thick with room behind: over it. Otherwise up on top, with 1.7 m of headroom needed.
+- `PhysicsArena.cs`: one word, `partial`. The climbing is in the new `PhysicsArena.Climb.cs`.
+- `FightWorld.cs`: one line. Things on the Props layer (bins, benches, bollards, skips, parked cars) are now solid to people. The camera still looks past them. Before, everybody walked through them.
+- Checked in a test room on 13 heights, and on 15 real things in the streets and docks. Not checked: indoors, moving traffic, and with a dog on the lead.
+
 ## What people wear, and how tall they are (2 Jan 2027)
 
 - Who wears what is now worked out from photographs of ordinary people in Newcastle, Sunderland, Leeds, Manchester and Liverpool, not picked at random. Each townsperson has their own taste (sporty, terrace, outdoor, smart and so on), which depends on their age, sex, job, where they live and where they're from, and owns a few whole outfits that go together. The lists are in `People/Resources/People/fashion.json`, the rules in `Scripts/Game/People/Lives/Fashion.cs`.

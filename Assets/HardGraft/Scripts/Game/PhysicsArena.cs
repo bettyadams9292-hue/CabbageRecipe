@@ -7,7 +7,7 @@ namespace HardGraft.Game
     /// The open world as the sim sees it: solid things are the scene's colliders on the World layers, and a fight can
     /// lock a ring round where it started (the 3D form of the old locked fight area).
     /// </summary>
-    public sealed class PhysicsArena : IArena
+    public sealed partial class PhysicsArena : IArena
     {
         readonly int mask;
         readonly Collider[] hits = new Collider[16];

@@ -49,7 +49,8 @@ namespace HardGraft.Game
         {
             _ = GameData.Combat;
             LoadMocap();
-            Arena = new PhysicsArena(solid);
+            // Benches, bins, machines and parked things are on a layer of their own so the camera doesn't catch on them: they're as solid as a wall to walk into.
+            Arena = new PhysicsArena(solid | 1 << CameraRig.PROPS_LAYER);
             Sim = new Simulation(Arena, seed);
             Tokens = new AttackTokens();
             Sim.bus.Any += e => OnEvent?.Invoke(e);

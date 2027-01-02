@@ -64,8 +64,8 @@ namespace HardGraft.Game.Bosses
             }
             var drops = (b.drops ?? new string[0]).Select(ItemData.Get).Where(d => d != null).ToList();
             if (drops.Count > 0) o.rows.Add(("Took", string.Join(", ", drops.Select(d => d.name)), "gain"));
-            var got = new HashSet<string>(drops.Where(d => !string.IsNullOrEmpty(d.questFlag)).Select(d => d.questFlag)) { b.flag };
-            Ways(o, got);
+            Opened(o, b.flag);
+            foreach (var d in drops) Opened(o, d.questFlag);
             var notes = new List<string>();
             if (b.flag == "boss_dunc") notes.Add("Dunc’s phone has one contact: THE BOSS. That’s Micky W, and nobody gets near him till everyone else is out of the way.");
             if (b.flag == "boss_final") notes.Add("That’s the lot. The whole town is yours.");
@@ -76,33 +76,25 @@ namespace HardGraft.Game.Bosses
             return o;
         }
 
-        /// <summary>The roads that wanted this: open now, or what they still want.</summary>
-        static void Ways(Outcome o, HashSet<string> got)
+        /// <summary>
+        /// What beating them opens. The map's open from the start (AreaRuntime, the open map), so it's never a road: it's the
+        /// shops' better stock, lessons, moves and who'll have you in, each by the flag it already waited for in the 2D game.
+        /// </summary>
+        static void Opened(Outcome o, string flag)
         {
-            if (LevelData.SeamLocks == null) return;
-            foreach (var kv in LevelData.SeamLocks)
-            {
-                if (!(kv.Value is JObject way)) continue;
-                var wants = new List<string>();
-                if (way["requires"] != null) wants.Add((string)way["requires"]);
-                if (way["requiresAll"] is JArray all) wants.AddRange(all.Select(t => (string)t));
-                if (!wants.Any(got.Contains)) continue;
-                string name = LevelData.Get(kv.Key)?.name ?? kv.Key;
-                var still = wants.Where(f => !GameSession.Has(f)).ToList();
-                if (still.Count == 0) o.rows.Add(("Unlocked", "The way to " + name, "gain"));
-                else o.rows.Add((name + " still needs", string.Join(", ", still.Select(Need)), null));
-            }
+            foreach (var what in Opens(flag)) o.rows.Add(("Unlocked", what, "gain"));
         }
 
-        static string Need(string flag)
+        /// <summary>What a boss's flag (or a quest's) opens, in words: for the result card, and for checking that it does.</summary>
+        public static List<string> Opens(string flag)
         {
-            foreach (var b in GameData.Combat.Bosses.Values)
-            {
-                if (b.flag == flag) return b.name;
-                // A key or a pass: whoever is carrying it.
-                if (b.drops != null && b.drops.Any(d => ItemData.Get(d)?.questFlag == flag)) return b.name;
-            }
-            return flag.Replace("has_", "").Replace('_', ' ');
+            var l = new List<string>(); if (string.IsNullOrEmpty(flag)) return l;
+            for (int t = 2; t <= 3; t++) if (Money.Shops.TierFlag(t) == flag) l.Add(Money.Shops.TierName(t) + " at JD Streets and H. Sterling");
+            foreach (var s in ItemData.StyleLessons) if (s.requires == flag) l.Add(GameData.Combat.Style(s.style).name + " lessons" + (string.IsNullOrEmpty(s.teacher) ? "" : " from " + s.teacher));
+            foreach (var m in ItemData.MoveUnlocks.Values) if (m.requires == flag) l.Add(m.name + " at the gym");
+            foreach (var lv in LevelData.Levels.Values) foreach (var ex in lv.exits ?? new LevelData.Exit[0]) if (AreaRuntime.MembersOnly(ex) && ex.requires == flag) l.Add((LevelData.Get(ex.to)?.name ?? ex.label) + " will have you in");
+            if ((string)LevelData.SeamLocks?["hq"]?["requires"] == flag) l.Add("Micky W will see you now");
+            return l;
         }
     }
 }
